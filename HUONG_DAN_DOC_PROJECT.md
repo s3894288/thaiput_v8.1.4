@@ -4,7 +4,7 @@
 
 ## Thay đổi so với bản trước
 
-Bản 28/11: thêm 4 file từ nhánh PR 2 (`v8/AGENTS.md`, 3 file kế hoạch v9 trong `v8/plan/`), dòng tra "Kế hoạch v9 và email SES"; tổng 40 file; tính lại cỡ file. Bản đầu tiên (27/11). Sửa tối 27/11: dòng "Làm bằng Claude Code trên GitHub" ghi trạng thái repo sau khi đồng bộ.
+Bản 12/12: thêm dòng tra "Thử 8.1.9 và gộp PR 1" (bản 8.1.9 chỉ có trên GitHub, chưa vào project); tính lại cỡ 4 file. Bản 28/11: thêm 4 file từ nhánh PR 2 (`v8/AGENTS.md`, 3 file kế hoạch v9 trong `v8/plan/`), dòng tra "Kế hoạch v9 và email SES"; tổng 40 file; tính lại cỡ file. Bản đầu tiên (27/11). Sửa tối 27/11: dòng "Làm bằng Claude Code trên GitHub" ghi trạng thái repo sau khi đồng bộ.
 
 ## 1. Thứ tự đọc nhanh
 
@@ -25,6 +25,7 @@ Chat mới không thấy chat cũ. Mọi thứ cần biết nằm trong file c�
 | Rà BACKLOG | `v8/BACKLOG.md`; `v8/plan/KE_HOACH_5J_5P.md` | BACKLOG: mục A (chờ trả lời), B (câu cũ chưa thấy trả lời), C (để sau), D (còn phải kiểm trên Google thật), "Đã chốt". Rà ở lượt cuối của chunk 5, sau 5N và 5O; coder nhắc lúc đó |
 | Go live chunk 6 | `v8/plan/KE_HOACH_5J_5P.md`; `v8/HUONG_DAN_PHAT_HANH.md`; `v8/HUONG_DAN_TRIEN_KHAI_WORKSPACE.md`; `v8/docs/04_CHECKLIST.md`; `v8/HUONG_DAN_VAN_HANH.md` | Plan: mục 5. Phát hành: mục 6. Triển khai: mục 7. Checklist: phần B, C, D. Vận hành: Phần C, nhóm "Chuyển hệ thống". Hai mục 6 và 7 chỉ là ghi chú tạm, hướng dẫn go live mới viết khi vào chunk 6 |
 | Thử tải | `v8/HUONG_DAN_THU_TAI.md`; `v8/loadtest/run.js`, `v8/loadtest/browser.js` | Mục 1 (đo gì), mục 2 (chuẩn bị), mục 3 (mỗi lượt thử), mục 4 (dọn), mục 5 (an toàn), mục 6 (khác biệt với người thật). Chỉ chạy trên STAGING |
+| Thử 8.1.9 và gộp PR 1 (lộ trình bước 1) | `v8/PROJECT_MEMORY.md`; `v8/BACKLOG.md`; trên GitHub nhánh `claude/wizardly-gates-8xzfbn` (hoặc `backup_pr1`): `HUONG_DAN_PHAT_HANH.md`, `PROGRESS.md`, `BACKLOG.md`, `HUONG_DAN_TIEP_NHAN_8.1.9.md`, `dist/` | PROJECT_MEMORY mục 3 (8 file xung đột), mục 5 bước 1. BACKLOG: BL101. Nhánh PR 1: `HUONG_DAN_PHAT_HANH.md` mục 3A (nâng 8.1.4 lên 8.1.9), `PROGRESS.md` mục "Chunk 5R" (việc của admin, khác biệt database được phép, giới hạn), BACKLOG BL150 đến BL175 |
 | Kế hoạch v9 và email SES | `v8/plan/KE_HOACH_V9_CHI_TIET.md`; `v8/plan/KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`; `v8/plan/P0_BUOC_TUNG_BUOC.md`; `v8/AGENTS.md`; `v8/BACKLOG.md` | Kế hoạch chi tiết: điểm nghẽn, kiến trúc, sprint. Bản 2: giá, điều phối Claude, Codex, Gemini. P0: cài SES từng bước. BACKLOG: BL70 đến BL85. Code SES chưa vào main: bản vá ở `handoff/EMAIL_SES_RESEND/` trên GitHub (không có trong project) |
 | Làm bằng Claude Code trên GitHub | `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`; `v8/CLAUDE.md`; `v8/README.md` | Hướng dẫn: mục 1 đến 4. CLAUDE.md: mục "Làm việc bằng Claude Code". README: Cấu trúc, Lệnh. Repo `s3894288/thaiput_v8.1.4`: main là 8.1.4 (đã đồng bộ với project 27/11); nhánh `claude/wizardly-gates-8xzfbn` (PR 1, chưa gộp) là 8.1.9, có BACKLOG và PROGRESS riêng. Xem `v8/PROJECT_MEMORY.md` mục 3 |
 | Dựng lại repo trong chat | `v8/repo/BOOTSTRAP.md`; `v8/repo/SRC_BUNDLE.txt`; `v8/repo/TEST_BUNDLE.txt` | BOOTSTRAP: mục 1 (giải bundle, cài, chạy test) và mục 4 (cuối việc: đóng lại bundle). Chỉ đưa bundle cho công cụ giải, không đọc vào chat |
@@ -39,10 +40,10 @@ Tổng cộng **40 file** trong project. Cỡ tính bằng KB (1 KB = 1.024 byte
 
 | Đường dẫn | Nội dung | Cỡ (KB) | Khi nào đọc | Lưu ý |
 |---|---|---:|---|---|
-| `v8/PROJECT_MEMORY.md` | Bàn giao giữa các chat: trạng thái hiện tại, việc kế tiếp, luật làm việc (mới 27/11, thay KHOI_DONG_CHAT_MOI.md) | 21 | Đầu mọi chat mới, luôn đọc trước | Cập nhật ở cuối mỗi việc |
+| `v8/PROJECT_MEMORY.md` | Bàn giao giữa các chat: trạng thái hiện tại, việc kế tiếp, luật làm việc (mới 27/11, thay KHOI_DONG_CHAT_MOI.md) | 25 | Đầu mọi chat mới, luôn đọc trước | Cập nhật ở cuối mỗi việc |
 | `v8/HUONG_DAN_DOC_PROJECT.md` | File này: bản đồ các file trong project và cách đọc | 16 | Khi cần biết file nào chứa gì | Cập nhật khi thêm, xoá, đổi tên file |
-| `v8/PROGRESS.md` | Tiến độ từng chunk: làm gì, kết quả test, việc của admin, giới hạn còn lại | 75 | Đầu mọi việc code (chỉ phần đầu); tra lịch sử bằng tìm kiếm | Lớn; không đọc từ đầu tới cuối |
-| `v8/BACKLOG.md` | Câu hỏi chờ chốt, việc để sau, việc còn phải kiểm trên Google thật, mục đã chốt | 26 | Đầu mọi việc code; khi rà BACKLOG | Mục chưa duyệt chỉ ghi ở đây |
+| `v8/PROGRESS.md` | Tiến độ từng chunk: làm gì, kết quả test, việc của admin, giới hạn còn lại | 76 | Đầu mọi việc code (chỉ phần đầu); tra lịch sử bằng tìm kiếm | Lớn; không đọc từ đầu tới cuối |
+| `v8/BACKLOG.md` | Câu hỏi chờ chốt, việc để sau, việc còn phải kiểm trên Google thật, mục đã chốt | 28 | Đầu mọi việc code; khi rà BACKLOG | Mục chưa duyệt chỉ ghi ở đây |
 | `v8/AGENTS.md` | Luật làn khi Claude Code, Codex, Gemini CLI cùng làm trên repo (từ nhánh PR 2) | 2 | Khi dùng nhiều công cụ AI trên GitHub | Đọc sau CLAUDE.md |
 | `v8/CLAUDE.md` | Luật kỹ thuật đánh số, quy ước làm việc, cách làm bằng Claude Code | 29 | Trước khi sửa code | Bản trên GitHub cũng là file này |
 | `v8/README.md` | Giới thiệu repo: cấu trúc thư mục, lệnh Node, cách đưa code lên Apps Script | 5 | Lần đầu làm quen với repo |  |
@@ -50,7 +51,7 @@ Tổng cộng **40 file** trong project. Cỡ tính bằng KB (1 KB = 1.024 byte
 | `v8/HUONG_DAN_PHAT_HANH.md` | Phát hành, cập nhật, quay lui; nâng STAGING lên 8.1.4 (mục 3) | 18 | Khi dán code lên STAGING hoặc quay lui | Mục 6 go live chưa viết lại |
 | `v8/HUONG_DAN_THU_TAI.md` | Thử tải trên STAGING: chuẩn bị, mỗi lượt thử, dọn, an toàn | 8 | Khi thử tải | Chỉ chạy trên STAGING |
 | `v8/HUONG_DAN_TRIEN_KHAI_WORKSPACE.md` | Triển khai trên Google Workspace: 2 môi trường, dựng STAGING mới, chạy thử đầu cuối, sự cố, email | 43 | Khi dựng môi trường mới hoặc xử lý sự cố hệ thống | Lớn, chỉ tra theo mục |
-| `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md` | Đưa repo lên GitHub, mở bằng Claude Code, đưa code lên Apps Script (dán tay hoặc clasp) | 5 | Khi làm việc bằng Claude Code trên GitHub |  |
+| `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md` | Đưa repo lên GitHub, mở bằng Claude Code, đưa code lên Apps Script (dán tay hoặc clasp) | 6 | Khi làm việc bằng Claude Code trên GitHub |  |
 | `v8/THIET_KE_GIAO_DIEN.md` | Thiết kế giao diện 19/10: màu, chữ, khối | 3 | Khi sửa giao diện | Thiết kế cũ, kiểm lại với code |
 | `v8/CLEANUP_REPORT.md` | Báo cáo dọn dẹp project ngày 30/10 (bản 8.0.10) | 17 | Chỉ khi cần biết file v6 cũ đã bỏ và vì sao | Nhắc tới thư mục archive/ đã xoá khỏi project 27/11 |
 

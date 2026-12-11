@@ -1,8 +1,10 @@
 # PROJECT_MEMORY · Bàn giao dự án thaiput v8 (đọc đầu tiên ở mọi chat mới)
 
-*Bản 28/11/2026 (lần 3). Dành cho Claude ở chat mới trong project "Thai Class". Lưu tại `v8/PROJECT_MEMORY.md`.*
+*Bản 12/12/2026 (lần 4). Dành cho Claude ở chat mới trong project "Thai Class". Lưu tại `v8/PROJECT_MEMORY.md`.*
 
 ## Thay đổi so với bản trước
+
+**Lần 4 (12/12):** anh chốt lộ trình 3 bước (mục 5): thử 8.1.9 trên STAGING, xanh thì gộp PR 1 vào main; rồi kế hoạch v9; rồi Claude Code chạy trên máy anh. BL99 đã quyết. Nhánh: anh tự xoá `dong-bo-27-11`, `gop-814-28-11`; lỡ xoá `Merge-814-at-28Nov` ngày 05/12, Alex tạo lại đúng commit cũ; `backup_pr1` là bản sao PR 1 do anh tạo; `claude/hopeful-galileo-xa1dv9` giữ tới khi anh ra lệnh. Chạy lại test PR 1 (xanh) và thử gộp trên giấy: xung đột chỉ ở 8 file tài liệu và CI. Sửa mục 3, 4, 5, 6, 9.
 
 **Lần 3 (28/11):** gộp tài liệu nhánh PR 2 vào main (kế hoạch v9, `AGENTS.md`, `handoff/EMAIL_SES_RESEND/`), giữ code 8.1.4; 16 câu BACKLOG của PR 2 giữ số gốc BL70 đến BL85; tạo nhánh `Merge-814-at-28Nov`; đóng PR 2; xoá 3 nhánh thừa bị proxy chặn, anh tự xoá (BL100). Sửa mục 3, 4, 5, 6.
 
@@ -35,22 +37,25 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 5. Chỉ khi sửa code: `v8/CLAUDE.md` (các luật đánh số và mục "Quy ước làm việc") và `v8/repo/BOOTSTRAP.md`.
 6. Chỉ khi cần tra: `v8/docs/01_QUYET_DINH_50_CAU.md` (quyết định nghiệp vụ), `v8/docs/03_KICH_BAN_TEST_40.md` (không tự sửa kết quả mong đợi để test qua; chỉ đổi khi anh duyệt, luật 15 trong `CLAUDE.md`), `v8/HUONG_DAN_VAN_HANH.md`. Không đọc `v8/dist/` và hai bundle trừ khi cần tra (rất lớn).
 
-## 3. Trạng thái tại 28/11/2026
+## 3. Trạng thái tại 12/12/2026
 
 *Mục này và mục 5 phải được cập nhật ở cuối mỗi việc (xem mục 7).*
 
-* **Bản code hiện tại: 8.1.4** (`src/Config.gs` VERSION '8.1.4'). Sub chunk 5Q phần A (gửi email cố định bằng GmailApp qua `src/MailTransport.gs`, bỏ MailFix) xong 02/11/2026. Ngày 12/11, 27/11 và 28/11 chỉ đồng bộ file và tài liệu, không đổi code.
-* **Kết quả test 8.1.4 (chạy lại 12/11, 27/11 và 28/11/2026):** hàm thuần 34/34, kịch bản 46/46, tích hợp 134/134, giao diện 48/48, thử tải 2/2. `dist/` dựng lại trùng `src/`.
-* **Code đã giao:** `dist/Code.gs`, `dist/Index.html`, `dist/appsscript.json`, `dist_google_login/` (dự án phụ đăng nhập Google). Hai bundle `v8/repo/SRC_BUNDLE.txt` (56 file) và `v8/repo/TEST_BUNDLE.txt` (13 file) là bản dự phòng, đóng lại 12/11.
-* **Repo GitHub `s3894288/thaiput_v8.1.4` (28/11):** đích là 3 nhánh dưới đây; còn 3 nhánh thừa chưa xoá được (`dong-bo-27-11`, `gop-814-28-11`, `claude/hopeful-galileo-xa1dv9`: proxy chặn, anh tự xoá, BL100).
-  * **`main` = 8.1.4**, nguồn chuẩn: đồng bộ với project qua PR 3 (27/11), gộp tài liệu nhánh PR 2 ngày 28/11 qua PR 4. Có kế hoạch v9 (`plan/KE_HOACH_V9_CHI_TIET.md`, `plan/KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`, `plan/P0_BUOC_TUNG_BUOC.md`), `AGENTS.md` (luật làn Claude, Codex, Gemini), `handoff/EMAIL_SES_RESEND/` (bản vá code SES 8.1.5 CHƯA áp).
-  * **`Merge-814-at-28Nov`:** bản chụp main ngay sau lần gộp 28/11. Không làm việc trên nhánh này.
-  * **Nhánh `claude/wizardly-gates-8xzfbn` (PR 1, nháp, CHƯA gộp) = 8.1.9:** đã làm 5O (8.1.5, 8.1.6: giao diện đen trắng, khung email mới), 5N (8.1.7: tô màu Sheets, "Đã xử lý (giữ nguyên)", báo buổi kẹt Chờ đổi tutor), bản vá 8.1.8 (viền đỏ đúng ô nhập sai, bảng màu vào hướng dẫn), 5R (gộp dòng trùng EMAIL_TEMPLATES và CONTENT, ô QR chuyển khoản, tăng tốc tải, tóm tắt thay đổi sau nâng cấp). Soát chéo PASS. Alex chạy test nhánh này 27/11: 34/34, 46/46, 228/228, 71/71, 2/2. Chưa kiểm trên Google thật. Nhánh có BACKLOG riêng (55 câu chờ, từ 28/11 dùng số BL150 đến BL175) và `HUONG_DAN_TIEP_NHAN_8.1.9.md`. Nhánh này vẫn có người làm: 28/11 sáng có 2 commit chuẩn bị gộp với PR 2 (BL169 của nhánh đó). Xem BL99.
-  * **Nhánh `claude/hopeful-galileo-xa1dv9` (PR 2):** đã lấy hết tài liệu vào main; PR 2 được mở lại sáng 28/11, đóng lại sau khi gộp. Nhánh chờ anh xoá (BL100). Code SES còn trong `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch` và trong lịch sử PR 2 trên GitHub. Đợt SES này tên **5S** (đổi 28/11), khác 5R của nhánh 8.1.9.
-  * Repo vẫn **Public** (kiểm 28/11): chuyển Private bị proxy chặn, anh tự làm (BL98).
-* **STAGING và PRODUCTION:** chưa tách tới hết chunk 5. Mọi bản chỉ dán vào STAGING. Go live ở chunk 6 (`plan/KE_HOACH_5J_5P.md` mục 5).
-* **BACKLOG còn 52 câu chờ anh** (mục A 48, mục B 4), theo số liệu 28/11. Mới nhất: BL100 (xoá 3 nhánh thừa), BL70 đến BL85 (kế hoạch v9 và email SES, từ nhánh PR 2, giữ số gốc), BL99 (nhánh 8.1.9 chưa gộp), BL98 (repo Public), BL96 (admin chưa mở được giờ rảnh hộ tutor). Số giữa các nhánh: main BL01 đến BL85 và BL96 đến BL99; nhánh 8.1.9 BL150 đến BL175. Câu mới của main bắt đầu từ **BL101**.
-* **Việc của anh trên Google:** các file không ghi anh đã dán 8.1.4 lên STAGING chưa. Hỏi anh trước khi giả định.
+* **Code trên main: 8.1.4** (`src/Config.gs` VERSION '8.1.4'), 5Q phần A (email cố định bằng GmailApp qua `src/MailTransport.gs`) xong 02/11. Từ 12/11 tới 12/12 chỉ đồng bộ tài liệu, không đổi code main. Test 8.1.4 (chạy lại tới 28/11): 34/34, 46/46, 134/134, 48/48, 2/2.
+* **Code mới nhất: 8.1.9 trên nhánh PR 1** (`claude/wizardly-gates-8xzfbn`, nháp, CHƯA gộp; VERSION_DATE 14/11/2026). Gồm 5O (8.1.5, 8.1.6: giao diện đen trắng, khung email mới), 5N (8.1.7: tô màu Sheets, "Đã xử lý (giữ nguyên)", báo buổi kẹt Chờ đổi tutor), 8.1.8 (viền đỏ đúng ô nhập sai, bảng màu vào hướng dẫn), 5R (gộp dòng trùng EMAIL_TEMPLATES và CONTENT, ô QR chuyển khoản, tăng tốc tải, tóm tắt sau nâng cấp, tab RELEASE_LOG). Soát chéo PASS (15/11). **Test chạy lại 12/12:** 34/34, 46/46, tích hợp 228/228, giao diện 71/71, thử tải 2/2; `dist/` dựng lại trùng `src/`. **Chưa chạy trên Google thật.** Nhánh có BACKLOG riêng (55 câu chờ, số BL150 đến BL175), `HUONG_DAN_TIEP_NHAN_8.1.9.md`, và bản 8.1.9 của `HUONG_DAN_PHAT_HANH.md` (mục 3A: nâng 8.1.4 lên 8.1.9), `HUONG_DAN_VAN_HANH.md`, `THIET_KE_GIAO_DIEN.md`, `CLAUDE.md` (thêm luật 58, 59).
+* **Thử gộp PR 1 vào main trên giấy (12/12, `git merge-tree`):** KHÔNG xung đột ở `src/` và `test/`. Xung đột ở 8 file: `.github/workflows/test.yml`, `.gitignore`, `THIET_KE_GIAO_DIEN.md` (hai bên cùng thêm), `BACKLOG.md`, `CLAUDE.md`, `HUONG_DAN_VAN_HANH.md`, `PROGRESS.md`, `README.md`. Main có 8 commit PR 1 chưa có (tài liệu 27/11 đến 28/11, kế hoạch v9, PROJECT_MEMORY); PR 1 có 31 commit main chưa có. Cách giải đề xuất: hướng dẫn và CLAUDE.md lấy bản 8.1.9 rồi chép lại phần main thêm sau (CLAUDE.md quy ước 6, 7; workflow CI có cache npm và `npm run build`); BACKLOG gộp hợp (main BL01 đến BL100, PR 1 BL150 đến BL175); PROGRESS xếp theo ngày.
+* **Repo GitHub `s3894288/thaiput_v8.1.4` (12/12), 5 nhánh:**
+  * `main` = 8.1.4, nguồn chuẩn. Có kế hoạch v9 (`plan/KE_HOACH_V9_CHI_TIET.md`, `plan/KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`, `plan/P0_BUOC_TUNG_BUOC.md`), `AGENTS.md`, `handoff/EMAIL_SES_RESEND/` (bản vá SES CHƯA áp).
+  * `Merge-814-at-28Nov` = bản chụp main tại commit `6bb14bc`. Anh lỡ xoá 05/12 lúc 10:16, Alex tạo lại đúng commit đó cùng ngày. Không làm việc trên nhánh này.
+  * `claude/wizardly-gates-8xzfbn` (PR 1) = 8.1.9, commit `1090a22`.
+  * `backup_pr1` = bản sao PR 1 do anh tạo (cùng commit `1090a22`), giữ để an toàn trước khi thử và gộp. Không xoá.
+  * `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng, SES, đợt tên **5S**): tài liệu đã gộp vào main 28/11; code SES còn trong nhánh và `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch`. **Giữ tới khi anh ra lệnh xoá.**
+  * `dong-bo-27-11`, `gop-814-28-11`: anh đã tự xoá (05/12).
+  * Repo vẫn **Public** (BL98, anh tự chuyển).
+* **Giới hạn quyền GitHub của phiên Claude trên đám mây:** tạo nhánh, đẩy commit, mở, gộp, đóng PR thì được; xoá nhánh và đổi cài đặt repo (Private) bị proxy chặn (lỗi 403), thử lại vô ích. Claude Code chạy trên máy anh không qua proxy này. Lỡ xoá nhánh: bấm Restore ngay trên trang Branches, hoặc nhờ Alex tạo lại theo lịch sử nhánh (API `repos/.../activity?ref=refs/heads/<nhánh>` cho commit cuối).
+* **STAGING và PRODUCTION:** chưa tách tới hết chunk 5. Mọi bản chỉ dán STAGING. Go live ở chunk 6 (`plan/KE_HOACH_5J_5P.md` mục 5).
+* **BACKLOG main còn 52 câu chờ anh** (mục A 48, mục B 4), số liệu 12/12: BL99 đã quyết (chuyển sang "Đã chốt"), thêm BL101 (thử 8.1.9 trên STAGING rồi gộp PR 1); BL100 còn mở (chờ lệnh xoá `claude/hopeful-galileo-xa1dv9`). Số giữa các nhánh: main BL01 đến BL85 và BL96 đến BL101; nhánh 8.1.9 BL150 đến BL175. Câu mới của main bắt đầu từ **BL102**.
+* **Bản đang chạy trên STAGING:** không file nào ghi. Hỏi anh (8.0.10 hay 8.1.4) trước bước 1 mục 5.
 
 ## 4. Dòng thời gian quyết định và việc đã xong
 
@@ -63,20 +68,34 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **27/11 tối:** anh lệnh làm các việc bị chặn. Đồng bộ main qua PR 3 (đã gộp). Phát hiện 2 PR cũ từ phiên Claude Code mà tài liệu project chưa biết: PR 1 (8.1.9) và PR 2 (8.1.5 SES). Anh chốt: giữ main 8.1.4, không đụng nhánh khác, đóng PR 2 giữ nhánh. Chuyển Private bị chặn. Đánh số lại BL96, BL97, BL98; thêm BL99.
 
 * **28/11:** anh lệnh gộp nhánh PR 2 vào main thành bản 8.1.4 cập nhật. Alex phát hiện PR 2 có đổi code (8.1.5 SES, quyền `script.external_request`, `test/unit.js` viết lại); anh chốt chỉ lấy tài liệu, giữ code 8.1.4. Trong lúc làm, 2 nhánh PR có commit mới cùng sáng (PR 2 đổi tên chunk SES thành 5S, PR 1 đổi số BACKLOG sang BL150 đến BL175), nên giữ số gốc BL70 đến BL85 của PR 2. Gộp qua PR 4 (GitHub Actions xanh); tạo `Merge-814-at-28Nov`; đóng PR 2. Xoá 3 nhánh thừa bị proxy chặn bằng cả git lẫn API (lỗi 403), ghi BL100 cho anh tự xoá. Nhánh 8.1.9 (PR 1) không đụng.
+* **05/12:** "Try again": xoá nhánh vẫn bị chặn (403). Đồng bộ project (40 file và 2 bundle), memory. Anh tự xoá `dong-bo-27-11`, `gop-814-28-11`; lỡ xoá `Merge-814-at-28Nov`, Alex tạo lại đúng commit `6bb14bc`.
+* **12/12:** anh xác nhận `backup_pr1` do anh tạo; `claude/hopeful-galileo-xa1dv9` chờ lệnh. Anh chốt lộ trình 3 bước (mục 5), BL99 đã quyết: thử 8.1.9 trên STAGING trước, xanh hết thì gộp vào main. Alex chạy lại test PR 1 (xanh) và thử gộp trên giấy (mục 3). Chưa làm bước nào của lộ trình, chờ lệnh.
 
 ## 5. Việc còn tồn, xếp theo thứ tự làm
 
 Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nhắc.
 
-1. **Hỏi anh đã dán 8.1.4 lên STAGING chưa** (`HUONG_DAN_PHAT_HANH.md` mục 3, nâng thẳng từ 8.0.10, khoảng 45 phút). KHÔNG có file nào ghi anh đã làm. Chat sau phải hỏi. Nếu chưa, cài đăng nhập Google cho admin chỉ khi menu 2 báo chưa cài (`HUONG_DAN_VAN_HANH.md` Phần M, `HUONG_DAN_PHAT_HANH.md` mục 3.6).
-2. **Quyết BL99 trước, rồi mới 5N, 5O.** 5N và 5O ĐÃ LÀM trên nhánh 8.1.9 (PR 1, chưa gộp). Làm lại trên main là làm trùng việc. Hỏi anh: gộp PR 1 (sau khi diễn tập trên bản sao STAGING) hay làm lại. Nếu làm lại trên main: **5N rồi 5O**, theo `plan/KE_HOACH_5J_5P.md` mục 2. 5N (tô màu Sheets, lựa chọn "Đã xử lý", báo buổi kẹt PENDING_REASSIGN) chặn bởi BL13. 5O (giao diện đen trắng, email HTML mới, viền đỏ đúng ô nhập sai) chặn bởi BL08, BL09, BL22. Chỉ bắt đầu khi anh ra lệnh đúng tên sub chunk. Câu chặn chưa được trả lời thì làm theo đề xuất trong BACKLOG, ghi rõ trong PROGRESS, giữ dòng đó ở BACKLOG.
-3. **Sau 5N, 5O: nhắc anh rà toàn bộ `BACKLOG.md`** (anh chốt 02/11).
-4. **BL96 và phần còn lại của 5Q** (`BACKLOG.md` mục A). BL96 chờ anh duyệt (không code khi chưa duyệt, vì đổi quyền mở giờ). BL69 (bảng hạn mức 5 dòng, kiểm thư tới 5 loại hộp thư; đề xuất làm cùng 5N), BL51 (phát hiện thư bị trả về), BL64 (chế độ Gmail API). BL65 đến BL68 là quyết định đã làm trong 8.1.4, chờ anh duyệt.
-5. **Hướng dẫn bản thử song song để cập nhật code** (anh yêu cầu 02/11, chưa làm, chưa có file). Nền để đọc: `HUONG_DAN_PHAT_HANH.md` mục 3.
-6. **Hướng dẫn go live chunk 6** (chưa viết). Đọc `plan/KE_HOACH_5J_5P.md` mục 5, `plan/LO_TRINH_V8_TOI_CUOI.md`, `BACKLOG.md` BL52.
-7. **GitHub:** main đã đồng bộ (BL97 xong), tài liệu PR 2 đã gộp (28/11). Còn: anh xoá 3 nhánh thừa (BL100: tab Code, Branches, thùng rác), chuyển repo sang Private (BL98: Settings, Danger Zone, Change visibility, Make private), quyết nhánh 8.1.9 (BL99), quyết email SES (BL80: áp bản vá theo `handoff/EMAIL_SES_RESEND/README.md` mục 3) và kế hoạch v9 (BL70 đến BL85).
-8. **Đề xuất chờ anh duyệt từ 13/11:** khi sửa code trong chat bằng bundle (không qua GitHub) thì cuối việc phải báo anh "GitHub chưa có bản này" và gửi file đổi. Xem mục 6 của file này.
-9. **Số phiên bản kế tiếp trên main:** KHÔNG dùng 8.1.5 đến 8.1.9: nhánh 8.1.9 đã dùng 8.1.5 đến 8.1.9, đợt SES 5S đã dùng 8.1.5 cho việc khác. Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ. Gộp PR 1 thì main thành 8.1.9 và làm tiếp từ 8.1.10; làm lại trên main thì đề xuất 8.2.0. Báo anh khi làm.
+**Lộ trình anh chốt 12/12 (chưa có lệnh làm bước nào):**
+
+1. **Thử 8.1.9 (PR 1) trên STAGING; xanh hết thì gộp vào main** (BL101). Main khi đó là 8.1.9.
+   * Trước tiên hỏi anh STAGING đang chạy bản nào. Đang 8.0.10: nâng lên 8.1.4 trước (`HUONG_DAN_PHAT_HANH.md` mục 3 của main, khoảng 45 phút), rồi mới lên 8.1.9; hướng dẫn chỉ viết hai bước này, nâng thẳng 8.0.10 lên 8.1.9 chưa được thử.
+   * Nâng 8.1.4 lên 8.1.9: `HUONG_DAN_PHAT_HANH.md` mục 3A của nhánh PR 1 (khoảng 30 phút), tóm tắt 10 bước ở `PROGRESS.md` nhánh PR 1, mục "Chunk 5R", "Việc của admin". Điểm chính: bảo trì chỉ xem và sao lưu ngay; dán `dist/Code.gs`, `dist/Index.html` (appsscript.json KHÔNG đổi); chạy menu 2 TRƯỚC menu 1; menu 1 bấm MỘT lần rồi chờ hộp thoại (BL174); đọc dòng "CHÚ Ý QUAN TRỌNG", "CẢNH BÁO", "CÒN DỞ"; mỗi key EMAIL_TEMPLATES còn đúng một dòng; tải ảnh QR (PNG 600 x 600, dưới 300 KB) vào `BANK_QR_IMAGE`, chạy lại menu 2; Triển khai bằng sửa bản cũ; thử trên điện thoại và máy tính, quét QR bằng app ngân hàng thật.
+   * Danh sách khác biệt database được phép khi nâng (10 tab): `PROGRESS.md` nhánh PR 1 mục "Nâng cấp từ 8.1.4". Gì ngoài danh sách là lỗi.
+   * Phải kiểm trên Google thật vì bộ mô phỏng không kiểm được: Drive đọc ảnh QR bằng tài khoản web app; giới hạn CacheService; `setProperties` ghi nhiều khoá một lần; khoá thật và giới hạn 6 phút; ô bắt đầu bằng `= + - @` sau khi gộp key; sắp xếp hay xoá dòng CONFIG có kích hoạt trigger sửa tay; email tóm tắt hiển thị ở Gmail web, Gmail điện thoại, Outlook. Đo tốc độ bằng menu Đo tốc độ trước và sau.
+   * Câu nên quyết trước khi gộp: BL156 của nhánh PR 1 (chữ chuyển khoản tự mâu thuẫn: dòng đậm bảo ghi số điện thoại, web và email vẫn đưa mã chuyển khoản), BL174 (cuộc đua bấm menu 1 hai lần), BL169 (PR 1 và PR 2 SES cùng dùng số 8.1.5).
+   * Gộp: qua pull request, giải 8 file xung đột như mục 3, test xanh, GitHub Actions xanh. Sau gộp: cập nhật project (dist 8.1.9, hướng dẫn 8.1.9, 2 bundle), memory, PROJECT_MEMORY; số kế tiếp 8.1.10.
+2. **Kế hoạch v9: nâng hệ thống sang nền tảng cao cấp hơn** (BL70 đến BL85 chưa duyệt; `plan/KE_HOACH_V9_CHI_TIET.md`, `plan/KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`, `plan/P0_BUOC_TUNG_BUOC.md`). Viết khi main còn 8.1.4 và giả định đã có SES: sau khi gộp 8.1.9 phải rà lại kế hoạch cho khớp (số phiên bản, BL80 email SES, BL85 `test/unit.js`).
+3. **Claude Code chạy trên máy anh (CLI) với repo GitHub, làm theo kế hoạch v9.** Nền: `HUONG_DAN_GITHUB_CLAUDE_CODE.md`, `AGENTS.md`, `CLAUDE.md` mục "Làm việc bằng Claude Code". Trên máy anh không có proxy chặn xoá nhánh. Cần: Node 22, git, đăng nhập GitHub, `.clasp.json` trỏ dự án STAGING (không commit).
+
+**Việc khác còn tồn:**
+
+4. **Rà toàn bộ `BACKLOG.md` với anh** (anh chốt 02/11: sau 5N, 5O). 5N, 5O đã làm trên PR 1, nên tới lượt; hợp nhất làm cùng lúc gộp PR 1 để rà cả BL150 đến BL175.
+5. **BL96 và phần còn lại của 5Q** (BL69, BL51, BL64; BL65 đến BL68 chờ duyệt). BL96 không code khi chưa duyệt (đổi quyền mở giờ).
+6. **Hướng dẫn bản thử song song để cập nhật code** (anh yêu cầu 02/11, chưa làm). Nền: `HUONG_DAN_PHAT_HANH.md` mục 3.
+7. **Hướng dẫn go live chunk 6** (chưa viết). Đọc `plan/KE_HOACH_5J_5P.md` mục 5, `plan/LO_TRINH_V8_TOI_CUOI.md`, BL52. Còn 5P (soát tổng, thử tải lại) chưa làm.
+8. **GitHub:** anh chuyển repo sang Private (BL98: Settings, Danger Zone, Change visibility); lệnh xoá `claude/hopeful-galileo-xa1dv9` khi anh muốn (BL100). Đề xuất bật Settings, General, "Automatically delete head branches" và luật Restrict deletions cho `main`, `Merge-814-at-28Nov`, `backup_pr1` (chưa duyệt).
+9. **Đề xuất chờ anh duyệt từ 13/11:** sửa code trong chat bằng bundle (không qua GitHub) thì cuối việc báo anh "GitHub chưa có bản này" và gửi file đổi.
+10. **Số phiên bản:** gộp PR 1 thì main là 8.1.9, làm tiếp từ 8.1.10. Không dùng lại 8.1.5 đến 8.1.9 (PR 1 đã dùng; đợt SES 5S cũng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
 
 ## 6. Khi cần sửa code
 
@@ -114,6 +133,8 @@ Các bước 1, 2, 4, 5 dưới đây dành cho việc làm trong chat (Đườn
 ## 9. Chỗ tài liệu còn lệch (biết trước để khỏi vấp)
 
 * Bảng phiên bản ở `plan/KE_HOACH_5J_5P.md` mục 1 (5N 8.1.1, 5O 8.2.0, 5P 8.2.1, 5Q 8.2.2) là số cũ, 8.1.1 đã dùng cho 5J, 8.1.4 cho 5Q phần A. Nội dung 5Q trong plan là bản gốc, phần đã làm xem PROGRESS mục 5Q.
+* Project (`v8/`) phản ánh main 8.1.4. Bản 8.1.9 (code, BACKLOG BL150 đến BL175, hướng dẫn 8.1.9) chỉ có trên nhánh PR 1 và `backup_pr1` của GitHub, chưa đưa vào project. Cần đọc thì lấy từ GitHub, không đoán.
+* `plan/KE_HOACH_V9_*.md` và `plan/P0_BUOC_TUNG_BUOC.md` viết trên nhánh PR 2: lịch ngày và số phiên bản trong đó đã cũ (xem ghi chú gộp ở đầu mỗi file).
 * Memory chỉ để tham khảo, file project thắng.
 
 ## 10. Nếu bí
@@ -124,7 +145,7 @@ Hỏi anh một câu ngắn, kèm 2 đến 3 phương án để anh chọn. Khô
 
 Ba câu đầu tiên mẫu:
 
-* "Đọc v8/PROJECT_MEMORY.md rồi làm 5N."
+* "Đọc v8/PROJECT_MEMORY.md rồi hướng dẫn anh thử 8.1.9 trên STAGING (lộ trình bước 1)."
 * "Đọc v8/PROJECT_MEMORY.md rồi cho anh biết tình hình, chưa làm gì."
 * "Đọc v8/PROJECT_MEMORY.md rồi rà BACKLOG với anh."
 
