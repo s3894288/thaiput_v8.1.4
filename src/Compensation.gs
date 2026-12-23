@@ -69,7 +69,8 @@ function recomputeCompFor_(sid, actor, opts) {
     var ctx = Object.assign({}, ctx0, {
       next: succ && succ.status === PKG_STATUS.QUEUED ? { end: succ.end_date, dates: bks.filter(function (b) { return String(b.sp_id) === String(succ.sp_id) && b.date instanceof Date && bookingDeducts_(b); }) } : null,
       nextStarted: !!succ && succ.status !== PKG_STATUS.QUEUED,
-      prevEnd: opts.adminEdit === sp0.sp_id && opts.oldEnd ? opts.oldEnd : null
+      prevEnd: opts.adminEdit === sp0.sp_id && opts.oldEnd ? opts.oldEnd : null,
+      adminEdit: opts.adminEdit === sp0.sp_id
     });
     var plan = pkgPlan_(sp, def, bks, ctx), patch = plan.patch;
     if (sp !== sp0) patch = Object.assign({ start_date: sp.start_date, start_date_locked: sp.start_date_locked }, patch || {});
@@ -166,9 +167,11 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
       logActivity_(actor, 'COMP_RETRACTED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days, end: end ? dateKey_(end) : '' });
     } else if (ev.type === 'COMP_ON_EXPIRED') {
       logActivity_(actor, 'COMP_ON_EXPIRED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days });
+      var whyVi = ev.unlocked ? 'đã hết hạn trước khi ngày bắt đầu được chốt' : 'đã hết hạn quá ' + cfg_('COMP_REOPEN_DAYS') + ' ngày hoặc gói sau đã chạy';
+      var whyEn = ev.unlocked ? 'expired before its start date was fixed' : 'expired over ' + cfg_('COMP_REOPEN_DAYS') + ' days ago or the next package already started';
       notify_('COMP_ON_EXPIRED', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
-        message: 'Buổi ' + whenVi + ' của ' + name + ' được bù (' + ev.days + ' ngày) nhưng gói ' + sp.sp_id + ' đã hết hạn quá ' + cfg_('COMP_REOPEN_DAYS') + ' ngày hoặc gói sau đã chạy: hệ thống không tự cộng. Cộng tay ở cột comp_days_admin nếu cần.',
-        message_en: 'Lesson ' + whenEn + ' of ' + name + ' is compensated (' + ev.days + ' day(s)) but package ' + sp.sp_id + ' expired over ' + cfg_('COMP_REOPEN_DAYS') + ' days ago or the next package already started: not added automatically. Add by hand in comp_days_admin if needed.' });
+        message: 'Buổi ' + whenVi + ' của ' + name + ' được bù (' + ev.days + ' ngày) nhưng gói ' + sp.sp_id + ' ' + whyVi + ': hệ thống không tự cộng. Cộng tay ở cột comp_days_admin nếu cần.',
+        message_en: 'Lesson ' + whenEn + ' of ' + name + ' is compensated (' + ev.days + ' day(s)) but package ' + sp.sp_id + ' ' + whyEn + ': not added automatically. Add by hand in comp_days_admin if needed.' });
     } else if (ev.type === 'COMP_RETRACT_BLOCKED') {
       if (!once('COMPBLK_' + b.booking_id + '_' + ev.days)) return;
       logActivity_(actor, 'COMP_RETRACT_BLOCKED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days, blockers: ev.blockers });

@@ -504,7 +504,7 @@ function cfgTwinText_(w, en) {
 function cfgKeyWarnings_() { return cfgKeyPlan_(table_('CONFIG').all()).twins.map(function (w) { return 'CONFIG: ' + cfgTwinText_(w, false); }); }
 
 /** Bỏ bộ đệm CONFIG dùng chung (CacheService); lần đọc sau mở lại tab. Không đụng bộ nhớ của lần chạy hiện tại. */
-function dropConfigCache_() { try { var c = CacheService.getScriptCache(); c.put('cfg_ver', String(Date.now()) + Math.floor(Math.random() * 1000), 21600); c.remove(cfgCacheKey_()); } catch (e) { } }
+function dropConfigCache_() { try { var c = CacheService.getScriptCache(); c.put('cfg_ver', Utilities.getUuid(), 21600); c.remove(cfgCacheKey_()); } catch (e) { } }
 
 /** Quên CONFIG đã đọc trong lần chạy này (lần đọc sau lấy từ bộ đệm dùng chung nếu còn). */
 function clearConfigMemory_() { CFG_CACHE_ = null; NOTIFY_RULES_CACHE_ = null; }

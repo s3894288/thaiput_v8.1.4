@@ -263,7 +263,7 @@ Lỡ dán mà chưa chạy menu 1: chạy menu 1 ngay. Lưu ý luật gói nối
 2. CONFIG `TUTOR_DEADLINE_AT` là `SAT 15`. META `APP_VERSION` là `8.1.10`.
 3. Trang quản trị → tab **Tutor** → chọn một tutor: có mục **Lịch dạy**.
 4. Trang tutor: sau hạn thì tuần kế tiếp báo đã chốt.
-5. Học viên có gói mua sẵn đang chờ mà gói trước đã hết lượt (ví dụ đã dùng đủ 2 buổi Trial): trang học viên và trang quản trị báo gói bắt đầu từ buổi đầu đặt bằng gói đó. Dòng trong Sheets được ghi lại ở lượt job mỗi giờ, hằng ngày hoặc thao tác kế tiếp.
+5. Học viên có gói mua sẵn đang chờ mà gói trước đã hết lượt (ví dụ đã dùng đủ 2 buổi Trial): trang học viên và trang quản trị báo gói bắt đầu từ buổi đầu đặt bằng gói đó. Dòng trong Sheets được ghi lại ở lượt job mỗi giờ, hằng ngày hoặc thao tác kế tiếp. Học viên có hai gói đang chờ mà gói trước chưa bắt đầu: gói sau cũng hiện chờ (`start_source` = `NEXT`), không còn tự chạy sau 30 ngày. Gói đã bị tự chạy chồng từ trước thì giữ nguyên, cần thì sửa `end_date`.
 6. **Email → Kiểm tra gửi email**: thư tới, đường gửi `GMAILAPP` (Resend chưa bật).
 7. Đặt thử một buổi bằng tài khoản thử rồi huỷ.
 

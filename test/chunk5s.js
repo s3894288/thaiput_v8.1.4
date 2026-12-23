@@ -59,6 +59,14 @@ function env5s(now) {
   c.cancel = (s, bookingId) => { c.api.clearDbCache_(); const r = c.api.cancelBookingFor_(s.id, bookingId, s.email); assert.ok(r.ok, 'huỷ ' + r.reason); };
   c.absent = (bookingId) => { c.api.clearDbCache_(); const r = c.api.adminMarkTutorAbsent_(bookingId, ADMIN, { confirm: true }); assert.ok(r.ok, 'vắng tutor ' + r.reason); };
   c.result = (bookingId, result) => { const b = c.bk(bookingId), r = c.api.submitSessionResultFor_(b.tutor_id, bookingId, result, 'tutor', {}); assert.ok(r.ok, result + ' ' + r.reason); };
+  /** Admin sửa một ô ở tab STUDENT_PACKAGES (đúng đường onEdit). */
+  c.editCell = (spId, col, value) => {
+    c.api.clearDbCache_();
+    const sheet = c.env.globals.SpreadsheetApp.openById('DB_STAGING_TEST').getSheetByName('STUDENT_PACKAGES');
+    const rg = sheet.getRange(c.sp(spId)._row, c.api.SCHEMA.STUDENT_PACKAGES.cols.indexOf(col) + 1);
+    rg.setValue(value);
+    return c.api.onEditInstallable({ range: rg, value: String(value), oldValue: '', user: { getEmail: () => ADMIN } });
+  };
   c.recompute = (s) => { c.api.clearDbCache_(); c.api.withLock_(() => { c.api.recomputeStudentPackages_(s.id, 'SYSTEM'); }); };
   c.cfgSet = (k2, v) => { c.api.clearDbCache_(); c.api.withLock_(() => { const tb = c.api.table_('CONFIG'), r = tb.byId(k2); if (r) tb.update(r, { value: v }); else tb.insert({ key: k2, value: v }); }); c.api.clearConfigCache_(); };
   return c;
@@ -405,6 +413,258 @@ module.exports = function (t) {
     assert.strictEqual(api.pkgChainPlan_([trial, Object.assign({}, queued, { status: 'ACTIVE' })], defs, bks, D(14, 10)).length, 0);
     assert.strictEqual(api.pkgChainPlan_([Object.assign({}, trial, { status: 'EXPIRED' }), queued], defs, bks, D(14, 10)).length, 0);
     assert.strictEqual(api.pkgChainPlan_([sp('C', 'PACK_12', D(1, 9), { sessions_total: 1 }), queued], defs, [{ sp_id: 'C', date: D(13, 10), status: 'CONFIRMED' }], D(14, 10)).length, 0);
+  });
+
+  // ═══ A8h. Gói trước ở MỌI trạng thái lúc mua, kể cả chưa bắt đầu (D13, soát vòng 1 F1) ═══
+  /** Đi từng ngày tới ngày n: job hằng ngày 06:00, buổi đã tới ngày thì tutor ghi Hoàn thành, job mỗi giờ. */
+  const runTo = (c, s, from, n) => {
+    for (let i = from; i <= n; i++) {
+      c.at(key(i) + ' 06:00'); c.api.clearDbCache_(); c.api.dailyJob();
+      c.at(key(i) + ' 11:00'); c.api.clearDbCache_();
+      c.api.studentBookings_(s.id).filter(b => b.status === 'CONFIRMED' && b.date <= day(i)).forEach(b => c.result(b.booking_id, 'COMPLETED'));
+      c.api.clearDbCache_(); c.api.hourlyJob();
+    }
+  };
+  const statesOf = (c, ids) => ids.map(id => c.state(id));
+
+  t('I284', '5S A8h: hai gói có số buổi mua trước buổi đầu: gói sau chờ, nối sau gói trước khi gói trước bắt đầu, không tự chạy theo lịch; gói trước hết lượt thì gói sau bắt đầu từ buổi đầu của nó, không mất buổi nào', () => {
+    const c = env5s(), s = c.student(), p1 = c.buy(s, 'PASS_10'), p2 = c.buy(s, 'PASS_20');
+    assert.deepStrictEqual(statesOf(c, [p1, p2]), ['INACTIVE|||', 'INACTIVE|||NEXT']);
+    c.ok(c.bookDays(s, [10, 13, 16]));
+    assert.deepStrictEqual(statesOf(c, [p1, p2]), ['ACTIVE|22/10|20/11|BOOKING', 'QUEUED|21/11|20/12|FIXED']);
+    runTo(c, s, 1, 35);   // qua mốc 30 ngày từ ngày mua
+    assert.deepStrictEqual(statesOf(c, [p1, p2]), ['ACTIVE|22/10|20/11|LOCKED', 'QUEUED|21/11|20/12|FIXED']);
+
+    // gói trước bắt đầu muộn, đặt 2 ngày một buổi: đủ 10 buổi mỗi gói, không buổi nào bị từ chối
+    const d = env5s(), u = d.student(), a = d.buy(u, 'PASS_10'), b = d.buy(u, 'PASS_10'), used = [];
+    let at = 1;
+    for (let i = 0; i < 20; i++) {
+      const n = 25 + i * 2;
+      runTo(d, u, at, n - 2); at = n - 1;
+      d.at(key(n - 1) + ' 11:00'); d.api.clearDbCache_();
+      used.push(d.spOf(d.ok(d.bookDays(u, [n]))[0].bookingId));
+    }
+    assert.deepStrictEqual(used, Array(10).fill(a).concat(Array(10).fill(b)));
+    assert.strictEqual(d.state(b).split('|')[1], dk(day(45)), 'gói sau bắt đầu từ buổi đầu tiên đặt bằng nó');
+  });
+
+  t('I285', '5S A8h: TRIAL rồi PASS_10, gói không giới hạn rồi gói có số buổi, ba gói mua cùng ngày trước buổi đầu: gói sau không chạy khi gói trước còn lượt; gói thứ ba theo gói thứ hai', () => {
+    const c = env5s(), a = c.student(), tr = c.buy(a, 'TRIAL'), p = c.buy(a, 'PASS_10');
+    assert.deepStrictEqual(statesOf(c, [tr, p]), ['INACTIVE|||', 'INACTIVE|||NEXT']);
+    c.at(key(26) + ' 10:00'); c.ok(c.bookDays(a, [27]));
+    assert.deepStrictEqual(statesOf(c, [tr, p]), ['ACTIVE|08/11|14/11|BOOKING', 'QUEUED|15/11|14/12|FIXED']);
+    runTo(c, a, 27, 31);   // qua mốc 30 ngày từ ngày mua: Trial còn 1 lượt, gói sau không chạy
+    assert.strictEqual(c.state(p), 'QUEUED|15/11|14/12|FIXED');
+    c.ok(c.bookDays(a, [33])); assert.strictEqual(c.state(p), 'INACTIVE|||NEXT', 'Trial hết lượt');
+    assert.strictEqual(c.spOf(c.ok(c.bookDays(a, [34]))[0].bookingId), p);
+    assert.strictEqual(c.state(p), 'ACTIVE|15/11|14/12|NEXT');
+
+    const d = env5s(), u = d.student(), two = d.buy(u, 'PASS_2W'), q = d.buy(u, 'PASS_10');
+    assert.deepStrictEqual(statesOf(d, [two, q]), ['INACTIVE|||', 'INACTIVE|||NEXT']);
+    d.ok(d.bookDays(u, [20]));
+    assert.deepStrictEqual(statesOf(d, [two, q]), ['ACTIVE|01/11|14/11|BOOKING', 'QUEUED|15/11|14/12|FIXED']);
+    runTo(d, u, 1, 31);
+    assert.strictEqual(d.state(q), 'QUEUED|15/11|14/12|FIXED', 'gói không giới hạn còn hạn');
+    const x = d.ok(d.bookDays(u, [32, 35]));
+    assert.deepStrictEqual(x.map(r => d.spOf(r.bookingId)), [two, q], 'trong hạn gói trước dùng gói trước, sau ngày cuối mới sang gói sau');
+
+    const e = env5s(), v = e.student(), ids = [e.buy(v, 'PASS_10'), e.buy(v, 'PASS_20'), e.buy(v, 'PASS_10')];
+    assert.deepStrictEqual(statesOf(e, ids), ['INACTIVE|||', 'INACTIVE|||NEXT', 'INACTIVE|||NEXT']);
+    e.ok(e.bookDays(v, [3]));
+    assert.deepStrictEqual(statesOf(e, ids), ['ACTIVE|15/10|13/11|BOOKING', 'QUEUED|14/11|13/12|FIXED', 'QUEUED|14/12|12/01|FIXED']);
+    const stable = () => { const s0 = statesOf(e, ids).join(); e.at(key(2) + ' 06:00'); e.api.clearDbCache_(); e.api.dailyJob(); e.api.hourlyJob(); e.api.dailyJob(); e.api.hourlyJob(); e.recompute(v); assert.strictEqual(statesOf(e, ids).join(), s0); };
+    stable();
+  });
+
+  t('I286', '5S A8h: gói trước tự kích hoạt sau 30 ngày; hết hạn khi còn lượt thì gói sau chạy ngay sau ngày cuối; huỷ hết buổi gói trước thì gói sau lại chờ; một lần gửi nhiều ngày trước khi gói trước bắt đầu', () => {
+    const c = env5s(), a = c.student(), p1 = c.buy(a, 'PASS_10'), p2 = c.buy(a, 'PASS_10');
+    runTo(c, a, 1, 29);
+    assert.deepStrictEqual(statesOf(c, [p1, p2]), ['INACTIVE|||', 'INACTIVE|||NEXT']);
+    runTo(c, a, 30, 30);
+    assert.deepStrictEqual(statesOf(c, [p1, p2]), ['ACTIVE|11/11|10/12|FIXED', 'QUEUED|11/12|09/01|FIXED']);
+    runTo(c, a, 31, 59);
+    assert.strictEqual(c.state(p2), 'QUEUED|11/12|09/01|FIXED');
+    runTo(c, a, 60, 62);
+    assert.deepStrictEqual(statesOf(c, [p1, p2]), ['EXPIRED|11/11|10/12|FIXED', 'ACTIVE|11/12|09/01|FIXED']);
+
+    const d = env5s(), u = d.student(), q1 = d.buy(u, 'PASS_10'), q2 = d.buy(u, 'PASS_10');
+    const r = d.ok(d.bookDays(u, [3]))[0];
+    assert.strictEqual(d.state(q2), 'QUEUED|14/11|13/12|FIXED');
+    d.cancel(u, r.bookingId);
+    assert.deepStrictEqual(statesOf(d, [q1, q2]), ['INACTIVE|||', 'INACTIVE|||NEXT'], 'gói trước chưa bắt đầu: gói sau không giữ ngày cũ');
+
+    const e = env5s(), v = e.student(), r1 = e.buy(v, 'PASS_10'), r2 = e.buy(v, 'PASS_10');
+    const all = e.ok(e.bookDays(v, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]));
+    assert.deepStrictEqual(all.map(x => e.spOf(x.bookingId)), Array(10).fill(r1).concat([r2]));
+    assert.strictEqual(e.state(r2), 'ACTIVE|23/10|21/11|NEXT');
+
+    const f = env5s(), w = f.student(), s1 = f.buy(w, 'PASS_10'), s2 = f.buy(w, 'PASS_10');
+    f.cfgSet('BOOKING_HORIZON_DAYS', 60);
+    const two = f.ok(f.bookDays(w, [6, 35, 36]));
+    assert.deepStrictEqual(two.map(x => f.spOf(x.bookingId)), [s1, s1, s2], 'một lần gửi: gói sau chỉ nhận ngày sau hạn gói trước');
+    assert.strictEqual(f.state(s2), 'QUEUED|17/11|16/12|FIXED');
+
+    // buổi đặt xa trước, rồi đặt một ngày sớm quá khoảng của gói trước: gói sau không được chen vào
+    const g = env5s(), x = g.student(), t1 = g.buy(x, 'PASS_10'), t2 = g.buy(x, 'PASS_10');
+    g.cfgSet('BOOKING_HORIZON_DAYS', 60);
+    g.ok(g.bookDays(x, [40]));
+    assert.strictEqual(g.bookDays(x, [5])[0].reason, 'OUT_OF_RANGE');
+    assert.strictEqual(g.used(x, t2), 0);
+    assert.strictEqual(g.state(t1), 'ACTIVE|21/11|20/12|BOOKING');
+    // ba gói: gói đầu được trả lượt sau khi gói giữa đã chạy sớm thì gói thứ ba vẫn nối sau hạn gói đầu, không chồng
+    const h = env5s(), y = h.student();
+    h.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 1, active: true }]);
+    const u1 = h.buy(y, 'PASS_3'), three = h.ok(h.bookDays(y, [1, 2, 3])), u2 = h.buy(y, 'PASS_2W');
+    h.ok(h.bookDays(y, [4]));
+    const u3 = h.buy(y, 'PASS_2W');
+    assert.strictEqual(h.state(u3), 'QUEUED|30/10|12/11|FIXED');
+    h.cancel(y, three[2].bookingId);
+    assert.deepStrictEqual(statesOf(h, [u1, u2, u3]), ['ACTIVE|13/10|01/11|BOOKING', 'ACTIVE|16/10|29/10|NEXT', 'QUEUED|02/11|15/11|FIXED']);
+    // gói giữa đã hết lượt: gói thứ ba chờ buổi đầu của nó dù gói đầu còn lượt, không bị ghim ngày theo gói đầu
+    const i = env5s(), z = i.student(), v1 = i.buy(z, 'PASS_10'), v2 = i.buy(z, 'TRIAL'), v3 = i.buy(z, 'PASS_10');
+    i.cfgSet('BOOKING_HORIZON_DAYS', 60);
+    const got = i.ok(i.bookDays(z, [1, 31, 32, 33]));
+    assert.deepStrictEqual(got.map(b => i.spOf(b.bookingId)), [v1, v2, v2, v3]);
+    assert.strictEqual(i.state(v3), 'ACTIVE|14/11|13/12|NEXT');
+    // gói giữa đã hết lượt, gói đầu còn lượt nhưng buổi của nó đặt xa: gói thứ ba không được bắt đầu sớm hơn gói đầu
+    const j = env5s(), m = j.student();
+    j.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 1, active: true }]);
+    const m1 = j.buy(m, 'TRIAL'), m2 = j.buy(m, 'PASS_3'), m3 = j.buy(m, 'PASS_10');
+    j.cfgSet('BOOKING_HORIZON_DAYS', 60);
+    j.ok(j.bookDays(m, [11, 18, 19, 20]));
+    assert.strictEqual(j.state(m3), 'INACTIVE|||NEXT');
+    assert.strictEqual(j.bookDays(m, [2])[0].reason, 'OUT_OF_RANGE');
+    assert.strictEqual(j.used(m, m3) + ' ' + j.used(m, m2), '0 3');
+    assert.strictEqual(j.spOf(j.ok(j.bookDays(m, [21]))[0].bookingId), m3);
+    assert.strictEqual(j.state(m1), 'ACTIVE|23/10|29/10|BOOKING');
+  });
+
+  t('I287', '5S A8h: dòng cũ (gói mua sau còn trống start_source, gói trước chưa bắt đầu hay đang chạy): menu 1 không ghi lại, xem trang không ghi gì, job sau đó áp luật; không tự chạy theo lịch', () => {
+    const c = env5s(), { api } = c, a = c.student(), b = c.student();
+    const rowsOf = () => JSON.stringify(c.rows('STUDENT_PACKAGES'));
+    /** Đưa dòng gói sau về đúng dạng bản trước ghi: INACTIVE, không ngày, start_source trống. */
+    const old = (id) => { api.clearDbCache_(); api.withLock_(() => { const tb = api.table_('STUDENT_PACKAGES'); tb.update(tb.byId(id), { status: 'INACTIVE', start_date: '', end_date: '', start_source: '', start_date_locked: '' }); }); };
+    const a1 = c.buy(a, 'PASS_10'), a2 = c.buy(a, 'PASS_20'), b1 = c.buy(b, 'PASS_10'), b2 = c.buy(b, 'PASS_10');
+    c.ok(c.bookDays(b, [3]));
+    old(a2); old(b2);
+    const before = rowsOf(), st = c.env.state;
+    st.activeUserEmail = st.effectiveUserEmail; st.activeSpreadsheetId = 'DB_STAGING_TEST';
+    st.drive.files.DB_STAGING_TEST = st.drive.files.DB_STAGING_TEST || { id: 'DB_STAGING_TEST', name: 'THAIPUT_DB_STAGING', owner: st.effectiveUserEmail, created: new Date(0) };
+    api.clearDbCache_(); assert.ok(api.setupFirstRun().ok);
+    assert.strictEqual(rowsOf(), before, 'menu 1 không đổi dòng gói nào');
+    const card = (s, id) => api.apiStudentHome(login(c, s.id)).data.packages.find(x => x.sp_id === id);
+    assert.strictEqual(card(a, a2).waitsFirst, true);
+    assert.strictEqual(card(b, b2).status + ' ' + card(b, b2).start, 'QUEUED 2026-11-14');
+    assert.strictEqual(rowsOf(), before, 'xem trang không ghi gì');
+    api.clearDbCache_(); api.hourlyJob();
+    assert.deepStrictEqual(statesOf(c, [a2, b2]), ['INACTIVE|||NEXT', 'QUEUED|14/11|13/12|FIXED']);
+    old(a2);
+    c.at(key(31) + ' 06:00'); api.clearDbCache_(); api.dailyJob();
+    assert.strictEqual(c.sp(a1).status + ' ' + c.state(a2).split('|')[0], 'ACTIVE QUEUED', 'gói trước tự chạy, gói sau nối đuôi chứ không cùng chạy');
+
+    // gói trước đã hết hạn khi còn lượt, dòng gói sau kiểu cũ: 30 ngày đếm từ ngày sau hạn gói trước, không từ ngày mua
+    const d = env5s(), u = d.student(), e1 = d.buy(u, 'PASS_10'); d.ok(d.bookDays(u, [1])); const e2 = d.buy(u, 'PASS_10');
+    runTo(d, u, 1, 31);
+    assert.strictEqual(d.sp(e1).status + ' ' + d.endOf(e1), 'EXPIRED 11/11');
+    d.api.clearDbCache_(); d.api.withLock_(() => { const tb = d.api.table_('STUDENT_PACKAGES'); tb.update(tb.byId(e2), { status: 'INACTIVE', start_date: '', end_date: '', start_source: '', start_date_locked: '' }); });
+    runTo(d, u, 32, 60);
+    assert.strictEqual(d.state(e2), 'INACTIVE|||');
+    runTo(d, u, 61, 61);
+    assert.strictEqual(d.state(e2), 'ACTIVE|12/12|10/01|FIXED');
+  });
+
+  t('I289', '5S A8h: ngẫu nhiên có hạt giống (240 học viên, tới 3 gói): không gói nào bắt đầu hay mất ngày khi gói mua trước còn lượt và còn hạn; không quá lượt; một buổi mỗi ngày; tính lại lần hai không đổi', () => {
+    let seed = 20261224, students = 0, starts = 0, laterStarts = 0;
+    const ri = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+    const CODES = ['TRIAL', 'PASS_3', 'PASS_10', 'PASS_2W'];
+    for (let run = 0; run < 240; run++) {
+      const c = env5s(), { api } = c, s = c.student(), from = seed, started = new Set(), log = [];
+      c.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 1, active: true }]);
+      students++;
+      let d = 0, owned = 0, trial = false;
+      const why = (m) => 'hạt giống ' + from + ' (học viên ' + run + '): ' + m + '\n' + log.join(' ; ');
+      const check = () => {
+        api.clearDbCache_();
+        const defs = api.pkgDefs_(), bks = api.studentBookings_(s.id), ded = bks.filter(b => api.bookingDeducts_(b)), days = new Set();
+        ded.forEach(b => { const k = api.dateKey_(b.date); assert.ok(!days.has(k), why('hai buổi một ngày ' + k)); days.add(k); });
+        const sps = api.pkgBuyOrder_(api.studentPackages_(s.id));
+        const used = (p) => ded.filter(b => b.sp_id === p.sp_id).length, lim = (p) => api.pkgSessionLimit_(p, defs[p.package_code]);
+        sps.forEach((p, i) => {
+          assert.ok(!lim(p) || used(p) <= lim(p), why('quá lượt ' + p.sp_id + ' ' + used(p) + '/' + lim(p)));
+          const running = p.status !== 'EXPIRED' && (used(p) > 0 || p.status === 'ACTIVE');
+          const fresh = running && !started.has(p.sp_id);
+          sps.slice(0, i).filter(q => q.status !== 'EXPIRED' && !(lim(q) && used(q) >= lim(q))).forEach(q => {
+            const ahead = p.start_date instanceof Date && q.end_date instanceof Date && p.start_date > q.end_date;
+            if (fresh) assert.ok(ahead, why(p.sp_id + ' bắt đầu ' + dk(p.start_date) + ' khi ' + q.sp_id + ' còn ' + used(q) + '/' + lim(q) + ' hạn ' + dk(q.end_date)));
+            if (p.status === 'QUEUED' && !used(p)) assert.ok(ahead, why(p.sp_id + ' chờ từ ' + dk(p.start_date) + ' chồng lên ' + q.sp_id + ' hạn ' + dk(q.end_date)));
+          });
+          if (fresh) { starts++; if (i) laterStarts++; }
+          if (running) started.add(p.sp_id); else started.delete(p.sp_id);
+        });
+      };
+      const buy = () => {
+        let code = CODES[ri(CODES.length)];
+        if (code === 'TRIAL' && trial) code = 'PASS_3';
+        trial = trial || code === 'TRIAL';
+        log.push('mua ' + code); c.buy(s, code); owned++;
+      };
+      buy(); if (ri(3)) buy(); if (!ri(3)) buy();
+      for (let step = 0; step < 12 && d < 46; step++) {
+        const op = ri(10);
+        api.clearDbCache_();
+        if (op === 0 && owned < 3) buy();
+        else if (op < 5) {
+          const ns = Array.from(new Set(Array.from({ length: 1 + ri(5) }, () => d + 1 + ri(ri(3) ? 8 : 25))));
+          log.push('đặt ' + ns.join(',')); c.bookDays(s, ns);
+        } else if (op === 5) {
+          const open = api.studentBookings_(s.id).filter(b => b.status === 'CONFIRMED' && b.date > day(d + 1));
+          if (open.length) { const b = open[ri(open.length)]; log.push('huỷ ' + dk(b.date)); c.cancel(s, b.booking_id); }
+        } else {
+          for (let n = 1 + ri(ri(4) ? 4 : 20); n > 0 && d < 46; n--) {
+            d++; c.at(key(d) + ' 06:00'); api.clearDbCache_(); api.dailyJob(); check();
+            c.at(key(d) + ' 11:00'); api.clearDbCache_();
+            api.studentBookings_(s.id).filter(b => b.status === 'CONFIRMED' && b.date <= day(d)).forEach(b => {
+              const z = ri(10);
+              if (z < 3) { log.push('vắng tutor ' + dk(b.date)); c.absent(b.booking_id); } else c.result(b.booking_id, z < 9 ? 'COMPLETED' : 'STUDENT_ABSENT');
+              check();
+            });
+          }
+          log.push('tới ngày ' + d); api.clearDbCache_(); api.hourlyJob();
+        }
+        check();
+      }
+      const snap = () => JSON.stringify(c.rows('STUDENT_PACKAGES').map(x => [x.sp_id, x.status, dk(x.start_date), dk(x.end_date), x.start_source, x.comp_days, x.comp_days_admin]));
+      c.recompute(s); const first = snap(); c.recompute(s); api.clearDbCache_(); api.hourlyJob();
+      assert.strictEqual(snap(), first, why('tính lại lần hai đổi dữ liệu'));
+    }
+    assert.ok(students === 240 && starts > 240 && laterStarts > 60, 'phủ đủ tình huống: ' + starts + ' lượt bắt đầu, ' + laterStarts + ' của gói mua sau');
+  });
+
+  // ═══ D14. Gói đã hết hạn mà buổi lỗi phía trường ghi sau khi hết hạn (soát vòng 1 F4) ═══
+  t('I288', '5S D14: buổi duy nhất của gói là lỗi phía trường, ghi sau khi gói hết hạn: không tự mở lại, admin được báo đúng MỘT lần cho buổi đó, rồi cộng tay được ở comp_days_admin', () => {
+    ['TRIAL', 'PASS_10'].forEach(code => {
+      const c = env5s(), { api } = c, s = c.student(), sp = c.buy(s, code), r = c.ok(c.bookDays(s, [1]))[0];
+      const gone = code === 'TRIAL' ? 8 : 31;
+      c.at(key(gone) + ' 06:00'); api.clearDbCache_(); api.dailyJob();
+      assert.strictEqual(c.sp(sp).status, 'EXPIRED');
+      const state = c.state(sp), notes = () => c.rows('NOTIFICATIONS').filter(n => n.event === 'COMP_ON_EXPIRED');
+      c.at(key(gone) + ' 09:00'); c.absent(r.bookingId);
+      assert.strictEqual(c.state(sp), state, code + ': không tự mở lại, không cộng ngày');
+      assert.strictEqual(notes().length, 1, code);
+      assert.strictEqual(notes()[0].entity_id, sp);
+      assert.ok(/comp_days_admin/.test(notes()[0].message) && /comp_days_admin/.test(notes()[0].message_en));
+      assert.ok(!/quá \d+ ngày/.test(notes()[0].message), 'câu nói đúng tình huống: ' + notes()[0].message);
+      c.recompute(s); api.hourlyJob(); api.dailyJob(); c.recompute(s); api.hourlyJob();
+      assert.strictEqual(notes().length + ' ' + c.state(sp), '1 ' + state, 'một lần cho mỗi buổi');
+      // admin cộng tay: gói mở lại đúng số ngày đã nhập, lượt của buổi lỗi đã được trả
+      c.cfgSet('PKG_EDITORS', ADMIN);
+      const add = gone + 3 - (code === 'TRIAL' ? 1 + 7 : 1 + 30) + 1;
+      assert.ok(c.editCell(sp, 'comp_days_admin', add).ok, code);
+      assert.strictEqual(c.sp(sp).status + ' ' + c.endOf(sp), 'ACTIVE ' + dk(day(gone + 3)), code);
+      assert.strictEqual(c.used(s, sp), 0);
+      api.clearDbCache_(); api.hourlyJob();
+      assert.strictEqual(c.sp(sp).status + ' ' + c.endOf(sp) + ' ' + notes().length, 'ACTIVE ' + dk(day(gone + 3)) + ' 1');
+    });
   });
 
   // ═══ B. Hạn chốt lịch tutor ═══

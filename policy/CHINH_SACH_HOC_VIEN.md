@@ -6,7 +6,7 @@
 
 Bản nháp 24/12 (code 8.1.10), so với bản nháp 02/11 lần 5 (code 8.1.4):
 * mục 1: thêm **Gói 10 buổi** và **Gói 20 buổi**, mỗi gói học trong 30 ngày; gói 2 tuần và gói 30 ngày không giới hạn buổi **không bán mới**, người đã mua giữ nguyên quyền lợi;
-* mục 1: gói mới mua thêm được dùng ngay khi gói cũ đã hết lượt;
+* mục 1: gói mới mua thêm được dùng ngay khi gói cũ đã hết lượt; khi gói cũ còn lượt và còn hạn (kể cả chưa học buổi nào) thì gói mới chờ;
 * mục 2: tutor chốt lịch tuần sau chậm nhất **15:00 thứ Bảy** (trước đây 22:00);
 * mục 4: gói 10, 20 buổi được bù **+1 buổi và +3 ngày cho mỗi buổi**, không giới hạn số lần khi buổi bù hợp lệ;
 * Gói Học thử giữ nguyên 7 ngày, 2 buổi.
@@ -39,10 +39,10 @@ Gói **không bán mới**: Gói 2 tuần (14 ngày) và Gói 30 ngày, đều k
 
 ### Mua thêm gói
 
-* **Gói cũ còn lượt** (hoặc gói không giới hạn buổi) và còn hạn: gói mới nối đuôi, bắt đầu ngay sau ngày cuối của gói cũ. Ví dụ gói cũ hạn tới 02/02/2027 thì gói mới 30 ngày chạy từ **03/02/2027** đến **04/03/2027**. Gói cũ được cộng ngày bù thì gói mới tự lùi theo.
+* **Gói cũ còn lượt** (hoặc gói không giới hạn buổi) và còn hạn: gói mới chưa bắt đầu và không mất ngày nào; nó chạy ngay sau ngày cuối của gói cũ. Điều này đúng cả khi lúc mua gói mới bạn chưa học buổi nào của gói cũ: gói mới có ngày cụ thể sau khi gói cũ có ngày bắt đầu. Ví dụ gói cũ hạn tới 02/02/2027 thì gói mới 30 ngày chạy từ **03/02/2027** đến **04/03/2027**. Gói cũ được cộng ngày bù thì gói mới tự lùi theo. Mua ba gói trở lên cũng theo đúng thứ tự mua.
 * **Gói cũ có số buổi đã hết lượt** (tính cả buổi đang giữ chỗ): gói mới dùng được ngay, không chờ gói cũ hết hạn. Ngày bắt đầu của gói mới là ngày của buổi đầu tiên đặt bằng gói mới. Áp dụng cho cả gói mua trước lẫn mua sau khi hết lượt.
   * Ví dụ: gói 10 buổi hạn tới 02/02/2027, ngày 20/01/2027 đã dùng đủ 10 lượt. Buổi đầu đặt bằng gói 20 buổi là 22/01/2027 thì gói 20 buổi chạy từ **22/01/2027** đến **20/02/2027**.
-  * Gói mới chưa được đặt buổi nào thì chưa tính hạn. Luật tự kích hoạt sau 30 ngày đếm từ ngày của buổi cuối gói trước.
+  * Gói mới đang chờ thì chưa tính hạn. Luật tự kích hoạt sau 30 ngày chỉ đếm từ lúc gói mới thật sự dùng được: ngày buổi cuối của gói trước, hoặc ngày sau hạn của gói trước.
 * Nếu gói cũ được trả lại lượt (huỷ đúng hạn, được bù) khi gói mới **chưa** có buổi nào: gói mới quay về nối đuôi. Nếu gói mới **đã** có buổi: gói mới giữ nguyên ngày bắt đầu; lượt trả lại của gói cũ vẫn dùng được trong hạn gói cũ.
 
 ## 2. Đặt lịch
@@ -87,6 +87,8 @@ Gói **không bán mới**: Gói 2 tuần (14 ngày) và Gói 30 ngày, đều k
 * Trước khi ngày bắt đầu xác định, học viên không mất ngày (ngày bắt đầu lùi theo), nên không cộng thêm.
 * **Không bù khi:** học viên vắng; học viên tự huỷ (huỷ đúng hạn thì được trả lại buổi nhưng không cộng ngày); học viên xin huỷ muộn; trường huỷ hộ từ 15:00 ngày D trừ 1 theo yêu cầu của học viên; sự cố kỹ thuật được xác định là lỗi phía học viên; buổi Không hoàn thành chưa được làm rõ (mục 3).
 * Gói đã hết hạn mà có buổi được bù trong hạn gói, hết hạn chưa quá 7 ngày: tự cộng ngày và mở lại gói. Với gói 10, 20 buổi, gói cũ được mở lại kể cả khi gói sau đã chạy. Trường hợp khác trường xử lý thủ công.
+* **Ngoại lệ, Học thử đã hết hạn (chưa quá 7 ngày) khi gói nối ngay sau đã chạy:** gói Học thử không mở lại, lượt Học thử không được trả; 3 ngày bù được cộng vào hạn của gói sau thay vì trả lại buổi.
+* **Ngoại lệ, gói hết hạn trước khi có ngày bắt đầu chính thức** (ví dụ buổi duy nhất của gói là lỗi phía trường và được ghi sau khi gói đã hết hạn): hệ thống không tự mở lại; trường được báo và cộng ngày thủ công.
 * Học viên nhận email báo số ngày được cộng và hạn mới. Trang học viên hiện "Đã cộng N ngày bù".
 * Ngày cộng thêm không bảo đảm có giờ trống. Giờ học phụ thuộc lịch tutor mở.
 

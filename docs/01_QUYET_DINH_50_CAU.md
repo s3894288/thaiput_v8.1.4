@@ -1,6 +1,6 @@
 # Thaiput v7 · Bảng chốt 50 quyết định
 
-*Cập nhật: 05/10/2026 · Nguồn: cột "Đề xuất" trong tài liệu "Thaiput 1:1 · Danh sách câu hỏi cần chốt", cộng các yêu cầu anh bổ sung sau đó*
+*Bản đầu: 05/10/2026. Cập nhật gần nhất: 24/12/2026 (bản 8.1.10, xem mục "Nhật ký thay đổi" cuối file) · Nguồn: cột "Đề xuất" trong tài liệu "Thaiput 1:1 · Danh sách câu hỏi cần chốt", cộng các yêu cầu anh bổ sung sau đó*
 
 > **TRẠNG THÁI: ĐÃ CHỐT ngày 05/10/2026, áp dụng cho bản code v8.** Mọi thay đổi sau ngày này phải ghi vào mục "Nhật ký thay đổi" cuối file và báo Claude chạy lại 40 kịch bản.
 
@@ -19,13 +19,13 @@ Có 5 chỗ **điều chỉnh so với cột Đề xuất**, đánh dấu **[ĐI
 | # | Quyết định | Khoá cấu hình |
 |---|---|---|
 | 1 | **[ĐỔI 01/11]** Gói bắt đầu tính từ **buổi học hoàn chỉnh đầu tiên** (Hoàn thành, Vắng học viên, Kỹ thuật lỗi học viên, Huỷ muộn). Trước đó ngày bắt đầu tạm tính theo buổi đặt sớm nhất. Đã khoá thì không đổi. Xem mục Thay đổi 01/11 | luật cứng |
-| 2 | Thời hạn tính cả ngày đầu. Gói 30 ngày Active ngày 05/10 thì ngày cuối là 03/11 | `PKG_TRIAL_DAYS=7`, `PKG_2W_DAYS=14`, `PKG_1M_DAYS=30` |
-| 3 | Gói chưa dùng (Inactive) quá 30 ngày kể từ ngày mua thì tự chuyển Active, tính từ ngày tự kích hoạt. **[ĐỔI 01/11]** Có buổi lỗi phía trường thì 30 ngày đếm từ ngày của buổi lỗi gần nhất | `INACTIVE_AUTO_ACTIVATE_DAYS=30` |
+| 2 | Thời hạn tính cả ngày đầu. Gói 30 ngày Active ngày 05/10 thì ngày cuối là 03/11. **[ĐỔI 24/12]** Trial 7 ngày, gói 10 và 20 buổi mỗi gói 30 ngày | `PKG_TRIAL_DAYS=7`, `PKG_2W_DAYS=14`, `PKG_1M_DAYS=30`, `PKG_10_DAYS=30`, `PKG_20_DAYS=30` |
+| 3 | Gói chưa dùng (Inactive) quá 30 ngày kể từ ngày mua thì tự chuyển Active, tính từ ngày tự kích hoạt. **[ĐỔI 01/11]** Có buổi lỗi phía trường thì 30 ngày đếm từ ngày của buổi lỗi gần nhất. **[ĐỔI 24/12]** Gói mua sau chưa tới lượt (gói trước còn lượt và còn hạn) không tự chạy; 30 ngày đếm từ lúc gói đó thật sự dùng được | `INACTIVE_AUTO_ACTIVATE_DAYS=30` |
 | 4 | Mọi gói, kể cả Trial, tối đa 1 buổi/ngày | `MAX_BOOKINGS_PER_DAY=1` |
 | 5 | Mỗi email chỉ mua Trial 1 lần | `TRIAL_ONCE_PER_EMAIL=TRUE` |
-| 6 | Mua gói mới khi gói cũ còn hạn: gói mới nối tiếp từ ngày sau khi gói cũ hết | luật cứng |
+| 6 | **[ĐỔI 24/12]** Mua thêm gói: gói trước còn lượt (hoặc không giới hạn buổi) và còn hạn thì gói mới chờ, bắt đầu từ ngày sau khi gói trước hết hạn, kể cả khi gói trước chưa bắt đầu lúc mua. Gói trước đã hết lượt (tính cả buổi giữ chỗ) thì gói mới chạy từ buổi đầu tiên đặt bằng gói mới. Gói mới không bắt đầu, không mất ngày khi gói trước còn lượt và còn hạn; ba gói trở lên theo cùng luật | luật cứng |
 | 7 | Admin tạm khoá (Suspended) bao nhiêu ngày thì cộng bù bấy nhiêu ngày vào hạn gói. **[ĐỔI 01/11]** Gói không hết hạn trong lúc đang tạm khoá | luật cứng |
-| 8 | Gói 2 tuần và 1 tháng không giới hạn tổng số buổi, chỉ áp luật 1 buổi/ngày | luật cứng |
+| 8 | **[ĐỔI 24/12]** Gói đang bán: Trial (2 buổi trong 7 ngày), 10 buổi trong 30 ngày (`PASS_10`), 20 buổi trong 30 ngày (`PASS_20`). Gói 2 tuần và 1 tháng (không giới hạn tổng số buổi) không bán mới, người đã mua giữ nguyên luật. Mọi gói áp luật 1 buổi/ngày | tab `PACKAGES`, `PKG_10_SESSIONS=10`, `PKG_20_SESSIONS=20` |
 | 9 | Bảng giá hiển thị trên trang đăng ký và trang gia hạn, lấy từ tab `PACKAGES` | tab `PACKAGES` |
 
 ## 2. Đặt lịch và huỷ của học viên
@@ -34,7 +34,7 @@ Có 5 chỗ **điều chỉnh so với cột Đề xuất**, đánh dấu **[ĐI
 |---|---|---|
 | 10 | Đặt buổi cho ngày D phải xong **trước 15:00 của ngày liền trước D**. Không có buổi đặt trong ngày | `BOOKING_CUTOFF_HOUR=15` |
 | 11 | Chỉ đặt được những ngày tutor đã mở lịch | luật cứng |
-| 12 | Từ 15:00 hôm trước trở đi không được huỷ; buổi đó vẫn tính là đã học (Trial bị trừ 1 buổi). **[ĐỔI 01/11]** Admin huỷ hộ từ 15:00 hôm trước: trạng thái Huỷ muộn (CANCELLED_LATE), trừ lượt, không cộng ngày, khoá ngày bắt đầu | `CANCEL_CUTOFF_HOUR=15` |
+| 12 | Từ 15:00 hôm trước trở đi không được huỷ; buổi đó vẫn tính là đã học (gói có số buổi bị trừ 1 lượt). **[ĐỔI 01/11]** Admin huỷ hộ từ 15:00 hôm trước: trạng thái Huỷ muộn (CANCELLED_LATE), trừ lượt, không cộng ngày, khoá ngày bắt đầu. **[ĐỔI 07/11]** Riêng buổi kẹt "Chờ đổi tutor" thì admin huỷ lúc nào cũng tính Huỷ bởi admin (không trừ lượt) | `CANCEL_CUTOFF_HOUR=15` |
 | 13 | Huỷ trước hạn rồi đặt lại ngày đó: được, nhưng lần đặt lại vẫn phải trước 15:00 hôm trước | luật cứng |
 | 14 | Đổi giờ = huỷ rồi đặt lại, áp cùng các hạn trên | luật cứng |
 | 15 | Đặt nhiều ngày một lần: ngày nào hợp lệ thì đặt, ngày nào lỗi thì báo riêng ngày đó | luật cứng |
@@ -46,10 +46,10 @@ Có 5 chỗ **điều chỉnh so với cột Đề xuất**, đánh dấu **[ĐI
 | # | Quyết định | Khoá cấu hình |
 |---|---|---|
 | 18 | **[ĐỔI 13/10]** Gán tutor: trong nhóm tutor ít buổi nhất tuần đó, **xoay vòng** (người lâu nhất chưa được giao buổi mới được chọn trước), thay cho chọn ngẫu nhiên | `ASSIGN_STRATEGY=ROUND_ROBIN_LEAST_LOADED` |
-| 19 | Admin duyệt cho tutor huỷ mà không còn ai thay: booking thành "Huỷ bởi Tutor", hoàn buổi nếu là Trial hoặc gói cũ, email mời học viên đặt lại | luật cứng |
+| 19 | Admin duyệt cho tutor huỷ mà không còn ai thay: booking thành "Huỷ bởi Tutor", hoàn lượt nếu là gói có số buổi, email mời học viên đặt lại | luật cứng |
 | 20 | Admin phải duyệt trước giờ học ít nhất 3 giờ; quá hạn thì yêu cầu tự bị từ chối, tutor vẫn phải dạy | `TUTOR_CANCEL_DECIDE_BEFORE_HOURS=3` |
-| 21 | **[ĐỔI 01/11, 5J]** Nhắc tutor chưa mở giờ nào 15:00 thứ Sáu; hạn mở lịch 22:00 thứ Bảy cho tuần sau (sau hạn bớt giờ phải xin duyệt). Học viên không nhận email Chủ nhật: trang học viên hiện thông báo từ 00:00 thứ Bảy khi tuần sau đã có giờ trống | `TUTOR_REMIND_AT=FRI 15`, `TUTOR_DEADLINE_AT=SAT 22`, `STUDENT_WEEK_BANNER_FROM=SAT 00` |
-| 22 | Sau hạn, tutor vẫn được **thêm** slot mà không cần duyệt; chỉ việc **bớt** slot mới cần duyệt | luật cứng |
+| 21 | **[ĐỔI 24/12]** Nhắc tutor chưa mở giờ nào 15:00 thứ Sáu; hạn chốt lịch tuần sau **15:00 thứ Bảy**. Sau hạn tutor không thêm, không tự bớt giờ của tuần đó. Học viên không nhận email Chủ nhật: trang học viên hiện thông báo từ 00:00 thứ Bảy khi tuần sau đã có giờ trống | `TUTOR_REMIND_AT=FRI 15`, `TUTOR_DEADLINE_AT=SAT 15`, `STUDENT_WEEK_BANNER_FROM=SAT 00` |
+| 22 | **[ĐỔI 24/12]** Sau hạn, tutor **không được thêm** slot; bớt slot (có hay không có học viên) thành yêu cầu chờ admin duyệt, rút lại được. Chỉ admin mở, đóng giờ của tutor trên trang quản trị, kể cả sau hạn (chỉ giờ chưa bắt đầu; giờ có học viên không đóng thẳng). Buổi đang chờ duyệt huỷ thì tutor chưa ghi được kết quả; xin huỷ được duyệt thì không tính lương buổi đó | luật cứng |
 | 23 | Không giới hạn số buổi/ngày của một tutor | luật cứng |
 | 24 | Chưa ghép học viên theo trình độ | luật cứng |
 | 25 | Lương tính theo buổi "Hoàn thành" và "Vắng học viên". **[ĐỔI 01/11]** Buổi "Vấn đề kỹ thuật" tính lương khi admin chọn lỗi học viên hoặc lỗi khách quan; lỗi tutor (mặc định) không. Huỷ muộn không tính lương tới khi chốt BL41 (thêm CANCELLED_LATE vào ô này) | `PAYROLL_STATUSES` |
@@ -59,7 +59,7 @@ Có 5 chỗ **điều chỉnh so với cột Đề xuất**, đánh dấu **[ĐI
 | # | Quyết định | Khoá cấu hình |
 |---|---|---|
 | 26 | Tutor chọn 1 trong 3 sau buổi: Hoàn thành / Vắng học viên / Vấn đề kỹ thuật. Thêm "Vấn đề kỹ thuật" vào danh sách trạng thái | luật cứng |
-| 27 | **[ĐỔI 01/11]** "Vấn đề kỹ thuật" có 3 lỗi (cột `tech_fault`): lỗi tutor (mặc định) và lỗi khách quan không trừ lượt Trial, được bù ngày; lỗi học viên trừ lượt, không bù | `TECH_DECIDE_HOURS=48` |
+| 27 | **[ĐỔI 01/11]** "Vấn đề kỹ thuật" có 3 lỗi (cột `tech_fault`): lỗi tutor (mặc định) và lỗi khách quan không trừ lượt của gói có số buổi, được bù ngày; lỗi học viên trừ lượt, không bù | `TECH_DECIDE_HOURS=48` |
 | 28 | "Vắng tutor": ở bản đầu học viên báo admin qua Zalo hoặc điện thoại (nút có sẵn trong cổng học viên), admin đổi trạng thái thủ công; không trừ buổi học viên. Nút báo tự động làm ở giai đoạn 2. **[ĐỔI 01/11]** Chỉ chọn được sau giờ bắt đầu; ghi đè buổi đã có kết quả phải chọn lại lần hai trong 10 phút; học viên được bù ngày | luật cứng |
 | 29 | **[ĐỔI 01/11, 5J]** Tutor không chọn kết quả sau 24 giờ kể từ giờ kết thúc: báo đỏ trên trang tutor và trang quản trị để admin nhắc. **Không** tự Hoàn thành. Sau 48 giờ kể từ giờ kết thúc và đã báo đủ 24 giờ: buổi thành "Không hoàn thành", không tính lương tutor. Với học viên, buổi vẫn tính là đã dùng (trừ lượt) nhưng **chưa khoá ngày bắt đầu** tới khi admin làm rõ (Vắng tutor nếu buổi không diễn ra; Hoàn thành, Vắng học viên hoặc Vấn đề kỹ thuật nếu đã học); học viên thấy nhãn "Trường đang kiểm tra". Đang bảo trì thì mốc báo đỏ dời theo, mở lại xong tutor còn đủ 24 giờ | `RESULT_NOTICE_AFTER_HOURS=24`, `RESULT_EXPIRE_AFTER_HOURS=48`, `RESULT_EXPIRE_AFTER_NOTICE_HOURS=24` |
 | 30 | "Chờ xác nhận" chỉ dùng khi booking đang chờ admin gán lại tutor | luật cứng |
@@ -154,20 +154,20 @@ Có 5 chỗ **điều chỉnh so với cột Đề xuất**, đánh dấu **[ĐI
 Luật đầy đủ và ví dụ: `plan/TU_VAN_BU_BUOI.md`. Kịch bản B19 đến B24 trong file 03.
 
 18. **Ngày bắt đầu gói** (câu 1): tạm tính theo buổi đặt sớm nhất; khoá ở buổi học hoàn chỉnh đầu tiên, chỉ khi mọi buổi sớm hơn đã có kết quả cuối (buổi kỹ thuật: admin đã chọn lỗi, hoặc quá `TECH_DECIDE_HOURS`). Học viên tự huỷ đúng hạn trên web không khoá (giữ B11, B12). Khoá rồi không bao giờ đổi.
-19. **Buổi lỗi phía trường:** Vắng tutor; tutor huỷ không có người thay (kể cả "Đổi tutor" mà không còn ai); admin huỷ trước 15:00 hôm trước; kỹ thuật lỗi tutor hoặc lỗi khách quan. Không trừ lượt. Sau khi khoá ngày bắt đầu: cộng `COMP_DAYS_PER_SESSION` (1) ngày mỗi buổi; Trial cộng `COMP_DAYS_TRIAL` (3) ngày **một lần**, trần `COMP_TRIAL_MAX_DAYS` (3). Cộng thêm phần để học viên còn kịp đặt theo luật 15:00 hôm trước (không bảo đảm có giờ trống). Trước khi khoá: ngày bắt đầu lùi, không cộng.
+19. *(Số ngày bù của gói 10, 20 buổi: xem mục 40.)* **Buổi lỗi phía trường:** Vắng tutor; tutor huỷ không có người thay (kể cả "Đổi tutor" mà không còn ai); admin huỷ trước 15:00 hôm trước; kỹ thuật lỗi tutor hoặc lỗi khách quan. Không trừ lượt. Sau khi khoá ngày bắt đầu: cộng `COMP_DAYS_PER_SESSION` (1) ngày mỗi buổi; Trial cộng `COMP_DAYS_TRIAL` (3) ngày **một lần**, trần `COMP_TRIAL_MAX_DAYS` (3). Cộng thêm phần để học viên còn kịp đặt theo luật 15:00 hôm trước (không bảo đảm có giờ trống). Trước khi khoá: ngày bắt đầu lùi, không cộng.
 20. **Hạn gói** = ngày bắt đầu + số ngày gói + `suspended_days` + `comp_days` + `comp_days_admin` − 1.
-21. **Gói vừa hết hạn** chưa quá `COMP_REOPEN_DAYS` (7) ngày, buổi được bù nằm trong hạn, gói sau chưa chạy: tự cộng và mở lại. Ngoài ra admin cộng tay (`comp_days_admin`), hệ thống báo COMP_ON_EXPIRED.
-22. **Gói nối đuôi** dời theo gói trước; buổi rơi vào khoảng mới chuyển sang gói trước.
+21. *(Gói 10, 20 buổi và buổi ghi muộn: xem mục 40, 41.)* **Gói vừa hết hạn** chưa quá `COMP_REOPEN_DAYS` (7) ngày, buổi được bù nằm trong hạn, gói sau chưa chạy: tự cộng và mở lại. Ngoài ra admin cộng tay (`comp_days_admin`), hệ thống báo COMP_ON_EXPIRED.
+22. *(Khi nào gói sau bắt đầu: xem câu 6 và mục 42.)* **Gói nối đuôi** dời theo gói trước; buổi rơi vào khoảng mới chuyển sang gói trước.
 23. **Rút bù** (đổi lỗi kỹ thuật sang lỗi học viên): không rút khi học viên đã đặt vào ngày sắp bị rút; báo admin.
 24. **Tab STUDENT_PACKAGES:** ô ngày bắt đầu và mọi ô hệ thống không sửa tay được (trả lại, ghi nhật ký, mỗi giờ tự lành). `end_date` và `comp_days_admin` chỉ email trong `PKG_EDITORS` (trống = ADMIN_EMAIL) sửa được; sửa hạn thì phần chênh vào `comp_days_admin`, học viên nhận email.
 25. **"Đổi tutor"** chặn sau giờ bắt đầu buổi.
 
 ## Thay đổi ngày 01/11/2026 chiều (chunk 5J, bản 8.1.1, theo quyết định anh Chris)
 
-26. **Câu 21:** nhắc tutor 15:00 thứ Sáu, hạn mở lịch 22:00 thứ Bảy, mốc chỉnh ở CONFIG dạng THỨ GIỜ, có kiểm hợp lệ (hạn phải trước 15:00 Chủ nhật, hạn đặt buổi thứ Hai). Bỏ 2 trigger Chủ nhật (còn 8 trigger, chạy lại menu 3). Học viên không nhận email Chủ nhật; trang học viên hiện thông báo "đã có giờ học tuần sau" từ 00:00 thứ Bảy tới 00:00 thứ Hai.
+26. **Câu 21** *(hạn đã đổi thành 15:00 thứ Bảy, mục 38)***:** nhắc tutor 15:00 thứ Sáu, hạn mở lịch 22:00 thứ Bảy, mốc chỉnh ở CONFIG dạng THỨ GIỜ, có kiểm hợp lệ (hạn phải trước 15:00 Chủ nhật, hạn đặt buổi thứ Hai). Bỏ 2 trigger Chủ nhật (còn 8 trigger, chạy lại menu 3). Học viên không nhận email Chủ nhật; trang học viên hiện thông báo "đã có giờ học tuần sau" từ 00:00 thứ Bảy tới 00:00 thứ Hai.
 27. **Câu 29:** bỏ tự Hoàn thành; thay bằng báo đỏ sau 24 giờ và trạng thái mới NOT_COMPLETED (Không hoàn thành) sau 48 giờ, không tính lương. Admin có thêm 3 lựa chọn ở admin_action: "Hoàn thành (admin chọn)", "Vắng học viên (admin chọn)", "Vấn đề kỹ thuật (admin chọn)". Buổi Không hoàn thành không khoá ngày bắt đầu (soát 5J), hiện trong mục chờ kết quả của trang quản trị 14 ngày; báo cáo tháng thêm cột "Chờ tutor chọn kết quả". Kịch bản F39, B20 sửa theo (anh chốt 01/11).
 28. **Câu 32:** link theo vai trò, bấm không giới hạn, admin 24 giờ; xin link 1 lần mỗi giờ mỗi email (thay 3 lần mỗi 5 phút). Kịch bản A06 sửa theo.
-29. Kịch bản E31, E32 dời giờ theo hạn mới 22:00 thứ Bảy (luật không đổi: trước hạn tắt ngay, sau hạn chờ duyệt).
+29. Kịch bản E31, E32 dời giờ theo hạn lúc đó, 22:00 thứ Bảy (từ mục 38 đã đổi: 15:00 thứ Bảy).
 
 ### Thay đổi ngày 01/11/2026 tối (chunk 5K, bản 8.1.2)
 
@@ -181,3 +181,17 @@ Luật đầy đủ và ví dụ: `plan/TU_VAN_BU_BUOI.md`. Kịch bản B19 đ�
 34. Khoá tutor: buổi sắp tới tự đổi tutor, không ai thay thì huỷ kiểu lỗi tutor và học viên được bù (BL04 theo đề xuất a).
 35. Mã gói trùng hoặc dòng gói sai: không nhận đăng ký gói đó tới khi admin sửa; menu 2 báo đỏ.
 36. Chuyển hệ thống 4 bước (chuẩn bị ở hệ thống cũ, chạy thử, chép thật, tạo lại sự kiện); hệ thống mới chỉ đọc file cũ.
+
+## Thay đổi ngày 07/11/2026 (chunk 5N, bản 8.1.7)
+
+37. Buổi kẹt "Chờ đổi tutor" (không còn ai dạy được): admin huỷ luôn là Huỷ bởi admin, không trừ lượt, kể cả sau 15:00 hôm trước (BL154). Ghi thêm vào câu 12.
+
+## Thay đổi ngày 24/12/2026 (chunk 5S, bản 8.1.10, theo quyết định anh Chris)
+
+38. **Câu 21, 22:** hạn chốt lịch tutor 15:00 thứ Bảy. Sau hạn tutor không thêm giờ; bớt giờ thành yêu cầu chờ duyệt. Chỉ admin mở, đóng giờ sau hạn. Kịch bản E31, E32, E36 sửa theo.
+39. **Gói mới:** `PASS_10` (10 buổi trong 30 ngày), `PASS_20` (20 buổi trong 30 ngày), tối đa 1 buổi/ngày. Gói 2 tuần, 1 tháng không bán mới; gói đã bán giữ nguyên. Trial vẫn 7 ngày, 2 buổi.
+40. **Bù gói 10, 20 buổi** (và gói có số buổi khác Trial): mỗi buổi bù hợp lệ trả 1 lượt và cộng `COMP_DAYS_COUNTED` (3) ngày, không giới hạn số lần (sau khi ngày bắt đầu đã khoá). Gói đã hết hạn chưa quá `COMP_REOPEN_DAYS` thì mở lại chính nó, kể cả khi gói sau đã chạy. Trial vẫn 3 ngày một lần; gói không giới hạn buổi vẫn 1 ngày.
+41. Gói hết hạn trước khi chốt ngày bắt đầu (ví dụ buổi duy nhất là lỗi phía trường, ghi sau khi hết hạn): không tự mở lại; hệ thống báo admin một lần cho buổi đó để cộng tay ở `comp_days_admin`.
+42. **Câu 6 (gói mua thêm):** gói trước còn lượt và còn hạn thì gói sau không bắt đầu, không mất ngày, kể cả khi gói trước chưa bắt đầu lúc mua. Gói trước đã hết lượt: gói sau chạy từ buổi đầu tiên đặt bằng nó. Gói trước được trả lượt khi gói sau chưa có buổi: gói sau về chờ; đã có buổi: giữ ngày, lượt trả lại dùng trước. Dòng gói đã có không bị menu 1 sửa.
+43. **Câu 41:** có thể gửi email qua Resend (CONFIG `MAIL_TRANSPORT=RESEND`); mặc định vẫn gửi bằng Google, Resend lỗi thì tự gửi lại bằng đường Google.
+

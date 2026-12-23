@@ -37,7 +37,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   MAIL_FAILED: ['WARNING', 'DIGEST', 'Email gửi không thành công (hết hạn mức hoặc địa chỉ hỏng)'],
   // Chunk 5M: bù buổi, khoá gói
   COMP_EXTENDED: ['INFO', 'DIGEST', 'Gói học được cộng ngày bù (buổi lỗi phía trường), học viên đã nhận email'],
-  COMP_ON_EXPIRED: ['WARNING', 'EMAIL', 'Buổi được bù thuộc gói đã hết hạn quá lâu hoặc gói sau đã chạy: hệ thống không tự cộng, admin cộng tay ở comp_days_admin'],
+  COMP_ON_EXPIRED: ['WARNING', 'EMAIL', 'Buổi được bù thuộc gói đã hết hạn (quá lâu, gói sau đã chạy, hoặc chưa chốt ngày bắt đầu): hệ thống không tự cộng, admin cộng tay ở comp_days_admin'],
   COMP_RETRACT_BLOCKED: ['WARNING', 'EMAIL', 'Không rút ngày bù được vì học viên đã đặt buổi trong những ngày đó: huỷ các buổi ấy, hoặc giữ ngày bằng cách cộng vào comp_days_admin'],
   TRIAL_LEFT_UNUSED: ['WARNING', 'EMAIL', 'Gói có số buổi (Trial, 10, 20 buổi) còn lượt mà không còn ngày đặt được (không còn được cộng ngày): admin cộng tay nếu muốn'],
   COMP_QUEUE_CONFLICT: ['WARNING', 'EMAIL', 'Gói nối đuôi dời ngày nhưng có buổi không chuyển sang gói trước được (gói trước hết lượt)'],

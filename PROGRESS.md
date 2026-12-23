@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). Anh Chris đang thử 8.1.9 trên STAGING. **8.1.10 chưa gộp và chưa chạy trên Google thật.**
+Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6, chưa thử trên Google thật.** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
 
 ## Chunk 5S: gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi qua Resend (bản 8.1.10, 24/12/2026)
 
@@ -11,13 +11,22 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 * **Gói:** thêm `PASS_10` (10 buổi trong 30 ngày) và `PASS_20` (20 buổi trong 30 ngày), giá 0, đang bán. File mới tinh: `PASS_2W`, `PASS_1M` có dòng nhưng tắt bán. File đã có dữ liệu: menu 1 chỉ thêm 2 dòng, gói đã bán giữ nguyên quyền lợi.
 * **Đếm lượt:** giữ chỗ, hoàn thành, vắng, huỷ muộn trừ lượt; huỷ đúng hạn và buổi lỗi phía trường trả lượt. Ngày cuối = bắt đầu + 29. Tối đa 1 buổi mỗi ngày.
 * **Bù:** gói có số buổi khác TRIAL được +1 lượt và +`COMP_DAYS_COUNTED` (3) ngày mỗi buổi, không trần. TRIAL +3 một lần, gói không giới hạn +1. Gói 10, 20 buổi đã hết hạn mà được bù trong `COMP_REOPEN_DAYS` thì mở lại chính nó.
-* **Gói nối đuôi:** gói trước có số buổi đã hết lượt thì gói sau bắt đầu từ buổi đầu đặt bằng nó (`start_source` = `NEXT`); gói trước còn lượt hoặc không giới hạn thì như cũ.
+* **Gói nối đuôi:** gói trước có số buổi đã hết lượt thì gói sau bắt đầu từ buổi đầu đặt bằng nó (`start_source` = `NEXT`); gói trước còn lượt và còn hạn (kể cả chưa bắt đầu lúc mua) thì gói sau chờ rồi nối sau hạn gói trước.
 * **Lịch tutor:** `TUTOR_DEADLINE_AT` mặc định `SAT 15`. Từ 15:00 thứ Bảy tuần kế tiếp khoá: tutor không thêm giờ (`TUTOR_WEEK_LOCKED`), bỏ giờ thành yêu cầu chờ duyệt, rút yêu cầu được. Còn yêu cầu chờ duyệt thì tutor chưa ghi được kết quả (`CANCEL_UNDECIDED`). Buổi đã có kết quả được lương không duyệt huỷ được.
 * **Admin mở, đóng giờ:** trang một tutor có mục **Lịch dạy**, kể cả sau hạn, chỉ giờ chưa bắt đầu; giờ có học viên không đóng thẳng. Nhật ký `AVAIL_ADMIN_OPEN`, `AVAIL_ADMIN_CLOSE`; tutor nhận một email (`TUTOR_SLOTS_CHANGED`) mỗi lần lưu.
 * **Resend:** `MAIL_TRANSPORT` = `RESEND`, mặc định tắt; khoá ở Script Property `RESEND_API_KEY`; khoá CONFIG mới `MAIL_FROM_ADDRESS`, `MAIL_DAILY_CAP` (100); lỗi thì tự gửi lại bằng đường Google; quyền mới `script.external_request`. **Chưa gửi thật qua Resend; hạn mức gói chưa kiểm.** Hết giờ chờ hai lần thì có thể thành hai thư (BL189); mặc định marketing bị chặn khi bật (BL190).
 * **Sửa thêm:** bản ghi phát hành 2 phần bị cắt giữa lúc xoá để lại phần mồ côi, nay được dọn.
 
+### Sửa sau soát vòng 1 (24/12/2026)
+
+* **F1, F2 (D13):** gói mua sau khi gói trước CHƯA bắt đầu trước đây tự chạy theo lịch sau 30 ngày và chạy chồng, làm mất buổi đã trả tiền. Nay gói sau chờ (`INACTIVE`, `NEXT`), nối sau gói trước khi gói trước có ngày, không tự kích hoạt khi chưa tới lượt, 30 ngày đếm từ lúc dùng được; ba gói theo thứ tự mua; một lần gửi nhiều ngày cũng đúng. Menu 1 không sửa dòng gói nào: dòng đang chờ được áp luật ở lần job hay thao tác kế tiếp; gói đã tự chạy từ trước thì giữ nguyên.
+* **F4 (D14):** gói hết hạn trước khi chốt ngày bắt đầu mà có buổi lỗi phía trường ghi muộn: không tự mở lại, admin được báo một lần mỗi buổi (`COMP_ON_EXPIRED`); admin cộng tay ở `comp_days_admin` thì gói mở lại (trước đây ô này không có tác dụng với gói kiểu đó).
+* **F3, F5, F6:** cập nhật `docs/01`, `docs/02`, chính sách học viên, hướng dẫn và trạng thái nhánh.
+* Test mới I284 đến I289 (I289: ngẫu nhiên hạt giống cố định, 240 học viên, tới 3 gói). Thử phá 12 chỗ của phần sửa, chỗ nào cũng có test đỏ.
+
 ### Kết quả test
+
+Sau đợt sửa vòng 1: hàm thuần 34/34, kịch bản 46/46, tích hợp 268/268, giao diện 77/77, thử tải 2/2; `dist/` khớp `src/`.
 
 Sau khi thêm Resend: hàm thuần 34/34, kịch bản 46/46, tích hợp 262/262, giao diện 77/77, thử tải 2/2; `dist/` khớp `src/`. Thử phá 27 chỗ của chunk 5S và 17 chỗ của Resend, đều có test đỏ. Một số test cũ đổi kỳ vọng theo quyết định mới, gồm kịch bản E31, E32, E36 của `docs/03_KICH_BAN_TEST_40.md`. **Chưa chạy trên Google thật, chưa gửi thật qua Resend.**
 
@@ -44,7 +53,8 @@ Gói đang chờ (`QUEUED`, chưa tới ngày) sau gói đã hết lượt: tran
 
 * Gói trước được bù thì gói chờ dời theo; có thể báo `COMP_QUEUE_CONFLICT` (BL184).
 * Duyệt huỷ kiểu tự chọn sau giờ học vẫn có thể giao buổi đã qua (BL185).
-* Trial hết hạn được bù khi gói sau đã chạy: vẫn chuyển ngày sang gói sau (BL186).
+* Trial hết hạn được bù khi gói sau đã chạy: vẫn chuyển ngày sang gói sau (BL186; chính sách học viên mục 4 đã ghi ngoại lệ).
+* Gói đã bị job cũ tự kích hoạt trong lúc gói trước còn lượt (dữ liệu trước bản này) giữ nguyên ngày; cần thì admin sửa `end_date`.
 * **Lịch dạy** của admin chưa xem bằng mắt trên trình duyệt thật (BL187).
 * Chuyển hệ thống, lưu trữ, thử tải chưa có test riêng cho gói mới (BL188).
 * Resend: các giới hạn và điều chưa kiểm ở BL189 đến BL197.

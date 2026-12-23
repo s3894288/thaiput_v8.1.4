@@ -153,6 +153,8 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
     });
     if (!accepted.length) return { results: results };
 
+    // Gói mua sau vừa nhận buổi sau hạn gói trước (cùng lần gửi): ghi nối đuôi TRƯỚC khi tính lại, không thành gói chạy sớm.
+    pkgChainSync_(studentId, actor);
     recomputeStudentPackages_(studentId, actor);
     // Một thông báo cho cả lần đặt (không mỗi buổi một dòng), ghi ngay trong khoá này (không lấy khoá thêm).
     notify_('BOOKED', { actor: actor, student_id: studentId, tutor_id: accepted.map(function (r) { return r._booking.tutor_id; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(','),
@@ -268,7 +270,7 @@ function slotGrid_(start, days) {
 }
 function slotsVersion_() { try { return CacheService.getScriptCache().get('slots_v') || '0'; } catch (e) { return '0'; } }
 /** Đổi phiên bản slot: mọi bản đệm cũ hết hiệu lực. Db.gs gọi khi ghi BOOKINGS hoặc AVAILABILITY; onEdit gọi khi admin sửa tay. */
-function bumpSlotsVersion_() { try { CacheService.getScriptCache().put('slots_v', String(Date.now()) + Math.floor(Math.random() * 1000), 21600); } catch (e) { } }
+function bumpSlotsVersion_() { try { CacheService.getScriptCache().put('slots_v', Utilities.getUuid(), 21600); } catch (e) { } }
 
 function availableSlotsFor_(studentId, fromKey, days) {
   var now = getNow_(), start = parseDateKey_(fromKey) || toMidnight_(now);

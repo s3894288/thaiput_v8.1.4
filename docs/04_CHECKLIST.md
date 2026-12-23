@@ -64,7 +64,7 @@
 
 **Tutor (dùng tài khoản email tutor thật hoặc email test)**
 * [ ] B21. Đăng nhập cổng tutor: giao diện tiếng Anh, lưới lịch rảnh dùng được trên điện thoại.
-* [ ] B22. Tick và bỏ tick slot trước hạn, sau hạn (E31, E32): sau hạn thì nhóm admin nhận email yêu cầu duyệt.
+* [ ] B22. Tick và bỏ tick slot trước hạn, sau hạn (E31, E32): sau hạn thì tutor không thêm giờ được, bớt giờ thì nhóm admin nhận email yêu cầu duyệt.
 * [ ] B23. Admin duyệt huỷ một slot đã có học viên (E33): học viên nhận email đổi tutor; tutor cũ nhận thư huỷ Calendar, tutor mới nhận thư mời; link Meet giữ nguyên.
 * [ ] B24. Tutor xác nhận kết quả sau buổi (F38). Không thấy email và số điện thoại học viên.
 

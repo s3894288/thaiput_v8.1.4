@@ -1757,6 +1757,11 @@ t('I78', 'Chống gửi trùng: lần gửi lại khi lần đầu còn chạy n
   env.globals.SpreadsheetApp.openById = origOpen;
   api.clearConfigMemory_(); api.clearDbCache_();
   assert.strictEqual(api.cfg_('SCHOOL_NAME'), 'Mới', 'không dùng bản đệm cũ');
+  // Hai lần đổi trong cùng mili giây, cùng số ngẫu nhiên vẫn phải ra hai phiên bản khác nhau (trước 8.1.10 thỉnh thoảng trùng)
+  const rnd = Math.random, now = Date.now, fixed = Date.now(); let v1, v2;
+  try { Math.random = () => 0.5; Date.now = () => fixed; const cache = env.globals.CacheService.getScriptCache(); api.dropConfigCache_(); v1 = cache.get('cfg_ver'); api.dropConfigCache_(); v2 = cache.get('cfg_ver'); }
+  finally { Math.random = rnd; Date.now = now; }
+  assert.ok(v1 && v2 && v1 !== v2, 'phiên bản CONFIG không trùng');
 });
 
 // ═══ Sửa sau lượt soát R2 (5F) ═══
@@ -5214,7 +5219,7 @@ t('I149', 'Ghi chú 8.1.5 đến 8.1.10 khớp so sánh thật mã 8.1.4 với m
       ['ad.act.AVAIL_ADMIN_CLOSE', 'ad.act.AVAIL_ADMIN_OPEN', 'ad.act.TUTOR_DEADLINE_MOVED', 'ad.pkg_next', 'ad.slots_booked_hint', 'ad.slots_changes', 'ad.slots_close_n', 'ad.slots_confirm', 'ad.slots_confirm_note', 'ad.slots_confirm_yes',
         'ad.slots_count', 'ad.slots_failed', 'ad.slots_inactive', 'ad.slots_legend', 'ad.slots_note', 'ad.slots_open_n', 'ad.slots_pending_hint', 'ad.slots_row', 'ad.slots_save', 'ad.slots_saved', 'ad.slots_title', 'h.pkg_days_count',
         'r.CANCEL_UNDECIDED', 'r.SLOT_CANCEL_PENDING', 'r.SLOT_HAS_STUDENT', 'r.TUTOR_INACTIVE', 'r.TUTOR_WEEK_LOCKED', 's.pass_next', 't.cancel_note_locked', 't.cancel_note_pay', 't.deadline_locked', 't.saved_locked'].map(k => 'content ' + k + ' ADDED'),
-      ['content t.deadline_passed REMOVED', 'content ad.ev.TRIAL_LEFT_UNUSED CHANGED', 'content ad.ev.TRIAL_OVER_LIMIT CHANGED', 'templates TUTOR_SLOTS_CHANGED ADDED', 'templates TUTOR_REMIND CHANGED', 'notify TRIAL_LEFT_UNUSED CHANGED', 'notify TRIAL_OVER_LIMIT CHANGED']).sort());
+      ['content t.deadline_passed REMOVED', 'content ad.ev.TRIAL_LEFT_UNUSED CHANGED', 'content ad.ev.TRIAL_OVER_LIMIT CHANGED', 'templates TUTOR_SLOTS_CHANGED ADDED', 'templates TUTOR_REMIND CHANGED', 'notify COMP_ON_EXPIRED CHANGED', 'notify TRIAL_LEFT_UNUSED CHANGED', 'notify TRIAL_OVER_LIMIT CHANGED']).sort());
   assert.deepStrictEqual(relb.uncovered(d, notes), [], 'mọi thay đổi thật có ghi chú');
   assert.deepStrictEqual(relb.invented(d, notes), [], 'ghi chú không bịa thay đổi');
   // mỗi mục có chữ tiếng Việt và tiếng Anh; mặc định ghi trong ghi chú đúng bằng mặc định trong code

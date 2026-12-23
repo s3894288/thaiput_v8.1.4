@@ -11,8 +11,8 @@
  *
  * Kiểu ngày bắt đầu (start_source):
  *   BOOKING  ngày bắt đầu = ngày học của buổi sớm nhất đang trừ buổi (câu 1). Huỷ buổi đó thì tính lại (câu 1, B11, B12).
- *   NEXT     gói nối đuôi được dùng sớm vì gói trước đã hết lượt (chunk 5S, pkgChainPlan_): tính như BOOKING; chưa có buổi thì
- *            INACTIVE chờ buổi đầu, và về nối đuôi nếu gói trước được trả lượt.
+ *   NEXT     gói mua sau đang chờ gói trước, hoặc được dùng sớm vì gói trước đã hết lượt (chunk 5S, pkgChainPlan_): tính như
+ *            BOOKING; chưa có buổi thì INACTIVE chờ. Gói trước có ngày mà còn lượt (kể cả được trả lượt) thì về nối đuôi.
  *   LOCKED   đã khoá ở buổi làm mốc (chunk 5M).
  *   FIXED    ngày bắt đầu cố định: gói nối tiếp (câu 6), gói tự kích hoạt sau 30 ngày (câu 3), gói đã chạy từ trước.
  */
@@ -94,32 +94,44 @@ function pkgUsedUp_(sp, def, bookings) {
 function pkgTentativeSource_(sp, hasBooking) { return sp.start_source === 'NEXT' ? 'NEXT' : hasBooking ? 'BOOKING' : ''; }
 
 /**
- * Luật nối đuôi của một gói `sp` với gói liền trước `q` (đều là gói theo ngày, chưa hết hạn). Trả patch hoặc null.
- *   q hết lượt, hoặc q đang chờ buổi đầu (NEXT, chưa có ngày): sp đang chờ nối đuôi được dùng ngay (INACTIVE NEXT; đã có buổi
- *     thì bắt đầu từ buổi sớm nhất).
- *   q còn lượt: sp NEXT chưa có buổi về nối đuôi sau q; sp đã có buổi giữ nguyên. Gói xếp sau một gói NEXT, hay sau một gói vừa
- *     đổi theo luật này (qMoved), đi theo hạn của nó.
- *   Gói nối đuôi thường sau gói còn lượt hoặc không giới hạn buổi: không đổi (luật cũ).
+ * Gói theo ngày như đang có hiệu lực theo các buổi: ngày bắt đầu còn tạm tính thì suy từ buổi đang trừ lượt, vì trong một lần
+ * gửi nhiều ngày, buổi đã ghi mà dòng gói chưa tính lại. Gói đã cố định ngày: giữ nguyên dòng.
+ */
+function pkgEffective_(sp, def, bookings) {
+  if (sp.start_source === 'FIXED' || sp.start_source === 'LOCKED') return sp;
+  var w = pkgWindow_(sp, def, bookings, []);
+  return Object.assign({}, sp, w.open ? { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '' }
+    : { status: PKG_STATUS.ACTIVE, start_date: toMidnight_(w.start), end_date: toMidnight_(w.end) });
+}
+
+/**
+ * Luật nối đuôi của một gói `sp` với gói chặn nó `q` (thường là gói liền trước; đều theo ngày, chưa hết hạn, q qua pkgEffective_). Trả patch
+ * hoặc null. Áp như nhau dù gói trước đã bắt đầu hay chưa lúc mua gói sau (D13). Gói sau đã chạy không bị đổi.
+ *   q hết lượt: sp đang chờ được dùng ngay (INACTIVE NEXT; đã có buổi thì bắt đầu từ buổi sớm nhất).
+ *   q còn lượt, chưa bắt đầu: sp chưa có buổi thì chờ (INACTIVE NEXT), không có ngày nên không tự chạy, không mất ngày.
+ *   q còn lượt, đã có ngày: sp chưa bắt đầu nối đuôi ngày sau hạn của q (QUEUED). Gói đang QUEUED sau một gói thường thì chỉ dời
+ *     khi chồng lên q hoặc q vừa đổi theo luật này (qMoved); đã có buổi sớm hơn hạn của q thì bắt đầu từ buổi đó.
  */
 function pkgChainPatch_(sp, def, q, qdef, bookings, today, qMoved) {
-  var next = sp.start_source === 'NEXT';
-  var waiting = sp.status === PKG_STATUS.QUEUED && sp.start_date instanceof Date && sp.start_date >= today;
-  if (!next && !waiting) return null;
-  var qHasDates = q.status !== PKG_STATUS.INACTIVE && q.end_date instanceof Date;
-  if (!qHasDates && q.start_source !== 'NEXT') return null;
+  var next = sp.start_source === 'NEXT', idle = sp.status === PKG_STATUS.INACTIVE;
+  var queued = sp.status === PKG_STATUS.QUEUED && sp.start_date instanceof Date && sp.start_date >= today;
+  if (!next && !idle && !queued) return null;
   var mine = spConsumingBookings_(sp, bookings).map(function (b) { return b.date; });
+  var first = mine.length ? toMidnight_(mine.reduce(function (a, b) { return b < a ? b : a; })) : null;
   var span = pkgSpanDays_(sp, def) + intOr0_(sp.comp_days) + intOr0_(sp.comp_days_admin);
-  var want;
-  if (qHasDates && !pkgUsedUp_(q, qdef, bookings)) {
-    if ((next && mine.length) || (!next && q.start_source !== 'NEXT' && !qMoved) || q.end_date < today) return null;
-    var s = addDays_(q.end_date, 1);
-    if (mine.some(function (d) { return d < s; })) return null;
-    want = { status: PKG_STATUS.QUEUED, start_date: s, end_date: addDays_(s, span - 1), start_source: 'FIXED', start_date_locked: s };
-  } else {
+  var wait = { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '', start_source: 'NEXT', start_date_locked: '' }, want;
+  if (pkgUsedUp_(q, qdef, bookings)) {
     if (next) return null;
-    var first = mine.length ? toMidnight_(mine.reduce(function (a, b) { return b < a ? b : a; })) : null;
-    want = first ? { status: PKG_STATUS.ACTIVE, start_date: first, end_date: addDays_(first, span - 1), start_source: 'NEXT', start_date_locked: '' }
-      : { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '', start_source: 'NEXT', start_date_locked: '' };
+    want = first ? { status: PKG_STATUS.ACTIVE, start_date: first, end_date: addDays_(first, span - 1), start_source: 'NEXT', start_date_locked: '' } : wait;
+  } else if (!(q.end_date instanceof Date)) {
+    if (first) return null;
+    want = wait;
+  } else {
+    var overlap = queued && sp.start_date <= q.end_date;
+    if ((next && first && !idle) || (queued && !next && q.start_source !== 'NEXT' && !qMoved && !overlap) || q.end_date < today) return null;
+    var s = addDays_(q.end_date, 1);
+    if (first && first < s) { if (!overlap) return null; s = first; }
+    want = { status: PKG_STATUS.QUEUED, start_date: s, end_date: addDays_(s, span - 1), start_source: 'FIXED', start_date_locked: s };
   }
   return pkgDiff_(sp, want);
 }
@@ -130,12 +142,18 @@ function pkgChainPatch_(sp, def, q, qdef, bookings, today, qMoved) {
  */
 function pkgChainPlan_(sps, defsByCode, bookings, today) {
   var t = toMidnight_(today), out = [], prev = null;
+  // Gói còn giữ chỗ trước gói sau: còn lượt và chưa quá hạn (chưa bắt đầu cũng tính).
+  var holds = function (x) { return !pkgUsedUp_(x.sp, x.def, bookings) && !(x.sp.end_date instanceof Date && x.sp.end_date < t); };
   pkgBuyOrder_(sps).forEach(function (sp) {
     var def = defsByCode[sp.package_code];
     if (!def || def.type === 'SESSIONS' || sp.status === PKG_STATUS.EXPIRED) return;
     var patch = prev ? pkgChainPatch_(sp, def, prev.sp, prev.def, bookings, t, prev.moved) : null;
     if (patch) out.push({ sp: sp, patch: patch });
-    prev = { sp: patch ? Object.assign({}, sp, patch) : sp, def: def, moved: !!patch };
+    var cur = { sp: pkgEffective_(patch ? Object.assign({}, sp, patch) : sp, def, bookings), def: def, moved: !!patch };
+    // Gói xa hơn còn giữ chỗ và kết thúc muộn hơn (hoặc chưa bắt đầu) vẫn là gói chặn: ví dụ được trả lượt sau khi gói giữa đã chạy.
+    if (prev && holds(prev) && holds(cur) && (!(prev.sp.end_date instanceof Date) || prev.sp.end_date > cur.sp.end_date)) {
+      prev = { sp: prev.sp, def: prev.def, moved: cur.moved };
+    } else prev = cur;
   });
   return out;
 }
@@ -150,19 +168,22 @@ function pkgChainApply_(sps, defsByCode, bookings, today) {
 }
 
 /**
- * Gói NEXT đang chờ buổi đầu, khi nào được tự kích hoạt (câu 3): hold = gói mua trước còn lượt (chưa tới lượt gói này);
- * from = ngày buổi cuối cùng của các gói mua trước (mốc gói này thật sự dùng được, không đếm từ ngày mua sớm).
+ * Gói chưa bắt đầu, khi nào được tự kích hoạt (câu 3), xét các gói theo ngày mua trước nó:
+ * hold = còn gói mua trước còn lượt và còn hạn (chưa tới lượt gói này);
+ * from = mốc gói này thật sự dùng được: ngày buổi cuối của các gói trước, hoặc ngày sau hạn của gói trước hết hạn khi còn lượt.
  */
-function pkgNextWait_(sp, sps, defsByCode, bookings) {
-  if (sp.start_source !== 'NEXT') return null;
-  var order = pkgBuyOrder_(sps), prev = null, from = null;
+function pkgNextWait_(sp, sps, defsByCode, bookings, today) {
+  var order = pkgBuyOrder_(sps), t = toMidnight_(today), hold = false, from = null;
+  var later = function (d) { if (!from || d > from) from = toMidnight_(d); };
   for (var i = 0; i < order.length && order[i].sp_id !== sp.sp_id; i++) {
     var o = order[i], def = defsByCode[o.package_code];
     if (!def || def.type === 'SESSIONS') continue;
-    spConsumingBookings_(o, bookings).forEach(function (b) { if (!from || b.date > from) from = toMidnight_(b.date); });
-    if (o.status !== PKG_STATUS.EXPIRED) prev = { sp: o, def: def };
+    spConsumingBookings_(o, bookings).forEach(function (b) { later(b.date); });
+    if (pkgUsedUp_(o, def, bookings)) continue;
+    if (o.end_date instanceof Date && (o.status === PKG_STATUS.EXPIRED || o.end_date < t)) later(addDays_(o.end_date, 1));
+    else if (o.status !== PKG_STATUS.EXPIRED) hold = true;
   }
-  return { hold: !!prev && !pkgUsedUp_(prev.sp, prev.def, bookings), from: from };
+  return { hold: hold, from: from };
 }
 
 /**
@@ -187,13 +208,19 @@ function pkgTryOrder_(sps, defsByCode) {
 function resolvePackageForDate_(sps, defsByCode, bookings, date, pendingBySp) {
   var pend = pendingBySp || {};
   var ordered = pkgTryOrder_(sps, defsByCode);
-  var reasons = [];
+  var reasons = [], holdEnd = null;   // hạn muộn nhất của các gói đứng trước còn lượt
   for (var i = 0; i < ordered.length; i++) {
     var sp = ordered[i], def = defsByCode[sp.package_code];
     if (!def) continue;
-    var r = pkgCheckDate_(sp, def, bookings, date, pend[sp.sp_id] || []);
+    // Gói chưa bắt đầu không nhận ngày nằm trong hoặc trước hạn của gói đứng trước còn lượt (D13), kể cả khi gói liền trước đã hết.
+    var early = holdEnd && date <= holdEnd && sp.status === PKG_STATUS.INACTIVE && !spConsumingBookings_(sp, bookings).length;
+    var r = early ? { ok: false, reason: REASONS.OUT_OF_RANGE } : pkgCheckDate_(sp, def, bookings, date, pend[sp.sp_id] || []);
     if (r.ok) return { ok: true, sp: sp };
     reasons.push(r.reason);
+    if (def.type !== 'SESSIONS' && sp.status !== PKG_STATUS.EXPIRED && !pkgUsedUp_(sp, def, bookings)) {
+      var end = pkgEffective_(sp, def, bookings).end_date;
+      if (end instanceof Date && (!holdEnd || end > holdEnd)) holdEnd = end;
+    }
   }
   var order = [REASONS.NO_SESSIONS, REASONS.OUT_OF_RANGE, REASONS.EXPIRED];
   for (var j = 0; j < order.length; j++) if (reasons.indexOf(order[j]) !== -1) return { ok: false, reason: order[j] };
@@ -221,7 +248,7 @@ function sameOrBothEmpty_(a, b) {
 
 /**
  * Chuyển trạng thái hằng ngày (dailyJob):
- *   INACTIVE quá N ngày từ ngày mua, chưa có buổi nào: tự ACTIVE từ hôm nay (câu 3). Gói NEXT (opts.next = pkgNextWait_):
+ *   INACTIVE quá N ngày từ ngày mua, chưa có buổi nào: tự ACTIVE từ hôm nay (câu 3). Gói mua sau gói khác (opts.next = pkgNextWait_):
  *   chưa tới lượt thì không tự chạy; đếm N ngày từ lúc thật sự dùng được.
  *   QUEUED đến ngày bắt đầu: ACTIVE (câu 6)
  *   Gói theo ngày đã qua ngày kết thúc: EXPIRED
@@ -303,7 +330,7 @@ function pkgSummary_(sp, def, bookings) {
     sessionLimit: limit, sessionsUsed: used, sessionsLeft: limit > 0 ? Math.max(0, limit - used) : null,
     // Chunk 5M: ngày bắt đầu còn tạm tính (chưa có buổi hoàn chỉnh đầu tiên) và tổng ngày bù đã cộng.
     startPending: def.type !== 'SESSIONS' && (src === 'BOOKING' || src === 'NEXT'), compDays: comp > 0 ? comp : 0,
-    // Chunk 5S: gói trước hết lượt, gói này bắt đầu từ buổi đầu tiên đặt bằng nó.
+    // Chunk 5S: gói đang chờ gói trước (hoặc gói trước đã hết lượt): bắt đầu từ buổi đầu tiên đặt bằng nó.
     waitsFirst: sp.status === PKG_STATUS.INACTIVE && src === 'NEXT'
   };
 }
@@ -413,7 +440,8 @@ function compCtx_(now) {
  *      buổi trong phần ngày sắp bị rút (báo admin).
  *   3. Hạn = ngày bắt đầu + số ngày gói + suspended_days + comp_days + comp_days_admin − 1.
  *   4. Gói EXPIRED: buổi bù trong hạn gói, hết hạn chưa quá COMP_REOPEN_DAYS, gói sau chưa chạy: tự cộng và mở lại. Ngoài ra ghi 0 ngày,
- *      báo admin cộng tay (COMP_ON_EXPIRED).
+ *      báo admin cộng tay (COMP_ON_EXPIRED). Hết hạn trước khi chốt ngày bắt đầu (D14): không mở lại, cũng báo admin; admin cộng
+ *      tay (ctx.adminEdit) thì chốt ngày đang ghi.
  */
 function pkgPlan_(sp, def, bookings, ctx) {
   var out = { patch: null, bookings: [], events: [], end: null, start: null, locked: false };
@@ -421,10 +449,24 @@ function pkgPlan_(sp, def, bookings, ctx) {
   var now = ctx.now, today = ctx.today, mine = bookings.filter(function (b) { return String(b.sp_id) === String(sp.sp_id) && b.date instanceof Date; });
   var src = String(sp.start_source || ''), want = {}, locked = src === 'LOCKED' || src === 'FIXED', start = null;
   var expired = sp.status === PKG_STATUS.EXPIRED;
+  var limit = pkgSessionLimit_(sp, def), counted = limit > 0, trial = counted && String(sp.package_code) === 'TRIAL';
+  // Số ngày của một buổi bù; used = số ngày Trial đã được bù (trần COMP_TRIAL_MAX_DAYS).
+  var compBase = function (used) { return trial ? Math.max(0, Math.min(ctx.trialPer, ctx.trialMax - used)) : counted ? ctx.countedPer : ctx.per; };
+  if (expired && !locked && ctx.adminEdit && sp.start_date instanceof Date) {
+    // D14: admin cộng tay cho gói hết hạn trước khi chốt ngày bắt đầu: chốt ngay ngày đang ghi để hạn mới có hiệu lực.
+    locked = true; src = 'LOCKED'; want.start_locked_at = now;
+  }
   if (locked) start = sp.start_date_locked instanceof Date ? sp.start_date_locked : (sp.start_date instanceof Date ? sp.start_date : null);
   if (locked && !start) locked = false;   // dữ liệu hỏng (không còn ngày nào): tính như tạm
   if (!locked) {
-    if (expired) return out;   // gói kiểu cũ đã hết hạn: không đụng
+    if (expired) {   // không tự mở lại; buổi lỗi phía trường chưa xét: ghi 0 ngày và báo admin MỘT lần (D14)
+      mine.forEach(function (b) {
+        if (hasCompValue_(b.comp_days) || !bookingCompensable_(b)) return;
+        out.bookings.push({ b: b, patch: { comp_days: 0, comp_gap: 0 } });
+        out.events.push({ type: 'COMP_ON_EXPIRED', b: b, days: compBase(0), unlocked: true });
+      });
+      return out;
+    }
     var a = pkgLockAnchor_(sp, mine, now, ctx.techHours);
     if (a) { locked = true; start = toMidnight_(a.date); want.start_source = 'LOCKED'; want.start_date_locked = start; want.start_locked_at = now; want.start_booking_id = a.booking_id; }
   } else {
@@ -442,7 +484,7 @@ function pkgPlan_(sp, def, bookings, ctx) {
     want.start_source = pkgTentativeSource_(sp, true);
   }
   out.start = start; out.locked = locked;
-  var limit = pkgSessionLimit_(sp, def), counted = limit > 0, trial = counted && String(sp.package_code) === 'TRIAL', susp = intOr0_(sp.suspended_days), compAdmin = intOr0_(sp.comp_days_admin);
+  var susp = intOr0_(sp.suspended_days), compAdmin = intOr0_(sp.comp_days_admin);
   var resum = 0, baseUsed = 0;
   mine.forEach(function (b) { if (hasCompValue_(b.comp_days)) { resum += intOr0_(b.comp_days); baseUsed += intOr0_(b.comp_days) - intOr0_(b.comp_gap); } });
   // Gói đã hết hạn: buổi cũ có thể đã chuyển sang file lưu trữ, nên giữ tổng đã ghi và chỉ cộng trừ phần đổi lần này.
@@ -470,7 +512,7 @@ function pkgPlan_(sp, def, bookings, ctx) {
     var nextStarted = ctx.nextStarted && !(counted && !trial);
     sorted.forEach(function (b) {
       if (hasCompValue_(b.comp_days) || !bookingCompensable_(b) || !(b.date >= start)) return;
-      var base = trial ? Math.max(0, Math.min(ctx.trialPer, ctx.trialMax - baseUsed)) : counted ? ctx.countedPer : ctx.per, cur = endOf();
+      var base = compBase(baseUsed), cur = endOf();
       if (expired && (diffDays_(cur, today) > ctx.reopenDays || nextStarted || b.date > cur)) {
         out.bookings.push({ b: b, patch: { comp_days: 0, comp_gap: 0 } });
         // Soát 01/11 F: gói nối đuôi đã chạy (gia hạn bình thường) mà buổi bù trong hạn, chưa quá COMP_REOPEN_DAYS: ngày bù chuyển

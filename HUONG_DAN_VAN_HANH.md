@@ -798,7 +798,7 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 | Mã | Tên trên web | Mức | Kênh | Khi nào | Admin làm gì |
 |---|---|---|---|---|---|
 | `COMP_EXTENDED` | Cộng ngày bù | Thông tin | DIGEST | Gói được cộng ngày vì buổi lỗi phía trường; học viên đã nhận email | Không |
-| `COMP_ON_EXPIRED` | Bù cho gói đã hết hạn | Cần xử lý | EMAIL | Buổi được bù thuộc gói đã hết hạn quá `COMP_REOPEN_DAYS` (7) ngày, hoặc gói sau đã chạy | Cộng tay ở `comp_days_admin` của STUDENT_PACKAGES nếu đồng ý |
+| `COMP_ON_EXPIRED` | Bù cho gói đã hết hạn | Cần xử lý | EMAIL | Buổi được bù thuộc gói đã hết hạn quá `COMP_REOPEN_DAYS` (7) ngày, hoặc gói sau đã chạy, hoặc gói hết hạn trước khi chốt ngày bắt đầu (báo một lần cho mỗi buổi) | Cộng tay ở `comp_days_admin` của STUDENT_PACKAGES nếu đồng ý |
 | `COMP_RETRACT_BLOCKED` | Chưa rút được ngày bù | Cần xử lý | EMAIL | Đổi lỗi sang học viên nhưng học viên đã đặt buổi trong những ngày bù | Huỷ các buổi đó, hoặc giữ ngày bằng `comp_days_admin` |
 | `COMP_QUEUE_CONFLICT` | Gói nối đuôi lệch buổi | Cần xử lý | EMAIL | Gói nối đuôi dời ngày nhưng có buổi không chuyển sang gói trước được (gói trước hết lượt) | Xem buổi trong thông báo, huỷ hoặc cộng ngày |
 | `TRIAL_LEFT_UNUSED` | Còn lượt mà hết ngày | Cần xử lý | EMAIL | Gói có số buổi (Trial, 10, 20 buổi) còn lượt nhưng không còn ngày đặt được | Cộng tay nếu muốn |
@@ -889,7 +889,7 @@ Thêm gói: menu **Gói học → Thêm gói** (kiểm lỗi trước khi ghi). 
 Mỗi lần học viên gửi form là một dòng, `admin_action = Chờ duyệt` (dòng vàng). `kind`: `NEW` (người mới) hoặc `RENEW` (học viên có tài khoản gia hạn).
 
 1. Mở ảnh ở `screenshot_url`, đối chiếu tiền về tài khoản với giá gói và `transfer_code` (nội dung chuyển khoản).
-2. Đúng: chọn `Duyệt`. Hệ thống tạo tài khoản (nếu mới), gói (gói mới nối đuôi gói đang chạy thì trạng thái `QUEUED`; gói đang chạy đã hết lượt thì `INACTIVE`, chờ buổi đầu), dòng PAYMENTS, gửi email chào mừng kèm link đăng nhập.
+2. Đúng: chọn `Duyệt`. Hệ thống tạo tài khoản (nếu mới), gói (gói mua thêm chờ gói trước: `QUEUED` nếu gói trước đã có ngày và còn lượt, `INACTIVE` nếu gói trước chưa bắt đầu hoặc đã hết lượt; xem K5), dòng PAYMENTS, gửi email chào mừng kèm link đăng nhập.
 3. Sai (thiếu tiền, ảnh không rõ, không thấy tiền): **ghi lý do ở cột `note` trước**, rồi chọn `Từ chối`. Học viên nhận email kèm lý do đó.
 4. Đăng ký đã xử lý thì chọn lại không đổi gì: ô tự trả về kết quả thật (Duyệt hoặc Từ chối) và thông báo nhỏ ghi "đã ... trước đó, KHÔNG đổi được". Duyệt nhầm: xử lý ở L2.
 
@@ -903,7 +903,7 @@ Hệ thống tính hầu hết các ô. **Ô hệ thống sửa tay bị trả l
 |---|---|---|
 | `sp_id`, `student_id`, `package_code`, `purchased_at`, `reg_id` | Không | Mã, học viên, gói, ngày mua, đăng ký gốc |
 | `status` | Không | `INACTIVE` (đã mua, chưa đặt buổi), `ACTIVE`, `QUEUED` (chờ gói trước hết), `EXPIRED` |
-| `start_date`, `start_source` | Không | Ngày bắt đầu tính hạn, nguồn (buổi đầu, tự kích hoạt...). `start_source` = `NEXT` (8.1.10): gói mua thêm chờ buổi đầu vì gói trước đã hết lượt |
+| `start_date`, `start_source` | Không | Ngày bắt đầu tính hạn, nguồn (buổi đầu, tự kích hoạt...). `start_source` = `NEXT` (8.1.10): gói mua thêm đang chờ gói trước, hoặc dùng được vì gói trước đã hết lượt. Gói đang chờ có thể chưa có ngày |
 | `start_date_locked`, `start_locked_at`, `start_booking_id` | Không | Ngày bắt đầu đã khoá theo buổi đầu có kết quả cuối |
 | `end_date` | Có, chỉ người trong `PKG_EDITORS` | Sửa hạn: phần chênh tự ghi vào `comp_days_admin`, học viên nhận email đổi hạn |
 | `comp_days` | Không | Tổng ngày bù tự động từ buổi lỗi phía trường |
@@ -914,7 +914,7 @@ Hệ thống tính hầu hết các ô. **Ô hệ thống sửa tay bị trả l
 
 Hạn gói = ngày bắt đầu + số ngày + ngày tạm khoá + `comp_days` + `comp_days_admin` − 1.
 
-**Gói mua thêm (8.1.10).** Gói trước có số buổi đã hết lượt (tính cả buổi giữ chỗ): gói sau chuyển từ `QUEUED` thành `INACTIVE`, `start_source` = `NEXT`, bắt đầu từ buổi đầu đặt bằng nó. Gói trước còn lượt hoặc không giới hạn buổi: nối đuôi như cũ. Gói trước được trả lượt khi gói sau chưa có buổi thì gói sau về `QUEUED`; đã có buổi thì giữ ngày. Luật tự kích hoạt `INACTIVE_AUTO_ACTIVATE_DAYS` đếm từ ngày buổi cuối của gói trước. Menu 1 không sửa dòng gói nào; luật áp khi có thao tác hay job tính lại.
+**Mua nhiều gói (8.1.10).** Gói sau không bắt đầu, không mất ngày khi gói mua trước còn lượt và còn hạn. Gói trước chưa bắt đầu: gói sau `INACTIVE`, `start_source` = `NEXT`, chưa có ngày. Gói trước đã có ngày, còn lượt: gói sau `QUEUED` từ ngày sau hạn gói trước. Gói trước đã hết lượt (tính cả buổi giữ chỗ): gói sau `INACTIVE`, `NEXT`, bắt đầu từ buổi đầu đặt bằng nó. Gói trước được trả lượt khi gói sau chưa có buổi thì gói sau về chờ; đã có buổi thì giữ ngày. Ba gói trở lên theo đúng thứ tự mua. Luật tự kích hoạt `INACTIVE_AUTO_ACTIVATE_DAYS` đếm từ lúc gói thật sự dùng được. Menu 1 không sửa dòng gói nào; luật áp khi có thao tác hay job tính lại (dòng đã tự chạy từ trước thì giữ nguyên, cần sửa thì sửa hạn ở `end_date`).
 
 **Màu dòng (bản 8.1.7).** Một dòng chỉ mang MỘT màu: màu nào đứng trên trong bảng thì thắng.
 
@@ -1019,7 +1019,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Người mới muốn học | Gửi link trang chủ (menu **Xem link trang web**). Học viên chọn gói, chuyển khoản, gửi form kèm ảnh. Admin duyệt ở REGISTRATIONS (K4) |
 | Học viên không thấy gói muốn mua | PACKAGES: `active` phải TRUE, `price_vnd` khác 0, dòng không có lỗi (menu 2). Gói giá 0 chỉ có nút Zalo |
 | Học viên muốn mua gói qua Zalo (gói giá 0, ưu đãi riêng) | Học viên vẫn cần tài khoản: nhờ học viên gửi form một gói đang bán, hoặc admin thêm gói riêng có giá thật (menu **Thêm gói**, `active` TRUE), học viên đăng ký, admin duyệt, rồi đặt `active` FALSE |
-| Gia hạn | Học viên mở cổng học viên, tab **Tài khoản**, phần gia hạn. Admin duyệt dòng `kind = RENEW`. Gói trước còn lượt: gói mới nối đuôi (`QUEUED`), tự chạy khi gói cũ hết. Gói trước đã hết lượt: gói mới chạy từ buổi đầu đặt bằng nó (K5) |
+| Gia hạn | Học viên mở cổng học viên, tab **Tài khoản**, phần gia hạn. Admin duyệt dòng `kind = RENEW`. Gói trước còn lượt: gói mới chờ, chạy sau ngày cuối gói cũ. Gói trước đã hết lượt: gói mới chạy từ buổi đầu đặt bằng nó (K5) |
 | Học viên báo không nhận được link đăng nhập | L3. Gửi hộ: chọn dòng ở USERS → menu **Người dùng → Gửi link đăng nhập** (không bị giới hạn 1 lần mỗi giờ) |
 | Học viên bấm "Gửi link" báo "link đã được gửi lúc ..." | Đúng luật `LOGIN_LINK_COOLDOWN_MINUTES` (60 phút). Bảo học viên tìm thư cũ (cả Thư rác), hoặc admin gửi hộ bằng menu |
 | Link báo hết hạn | Link học viên, tutor sống 15 phút. Xin link mới, hoặc admin gửi hộ |

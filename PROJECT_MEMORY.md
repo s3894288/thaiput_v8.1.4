@@ -4,7 +4,7 @@
 
 ## Thay đổi so với bản trước
 
-**Lần 5 (24/12):** 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; BL101, BL169 đóng). Chunk 5S và Resend làm bản 8.1.10 (chưa gộp, chưa chạy trên Google thật). Chunk email SES đổi tên thành 5T. Thêm mục 3 mới, sửa mục 5.
+**Lần 5 (24/12):** 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; BL101, BL169 đóng). Chunk 5S và Resend làm bản 8.1.10, vào main bằng PR 6 (chưa thử trên Google thật). Chunk email SES đổi tên thành 5T. Thêm mục 3 mới, sửa mục 5.
 
 **Lần 4 (12/12):** anh chốt lộ trình 3 bước (mục 5): thử 8.1.9 trên STAGING, xanh thì gộp PR 1 vào main; rồi kế hoạch v9; rồi Claude Code chạy trên máy anh. BL99 đã quyết. Nhánh: anh tự xoá `dong-bo-27-11`, `gop-814-28-11`; lỡ xoá `Merge-814-at-28Nov` ngày 05/12, Alex tạo lại đúng commit cũ; `backup_pr1` là bản sao PR 1 do anh tạo; `claude/hopeful-galileo-xa1dv9` giữ tới khi anh ra lệnh. Chạy lại test PR 1 (xanh) và thử gộp trên giấy: xung đột chỉ ở 8 file tài liệu và CI. Sửa mục 3, 4, 5, 6, 9.
 
@@ -41,9 +41,9 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 3. Trạng thái tại 24/12/2026
 
-* **Main: 8.1.9**, commit `1034ee4` (PR 5, gộp ngày 24/12, giờ Việt Nam). PR 1 đóng ở trạng thái đã gộp. `Merge-814-at-28Nov` là bản dự phòng 8.1.4.
-* **STAGING:** anh Chris đang thử 8.1.9.
-* **8.1.10:** nhánh `claude/v8.1.10`, chưa gộp, chưa chạy trên Google thật. Gồm chunk 5S (gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ) và gửi qua Resend (mặc định tắt, chưa gửi thật; thêm quyền nên phải cấp lại). Test: 34/34, 46/46, 262/262, 77/77, 2/2. Gộp khi test, GitHub Actions xanh, có bản soát PASS và anh báo STAGING xanh.
+* **Main: 8.1.10** (PR 6). Trước đó 8.1.9 là commit `1034ee4` (PR 5, gộp ngày 24/12, giờ Việt Nam), PR 1 đóng ở trạng thái đã gộp. `Merge-814-at-28Nov` là bản dự phòng 8.1.4.
+* **STAGING:** anh Chris thử trên STAGING; bản cần thử là 8.1.10. **8.1.10 chưa thử trên Google thật.**
+* **8.1.10:** đã ở main (PR 6, làm trên nhánh `claude/v8.1.10`), **chưa thử trên Google thật**. Gồm chunk 5S (gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gói mua sau chờ gói trước) và gửi qua Resend (mặc định tắt, chưa gửi thật; thêm quyền nên phải cấp lại). Test: 34/34, 46/46, 268/268, 77/77, 2/2.
 * **BACKLOG:** 94 câu chờ (mục A 91, mục B 3); câu mới từ BL198.
 
 ### 3 cũ. Trạng thái tại 12/12/2026 (lịch sử)
@@ -82,7 +82,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 5. Việc còn tồn, xếp theo thứ tự làm
 
-**24/12:** (1) thử 8.1.9 rồi 8.1.10 trên STAGING (`HUONG_DAN_PHAT_HANH.md` mục 3B); (2) điền giá 2 gói mới (BL183); (3) soát độc lập rồi gộp 8.1.10. Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
+**24/12 (sau khi gộp 8.1.10):** (1) thử trên STAGING: nâng lên 8.1.10 theo `HUONG_DAN_PHAT_HANH.md` mục 3B hoặc 3C; (2) điền giá 2 gói mới (BL183). Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
 
 Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nhắc.
 
@@ -156,7 +156,7 @@ Hỏi anh một câu ngắn, kèm 2 đến 3 phương án để anh chọn. Khô
 
 Ba câu đầu tiên mẫu:
 
-* "Đọc v8/PROJECT_MEMORY.md rồi hướng dẫn anh thử 8.1.9 trên STAGING (lộ trình bước 1)."
+* "Đọc v8/PROJECT_MEMORY.md rồi hướng dẫn anh thử 8.1.10 trên STAGING."
 * "Đọc v8/PROJECT_MEMORY.md rồi cho anh biết tình hình, chưa làm gì."
 * "Đọc v8/PROJECT_MEMORY.md rồi rà BACKLOG với anh."
 
