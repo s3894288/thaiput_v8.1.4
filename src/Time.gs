@@ -149,7 +149,7 @@ function tutorSchedule_() {
   var dl = parseDowHour_(cfg_('TUTOR_DEADLINE_AT'));
   var cut = { off: 6, hour: Number(cfg_('BOOKING_CUTOFF_HOUR')) };
   var key = function (p) { return p.off * 24 + p.hour; };
-  if (!dl) { errs.push('TUTOR_DEADLINE_AT "' + cfg_('TUTOR_DEADLINE_AT') + '" sai dạng (ví dụ SAT 22)'); dl = def('TUTOR_DEADLINE_AT'); }
+  if (!dl) { errs.push('TUTOR_DEADLINE_AT "' + cfg_('TUTOR_DEADLINE_AT') + '" sai dạng (ví dụ SAT 15)'); dl = def('TUTOR_DEADLINE_AT'); }
   else if (!(key(dl) < key(cut))) { errs.push('TUTOR_DEADLINE_AT phải trước ' + cut.hour + ':00 Chủ nhật (hạn đặt buổi thứ Hai)'); dl = def('TUTOR_DEADLINE_AT'); }
   var rem = [];
   String(cfg_('TUTOR_REMIND_AT')).split(',').forEach(function (x) {
@@ -163,7 +163,7 @@ function tutorSchedule_() {
   if (!bn) { errs.push('STUDENT_WEEK_BANNER_FROM "' + cfg_('STUDENT_WEEK_BANNER_FROM') + '" sai dạng (ví dụ SAT 00)'); bn = def('STUDENT_WEEK_BANNER_FROM'); }
   return { remind: rem, deadline: dl, banner: bn, errors: errs };
 }
-/** Hạn tutor mở lịch cho tuần chứa ngày D (câu 21, đổi 01/11: mặc định 22:00 thứ Bảy trước tuần đó). */
+/** Hạn chốt lịch tutor cho tuần chứa ngày D (câu 21; chunk 5S: mặc định 15:00 thứ Bảy trước tuần đó). Từ hạn này tutor không thêm giờ được. */
 function tutorWeekDeadline_(date) { return dowHourBefore_(tutorSchedule_().deadline, mondayOf_(date)); }
 /** Nhãn mốc giờ hiển thị: "22:00 Thứ 7 17/10" và "22:00 Sat 17/10". */
 function fmtDowTimeVi_(d) { return pad2_(d.getHours()) + ':' + pad2_(d.getMinutes()) + ' ' + fmtDayVi_(d); }

@@ -28,10 +28,10 @@ t('U02', 'Hạn đặt và hạn huỷ buổi 14/10 là 15:00 ngày 13/10 (câu 
   assert.strictEqual(api.fmtDateTime_(api.cancelDeadline_(D(14, 10))), '13/10/2026 15:00');
   assert.strictEqual(api.fmtDateTime_(api.bookingDeadline_(D(1, 11))), '31/10/2026 15:00');
 });
-t('U03', '5J: hạn tutor mở lịch tuần 12/10 là 22:00 thứ Bảy 10/10 (câu 21 đổi 01/11); mốc THỨ GIỜ kiểm hợp lệ', () => {
+t('U03', '5J, 5S (D4): hạn chốt lịch tutor tuần 12/10 là 15:00 thứ Bảy 10/10; mốc THỨ GIỜ kiểm hợp lệ', () => {
   const { api } = scenarioEnv();
-  assert.strictEqual(api.fmtDateTime_(api.tutorWeekDeadline_(D(18, 10))), '10/10/2026 22:00');
-  assert.strictEqual(api.fmtDateTime_(api.tutorWeekDeadline_(D(12, 10))), '10/10/2026 22:00');
+  assert.strictEqual(api.fmtDateTime_(api.tutorWeekDeadline_(D(18, 10))), '10/10/2026 15:00');
+  assert.strictEqual(api.fmtDateTime_(api.tutorWeekDeadline_(D(12, 10))), '10/10/2026 15:00');
   assert.deepStrictEqual(api.parseDowHour_('fri 15'), { off: 4, hour: 15 });
   assert.deepStrictEqual(api.parseDowHour_('CN 8'), { off: 6, hour: 8 });
   ['FRI', 'XYZ 10', 'SAT 24', '', 'SAT 22:30'].forEach(x => assert.strictEqual(api.parseDowHour_(x), null, x));
@@ -44,8 +44,8 @@ t('U03', '5J: hạn tutor mở lịch tuần 12/10 là 22:00 thứ Bảy 10/10 (
   api.clearConfigCache_();
   const bad = api.tutorSchedule_();
   assert.strictEqual(bad.errors.length, 3, bad.errors.join(' | '));
-  assert.strictEqual(api.fmtDateTime_(api.tutorWeekDeadline_(D(12, 10))), '10/10/2026 22:00', 'sai thì dùng mặc định');
-  assert.strictEqual(bad.remind.length, 1, 'mốc SAT 23 ở sau hạn mặc định SAT 22: bỏ');
+  assert.strictEqual(api.fmtDateTime_(api.tutorWeekDeadline_(D(12, 10))), '10/10/2026 15:00', 'sai thì dùng mặc định');
+  assert.strictEqual(bad.remind.length, 1, 'mốc SAT 23 ở sau hạn mặc định SAT 15: bỏ');
 });
 t('U04', 'Giả lập thời gian hoạt động, và bị bỏ qua ở PRODUCTION', () => {
   const { api, env } = scenarioEnv({ now: '2026-10-13 14:59:59' });

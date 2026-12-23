@@ -29,7 +29,26 @@ function activeTutors_() { return table_('USERS').filter(function (u) { return u
  * Trả danh sách thay đổi (chỉ khi dùng luật mới).
  */
 function recomputeStudentPackages_(sid, actor, opts) {
-  if (pkgCompReady_()) return recomputeCompFor_(sid, actor, opts);
+  var out = pkgCompReady_() ? recomputeCompFor_(sid, actor, opts) : recomputeLegacy_(sid, actor);
+  // Chunk 5S: gói nối đuôi chạy ngay khi gói trước hết lượt. Menu 1 (chuyển đổi 8.1.0) không tự đổi dòng gói nào theo luật này.
+  if (!MIG5M_RUNNING_) pkgChainSync_(sid, actor, opts && opts.byStudent ? (opts.byStudent[sid] || []) : null);
+  return out;
+}
+
+/** Ghi các thay đổi của pkgChainPlan_ cho một học viên. Gọi trong withLock_. */
+function pkgChainSync_(sid, actor, bks) {
+  var t = table_('STUDENT_PACKAGES');
+  pkgChainPlan_(studentPackages_(sid), pkgDefs_(), bks || studentBookings_(sid), getNow_()).forEach(function (x) {
+    var before = { status: x.sp.status, start: x.sp.start_date instanceof Date ? dateKey_(x.sp.start_date) : '', source: x.sp.start_source };
+    t.update(x.sp, x.patch);
+    logActivity_(actor, 'PACKAGE_RECOMPUTED', 'STUDENT_PACKAGE', x.sp.sp_id, Object.assign({ rule: 'NEXT' }, before));
+  });
+}
+
+/** Gói của học viên như đang có hiệu lực lúc này (đã áp luật nối đuôi), cho đặt buổi và hiển thị. Không ghi gì. */
+function studentPackagesNow_(sid, defs, bks) { return pkgChainApply_(studentPackages_(sid), defs, bks || studentBookings_(sid), getNow_()); }
+
+function recomputeLegacy_(sid, actor) {
   var defs = pkgDefs_(), bks = studentBookings_(sid), t = table_('STUDENT_PACKAGES');
   studentPackages_(sid).forEach(function (sp) {
     var def = defs[sp.package_code];
@@ -83,7 +102,7 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
       .sort(function (a, b) { return (a.date + a.slot) < (b.date + b.slot) ? -1 : 1; });
     if (accountReason) return reqs.map(function (r) { return { date: r.date, slot: r.slot, ok: false, reason: accountReason }; }); // mảng: không có pha sau khoá
 
-    var now = getNow_(), defs = pkgDefs_(), sps = studentPackages_(studentId);
+    var now = getNow_(), defs = pkgDefs_();
     var tutors = activeTutors_(), usersById = {};
     table_('USERS').all().forEach(function (u) { usersById[u.user_id] = u; });
     var avail = table_('AVAILABILITY').all();
@@ -109,7 +128,9 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
       var mine = tb.filter(function (b) { return b.student_id === studentId && bookingDeducts_(b) && sameDate_(b.date, date); }).length;
       if (mine >= maxPerDay) { res.reason = REASONS.ONE_PER_DAY; results.push(res); return; }
 
-      var pk = resolvePackageForDate_(sps, defs, studentBookings_(studentId), date, {});
+      // Tính lại gói cho từng ngày: buổi vừa nhận trong lần gửi này có thể làm gói trước hết lượt, phần dư sang gói sau.
+      var bksNow = studentBookings_(studentId);
+      var pk = resolvePackageForDate_(studentPackagesNow_(studentId, defs, bksNow), defs, bksNow, date, {});
       if (!pk.ok) { res.reason = pk.reason; results.push(res); return; }
 
       var cands = buildTutorCandidates_(date, r.slot, tutors, avail, tb.all(), []);

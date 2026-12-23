@@ -443,7 +443,7 @@ function studentHomeData_(u, opts) {
       var v = bookingViewForStudent_(b, now);
       if (b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) upcoming.push(v); else history.unshift(v);
     });
-    var sps = studentPackages_(u.user_id), slots = opts && opts.slots ? availableSlotsFor_(u.user_id, dateKey_(now), 14) : null;
+    var sps = studentPackagesNow_(u.user_id, defs, bks), slots = opts && opts.slots ? availableSlotsFor_(u.user_id, dateKey_(now), 14) : null;
     return {
         profile: { name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
         packages: sps.map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, bks); }),

@@ -1,5 +1,5 @@
 /**
- * THAIPUT v8.1.9 (14/11/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
+ * THAIPUT v8.1.10 (24/12/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
  * Gộp từ 38 file trong src/: Config.gs, Schema.gs, Time.gs, Admin.gs, AdminApi.gs, AdminOps.gs, Api.gs, Archive.gs, Assign.gs, Auth.gs, Availability.gs, Backup.gs, Booking.gs, CalendarQueue.gs, CalendarSync.gs, Compensation.gs, Content.gs, Db.gs, EmailTemplates.gs, Jobs.gs, LoadTest.gs, Log.gs, MailTransport.gs, Maintenance.gs, Marketing.gs, Metrics.gs, Notifications.gs, Notify.gs, Packages.gs, Phone.gs, Registration.gs, Release.gs, Report.gs, Reset.gs, Sessions.gs, Setup.gs, SystemMove.gs, TutorLock.gs
  * Không sửa file này: sửa src/ rồi chạy node test/build_dist.js. Hướng dẫn cập nhật: HUONG_DAN_PHAT_HANH.md.
  * Gửi email cố định từ 8.1.4 (MailTransport.gs, GmailApp): KHÔNG cần file MailFix, KHÔNG tìm và thay. Có file MailFix.gs cũ thì xoá.
@@ -21,8 +21,8 @@
  */
 
 var APP = {
-  VERSION: '8.1.9',
-  VERSION_DATE: '14/11/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
+  VERSION: '8.1.10',
+  VERSION_DATE: '24/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
 };
@@ -32,14 +32,21 @@ var DEFAULTS_ = {
   PKG_TRIAL_DAYS: 7,
   PKG_2W_DAYS: 14,
   PKG_1M_DAYS: 30,
+  // Chunk 5S: gói tính số buổi trong hạn ngày (mỗi ngày 1 buổi). Chỉ dùng khi menu 1 gieo dòng PACKAGES; sau đó sửa ở tab PACKAGES.
+  PKG_10_DAYS: 30,
+  PKG_10_SESSIONS: 10,
+  PKG_20_DAYS: 30,
+  PKG_20_SESSIONS: 20,
   TRIAL_SESSIONS: 2,
   INACTIVE_AUTO_ACTIVATE_DAYS: 30,
   MAX_BOOKINGS_PER_DAY: 1,
   // Bù buổi (chunk 5M, plan/TU_VAN_BU_BUOI.md). Ngày cộng thêm cho mỗi buổi lỗi phía trường sau khi ngày bắt đầu đã khoá.
   COMP_DAYS_PER_SESSION: 1,
-  // Gói có giới hạn số buổi (Trial): số ngày cộng cho lần bù, và trần tổng (không tính phần thêm để học viên còn kịp đặt).
+  // Gói Trial: số ngày cộng cho lần bù, và trần tổng (không tính phần thêm để học viên còn kịp đặt).
   COMP_DAYS_TRIAL: 3,
   COMP_TRIAL_MAX_DAYS: 3,
+  // Chunk 5S: gói có số buổi khác Trial (10, 20 buổi): mỗi buổi bù hợp lệ cộng số ngày này, không trần.
+  COMP_DAYS_COUNTED: 3,
   // Gói đã hết hạn chưa quá số ngày này mà có buổi trong hạn được bù: tự cộng ngày và mở lại gói (BL47).
   COMP_REOPEN_DAYS: 7,
   // Buổi Vấn đề kỹ thuật mà admin chưa chọn lỗi: sau số giờ này coi như lỗi tutor (đã có kết quả cuối, dùng để khoá ngày bắt đầu).
@@ -76,7 +83,7 @@ var DEFAULTS_ = {
   // Nhắc tutor chưa mở giờ nào (nhiều mốc cách dấu phẩy), hạn mở lịch (sau hạn bớt giờ phải xin duyệt), lúc bắt đầu hiện thông báo
   // "đã có giờ tuần sau" trên trang học viên. Hạn phải trước hạn đặt buổi thứ Hai (BOOKING_CUTOFF_HOUR Chủ nhật); sai thì dùng mặc định.
   TUTOR_REMIND_AT: 'FRI 15',
-  TUTOR_DEADLINE_AT: 'SAT 22',
+  TUTOR_DEADLINE_AT: 'SAT 15',
   STUDENT_WEEK_BANNER_FROM: 'SAT 00',
   PAYROLL_STATUSES: 'COMPLETED,STUDENT_ABSENT',
 
@@ -262,7 +269,13 @@ var REASONS = {
   MAINT_READONLY: 'MAINT_READONLY',
   MAINT_CLOSED: 'MAINT_CLOSED',
   SLOT_STARTED: 'SLOT_STARTED',
-  LINK_COOLDOWN: 'LINK_COOLDOWN'
+  LINK_COOLDOWN: 'LINK_COOLDOWN',
+  // Chunk 5S: hạn chốt lịch tutor, admin mở và đóng giờ.
+  TUTOR_WEEK_LOCKED: 'TUTOR_WEEK_LOCKED',
+  CANCEL_UNDECIDED: 'CANCEL_UNDECIDED',
+  SLOT_HAS_STUDENT: 'SLOT_HAS_STUDENT',
+  SLOT_CANCEL_PENDING: 'SLOT_CANCEL_PENDING',
+  TUTOR_INACTIVE: 'TUTOR_INACTIVE'
 };
 
 /** Câu hiển thị cho học viên (tiếng Việt). Trang tutor có bản tiếng Anh riêng trong UI. */
@@ -302,7 +315,12 @@ var REASON_TEXT_VI = {
   MAINT_READONLY: 'Hệ thống đang bảo trì{until}. Bạn vẫn xem được lịch; đặt, huỷ và lưu thay đổi tạm dừng.',
   MAINT_CLOSED: 'Hệ thống đang bảo trì{until}. Vui lòng quay lại sau hoặc nhắn Zalo admin.',
   SLOT_STARTED: 'Buổi học đã bắt đầu, không đổi tutor được nữa. Dùng "Vắng tutor" nếu tutor không dạy.',
-  LINK_COOLDOWN: 'Nếu email có trong hệ thống, link đã được gửi lúc {sent}. Kiểm cả mục Spam. Xin link mới được sau {next}.'
+  LINK_COOLDOWN: 'Nếu email có trong hệ thống, link đã được gửi lúc {sent}. Kiểm cả mục Spam. Xin link mới được sau {next}.',
+  TUTOR_WEEK_LOCKED: 'Tuần này đã chốt lịch: bạn không thêm giờ được nữa, chỉ admin mở thêm.',
+  CANCEL_UNDECIDED: 'Yêu cầu huỷ giờ này còn chờ admin duyệt. Chọn kết quả sau khi admin quyết định.',
+  SLOT_HAS_STUDENT: 'Giờ này đang có học viên nên không đóng thẳng được. Dùng Đổi tutor hoặc Huỷ buổi.',
+  SLOT_CANCEL_PENDING: 'Giờ này có yêu cầu huỷ của tutor đang chờ. Duyệt hoặc từ chối yêu cầu đó trước.',
+  TUTOR_INACTIVE: 'Tài khoản tutor này không còn hoạt động.'
 };
 
 // ── Script Properties ──
@@ -800,7 +818,7 @@ function tutorSchedule_() {
   var dl = parseDowHour_(cfg_('TUTOR_DEADLINE_AT'));
   var cut = { off: 6, hour: Number(cfg_('BOOKING_CUTOFF_HOUR')) };
   var key = function (p) { return p.off * 24 + p.hour; };
-  if (!dl) { errs.push('TUTOR_DEADLINE_AT "' + cfg_('TUTOR_DEADLINE_AT') + '" sai dạng (ví dụ SAT 22)'); dl = def('TUTOR_DEADLINE_AT'); }
+  if (!dl) { errs.push('TUTOR_DEADLINE_AT "' + cfg_('TUTOR_DEADLINE_AT') + '" sai dạng (ví dụ SAT 15)'); dl = def('TUTOR_DEADLINE_AT'); }
   else if (!(key(dl) < key(cut))) { errs.push('TUTOR_DEADLINE_AT phải trước ' + cut.hour + ':00 Chủ nhật (hạn đặt buổi thứ Hai)'); dl = def('TUTOR_DEADLINE_AT'); }
   var rem = [];
   String(cfg_('TUTOR_REMIND_AT')).split(',').forEach(function (x) {
@@ -814,7 +832,7 @@ function tutorSchedule_() {
   if (!bn) { errs.push('STUDENT_WEEK_BANNER_FROM "' + cfg_('STUDENT_WEEK_BANNER_FROM') + '" sai dạng (ví dụ SAT 00)'); bn = def('STUDENT_WEEK_BANNER_FROM'); }
   return { remind: rem, deadline: dl, banner: bn, errors: errs };
 }
-/** Hạn tutor mở lịch cho tuần chứa ngày D (câu 21, đổi 01/11: mặc định 22:00 thứ Bảy trước tuần đó). */
+/** Hạn chốt lịch tutor cho tuần chứa ngày D (câu 21; chunk 5S: mặc định 15:00 thứ Bảy trước tuần đó). Từ hạn này tutor không thêm giờ được. */
 function tutorWeekDeadline_(date) { return dowHourBefore_(tutorSchedule_().deadline, mondayOf_(date)); }
 /** Nhãn mốc giờ hiển thị: "22:00 Thứ 7 17/10" và "22:00 Sat 17/10". */
 function fmtDowTimeVi_(d) { return pad2_(d.getHours()) + ':' + pad2_(d.getMinutes()) + ' ' + fmtDayVi_(d); }
@@ -1090,7 +1108,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
       if (!value || value === TUTOR_CANCEL_DECISION.PENDING) return null;
       var d = decideTutorCancel_(id, value, actor);
       var txt = { REASSIGNED: 'Đã duyệt, đã đổi sang tutor khác.', CANCELLED_TUTOR: 'Đã duyệt, buổi đã huỷ và báo học viên (không trừ buổi).', SLOT_CANCELLED: 'Đã duyệt huỷ slot.', REJECTED: 'Đã từ chối, tutor vẫn dạy.' };
-      return { ok: d.ok, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) };
+      return { ok: d.ok, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) + ' Xem cột outcome.' };
     }
     // Khoá tài khoản (status DISABLED) trong tab USERS: thoát mọi thiết bị ngay, không chờ job mỗi giờ.
     if (sheetName === 'USERS' && header === 'status') {
@@ -1570,7 +1588,7 @@ function apiAdminPeople(token) {
           unread: unreadBy[u.user_id] || 0 });
       } else if (u.role === 'STUDENT') {
         var bk = bks.filter(function (b) { return b.student_id === u.user_id; });
-        var pk = sps.filter(function (sp) { return sp.student_id === u.user_id; })
+        var pk = pkgChainApply_(sps.filter(function (sp) { return sp.student_id === u.user_id; }), defs, bk, now)
           .sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ })[0];
         var sum = pk ? pkgSummary_(pk, defs[pk.package_code] || { code: pk.package_code, type: 'DAYS' }, bk) : null;
         students.push({ id: u.user_id, name: u.name, email: u.email, status: u.status,
@@ -1618,7 +1636,7 @@ function apiAdminPerson(token, id) {
     if (u.role === 'TUTOR') out.stats = tutorMonthStats_(u.user_id).months;
     else {
       var defs = pkgDefs_(), all = studentBookings_(u.user_id);
-      out.packages = studentPackages_(u.user_id).map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, all); });
+      out.packages = studentPackagesNow_(u.user_id, defs, all).map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, all); });
     }
     return { ok: true, data: out };
   });
@@ -1671,6 +1689,35 @@ function apiAdminSlots(token, studentId, fromKey, days) {
     var defs = pkgDefs_(), usable = studentPackages_(s.user_id).some(function (sp) { return sp.status !== PKG_STATUS.EXPIRED && defs[sp.package_code]; });
     var blocker = studentAccountReason_(s) || (usable ? '' : REASONS.NO_PACKAGE);
     return { ok: true, data: adminSlotsFor_(s.user_id, fromKey, days), blocker: blocker || '', blockerMsg: blocker ? adminReasonPair_(blocker) : null };
+  });
+}
+
+/**
+ * Giờ rảnh của một tutor cho trang quản trị (chunk 5S). fromKey trống: từ thứ Hai tuần này; days trống hoặc quá lớn:
+ * BOOKING_HORIZON_DAYS + 7 (đủ tới hết vùng mở được). last: ngày xa nhất còn mở, đóng được.
+ */
+function apiAdminTutorSlots(token, tutorId, fromKey, days) {
+  return apiWrap_('apiAdminTutorSlots', function () {
+    requireRole_(token, 'ADMIN');
+    var tu = userById_(String(tutorId || ''));
+    if (!tu || tu.role !== 'TUTOR') return { ok: false, reason: REASONS.NOT_FOUND };
+    var now = getNow_(), from = dateKey_(mondayOf_(parseDateKey_(fromKey) || now)), horizon = Number(cfg_('BOOKING_HORIZON_DAYS'));
+    var n = Math.max(7, Math.min(Number(days) || horizon + 7, horizon + 7));
+    return { ok: true, data: { from: from, days: n, slots: slotList_(), items: availabilityFor_(tu.user_id, from, n, { links: true }),
+      last: dateKey_(addDays_(toMidnight_(now), horizon)), now: fmtDateTime_(now), active: tu.status === USER_STATUS.ACTIVE } };
+  });
+}
+
+/** Admin mở, đóng giờ rảnh cho tutor (chunk 5S). changes: [{ date, slot, open }]. */
+function apiAdminSetTutorSlots(token, tutorId, changes, rid) {
+  return apiWrap_('apiAdminSetTutorSlots', function () {
+    var u = requireRole_(token, 'ADMIN');
+    return idem_(u.user_id + '|adminslots', rid, function () {
+      var out = setSlotsByAdmin_(String(tutorId || ''), changes, u.email);
+      if (!out.ok) { out.msg = adminReasonPair_(out.reason); out.message = out.msg.vi; return out; }
+      out.data.forEach(function (r) { if (!r.ok) { r.msg = adminReasonPair_(r.reason); r.message = r.msg.vi; } });
+      return out;
+    });
   });
 }
 
@@ -2406,7 +2453,7 @@ function studentHomeData_(u, opts) {
       var v = bookingViewForStudent_(b, now);
       if (b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) upcoming.push(v); else history.unshift(v);
     });
-    var sps = studentPackages_(u.user_id), slots = opts && opts.slots ? availableSlotsFor_(u.user_id, dateKey_(now), 14) : null;
+    var sps = studentPackagesNow_(u.user_id, defs, bks), slots = opts && opts.slots ? availableSlotsFor_(u.user_id, dateKey_(now), 14) : null;
     return {
         profile: { name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
         packages: sps.map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, bks); }),
@@ -3437,51 +3484,82 @@ function bookingAtSlot_(tutorId, date, slot) {
       (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN);
   });
 }
+/** Buổi của tutor ở slot này đã có kết quả được tính lương (PAYROLL_STATUSES, hoặc Vấn đề kỹ thuật), hoặc null. */
+function resultAtSlot_(tutorId, date, slot) {
+  var pay = cfgList_('PAYROLL_STATUSES').concat(BOOKING_STATUS.TECH_ISSUE);
+  return table_('BOOKINGS').find(function (b) { return b.tutor_id === tutorId && sameDate_(b.date, date) && b.slot === slot && pay.indexOf(b.status) !== -1; });
+}
 function availRow_(tutorId, date, slot) {
   return table_('AVAILABILITY').find(function (a) { return a.tutor_id === tutorId && sameDate_(a.date, date) && a.slot === slot; });
+}
+
+/** Một lần gửi thay đổi giờ rảnh (tutor hay admin): phải là mảng, có giới hạn. */
+function checkAvailChanges_(changes) {
+  if (!Array.isArray(changes) || !changes.length) throw new Error('Không có thay đổi lịch rảnh.');
+  if (changes.length > 7 * 32 * 2) throw new Error('Quá nhiều thay đổi trong một lần gửi.');
+}
+
+/**
+ * Kiểm một thay đổi giờ rảnh, dùng chung cho tutor và admin: đúng dạng, giờ chưa bắt đầu, trong BOOKING_HORIZON_DAYS.
+ * Trả { res, date, slot, row }; bị từ chối thì res.reason có mã và không có row.
+ */
+function availTarget_(tutorId, c, now) {
+  var date = parseDateKey_(c && c.date), slot = String((c && c.slot) || ''), today = toMidnight_(now);
+  var out = { date: date, slot: slot, res: { date: c && c.date, slot: slot, ok: false }, row: null };
+  if (!date || !isValidSlot_(slot)) out.res.reason = REASONS.INVALID_INPUT;
+  else if (slotStart_(date, slot) <= now || date < today) out.res.reason = REASONS.DEADLINE;
+  else if (date > addDays_(today, cfg_('BOOKING_HORIZON_DAYS'))) out.res.reason = REASONS.TOO_FAR;
+  else out.row = availRow_(tutorId, date, slot);
+  return out;
+}
+
+/** Mở slot: dùng lại dòng cũ (xoá dấu yêu cầu huỷ) hoặc thêm dòng mới. Trả dòng. */
+function openAvail_(tutorId, x, now) {
+  var t = table_('AVAILABILITY');
+  if (!x.row) return t.insert({ avail_id: nextId_('AVAILABILITY'), tutor_id: tutorId, date: x.date, slot: x.slot, status: AVAIL_STATUS.OPEN, created_at: now });
+  t.update(x.row, { status: AVAIL_STATUS.OPEN, admin_decision: '', cancel_requested_at: '' });
+  return x.row;
 }
 
 /**
  * Tutor bật hoặc tắt slot.
  * changes: [{ date: 'yyyy-MM-dd', slot: 'HH:mm', open: true | false }]
  * Trả từng dòng { date, slot, ok, state, reason } với state: OPEN, CANCELLED, CANCEL_PENDING, UNCHANGED.
+ * Chunk 5S: từ hạn tuần (tutorWeekDeadline_) tutor không thêm giờ (TUTOR_WEEK_LOCKED, chỉ admin mở thêm); bỏ giờ thành yêu cầu
+ * chờ duyệt; rút yêu cầu đang chờ (về OPEN) vẫn được.
  */
 function setAvailabilityFor_(tutorId, changes, actor) {
-  if (!Array.isArray(changes) || !changes.length) throw new Error('Không có thay đổi lịch rảnh.');
-  if (changes.length > 7 * 32 * 2) throw new Error('Quá nhiều thay đổi trong một lần gửi.');
+  checkAvailChanges_(changes);
   return withLock_(function () {
     var tutor = userById_(tutorId);
     if (!tutor || tutor.role !== 'TUTOR' || tutor.status !== USER_STATUS.ACTIVE) throw new Error('Tài khoản tutor không hợp lệ: ' + tutorId);
-    var now = getNow_(), today = toMidnight_(now), t = table_('AVAILABILITY'), out = [], pendingMails = [];
+    var now = getNow_(), t = table_('AVAILABILITY'), out = [], pendingMails = [];
     changes.forEach(function (c) {
-      var date = parseDateKey_(c.date), slot = String(c.slot || '');
-      var res = { date: c.date, slot: slot, ok: false };
-      if (!date || !isValidSlot_(slot)) { res.reason = REASONS.INVALID_INPUT; out.push(res); return; }
-      if (slotStart_(date, slot) <= now || date < today) { res.reason = REASONS.DEADLINE; out.push(res); return; }
-      if (date > addDays_(today, cfg_('BOOKING_HORIZON_DAYS'))) { res.reason = REASONS.TOO_FAR; out.push(res); return; }
-      var row = availRow_(tutorId, date, slot);
-      if (row && row.status === AVAIL_STATUS.BLOCKED) { res.reason = REASONS.SLOT_BLOCKED; out.push(res); return; }
+      var x = availTarget_(tutorId, c, now), res = x.res, row = x.row;
+      out.push(res);
+      if (res.reason) return;
+      if (row && row.status === AVAIL_STATUS.BLOCKED) { res.reason = REASONS.SLOT_BLOCKED; return; }
+      var afterDeadline = !(now < tutorWeekDeadline_(x.date));
       if (c.open) {
-        // Thêm slot: luôn được, kể cả sau hạn (câu 22). Tutor bật lại slot đang chờ huỷ = rút yêu cầu.
-        if (row && row.status === AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; out.push(res); return; }
-        if (row) t.update(row, { status: AVAIL_STATUS.OPEN, admin_decision: '', cancel_requested_at: '' });
-        else row = t.insert({ avail_id: nextId_('AVAILABILITY'), tutor_id: tutorId, date: date, slot: slot, status: AVAIL_STATUS.OPEN, created_at: now });
-        logActivity_(actor, 'AVAIL_OPEN', 'AVAILABILITY', row.avail_id, c.date + ' ' + slot);
-        res.ok = true; res.state = AVAIL_STATUS.OPEN; out.push(res); return;
+        // Tutor bật lại slot đang chờ huỷ = rút yêu cầu: được cả sau hạn.
+        if (row && row.status === AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; return; }
+        if (afterDeadline && !(row && row.status === AVAIL_STATUS.CANCEL_PENDING)) { res.reason = REASONS.TUTOR_WEEK_LOCKED; return; }
+        row = openAvail_(tutorId, x, now);
+        logActivity_(actor, 'AVAIL_OPEN', 'AVAILABILITY', row.avail_id, c.date + ' ' + x.slot);
+        res.ok = true; res.state = AVAIL_STATUS.OPEN; return;
       }
-      if (!row || row.status !== AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; out.push(res); return; }
-      var booking = bookingAtSlot_(tutorId, date, slot);
-      var afterDeadline = !(now < tutorWeekDeadline_(date));
+      if (!row || row.status !== AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; return; }
+      var booking = bookingAtSlot_(tutorId, x.date, x.slot);
       if (!booking && !afterDeadline) {
         t.update(row, { status: AVAIL_STATUS.CANCELLED });
-        logActivity_(actor, 'AVAIL_CLOSE', 'AVAILABILITY', row.avail_id, c.date + ' ' + slot);
-        res.ok = true; res.state = AVAIL_STATUS.CANCELLED; out.push(res); return;
+        logActivity_(actor, 'AVAIL_CLOSE', 'AVAILABILITY', row.avail_id, c.date + ' ' + x.slot);
+        res.ok = true; res.state = AVAIL_STATUS.CANCELLED; return;
       }
       // Sau hạn hoặc đã có học viên: chờ admin duyệt (brief mục 9 trường hợp B).
       t.update(row, { status: AVAIL_STATUS.CANCEL_PENDING, cancel_requested_at: now, admin_decision: ADMIN_DECISION.PENDING });
-      logActivity_(actor, 'AVAIL_CANCEL_REQUEST', 'AVAILABILITY', row.avail_id, { date: c.date, slot: slot, booking: booking ? booking.booking_id : '' });
+      logActivity_(actor, 'AVAIL_CANCEL_REQUEST', 'AVAILABILITY', row.avail_id, { date: c.date, slot: x.slot, booking: booking ? booking.booking_id : '' });
       pendingMails.push({ row: row, booking: booking });
-      res.ok = true; res.state = AVAIL_STATUS.CANCEL_PENDING; out.push(res);
+      res.ok = true; res.state = AVAIL_STATUS.CANCEL_PENDING;
     });
     pendingMails.forEach(function (p) {
       var stu = p.booking ? userById_(p.booking.student_id) : null;
@@ -3491,6 +3569,40 @@ function setAvailabilityFor_(tutorId, changes, actor) {
         function () { return mailAdminTutorCancelRequest_(tutor, p.row, p.booking, stu); });
     });
     return out;
+  });
+}
+
+/**
+ * Admin mở hoặc đóng slot cho tutor trên trang quản trị (chunk 5S). Kể cả sau hạn tuần; chỉ slot chưa bắt đầu.
+ * changes như setAvailabilityFor_. Mở: được cả slot BLOCKED khi không còn buổi nào giữ slot. Đóng: chỉ slot OPEN không có học viên.
+ * Slot đang chờ duyệt huỷ thì không mở, không đóng ở đây (res.link trỏ tới dòng AVAILABILITY để duyệt).
+ * Trả { ok, data: [{ date, slot, ok, state, reason, link }] }. Tutor nhận một email cho mỗi lần lưu có thay đổi thật.
+ */
+function setSlotsByAdmin_(tutorId, changes, actor) {
+  checkAvailChanges_(changes);
+  return withLock_(function () {
+    var tutor = userById_(tutorId);
+    if (!tutor || tutor.role !== 'TUTOR') return { ok: false, reason: REASONS.NOT_FOUND };
+    if (tutor.status !== USER_STATUS.ACTIVE) return { ok: false, reason: REASONS.TUTOR_INACTIVE };
+    var now = getNow_(), t = table_('AVAILABILITY'), out = [], opened = [], closed = [];
+    changes.forEach(function (c) {
+      var x = availTarget_(tutorId, c, now), res = x.res, row = x.row;
+      out.push(res);
+      if (res.reason) return;
+      if (row && row.status === AVAIL_STATUS.CANCEL_PENDING) { res.reason = REASONS.SLOT_CANCEL_PENDING; res.link = rowLink_('AVAILABILITY', row._row); return; }
+      var isOpen = !!row && row.status === AVAIL_STATUS.OPEN;
+      if (!!c.open === isOpen) { res.ok = true; res.state = 'UNCHANGED'; return; }
+      // Mở lại slot BLOCKED, hay đóng slot OPEN, đều chỉ khi không còn buổi nào giữ slot.
+      if (bookingAtSlot_(tutorId, x.date, x.slot)) { res.reason = REASONS.SLOT_HAS_STUDENT; return; }
+      var from = row ? row.status : '';
+      if (c.open) row = openAvail_(tutorId, x, now);
+      else t.update(row, { status: AVAIL_STATUS.CANCELLED });
+      (c.open ? opened : closed).push({ date: x.date, slot: x.slot });
+      logActivity_(actor, c.open ? 'AVAIL_ADMIN_OPEN' : 'AVAIL_ADMIN_CLOSE', 'AVAILABILITY', row.avail_id, { tutor: tutorId, date: c.date, slot: x.slot, from: from });
+      res.ok = true; res.state = row.status;
+    });
+    if (opened.length || closed.length) afterLock_(function () { mailTutorSlotsChanged_(tutor, opened, closed); });
+    return { ok: true, data: out };
   });
 }
 
@@ -3522,6 +3634,12 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     t.update(row, { status: status, admin_decision: decision, decided_at: now, decided_by: actor, outcome: outcome + ' · ' + fmtDateTime_(now) });
   };
 
+  // Chunk 5S: buổi ở slot này đã có kết quả được trả lương thì không duyệt huỷ được (duyệt sẽ coi là slot trống và tutor vẫn được lương).
+  var paid = decision === D.REJECT ? null : resultAtSlot_(row.tutor_id, row.date, row.slot);
+  if (paid) {
+    t.update(row, { admin_decision: D.PENDING, outcome: 'Chưa duyệt được: buổi ' + paid.booking_id + ' đã có kết quả ' + (BOOKING_STATUS_VI[paid.status] || paid.status) + '. Chọn Từ chối, hoặc ghi Vắng tutor ở BOOKINGS rồi duyệt lại · ' + fmtDateTime_(now) });
+    return { ok: false, reason: REASONS.INVALID_INPUT };
+  }
   if (decision === D.REJECT) {
     done(AVAIL_STATUS.OPEN, 'Từ chối, tutor vẫn dạy');
     logActivity_(actor, 'AVAIL_CANCEL_REJECTED', 'AVAILABILITY', availId, '');
@@ -3592,13 +3710,14 @@ function reassignBookingInLock_(booking, excludeIds, actor, cause, forcedTutorId
   return { ok: true, outcome: 'REASSIGNED', tutorId: newId };
 }
 
-/** Lịch rảnh của chính tutor trong khoảng ngày (cho cổng tutor). */
-function availabilityFor_(tutorId, fromKey, days) {
+/** Lịch rảnh của một tutor trong khoảng ngày (cổng tutor và trang quản trị). */
+function availabilityFor_(tutorId, fromKey, days, opts) {
   var start = parseDateKey_(fromKey), end = addDays_(start, (days || 14) - 1), out = [];
   table_('AVAILABILITY').filter(function (a) { return a.tutor_id === tutorId && a.date >= start && a.date <= end && a.status !== AVAIL_STATUS.CANCELLED; })
     .forEach(function (a) {
-      var b = bookingAtSlot_(tutorId, a.date, a.slot);
-      out.push({ date: dateKey_(a.date), slot: a.slot, status: a.status, booked: !!b });
+      var b = bookingAtSlot_(tutorId, a.date, a.slot), item = { date: dateKey_(a.date), slot: a.slot, status: a.status, booked: !!b };
+      if (opts && opts.links && a.status === AVAIL_STATUS.CANCEL_PENDING) item.link = rowLink_('AVAILABILITY', a._row);
+      out.push(item);
     });
   return out;
 }
@@ -3697,7 +3816,26 @@ function activeTutors_() { return table_('USERS').filter(function (u) { return u
  * Trả danh sách thay đổi (chỉ khi dùng luật mới).
  */
 function recomputeStudentPackages_(sid, actor, opts) {
-  if (pkgCompReady_()) return recomputeCompFor_(sid, actor, opts);
+  var out = pkgCompReady_() ? recomputeCompFor_(sid, actor, opts) : recomputeLegacy_(sid, actor);
+  // Chunk 5S: gói nối đuôi chạy ngay khi gói trước hết lượt. Menu 1 (chuyển đổi 8.1.0) không tự đổi dòng gói nào theo luật này.
+  if (!MIG5M_RUNNING_) pkgChainSync_(sid, actor, opts && opts.byStudent ? (opts.byStudent[sid] || []) : null);
+  return out;
+}
+
+/** Ghi các thay đổi của pkgChainPlan_ cho một học viên. Gọi trong withLock_. */
+function pkgChainSync_(sid, actor, bks) {
+  var t = table_('STUDENT_PACKAGES');
+  pkgChainPlan_(studentPackages_(sid), pkgDefs_(), bks || studentBookings_(sid), getNow_()).forEach(function (x) {
+    var before = { status: x.sp.status, start: x.sp.start_date instanceof Date ? dateKey_(x.sp.start_date) : '', source: x.sp.start_source };
+    t.update(x.sp, x.patch);
+    logActivity_(actor, 'PACKAGE_RECOMPUTED', 'STUDENT_PACKAGE', x.sp.sp_id, Object.assign({ rule: 'NEXT' }, before));
+  });
+}
+
+/** Gói của học viên như đang có hiệu lực lúc này (đã áp luật nối đuôi), cho đặt buổi và hiển thị. Không ghi gì. */
+function studentPackagesNow_(sid, defs, bks) { return pkgChainApply_(studentPackages_(sid), defs, bks || studentBookings_(sid), getNow_()); }
+
+function recomputeLegacy_(sid, actor) {
   var defs = pkgDefs_(), bks = studentBookings_(sid), t = table_('STUDENT_PACKAGES');
   studentPackages_(sid).forEach(function (sp) {
     var def = defs[sp.package_code];
@@ -3751,7 +3889,7 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
       .sort(function (a, b) { return (a.date + a.slot) < (b.date + b.slot) ? -1 : 1; });
     if (accountReason) return reqs.map(function (r) { return { date: r.date, slot: r.slot, ok: false, reason: accountReason }; }); // mảng: không có pha sau khoá
 
-    var now = getNow_(), defs = pkgDefs_(), sps = studentPackages_(studentId);
+    var now = getNow_(), defs = pkgDefs_();
     var tutors = activeTutors_(), usersById = {};
     table_('USERS').all().forEach(function (u) { usersById[u.user_id] = u; });
     var avail = table_('AVAILABILITY').all();
@@ -3777,7 +3915,9 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
       var mine = tb.filter(function (b) { return b.student_id === studentId && bookingDeducts_(b) && sameDate_(b.date, date); }).length;
       if (mine >= maxPerDay) { res.reason = REASONS.ONE_PER_DAY; results.push(res); return; }
 
-      var pk = resolvePackageForDate_(sps, defs, studentBookings_(studentId), date, {});
+      // Tính lại gói cho từng ngày: buổi vừa nhận trong lần gửi này có thể làm gói trước hết lượt, phần dư sang gói sau.
+      var bksNow = studentBookings_(studentId);
+      var pk = resolvePackageForDate_(studentPackagesNow_(studentId, defs, bksNow), defs, bksNow, date, {});
       if (!pk.ok) { res.reason = pk.reason; results.push(res); return; }
 
       var cands = buildTutorCandidates_(date, r.slot, tutors, avail, tb.all(), []);
@@ -4679,7 +4819,8 @@ function recomputeCompFor_(sid, actor, opts) {
     // Soát 01/11 A: admin vừa sửa end_date thì ô đã mang hạn MỚI; hạn cũ (để tìm gói nối đuôi và dời nó) lấy từ opts.oldEnd.
     var editEnd = opts.adminEdit === sp0.sp_id && opts.oldEnd instanceof Date ? opts.oldEnd : null;
     var curEnd = editEnd || (sp.end_date instanceof Date ? sp.end_date : null), succ = null;
-    if (curEnd) sps.forEach(function (o) { if (o !== sp0 && o.start_date instanceof Date && sameDate_(addDays_(curEnd, 1), o.start_date)) succ = o; });
+    // Gói NEXT bắt đầu theo buổi đầu của nó, không nối theo ngày: không tính là gói nối đuôi dù tình cờ trùng ngày.
+    if (curEnd) sps.forEach(function (o) { if (o !== sp0 && o.start_source !== 'NEXT' && o.start_date instanceof Date && sameDate_(addDays_(curEnd, 1), o.start_date)) succ = o; });
     var ctx = Object.assign({}, ctx0, {
       next: succ && succ.status === PKG_STATUS.QUEUED ? { end: succ.end_date, dates: bks.filter(function (b) { return String(b.sp_id) === String(succ.sp_id) && b.date instanceof Date && bookingDeducts_(b); }) } : null,
       nextStarted: !!succ && succ.status !== PKG_STATUS.QUEUED,
@@ -4807,13 +4948,13 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     } else if (ev.type === 'TRIAL_OVER_LIMIT') {
       if (!once('TRIALOVER_' + sp.sp_id)) return;
       notify_('TRIAL_OVER_LIMIT', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
-        message: name + ' dùng quá số lượt Trial (gói ' + sp.sp_id + ', thừa ' + ev.days + ') sau khi đổi lỗi buổi kỹ thuật. Hệ thống không tự huỷ buổi nào: admin quyết định.',
-        message_en: name + ' is over the Trial lesson limit (package ' + sp.sp_id + ', ' + ev.days + ' extra) after a technical fault change. No lesson was cancelled automatically: admin decides.' });
+        message: name + ' dùng quá số lượt của ' + pkgVi + ' (gói ' + sp.sp_id + ', thừa ' + ev.days + ') sau khi đổi lỗi buổi kỹ thuật. Hệ thống không tự huỷ buổi nào: admin quyết định.',
+        message_en: name + ' is over the lesson limit of ' + pkgEn + ' (package ' + sp.sp_id + ', ' + ev.days + ' extra) after a technical fault change. No lesson was cancelled automatically: admin decides.' });
     } else if (ev.type === 'TRIAL_LEFT_UNUSED') {
       if (!once('TRIALLEFT_' + sp.sp_id + '_' + (end ? dateKey_(end) : ''))) return;
       notify_('TRIAL_LEFT_UNUSED', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
-        message: name + ' còn ' + ev.days + ' lượt Trial (gói ' + sp.sp_id + ') mà hạn ' + (end ? fmtDate_(end) : '') + ' không còn ngày đặt được (đã dùng hết lần cộng ngày). Cộng tay ở comp_days_admin nếu muốn.',
-        message_en: name + ' has ' + ev.days + ' Trial lesson(s) left (package ' + sp.sp_id + ') but the end date ' + (end ? fmtDate_(end) : '') + ' leaves no bookable day (the one time extension is used). Add days in comp_days_admin if wanted.' });
+        message: name + ' còn ' + ev.days + ' lượt của ' + pkgVi + ' (gói ' + sp.sp_id + ') mà hạn ' + (end ? fmtDate_(end) : '') + ' không còn ngày đặt được (không còn được cộng ngày). Cộng tay ở comp_days_admin nếu muốn.',
+        message_en: name + ' has ' + ev.days + ' lesson(s) of ' + pkgEn + ' left (package ' + sp.sp_id + ') but the end date ' + (end ? fmtDate_(end) : '') + ' leaves no bookable day (no further extension). Add days in comp_days_admin if wanted.' });
     }
   });
   var changedEnd = oldEnd && end && !sameDate_(oldEnd, end);
@@ -5188,6 +5329,7 @@ var DEFAULT_CONTENT_ = {
   'h.btn_login': ['Đăng nhập', 'Log in', 'Nút góc trên bên phải trang chủ', 'Người xem chưa đăng nhập'],
   'h.pkg_trial': ['{n} buổi trong {d} ngày', '{n} lessons within {d} days', 'Dòng mô tả dưới tên gói Trial. {n}: số buổi, {d}: số ngày', 'Danh sách gói ở form đăng ký'],
   'h.pkg_days': ['Không giới hạn số buổi trong {d} ngày, tối đa 1 buổi/ngày', 'Unlimited lessons for {d} days, up to 1 per day', 'Dòng mô tả dưới tên gói theo ngày. {d}: số ngày', 'Danh sách gói ở form đăng ký'],
+  'h.pkg_days_count': ['{n} buổi trong {d} ngày, tối đa 1 buổi/ngày', '{n} lessons within {d} days, up to 1 per day', 'Dòng mô tả dưới tên gói theo ngày có số buổi. {n}: số buổi, {d}: số ngày', 'Danh sách gói ở form đăng ký (gói 10, 20 buổi)'],
   'h.pkg_sessions': ['{n} buổi', '{n} lessons', 'Dòng mô tả dưới tên gói theo buổi', 'Danh sách gói ở form đăng ký'],
   'h.bank_title': ['Chuyển khoản', 'Bank transfer', 'Tiêu đề khung thông tin chuyển khoản', 'CONFIG có thông tin ngân hàng'],
   'h.bank_note': ['Nội dung chuyển khoản: vui lòng chỉ ghi số điện thoại của bạn.', 'Transfer reference: Please enter only your phone number.', 'Dòng nhấn mạnh dưới thông tin ngân hàng', 'Cùng khung chuyển khoản'],
@@ -5242,6 +5384,7 @@ var DEFAULT_CONTENT_ = {
   's.pass_label': ['Gói học', 'Package', 'Chữ nhỏ đầu thẻ gói học', 'Có gói'],
   's.pass_from': ['Từ', 'From', 'Nhãn ngày bắt đầu trên thẻ gói học', 'Gói đã bắt đầu'], 's.pass_to': ['Đến', 'To', 'Nhãn ngày kết thúc trên thẻ gói học', 'Gói đã bắt đầu'],
   's.pass_inactive': ['Gói bắt đầu tính từ ngày bạn học buổi đầu tiên.', 'Your package starts counting from your first lesson.', 'Dòng trên thẻ gói học', 'Gói chưa học buổi nào'],
+  's.pass_next': ['Gói trước đã hết lượt: gói này bắt đầu từ buổi đầu tiên bạn đặt bằng gói này.', 'Your previous package has no lessons left: this package starts from the first lesson you book with it.', 'Dòng trên thẻ gói học', 'Gói mua thêm chờ buổi đầu vì gói trước đã hết lượt'],
   's.pass_left': ['Còn {left}/{total} buổi', '{left}/{total} lessons left', 'Dòng trên thẻ gói học', 'Gói tính theo số buổi (Trial, gói buổi)'],
   's.pass_daily': ['Tối đa 1 buổi/ngày', 'Up to 1 lesson per day', 'Dòng trên thẻ gói học', 'Gói theo ngày'],
   's.no_package': ['Bạn chưa có gói học. Đăng ký gói ở tab Tài khoản.', 'You have no package yet. Register one in the Account tab.', 'Hộp vàng đầu cổng', 'Tài khoản chưa có gói'],
@@ -5331,7 +5474,7 @@ var DEFAULT_CONTENT_ = {
   't.avail_title': ['Giờ rảnh', 'Availability', 'Tiêu đề tab Giờ rảnh', 'Luôn hiện'],
   't.this_week': ['Tuần này', 'This week', 'Nút chọn tuần', 'Luôn hiện'], 't.next_week': ['Tuần sau', 'Next week', 'Nút chọn tuần', 'Luôn hiện'],
   't.deadline': ['Hạn chốt lịch tuần {week}: <b class="mono">{deadline}</b>', 'Deadline for the week of {week}: <b class="mono">{deadline}</b>', 'Dòng dưới nút chọn tuần', 'Luôn hiện'],
-  't.deadline_passed': ['. Vẫn <b>thêm</b> được giờ; bỏ giờ lúc này cần admin duyệt.', '. You can still <b>add</b> slots; removing a slot now needs admin approval.', 'Nối sau dòng hạn chốt', 'Đã qua hạn chốt'],
+  't.deadline_locked': ['. <b>Tuần này đã chốt:</b> bạn không thêm giờ được nữa, chỉ admin mở thêm. Bỏ giờ đang mở phải gửi yêu cầu cho admin duyệt. Buổi đã có học viên mà huỷ thì bạn không được tính lương buổi đó.', '. <b>This week is locked:</b> you can no longer add slots, only admin can. Removing an open slot sends a request for admin approval. If a student has booked the slot and it is cancelled, you are not paid for that lesson.', 'Nối sau dòng hạn chốt', 'Đã qua hạn chốt'],
   't.deadline_open': ['. Thêm hoặc bỏ giờ tự do trước hạn chốt.', '. Add or remove slots freely before the deadline.', 'Nối sau dòng hạn chốt', 'Chưa tới hạn chốt'],
   't.legend': ['Rảnh|Có học viên|Chờ duyệt|Đã khoá|Nghỉ', 'Open|Booked|Pending|Blocked|Off', 'Chú thích màu dưới lưới, đúng 5 chữ cách nhau dấu |', 'Luôn hiện'],
   't.copy_day': ['Chép ngày này sang các ngày còn lại trong tuần', 'Copy this day to the rest of the week', 'Nút dưới mỗi ngày', 'Luôn hiện'],
@@ -5339,6 +5482,8 @@ var DEFAULT_CONTENT_ = {
   't.blocked': ['Yêu cầu huỷ đã được duyệt: giờ này bị khoá. Nhắn Zalo admin để mở lại.', 'Cancellation approved: this slot is locked. Message admin on Zalo to reopen.', 'Thông báo nhỏ', 'Chạm vào giờ đã khoá'],
   't.cancel_q': ['Xin huỷ giờ {slot}?', 'Request to cancel {slot}?', 'Tiêu đề hộp hỏi lại', 'Bỏ giờ đã có học viên'],
   't.cancel_note': ['Giờ này đã có học viên. Admin phải duyệt; nếu duyệt, tutor khác sẽ dạy thay. Trong lúc chờ, hãy chuẩn bị dạy như bình thường.', 'A student is booked in this slot. Admin must approve; if approved, another tutor takes the lesson. Until then, please plan to teach it.', 'Dòng trong hộp hỏi lại', 'Bỏ giờ đã có học viên'],
+  't.cancel_note_locked': ['Tuần này đã chốt nên bỏ giờ là gửi yêu cầu cho admin duyệt. Admin có quyền từ chối; bị từ chối thì bạn vẫn dạy giờ này.', 'This week is locked, so removing a slot sends a request to admin. Admin may refuse it; if refused you still teach at this time.', 'Dòng trong hộp hỏi lại', 'Bỏ giờ chưa có học viên của tuần đã chốt'],
+  't.cancel_note_pay': ['Buổi đã có học viên mà huỷ thì bạn không được tính lương buổi đó.', 'If a student has booked this slot and it is cancelled, you are not paid for that lesson.', 'Khung cảnh báo trong hộp hỏi lại', 'Bỏ giờ cần admin duyệt'],
   't.cancel_yes': ['Gửi yêu cầu huỷ', 'Request cancellation', 'Nút đỏ trong hộp hỏi lại', 'Bỏ giờ đã có học viên'], 't.cancel_no': ['Giữ giờ này', 'Keep slot', 'Nút trong hộp hỏi lại', 'Bỏ giờ đã có học viên'],
   't.count_open': ['{n} giờ rảnh', '{n} open', 'Nhãn mỗi ngày', 'Ngày có giờ rảnh'], 't.count_off': ['nghỉ', 'off', 'Nhãn mỗi ngày', 'Ngày không mở giờ nào'],
   't.changes': ['{n} thay đổi', '{n} change(s)', 'Thanh dưới cùng tab Giờ rảnh', 'Có thay đổi chưa lưu'],
@@ -5347,6 +5492,7 @@ var DEFAULT_CONTENT_ = {
   't.saved_open': ['Đã mở {n} giờ', '{n} slot(s) opened', 'Dòng trong hộp kết quả', 'Sau khi lưu'], 't.saved_removed': ['Đã bỏ {n} giờ', '{n} slot(s) removed', 'Dòng trong hộp kết quả', 'Sau khi lưu'],
   't.saved_pending': ['{n} yêu cầu bỏ giờ đã gửi admin duyệt', '{n} removal(s) sent to admin for approval', 'Dòng trong hộp kết quả', 'Sau khi lưu, có giờ đã có học viên'],
   't.saved_bad': ['{n} thay đổi không được nhận (giờ đã qua, quá 4 tuần, hoặc giờ bị khoá)', '{n} change(s) not allowed (time already passed, more than 4 weeks ahead, or slot locked)', 'Dòng trong hộp kết quả', 'Sau khi lưu, có thay đổi bị từ chối'],
+  't.saved_locked': ['{n} giờ không mở được vì tuần đã chốt: chỉ admin mở thêm.', '{n} slot(s) not opened because the week is locked: only admin can add them.', 'Dòng trong hộp kết quả', 'Sau khi lưu, có giờ thêm vào tuần đã chốt'],
   't.confirm_title': ['Xác nhận buổi đã dạy', 'Confirm finished lessons', 'Tiêu đề tab Cần xác nhận', 'Luôn hiện'],
   't.confirm_note': ['Chọn kết quả cho từng buổi, kiểm tra rồi bấm Lưu. Quá {notice} giờ sau giờ học chưa chọn thì buổi bị báo đỏ cho admin; quá {expire} giờ thì thành Không hoàn thành và không tính lương.', 'Choose a result for each lesson, check, then tap Save. If no result {notice} hours after the lesson, admin is alerted in red; after {expire} hours the lesson becomes Not completed and is not paid.', 'Dòng dưới tiêu đề. {notice}, {expire}: CONFIG RESULT_NOTICE_AFTER_HOURS, RESULT_EXPIRE_AFTER_HOURS', 'Luôn hiện'],
   't.overdue': ['Quá hạn chọn kết quả. Chọn ngay, nếu không lúc {at} buổi sẽ thành Không hoàn thành và không tính lương.', 'Result overdue. Choose now, or at {at} this lesson becomes Not completed and is not paid.', 'Hộp đỏ dưới buổi trong tab Cần xác nhận', 'Quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ học chưa chọn kết quả'],
@@ -5457,6 +5603,24 @@ var DEFAULT_CONTENT_ = {
   'ad.packages_title': ['Gói học', 'Packages', 'Tiêu đề mục ở trang một học viên', 'Trang một học viên'],
   'ad.range': ['{from} đến {to}', '{from} to {to}', 'Khoảng ngày của gói', 'Gói đã có ngày bắt đầu'],
   'ad.left_of': ['còn {n}/{total}', '{n}/{total} left', 'Số buổi còn của gói', 'Gói tính theo số buổi'],
+  'ad.pkg_next': ['Bắt đầu từ buổi đầu tiên đặt bằng gói này', 'Starts from the first lesson booked with this package', 'Dòng nhỏ dưới tên gói ở trang một học viên', 'Gói trước đã hết lượt, gói này chưa có buổi'],
+  'ad.slots_title': ['Lịch dạy', 'Teaching slots', 'Tiêu đề mục ở trang một tutor', 'Trang một tutor'],
+  'ad.slots_note': ['Mở hoặc đóng giờ cho tutor, kể cả sau hạn chốt. Chọn các ô rồi bấm Lưu một lần. Giờ có học viên không đóng được ở đây: dùng Đổi tutor hoặc Huỷ buổi.', 'Open or close slots for the tutor, also after the deadline. Pick the cells, then Save once. A slot with a student cannot be closed here: use Change tutor or Cancel lesson.', 'Dòng dưới tiêu đề Lịch dạy', 'Trang một tutor'],
+  'ad.slots_legend': ['Trống|Đang mở|Có học viên|Chờ duyệt huỷ|Khoá', 'Off|Open|Booked|Cancel pending|Blocked', 'Chú thích màu lưới Lịch dạy, đúng 5 chữ cách nhau dấu |', 'Trang một tutor'],
+  'ad.slots_inactive': ['Tài khoản tutor này không còn hoạt động nên không mở, đóng giờ được.', 'This tutor account is not active, so slots cannot be changed.', 'Hộp báo trên lưới', 'Tutor đã DISABLED'],
+  'ad.slots_count': ['{n} giờ', '{n} slot(s)', 'Nhãn mỗi ngày', 'Ngày có giờ'],
+  'ad.slots_changes': ['{n} thay đổi', '{n} change(s)', 'Thanh dưới cùng', 'Có thay đổi chưa lưu'],
+  'ad.slots_save': ['Lưu', 'Save', 'Nút ở thanh dưới cùng', 'Có thay đổi chưa lưu'],
+  'ad.slots_confirm': ['Đổi lịch dạy của {name}?', 'Change the teaching slots of {name}?', 'Tiêu đề hộp xác nhận', 'Bấm Lưu'],
+  'ad.slots_open_n': ['Mở {n} giờ', 'Open {n} slot(s)', 'Đầu danh sách trong hộp xác nhận', 'Có giờ sẽ mở'],
+  'ad.slots_close_n': ['Đóng {n} giờ', 'Close {n} slot(s)', 'Đầu danh sách trong hộp xác nhận', 'Có giờ sẽ đóng'],
+  'ad.slots_confirm_note': ['Tutor nhận một email liệt kê các thay đổi.', 'The tutor gets one email listing the changes.', 'Dòng cuối hộp xác nhận', 'Bấm Lưu'],
+  'ad.slots_confirm_yes': ['Lưu thay đổi', 'Save changes', 'Nút chính trong hộp xác nhận', 'Bấm Lưu'],
+  'ad.slots_saved': ['Đã lưu {n} thay đổi.', 'Saved {n} change(s).', 'Thông báo nhỏ', 'Sau khi lưu'],
+  'ad.slots_failed': ['{n} ô chưa đổi được:', '{n} slot(s) not changed:', 'Hộp đỏ trên lưới', 'Sau khi lưu, có ô bị từ chối'],
+  'ad.slots_booked_hint': ['Giờ này có học viên: dùng Đổi tutor hoặc Huỷ buổi ở mục Buổi sắp tới.', 'A student is booked: use Change tutor or Cancel lesson under upcoming lessons.', 'Thông báo nhỏ', 'Chạm ô có học viên'],
+  'ad.slots_pending_hint': ['Tutor đang xin huỷ giờ này. Duyệt hoặc từ chối ở tab AVAILABILITY rồi mới mở, đóng được.', 'The tutor asked to cancel this slot. Approve or reject it in the AVAILABILITY tab before opening or closing it.', 'Dòng trong hộp', 'Chạm ô chờ duyệt huỷ'],
+  'ad.slots_row': ['Mở dòng trong Sheets', 'Open the row in Sheets', 'Link trong hộp và trong danh sách lỗi', 'Ô chờ duyệt huỷ'],
   'ad.upcoming_title': ['Sắp tới', 'Upcoming', 'Tiêu đề mục ở trang một người', 'Luôn hiện'],
   'ad.no_upcoming': ['Không có buổi sắp tới.', 'No upcoming lessons.', 'Ô trống mục Sắp tới', 'Không có buổi sắp tới'],
   'ad.history_title': ['Lịch sử (30 buổi gần nhất)', 'History (last 30 lessons)', 'Tiêu đề mục ở trang một người', 'Luôn hiện'],
@@ -5563,14 +5727,14 @@ var DEFAULT_CONTENT_ = {
   'ad.ev.COMP_EXTENDED': ['Cộng ngày bù', 'Make up days added', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_EXTENDED'],
   'ad.ev.COMP_ON_EXPIRED': ['Bù cho gói đã hết hạn', 'Make up on expired package', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_ON_EXPIRED'],
   'ad.ev.COMP_RETRACT_BLOCKED': ['Chưa rút được ngày bù', 'Make up days not removed', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_RETRACT_BLOCKED'],
-  'ad.ev.TRIAL_LEFT_UNUSED': ['Trial còn lượt mà hết ngày', 'Trial lessons left, no days left', 'Dòng nhỏ dưới thông báo', 'Sự kiện TRIAL_LEFT_UNUSED'],
+  'ad.ev.TRIAL_LEFT_UNUSED': ['Còn lượt mà hết ngày', 'Lessons left, no days left', 'Dòng nhỏ dưới thông báo', 'Sự kiện TRIAL_LEFT_UNUSED'],
   'ad.ev.COMP_QUEUE_CONFLICT': ['Gói nối đuôi lệch buổi', 'Queued package conflict', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_QUEUE_CONFLICT'],
   'ad.ev.PACKAGE_EDIT_DENIED': ['Sửa ô gói bị trả lại', 'Package edit reverted', 'Dòng nhỏ dưới thông báo', 'Sự kiện PACKAGE_EDIT_DENIED'],
   'ad.ev.PACKAGE_HEALED': ['Tự sửa ngày gói', 'Package dates restored', 'Dòng nhỏ dưới thông báo', 'Sự kiện PACKAGE_HEALED'],
   'ad.ev.PACKAGE_ROW_MISSING': ['Mất dòng gói', 'Package row missing', 'Dòng nhỏ dưới thông báo', 'Sự kiện PACKAGE_ROW_MISSING'],
   'ad.ev.PACKAGE_PASTE_UNSAFE': ['Dán đè ô gói không tự lành', 'Package paste needs restore', 'Dòng nhỏ dưới thông báo', 'Sự kiện PACKAGE_PASTE_UNSAFE'],
   'ad.ev.BOOKING_OUT_OF_RANGE': ['Buổi nằm ngoài hạn gói', 'Lesson outside package dates', 'Dòng nhỏ dưới thông báo', 'Sự kiện BOOKING_OUT_OF_RANGE'],
-  'ad.ev.TRIAL_OVER_LIMIT': ['Trial quá số lượt', 'Trial over limit', 'Dòng nhỏ dưới thông báo', 'Sự kiện TRIAL_OVER_LIMIT'],
+  'ad.ev.TRIAL_OVER_LIMIT': ['Gói quá số lượt', 'Package over lesson limit', 'Dòng nhỏ dưới thông báo', 'Sự kiện TRIAL_OVER_LIMIT'],
   'ad.ev.RESULT_OVERDUE': ['Tutor quá hạn chọn kết quả', 'Tutor result overdue', 'Dòng nhỏ dưới thông báo', 'Sự kiện RESULT_OVERDUE'],
   'ad.ev.RELEASE_NOTES': ['Tóm tắt cập nhật phiên bản', 'Update summary', 'Dòng nhỏ dưới thông báo', 'Sự kiện RELEASE_NOTES'],
   'ad.ev.REASSIGN_STUCK': ['Buổi kẹt chờ đổi tutor', 'Lesson stuck waiting for a tutor', 'Dòng nhỏ dưới thông báo', 'Sự kiện REASSIGN_STUCK'],
@@ -5602,6 +5766,9 @@ var DEFAULT_CONTENT_ = {
   'ad.act.AVAIL_CANCEL_REQUEST': ['Tutor xin huỷ giờ', 'Slot cancel request', 'Chữ đậm ở dòng nhật ký', 'Hành động AVAIL_CANCEL_REQUEST'],
   'ad.act.AVAIL_CANCEL_APPROVED': ['Duyệt tutor huỷ giờ', 'Slot cancel approved', 'Chữ đậm ở dòng nhật ký', 'Hành động AVAIL_CANCEL_APPROVED'],
   'ad.act.AVAIL_CANCEL_REJECTED': ['Từ chối tutor huỷ giờ', 'Slot cancel rejected', 'Chữ đậm ở dòng nhật ký', 'Hành động AVAIL_CANCEL_REJECTED'],
+  'ad.act.AVAIL_ADMIN_OPEN': ['Admin mở giờ cho tutor', 'Admin opened tutor slots', 'Chữ đậm ở dòng nhật ký', 'Hành động AVAIL_ADMIN_OPEN'],
+  'ad.act.AVAIL_ADMIN_CLOSE': ['Admin đóng giờ của tutor', 'Admin closed tutor slots', 'Chữ đậm ở dòng nhật ký', 'Hành động AVAIL_ADMIN_CLOSE'],
+  'ad.act.TUTOR_DEADLINE_MOVED': ['Đổi hạn chốt lịch tutor', 'Tutor deadline moved', 'Chữ đậm ở dòng nhật ký', 'Hành động TUTOR_DEADLINE_MOVED (menu 1 bản 8.1.10)'],
   'ad.act.REG_CREATED': ['Gửi đăng ký', 'Registration sent', 'Chữ đậm ở dòng nhật ký', 'Hành động REG_CREATED'],
   'ad.act.REG_APPROVED': ['Duyệt đăng ký', 'Registration approved', 'Chữ đậm ở dòng nhật ký', 'Hành động REG_APPROVED'],
   'ad.act.REG_REJECTED': ['Từ chối đăng ký', 'Registration rejected', 'Chữ đậm ở dòng nhật ký', 'Hành động REG_REJECTED'],
@@ -5726,7 +5893,12 @@ var REASON_TEXT_EN_ = {
   GLOGIN_USED: 'This Google sign in was already used. Open the Google sign in button again.',
   GLOGIN_DENIED: 'Google account {email} has no access. Use the account registered with thaiput, or sign in with an email link.',
   SLOT_STARTED: 'The lesson has already started, the tutor can no longer be changed. Use "Tutor absent" if the tutor did not teach.',
-  LINK_COOLDOWN: 'If the email is registered, a link was sent at {sent}. Check your Spam folder too. You can request a new link after {next}.'
+  LINK_COOLDOWN: 'If the email is registered, a link was sent at {sent}. Check your Spam folder too. You can request a new link after {next}.',
+  TUTOR_WEEK_LOCKED: 'This week is locked: you can no longer add slots, only admin can.',
+  CANCEL_UNDECIDED: 'Your cancel request for this slot is still waiting for admin. Confirm the result after admin decides.',
+  SLOT_HAS_STUDENT: 'A student is booked in this slot, so it cannot be closed here. Use Change tutor or Cancel lesson.',
+  SLOT_CANCEL_PENDING: 'The tutor has a pending cancel request for this slot. Approve or reject that request first.',
+  TUTOR_INACTIVE: 'This tutor account is not active.'
 };
 var REASON_VI_OVERRIDE_ = {
   GLOGIN_INVALID: 'Không xác minh được đăng nhập Google. Bấm lại nút đăng nhập Google.',
@@ -5750,7 +5922,9 @@ var REASON_WHEN_ = {
   MAINT_READONLY: 'Bảo trì chỉ xem, có người bấm đặt, huỷ, lưu', MAINT_CLOSED: 'Bảo trì đóng cổng', GLOGIN_INVALID: 'Đăng nhập Google: chữ ký sai', GLOGIN_EXPIRED: 'Đăng nhập Google quá 2 phút',
   GLOGIN_USED: 'Đăng nhập Google dùng lại lần hai', GLOGIN_DENIED: 'Tài khoản Google không phải admin. {email}: tài khoản đã dùng',
   SLOT_STARTED: 'Admin đổi tutor cho buổi đã qua giờ bắt đầu',
-  LINK_COOLDOWN: 'Xin link lần hai trong LOGIN_LINK_COOLDOWN_MINUTES phút (email có hay không có tài khoản đều thấy câu này). {sent}, {next}: giờ'
+  LINK_COOLDOWN: 'Xin link lần hai trong LOGIN_LINK_COOLDOWN_MINUTES phút (email có hay không có tài khoản đều thấy câu này). {sent}, {next}: giờ',
+  TUTOR_WEEK_LOCKED: 'Tutor thêm giờ của tuần đã qua hạn chốt TUTOR_DEADLINE_AT', CANCEL_UNDECIDED: 'Tutor chọn kết quả khi yêu cầu huỷ giờ đó còn chờ duyệt',
+  SLOT_HAS_STUDENT: 'Admin đóng giờ đang có học viên', SLOT_CANCEL_PENDING: 'Admin mở hoặc đóng giờ đang có yêu cầu huỷ chờ duyệt', TUTOR_INACTIVE: 'Admin mở, đóng giờ của tutor đã DISABLED'
 };
 
 /**
@@ -6583,10 +6757,15 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
     'Hi {{name}},\n\nThe end date of your **{{package}}** changed from **{{old_end}}** to **{{end_date}}**.\n\n{{button:portal_url|View my package}}',
     'name, package, old_end, end_date, portal_url'],
   TUTOR_REMIND: ['TUTOR', 'Vui lòng mở lịch tuần {{week}}', 'Mở lịch rảnh tuần sau',
-    'Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn mở lịch: **{{deadline}}**. Sau hạn vẫn thêm giờ được; bớt giờ thì phải chờ admin duyệt.\n\n{{button:portal_url|Mở lịch rảnh}}',
+    'Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn chốt lịch: **{{deadline}}**. Sau hạn bạn không thêm giờ được nữa (chỉ admin mở thêm); bớt giờ thì phải chờ admin duyệt.\n\n{{button:portal_url|Mở lịch rảnh}}',
     'Please submit your availability for the week of {{week}}', 'Submit next week\'s availability',
-    'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **{{deadline}}**. After the deadline you can still add slots; removing a slot needs admin approval.\n\n{{button:portal_url|Open availability}}',
+    'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **{{deadline}}**. After the deadline you can no longer add slots (only admin can); removing a slot needs admin approval.\n\n{{button:portal_url|Open availability}}',
     'name, week, deadline, portal_url'],
+  TUTOR_SLOTS_CHANGED: ['TUTOR', 'Lịch dạy của bạn vừa được cập nhật', 'Admin cập nhật giờ dạy',
+    'Chào {{name}},\n\nAdmin vừa cập nhật giờ dạy của bạn.\n\n**Giờ mở thêm ({{opened_count}}):**\n\n{{opened_html}}\n\n**Giờ đóng ({{closed_count}}):**\n\n{{closed_html}}\n\n{{button:portal_url|Xem giờ rảnh}}',
+    'Your teaching slots were updated', 'Admin updated your slots',
+    'Hi {{name}},\n\nAdmin has just updated your teaching slots.\n\n**Opened ({{opened_count}}):**\n\n{{opened_html}}\n\n**Closed ({{closed_count}}):**\n\n{{closed_html}}\n\n{{button:portal_url|Open availability}}',
+    'name, opened_count, opened_html, closed_count, closed_html, portal_url'],
   STAFF_NEW_LOGIN: ['ALL', 'Có đăng nhập mới vào tài khoản thaiput của bạn', 'Có đăng nhập mới',
     'Chào {{name}},\n\nTài khoản của bạn vừa đăng nhập lúc **{{time}}** trên **{{device}}** (bằng {{via}}).\n\nNếu đó là bạn hoặc người cùng quản trị, không cần làm gì. Nếu không phải: hộp thư admin có thể đã bị lộ. Đổi mật khẩu tài khoản Google ngay, kiểm tra xác minh 2 bước, rồi trong Sheets đặt status DISABLED cho dòng admin này ở tab USERS (mọi phiên bị thoát ngay), xong đặt lại ACTIVE.\n\n{{button:portal_url|Mở trang}}',
     'New sign in to your thaiput account', 'New sign in',
@@ -6638,12 +6817,20 @@ DEFAULT_EMAIL_TEMPLATES_.MARKETING_FOOTER = ['MARKETING', 'Chân email marketing
  * Chunk 5I: mẫu gốc đã đổi mà tab EMAIL_TEMPLATES còn đúng chữ gốc cũ (admin chưa sửa): menu 1 thay bằng chữ gốc mới.
  * Ô admin đã sửa (khác chữ gốc cũ) giữ nguyên. key → { cột: chữ gốc cũ }.
  */
+// key → cột → các chữ gốc cũ (một chữ hoặc danh sách).
 var TEMPLATE_UPGRADES_ = {
   ADMIN_NOTICE: { subject_en: '[{{tag}}] {{event}}', body_en: 'Event {{event}} at {{time}}. Details are in Vietnamese above and in the NOTIFICATIONS tab.' },
-  // Chunk 5J: nhắc thứ Sáu nên không còn "hôm nay".
-  TUTOR_REMIND: { body_vi: 'Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn: **hôm nay {{deadline}}**.\n\n{{button:portal_url|Mở lịch rảnh}}',
-    body_en: 'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **today {{deadline}}**.\n\n{{button:portal_url|Open availability}}' }
+  // Chunk 5J: nhắc thứ Sáu nên không còn "hôm nay". Chunk 5S: sau hạn chốt không còn thêm giờ được.
+  TUTOR_REMIND: { body_vi: ['Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn: **hôm nay {{deadline}}**.\n\n{{button:portal_url|Mở lịch rảnh}}',
+      'Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn mở lịch: **{{deadline}}**. Sau hạn vẫn thêm giờ được; bớt giờ thì phải chờ admin duyệt.\n\n{{button:portal_url|Mở lịch rảnh}}'],
+    body_en: ['Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **today {{deadline}}**.\n\n{{button:portal_url|Open availability}}',
+      'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **{{deadline}}**. After the deadline you can still add slots; removing a slot needs admin approval.\n\n{{button:portal_url|Open availability}}'] }
 };
+/** Chữ v có đúng là một chữ gốc cũ của ô (mẫu key, cột col) không. Admin đã sửa thì không khớp. */
+function isOldTemplateText_(key, col, v) {
+  var olds = TEMPLATE_UPGRADES_[key] && TEMPLATE_UPGRADES_[key][col];
+  return olds !== undefined && [].concat(olds).indexOf(String(v)) !== -1;
+}
 var TEMPLATE_COLS_ = ['audience', 'subject_vi', 'title_vi', 'body_vi', 'subject_en', 'title_en', 'body_en', 'variables'];
 
 /** Mẫu đang dùng: dòng trong EMAIL_TEMPLATES ghi đè từng ô của mẫu gốc (ô trống thì dùng gốc). */
@@ -6658,7 +6845,7 @@ function emailTemplate_(key) {
   TEMPLATE_COLS_.forEach(function (c, i) {
     var v = row[c] === undefined || row[c] === null ? '' : String(row[c]);
     // Soát 5J: ô còn đúng chữ gốc cũ (TEMPLATE_UPGRADES_) thì dùng chữ gốc mới ngay, không chờ menu 1 (luật 38).
-    if (v !== '' && d && TEMPLATE_UPGRADES_[key] && TEMPLATE_UPGRADES_[key][c] === v) v = '';
+    if (v !== '' && d && isOldTemplateText_(key, c, v)) v = '';
     t[c] = v.trim() === '-' ? '' : (v !== '' ? v : (d ? d[i] : ''));   // ô trống = mẫu gốc; dấu - = cố ý để trống
   });
   if (!emailActiveOn_(row.active)) t.active = false;
@@ -6759,7 +6946,7 @@ function sampleTplVars_(key) {
   return {
     name: 'Minh Anh', package: 'Gói 1 tháng', package_en: '1 month pass', transfer_code: 'TP R00012 1M', login_url: url, link_note: linkUseText_(false), link_note_en: linkUseText_(true),
     rule: 'đặt buổi cho ngày mai trước 15:00 hôm nay; huỷ cũng phải trước 15:00 hôm trước.', rule_en: 'book tomorrow\'s lessons before 15:00 today; cancel before 15:00 the day before.',
-    note: '', count: 2, s: 's', lessons_html: lesson, lesson_html: lesson, failed_html: '', cancel_rule: 'Huỷ buổi trước 15:00 hôm trước trong mục "Lịch của tôi".',
+    note: '', count: 2, s: 's', opened_count: 2, opened_html: '<ul><li><b>Thứ 4 14/10</b> · 19:00, 19:30</li></ul>', closed_count: 1, closed_html: '<ul><li><b>Thứ 5 15/10</b> · 20:00</li></ul>', lessons_html: lesson, lesson_html: lesson, failed_html: '', cancel_rule: 'Huỷ buổi trước 15:00 hôm trước trong mục "Lịch của tôi".',
     cancel_rule_en: 'Cancel before 15:00 the day before in "My lessons".', portal_url: url, renew_url: url, meet_url: 'https://meet.google.com/', date: '14/10', slot: '19:00',
     lesson: 'Thứ 4 14/10 19:00', reason: 'bạn đã huỷ', reason_en: 'you cancelled', rebook_html: '', new_tutor: 'Ánh', end_date: '03/11/2026', week: '19/10/2026', deadline: '22:00 Thứ 7 17/10', deadline_en: '22:00 Sat 17/10',
     kind: 'Đăng ký mới', email: 'minhanh@example.com', phone: '0912 345 678', price: '1.790.000đ', screenshot_url: url, sheet_link: url,
@@ -7123,13 +7310,19 @@ function dailyJob(e) { requireOperator_(e);
     var autoDays = cfg_('INACTIVE_AUTO_ACTIVATE_DAYS'), notice = cfg_('EXPIRY_NOTICE_DAYS'), changed = 0, mailed = 0;
     // Chunk 5M: học viên đang tạm khoá thì gói không đổi trạng thái (không hết hạn khi đang khoá).
     var suspended = {}; table_('USERS').all().forEach(function (u) { if (u.status === USER_STATUS.SUSPENDED) suspended[u.user_id] = true; });
+    var byStudent = {}; bks.forEach(function (b) { (byStudent[b.student_id] = byStudent[b.student_id] || []).push(b); });
+    var sids = {}; t.all().forEach(function (sp) { if (sp.status !== PKG_STATUS.EXPIRED) sids[sp.student_id] = true; });
+    // Chunk 5S: luật nối đuôi trước khi chuyển trạng thái, để gói sau của gói đã hết lượt không tự chạy theo ngày.
+    Object.keys(sids).forEach(function (sid) { pkgChainSync_(sid, 'SYSTEM', byStudent[sid] || []); });
     t.all().forEach(function (sp) {
       var def = defs[sp.package_code];
       if (!def) return;
-      var patch = pkgDailyTransition_(sp, def, bks.filter(function (b) { return b.student_id === sp.student_id; }), today, autoDays, { suspended: !!suspended[sp.student_id] });
-      if (patch) { t.update(sp, patch); changed++; logActivity_('SYSTEM', 'PACKAGE_' + patch.status, 'STUDENT_PACKAGE', sp.sp_id, ''); }
+      var mine = byStudent[sp.student_id] || [];
+      var patch = pkgDailyTransition_(sp, def, mine, today, autoDays, { suspended: !!suspended[sp.student_id], next: pkgNextWait_(sp, studentPackages_(sp.student_id), defs, mine) });
+      // Gói xếp sau một gói NEXT vừa tự kích hoạt về nối đuôi ngay, không cùng tự chạy.
+      if (patch) { t.update(sp, patch); changed++; logActivity_('SYSTEM', 'PACKAGE_' + patch.status, 'STUDENT_PACKAGE', sp.sp_id, ''); pkgChainSync_(sp.student_id, 'SYSTEM', mine); }
       if (sp.status === PKG_STATUS.ACTIVE && def.type !== 'SESSIONS' && sp.end_date && !sp.expiry_notice_at && diffDays_(today, sp.end_date) === notice) {
-        var hasNext = t.filter(function (o) { return o.student_id === sp.student_id && o.status === PKG_STATUS.QUEUED; }).length > 0;
+        var hasNext = t.filter(function (o) { return o.student_id === sp.student_id && (o.status === PKG_STATUS.QUEUED || (o.status === PKG_STATUS.INACTIVE && o.start_source === 'NEXT')); }).length > 0;
         if (!hasNext && mailExpirySoon_(userById_(sp.student_id), sp, def)) { t.update(sp, { expiry_notice_at: getNow_() }); mailed++; }
       }
     });
@@ -8023,14 +8216,14 @@ var DEFAULT_NOTIFY_RULES_ = {
   COMP_EXTENDED: ['INFO', 'DIGEST', 'Gói học được cộng ngày bù (buổi lỗi phía trường), học viên đã nhận email'],
   COMP_ON_EXPIRED: ['WARNING', 'EMAIL', 'Buổi được bù thuộc gói đã hết hạn quá lâu hoặc gói sau đã chạy: hệ thống không tự cộng, admin cộng tay ở comp_days_admin'],
   COMP_RETRACT_BLOCKED: ['WARNING', 'EMAIL', 'Không rút ngày bù được vì học viên đã đặt buổi trong những ngày đó: huỷ các buổi ấy, hoặc giữ ngày bằng cách cộng vào comp_days_admin'],
-  TRIAL_LEFT_UNUSED: ['WARNING', 'EMAIL', 'Học viên Trial còn lượt mà không còn ngày đặt được (đã dùng hết lần cộng 3 ngày): admin cộng tay nếu muốn'],
+  TRIAL_LEFT_UNUSED: ['WARNING', 'EMAIL', 'Gói có số buổi (Trial, 10, 20 buổi) còn lượt mà không còn ngày đặt được (không còn được cộng ngày): admin cộng tay nếu muốn'],
   COMP_QUEUE_CONFLICT: ['WARNING', 'EMAIL', 'Gói nối đuôi dời ngày nhưng có buổi không chuyển sang gói trước được (gói trước hết lượt)'],
   PACKAGE_EDIT_DENIED: ['WARNING', 'DIGEST', 'Có người sửa ô hệ thống của STUDENT_PACKAGES: đã trả lại giá trị cũ'],
   PACKAGE_HEALED: ['WARNING', 'EMAIL', 'Đối soát mỗi giờ thấy ngày gói lệch luật (dán đè, sắp xếp, sửa qua API): đã ghi lại giá trị đúng'],
   PACKAGE_ROW_MISSING: ['CRITICAL', 'EMAIL', 'Buổi học trỏ tới gói không còn trong STUDENT_PACKAGES (dòng gói bị xoá): khôi phục từ bản sao lưu đêm'],
   PACKAGE_PASTE_UNSAFE: ['CRITICAL', 'EMAIL', 'Ô hệ thống của STUDENT_PACKAGES bị dán đè mà không tự lành được (mã gói, học viên, ngày mua...): khôi phục từ bản sao lưu đêm'],
   BOOKING_OUT_OF_RANGE: ['WARNING', 'EMAIL', 'Ngày bắt đầu khoá sớm hơn làm buổi đã đặt nằm ngoài hạn gói: huỷ buổi hoặc cộng ngày ở comp_days_admin'],
-  TRIAL_OVER_LIMIT: ['WARNING', 'EMAIL', 'Trial dùng quá số lượt sau khi đổi lỗi buổi kỹ thuật sang học viên: admin quyết định, hệ thống không tự huỷ'],
+  TRIAL_OVER_LIMIT: ['WARNING', 'EMAIL', 'Gói có số buổi (Trial, 10, 20 buổi) dùng quá số lượt sau khi đổi lỗi buổi kỹ thuật sang học viên: admin quyết định, hệ thống không tự huỷ'],
   // Chunk 5J (câu 29 đổi 01/11): báo đỏ trên trang quản trị, không email (đổi kênh ở tab NOTIFY_RULES nếu muốn).
   RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Tutor quá RESULT_NOTICE_AFTER_HOURS giờ chưa chọn kết quả buổi: nhắc tutor trước khi buổi thành Không hoàn thành'],
   RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Buổi thành Không hoàn thành vì tutor không chọn kết quả (không tính lương)'],
@@ -8335,6 +8528,20 @@ function mailTutorDecision_(tutor, avail, approved) {
     slot: avail.slot, lesson: fmtDayVi_(avail.date) + ' ' + slotLabel_(avail.slot), lesson_en: fmtDayEn_(avail.date) + ' ' + slotLabel_(avail.slot) }, { enFirst: true, kind: 'TUTOR_DECISION' });
 }
 
+/** Chunk 5S: một email cho tutor mỗi lần admin lưu giờ rảnh: danh sách giờ mở và giờ đóng, gom theo ngày. slots: [{ date, slot }]. */
+function mailTutorSlotsChanged_(tutor, opened, closed) {
+  var list = function (slots, lang) {
+    var days = {};
+    slots.slice().sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); }).forEach(function (s) {
+      var k = (lang === 'en' ? fmtDayEn_ : fmtDayVi_)(s.date); (days[k] = days[k] || []).push(s.slot);
+    });
+    var rows = Object.keys(days).map(function (k) { return '<li style="margin:6px 0"><b>' + esc_(k) + '</b> · ' + esc_(days[k].join(', ')) + '</li>'; });
+    return rows.length ? '<ul style="padding-left:18px;margin:0 0 12px">' + rows.join('') + '</ul>' : '';
+  };
+  return sendTpl_('TUTOR_SLOTS_CHANGED', tutor.email, { name: tutor.name, opened_count: opened.length, closed_count: closed.length, portal_url: portalUrl_('tutor'),
+    opened_html_vi: list(opened, 'vi'), opened_html_en: list(opened, 'en'), closed_html_vi: list(closed, 'vi'), closed_html_en: list(closed, 'en') }, { enFirst: true, kind: 'TUTOR_SLOTS_CHANGED' });
+}
+
 // ── Nhắc, hết hạn ──
 
 function mailLessonReminder_(booking, person, isTutor, other) {
@@ -8467,15 +8674,18 @@ function menuMailTest(e) { requireOperator_(e);
  *                                      sessions_total, suspended_days, purchased_at }
  *   bk  (một dòng BOOKINGS):      { sp_id, date, status }
  *
- * Hai kiểu ngày bắt đầu (start_source):
+ * Kiểu ngày bắt đầu (start_source):
  *   BOOKING  ngày bắt đầu = ngày học của buổi sớm nhất đang trừ buổi (câu 1). Huỷ buổi đó thì tính lại (câu 1, B11, B12).
+ *   NEXT     gói nối đuôi được dùng sớm vì gói trước đã hết lượt (chunk 5S, pkgChainPlan_): tính như BOOKING; chưa có buổi thì
+ *            INACTIVE chờ buổi đầu, và về nối đuôi nếu gói trước được trả lượt.
+ *   LOCKED   đã khoá ở buổi làm mốc (chunk 5M).
  *   FIXED    ngày bắt đầu cố định: gói nối tiếp (câu 6), gói tự kích hoạt sau 30 ngày (câu 3), gói đã chạy từ trước.
  */
 
 /** Số ngày hiệu lực thực tế = số ngày gói + số ngày được cộng bù do tạm khoá (câu 7). */
 function pkgSpanDays_(sp, def) { return Number(def.days || 0) + Number(sp.suspended_days || 0); }
 
-/** Số buổi tối đa: Trial và gói cũ có giới hạn; gói 2 tuần, 1 tháng không giới hạn (câu 8). 0 nghĩa là không giới hạn. */
+/** Số buổi tối đa: Trial, gói 10 và 20 buổi có giới hạn; gói 2 tuần, 1 tháng không giới hạn (câu 8). 0 nghĩa là không giới hạn. */
 function pkgSessionLimit_(sp, def) {
   var n = Number(sp.sessions_total || 0);
   if (n > 0) return n;
@@ -8531,6 +8741,108 @@ function pkgCheckDate_(sp, def, bookings, date, pendingDates) {
   return { ok: true };
 }
 
+// ── Chunk 5S: gói nối đuôi chạy ngay khi gói trước hết lượt ──
+
+/** Gói xếp theo thứ tự mua (gói mua trước dùng trước). Trả mảng mới. */
+function pkgBuyOrder_(sps) {
+  var at = function (sp) { var d = sp.purchased_at ? new Date(sp.purchased_at).getTime() : NaN; return isNaN(d) ? 8640000000000000 : d; };
+  return sps.slice().sort(function (a, b) { return at(a) - at(b) || (String(a.sp_id) < String(b.sp_id) ? -1 : String(a.sp_id) > String(b.sp_id) ? 1 : 0); });
+}
+
+/** Gói có số buổi đã dùng đủ lượt (gồm buổi đang giữ chỗ). Gói không giới hạn buổi không bao giờ hết lượt. */
+function pkgUsedUp_(sp, def, bookings) {
+  var limit = pkgSessionLimit_(sp, def);
+  return limit > 0 && spConsumingBookings_(sp, bookings).length >= limit;
+}
+
+/** Start_source của gói có ngày bắt đầu tạm tính: gói NEXT giữ dấu NEXT; còn lại BOOKING khi có buổi, trống khi chưa. */
+function pkgTentativeSource_(sp, hasBooking) { return sp.start_source === 'NEXT' ? 'NEXT' : hasBooking ? 'BOOKING' : ''; }
+
+/**
+ * Luật nối đuôi của một gói `sp` với gói liền trước `q` (đều là gói theo ngày, chưa hết hạn). Trả patch hoặc null.
+ *   q hết lượt, hoặc q đang chờ buổi đầu (NEXT, chưa có ngày): sp đang chờ nối đuôi được dùng ngay (INACTIVE NEXT; đã có buổi
+ *     thì bắt đầu từ buổi sớm nhất).
+ *   q còn lượt: sp NEXT chưa có buổi về nối đuôi sau q; sp đã có buổi giữ nguyên. Gói xếp sau một gói NEXT, hay sau một gói vừa
+ *     đổi theo luật này (qMoved), đi theo hạn của nó.
+ *   Gói nối đuôi thường sau gói còn lượt hoặc không giới hạn buổi: không đổi (luật cũ).
+ */
+function pkgChainPatch_(sp, def, q, qdef, bookings, today, qMoved) {
+  var next = sp.start_source === 'NEXT';
+  var waiting = sp.status === PKG_STATUS.QUEUED && sp.start_date instanceof Date && sp.start_date >= today;
+  if (!next && !waiting) return null;
+  var qHasDates = q.status !== PKG_STATUS.INACTIVE && q.end_date instanceof Date;
+  if (!qHasDates && q.start_source !== 'NEXT') return null;
+  var mine = spConsumingBookings_(sp, bookings).map(function (b) { return b.date; });
+  var span = pkgSpanDays_(sp, def) + intOr0_(sp.comp_days) + intOr0_(sp.comp_days_admin);
+  var want;
+  if (qHasDates && !pkgUsedUp_(q, qdef, bookings)) {
+    if ((next && mine.length) || (!next && q.start_source !== 'NEXT' && !qMoved) || q.end_date < today) return null;
+    var s = addDays_(q.end_date, 1);
+    if (mine.some(function (d) { return d < s; })) return null;
+    want = { status: PKG_STATUS.QUEUED, start_date: s, end_date: addDays_(s, span - 1), start_source: 'FIXED', start_date_locked: s };
+  } else {
+    if (next) return null;
+    var first = mine.length ? toMidnight_(mine.reduce(function (a, b) { return b < a ? b : a; })) : null;
+    want = first ? { status: PKG_STATUS.ACTIVE, start_date: first, end_date: addDays_(first, span - 1), start_source: 'NEXT', start_date_locked: '' }
+      : { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '', start_source: 'NEXT', start_date_locked: '' };
+  }
+  return pkgDiff_(sp, want);
+}
+
+/**
+ * Áp luật nối đuôi cho mọi gói của MỘT học viên, theo thứ tự mua (hàm thuần: không sửa đối số). Trả [{ sp, patch }].
+ * Dùng chung cho đặt buổi, duyệt đăng ký, tính lại gói, job hằng ngày và hourlyJob tự lành.
+ */
+function pkgChainPlan_(sps, defsByCode, bookings, today) {
+  var t = toMidnight_(today), out = [], prev = null;
+  pkgBuyOrder_(sps).forEach(function (sp) {
+    var def = defsByCode[sp.package_code];
+    if (!def || def.type === 'SESSIONS' || sp.status === PKG_STATUS.EXPIRED) return;
+    var patch = prev ? pkgChainPatch_(sp, def, prev.sp, prev.def, bookings, t, prev.moved) : null;
+    if (patch) out.push({ sp: sp, patch: patch });
+    prev = { sp: patch ? Object.assign({}, sp, patch) : sp, def: def, moved: !!patch };
+  });
+  return out;
+}
+
+/** Các gói của học viên sau khi áp luật nối đuôi (bản sao cho dòng đổi), để đặt buổi và hiển thị đúng trước cả khi ghi Sheets. */
+function pkgChainApply_(sps, defsByCode, bookings, today) {
+  var plan = pkgChainPlan_(sps, defsByCode, bookings, today);
+  return sps.map(function (sp) {
+    var hit = plan.filter(function (x) { return x.sp === sp; })[0];
+    return hit ? Object.assign({}, sp, hit.patch) : sp;
+  });
+}
+
+/**
+ * Gói NEXT đang chờ buổi đầu, khi nào được tự kích hoạt (câu 3): hold = gói mua trước còn lượt (chưa tới lượt gói này);
+ * from = ngày buổi cuối cùng của các gói mua trước (mốc gói này thật sự dùng được, không đếm từ ngày mua sớm).
+ */
+function pkgNextWait_(sp, sps, defsByCode, bookings) {
+  if (sp.start_source !== 'NEXT') return null;
+  var order = pkgBuyOrder_(sps), prev = null, from = null;
+  for (var i = 0; i < order.length && order[i].sp_id !== sp.sp_id; i++) {
+    var o = order[i], def = defsByCode[o.package_code];
+    if (!def || def.type === 'SESSIONS') continue;
+    spConsumingBookings_(o, bookings).forEach(function (b) { if (!from || b.date > from) from = toMidnight_(b.date); });
+    if (o.status !== PKG_STATUS.EXPIRED) prev = { sp: o, def: def };
+  }
+  return { hold: !!prev && !pkgUsedUp_(prev.sp, prev.def, bookings), from: from };
+}
+
+/**
+ * Thứ tự thử gói khi đặt: theo ngày bắt đầu (chưa có thì ngày mua), nhưng gói mua sau không bao giờ đứng trước một gói có số buổi
+ * mua trước nó (còn lượt trả lại thì dùng gói trước).
+ */
+function pkgTryOrder_(sps, defsByCode) {
+  var floor = 0;
+  return pkgBuyOrder_(sps).map(function (sp, i) {
+    var d = sp.start_date || sp.purchased_at, key = Math.max(d ? new Date(d).getTime() : 8640000000000000, floor), def = defsByCode[sp.package_code];
+    if (def && sp.status !== PKG_STATUS.EXPIRED && pkgSessionLimit_(sp, def) > 0) floor = key;
+    return { sp: sp, key: key, i: i };
+  }).sort(function (a, b) { return a.key - b.key || a.i - b.i; }).map(function (x) { return x.sp; });
+}
+
 /**
  * Chọn gói dùng cho ngày `date` trong các gói của một học viên.
  * pendingBySp: { sp_id: [Date, ...] } các ngày vừa chấp nhận trong cùng lần gửi.
@@ -8539,11 +8851,7 @@ function pkgCheckDate_(sp, def, bookings, date, pendingDates) {
  */
 function resolvePackageForDate_(sps, defsByCode, bookings, date, pendingBySp) {
   var pend = pendingBySp || {};
-  var ordered = sps.slice().sort(function (a, b) {
-    var ka = a.start_date || a.purchased_at || new Date(8640000000000000);
-    var kb = b.start_date || b.purchased_at || new Date(8640000000000000);
-    return ka - kb;
-  });
+  var ordered = pkgTryOrder_(sps, defsByCode);
   var reasons = [];
   for (var i = 0; i < ordered.length; i++) {
     var sp = ordered[i], def = defsByCode[sp.package_code];
@@ -8565,8 +8873,8 @@ function pkgRecomputeAfterChange_(sp, def, bookings) {
   if (def.type === 'SESSIONS' || sp.start_source === 'FIXED' || sp.start_source === 'LOCKED' || sp.status === PKG_STATUS.EXPIRED) return null;
   var w = pkgWindow_(sp, def, bookings, []);
   var patch;
-  if (w.open) patch = { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '', start_source: '' };
-  else patch = { status: PKG_STATUS.ACTIVE, start_date: w.start, end_date: w.end, start_source: 'BOOKING' };
+  if (w.open) patch = { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '', start_source: pkgTentativeSource_(sp, false) };
+  else patch = { status: PKG_STATUS.ACTIVE, start_date: w.start, end_date: w.end, start_source: pkgTentativeSource_(sp, true) };
   var same = String(sp.status) === String(patch.status) &&
     sameOrBothEmpty_(sp.start_date, patch.start_date) && sameOrBothEmpty_(sp.end_date, patch.end_date);
   return same ? null : patch;
@@ -8578,7 +8886,8 @@ function sameOrBothEmpty_(a, b) {
 
 /**
  * Chuyển trạng thái hằng ngày (dailyJob):
- *   INACTIVE quá N ngày từ ngày mua, chưa có buổi nào: tự ACTIVE từ hôm nay (câu 3)
+ *   INACTIVE quá N ngày từ ngày mua, chưa có buổi nào: tự ACTIVE từ hôm nay (câu 3). Gói NEXT (opts.next = pkgNextWait_):
+ *   chưa tới lượt thì không tự chạy; đếm N ngày từ lúc thật sự dùng được.
  *   QUEUED đến ngày bắt đầu: ACTIVE (câu 6)
  *   Gói theo ngày đã qua ngày kết thúc: EXPIRED
  */
@@ -8588,10 +8897,13 @@ function pkgDailyTransition_(sp, def, bookings, today, autoActivateDays, opts) {
   if (opts && opts.suspended) return null;
   var t = toMidnight_(today);
   if (sp.status === PKG_STATUS.INACTIVE) {
+    var next = (opts && opts.next) || null;
+    if (next && next.hold) return null;
     var hasBooking = spConsumingBookings_(sp, bookings).length > 0;
     // Chunk 5M: đếm N ngày từ ngày muộn hơn giữa ngày mua và ngày của buổi lỗi phía trường gần nhất của gói này.
     var base = sp.purchased_at ? toMidnight_(new Date(sp.purchased_at)) : null;
     bookings.forEach(function (b) { if (String(b.sp_id) === String(sp.sp_id) && b.date && bookingCompensable_(b) && (!base || b.date > base)) base = toMidnight_(b.date); });
+    if (next && next.from && (!base || next.from > base)) base = next.from;
     if (!hasBooking && base && diffDays_(base, t) >= autoActivateDays) {
       var span = pkgSpanDays_(sp, def) + intOr0_(sp.comp_days_admin);
       return { status: PKG_STATUS.ACTIVE, start_date: t, end_date: addDays_(t, span - 1), start_source: 'FIXED', start_date_locked: t };
@@ -8630,6 +8942,7 @@ function pkgPlanNewPurchase_(existingSps, defsByCode, newDef, today) {
 /** Mở khoá sau tạm khoá: cộng số ngày bị khoá vào hạn các gói theo ngày còn hiệu lực (câu 7). */
 function pkgUnsuspendPatch_(sp, def, suspendedFrom, unsuspendOn) {
   if (def.type === 'SESSIONS' || sp.status === PKG_STATUS.EXPIRED) return null;
+  if (sp.status === PKG_STATUS.INACTIVE && sp.start_source === 'NEXT') return null;   // gói nối đuôi chờ buổi đầu: chưa chạy, không cộng ngày
   var days = Math.max(0, diffDays_(suspendedFrom, unsuspendOn));
   if (!days) return null;
   // Chunk 5M (soát 01/11 B): gói QUEUED chưa chạy ngày nào nên chỉ DỜI cả khoảng (start, start_date_locked, end), không cộng
@@ -8654,7 +8967,9 @@ function pkgSummary_(sp, def, bookings) {
     start: sp.start_date ? dateKey_(sp.start_date) : '', end: sp.end_date ? dateKey_(sp.end_date) : '',
     sessionLimit: limit, sessionsUsed: used, sessionsLeft: limit > 0 ? Math.max(0, limit - used) : null,
     // Chunk 5M: ngày bắt đầu còn tạm tính (chưa có buổi hoàn chỉnh đầu tiên) và tổng ngày bù đã cộng.
-    startPending: def.type !== 'SESSIONS' && src === 'BOOKING', compDays: comp > 0 ? comp : 0
+    startPending: def.type !== 'SESSIONS' && (src === 'BOOKING' || src === 'NEXT'), compDays: comp > 0 ? comp : 0,
+    // Chunk 5S: gói trước hết lượt, gói này bắt đầu từ buổi đầu tiên đặt bằng nó.
+    waitsFirst: sp.status === PKG_STATUS.INACTIVE && src === 'NEXT'
   };
 }
 
@@ -8740,7 +9055,7 @@ function firstBookableDay_(now) {
 /** Bối cảnh tính gói, đọc CONFIG một lần. */
 function compCtx_(now) {
   return { now: now, today: toMidnight_(now), F: firstBookableDay_(now), techHours: Number(cfg_('TECH_DECIDE_HOURS')),
-    per: Number(cfg_('COMP_DAYS_PER_SESSION')), trialPer: Number(cfg_('COMP_DAYS_TRIAL')), trialMax: Number(cfg_('COMP_TRIAL_MAX_DAYS')),
+    per: Number(cfg_('COMP_DAYS_PER_SESSION')), countedPer: Number(cfg_('COMP_DAYS_COUNTED')), trialPer: Number(cfg_('COMP_DAYS_TRIAL')), trialMax: Number(cfg_('COMP_TRIAL_MAX_DAYS')),
     reopenDays: Number(cfg_('COMP_REOPEN_DAYS')) };
 }
 
@@ -8757,7 +9072,8 @@ function compCtx_(now) {
  *   1. Ngày bắt đầu tạm tính = buổi trừ lượt sớm nhất (như cũ). Khoá ở buổi làm mốc (pkgLockAnchor_); FIXED (nối đuôi, tự kích hoạt)
  *      coi như đã khoá. Khoá rồi không bao giờ đổi; lấy lại từ start_date_locked (tự lành khi ô start_date bị sửa).
  *   2. Sau khi khoá: mỗi buổi lỗi phía trường có ngày học từ ngày bắt đầu trở đi được ghi comp_days MỘT lần
- *      (Trial: COMP_DAYS_TRIAL tới trần COMP_TRIAL_MAX_DAYS; gói khác COMP_DAYS_PER_SESSION), cộng phần để còn kịp đặt:
+ *      (Trial: COMP_DAYS_TRIAL tới trần COMP_TRIAL_MAX_DAYS; gói có số buổi khác Trial COMP_DAYS_COUNTED, không trần; gói không giới hạn
+ *      buổi COMP_DAYS_PER_SESSION), cộng phần để còn kịp đặt:
  *      hạn mới = max(hạn, F − 1) + số ngày. Buổi hết được bù (đổi lỗi kỹ thuật sang học viên) thì rút, trừ khi học viên đã đặt
  *      buổi trong phần ngày sắp bị rút (báo admin).
  *   3. Hạn = ngày bắt đầu + số ngày gói + suspended_days + comp_days + comp_days_admin − 1.
@@ -8783,15 +9099,15 @@ function pkgPlan_(sp, def, bookings, ctx) {
   if (!locked) {
     var dates = mine.filter(bookingDeducts_).map(function (b) { return b.date; });
     if (!dates.length) {
-      want = { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '', start_source: '' };
+      want = { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '', start_source: pkgTentativeSource_(sp, false) };
       out.patch = pkgDiff_(sp, want);
       return out;
     }
     start = dates.reduce(function (x, y) { return y < x ? y : x; });
-    want.start_source = 'BOOKING';
+    want.start_source = pkgTentativeSource_(sp, true);
   }
   out.start = start; out.locked = locked;
-  var limit = pkgSessionLimit_(sp, def), trial = limit > 0, susp = intOr0_(sp.suspended_days), compAdmin = intOr0_(sp.comp_days_admin);
+  var limit = pkgSessionLimit_(sp, def), counted = limit > 0, trial = counted && String(sp.package_code) === 'TRIAL', susp = intOr0_(sp.suspended_days), compAdmin = intOr0_(sp.comp_days_admin);
   var resum = 0, baseUsed = 0;
   mine.forEach(function (b) { if (hasCompValue_(b.comp_days)) { resum += intOr0_(b.comp_days); baseUsed += intOr0_(b.comp_days) - intOr0_(b.comp_gap); } });
   // Gói đã hết hạn: buổi cũ có thể đã chuyển sang file lưu trữ, nên giữ tổng đã ghi và chỉ cộng trừ phần đổi lần này.
@@ -8815,14 +9131,16 @@ function pkgPlan_(sp, def, bookings, ctx) {
       }
       out.bookings.push({ b: b, patch: { comp_days: '', comp_gap: '' } });
     });
+    // Chunk 5S: gói 10, 20 buổi được trả LƯỢT ở chính nó, nên gói sau đã chạy vẫn mở lại gói này (chỉ chuyển ngày là mất lượt).
+    var nextStarted = ctx.nextStarted && !(counted && !trial);
     sorted.forEach(function (b) {
       if (hasCompValue_(b.comp_days) || !bookingCompensable_(b) || !(b.date >= start)) return;
-      var base = trial ? Math.max(0, Math.min(ctx.trialPer, ctx.trialMax - baseUsed)) : ctx.per, cur = endOf();
-      if (expired && (diffDays_(cur, today) > ctx.reopenDays || ctx.nextStarted || b.date > cur)) {
+      var base = trial ? Math.max(0, Math.min(ctx.trialPer, ctx.trialMax - baseUsed)) : counted ? ctx.countedPer : ctx.per, cur = endOf();
+      if (expired && (diffDays_(cur, today) > ctx.reopenDays || nextStarted || b.date > cur)) {
         out.bookings.push({ b: b, patch: { comp_days: 0, comp_gap: 0 } });
         // Soát 01/11 F: gói nối đuôi đã chạy (gia hạn bình thường) mà buổi bù trong hạn, chưa quá COMP_REOPEN_DAYS: ngày bù chuyển
         // sang gói sau (comp_days_admin của gói sau), để kết quả không phụ thuộc admin bấm trước hay sau 06:00.
-        var toNext = ctx.nextStarted && base > 0 && !(diffDays_(cur, today) > ctx.reopenDays) && !(b.date > cur);
+        var toNext = nextStarted && base > 0 && !(diffDays_(cur, today) > ctx.reopenDays) && !(b.date > cur);
         out.events.push({ type: toNext ? 'COMP_TO_NEXT' : 'COMP_ON_EXPIRED', b: b, days: base });
         return;
       }
@@ -8847,9 +9165,9 @@ function pkgPlan_(sp, def, bookings, ctx) {
   // Soát 01/11 D: ngày bắt đầu khoá sớm hơn (đổi lỗi kỹ thuật sang học viên trước khi khoá) làm buổi đã đặt rơi ra ngoài hạn: báo admin.
   var outside = mine.filter(function (b) { return (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) && (b.date > end || b.date < start); });
   if (outside.length) out.events.push({ type: 'BOOKING_OUT_OF_RANGE', b: null, days: 0, blockers: outside.map(function (b) { return b.booking_id; }) });
-  // Soát 01/11 E (plan mục 2.5): Trial vượt số lượt sau khi đổi lỗi kỹ thuật sang học viên: báo admin, không tự huỷ buổi nào.
-  if (trial && spConsumingBookings_(sp, mine).length > limit) out.events.push({ type: 'TRIAL_OVER_LIMIT', b: null, days: spConsumingBookings_(sp, mine).length - limit });
-  if (trial && out.events.some(function (e) { return e.type === 'COMP_NO_DAYS'; })) {
+  // Soát 01/11 E (plan mục 2.5): gói có số buổi vượt số lượt sau khi đổi lỗi kỹ thuật sang học viên: báo admin, không tự huỷ buổi nào.
+  if (counted && spConsumingBookings_(sp, mine).length > limit) out.events.push({ type: 'TRIAL_OVER_LIMIT', b: null, days: spConsumingBookings_(sp, mine).length - limit });
+  if (counted && out.events.some(function (e) { return e.type === 'COMP_NO_DAYS'; })) {
     var left = limit - spConsumingBookings_(sp, mine).length;
     if (left > 0 && end < ctx.F) out.events.push({ type: 'TRIAL_LEFT_UNUSED', b: null, days: left });
   }
@@ -9031,7 +9349,7 @@ function telLink_(phone) { return phone ? 'tel:' + phone : ''; }
  * Thanh toán hoàn toàn bên ngoài; hệ thống chỉ lưu ảnh và số tiền theo bảng giá.
  */
 
-var PKG_SHORT_ = { TRIAL: 'TR', PASS_2W: '2W', PASS_1M: '1M' };
+var PKG_SHORT_ = { TRIAL: 'TR', PASS_2W: '2W', PASS_1M: '1M', PASS_10: '10B', PASS_20: '20B' };
 var MAX_UPLOAD_BYTES_ = 6 * 1024 * 1024;
 
 function isEmail_(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').trim()); }
@@ -9146,7 +9464,9 @@ function approveRegistration_(regId, actor, loginUrlFn) {
       amount_vnd: def.price_vnd, screenshot_url: reg.screenshot_url, reg_id: regId, recorded_by: actor
     });
     table_('REGISTRATIONS').update(reg, { admin_action: ADMIN_DECISION.APPROVE, processed_at: now, processed_by: actor });
-    logActivity_(actor, 'REG_APPROVED', 'REGISTRATION', regId, { user: user.user_id, sp: sp.sp_id, status: plan.status });
+    // Chunk 5S: gói trước đã hết lượt thì gói mới dùng được ngay, không nằm chờ.
+    pkgChainSync_(user.user_id, actor);
+    logActivity_(actor, 'REG_APPROVED', 'REGISTRATION', regId, { user: user.user_id, sp: sp.sp_id, status: sp.status });
     // Mặc định dùng link đăng nhập thật (Auth.gs); test có thể truyền hàm khác.
     var url = typeof loginUrlFn === 'function' ? loginUrlFn(user) : createLoginLinkInLock_(user);
     mailWelcome_(user, def, url);
@@ -9364,6 +9684,76 @@ var RELEASE_NOTES_ = [
       { vi: 'Muốn hiện mã QR: tải ảnh VUÔNG 600 x 600 px PNG dưới 300 KB lên Drive của tài khoản chủ hệ thống, dán link hoặc mã file vào CONFIG BANK_QR_IMAGE, rồi chạy menu 2 kiểm ảnh. Để trống thì không hiện QR. Sau này thay file ảnh dưới CÙNG link (ví dụ đổi tài khoản ngân hàng) thì chạy lại menu 2 hoặc menu Email > Làm mới ảnh QR chuyển khoản để khách thấy ảnh mới ngay.', en: 'To show the QR: upload a SQUARE 600 x 600 px PNG under 300 KB to the system owner account Drive, paste the link or file ID into CONFIG BANK_QR_IMAGE, then run menu 2 to check the image. Leave it empty to hide the QR. If you later replace the image file under the SAME link (for example a new bank account), run menu 2 again or the Email menu item Làm mới ảnh QR chuyển khoản so visitors see the new image at once.' },
       { vi: 'Nếu đã sửa h.bank_note trong tab CONTENT thì chữ của bạn được giữ; muốn dùng chữ gốc mới thì xoá ô vi, en đó (hoặc dán chữ ở cột default_vi, default_en).', en: 'If you edited h.bank_note in the CONTENT tab your text is kept; to use the new default clear its vi and en cells (or paste the text from default_vi, default_en).' },
       { vi: 'Đọc tab RELEASE_LOG và email "Tóm tắt cập nhật" để xem mọi thay đổi từ bản bạn đang chạy; menu "Phát hành: xem thay đổi của bản này" hiện ghi chú của bản đang cài. Nếu hộp thoại menu 1 có dòng "CHÚ Ý QUAN TRỌNG" hoặc "CẢNH BÁO", hoặc dòng báo việc giao tóm tắt còn dở, thì đọc và làm theo dòng đó (giao dở: chạy lại menu 1 để giao nốt).', en: 'Read the RELEASE_LOG tab and the "update summary" email to see every change since the version you were running; the menu "Phát hành: xem thay đổi của bản này" shows the notes of the installed version. If the menu 1 dialog has a line starting "CHÚ Ý QUAN TRỌNG", "CẢNH BÁO" or "CÒN DỞ", read it and do what it says (CÒN DỞ: run menu 1 again to finish delivery).' }
+    ]
+  },
+  { version: '8.1.10', date: '24/12/2026',
+    users: [
+      { vi: 'Hai gói mới: PASS_10 (10 buổi trong 30 ngày) và PASS_20 (20 buổi trong 30 ngày): đếm số buổi, chặn ngày bắt đầu và ngày hết hạn, mỗi ngày tối đa 1 buổi; huỷ đúng hạn được trả lượt, vắng và huỷ muộn trừ lượt. Gói 2 tuần, 1 tháng đã bán giữ nguyên luật cũ.', en: 'Two new packages: PASS_10 (10 lessons in 30 days) and PASS_20 (20 lessons in 30 days): lessons are counted, start and end dates are enforced, at most 1 lesson per day; an on time cancel returns the lesson, absence and late cancel use it. 2 week and 1 month passes already sold keep the old rules.' },
+      { vi: 'Gói 10, 20 buổi: mỗi buổi bù hợp lệ trả 1 lượt và cộng 3 ngày hạn, không giới hạn số lần (chỉ sau khi ngày bắt đầu đã khoá); gói đã hết hạn được bù thì mở lại chính gói đó (trong COMP_REOPEN_DAYS), kể cả khi gói sau đã chạy. Trial vẫn cộng 3 ngày một lần; gói không giới hạn buổi vẫn cộng 1 ngày.', en: 'Packages of 10 and 20: every valid compensation returns 1 lesson and adds 3 days, with no limit (only after the start date is locked); an expired package that is compensated reopens itself (within COMP_REOPEN_DAYS), even if the next package is already running. Trial still adds 3 days once; unlimited passes still add 1 day.' },
+      { vi: 'Gói mua thêm chạy ngay khi gói trước (Trial hoặc gói có số buổi) đã hết lượt, tính cả buổi đang giữ chỗ: ngày bắt đầu là ngày buổi đầu tiên đặt bằng gói mới. Gói trước còn lượt hoặc không giới hạn buổi: vẫn bắt đầu sau ngày cuối gói trước. Gói trước được trả lượt khi gói mới chưa có buổi thì gói mới về nối đuôi; đã có buổi thì gói mới giữ ngày, lượt trả lại của gói trước được dùng trước. Gói đang chờ từ trước được áp luật này ở lần đặt, huỷ hay job chạy tiếp theo (menu 1 không tự đổi).', en: 'A newly bought package starts as soon as the previous one (Trial or a counted package) has no lessons left, held bookings included: it starts on the date of the first lesson booked with it. If the previous package still has lessons or is unlimited, it still starts after that package ends. If the previous package gets a lesson back while the new one has no booking, the new one goes back in the queue; if it has a booking it keeps its dates and the returned lesson of the previous package is used first. Packages already waiting follow this rule at the next booking, cancellation or job run (menu 1 does not change them).' },
+      { vi: 'Hạn chốt lịch tutor là 15:00 thứ Bảy trước tuần dạy. Sau hạn tutor không tự thêm giờ được; bỏ giờ thành yêu cầu chờ admin duyệt (rút lại được). Khi yêu cầu huỷ còn chờ, tutor chưa chọn được kết quả buổi đó; buổi đã có kết quả được tính lương thì không duyệt huỷ được.', en: 'The tutor availability deadline is Saturday 15:00 before the teaching week. After it tutors cannot add slots; removing one becomes a request for admin approval (it can be withdrawn). While a cancel request is pending the tutor cannot confirm that lesson; a lesson that already has a paid result cannot be approved for cancellation.' },
+      { vi: 'Trang quản trị, trang một tutor có mục Lịch dạy: admin mở, đóng giờ theo tuần, kể cả sau hạn, chỉ giờ chưa bắt đầu; giờ có học viên không đóng thẳng được; tutor nhận một email mỗi lần lưu.', en: 'Admin page, tutor view, new Teaching slots section: admin opens and closes slots week by week, also after the deadline, only slots not yet started; a slot with a student cannot be closed directly; the tutor gets one email per save.' }
+    ],
+    config: [
+      { key: 'PKG_10_DAYS', kind: 'ADDED', value: '30', vi: 'Số ngày của gói PASS_10 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Days of package PASS_10 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
+      { key: 'PKG_10_SESSIONS', kind: 'ADDED', value: '10', vi: 'Số buổi của gói PASS_10 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Lessons of package PASS_10 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
+      { key: 'PKG_20_DAYS', kind: 'ADDED', value: '30', vi: 'Số ngày của gói PASS_20 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Days of package PASS_20 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
+      { key: 'PKG_20_SESSIONS', kind: 'ADDED', value: '20', vi: 'Số buổi của gói PASS_20 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Lessons of package PASS_20 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
+      { key: 'COMP_DAYS_COUNTED', kind: 'ADDED', value: '3', vi: 'Số ngày cộng cho mỗi buổi bù của gói có số buổi khác Trial (10, 20 buổi), không trần.', en: 'Days added for each compensated lesson of a counted package other than Trial (10, 20 lessons), with no cap.' },
+      { key: 'TUTOR_DEADLINE_AT', kind: 'CHANGED', vi: 'Mặc định đổi từ SAT 22 sang SAT 15. Menu 1 đổi ô đúng một lần, chỉ khi ô còn đúng SAT 22; giá trị admin tự đặt được giữ.', en: 'Default changed from SAT 22 to SAT 15. Menu 1 changes the cell once, only if it still holds SAT 22; a value the admin chose is kept.' }
+    ],
+    content: [
+      { key: 'ad.act.AVAIL_ADMIN_OPEN', kind: 'ADDED', vi: 'Tên hành động nhật ký mới trên trang quản trị.', en: 'New log action name on the admin page.' },
+      { key: 'ad.act.AVAIL_ADMIN_CLOSE', kind: 'ADDED', vi: 'Tên hành động nhật ký mới trên trang quản trị.', en: 'New log action name on the admin page.' },
+      { key: 'ad.act.TUTOR_DEADLINE_MOVED', kind: 'ADDED', vi: 'Tên hành động nhật ký mới trên trang quản trị.', en: 'New log action name on the admin page.' },
+      { key: 'ad.slots_title', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_note', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_legend', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_inactive', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_count', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_changes', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_save', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_confirm', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_open_n', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_close_n', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_confirm_note', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_confirm_yes', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_saved', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_failed', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_booked_hint', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_pending_hint', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_row', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.pkg_next', kind: 'ADDED', vi: 'Dòng báo gói mua thêm bắt đầu từ buổi đầu tiên đặt bằng gói đó.', en: 'Line saying a newly bought package starts from the first lesson booked with it.' },
+      { key: 's.pass_next', kind: 'ADDED', vi: 'Dòng báo gói mua thêm bắt đầu từ buổi đầu tiên đặt bằng gói đó.', en: 'Line saying a newly bought package starts from the first lesson booked with it.' },
+      { key: 'h.pkg_days_count', kind: 'ADDED', vi: 'Mô tả gói theo ngày có số buổi ở form đăng ký.', en: 'Description of a counted package on the registration form.' },
+      { key: 't.deadline_locked', kind: 'ADDED', vi: 'Chữ trang tutor cho tuần đã chốt và cảnh báo lương.', en: 'Tutor page text for a locked week and the pay warning.' },
+      { key: 't.cancel_note_locked', kind: 'ADDED', vi: 'Chữ trang tutor cho tuần đã chốt và cảnh báo lương.', en: 'Tutor page text for a locked week and the pay warning.' },
+      { key: 't.cancel_note_pay', kind: 'ADDED', vi: 'Chữ trang tutor cho tuần đã chốt và cảnh báo lương.', en: 'Tutor page text for a locked week and the pay warning.' },
+      { key: 't.saved_locked', kind: 'ADDED', vi: 'Chữ trang tutor cho tuần đã chốt và cảnh báo lương.', en: 'Tutor page text for a locked week and the pay warning.' },
+      { key: 'r.TUTOR_WEEK_LOCKED', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 'r.CANCEL_UNDECIDED', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 'r.SLOT_HAS_STUDENT', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 'r.SLOT_CANCEL_PENDING', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 'r.TUTOR_INACTIVE', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 't.deadline_passed', kind: 'REMOVED', vi: 'Không dùng nữa (thay bằng t.deadline_locked); dòng cũ trong tab CONTENT giữ nguyên, không có tác dụng.', en: 'No longer used (replaced by t.deadline_locked); the old row stays in the CONTENT tab and has no effect.' },
+      { key: 'ad.ev.TRIAL_OVER_LIMIT', kind: 'CHANGED', vi: 'Tên sự kiện không còn ghi riêng Trial (nay áp cả gói 10, 20 buổi). Ô chưa sửa được làm mới; ô admin đã sửa được giữ.', en: 'Event name no longer says Trial (it now covers the 10 and 20 lesson packages). Unedited cells are refreshed; edited cells are kept.' },
+      { key: 'ad.ev.TRIAL_LEFT_UNUSED', kind: 'CHANGED', vi: 'Tên sự kiện không còn ghi riêng Trial (nay áp cả gói 10, 20 buổi). Ô chưa sửa được làm mới; ô admin đã sửa được giữ.', en: 'Event name no longer says Trial (it now covers the 10 and 20 lesson packages). Unedited cells are refreshed; edited cells are kept.' }
+    ],
+    templates: [
+      { key: 'TUTOR_SLOTS_CHANGED', kind: 'ADDED', vi: 'Mẫu email mới gửi tutor một lần mỗi khi admin lưu thay đổi lịch dạy: liệt kê giờ mở và giờ đóng.', en: 'New email sent to a tutor once each time admin saves slot changes: lists opened and closed slots.' },
+      { key: 'TUTOR_REMIND', kind: 'CHANGED', vi: 'Câu về sau hạn đổi thành: không thêm giờ được nữa (chỉ admin mở thêm). Ô body còn chữ gốc cũ được nâng lên; ô admin đã sửa được giữ (kiểm lại để không còn câu "vẫn thêm giờ được").', en: 'The after deadline sentence now says slots can no longer be added (only admin can). Body cells still holding the old default are upgraded; edited cells are kept (check they no longer say you can still add).' }
+    ],
+    notify: [
+      { key: 'TRIAL_OVER_LIMIT', kind: 'CHANGED', vi: 'Ghi chú của luật nói cả gói 10, 20 buổi (chỉ dòng mới của file mới; dòng đã có không đổi).', en: 'Rule note now mentions the 10 and 20 lesson packages (new files only; existing rows unchanged).' },
+      { key: 'TRIAL_LEFT_UNUSED', kind: 'CHANGED', vi: 'Ghi chú của luật nói cả gói 10, 20 buổi (chỉ dòng mới của file mới; dòng đã có không đổi).', en: 'Rule note now mentions the 10 and 20 lesson packages (new files only; existing rows unchanged).' }
+    ],
+    data: [
+      { vi: 'PACKAGES: menu 1 chỉ thêm 2 dòng PASS_10, PASS_20 (giá 0, đang bán); không đổi dòng gói nào đã có. Không thêm tab hay cột.', en: 'PACKAGES: menu 1 only adds 2 rows PASS_10, PASS_20 (price 0, on sale); no existing package row changes. No new tab or column.' },
+      { vi: 'STUDENT_PACKAGES: cột start_source có thêm giá trị NEXT (gói nối đuôi được dùng sớm vì gói trước hết lượt). Không sửa tay.', en: 'STUDENT_PACKAGES: column start_source has a new value NEXT (a queued package usable early because the previous one ran out). Do not edit by hand.' }
+    ],
+    admin: [
+      { vi: 'Sau menu 1: ghi giá price_vnd cho PASS_10, PASS_20 ở tab PACKAGES (giá 0 thì web chỉ hiện nút Zalo), rồi ghi FALSE ở cột active của PASS_2W, PASS_1M nếu không bán nữa.', en: 'After menu 1: enter price_vnd for PASS_10 and PASS_20 in the PACKAGES tab (price 0 shows only the Zalo button), then set active to FALSE for PASS_2W and PASS_1M if no longer sold.' },
+      { vi: 'Báo tutor hạn chốt mới 15:00 thứ Bảy và luật lương khi huỷ giờ có học viên. Triển khai phiên bản web mới sau menu 1.', en: 'Tell tutors the new Saturday 15:00 deadline and the pay rule for cancelling a booked slot. Deploy a new web version after menu 1.' }
     ]
   }
 ];
@@ -9662,7 +10052,12 @@ function releasePendingWrite_(rec, extra) {
 /** Đọc bản ghi (ghép lại mọi phần). Không có hoặc hỏng: null. Bản ghi dạng cũ { target, items } đọc như chưa niêm phong. */
 function releasePendingRead_() {
   var props = props_(), raw = props.getProperty('RELEASE_PENDING'), o = null;
-  if (!raw) { RELEASE_PARTS_SEEN_ = 0; return null; }
+  if (!raw) {
+    RELEASE_PARTS_SEEN_ = 0;
+    // Chunk 5S: bản ghi nhiều phần bị cắt giữa lúc xoá (khoá chính đã xoá, còn phần 2) thì dọn nốt phần mồ côi.
+    if (props.getProperty('RELEASE_PENDING_1') !== null) releasePendingClear_(true);
+    return null;
+  }
   try { o = JSON.parse(raw); } catch (e) { o = null; }
   if (!o || typeof o !== 'object' || !o.target) { RELEASE_PARTS_SEEN_ = 1; releasePendingClear_(true); return null; }
   var rec = releaseEmptyRecord_(), isItem = function (x) { return x && typeof x === 'object' && typeof x.kind === 'string'; };
@@ -10179,6 +10574,9 @@ function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
     }
     if (b.status !== BOOKING_STATUS.CONFIRMED) return { ok: false, reason: REASONS.INVALID_INPUT };
     if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
+    // Chunk 5S: còn yêu cầu huỷ chờ duyệt thì tutor chưa tự ghi kết quả được (không thì được lương dù sau đó admin duyệt huỷ).
+    var av = availRow_(tutorId, b.date, b.slot);
+    if (av && av.status === AVAIL_STATUS.CANCEL_PENDING) return { ok: false, reason: REASONS.CANCEL_UNDECIDED };
     var patch = { status: result, result_at: getNow_(), result_by: actor };
     // Chunk 5M: buổi kỹ thuật mặc định lỗi tutor (không trừ lượt, được bù) tới khi admin chọn lỗi khác.
     if (result === 'TECH_ISSUE') { patch.tech_fault = TECH_FAULT.TUTOR; patch.tech_decided_at = ''; }
@@ -10325,8 +10723,11 @@ function tutorMonthStats_(tutorId) {
 // Gói mặc định: [code, tên tiếng Việt, loại, số ngày, số buổi, giá, đang bán, tên tiếng Anh]. Giá để 0: admin điền giá thật.
 function defaultPackages_() { return [
   ['TRIAL', 'Trial 2 buổi', 'DAYS', DEFAULTS_.PKG_TRIAL_DAYS, DEFAULTS_.TRIAL_SESSIONS, 0, true, 'Trial, 2 lessons'],
-  ['PASS_2W', 'Gói 2 tuần', 'DAYS', DEFAULTS_.PKG_2W_DAYS, '', 0, true, '2 week pass'],
-  ['PASS_1M', 'Gói 1 tháng', 'DAYS', DEFAULTS_.PKG_1M_DAYS, '', 0, true, '1 month pass']]; }   // 5L: bỏ hẳn LEGACY (gói chuyển từ v6)
+  // Chunk 5S: hai gói cũ không giới hạn buổi không còn bán trên file mới; file đã có dữ liệu giữ nguyên dòng (admin tự tắt).
+  ['PASS_2W', 'Gói 2 tuần', 'DAYS', DEFAULTS_.PKG_2W_DAYS, '', 0, false, '2 week pass'],
+  ['PASS_1M', 'Gói 1 tháng', 'DAYS', DEFAULTS_.PKG_1M_DAYS, '', 0, false, '1 month pass'],
+  ['PASS_10', 'Gói 10 buổi trong 30 ngày', 'DAYS', DEFAULTS_.PKG_10_DAYS, DEFAULTS_.PKG_10_SESSIONS, 0, true, '10 lessons in 30 days'],
+  ['PASS_20', 'Gói 20 buổi trong 30 ngày', 'DAYS', DEFAULTS_.PKG_20_DAYS, DEFAULTS_.PKG_20_SESSIONS, 0, true, '20 lessons in 30 days']]; }   // 5L: bỏ hẳn LEGACY (gói chuyển từ v6)
 
 var TRIGGER_HANDLERS_ = ['reminderJob', 'hourlyJob', 'dailyJob', 'sundayRemind', 'nightlyBackup', 'weeklyExport', 'onEditInstallable', 'calendarJob', 'onChangeInstallable'];
 // Số trigger hệ thống tạo: 8 từ chunk 5J (bỏ 2 trigger sundayRemind Chủ nhật; nhắc tutor chạy trong hourlyJob). Tên sundayRemind vẫn
@@ -10513,6 +10914,19 @@ function setupCore_(ss) {
     lines.slice(n1610).forEach(function (l) { upgradeAdd_('MIGRATION', 'MIG_1610', l, l); });   // 5R: đo đúng những gì bước này làm
   }
 
+  // Chunk 5S: hạn chốt lịch tutor từ 22:00 sang 15:00 thứ Bảy. Đổi đúng 1 lần, chỉ khi ô còn đúng giá trị mặc định cũ
+  // (chuẩn hoá khoảng trắng, hoa thường); admin tự đặt giá trị khác, hoặc đặt lại SAT 22 sau bước này, thì giữ.
+  if (!props_().getProperty('MIG_TUTOR_SAT15')) {
+    var dlRow = have.TUTOR_DEADLINE_AT;
+    if (dlRow && String(dlRow.value).trim().replace(/\s+/g, ' ').toUpperCase() === 'SAT 22') {
+      var dlFrom = String(dlRow.value);
+      cfgT.update(dlRow, { value: DEFAULTS_.TUTOR_DEADLINE_AT }); clearConfigCache_();
+      lines.push('Đổi hạn chốt lịch tutor TUTOR_DEADLINE_AT từ SAT 22 sang ' + DEFAULTS_.TUTOR_DEADLINE_AT + ' (15:00 thứ Bảy)');
+      logActivity_(adminActor_(), 'TUTOR_DEADLINE_MOVED', 'CONFIG', 'TUTOR_DEADLINE_AT', { from: dlFrom, to: DEFAULTS_.TUTOR_DEADLINE_AT });
+    }
+    props_().setProperty('MIG_TUTOR_SAT15', '1');
+  }
+
   releasePersist_();
   // 3b. Luật thông báo cho admin (chunk 5B): thêm sự kiện còn thiếu, không ghi đè dòng admin đã sửa.
   // Soát X2 (FIX B): lập kế hoạch và ghi bền số đo (luật thông báo, chữ web, mẫu email) TRƯỚC khi ghi (seedContent_ chạy khô trước, không ghi gì).
@@ -10520,6 +10934,11 @@ function setupCore_(ss) {
   var dry = seedContent_({ dry: true });
   rulePlan.forEach(function (ev) { var d = DEFAULT_NOTIFY_RULES_[ev]; upgradeAdd_('NOTIFY_RULE_ADDED', ev, 'Luật thông báo mới ' + ev + ' (' + d[0] + ', ' + d[1] + ')', 'New notification rule ' + ev + ' (' + d[0] + ', ' + d[1] + ')'); });
   seedContentItems_(dry);
+  // Gói mặc định còn thiếu (thêm ở bước 4): số đo cũng ghi trước khi làm.
+  var havePk = table_('PACKAGES').all().map(function (r) { return String(r.code).trim(); });
+  defaultPackages_().filter(function (p) { return havePk.indexOf(p[0]) === -1; }).forEach(function (p) {
+    upgradeAdd_('DATA_FILLED', 'PACKAGES.' + p[0], 'Thêm gói ' + p[0] + ' (' + p[1] + '), giá 0: điền giá ở tab PACKAGES', 'Added package ' + p[0] + ' (' + p[7] + '), price 0: enter the price in the PACKAGES tab');
+  });
   releasePersist_();
   rulePlan.forEach(function (ev) { var d = DEFAULT_NOTIFY_RULES_[ev]; nr.insert({ event: ev, level: d[0], channel: d[1], note: d[2] }); nAdded++; });
   if (nAdded) lines.push('Thêm ' + nAdded + ' luật thông báo vào NOTIFY_RULES');
@@ -10543,7 +10962,7 @@ function setupCore_(ss) {
   // 4. Gói mặc định (giá để 0: admin điền giá thật trong tab PACKAGES)
   var pk = table_('PACKAGES');
   defaultPackages_().forEach(function (p) {
-    var cur = pk.byId(p[0]);
+    var cur = pk.find(function (r) { return String(r.code).trim() === p[0]; });   // mã có khoảng trắng thừa vẫn là gói đó: không thêm dòng trùng
     if (!cur) { pk.insert({ code: p[0], name: p[1], name_en: p[7], type: p[2], days: p[3], sessions: p[4], price_vnd: p[5], active: p[6] }); lines.push('Thêm gói ' + p[0]); return; }
     // Chunk 5I: cột name_en mới. Gói mặc định chưa đổi tên tiếng Việt thì điền sẵn tên tiếng Anh; gói đã đổi tên thì để admin tự điền.
     if ('name_en' in pk.colIndex && !String(cur.name_en || '').trim() && String(cur.name) === p[1]) { pk.update(cur, { name_en: p[7] }); lines.push('Điền tên tiếng Anh cho gói ' + p[0]); upgradeAdd_('DATA_FILLED', 'PACKAGES.' + p[0], 'Điền tên tiếng Anh cho gói ' + p[0] + ' (ô name_en trống, tên tiếng Việt còn là tên gốc)', 'Filled the English name of package ' + p[0] + ' (name_en was empty and the Vietnamese name was still the default)'); }
@@ -10745,7 +11164,7 @@ function seedContent_(opts) {
     var cur = etBy[k] || null;
     if (cur && TEMPLATE_UPGRADES_[k]) {
       var up = {}, olds = TEMPLATE_UPGRADES_[k], dd = DEFAULT_EMAIL_TEMPLATES_[k];
-      Object.keys(olds).forEach(function (c) { if (String(cur[c]) === olds[c]) up[c] = dd[TEMPLATE_COLS_.indexOf(c)]; });
+      Object.keys(olds).forEach(function (c) { if (isOldTemplateText_(k, c, cur[c])) up[c] = dd[TEMPLATE_COLS_.indexOf(c)]; });
       if (Object.keys(up).length) { if (!dry) et.update(cur, up); nu++; templatesUpgraded.push({ key: k, cols: Object.keys(up) }); }
     }
     if (cur) return;
@@ -10841,7 +11260,7 @@ function dupSpec_(tab) {
     isDefault: function (c, v, row) {
       var key = String(row.key).trim();
       var s = String(v).trim(), d = DEFAULT_EMAIL_TEMPLATES_[key], i = TEMPLATE_COLS_.indexOf(c), old = TEMPLATE_UPGRADES_[key] && TEMPLATE_UPGRADES_[key][c];
-      return (d && i !== -1 && s === String(d[i]).trim()) || (old !== undefined && s === String(old).trim());
+      return (d && i !== -1 && s === String(d[i]).trim()) || (old !== undefined && [].concat(old).some(function (o) { return s === String(o).trim(); }));
     }
   };
   var defs = contentDefaults_();
@@ -11299,7 +11718,8 @@ function cmpVersion_(a, b) {
 var MIGRATION_STEPS_ = [
   { id: 'MIG_MORNING_OFF', label: 'Tắt email nhắc buổi sáng (bản 8.0.x)' },
   { id: 'MIG_1610', label: 'Calendar QUEUE, phiên tutor 30 ngày (16/10)' },
-  { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' }
+  { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
+  { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' }
 ];
 function migrationStatus_() {
   var props = props_();

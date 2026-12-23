@@ -31,16 +31,17 @@ const BASE_COMMIT = '7bb6780';
 const OUT_DB = path.join(ROOT, 'test', 'fixtures', 'db_8_1_4.json');
 const OUT_FP = path.join(ROOT, 'test', 'fixtures', 'release_baseline_8_1_4.json');
 
-/** Mã nguồn bản 8.1.4 từ git, ghép theo đúng thứ tự nạp của load.js. */
-function load814() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'thaiput814-'));
-  const tar = execFileSync('git', ['-C', ROOT, 'archive', BASE_COMMIT, 'src'], { maxBuffer: 64 * 1024 * 1024 });
+/** Mã nguồn của một commit từ git, ghép theo đúng thứ tự nạp của load.js, nạp vào môi trường giả lập mới. */
+function loadCommit(commit) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'thaiput-src-'));
+  const tar = execFileSync('git', ['-C', ROOT, 'archive', commit, 'src'], { maxBuffer: 64 * 1024 * 1024 });
   execFileSync('tar', ['-x', '-C', tmp], { input: tar });
   const src = path.join(tmp, 'src'), first = ['Config.gs', 'Schema.gs', 'Time.gs'];
   const files = fs.readdirSync(src).filter(f => f.endsWith('.gs')).sort((a, b) => { const ia = first.indexOf(a), ib = first.indexOf(b); if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib); return a.localeCompare(b); });
   const source = files.map(f => '// ── ' + f + ' ──\n' + fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
   return load({ props: {}, source, srcDir: src });
 }
+const load814 = () => loadCommit(BASE_COMMIT);
 
 function main() {
   const { api, env } = load814();
@@ -192,4 +193,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { load814 };
+module.exports = { load814, loadCommit };

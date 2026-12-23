@@ -349,13 +349,19 @@ function dailyJob(e) { requireOperator_(e);
     var autoDays = cfg_('INACTIVE_AUTO_ACTIVATE_DAYS'), notice = cfg_('EXPIRY_NOTICE_DAYS'), changed = 0, mailed = 0;
     // Chunk 5M: học viên đang tạm khoá thì gói không đổi trạng thái (không hết hạn khi đang khoá).
     var suspended = {}; table_('USERS').all().forEach(function (u) { if (u.status === USER_STATUS.SUSPENDED) suspended[u.user_id] = true; });
+    var byStudent = {}; bks.forEach(function (b) { (byStudent[b.student_id] = byStudent[b.student_id] || []).push(b); });
+    var sids = {}; t.all().forEach(function (sp) { if (sp.status !== PKG_STATUS.EXPIRED) sids[sp.student_id] = true; });
+    // Chunk 5S: luật nối đuôi trước khi chuyển trạng thái, để gói sau của gói đã hết lượt không tự chạy theo ngày.
+    Object.keys(sids).forEach(function (sid) { pkgChainSync_(sid, 'SYSTEM', byStudent[sid] || []); });
     t.all().forEach(function (sp) {
       var def = defs[sp.package_code];
       if (!def) return;
-      var patch = pkgDailyTransition_(sp, def, bks.filter(function (b) { return b.student_id === sp.student_id; }), today, autoDays, { suspended: !!suspended[sp.student_id] });
-      if (patch) { t.update(sp, patch); changed++; logActivity_('SYSTEM', 'PACKAGE_' + patch.status, 'STUDENT_PACKAGE', sp.sp_id, ''); }
+      var mine = byStudent[sp.student_id] || [];
+      var patch = pkgDailyTransition_(sp, def, mine, today, autoDays, { suspended: !!suspended[sp.student_id], next: pkgNextWait_(sp, studentPackages_(sp.student_id), defs, mine) });
+      // Gói xếp sau một gói NEXT vừa tự kích hoạt về nối đuôi ngay, không cùng tự chạy.
+      if (patch) { t.update(sp, patch); changed++; logActivity_('SYSTEM', 'PACKAGE_' + patch.status, 'STUDENT_PACKAGE', sp.sp_id, ''); pkgChainSync_(sp.student_id, 'SYSTEM', mine); }
       if (sp.status === PKG_STATUS.ACTIVE && def.type !== 'SESSIONS' && sp.end_date && !sp.expiry_notice_at && diffDays_(today, sp.end_date) === notice) {
-        var hasNext = t.filter(function (o) { return o.student_id === sp.student_id && o.status === PKG_STATUS.QUEUED; }).length > 0;
+        var hasNext = t.filter(function (o) { return o.student_id === sp.student_id && (o.status === PKG_STATUS.QUEUED || (o.status === PKG_STATUS.INACTIVE && o.start_source === 'NEXT')); }).length > 0;
         if (!hasNext && mailExpirySoon_(userById_(sp.student_id), sp, def)) { t.update(sp, { expiry_notice_at: getNow_() }); mailed++; }
       }
     });

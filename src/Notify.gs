@@ -194,6 +194,20 @@ function mailTutorDecision_(tutor, avail, approved) {
     slot: avail.slot, lesson: fmtDayVi_(avail.date) + ' ' + slotLabel_(avail.slot), lesson_en: fmtDayEn_(avail.date) + ' ' + slotLabel_(avail.slot) }, { enFirst: true, kind: 'TUTOR_DECISION' });
 }
 
+/** Chunk 5S: một email cho tutor mỗi lần admin lưu giờ rảnh: danh sách giờ mở và giờ đóng, gom theo ngày. slots: [{ date, slot }]. */
+function mailTutorSlotsChanged_(tutor, opened, closed) {
+  var list = function (slots, lang) {
+    var days = {};
+    slots.slice().sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); }).forEach(function (s) {
+      var k = (lang === 'en' ? fmtDayEn_ : fmtDayVi_)(s.date); (days[k] = days[k] || []).push(s.slot);
+    });
+    var rows = Object.keys(days).map(function (k) { return '<li style="margin:6px 0"><b>' + esc_(k) + '</b> · ' + esc_(days[k].join(', ')) + '</li>'; });
+    return rows.length ? '<ul style="padding-left:18px;margin:0 0 12px">' + rows.join('') + '</ul>' : '';
+  };
+  return sendTpl_('TUTOR_SLOTS_CHANGED', tutor.email, { name: tutor.name, opened_count: opened.length, closed_count: closed.length, portal_url: portalUrl_('tutor'),
+    opened_html_vi: list(opened, 'vi'), opened_html_en: list(opened, 'en'), closed_html_vi: list(closed, 'vi'), closed_html_en: list(closed, 'en') }, { enFirst: true, kind: 'TUTOR_SLOTS_CHANGED' });
+}
+
 // ── Nhắc, hết hạn ──
 
 function mailLessonReminder_(booking, person, isTutor, other) {

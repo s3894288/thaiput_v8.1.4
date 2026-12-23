@@ -64,7 +64,8 @@ function recomputeCompFor_(sid, actor, opts) {
     // Soát 01/11 A: admin vừa sửa end_date thì ô đã mang hạn MỚI; hạn cũ (để tìm gói nối đuôi và dời nó) lấy từ opts.oldEnd.
     var editEnd = opts.adminEdit === sp0.sp_id && opts.oldEnd instanceof Date ? opts.oldEnd : null;
     var curEnd = editEnd || (sp.end_date instanceof Date ? sp.end_date : null), succ = null;
-    if (curEnd) sps.forEach(function (o) { if (o !== sp0 && o.start_date instanceof Date && sameDate_(addDays_(curEnd, 1), o.start_date)) succ = o; });
+    // Gói NEXT bắt đầu theo buổi đầu của nó, không nối theo ngày: không tính là gói nối đuôi dù tình cờ trùng ngày.
+    if (curEnd) sps.forEach(function (o) { if (o !== sp0 && o.start_source !== 'NEXT' && o.start_date instanceof Date && sameDate_(addDays_(curEnd, 1), o.start_date)) succ = o; });
     var ctx = Object.assign({}, ctx0, {
       next: succ && succ.status === PKG_STATUS.QUEUED ? { end: succ.end_date, dates: bks.filter(function (b) { return String(b.sp_id) === String(succ.sp_id) && b.date instanceof Date && bookingDeducts_(b); }) } : null,
       nextStarted: !!succ && succ.status !== PKG_STATUS.QUEUED,
@@ -192,13 +193,13 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     } else if (ev.type === 'TRIAL_OVER_LIMIT') {
       if (!once('TRIALOVER_' + sp.sp_id)) return;
       notify_('TRIAL_OVER_LIMIT', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
-        message: name + ' dùng quá số lượt Trial (gói ' + sp.sp_id + ', thừa ' + ev.days + ') sau khi đổi lỗi buổi kỹ thuật. Hệ thống không tự huỷ buổi nào: admin quyết định.',
-        message_en: name + ' is over the Trial lesson limit (package ' + sp.sp_id + ', ' + ev.days + ' extra) after a technical fault change. No lesson was cancelled automatically: admin decides.' });
+        message: name + ' dùng quá số lượt của ' + pkgVi + ' (gói ' + sp.sp_id + ', thừa ' + ev.days + ') sau khi đổi lỗi buổi kỹ thuật. Hệ thống không tự huỷ buổi nào: admin quyết định.',
+        message_en: name + ' is over the lesson limit of ' + pkgEn + ' (package ' + sp.sp_id + ', ' + ev.days + ' extra) after a technical fault change. No lesson was cancelled automatically: admin decides.' });
     } else if (ev.type === 'TRIAL_LEFT_UNUSED') {
       if (!once('TRIALLEFT_' + sp.sp_id + '_' + (end ? dateKey_(end) : ''))) return;
       notify_('TRIAL_LEFT_UNUSED', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
-        message: name + ' còn ' + ev.days + ' lượt Trial (gói ' + sp.sp_id + ') mà hạn ' + (end ? fmtDate_(end) : '') + ' không còn ngày đặt được (đã dùng hết lần cộng ngày). Cộng tay ở comp_days_admin nếu muốn.',
-        message_en: name + ' has ' + ev.days + ' Trial lesson(s) left (package ' + sp.sp_id + ') but the end date ' + (end ? fmtDate_(end) : '') + ' leaves no bookable day (the one time extension is used). Add days in comp_days_admin if wanted.' });
+        message: name + ' còn ' + ev.days + ' lượt của ' + pkgVi + ' (gói ' + sp.sp_id + ') mà hạn ' + (end ? fmtDate_(end) : '') + ' không còn ngày đặt được (không còn được cộng ngày). Cộng tay ở comp_days_admin nếu muốn.',
+        message_en: name + ' has ' + ev.days + ' lesson(s) of ' + pkgEn + ' left (package ' + sp.sp_id + ') but the end date ' + (end ? fmtDate_(end) : '') + ' leaves no bookable day (no further extension). Add days in comp_days_admin if wanted.' });
     }
   });
   var changedEnd = oldEnd && end && !sameDate_(oldEnd, end);

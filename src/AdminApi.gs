@@ -157,7 +157,7 @@ function apiAdminPeople(token) {
           unread: unreadBy[u.user_id] || 0 });
       } else if (u.role === 'STUDENT') {
         var bk = bks.filter(function (b) { return b.student_id === u.user_id; });
-        var pk = sps.filter(function (sp) { return sp.student_id === u.user_id; })
+        var pk = pkgChainApply_(sps.filter(function (sp) { return sp.student_id === u.user_id; }), defs, bk, now)
           .sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ })[0];
         var sum = pk ? pkgSummary_(pk, defs[pk.package_code] || { code: pk.package_code, type: 'DAYS' }, bk) : null;
         students.push({ id: u.user_id, name: u.name, email: u.email, status: u.status,
@@ -205,7 +205,7 @@ function apiAdminPerson(token, id) {
     if (u.role === 'TUTOR') out.stats = tutorMonthStats_(u.user_id).months;
     else {
       var defs = pkgDefs_(), all = studentBookings_(u.user_id);
-      out.packages = studentPackages_(u.user_id).map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, all); });
+      out.packages = studentPackagesNow_(u.user_id, defs, all).map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, all); });
     }
     return { ok: true, data: out };
   });
@@ -258,6 +258,35 @@ function apiAdminSlots(token, studentId, fromKey, days) {
     var defs = pkgDefs_(), usable = studentPackages_(s.user_id).some(function (sp) { return sp.status !== PKG_STATUS.EXPIRED && defs[sp.package_code]; });
     var blocker = studentAccountReason_(s) || (usable ? '' : REASONS.NO_PACKAGE);
     return { ok: true, data: adminSlotsFor_(s.user_id, fromKey, days), blocker: blocker || '', blockerMsg: blocker ? adminReasonPair_(blocker) : null };
+  });
+}
+
+/**
+ * Giờ rảnh của một tutor cho trang quản trị (chunk 5S). fromKey trống: từ thứ Hai tuần này; days trống hoặc quá lớn:
+ * BOOKING_HORIZON_DAYS + 7 (đủ tới hết vùng mở được). last: ngày xa nhất còn mở, đóng được.
+ */
+function apiAdminTutorSlots(token, tutorId, fromKey, days) {
+  return apiWrap_('apiAdminTutorSlots', function () {
+    requireRole_(token, 'ADMIN');
+    var tu = userById_(String(tutorId || ''));
+    if (!tu || tu.role !== 'TUTOR') return { ok: false, reason: REASONS.NOT_FOUND };
+    var now = getNow_(), from = dateKey_(mondayOf_(parseDateKey_(fromKey) || now)), horizon = Number(cfg_('BOOKING_HORIZON_DAYS'));
+    var n = Math.max(7, Math.min(Number(days) || horizon + 7, horizon + 7));
+    return { ok: true, data: { from: from, days: n, slots: slotList_(), items: availabilityFor_(tu.user_id, from, n, { links: true }),
+      last: dateKey_(addDays_(toMidnight_(now), horizon)), now: fmtDateTime_(now), active: tu.status === USER_STATUS.ACTIVE } };
+  });
+}
+
+/** Admin mở, đóng giờ rảnh cho tutor (chunk 5S). changes: [{ date, slot, open }]. */
+function apiAdminSetTutorSlots(token, tutorId, changes, rid) {
+  return apiWrap_('apiAdminSetTutorSlots', function () {
+    var u = requireRole_(token, 'ADMIN');
+    return idem_(u.user_id + '|adminslots', rid, function () {
+      var out = setSlotsByAdmin_(String(tutorId || ''), changes, u.email);
+      if (!out.ok) { out.msg = adminReasonPair_(out.reason); out.message = out.msg.vi; return out; }
+      out.data.forEach(function (r) { if (!r.ok) { r.msg = adminReasonPair_(r.reason); r.message = r.msg.vi; } });
+      return out;
+    });
   });
 }
 

@@ -7,7 +7,7 @@
 
   function pkgMeta(p) {
     if (p.code === 'TRIAL') return T.t('h.pkg_trial', { n: p.sessions, d: p.days });
-    if (p.type === 'DAYS') return T.t('h.pkg_days', { d: p.days });
+    if (p.type === 'DAYS') return p.sessions ? T.t('h.pkg_days_count', { n: p.sessions, d: p.days }) : T.t('h.pkg_days', { d: p.days });
     return p.sessions ? T.t('h.pkg_sessions', { n: p.sessions }) : '';
   }
 
