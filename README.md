@@ -1,17 +1,17 @@
 # thaiput v8
 
-Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.4** (02/11/2026; tài liệu cập nhật 28/11/2026). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
+Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.9** (14/11/2026, đã soát chéo 15/11; tài liệu cập nhật 12/12/2026; hệ thống đang chạy thật vẫn là 8.1.4). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
 
 Repo này là bản đầy đủ của dự án: mã nguồn, bộ test chạy bằng Node (giả lập Google), bản dán tay, tài liệu, kế hoạch, lịch sử. Từ 05/11/2026 repo GitHub là nguồn chính; 2 file bundle trong claude.ai project (`v8/repo/`) giữ làm bản dự phòng. Bàn giao giữa các chat: `PROJECT_MEMORY.md` (đọc đầu tiên); bản đồ file: `HUONG_DAN_DOC_PROJECT.md`.
 
-Nhánh (12/12): `main` (8.1.4, nguồn chuẩn), `Merge-814-at-28Nov` (bản chụp main 28/11), `claude/wizardly-gates-8xzfbn` (PR 1, bản 8.1.9 chưa gộp; thử trên STAGING rồi gộp, BACKLOG BL101), `backup_pr1` (bản sao PR 1 anh tạo), `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng, SES; giữ tới khi anh ra lệnh, BL100).
+Nhánh (12/12): `main` (nguồn chuẩn; mã 8.1.9 từ khi gộp PR 1), `Merge-814-at-28Nov` (bản chụp main 28/11), `claude/wizardly-gates-8xzfbn` (PR 1, bản 8.1.9, đã đưa vào `main`; lộ trình: BACKLOG BL101), `backup_pr1` (bản sao PR 1 anh tạo), `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng, SES; giữ tới khi anh ra lệnh, BL100).
 
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 |---|---|
 | `src/` | Mã nguồn thật: 38 file `.gs`, `appsscript.json`, `ui/` (8 file `.html`). **Chỉ sửa ở đây** |
-| `test/` | Bộ giả lập Google (`gas_mock.js`, `load.js`), test hàm, 46 kịch bản, 134 test tích hợp, 48 test giao diện, test công cụ thử tải; `build_dist.js` dựng bản dán tay; `tools/bundle.js` đóng gói cho chat (không cần khi dùng GitHub) |
+| `test/` | Bộ giả lập Google (`gas_mock.js`, `load.js`), test hàm, 46 kịch bản, 228 test tích hợp, 71 test giao diện, test công cụ thử tải; `build_dist.js` dựng bản dán tay; `tools/bundle.js` đóng gói cho chat (không cần khi dùng GitHub) |
 | `dist/` | Bản dán tay sinh từ `src/`: `Code.gs` (gộp 38 file), `Index.html` (gộp giao diện), `appsscript.json`. Không sửa tay |
 | `companion/`, `dist_google_login/` | Dự án phụ đăng nhập Google cho admin (nguồn và bản dán tay) |
 | `loadtest/` | Công cụ thử tải STAGING (`run.js`, `browser.js`) |
@@ -19,13 +19,14 @@ Nhánh (12/12): `main` (8.1.4, nguồn chuẩn), `Merge-814-at-28Nov` (bản ch�
 | `AGENTS.md` | Luật làn khi nhiều công cụ AI (Claude Code, Codex, Gemini CLI) cùng làm trên repo |
 | `PROJECT_MEMORY.md`, `HUONG_DAN_DOC_PROJECT.md` | Bàn giao trạng thái giữa các chat; bản đồ file và cách đọc |
 | `PROGRESS.md`, `BACKLOG.md` | Tiến độ từng chunk; câu hỏi chờ chốt |
+| `HUONG_DAN_TIEP_NHAN_8.1.9.md` | Bàn giao trạng thái 8.1.9 cho một chat mới (claude.ai Project hoặc Claude Code): cách dùng, danh sách file, prompt dán sẵn, câu hỏi kiểm tra |
 | `HUONG_DAN_*.md` | 4 hướng dẫn cho admin: vận hành, phát hành và nâng cấp, thử tải, triển khai Workspace; thêm `HUONG_DAN_GITHUB_CLAUDE_CODE.md` (làm việc với repo này) |
 | `policy/` | Chính sách học viên, tutor (bản nháp) |
 | `docs/` | Đặc tả đã chốt: 50 quyết định, plan code, 40 kịch bản test, checklist, tên miền và Workspace |
 | `plan/` | Kế hoạch 5J đến 5Q, lộ trình, kế hoạch sau go live, luật bù buổi, trả lời 29/10 và 01/11; kế hoạch v9 chưa duyệt (`KE_HOACH_V9.md`: Next.js, Supabase, Cloudflare, SES, điều phối Claude, Codex, Gemini; `V9_CLAUDE_CLOUD.md` và `V9_CLAUDE_LOCAL_MAC.md`: Claude Code trên cloud và trên MacBook) và `P0_BUOC_TUNG_BUOC.md` (cài SES từng bước) |
 | `handoff/EMAIL_SES_RESEND/` | Bàn giao gửi email qua Amazon SES: bản vá code 8.1.5 (chunk 5S) chưa áp vào main, cách áp, thiết kế. Áp khi anh quyết BACKLOG BL80 |
 | `archive/` | Lịch sử đã gộp (giải thích chunk, báo cáo, soát, tư vấn, spec v7, hồ sơ v6, bảng tra `MANIFEST.md`) |
-| `THIET_KE_GIAO_DIEN.md`, `CLEANUP_REPORT.md` | Thiết kế giao diện 19/10; báo cáo dọn dẹp 30/10 |
+| `THIET_KE_GIAO_DIEN.md`, `CLEANUP_REPORT.md` | Thiết kế giao diện (bản 5O, 05/11); báo cáo dọn dẹp 30/10 |
 
 ## Lệnh (Node 18 trở lên)
 
@@ -37,7 +38,9 @@ npm run build:prod     dist_production/: mỗi file src/*.gs một file, kèm MA
 npm run clasp:push     đẩy src/ lên dự án Apps Script ghi trong .clasp.json
 ```
 
-Kết quả bản 8.1.4: hàm thuần 34/34, kịch bản 46/46, tích hợp 134/134, giao diện 48/48, thử tải 2/2.
+Kết quả bản 8.1.9 (tới commit `5292935`, rà lại ngày 26 đến 27/11, sau soát chéo): hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228 (211 tới `5292935`; I213 đến I229 thêm ở lượt rà lần 2), giao diện 71/71 (67 tới `5292935`; U68 đến U71 thêm ở lượt rà lần 2), thử tải 2/2. `npm test` mất khoảng 2,5 phút.
+
+**Soát chéo 5R (14 đến 15/11):** bản giao đầu của 8.1.9 chỉ có test và 13 đột biến tự làm. Anh yêu cầu soát gắt: hai agent độc lập (X1, X2; X2 chạy 102 đột biến: 69 bị bắt, 33 sống sót, 9 tương đương), ba vòng sửa, supervisor soát từng vòng (vòng soát 3 tìm ra thêm lỗi hai lượt chạy chen nhau có thể làm hai email tóm tắt, đã sửa) và một lượt soát xác nhận cuối do supervisor (Opus) làm trên commit `5292935`: kết luận ĐẠT (PASS), kèm một cuộc đua thấp, không chặn, có từ trước (hai lượt menu 1 bấm sát nhau có thể giao tóm tắt hai lần, BL174; cách tránh: bấm menu 1 một lần và chờ hộp thoại). Soát tìm ra lỗi thật (mất chữ admin khi gộp key trùng, `active` của mẫu email đổi theo dòng sai, ảnh QR cũ tới 6 giờ, tóm tắt nâng cấp mất khi bị ngắt, email có thể gửi hai lần, khoá CONFIG có khoảng trắng thừa) và đã sửa; câu "156/156 xanh" và "13 đột biến bắt cả 13" của bản giao đầu được rút lại. Chi tiết và kết luận soát xác nhận: `PROGRESS.md` mục "Soát chéo và sửa (14 đến 15/11)". Vẫn chưa chạy trên Google thật.
 
 ## Hai cách đưa code lên Apps Script
 

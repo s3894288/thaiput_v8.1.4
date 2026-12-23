@@ -1,27 +1,27 @@
-# Thiết kế giao diện thaiput (19/10/2026)
+# Thiết kế giao diện thaiput (bản 5O, 05/11/2026, thay bản 19/10)
 
-## Nguyên tắc rút từ ảnh tham chiếu
+## Nguyên tắc rút từ ảnh thương hiệu
 
-Nền xám nhạt, nội dung đặt trong các khối trắng bo tròn lớn, gần như không viền, không đổ bóng. Màu phấn (xanh bạc hà, vàng bơ, oải hương, hồng phấn) dùng cho thẻ nổi bật và nhãn trạng thái. Nút chính và mục đang chọn là viên thuốc tô màu đậm. Tiêu đề lớn, đậm, chữ khít; chữ phụ nhỏ, xám. Biểu tượng nét mảnh. Bộ lọc là các viên thuốc rời. Danh sách là các dòng trắng bo tròn trên khay xám. Nhiều khoảng trống.
+Nền trắng, nét đen theo ảnh thương hiệu (nhân vật line-art đen trên nền trắng, điểm vàng). Màu chính là ĐEN TRẮNG: nút chính và mục đang chọn là viên thuốc đen chữ trắng. Vàng thương hiệu (vàng chùa Thái trong logo) chỉ dùng cho dấu nhận diện: ô chữ Thái của logo, viên chữ Thái trang chủ, thẻ gói học. Màu phụ là xanh lá, tím, vàng, xanh dương dạng phấn cho trạng thái. Khối bo góc, ĐỔ BÓNG THAY VIỀN (bóng mềm tách khối khỏi nền trắng). Tiêu đề lớn, đậm, chữ khít; chữ phụ nhỏ, xám. Bộ lọc là các viên thuốc rời. Danh sách là các dòng trắng bo tròn trên khay xám. Nhiều khoảng trống.
 
 ## Màu
 
 | Tên | Mã | Dùng cho |
 |---|---|---|
-| Nền | `#eceee9` | Nền trang |
-| Bề mặt | `#ffffff` | Khối, thẻ, ô nhập |
-| Bề mặt 2 | `#f3f5f1` | Khay danh sách, ô giờ, khối phụ |
-| Chữ | `#131a15` | Chữ chính |
-| Chữ phụ | `#5f6861` | Ghi chú, giờ, nhãn nhỏ |
-| Xanh rừng | `#1d3b29` | Nút chính, mục đang chọn, giờ đã chọn |
-| Bạc hà | `#c3efb9` | Thẻ gói học, gói đang chọn, ô số liệu |
-| Vàng bơ | `#fcefc0` | Lưu ý, "cần xử lý", giờ chờ duyệt |
-| Oải hương | `#e0d9ff` (chữ `#4a3fb0`, số đếm `#5b4ed6`) | Ô ngày giờ của buổi học, số đếm, chờ tutor xác nhận |
-| Hồng phấn | `#fbe1de` (chữ `#b3261e`) | Khẩn, lỗi, giờ bị khoá |
-| Vàng chùa | `#b7862b` (chữ trên nền trắng `#8a6418`) | Chữ Thái trên logo và trang chủ |
+| Nền | `#ffffff` | Nền trang |
+| Bề mặt | `#ffffff` | Khối, thẻ, ô nhập (tách khỏi nền bằng bóng) |
+| Bề mặt 2 | `#f6f6f3` | Khay danh sách, ô giờ, khối phụ, alert thường |
+| Chữ | `#141414` | Chữ chính, nút chính, mục đang chọn |
+| Chữ phụ | `#63635d` | Ghi chú, giờ, nhãn nhỏ |
+| Vàng thương hiệu | `#ffc933` (chữ `#141414`, chữ vàng đậm `#6e5300`) | Ô logo, viên chữ Thái trang chủ |
+| Vàng bơ | `#ffefb8` | Thẻ gói học, gói đang chọn, lưu ý, giờ chờ duyệt |
+| Bạc hà | `#d9f0d2` | Ô số liệu trang chủ, giờ đã đặt |
+| Oải hương | `#e6e0fa` (chữ `#4c3fb0`, số đếm `#5b4ed6`) | Ô ngày giờ của buổi học, số đếm |
+| Hồng phấn | `#fbe2de` (chữ `#b3261e`) | Khẩn, lỗi, giờ bị khoá |
+| Xanh dương phấn | `#dcecfa` | Buổi được bù, thông tin |
 | Zalo | `#0068ff` | Chỉ nút Zalo |
 
-Chỉ có giao diện sáng (từ 20/10): máy đặt chế độ tối vẫn hiện đúng các màu trên.
+Chỉ có giao diện sáng: máy đặt chế độ tối vẫn hiện đúng các màu trên.
 
 ## Chữ
 
@@ -43,10 +43,11 @@ Bo góc: khối lớn 24px, thẻ 18px, ô nhập và lưu ý 14px, ô giờ 12p
 
 ## Thành phần
 
-- **Nút:** viên thuốc cao 46px. Nút chính tô xanh rừng. Nút phụ nền trắng, viền mảnh. Nút huỷ chữ đỏ.
+- **Nút:** viên thuốc cao 46px. Nút chính tô đen, chữ trắng. Nút phụ nền trắng, viền mảnh. Nút huỷ chữ đỏ.
 - **Nhãn trạng thái:** viên thuốc màu phấn, chữ đậm cùng tông.
-- **Đổ bóng:** chỉ cho thứ nổi trên trang: hộp thoại, thanh tab trên điện thoại, thanh hành động, thông báo nhỏ.
-- **Thanh tab:** trên điện thoại là thanh nổi bo tròn ở đáy; trên máy tính là khối trắng bên trái. Mục đang chọn tô xanh rừng.
+- **Đổ bóng:** bóng mềm cho mọi khối trên nền trắng (thay viền); bóng lớn cho thứ nổi: hộp thoại, thanh tab trên điện thoại, thanh hành động, thông báo nhỏ.
+- **Thanh tab:** trên điện thoại là thanh nổi bo tròn ở đáy; trên máy tính là khối trắng bên trái. Mục đang chọn tô đen.
+- **Form:** ô nhập sai có viền đỏ đúng ô (`input.invalid`).
 
 ## Biểu tượng
 
@@ -54,4 +55,4 @@ Nét mảnh 1,75, đầu nét tròn, khung 20px, cùng màu chữ. Trang quản 
 
 ## Điểm nhận diện
 
-Thẻ gói học màu bạc hà có chữ Thái พูด (nói) chìm phía sau.
+Ô logo vàng thương hiệu chữ Thái đen; thẻ gói học màu vàng bơ có chữ Thái พูด (nói) chìm phía sau.
