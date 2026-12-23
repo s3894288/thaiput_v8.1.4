@@ -44,7 +44,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **Main: 8.1.10** (PR 6). Trước đó 8.1.9 là commit `1034ee4` (PR 5, gộp ngày 24/12, giờ Việt Nam), PR 1 đóng ở trạng thái đã gộp. `Merge-814-at-28Nov` là bản dự phòng 8.1.4.
 * **STAGING:** anh Chris thử trên STAGING; bản cần thử là 8.1.10. **8.1.10 chưa thử trên Google thật.**
 * **8.1.10:** đã ở main (PR 6, làm trên nhánh `claude/v8.1.10`), **chưa thử trên Google thật**. Gồm chunk 5S (gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gói mua sau chờ gói trước) và gửi qua Resend (mặc định tắt, chưa gửi thật; thêm quyền nên phải cấp lại). Test: 34/34, 46/46, 268/268, 77/77, 2/2.
-* **BACKLOG:** 94 câu chờ (mục A 91, mục B 3); câu mới từ BL198.
+* **BACKLOG:** 95 câu chờ (mục A 92, mục B 3); câu mới từ BL199.
 
 ### 3 cũ. Trạng thái tại 12/12/2026 (lịch sử)
 

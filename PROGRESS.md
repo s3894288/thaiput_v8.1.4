@@ -26,7 +26,7 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 
 ### Kết quả test
 
-Sau đợt sửa vòng 1: hàm thuần 34/34, kịch bản 46/46, tích hợp 268/268, giao diện 77/77, thử tải 2/2; `dist/` khớp `src/`.
+Sau hai vòng soát độc lập: hàm thuần 34/34, kịch bản 46/46, tích hợp 269/269, giao diện 77/77, thử tải 2/2; `dist/` khớp `src/`.
 
 Sau khi thêm Resend: hàm thuần 34/34, kịch bản 46/46, tích hợp 262/262, giao diện 77/77, thử tải 2/2; `dist/` khớp `src/`. Thử phá 27 chỗ của chunk 5S và 17 chỗ của Resend, đều có test đỏ. Một số test cũ đổi kỳ vọng theo quyết định mới, gồm kịch bản E31, E32, E36 của `docs/03_KICH_BAN_TEST_40.md`. **Chưa chạy trên Google thật, chưa gửi thật qua Resend.**
 

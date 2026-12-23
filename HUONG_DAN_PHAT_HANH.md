@@ -266,6 +266,7 @@ Lỡ dán mà chưa chạy menu 1: chạy menu 1 ngay. Lưu ý luật gói nối
 5. Học viên có gói mua sẵn đang chờ mà gói trước đã hết lượt (ví dụ đã dùng đủ 2 buổi Trial): trang học viên và trang quản trị báo gói bắt đầu từ buổi đầu đặt bằng gói đó. Dòng trong Sheets được ghi lại ở lượt job mỗi giờ, hằng ngày hoặc thao tác kế tiếp. Học viên có hai gói đang chờ mà gói trước chưa bắt đầu: gói sau cũng hiện chờ (`start_source` = `NEXT`), không còn tự chạy sau 30 ngày. Gói đã bị tự chạy chồng từ trước thì giữ nguyên, cần thì sửa `end_date`.
 6. **Email → Kiểm tra gửi email**: thư tới, đường gửi `GMAILAPP` (Resend chưa bật).
 7. Đặt thử một buổi bằng tài khoản thử rồi huỷ.
+8. Có thể nhận email "cần xử lý" (`COMP_ON_EXPIRED`) về buổi lỗi phía trường của gói đã hết hạn từ trước: mỗi buổi báo một lần, khi hệ thống tính lại gói của học viên đó. Đây là buổi cũ mà bản 8.1.9 không báo. Xem lại rồi cộng ngày tay nếu cần.
 
 Bật Resend là bước riêng, làm sau: `HUONG_DAN_VAN_HANH.md` mục N4.
 

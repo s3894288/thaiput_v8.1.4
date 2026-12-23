@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-*24/12/2026 (bản 8.1.10). BL101, BL169, BL96 chuyển sang "Đã chốt". Thêm BL182 đến BL197 (BL189 đến BL197 là giới hạn của Resend). Tên chunk email SES đổi từ 5S thành 5T (5S nay là chunk gói học và lịch tutor). **Còn 94 câu chờ anh (mục A 91, mục B 3).** Câu mới bắt đầu từ BL198.*
+*24/12/2026 (bản 8.1.10). BL101, BL169, BL96 chuyển sang "Đã chốt". Thêm BL182 đến BL198 (BL189 đến BL197 là giới hạn của Resend). Tên chunk email SES đổi từ 5S thành 5T (5S nay là chunk gói học và lịch tutor). **Còn 95 câu chờ anh (mục A 92, mục B 3).** Câu mới bắt đầu từ BL199.*
 
 *Cập nhật khi gộp bản 8.1.9 (PR 1) vào main: gộp BACKLOG của hai nhánh, mỗi mã một dòng. **Còn 81 câu chờ anh (mục A 78, mục B 3).** Câu mới bắt đầu từ BL182. Các mục "Thay đổi" bên dưới lấy từ cả hai nhánh, mới nhất trước; số câu chờ ghi trong đó là số của từng nhánh lúc ghi (mục ghi "(lần N)" là của main, mục ghi "lần N" không ngoặc là của nhánh 8.1.9).*
 
@@ -236,6 +236,7 @@
 | BL195 | Bộ đếm người nhận Resend không khoá: hai lượt gửi cùng lúc có thể đếm thiếu. (a) giữ; (b) khoá khi đếm | (a) | Không chặn |
 | BL196 | Chuyển hệ thống không chép `RESEND_API_KEY`: phải đặt lại ở hệ thống mới. (a) giữ, ghi trong hướng dẫn; (b) menu 2 nhắc riêng khi chuyển | (a) | Trước chunk 6 |
 | BL197 | Resend chậm thì mỗi thư chờ lâu, gọi lại làm thời gian chờ gấp đôi, kể cả khi đang giữ khoá. (a) giữ, tắt Resend nếu chậm; (b) coder chuyển việc gửi ra ngoài khoá | (a), theo dõi sau khi bật | Không chặn |
+| BL198 | 5S: học viên đặt buổi đầu sớm hơn, hoặc được mở khoá tài khoản, thì gói đang chờ dời ngày theo; buổi đã đặt sẵn trong gói đó có thể rơi ra ngoài hạn mới. Buổi vẫn giữ, admin được báo `BOOKING_OUT_OF_RANGE` (gần với BL184). (a) giữ, admin xử lý tay; (b) coder đổi luật | (a) | Không chặn |
 
 ## B. Câu hỏi cũ chưa thấy trả lời
 

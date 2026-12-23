@@ -42,7 +42,7 @@ npm run build:prod     dist_production/: mỗi file src/*.gs một file, kèm MA
 npm run clasp:push     đẩy src/ lên dự án Apps Script ghi trong .clasp.json
 ```
 
-Kết quả bản 8.1.10 (gồm Resend): hàm thuần 34/34, kịch bản 46/46, tích hợp 268/268, giao diện 77/77, thử tải 2/2. Chưa thử trên Google thật. `npm test` mất vài phút. Kết quả bản 8.1.9 và soát chéo:
+Kết quả bản 8.1.10 (gồm Resend): hàm thuần 34/34, kịch bản 46/46, tích hợp 269/269, giao diện 77/77, thử tải 2/2. Chưa thử trên Google thật. `npm test` mất vài phút. Kết quả bản 8.1.9 và soát chéo:
 
 Kết quả bản 8.1.9 (tới commit `5292935`, rà lại ngày 26 đến 27/11, sau soát chéo): hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228 (211 tới `5292935`; I213 đến I229 thêm ở lượt rà lần 2), giao diện 71/71 (67 tới `5292935`; U68 đến U71 thêm ở lượt rà lần 2), thử tải 2/2. `npm test` mất khoảng 2,5 phút.
 

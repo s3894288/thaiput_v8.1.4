@@ -539,6 +539,19 @@ module.exports = function (t) {
     assert.strictEqual(j.state(m1), 'ACTIVE|23/10|29/10|BOOKING');
   });
 
+  t('I292', '5S A8h: gói sau ĐÃ có buổi thì giữ ngày của nó khi gói trước bị huỷ hết buổi (ngoại lệ của D13, đúng chính sách); gói trước vẫn dùng lại được', () => {
+    const c = env5s(), s = c.student(), tr = c.buy(s, 'TRIAL'), p = c.buy(s, 'PASS_10');
+    const first = c.ok(c.bookDays(s, [2]))[0].bookingId;
+    assert.strictEqual(c.spOf(c.ok(c.bookDays(s, [27]))[0].bookingId), p);
+    const had = c.state(p);
+    const r = c.api.withLock_(() => c.api.cancelBookingInternal_(c.api.table_('BOOKINGS').byId(first), 'CANCELLED_STUDENT', s.email, 'Học viên huỷ', 'STUDENT'));
+    c.api.clearDbCache_(); c.recompute(s);
+    assert.strictEqual(c.state(tr), 'INACTIVE|||');
+    assert.strictEqual(c.state(p), had, 'gói sau giữ nguyên ngày');
+    assert.strictEqual(had.split('|')[1], '21/10');
+    assert.strictEqual(c.spOf(c.ok(c.bookDays(s, [3]))[0].bookingId), tr);
+  });
+
   t('I287', '5S A8h: dòng cũ (gói mua sau còn trống start_source, gói trước chưa bắt đầu hay đang chạy): menu 1 không ghi lại, xem trang không ghi gì, job sau đó áp luật; không tự chạy theo lịch', () => {
     const c = env5s(), { api } = c, a = c.student(), b = c.student();
     const rowsOf = () => JSON.stringify(c.rows('STUDENT_PACKAGES'));
