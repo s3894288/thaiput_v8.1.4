@@ -903,7 +903,19 @@ function testSystem(e) { requireOperator_(e);
     if (snd && adm && snd.toLowerCase() !== adm) warn('Menu đang chạy bằng ' + snd + ', khác ADMIN_EMAIL (' + adm + '). Trigger gửi thư từ tài khoản đã chạy menu 3, trang web từ tài khoản đã Triển khai: hai việc này phải làm bằng cùng một tài khoản chủ hệ thống. Cố ý để ADMIN_EMAIL là hộp thư khác thì bỏ qua dòng này.');
     // 5Q: file MailFix.gs cũ còn trong dự án thì testMailFix là hàm công khai không kiểm quyền (trang web mở cho mọi người, luật 24).
     if (typeof testMailFix === 'function' || typeof sendEmailFix_ === 'function') err('Dự án Apps Script còn file MailFix.gs cũ: xoá file đó ngay (từ 8.1.4 gửi email cố định, không cần MailFix, không tìm và thay).');
-    if (mb < 0) warn('Không đọc được hạn mức email (Google chưa cấp quyền gửi thư): chạy menu Email → Kiểm tra gửi email để cấp quyền.');
+    // Chunk 5S: RESEND đủ cấu hình thì hạn mức là MAIL_DAILY_CAP; thiếu thì thư đang đi đường Google (mb là hạn mức Google).
+    var resend = mailTransport_() === 'RESEND', rsProblem = resend ? resendProblem_() : '';
+    if (rsProblem) err('MAIL_TRANSPORT = RESEND nhưng ' + rsProblem + ': mọi thư đang gửi bằng đường Google. Bổ sung rồi chạy menu Email → Kiểm tra gửi email, hoặc đổi MAIL_TRANSPORT về GMAILAPP.');
+    if (resend) {
+      var lastRow = table_('MAIL_LOG').all().filter(function (m) { return m.transport; }).pop();
+      if (lastRow) lines.push('Thư gửi gần nhất đã đi đường: ' + lastRow.transport + (lastRow.transport === 'RESEND' ? '' : ' (nếu vừa đổi sang RESEND thì gửi thử; còn lại xem ACTIVITY_LOG, MAIL_FALLBACK)'));
+    }
+    if (resend && !rsProblem) {
+      var cap = Number(cfg_('MAIL_DAILY_CAP')) || 0;
+      lines.push('Email còn gửi được hôm nay qua Resend: ' + mailBudgetText_(mb) + (cap > 0 ? ' người nhận (MAIL_DAILY_CAP ' + cap + ', đã gửi ' + resendSentToday_(0) + ')' : ' (MAIL_DAILY_CAP = 0)'));
+      mailReserveWarnings_(cap).forEach(warn);
+    }
+    else if (mb < 0) warn('Không đọc được hạn mức email (Google chưa cấp quyền gửi thư): chạy menu Email → Kiểm tra gửi email để cấp quyền.');
     else { var qi = mailQuotaInfo_(mb, mailSentToday_(), snd); qi.lines.forEach(function (l) { lines.push(l); }); qi.warnings.forEach(warn); }
   } catch (e) { }
   return { errors: errors, warnings: warnings, lines: lines };

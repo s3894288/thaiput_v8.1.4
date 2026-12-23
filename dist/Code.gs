@@ -131,8 +131,13 @@ var DEFAULTS_ = {
   REMINDER_WINDOW_MINUTES: 15,
   EXPIRY_NOTICE_DAYS: 3,
   MAIL_FROM_NAME: 'thaiput',
-  // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ) hoặc MAILAPP (dự phòng, dễ bị trả về). Xem MailTransport.gs.
+  // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ), MAILAPP (dự phòng, dễ bị trả về) hoặc RESEND (chunk 5S, khoá ở
+  // Script Property RESEND_API_KEY). Xem MailTransport.gs.
   MAIL_TRANSPORT: 'GMAILAPP',
+  // Chunk 5S: chỉ dùng khi MAIL_TRANSPORT = RESEND. Địa chỉ gửi thuộc tên miền đã xác minh ở Resend; số người nhận tối đa mỗi ngày
+  // qua Resend (100 = gói miễn phí; 0 = không giới hạn).
+  MAIL_FROM_ADDRESS: '',
+  MAIL_DAILY_CAP: 100,
   ADMIN_EMAIL: 'admin@thaiput.vn',
   // Workspace (mặc định từ 15/10): 1.500 người nhận mỗi ngày cho tài khoản chạy hệ thống. Khi hạn mức còn lại
   // nhỏ hơn hoặc bằng số này, email ưu tiên thấp (nhắc buổi, sắp hết hạn) bị tạm bỏ.
@@ -7635,15 +7640,24 @@ function drainLogQueueNow_() { var keys = withLock_(function () { return drainLo
  *   GMAILAPP (mặc định) = GmailApp.sendEmail, đúng cách MailFix đã chạy từ 22/10: thư có bản HTML kèm bản chữ thuần,
  *                         tên hiển thị MAIL_FROM_NAME, trả lời về ADMIN_EMAIL. Không bị trả về hàng loạt như MailApp.
  *   MAILAPP             = MailApp.sendEmail (cách cũ, dự phòng; thư từng bị trả về trên tên miền của trường).
+ *   RESEND              = Resend (chunk 5S): POST https://api.resend.com/emails bằng UrlFetchApp. Khoá CHỈ ở Script Property
+ *                         RESEND_API_KEY (không ghi vào CONFIG, nhật ký, thông báo); địa chỉ gửi CONFIG MAIL_FROM_ADDRESS
+ *                         (tên miền đã xác minh ở Resend). Thiếu khoá, thiếu địa chỉ, thiếu quyền, mạng hỏng hay Resend từ
+ *                         chối thì thư đó tự gửi lại bằng GmailApp (ghi MAIL_FALLBACK, báo admin 1 lần mỗi giờ).
+ *                         Hạn mức tự đặt ở CONFIG MAIL_DAILY_CAP (0 = không giới hạn), đếm người nhận Resend đã nhận hôm nay.
  *   Gõ sai hoặc trống: dùng GMAILAPP.
- * Quyền: GmailApp dùng quyền gmail.send (đã có trong appsscript.json từ 5J). Google báo thiếu quyền khi gửi bằng GmailApp
+ * Quyền: GmailApp dùng quyền gmail.send (đã có trong appsscript.json từ 5J), RESEND dùng script.external_request (từ 5S).
+ * Google báo thiếu quyền khi gửi bằng GmailApp
  * thì thư đó tự gửi lại bằng MailApp (ghi MAIL_FALLBACK, báo admin), để email quan trọng không mất.
- * Hạn mức: Google tính chung mọi thư Apps Script gửi trong ngày; đọc bằng MailApp.getRemainingDailyQuota (GmailApp
+ * Hạn mức Google: tính chung mọi thư Apps Script gửi trong ngày; đọc bằng MailApp.getRemainingDailyQuota (GmailApp
  * không có hàm đọc hạn mức). Đọc lỗi thì trả -1 (không rõ).
  */
 
-var MAIL_TRANSPORTS_ = ['GMAILAPP', 'MAILAPP'];
-var MAIL_FALLBACK_NOTIFIED_ = false;
+var MAIL_TRANSPORTS_ = ['GMAILAPP', 'MAILAPP', 'RESEND'];
+var RESEND_URL_ = 'https://api.resend.com/emails';
+var MAIL_FALLBACK_NOTIFIED_ = {};
+/** Vì sao thư gần nhất không đi được bằng Resend (menu Kiểm tra gửi email hiện cho admin). Đã bỏ khoá. */
+var LAST_MAIL_ERROR_ = '';
 /** Đường gửi của thư gần nhất trong lượt chạy này (menu Kiểm tra gửi email hiện đường thật đã dùng, kể cả khi tự gửi lại). */
 var LAST_MAIL_TRANSPORT_ = '';
 
@@ -7652,10 +7666,25 @@ function mailTransport_() {
   return MAIL_TRANSPORTS_.indexOf(m) === -1 ? 'GMAILAPP' : m;
 }
 
-/** Hạn mức email còn lại hôm nay (số người nhận). -1 = không đọc được. */
+/**
+ * Hạn mức email còn lại hôm nay (số người nhận) của đường đang dùng. -1 = không đọc được.
+ * RESEND dùng được: MAIL_DAILY_CAP trừ số đã gửi qua Resend hôm nay (cap 0 = Infinity, không giới hạn).
+ * RESEND thiếu khoá hay địa chỉ gửi: mọi thư đang đi đường Google nên trả hạn mức Google. Thư vừa rồi trong lượt chạy này phải đi
+ * đường Google (Resend hỏng): lấy số nhỏ hơn giữa hai hạn mức, để marketing và thư nhắc không ăn hết hạn mức Google.
+ */
 function mailBudget_() {
+  if (mailTransport_() === 'RESEND' && !resendProblem_()) {
+    var cap = Number(cfg_('MAIL_DAILY_CAP')) || 0, left = cap > 0 ? Math.max(0, cap - resendSentToday_(0)) : Infinity;
+    return LAST_MAIL_ERROR_ ? Math.min(left, googleBudget_()) : left;
+  }
+  return googleBudget_();
+}
+
+function googleBudget_() {
   try { var n = Number(MailApp.getRemainingDailyQuota()); return isNaN(n) ? -1 : n; } catch (e) { return -1; }
 }
+
+function mailBudgetText_(n) { return n === Infinity ? 'không giới hạn' : String(n); }
 
 /** Bản chữ thuần từ HTML (thư có cả 2 bản ít bị coi là thư rác hơn). Chép từ MailFix. */
 function mailPlainText_(html) {
@@ -7680,9 +7709,12 @@ function isMailPermissionError_(e) {
   return /permission|authori[sz]|scope|quyền|không có quyền|not allowed to/i.test(String((e && e.message) || e));
 }
 
+/** 'a@x, b@y' → ['a@x', 'b@y']. */
+function mailAddressList_(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x; }); }
+
 /**
- * Gửi một thư. msg = { to, subject, htmlBody, name, replyTo, cc, bcc }. Ném lỗi khi Google từ chối (sendMail_ bắt và ghi MAIL_FAILED).
- * Trả tên đường đã gửi ('GMAILAPP' hoặc 'MAILAPP').
+ * Gửi một thư. msg = { to, subject, htmlBody, name, replyTo, cc, bcc }. Ném lỗi khi mọi đường đều từ chối (sendMail_ bắt và ghi MAIL_FAILED).
+ * Trả tên đường đã gửi ('RESEND', 'GMAILAPP' hoặc 'MAILAPP').
  */
 function mailDeliver_(msg) {
   var to = String(msg.to || '').trim();
@@ -7693,6 +7725,24 @@ function mailDeliver_(msg) {
     if (msg[k] !== undefined && msg[k] !== null && String(msg[k]) !== '') opts[k] = msg[k];
   });
   var body = msg.body || (msg.htmlBody ? mailPlainText_(msg.htmlBody) : '');
+  LAST_MAIL_ERROR_ = '';
+  if (mailTransport_() !== 'RESEND') return mailDeliverGoogle_(to, subject, body, opts);
+  try { resendSend_(to, subject, body, opts); }
+  catch (e) {
+    var why = resendRedact_(e).substring(0, 300), used;
+    try { used = mailDeliverGoogle_(to, subject, body, opts); }
+    catch (g) { throw new Error('Resend: ' + why + ' | Google: ' + String((g && g.message) || g)); }
+    LAST_MAIL_ERROR_ = why;
+    mailFallbackNotice_(to, why, 'RESEND', used);
+    return used;
+  }
+  // Ngoài try: thư đã được Resend nhận, lỗi đếm không được làm thư gửi thêm lần nữa.
+  resendSentToday_([to, opts.cc, opts.bcc].reduce(function (n, s) { return n + mailAddressList_(s).length; }, 0));
+  return (LAST_MAIL_TRANSPORT_ = 'RESEND');
+}
+
+/** Đường Google: MailApp khi chọn MAILAPP, còn lại GmailApp (thiếu quyền thì tự gửi lại bằng MailApp). Trả tên đường đã dùng. */
+function mailDeliverGoogle_(to, subject, body, opts) {
   if (mailTransport_() === 'MAILAPP') {
     MailApp.sendEmail(Object.assign({ to: to, subject: subject, body: body }, opts));
     return (LAST_MAIL_TRANSPORT_ = 'MAILAPP');
@@ -7706,25 +7756,106 @@ function mailDeliver_(msg) {
     var gErr = String((e && e.message) || e);
     try { MailApp.sendEmail(Object.assign({ to: to, subject: subject, body: body }, opts)); }
     catch (e2) { throw new Error('GmailApp: ' + gErr + ' | MailApp: ' + String((e2 && e2.message) || e2)); }
-    mailFallbackNotice_(to, gErr);
+    mailFallbackNotice_(to, gErr, 'GMAILAPP', 'MAILAPP');
     return (LAST_MAIL_TRANSPORT_ = 'MAILAPP');
   }
 }
 
-/** Báo admin GmailApp thiếu quyền: tối đa 1 lần mỗi giờ (mỗi lượt chạy là một lần chạy mới, cờ trong bộ nhớ không đủ). */
-function mailFallbackNotice_(to, err) {
+/**
+ * Báo admin đường đang chọn hỏng và thư đã gửi lại bằng đường khác: mỗi đường hỏng tối đa 1 lần mỗi giờ (mỗi lượt chạy là một
+ * lần chạy mới, cờ trong bộ nhớ không đủ). from = 'GMAILAPP' hoặc 'RESEND', used = đường đã gửi thay.
+ */
+function mailFallbackNotice_(to, err, from, used) {
+  var mark = from === 'RESEND' ? 'mail_fb_notice_resend' : 'mail_fb_notice';
   // Đặt dấu TRƯỚC khi báo: notify_ có thể gửi thư, thư đó lại tự gửi lại và gọi hàm này; dấu đã có nên dừng.
-  try { var c = CacheService.getScriptCache(); if (c.get('mail_fb_notice')) return; c.put('mail_fb_notice', '1', 3600); }
-  catch (x) { if (MAIL_FALLBACK_NOTIFIED_) return; MAIL_FALLBACK_NOTIFIED_ = true; }
-  try { logActivity_('SYSTEM', 'MAIL_FALLBACK', 'MAIL', '', { to: to, error: String(err).substring(0, 300) }); } catch (x) { }
+  try { var c = CacheService.getScriptCache(); if (c.get(mark)) return; c.put(mark, '1', 3600); }
+  catch (x) { if (MAIL_FALLBACK_NOTIFIED_[mark]) return; MAIL_FALLBACK_NOTIFIED_[mark] = true; }
+  try { logActivity_('SYSTEM', 'MAIL_FALLBACK', 'MAIL', '', { to: to, from: from, used: used, error: String(err).substring(0, 300) }); } catch (x) { }
   try {
-    // Không báo qua email (đường gửi đang hỏng; email đi bằng MailApp dễ bị trả về): chỉ ghi NOTIFICATIONS, như sendMail_.
+    // Không báo qua email (đường gửi đang hỏng): chỉ ghi NOTIFICATIONS, như sendMail_.
     var r = notifyRule_('MAIL_FAILED'); if (r.channel === NOTIFY_CHANNEL.EMAIL) return;
+    var rs = from === 'RESEND';
     notify_('MAIL_FAILED', {
-      message: 'GmailApp thiếu quyền, thư vừa gửi lại bằng MailApp (dễ bị trả về). Mở appsscript.json, kiểm dòng gmail.send, chạy menu Email → Kiểm tra gửi email để cấp quyền lại. Lỗi: ' + err,
-      message_en: 'GmailApp lacks permission, the email was resent with MailApp (may bounce). Check the gmail.send line in appsscript.json, run the mail test menu to re-authorize. Error: ' + err
+      message: (rs ? 'Resend không gửi được, thư vừa gửi lại bằng ' + used + ' (hạn mức Google). Kiểm RESEND_API_KEY (Thuộc tính tập lệnh), MAIL_FROM_ADDRESS (CONFIG), tên miền và hạn mức trên resend.com, rồi chạy menu Email → Kiểm tra gửi email.'
+        : 'GmailApp thiếu quyền, thư vừa gửi lại bằng MailApp (dễ bị trả về). Mở appsscript.json, kiểm dòng gmail.send, chạy menu Email → Kiểm tra gửi email để cấp quyền lại.') + ' Lỗi: ' + err,
+      message_en: (rs ? 'Resend failed, the email was resent with ' + used + ' (Google quota). Check RESEND_API_KEY (script properties), MAIL_FROM_ADDRESS (CONFIG), the domain and quota on resend.com, then run the mail test menu.'
+        : 'GmailApp lacks permission, the email was resent with MailApp (may bounce). Check the gmail.send line in appsscript.json, run the mail test menu to re-authorize.') + ' Error: ' + err
     });
   } catch (x) { }
+}
+
+// ── Resend (chunk 5S) ──
+
+function resendKey_() { try { return String(props_().getProperty('RESEND_API_KEY') || '').trim(); } catch (e) { return ''; } }
+/** Địa chỉ gửi qua Resend (CONFIG MAIL_FROM_ADDRESS). Trống khi chưa điền. */
+function mailFromAddress_() { try { return String(cfg_('MAIL_FROM_ADDRESS') || '').trim(); } catch (e) { return ''; } }
+
+/** '' = Resend đủ cấu hình; ngược lại câu nói thiếu gì (không chứa khoá). */
+function resendProblem_() {
+  if (!resendKey_()) return 'thiếu RESEND_API_KEY trong Thuộc tính tập lệnh (Cài đặt dự án → Thuộc tính tập lệnh)';
+  if (!isEmail_(mailFromAddress_())) return 'ô MAIL_FROM_ADDRESS trong CONFIG trống hoặc không phải địa chỉ email';
+  return '';
+}
+
+/** Chữ lỗi không còn khoá API (khoá đang dùng và mọi chuỗi dạng re_...). */
+function resendRedact_(e) {
+  var s = String((e && e.message) || e), key = resendKey_();
+  if (key) s = s.split(key).join('***');
+  return s.replace(/\bre_[A-Za-z0-9_\-]{8,}/g, '***');
+}
+
+/** Hàm thuần: thân yêu cầu gửi thư của Resend. */
+function resendPayload_(from, to, subject, body, opts) {
+  var name = String(opts.name || '').replace(/["<>,;\r\n]/g, '').trim();
+  var p = { from: name ? name + ' <' + from + '>' : from, to: mailAddressList_(to), subject: subject, text: body };
+  if (opts.htmlBody) p.html = String(opts.htmlBody);
+  if (opts.cc) p.cc = mailAddressList_(opts.cc);
+  if (opts.bcc) p.bcc = mailAddressList_(opts.bcc);
+  if (opts.replyTo) p.reply_to = mailAddressList_(opts.replyTo);
+  return p;
+}
+
+/** Gửi một thư qua Resend. Trả về khi Resend đã nhận thư; ném lỗi khi thiếu cấu hình, không gọi được hay Resend trả mã khác 2xx. */
+function resendSend_(to, subject, body, opts) {
+  var problem = resendProblem_();
+  if (problem) throw new Error(problem);
+  var req = {
+    method: 'post', contentType: 'application/json; charset=utf-8', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + resendKey_(), 'Idempotency-Key': Utilities.getUuid() },
+    payload: JSON.stringify(resendPayload_(mailFromAddress_(), to, subject, body, opts))
+  };
+  var res;
+  // Lỗi mạng hay hết giờ chờ: chưa biết Resend đã nhận chưa. Gọi lại một lần với cùng Idempotency-Key nên không thành thư thứ hai.
+  try { res = UrlFetchApp.fetch(RESEND_URL_, req); }
+  catch (e) { res = UrlFetchApp.fetch(RESEND_URL_, req); }
+  var code = Number(res.getResponseCode()), text = String(res.getContentText() || '');
+  if (code >= 200 && code < 300) return;
+  // Lần gọi trước (bị đứt) còn đang được Resend xử lý: Resend đã giữ thư, không gửi thêm bằng Google.
+  if (code === 409 && text.indexOf('concurrent_idempotent_requests') !== -1) return;
+  throw new Error('Resend trả mã ' + code + ': ' + text);
+}
+
+/**
+ * Số người nhận Resend đã nhận hôm nay (ngày theo getNow_); add = số vừa gửi thêm (0 để đọc). Bộ đệm theo ngày trong CacheService,
+ * mất bộ đệm thì đếm lại MAIL_LOG (dòng transport RESEND).
+ */
+function resendSentToday_(add) {
+  var key = 'resend_sent_' + dateKey_(getNow_()), cache = null, cur = null;
+  try { cache = CacheService.getScriptCache(); cur = cache.get(key); } catch (e) { }
+  var n = (cur === null ? resendCountMailLog_() : Number(cur) || 0) + add;
+  try { cache.put(key, String(n), 21600); } catch (e2) { }
+  return n;
+}
+function resendCountMailLog_() {
+  var today = dateKey_(getNow_()), n = 0;
+  try {
+    table_('MAIL_LOG').all().forEach(function (m) {
+      if (String(m.transport) !== 'RESEND') return;
+      var t = asDate_(m.time);
+      if (t && dateKey_(t) === today) n += mailAddressList_(m.to).length;
+    });
+  } catch (e) { }
+  return n;
 }
 
 // ── Maintenance.gs ──
@@ -8053,7 +8184,7 @@ function menuMarketingSend(e) { requireOperator_(e);
   if (!p.todo) return alert_('Chiến dịch ' + p.id + ': mọi người trong nhóm ' + p.audience + ' (' + p.total + ' người) đã nhận. Không có gì để gửi.');
   var ui = SpreadsheetApp.getUi();
   var msg = 'Nhóm ' + p.audience + ': ' + p.total + ' người, đã nhận trước ' + p.already + ', còn ' + p.todo + '.\n' +
-    'Hạn mức email còn lại hôm nay: ' + p.quota + ', giữ lại ' + p.reserve + ' cho email hệ thống.\nLượt này gửi tối đa ' + p.canSend + ' email.' +
+    'Hạn mức email còn lại hôm nay: ' + mailBudgetText_(p.quota) + ', giữ lại ' + p.reserve + ' cho email hệ thống.\nLượt này gửi tối đa ' + p.canSend + ' email.' +
     (p.warnings.length ? '\nLưu ý: ' + p.warnings.join('; ') : '') + '\n\nGửi thật? (Lượt gửi chạy tối đa khoảng 4 phút; chờ hộp thoại kết quả, không bấm menu lần nữa.)';
   if (!p.canSend) return alert_('Hạn mức email hôm nay không đủ (còn ' + p.quota + ', giữ lại ' + p.reserve + '). Chạy lại ngày mai.');
   if (ui.alert('Gửi chiến dịch ' + p.id, msg, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
@@ -8160,7 +8291,7 @@ function speedTest_() {
   time('Lấy khoá rồi nhả (không ghi)', function () { withLock_(function () { }); });
   time('Calendar: đọc lịch học', function () { Calendar.Events.list(lessonCalendarId_(), { maxResults: 1 }); });
   time('Hàng đợi Calendar: tình trạng', function () { clearDbCache_(); var q = calendarQueueStatus_(); return q.pending + ' chờ tạo, ' + q.failed + ' lỗi'; });
-  time('Hạn mức email còn lại hôm nay', function () { return mailBudget_() + ' người nhận (' + mailTransport_() + ')'; });
+  time('Hạn mức email còn lại hôm nay', function () { return mailBudgetText_(mailBudget_()) + ' người nhận (' + mailTransport_() + ')'; });
   try { withLock_(function () { logActivity_('SYSTEM', 'SPEED_TEST', 'SYSTEM', APP.VERSION, rows.map(function (r) { return r.label + '=' + r.ms; }).join('; ').substring(0, 1500)); }); } catch (e) { }
   return rows;
 }
@@ -8603,7 +8734,7 @@ function mailSentToday_() {
   var from = realNowMs_() - 24 * 3600000, n = 0;
   table_('MAIL_LOG').all().forEach(function (m) {
     var t = m.time instanceof Date ? m.time : new Date(m.time);
-    if (isNaN(t.getTime()) || t.getTime() < from) return;
+    if (isNaN(t.getTime()) || t.getTime() < from || String(m.transport) === 'RESEND') return;   // thư qua Resend không tốn hạn mức Google
     n += String(m.to || '').split(',').filter(function (x) { return x.trim() && !isTestAddress_(x.trim()); }).length;
   });
   return n;
@@ -8625,10 +8756,14 @@ function mailQuotaInfo_(remaining, sent, sender) {
   lines.push('Email còn gửi được hôm nay: ' + remaining + ' người nhận (24 giờ qua đã gửi khoảng ' + sent + ', hạn mức ước tính ' + limit + ' mỗi ngày, tài khoản gửi ' + (sender || 'không rõ') + ')');
   if (kind === 'WORKSPACE_LIMITED') warnings.push('Hạn mức email ước tính khoảng ' + limit + ' người nhận mỗi ngày dù là Workspace: nhiều khả năng tài khoản đang ở mức dùng thử của Google (Apps Script ghi 1.500 cho Workspace, tài khoản dùng thử bị giới hạn thêm). Kiểm ở admin.google.com, mục Thanh toán. Sau khi chuyển từ dùng thử sang trả phí, hạn mức tự tăng khi tổ chức đã trả tổng cộng 100 USD và qua 60 ngày (trang Gmail của Google ghi có thể tới 75 ngày). Code không đổi được con số này.');
   if (kind === 'GMAIL') warnings.push('Tài khoản gửi là Gmail thường: hạn mức cố định 100 người nhận mỗi ngày.');
-  var mres = 0, lres = 0; try { mres = Number(cfg_('MARKETING_QUOTA_RESERVE')) || 0; lres = Number(cfg_('MAIL_LOW_QUOTA_RESERVE')) || 0; } catch (e) { }
-  if (limit && mres >= limit) warnings.push('Email marketing sẽ không gửi được: MARKETING_QUOTA_RESERVE (' + mres + ') không nhỏ hơn hạn mức ngày (' + limit + ').');
-  if (limit && lres * 4 >= limit) warnings.push('MAIL_LOW_QUOTA_RESERVE (' + lres + ') chiếm phần lớn hạn mức ' + limit + ': email nhắc buổi sẽ bị bỏ sớm.');
-  return { limit: limit, kind: kind, lines: lines, warnings: warnings };
+  return { limit: limit, kind: kind, lines: lines, warnings: warnings.concat(mailReserveWarnings_(limit)) };
+}
+/** Cảnh báo khi phần giữ lại cho email marketing, email nhắc quá lớn so với hạn mức ngày (Google hay MAIL_DAILY_CAP). */
+function mailReserveWarnings_(limit) {
+  var out = [], mres = 0, lres = 0; try { mres = Number(cfg_('MARKETING_QUOTA_RESERVE')) || 0; lres = Number(cfg_('MAIL_LOW_QUOTA_RESERVE')) || 0; } catch (e) { }
+  if (limit && mres >= limit) out.push('Email marketing sẽ không gửi được: MARKETING_QUOTA_RESERVE (' + mres + ') không nhỏ hơn hạn mức ngày (' + limit + ').');
+  if (limit && lres * 4 >= limit) out.push('MAIL_LOW_QUOTA_RESERVE (' + lres + ') chiếm phần lớn hạn mức ' + limit + ': email nhắc buổi sẽ bị bỏ sớm.');
+  return out;
 }
 /** Gửi một email kiểm tra có mã. Trả { ok, to, code, sender, before, after, time }. */
 function mailTest_(to, e) {
@@ -8645,7 +8780,7 @@ function mailTest_(to, e) {
   after = mailBudget_();
   // Thư đã gửi: ghi nhật ký qua logMenu_ (khoá bận thì vào hàng chờ), không để lỗi khoá làm menu báo sai rồi bị bấm gửi lại.
   logMenu_(ev, 'MAIL_TEST', 'MAIL', to, JSON.stringify({ code: code, ok: !!ok, quota: before + ' → ' + after }));
-  return { ok: ok, to: to, code: code, sender: sender, before: before, after: after, time: fmtDateTime_(now), transport: LAST_MAIL_TRANSPORT_ || mailTransport_() };
+  return { ok: ok, to: to, code: code, sender: sender, before: before, after: after, time: fmtDateTime_(now), transport: LAST_MAIL_TRANSPORT_ || mailTransport_(), fallbackError: LAST_MAIL_ERROR_ };
 }
 function menuMailTest(e) { requireOperator_(e);
   var ui = SpreadsheetApp.getUi(), sender = mailSender_();
@@ -8653,9 +8788,19 @@ function menuMailTest(e) { requireOperator_(e);
   if (res.getSelectedButton() !== ui.Button.OK) return;
   var r = mailTest_(res.getResponseText(), e);
   if (!r.ok && r.error) { alert_('Không gửi: ' + r.error); return; }
-  alert_((r.ok ? 'Google đã NHẬN thư' : 'Google TỪ CHỐI thư (xem ACTIVITY_LOG, MAIL_FAILED)') + ' · mã ' + r.code + '\n' +
-    'Từ ' + r.sender + ' tới ' + r.to + ' lúc ' + r.time + ', đường gửi ' + r.transport + (r.transport !== mailTransport_() ? ' (GmailApp thiếu quyền, đã tự gửi lại bằng MailApp: kiểm appsscript.json)' : '') + '. Hạn mức còn: ' + r.before + ' → ' + r.after + '.\n\n' +
-    'Hạn mức bị trừ chỉ có nghĩa là Google đã nhận thư để gửi, KHÔNG có nghĩa là thư đã vào hộp thư người nhận.\n\n' +
+  var chosen = mailTransport_(), viaResend = r.transport === 'RESEND';
+  var head = (r.ok ? (viaResend ? 'Resend' : 'Google') + ' đã NHẬN thư' : (chosen === 'RESEND' ? 'Resend và Google đều' : 'Google') + ' TỪ CHỐI thư (xem ACTIVITY_LOG, MAIL_FAILED)') + ' · mã ' + r.code + '\n' +
+    'Từ ' + (viaResend ? mailFromAddress_() : r.sender) + ' tới ' + r.to + ' lúc ' + r.time + ', đường gửi ' + r.transport +
+    (!r.ok || r.transport === chosen ? '' : chosen === 'RESEND' ? ' (Resend không gửi được: ' + r.fallbackError + '. Đã tự gửi lại bằng đường Google)' : ' (GmailApp thiếu quyền, đã tự gửi lại bằng MailApp: kiểm appsscript.json)') +
+    '. Hạn mức còn: ' + mailBudgetText_(r.before) + ' → ' + mailBudgetText_(r.after) + '.\n\n';
+  if (r.ok && viaResend) {
+    alert_(head + 'Resend đã nhận thư để gửi, KHÔNG có nghĩa là thư đã vào hộp thư người nhận.\n\n' +
+      '1. Mở hộp thư ' + r.to + ', tìm mã ' + r.code + ' ở cả Thư rác (Spam), Quảng cáo, Tất cả thư.\n' +
+      '2. resend.com → Emails: đọc trạng thái thư (Delivered, Bounced, Complained).\n' +
+      '3. resend.com → Domains: tên miền gửi phải Verified. Thư đã tới thì mở ba chấm → Hiển thị bản gốc: SPF, DKIM, DMARC phải PASS.');
+    return;
+  }
+  alert_(head + 'Hạn mức bị trừ chỉ có nghĩa là Google đã nhận thư để gửi, KHÔNG có nghĩa là thư đã vào hộp thư người nhận.\n\n' +
     '1. Mở hộp thư ' + r.to + ', tìm mã ' + r.code + ' ở cả Thư rác (Spam), Quảng cáo, Tất cả thư.\n' +
     '2. Hộp thư ' + r.sender + ' có thư "Mail Delivery Subsystem" thì mở ra đọc lý do bị trả lại (thường là địa chỉ sai, hoặc thiếu SPF, DKIM: lỗi 5.7.26).\n' +
     '3. admin.google.com → Menu → Báo cáo (Reporting) → Tìm kiếm nhật ký email (Email log search), link thẳng admin.google.com/ac/emaillogsearch. Người gửi ' + r.sender + ', người nhận ' + r.to + ', hôm nay. Google trả kết quả tìm sau 1 phút tới 1 giờ. Đọc trạng thái: Delivered (đã giao, tìm trong Thư rác), Marked spam, Bounced (bị trả lại, bấm xem lý do), Dropped, In progress.\n' +
@@ -9692,7 +9837,8 @@ var RELEASE_NOTES_ = [
       { vi: 'Gói 10, 20 buổi: mỗi buổi bù hợp lệ trả 1 lượt và cộng 3 ngày hạn, không giới hạn số lần (chỉ sau khi ngày bắt đầu đã khoá); gói đã hết hạn được bù thì mở lại chính gói đó (trong COMP_REOPEN_DAYS), kể cả khi gói sau đã chạy. Trial vẫn cộng 3 ngày một lần; gói không giới hạn buổi vẫn cộng 1 ngày.', en: 'Packages of 10 and 20: every valid compensation returns 1 lesson and adds 3 days, with no limit (only after the start date is locked); an expired package that is compensated reopens itself (within COMP_REOPEN_DAYS), even if the next package is already running. Trial still adds 3 days once; unlimited passes still add 1 day.' },
       { vi: 'Gói mua thêm chạy ngay khi gói trước (Trial hoặc gói có số buổi) đã hết lượt, tính cả buổi đang giữ chỗ: ngày bắt đầu là ngày buổi đầu tiên đặt bằng gói mới. Gói trước còn lượt hoặc không giới hạn buổi: vẫn bắt đầu sau ngày cuối gói trước. Gói trước được trả lượt khi gói mới chưa có buổi thì gói mới về nối đuôi; đã có buổi thì gói mới giữ ngày, lượt trả lại của gói trước được dùng trước. Gói đang chờ từ trước được áp luật này ở lần đặt, huỷ hay job chạy tiếp theo (menu 1 không tự đổi).', en: 'A newly bought package starts as soon as the previous one (Trial or a counted package) has no lessons left, held bookings included: it starts on the date of the first lesson booked with it. If the previous package still has lessons or is unlimited, it still starts after that package ends. If the previous package gets a lesson back while the new one has no booking, the new one goes back in the queue; if it has a booking it keeps its dates and the returned lesson of the previous package is used first. Packages already waiting follow this rule at the next booking, cancellation or job run (menu 1 does not change them).' },
       { vi: 'Hạn chốt lịch tutor là 15:00 thứ Bảy trước tuần dạy. Sau hạn tutor không tự thêm giờ được; bỏ giờ thành yêu cầu chờ admin duyệt (rút lại được). Khi yêu cầu huỷ còn chờ, tutor chưa chọn được kết quả buổi đó; buổi đã có kết quả được tính lương thì không duyệt huỷ được.', en: 'The tutor availability deadline is Saturday 15:00 before the teaching week. After it tutors cannot add slots; removing one becomes a request for admin approval (it can be withdrawn). While a cancel request is pending the tutor cannot confirm that lesson; a lesson that already has a paid result cannot be approved for cancellation.' },
-      { vi: 'Trang quản trị, trang một tutor có mục Lịch dạy: admin mở, đóng giờ theo tuần, kể cả sau hạn, chỉ giờ chưa bắt đầu; giờ có học viên không đóng thẳng được; tutor nhận một email mỗi lần lưu.', en: 'Admin page, tutor view, new Teaching slots section: admin opens and closes slots week by week, also after the deadline, only slots not yet started; a slot with a student cannot be closed directly; the tutor gets one email per save.' }
+      { vi: 'Trang quản trị, trang một tutor có mục Lịch dạy: admin mở, đóng giờ theo tuần, kể cả sau hạn, chỉ giờ chưa bắt đầu; giờ có học viên không đóng thẳng được; tutor nhận một email mỗi lần lưu.', en: 'Admin page, tutor view, new Teaching slots section: admin opens and closes slots week by week, also after the deadline, only slots not yet started; a slot with a student cannot be closed directly; the tutor gets one email per save.' },
+      { vi: 'Có thể gửi email qua Resend (MAIL_TRANSPORT = RESEND), mặc định tắt: chưa bật thì thư gửi y như trước. Resend hỏng thì thư tự gửi lại bằng đường Google. Bản này thêm quyền kết nối dịch vụ bên ngoài (script.external_request): Google hỏi cấp quyền lại, kể cả khi không bật Resend.', en: 'Email can now be sent through Resend (MAIL_TRANSPORT = RESEND), off by default: until enabled, mail is sent as before. If Resend fails the mail is resent through Google. This version adds the external service permission (script.external_request): Google asks you to authorize again, even if Resend is not enabled.' }
     ],
     config: [
       { key: 'PKG_10_DAYS', kind: 'ADDED', value: '30', vi: 'Số ngày của gói PASS_10 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Days of package PASS_10 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
@@ -9700,6 +9846,8 @@ var RELEASE_NOTES_ = [
       { key: 'PKG_20_DAYS', kind: 'ADDED', value: '30', vi: 'Số ngày của gói PASS_20 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Days of package PASS_20 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
       { key: 'PKG_20_SESSIONS', kind: 'ADDED', value: '20', vi: 'Số buổi của gói PASS_20 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Lessons of package PASS_20 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
       { key: 'COMP_DAYS_COUNTED', kind: 'ADDED', value: '3', vi: 'Số ngày cộng cho mỗi buổi bù của gói có số buổi khác Trial (10, 20 buổi), không trần.', en: 'Days added for each compensated lesson of a counted package other than Trial (10, 20 lessons), with no cap.' },
+      { key: 'MAIL_FROM_ADDRESS', kind: 'ADDED', value: '', vi: 'Địa chỉ gửi khi MAIL_TRANSPORT = RESEND, thuộc tên miền đã xác minh ở Resend. Trống: menu 2 báo LỖI và thư đi đường Google. MAIL_TRANSPORT nay nhận thêm giá trị RESEND.', en: 'Sender address when MAIL_TRANSPORT = RESEND, on a domain verified at Resend. Empty: menu 2 reports an error and mail goes through Google. MAIL_TRANSPORT now also accepts RESEND.' },
+      { key: 'MAIL_DAILY_CAP', kind: 'ADDED', value: '100', vi: 'Số người nhận tối đa mỗi ngày qua Resend (100 theo gói miễn phí), 0 = không giới hạn. Không dùng cho đường Google.', en: 'Maximum recipients per day through Resend (100 for the free plan), 0 = no limit. Not used for the Google routes.' },
       { key: 'TUTOR_DEADLINE_AT', kind: 'CHANGED', vi: 'Mặc định đổi từ SAT 22 sang SAT 15. Menu 1 đổi ô đúng một lần, chỉ khi ô còn đúng SAT 22; giá trị admin tự đặt được giữ.', en: 'Default changed from SAT 22 to SAT 15. Menu 1 changes the cell once, only if it still holds SAT 22; a value the admin chose is kept.' }
     ],
     content: [
@@ -9752,8 +9900,10 @@ var RELEASE_NOTES_ = [
       { vi: 'STUDENT_PACKAGES: cột start_source có thêm giá trị NEXT (gói nối đuôi được dùng sớm vì gói trước hết lượt). Không sửa tay.', en: 'STUDENT_PACKAGES: column start_source has a new value NEXT (a queued package usable early because the previous one ran out). Do not edit by hand.' }
     ],
     admin: [
+      { vi: 'Ngay sau khi dán code: chạy menu 1 bằng tài khoản chủ hệ thống và chấp nhận quyền mới Google hỏi (kết nối dịch vụ bên ngoài), rồi mới Triển khai phiên bản web mới. Chưa cấp quyền thì trang web và job có thể ngừng chạy.', en: 'Right after pasting the code: run menu 1 with the owner account and accept the new permission Google asks for (connect to an external service), then deploy the new web version. Without it the web app and jobs may stop.' },
       { vi: 'Sau menu 1: ghi giá price_vnd cho PASS_10, PASS_20 ở tab PACKAGES (giá 0 thì web chỉ hiện nút Zalo), rồi ghi FALSE ở cột active của PASS_2W, PASS_1M nếu không bán nữa.', en: 'After menu 1: enter price_vnd for PASS_10 and PASS_20 in the PACKAGES tab (price 0 shows only the Zalo button), then set active to FALSE for PASS_2W and PASS_1M if no longer sold.' },
-      { vi: 'Báo tutor hạn chốt mới 15:00 thứ Bảy và luật lương khi huỷ giờ có học viên. Triển khai phiên bản web mới sau menu 1.', en: 'Tell tutors the new Saturday 15:00 deadline and the pay rule for cancelling a booked slot. Deploy a new web version after menu 1.' }
+      { vi: 'Báo tutor hạn chốt mới 15:00 thứ Bảy và luật lương khi huỷ giờ có học viên. Triển khai phiên bản web mới sau menu 1.', en: 'Tell tutors the new Saturday 15:00 deadline and the pay rule for cancelling a booked slot. Deploy a new web version after menu 1.' },
+      { vi: 'Muốn bật Resend (không bắt buộc): xác minh tên miền ở resend.com, đặt Script Property RESEND_API_KEY, ghi MAIL_FROM_ADDRESS, đổi MAIL_TRANSPORT thành RESEND, chạy menu 2 và menu Email → Kiểm tra gửi email.', en: 'To enable Resend (optional): verify the domain at resend.com, set the script property RESEND_API_KEY, fill MAIL_FROM_ADDRESS, set MAIL_TRANSPORT to RESEND, run menu 2 and the mail test menu.' }
     ]
   }
 ];
@@ -11616,7 +11766,19 @@ function testSystem(e) { requireOperator_(e);
     if (snd && adm && snd.toLowerCase() !== adm) warn('Menu đang chạy bằng ' + snd + ', khác ADMIN_EMAIL (' + adm + '). Trigger gửi thư từ tài khoản đã chạy menu 3, trang web từ tài khoản đã Triển khai: hai việc này phải làm bằng cùng một tài khoản chủ hệ thống. Cố ý để ADMIN_EMAIL là hộp thư khác thì bỏ qua dòng này.');
     // 5Q: file MailFix.gs cũ còn trong dự án thì testMailFix là hàm công khai không kiểm quyền (trang web mở cho mọi người, luật 24).
     if (typeof testMailFix === 'function' || typeof sendEmailFix_ === 'function') err('Dự án Apps Script còn file MailFix.gs cũ: xoá file đó ngay (từ 8.1.4 gửi email cố định, không cần MailFix, không tìm và thay).');
-    if (mb < 0) warn('Không đọc được hạn mức email (Google chưa cấp quyền gửi thư): chạy menu Email → Kiểm tra gửi email để cấp quyền.');
+    // Chunk 5S: RESEND đủ cấu hình thì hạn mức là MAIL_DAILY_CAP; thiếu thì thư đang đi đường Google (mb là hạn mức Google).
+    var resend = mailTransport_() === 'RESEND', rsProblem = resend ? resendProblem_() : '';
+    if (rsProblem) err('MAIL_TRANSPORT = RESEND nhưng ' + rsProblem + ': mọi thư đang gửi bằng đường Google. Bổ sung rồi chạy menu Email → Kiểm tra gửi email, hoặc đổi MAIL_TRANSPORT về GMAILAPP.');
+    if (resend) {
+      var lastRow = table_('MAIL_LOG').all().filter(function (m) { return m.transport; }).pop();
+      if (lastRow) lines.push('Thư gửi gần nhất đã đi đường: ' + lastRow.transport + (lastRow.transport === 'RESEND' ? '' : ' (nếu vừa đổi sang RESEND thì gửi thử; còn lại xem ACTIVITY_LOG, MAIL_FALLBACK)'));
+    }
+    if (resend && !rsProblem) {
+      var cap = Number(cfg_('MAIL_DAILY_CAP')) || 0;
+      lines.push('Email còn gửi được hôm nay qua Resend: ' + mailBudgetText_(mb) + (cap > 0 ? ' người nhận (MAIL_DAILY_CAP ' + cap + ', đã gửi ' + resendSentToday_(0) + ')' : ' (MAIL_DAILY_CAP = 0)'));
+      mailReserveWarnings_(cap).forEach(warn);
+    }
+    else if (mb < 0) warn('Không đọc được hạn mức email (Google chưa cấp quyền gửi thư): chạy menu Email → Kiểm tra gửi email để cấp quyền.');
     else { var qi = mailQuotaInfo_(mb, mailSentToday_(), snd); qi.lines.forEach(function (l) { lines.push(l); }); qi.warnings.forEach(warn); }
   } catch (e) { }
   return { errors: errors, warnings: warnings, lines: lines };

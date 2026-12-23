@@ -124,8 +124,13 @@ var DEFAULTS_ = {
   REMINDER_WINDOW_MINUTES: 15,
   EXPIRY_NOTICE_DAYS: 3,
   MAIL_FROM_NAME: 'thaiput',
-  // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ) hoặc MAILAPP (dự phòng, dễ bị trả về). Xem MailTransport.gs.
+  // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ), MAILAPP (dự phòng, dễ bị trả về) hoặc RESEND (chunk 5S, khoá ở
+  // Script Property RESEND_API_KEY). Xem MailTransport.gs.
   MAIL_TRANSPORT: 'GMAILAPP',
+  // Chunk 5S: chỉ dùng khi MAIL_TRANSPORT = RESEND. Địa chỉ gửi thuộc tên miền đã xác minh ở Resend; số người nhận tối đa mỗi ngày
+  // qua Resend (100 = gói miễn phí; 0 = không giới hạn).
+  MAIL_FROM_ADDRESS: '',
+  MAIL_DAILY_CAP: 100,
   ADMIN_EMAIL: 'admin@thaiput.vn',
   // Workspace (mặc định từ 15/10): 1.500 người nhận mỗi ngày cho tài khoản chạy hệ thống. Khi hạn mức còn lại
   // nhỏ hơn hoặc bằng số này, email ưu tiên thấp (nhắc buổi, sắp hết hạn) bị tạm bỏ.

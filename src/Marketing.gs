@@ -263,7 +263,7 @@ function menuMarketingSend(e) { requireOperator_(e);
   if (!p.todo) return alert_('Chiến dịch ' + p.id + ': mọi người trong nhóm ' + p.audience + ' (' + p.total + ' người) đã nhận. Không có gì để gửi.');
   var ui = SpreadsheetApp.getUi();
   var msg = 'Nhóm ' + p.audience + ': ' + p.total + ' người, đã nhận trước ' + p.already + ', còn ' + p.todo + '.\n' +
-    'Hạn mức email còn lại hôm nay: ' + p.quota + ', giữ lại ' + p.reserve + ' cho email hệ thống.\nLượt này gửi tối đa ' + p.canSend + ' email.' +
+    'Hạn mức email còn lại hôm nay: ' + mailBudgetText_(p.quota) + ', giữ lại ' + p.reserve + ' cho email hệ thống.\nLượt này gửi tối đa ' + p.canSend + ' email.' +
     (p.warnings.length ? '\nLưu ý: ' + p.warnings.join('; ') : '') + '\n\nGửi thật? (Lượt gửi chạy tối đa khoảng 4 phút; chờ hộp thoại kết quả, không bấm menu lần nữa.)';
   if (!p.canSend) return alert_('Hạn mức email hôm nay không đủ (còn ' + p.quota + ', giữ lại ' + p.reserve + '). Chạy lại ngày mai.');
   if (ui.alert('Gửi chiến dịch ' + p.id, msg, ui.ButtonSet.YES_NO) !== ui.Button.YES) return;

@@ -96,7 +96,7 @@ function speedTest_() {
   time('Lấy khoá rồi nhả (không ghi)', function () { withLock_(function () { }); });
   time('Calendar: đọc lịch học', function () { Calendar.Events.list(lessonCalendarId_(), { maxResults: 1 }); });
   time('Hàng đợi Calendar: tình trạng', function () { clearDbCache_(); var q = calendarQueueStatus_(); return q.pending + ' chờ tạo, ' + q.failed + ' lỗi'; });
-  time('Hạn mức email còn lại hôm nay', function () { return mailBudget_() + ' người nhận (' + mailTransport_() + ')'; });
+  time('Hạn mức email còn lại hôm nay', function () { return mailBudgetText_(mailBudget_()) + ' người nhận (' + mailTransport_() + ')'; });
   try { withLock_(function () { logActivity_('SYSTEM', 'SPEED_TEST', 'SYSTEM', APP.VERSION, rows.map(function (r) { return r.label + '=' + r.ms; }).join('; ').substring(0, 1500)); }); } catch (e) { }
   return rows;
 }

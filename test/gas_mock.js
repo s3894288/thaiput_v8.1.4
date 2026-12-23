@@ -25,6 +25,7 @@ function createGasEnv(opts) {
     activeUserEmail: opts.activeUserEmail || 'admin.karn@gmail.com',
     effectiveUserEmail: 'booking@thaiput.vn',
     lockCalls: 0,
+    fetches: [],        // chunk 5S: mọi lượt UrlFetchApp.fetch { url, opts }; test đặt state.urlFetch(url, opts) trả { code, body }
     formulaWrites: [],  // chuỗi bắt đầu bằng = ghi vào ô không phải dạng chữ: Sheets thật sẽ chạy thành công thức
     counter: 0
   };
@@ -237,6 +238,20 @@ function createGasEnv(opts) {
     sleep: () => {}
   };
 
+  // ── UrlFetchApp (chunk 5S, Resend). Không bao giờ gọi mạng: test đặt state.urlFetch = (url, opts) => ({ code, body }) hoặc ném lỗi (mất mạng).
+  // state.urlFetchNoPermission = true: chủ file chưa cấp quyền script.external_request.
+  const UrlFetchApp = {
+    fetch: (url, opts) => {
+      opts = opts || {};
+      if (state.urlFetchNoPermission) throw new Error('You do not have permission to call UrlFetchApp.fetch. Required permissions: https://www.googleapis.com/auth/script.external_request');
+      state.fetches.push({ url, opts });
+      if (typeof state.urlFetch !== 'function') throw new Error('UrlFetchApp: test chưa giả lập máy chủ cho ' + url);
+      const r = state.urlFetch(url, opts);
+      if (!opts.muteHttpExceptions && r.code >= 400) throw new Error('Request failed for ' + url + ' returned code ' + r.code + '. Truncated server response: ' + String(r.body || '').slice(0, 100));
+      return { getResponseCode: () => r.code, getContentText: () => String(r.body || '') };
+    }
+  };
+
   // ── Mail ──
   const MailApp = {
     sendEmail: (a, b, c) => {
@@ -396,7 +411,7 @@ function createGasEnv(opts) {
     MimeType: { TEXT: 'TEXT', JSON: 'JSON' },
     createTextOutput: (text) => { const o = { content: String(text), mime: 'TEXT', getContent: () => o.content, setMimeType: (m) => { o.mime = m; return o; } }; return o; }
   };
-  const globals = { SpreadsheetApp, PropertiesService, LockService, CacheService, Utilities, MailApp, GmailApp, Calendar, DriveApp, ScriptApp, Session, Logger, HtmlService, ContentService };
+  const globals = { SpreadsheetApp, PropertiesService, LockService, CacheService, Utilities, MailApp, GmailApp, Calendar, DriveApp, ScriptApp, Session, Logger, HtmlService, ContentService, UrlFetchApp };
   const env = { globals, state, logs, createSpreadsheet, scope: null };
   return env;
 }
