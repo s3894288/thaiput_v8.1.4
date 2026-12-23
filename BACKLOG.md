@@ -1,12 +1,25 @@
 # BACKLOG thaiput v8
 
+*Cập nhật khi gộp bản 8.1.9 (PR 1) vào main: gộp BACKLOG của hai nhánh, mỗi mã một dòng. **Còn 81 câu chờ anh (mục A 78, mục B 3).** Câu mới bắt đầu từ BL182. Các mục "Thay đổi" bên dưới lấy từ cả hai nhánh, mới nhất trước; số câu chờ ghi trong đó là số của từng nhánh lúc ghi (mục ghi "(lần N)" là của main, mục ghi "lần N" không ngoặc là của nhánh 8.1.9).*
+
 *Cập nhật 12/12/2026 (lần 14). **5N, 5O đã làm trên nhánh 8.1.9 (PR 1): tới lượt anh rà toàn bộ file này (anh chốt 02/11), đề xuất rà cùng lúc gộp PR 1 để rà luôn BL150 đến BL175 của nhánh đó.** Trả lời theo mã, ví dụ "BL40 theo đề xuất". Dòng đã chốt chuyển xuống mục "Đã chốt" kèm ngày.*
+
+*Cập nhật 12/12/2026 (lần 17). **Thêm BL176 đến BL181 từ bộ kế hoạch v9 mới (tài liệu, không đổi code). BACKLOG còn 61 câu chờ anh (mục A 58, mục B 3).***
+
+*Cập nhật 28/11/2026 (lần 16). **Đánh lại số để gộp được với PR #2: BL70 đến BL95 thành BL150 đến BL175 (mỗi số cộng 80), test I136, I137, I138 thành I230, I231, I232. Số câu chờ anh không đổi (55).**
+
+*Cập nhật 27/11/2026 (lần 15). **Rà lại lần 2 (26 đến 27/11): ghi chú BL156 ngày 26/11 (số điện thoại không bắt buộc), thêm 1 câu mới BL175 (giao diện 390 px bằng tiếng Anh). Trước đó, soát chéo 5R (bản 8.1.9) xong: BL167 và BL168 đã đóng, thêm 6 câu mới BL169 đến BL174. BACKLOG còn 55 câu chờ anh (mục A 52, mục B 3).** Đếm bằng cách đếm dòng bắt đầu bằng `| BL` trong mục A và mục B (mục C là việc để sau, không tính). Anh rà toàn bộ file này khi tiện (đã hẹn rà ở lượt cuối của chunk 5). Trả lời theo mã, ví dụ "BL169 theo đề xuất". Dòng đã chốt chuyển xuống mục "Đã chốt" kèm ngày.*
 
 ## Thay đổi so với bản 12/12 (lần 13)
 
 * Thêm **BL176 đến BL181** (6 câu) từ bộ kế hoạch v9 mới (`plan/KE_HOACH_V9.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`, 12/12/2026): gốc cho chunk SES, hai môi trường Claude Code, Node của CI, bảo vệ nhánh, ngày 01/03/2027 của clasp, `.gitignore` cho worktree. Hai file kế hoạch cũ (`KE_HOACH_V9_CHI_TIET.md`, `KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`) đã được ba file mới thay; BL70 đến BL85 giữ nguyên số.
 * Số: main dùng BL01 đến BL85, BL96 đến BL101; nhánh 8.1.9 dùng BL150 đến BL175; **BL176 đến BL181 dùng chung mọi nhánh** (bảng của nhánh 8.1.9 cũng có các dòng này). **Câu mới của main vẫn bắt đầu từ BL102; câu mới của kế hoạch v9 từ BL182.**
 * Tổng còn chờ: 58 câu (mục A 54, mục B 4).
+
+## Thay đổi so với bản 28/11 lần 16
+
+* Thêm **BL176 đến BL181** (6 câu) từ bộ kế hoạch v9 mới (`plan/KE_HOACH_V9.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`, 12/12/2026), cùng chữ với các dòng ở `BACKLOG.md` của main. Số: nhánh này dùng BL150 đến BL175, main dùng BL01 đến BL85 và BL96 đến BL101; BL176 đến BL181 dùng chung mọi nhánh; câu mới của nhánh này từ BL182, của main từ BL102.
+* Tổng còn chờ: 61 câu (mục A 58, mục B 3). Code không đổi (8.1.9).
 
 ## Thay đổi so với bản 28/11 (lần 12)
 
@@ -24,6 +37,11 @@
 * Thêm **BL100**: xoá 3 nhánh thừa bị proxy của phiên Claude chặn (lỗi 403), anh tự xoá. PR 2 đã đóng 28/11 sau khi gộp tài liệu.
 * Tổng còn chờ: 52 câu (mục A 48, mục B 4).
 
+## Thay đổi so với bản 27/11 lần 15
+
+* Đánh lại số BL của nhánh này để không trùng PR #2: BL70 đến BL95 thành BL150 đến BL175 (mỗi số cộng 80), áp dụng ở mọi tài liệu và mã; số câu chờ anh không đổi (55).
+* Test tích hợp I136, I137, I138 đổi thành I230, I231, I232 (cũng để không trùng PR #2).
+
 ## Thay đổi so với bản 27/11 (lần 10)
 
 * Đánh số lại 3 câu của main: BL70 thành **BL96**, BL71 thành **BL97**, BL72 thành **BL98**, vì nhánh 8.1.9 trên GitHub (PR 1) đã dùng BL70 đến BL95 cho câu khác. Số mới nối sau số cao nhất ở mọi nhánh.
@@ -37,9 +55,50 @@
 
 * Thêm BL97: repo GitHub `s3894288/thaiput_v8.1.4` lệch project (đối chiếu 27/11). Thêm BL98: repo đang Public, phải chuyển Private. Chưa sửa gì trên GitHub. Tổng còn chờ: 35 câu (mục A 31, mục B 4).
 
+## Thay đổi so với bản 15/11 lần 14
+
+* **BL156** có ghi chú thêm ngày 26/11: số điện thoại không bắt buộc (luật 16), nên học viên bỏ trống số thì dòng đậm "chỉ ghi số điện thoại" không có gì để ghi; sửa chữ dẫn tới mẫu thật (REG_RECEIVED, ADMIN_NEW_REG).
+* Thêm **BL175** (27/11): nút "Log out" xuống hai dòng và tên học viên bị cắt ở thanh trên của trang học viên, màn hình 390 px, tiếng Anh. Không chặn.
+
+## Thay đổi so với bản 14/11 lần 13
+
+* **BL167 đã đóng** (đề xuất (c) đã làm và làm thêm): menu mới **Email → Làm mới ảnh QR chuyển khoản**, và ảnh QR còn tự làm mới khi chạy menu 2 hoặc khi sửa tay 4 ô CONFIG (`BANK_QR_IMAGE`, `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER`) nhờ số phiên bản `BANK_QR_REV`. Phần còn lại ghi thành BL170.
+* **BL168 đã đóng** (đề xuất (b) đã làm): soát chéo độc lập 14 đến 15/11 (X1, X2 với 102 đột biến, ba vòng sửa, supervisor S1, S2 và vòng soát 3, cùng một lượt soát xác nhận trên commit cuối). Kết quả và danh sách lỗi: `PROGRESS.md` mục "Soát chéo và sửa (14 đến 15/11)". Việc soát tổng 2 agent của 5P trước go live vẫn còn.
+* Thêm **BL169 đến BL174**: PR #2 SES trùng số bản 8.1.5 và xung đột 12 file (BL169), giới hạn còn lại của ảnh QR (BL170), dòng CONFIG song sinh (BL171), key có ký tự vô hình ở EMAIL_TEMPLATES, CONTENT (BL172), hai cửa sổ hẹp của email tóm tắt nâng cấp (BL173), một cuộc đua còn lại khi bấm menu 1 hai lần sát nhau (BL174; kết luận soát xác nhận cuối: ĐẠT).
+* **BL156 vẫn mở** (nhắc): không chặn kỹ thuật nhưng chữ chuyển khoản tự mâu thuẫn làm học viên bối rối; nên trả lời trước 5P.
+* Mục D thêm các việc cần kiểm trên Google thật rút ra từ soát chéo.
+* BL169 nên quyết sớm nhất (trước khi merge bất kỳ nhánh nào vào `main`).
+
+## Thay đổi so với bản 12/11 lần 12
+
+* 5R xong (bản 8.1.9, 14/11/2026): gộp dòng trùng key ở EMAIL_TEMPLATES và CONTENT, khung chuyển khoản mới có ô mã QR (CONFIG `BANK_QR_IMAGE`), tăng tốc tải trang, tóm tắt thay đổi sau mỗi lần nâng cấp (tab RELEASE_LOG).
+* Thêm BL156 đến BL168: 1 mâu thuẫn chữ chuyển khoản (BL156), 8 đề xuất tăng tốc từ lượt kiểm toàn bộ đường tải (BL157 đến BL164), 2 điểm hành vi cũ của menu 1 nay đã ghi trong tóm tắt nâng cấp (BL165, BL166), 1 giới hạn ảnh QR (BL167) và 1 việc chưa làm của 5R (BL168: soát chéo 2 agent).
+* Mục D thêm các việc cần kiểm trên Google thật cho 5R.
+* Các câu BL157 đến BL164 đều là tối ưu, không câu nào chặn go live; BL156 và BL168 nên trả lời trước 5P.
+
 ## Thay đổi so với bản 02/11 (lần 8)
 
 * Thêm BL96: admin không mở được giờ rảnh hộ tutor, nên "Đặt thay" không xếp được buổi vào giờ tutor chưa mở. Chưa đổi code. Tổng còn chờ: 33 câu (mục A 29, mục B 4).
+
+## Thay đổi so với bản 07/11 lần 11
+
+* Soát lại plan 5J đến 5P bằng 2 sub agent trước go live: tìm ra 2 mục có tên trong plan mà chưa làm, nay đã làm ở bản 8.1.8 (bảng màu trong Hướng dẫn vận hành; viền đỏ đúng ô nhập sai).
+* **BL22 đã làm** (viền đỏ đúng ô nhập sai), chuyển xuống "Đã chốt". Mục B còn 3 câu.
+
+## Thay đổi so với bản 05/11 lần 10
+
+* 5N xong (bản 8.1.7): BL13 đã làm theo đề xuất (b), chờ anh duyệt. Soát chéo 5N đề ra 4 câu mới: BL152 đến BL155.
+* **5N, 5O đã xong: đến lượt anh rà toàn bộ BACKLOG** (đã hẹn sau 5N, 5O).
+
+## Thay đổi so với bản 05/11 lần 9
+
+* 5O xong cả khung email (bản 8.1.6): BL09 phần code đã làm (khung mới vẫn kèm bản chữ thuần cho ứng dụng không hỗ trợ); còn bước gửi thử tới Gmail web, Gmail điện thoại, Outlook là việc của admin trên STAGING.
+* Thêm BL151 (chữ trong ảnh banner trang chủ).
+
+## Thay đổi so với bản 02/11 lần 8
+
+* 5O phần giao diện web xong (bản 8.1.5, theo ảnh thương hiệu): BL08 ghi "đã làm phần web, chờ anh duyệt". Phần email của 5O (khung `emailWrap_` mới, gửi thử Gmail web, Gmail điện thoại, Outlook — BL09) chưa làm.
+* Thêm BL150 (tài liệu thiết kế viết lại, chờ anh duyệt).
 
 ## Thay đổi so với bản 01/11 lần 7
 
@@ -108,12 +167,6 @@
 | BL85 | `test/unit.js` viết lại 10/11 vì bản gốc không lên repo. (a) giữ bản viết lại; (b) anh gửi `TEST_BUNDLE.txt`, coder gộp test bản gốc có mà bản mới thiếu. Ghi chú 28/11: main dùng bản GỐC `test/unit.js` (khôi phục từ project 27/11); bản viết lại chỉ còn ở `handoff/EMAIL_SES_RESEND/02_test_unit_js.patch`. Việc còn lại: so hai bản, thêm vào bản gốc test nào bản viết lại có mà bản gốc thiếu. | (b) nếu còn file, không thì (a) | Không chặn |
 | BL100 | Nhánh thừa trên repo. Đã xong: anh tự xoá `dong-bo-27-11` (PR 3, đã gộp) và `gop-814-28-11` (PR 4, đã gộp) ngày 05/12. Còn `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng; tài liệu đã gộp vào main; code SES chỉ còn trong nhánh này và `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch`). Anh chốt 12/12: giữ tới khi anh ra lệnh. Phiên Claude trên đám mây không xoá được nhánh (proxy chặn, lỗi 403); Claude Code trên máy anh thì xoá được. Nhánh đích hiện tại: `main`, `Merge-814-at-28Nov`, `claude/wizardly-gates-8xzfbn`, `backup_pr1` (bản sao PR 1 anh tạo) | Xoá sau khi quyết BL80 (SES): nếu không dùng SES thì bản vá trong `handoff/` vẫn giữ được code | Khi anh ra lệnh |
 | BL101 | Lộ trình bước 1 (anh chốt 12/12): thử bản 8.1.9 của PR 1 trên STAGING; xanh hết thì gộp vào main (main thành 8.1.9). Đã chạy lại test PR 1 ngày 12/12: 34/34, 46/46, 228/228, 71/71, 2/2, `dist/` trùng `src/`. Thử gộp trên giấy: không xung đột ở `src/`, `test/`; xung đột 8 file tài liệu và CI (`.github/workflows/test.yml`, `.gitignore`, `BACKLOG.md`, `CLAUDE.md`, `HUONG_DAN_VAN_HANH.md`, `PROGRESS.md`, `README.md`, `THIET_KE_GIAO_DIEN.md`). Thứ tự: hỏi STAGING đang chạy bản nào (8.0.10 thì lên 8.1.4 trước); nâng 8.1.4 lên 8.1.9 theo `HUONG_DAN_PHAT_HANH.md` mục 3A của nhánh PR 1; kiểm các mục chỉ kiểm được trên Google thật (`PROJECT_MEMORY.md` mục 5); quyết BL156, BL174, BL169 của nhánh PR 1; gộp qua PR. Chi tiết: `PROJECT_MEMORY.md` mục 3 và mục 5 | Làm theo thứ tự trên; gộp xong rà BACKLOG hai nhánh cùng lúc | Trước kế hoạch v9 |
-| BL176 | Chunk email SES (5S) làm trên gốc nào. Bản vá `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch` áp được lên 8.1.4 nhưng `git apply --check` hỏng trên 8.1.9 (`src/Config.gs`, `test/gas_mock.js`, `test/integration.js`; kiểm 12/12/2026). Số 8.1.5 đến 8.1.9 đã dùng cho 5O, 5N, vá 8.1.8, 5R của PR 1. (a) Viết lại SES trên gốc 8.1.9 sau khi PR 1 gộp (BL101), số bản sau 8.1.9 (đề xuất 8.1.10), dùng bản vá làm đặc tả; (b) áp bản vá lên main 8.1.4 ngay (bản 8.1.5, trùng số với 5O của PR 1, xung đột khi gộp PR 1 sau đó) | (a) | 5S (cùng BL80, BL101) |
-| BL177 | Hai môi trường chạy Claude Code (`plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`): (a) cloud là mặc định, local cho việc cần xoá nhánh, đổi cài đặt repo, `clasp push` STAGING, MCP riêng, worktree song song; (b) chỉ dùng cloud; (c) chuyển hẳn sang local | (a) | v9 S0 |
-| BL178 | CI `.github/workflows/test.yml` đang dùng Node 20, đã hết hỗ trợ từ 24/03/2026 (nodejs.org, trang previous releases); `package.json` ghi `engines.node >= 18`; hướng dẫn máy anh dùng Node 22. (a) nâng CI lên Node 22 (sửa một dòng, chạy lại `npm test` trên Actions); (b) giữ Node 20 | (a) | Không chặn |
-| BL179 | Bảo vệ nhánh trên GitHub (việc của anh, phiên cloud không làm được vì proxy chặn, BL100): (a) bật Settings, Rules, Rulesets, Restrict deletions cho `main`, `Merge-814-at-28Nov`, `backup_pr1`, và Settings, General, Automatically delete head branches; (b) không bật | (a) | Không chặn |
-| BL180 | clasp: README `github.com/google/clasp` ghi OAuth client mặc định "will be disabled on March 1st, 2027" và khuyên dùng Client ID riêng; chưa rõ có áp cho `@google/clasp@2.4.2` mà `package.json` dùng. (a) kiểm `npm run clasp:login` và `clasp:push` trước 01/03/2027; lỗi thì tạo Client ID riêng hoặc nâng clasp; (b) chờ tới khi lỗi | (a) | Trước 01/03/2027 |
-| BL181 | Thêm dòng `.claude/worktrees/` vào `.gitignore` của repo, vì `claude --worktree` tạo worktree ở đó và tài liệu Claude Code khuyên ignore. (a) thêm (sửa repo, cần anh duyệt); (b) không | (a) | Không chặn |
 | BL60 | Số điện thoại nước ngoài gõ không có + và mã nước (ví dụ số Thái `081 234 5678`) bị hiểu là số Việt Nam và lưu `+84812345678`, có link Zalo sai người. (a) giữ, gợi ý trên form đã ghi "số nước ngoài ghi + và mã nước"; (b) chỉ chuẩn hoá khi bắt đầu bằng 0 hoặc +84 hoặc 84 và đủ 10 hay 11 số | (a) | 5Q (rà) |
 | BL61 | Gói giá 0 chỉ đăng ký qua Zalo: nếu TRIAL để giá 0 thì Trial thành chỉ qua Zalo. Bản cài mới có giá mặc định 0, menu 2 báo LƯU Ý (không phải LỖI). (a) giữ LƯU Ý; (b) báo LỖI khi mọi gói đang bán đều giá 0 | (a) | 5Q (rà) |
 | BL62 | Khoá tutor huỷ giờ rảnh tương lai; mở khoá không tự mở lại giờ rảnh (tutor mở lại trên trang). (a) giữ; (b) mở khoá tự mở lại các giờ đã huỷ khi khoá mà còn ở tương lai | (a) | 5Q (rà) |
@@ -133,9 +186,39 @@
 | BL04 | Khoá tutor còn buổi sắp tới: (a) tự đổi tutor, không đổi được thì huỷ và bù; (b) chặn khoá | (a), có xem trước | 5L (đã làm theo đề xuất ở 5L, chờ duyệt ở 5Q) |
 | BL05 | Ngoài "Chuyển dữ liệu từ v6", mục menu nào bỏ hẳn? | Không xoá thêm, chỉ gom vào "Công cụ kỹ thuật" | 5K (đã làm theo đề xuất ở 5K, chờ duyệt ở 5Q) |
 | BL06 | Gói giá 0: (a) vẫn chọn được trong form, kèm nút Zalo; (b) không chọn được, chỉ nút Zalo | (b) | 5K (đã làm theo đề xuất ở 5K, chờ duyệt ở 5Q) |
-| BL08 | Thiết kế đen trắng, có đổ bóng, đảo quyết định 19/10. Gửi lại ảnh tham chiếu nếu cần | Đổi theo yêu cầu 29/10 | 5O |
+| BL08 | Thiết kế đen trắng, có đổ bóng, đảo quyết định 19/10. Gửi lại ảnh tham chiếu nếu cần | Đổi theo yêu cầu 29/10 | 5O (phần web đã làm 05/11 theo ảnh thương hiệu, bản 8.1.5, chờ anh duyệt trên STAGING) |
+| BL150 | `THIET_KE_GIAO_DIEN.md` viết lại theo bản 5O (file gốc tả bản 19/10 không còn đúng; hơi ngoài phạm vi "chỉ Styles.html" của kế hoạch). (a) giữ file đã cập nhật; (b) bỏ file, chỉ giữ chú thích đầu Styles.html | (a) | Tuần này (rà) |
+| BL151 | Ảnh banner trang chủ (anh đưa 05/11) có chữ "THAIPUT LUYỆN NÓI TIẾNG THÁI 1-1 với người Thái Lan" tiếng Việt cố định, đứng ngay trên h1 cùng ý; người xem tiếng Anh (nút EN) vẫn thấy chữ Việt trong ảnh. (a) giữ nguyên (ảnh là nhận diện); (b) cắt ảnh chỉ lấy phần minh hoạ, bỏ khối chữ, h1 lo thông điệp; (c) 2 bản ảnh VI và EN (nặng thêm ~80KB) | (a), đã làm | Tuần này (rà) |
 | BL09 | Email hiện bản phẳng ở Outlook và ứng dụng không hỗ trợ màu chuyển, đổ bóng | Chấp nhận | 5O |
-| BL13 | Màu vàng "Vắng học viên": (a) bỏ; (b) giữ tới khi admin chọn "Đã xử lý" | (b) | 5N |
+| BL13 | Màu vàng "Vắng học viên": (a) bỏ; (b) giữ tới khi admin chọn "Đã xử lý" | (b) | 5N (đã làm theo đề xuất ở 8.1.7, chờ duyệt) |
+| BL152 | Buổi Vắng học viên (vàng) và Không hoàn thành (đỏ) có TRƯỚC 8.1.7 vẫn tô màu sau nâng cấp (như 8.1.6, không phải lỗi mới), admin phải chọn "Đã xử lý" từng dòng. (a) giữ; (b) bước chuyển dữ liệu một lần: đánh dấu đã xem mọi buổi Vắng học viên cũ hơn 7 ngày (không đụng Không hoàn thành, luật 55 cần admin làm rõ); (c) mục menu đánh dấu hàng loạt | (b) | Tuần này (rà) |
+| BL153 | Màu đỏ STUDENT_PACKAGES "chờ admin cộng tay" dựa vào thông báo COMP_ON_EXPIRED CHƯA ĐỌC: bấm "Đã đọc hết" hoặc mở thông báo trên web là hết đỏ dù chưa cộng ngày. (a) giữ, hướng dẫn ghi "cộng xong mới đánh dấu đã đọc"; (b) cột hệ thống mới `comp_pending_days`: đỏ theo dữ liệu, hết khi admin sửa `comp_days_admin` (bỏ được công thức đọc tab NOTIFICATIONS) | (b) ở 5P | Tuần này (rà) |
+| BL154 | Huỷ bởi admin một buổi KẸT Chờ đổi tutor (lỗi phía trường): luôn Huỷ bởi admin (không trừ lượt, được bù), kể cả sau mốc huỷ muộn 15:00 hôm trước (ngoại lệ của luật huỷ muộn ở 5M). (a) giữ; (b) vẫn xét mốc | (a), đã làm | Tuần này (rà) |
+| BL155 | Màu vàng "còn N ngày" chép số EXPIRY_NOTICE_DAYS vào công thức: đổi CONFIG thì chạy lại menu 1 mới đổi màu; công thức dùng ngày thật (TODAY), không theo giờ giả lập SIM_NOW trên STAGING. (a) giữ, ghi hướng dẫn; (b) sửa ô CONFIG đó thì tự tô lại | (a) | Tuần này (rà) |
+| BL156 | Chữ chuyển khoản tự mâu thuẫn: dòng đậm trên form nay ghi "chỉ ghi số điện thoại của bạn", nhưng sau khi gửi, web (key `h.done_code`, `s.renew_done_code`) và email REG_RECEIVED còn nói "Mã nội dung chuyển khoản của bạn:" kèm mã, email REG_RECEIVED (chữ mặc định) ghi "Nội dung chuyển khoản của bạn: {{transfer_code}}", email ADMIN_NEW_REG cho admin cũng hiện mã đó. Học viên có thể chuyển khoản theo mã thay vì số điện thoại. (a) giữ cả hai; (b) đổi các chữ đó thành "mã đăng ký" chỉ để tham khảo, không nói là nội dung chuyển khoản; (c) bỏ `transfer_code` khỏi chữ học viên thấy, chỉ admin còn thấy | (b). Bản admin đang chạy đã tự đổi tên thành "mã đăng ký" ở REG_RECEIVED (theo ảnh chụp tab), nên đổi chữ mặc định cho khớp | Trước 5P. **Nhắc 15/11:** vẫn mở; không chặn kỹ thuật, nhưng học viên đọc hai chỉ dẫn khác nhau (số điện thoại và mã nội dung) có thể chuyển khoản sai nội dung. **Thêm 26/11:** số điện thoại không bắt buộc (luật 16: `normalizePhone_` không bao giờ từ chối, ô trống lưu trống), nên học viên bỏ trống số điện thoại thì dòng đậm "chỉ ghi số điện thoại" không có gì để ghi; khi quyết BL156 cần chọn luôn nội dung chuyển khoản cho người không có số (ví dụ email đăng ký hoặc mã đăng ký) |
+| BL157 | Ảnh bìa trang chủ nặng khoảng 74 KB trên khoảng 125 KB tải lần đầu (59 phần trăm). (a) giữ; (b) nén lại ở rộng 800 px (nhẹ hơn khoảng 30 đến 40 KB, hơi mềm hơn trên điện thoại); (c) đưa ảnh lên Drive như ảnh QR, tải sau | (a) tới khi đo trên Google thật; nếu chậm thì (b) | Không (tối ưu) |
+| BL158 | Trang chủ cần 1 lượt gọi máy chủ (`apiPublicInfo`: gói, ngân hàng) sau khi tải. (a) giữ; (b) nhúng thông tin công khai vào trang đầu để khỏi gọi thêm (nhanh hơn khoảng 0,4 đến 1,5 giây); giá hoặc ngân hàng admin sửa có thể hiện trễ vài phút trừ khi sửa PACKAGES cũng làm mới bộ nhớ đệm | (a) tới khi đo; (b) nếu số đo thấy chậm | Không (tối ưu) |
+| BL159 | Bộ nhớ đệm CONFIG 60 giây và CONTENT 300 giây hết hạn nhanh nên giờ vắng khách hay phải đọc lại Sheets. (a) giữ; (b) kéo dài khoảng 10 và 30 phút, làm mới khi sửa Sheets (tiết kiệm 0,4 đến 0,9 giây mỗi lượt vào giờ vắng); đổi luật 41, sửa bằng script phải chạy menu làm mới | (a) | Không (tối ưu) |
+| BL160 | Bộ nhớ đệm danh sách slot đặt theo phút nên gần như luôn trượt khi ít khách. (a) giữ; (b) làm lại: nhớ danh sách và áp hạn đặt lúc đọc | (a) | Không (tối ưu) |
+| BL161 | `SESSION_CACHE_SECONDS` 120 giây: phiên bị hỏi lại Sheets sau mỗi 2 phút. (a) giữ 120; (b) 900 hoặc 3600 (nhanh hơn, nhưng sửa tay tab AUTH có hiệu lực trễ tới chừng đó; thoát mọi thiết bị qua web vẫn tức thì, luật 35) | (a) | Không (tối ưu) |
+| BL162 | Gửi email link đăng nhập đang nằm TRONG khoá, trái ý luật 5 (việc chậm đăng ký ra sau khoá). (a) giữ; (b) chuyển ra ngoài khoá (nhanh hơn 0,5 đến 1,5 giây, nhả khoá sớm); cần quyết cách đóng dấu chống xin lại và dạng nhật ký | (b) ở 5P | Không (tối ưu) |
+| BL163 | Đo tốc độ (METRICS) ghi cả API đọc: (a) giữ; (b) chỉ lấy mẫu một phần API đọc để nhẹ hơn | (a) | Không (ưu tiên thấp) |
+| BL164 | Mã trang quản trị được gửi cho mọi người dùng (học viên, tutor cũng tải). (a) giữ; (b) chỉ gửi mã quản trị cho admin | (a) | Không (ưu tiên thấp) |
+| BL165 | Menu 1 thay TOÀN BỘ luật tô màu của 5 tab NOTIFICATIONS, REGISTRATIONS, AVAILABILITY, BOOKINGS, STUDENT_PACKAGES: luật admin tự thêm bằng tay ở các tab này mất sau mỗi lần chạy (hành vi cũ từ 5N; nay ghi rõ trong tóm tắt nâng cấp). (a) giữ và nhắc admin ở hướng dẫn; (b) giữ lại luật lạ (không phải của hệ thống) | (a) | 5P |
+| BL166 | `removeLegacyPackage_` chạy ở MỖI lần menu 1: dòng PACKAGES có mã `LEGACY` mà chưa học viên nào dùng sẽ bị xoá, kể cả khi admin cố ý thêm lại gói tên đó. (a) giữ; (b) chỉ chạy một lần (đánh dấu bước chuyển dữ liệu) | (b) | 5P |
+| BL169 | Draft PR #2 (nhánh `claude/hopeful-galileo-xa1dv9`, "8.1.5 gửi email qua Amazon SES", liên quan BL31 và ô `MAIL_DAILY_CAP` của BL69) xung đột với nhánh 8.1.9 này ở 12 file: `.github/workflows/test.yml`, `.gitignore`, `BACKLOG.md`, `HUONG_DAN_PHAT_HANH.md`, `HUONG_DAN_VAN_HANH.md`, `PROGRESS.md`, `README.md`, `dist/Code.gs`, `package.json`, `src/Config.gs`, `test/integration.js`, `test/unit.js` (đã kiểm bằng `git merge-tree`), và cũng ghi `VERSION: '8.1.5'`, trùng số với bản 8.1.5 (giao diện đen trắng) của nhánh này. Nhánh nào vào `main` trước? (a) nhánh này (8.1.9) vào trước, nhánh SES rebase lên rồi đổi số bản thành 8.2.0 hoặc số trống kế tiếp (kèm mục `RELEASE_NOTES_` và baseline); (b) nhánh SES vào trước, đánh lại số bản của nhánh này; (c) để SES tới sau go live. **Cập nhật 28/11:** anh đã quyết từng file; đây là phần của nhánh này (PR #1, 8.1.9). (1) `.github/workflows/test.yml`: giữ bản nhánh này, chỉ thêm `cache: npm`; khi gộp vẫn còn xung đột hai file khác nhau (add/add). (2) `.gitignore`: chưa xử lý, còn xung đột. (3) `package.json`: nhánh này giữ 8.1.9. (4) `src/Config.gs`: giữ 8.1.9, không thêm khoá SES (`MAIL_FROM_ADDRESS`, `MAIL_DAILY_CAP`); còn xung đột ở dòng số bản. (5) `dist/Code.gs`: chưa xử lý, còn xung đột (dựng lại bằng build khi gộp). (6, 9, 10) `README.md`, `HUONG_DAN_PHAT_HANH.md`, `HUONG_DAN_VAN_HANH.md`: giữ nguyên; không coi là xung đột cần xử lý vì SES chỉ là phương án đề xuất chưa được duyệt ở PR #2. (7) `PROGRESS.md`: chunk SES ở PR #2 đổi tên thành 5S (làm trên nhánh PR #2 cùng đợt 28/11), chunk 5R của nhánh này giữ tên. (8) `BACKLOG.md`: BL70 đến BL95 của nhánh này đánh lại thành BL150 đến BL175 (mỗi số cộng 80); BL01 đến BL69 (có trước khi hai nhánh tách) và số BL của PR #2 giữ nguyên. (11) `test/integration.js`: test I136 đến I138 của nhánh này đánh lại thành I230 đến I232; không đụng test SES. (12) `test/unit.js`: giữ file gốc của nhánh này (khôi phục từ lịch sử git), file viết lại của PR #2 không cần. Ba va chạm liên quan SES (hai khoá CONFIG mới, quyền `script.external_request`, test SES): bỏ qua theo quyết định của anh. Đo lại bằng `git merge-tree --write-tree --name-only` với đầu nhánh PR #2 là `4e231d7` (trước khi nhánh đó đổi tên chunk SES): vẫn còn 12 file xung đột, đúng danh sách ở đầu câu hỏi này (`.github/workflows/test.yml`, `.gitignore`, `BACKLOG.md`, `HUONG_DAN_PHAT_HANH.md`, `HUONG_DAN_VAN_HANH.md`, `PROGRESS.md`, `README.md`, `dist/Code.gs`, `package.json`, `src/Config.gs`, `test/integration.js`, `test/unit.js`). Đo trên đầu nhánh này `32cd310` và trên bản làm việc đã đánh lại số (chưa commit), cùng kết quả; việc đánh lại số chưa làm số file giảm vì hai nhánh vẫn cùng sửa các file này. Đo cả với bản PR #2 đã đổi tên chunk SES thành 5S: vẫn đúng 12 file trên. **Lưu ý khi gộp (28/11):** không có cách gộp PR #2 mà chỉ lấy phần không phải SES. Gộp nhánh là kéo vào TOÀN BỘ mã SES không báo xung đột: `src/MailTransport.gs` (gửi qua SES, tự gửi lại bằng GmailApp), `src/Setup.gs` (menu 2 kiểm SES), hai khoá `MAIL_FROM_ADDRESS`, `MAIL_DAILY_CAP` trong `src/Config.gs` và quyền `script.external_request` trong `appsscript.json` (anh phải cấp quyền lại khi dán bản mới). Vì SES chưa được duyệt: KHÔNG gộp PR #2 vào nhánh này hay vào `main` cho tới khi anh duyệt SES. Khi duyệt: lấy số bản mới sau 8.1.9, thêm mục `RELEASE_NOTES_` cho hai khoá mới, ghi lại baseline, sửa các test nâng cấp đếm khoá mới (thử gộp 27/11: 11 test đỏ, đều do hai khoá này), và đổi các câu tài liệu nói `appsscript.json` không đổi từ 8.1.4. Tên chunk 5S đã thuộc về SES: chunk kế tiếp của nhánh này không dùng tên 5S. | (a). Nhánh này đã soát chéo và có bài thử nâng cấp 8.1.4 lên 8.1.9; SES là tính năng mới chưa chạy thật | Trước khi merge bất kỳ nhánh nào |
+| BL170 | Ảnh QR cũ còn tới 6 giờ mỗi khi anh thay nội dung file ảnh dưới cùng link mà sau đó không chạy menu 2, menu Làm mới ảnh QR hay sửa tay một trong 4 ô CONFIG liên quan; trường hợp dễ gặp nhất: anh sửa tài khoản ngân hàng trước (sửa tay `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` làm mới ngay), RỒI MỚI thay nội dung file ảnh dưới cùng link mà không chạy menu 2 hay menu Làm mới ảnh QR. (a) giữ, hướng dẫn "thay file xong thì chạy menu Làm mới ảnh QR" (đã ghi ở menu 2 và hướng dẫn); (b) cho `apiBankQr` kiểm ngày cập nhật cuối của file Drive tối đa mỗi 5 phút và tự làm mới khi thấy đổi (tốn hạn mức Drive, chưa đo) | (a); làm (b) nếu anh thấy dễ quên | Không |
+| BL171 | Hai dòng CONFIG chỉ khác nhau ở dấu cách hoặc ký tự vô hình, mà giá trị anh nhập nhiều khả năng nằm ở dòng KHÔNG có hiệu lực (dòng đang có hiệu lực, thường là dòng cuối, đang mang mặc định hoặc trống; nếu có dòng khoá sạch và dòng ký tự vô hình nằm sau nó thì dòng khoá sạch mới được dùng). Hiện chỉ BÁO (menu 1, menu 2, RELEASE_LOG, email) kèm cách sửa tay. (a) giữ chỉ báo; (b) thêm sửa tự động hẹp: chỉ khi dòng có hiệu lực là mặc định hoặc trống VÀ dòng kia có giá trị khác mặc định, chép giá trị sang dòng có hiệu lực, ghi nhật ký, vẫn không xoá dòng | (a): tự đổi giá trị đang chạy (có thể là khoá bí mật, số tài khoản) mà không hỏi rủi ro hơn là báo; hiếm gặp | Không |
+| BL172 | Key có ký tự vô hình (U+200B, U+200C, U+200D, U+2060, U+FEFF) ở EMAIL_TEMPLATES và CONTENT chỉ được cắt khoảng trắng hai đầu, chưa chuẩn hoá như khoá CONFIG; hai key trông giống nhau nhưng khác ký tự vô hình bị coi là hai key khác, menu 2 không báo. (a) giữ; (b) dùng cùng hàm chuẩn hoá `cfgKeyNorm_` cho hai tab | (a) tới khi thấy trường hợp thật trên file của anh; (b) nếu menu 1 trên file thật còn để lại cặp trùng | Không |
+| BL173 | Email tóm tắt nâng cấp: có hai trường hợp hẹp mà anh thấy thông báo `MAIL_FAILED` nói "có thể đã hoặc chưa gửi" (tóm tắt luôn nằm ở tab RELEASE_LOG), không bao giờ hai email từ một bản ghi tóm tắt (bấm menu 1 hai lần thật sát nhau thì khác, xem BL174). (1) Lượt chạy bị ngắt từ lúc nhận việc gửi tới lúc Google nhận thư: anh KHÔNG nhận email (9 điểm liền nhau trong mỗi ma trận cắt ngang, theo test I197 và I198). (2) Bị ngắt ngay SAU khi Google nhận thư, trước khi bản ghi đánh dấu đã gửi: anh nhận email NHƯNG vẫn có thông báo đó, và dòng MAIL_LOG của email không bao giờ được ghi (4 điểm liền nhau; chỉ lệch số đếm hạn mức email trong ngày). Hai lượt chạy cùng lúc cũng có thể báo thông báo dù email của lượt kia đã đi. (a) chấp nhận; (b) thêm hạn thuê theo giờ: sau N phút mà dấu "đang gửi" chưa xong thì cho gửi lại (có thể trùng một email, đổi lại hiếm khi thiếu) | (a): tóm tắt luôn còn ở RELEASE_LOG và thông báo; thiếu một email hay lệch một dòng đếm hạn mức tốt hơn gửi trùng | Không |
+| BL174 | Cuộc đua còn lại khi nâng cấp, thấp và không chặn, có từ trước đợt 5R, do soát xác nhận cuối tìm ra: hai lượt menu 1 bấm cách nhau trong khoảng 6 lời gọi dịch vụ (trước lúc phiên bản được ghi nhận) đều có thể giao tóm tắt, nên anh nhận 2 email, 2 thông báo `RELEASE_NOTES` và RELEASE_LOG gấp đôi; dữ liệu nghiệp vụ không bị ảnh hưởng. Supervisor đánh giá gần như không thể xảy ra trên Google thật. (a) giữ nguyên, chỉ dặn: **bấm menu 1 một lần, chờ hộp thoại** (đã ghi ở `PROGRESS.md` mục "Việc của admin" và `HUONG_DAN_PHAT_HANH.md` mục 3A.1); (b) làm chặt: niêm phong bản ghi trong khoá và đọc lại `APP_VERSION_LAST` ngay trong khoá đó (thay đổi nhỏ, cần thêm một vòng soát) | (a): rủi ro rất thấp, tóm tắt trùng không làm hỏng dữ liệu; làm (b) nếu sau này muốn gỡ hẳn | Không |
+| BL175 | Giao diện điện thoại 390 px bằng tiếng Anh (phát hiện 27/11 khi dựng thật bằng Playwright): ở thanh trên của trang học viên, nút "Log out" xuống hai dòng và tên học viên bị cắt bớt (luật CSS `.topbar-right .who` trong `src/ui/Styles.html`, `max-width: 14ch`). Không mất chức năng, chỉ xấu. (a) giữ tới 5P (soát giao diện tổng); (b) sửa ngay: `.topbar-right .btn { white-space: nowrap }` và `.topbar-right .who { min-width: 0 }`, rồi kiểm lại 5 trang ở 390 px và 900 px, hai ngôn ngữ | (a) | Không |
+| BL176 | Chunk email SES (5S) làm trên gốc nào. Bản vá `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch` áp được lên 8.1.4 nhưng `git apply --check` hỏng trên 8.1.9 (`src/Config.gs`, `test/gas_mock.js`, `test/integration.js`; kiểm 12/12/2026). Số 8.1.5 đến 8.1.9 đã dùng cho 5O, 5N, vá 8.1.8, 5R của PR 1. (a) Viết lại SES trên gốc 8.1.9 sau khi PR 1 gộp (BL101), số bản sau 8.1.9 (đề xuất 8.1.10), dùng bản vá làm đặc tả; (b) áp bản vá lên main 8.1.4 ngay (bản 8.1.5, trùng số với 5O của PR 1, xung đột khi gộp PR 1 sau đó) | (a) | 5S (cùng BL80, BL101) |
+| BL177 | Hai môi trường chạy Claude Code (`plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`): (a) cloud là mặc định, local cho việc cần xoá nhánh, đổi cài đặt repo, `clasp push` STAGING, MCP riêng, worktree song song; (b) chỉ dùng cloud; (c) chuyển hẳn sang local | (a) | v9 S0 |
+| BL178 | CI `.github/workflows/test.yml` đang dùng Node 20, đã hết hỗ trợ từ 24/03/2026 (nodejs.org, trang previous releases); `package.json` ghi `engines.node >= 18`; hướng dẫn máy anh dùng Node 22. (a) nâng CI lên Node 22 (sửa một dòng, chạy lại `npm test` trên Actions); (b) giữ Node 20 | (a) | Không chặn |
+| BL179 | Bảo vệ nhánh trên GitHub (việc của anh, phiên cloud không làm được vì proxy chặn, BL100): (a) bật Settings, Rules, Rulesets, Restrict deletions cho `main`, `Merge-814-at-28Nov`, `backup_pr1`, và Settings, General, Automatically delete head branches; (b) không bật | (a) | Không chặn |
+| BL180 | clasp: README `github.com/google/clasp` ghi OAuth client mặc định "will be disabled on March 1st, 2027" và khuyên dùng Client ID riêng; chưa rõ có áp cho `@google/clasp@2.4.2` mà `package.json` dùng. (a) kiểm `npm run clasp:login` và `clasp:push` trước 01/03/2027; lỗi thì tạo Client ID riêng hoặc nâng clasp; (b) chờ tới khi lỗi | (a) | Trước 01/03/2027 |
+| BL181 | Thêm dòng `.claude/worktrees/` vào `.gitignore` của repo, vì `claude --worktree` tạo worktree ở đó và tài liệu Claude Code khuyên ignore. (a) thêm (sửa repo, cần anh duyệt); (b) không | (a) | Không chặn |
 
 ## B. Câu hỏi cũ chưa thấy trả lời
 
@@ -143,7 +226,6 @@
 |---|---|---|---|
 | BL20 | Giám sát trang health: (A) Google Cloud; (B) UptimeRobot khoảng 9 đến 10 USD/tháng; (C) Better Stack; (D) chưa giám sát | mục `TU_VAN_GIAM_SAT_16_10.md` trong `archive/TU_VAN_VA_KIEN_TRUC.md` | B cho PRODUCTION |
 | BL21 | "Vắng học viên" báo admin ngay bằng email (đổi NOTIFY_RULES, không cần code) hay giữ email tổng hợp 21 giờ | Trả lời 22/10 | Giữ tổng hợp |
-| BL22 | Form đăng ký: viền đỏ đúng ô nhập sai | Soát giao diện 20/10 | Làm ở 5O |
 | BL23 | Tutor không dùng Gmail vào thẳng Meet: (1) mở Meet cho người chưa đăng nhập; (2) tutor tạo tài khoản Google bằng email đang có; (3) cấp Workspace | Chat tên miền 22/10 | (1) ngay, (2) song song |
 
 ## C. Việc để sau
@@ -165,6 +247,21 @@
 * Thêm, xoá tab thử: nhật ký ghi đúng tên tab.
 * Đo tốc độ.
 * Vùng tô màu khi tab tự thêm hàng (sửa ở 5N).
+* **Mới ở 5R (bản 8.1.9):**
+  * Drive: web đọc đúng file ảnh QR bằng tài khoản chạy hệ thống; menu 2 báo "BANK_QR_IMAGE hợp lệ" với ảnh thật, báo LỖI đúng với link sai, file ở thùng rác, file quá 300 KB;
+  * quét thử mã QR bằng ứng dụng ngân hàng thật trên điện thoại, ở cả hai cỡ (200 px trên điện thoại, 184 px trên máy tính), trang đăng ký lẫn gia hạn; kiểm ô trống thì không hiện khung QR;
+  * bộ nhớ đệm mảnh dưới 100 KB: ảnh gần 300 KB vẫn hiện; đổi link thì ảnh mới hiện ngay;
+  * nâng cấp thật 8.1.4 lên 8.1.9: tóm tắt trong hộp thoại menu 1, tab RELEASE_LOG, email "Tóm tắt cập nhật" tới `ADMIN_EMAIL`; chạy lại menu 1 khi đã giao đủ thì im lặng (chỉ thêm một dòng `SETUP_RUN` ở nhật ký; lần chạy lại đầu tiên còn có thể nâng mốc mã thông báo ở META cho kịp lượt trước, I155);
+  * trên file Sheets thật: EMAIL_TEMPLATES và CONTENT mỗi key đúng một dòng sau menu 1; chữ gửi đi đúng là chữ admin đã sửa (ví dụ thân REG_RECEIVED tiếng Anh bắt đầu "Thaiput received"); nguồn gốc các cặp dòng trùng đứng cạnh nhau mới giải thích một phần;
+  * tốc độ: đo bằng menu **Đo tốc độ** trước và sau khi dán 8.1.9 (số tăng tốc ở PROGRESS.md mới là ước lượng).
+* **Mới ở soát chéo 5R (15/11), chỉ mới kiểm trong bộ mô phỏng Node:**
+  * link font nạp không chặn (`onload`) chạy đúng trong khung HtmlService của trang thật;
+  * `setProperties` của Script Properties có ghi nguyên tử nhiều khoá không (bản ghi giao tóm tắt `RELEASE_PENDING` cùng dấu phiên bản dựa vào đó);
+  * tranh chấp khoá thật và giới hạn 6 phút của menu 1 (ma trận cắt ngang và xen kẽ hai lượt chạy chỉ chạy trên khoá mô phỏng);
+  * ô bắt đầu bằng `=`, `+`, `-`, `@` ở CONTENT và EMAIL_TEMPLATES còn là chữ sau khi `purgeRows_` ghi lại tab lúc menu 1 gộp key trùng;
+  * sắp xếp hoặc xoá dòng ở tab CONFIG có kích hoạt trigger sửa tay không, và có làm mới ảnh QR không;
+  * email "Tóm tắt cập nhật" hiển thị ra sao ở Gmail web, Gmail điện thoại, Outlook (cả khối "Cần bạn xem" màu đỏ);
+  * chạy code 8.1.4 trên database đã nâng lên 8.1.9 (quay lui code): chưa có test, theo thiết kế bản cũ bỏ qua cột và tab lạ.
 * **Mới:**
   * Gmail API có trừ vào bộ đếm hạn mức của Apps Script không (đo ở 5J);
   * GmailApp (8.1.4) trừ cùng hạn mức: menu Kiểm tra gửi email, số "trước → sau" giảm 1;
@@ -179,6 +276,9 @@
 | 12/12 | Mới | `backup_pr1` là bản sao PR 1 anh tạo, giữ. `claude/hopeful-galileo-xa1dv9` giữ tới khi anh ra lệnh xoá |
 | 27/11 | BL97 | Repo GitHub main đồng bộ với project (PR 3): thêm `.github/`, `.gitignore`, `.clasp.json.example`, `THIET_KE_GIAO_DIEN.md`, `test/unit.js`; cập nhật `BACKLOG.md`, `CLAUDE.md`, `HUONG_DAN_VAN_HANH.md`, `PROGRESS.md`, `test/tools/bundle.js`; thêm `PROJECT_MEMORY.md`, `HUONG_DAN_DOC_PROJECT.md`. Không đổi code |
 | 27/11 | Mới | Giữ main 8.1.4, không gộp PR 1 (8.1.9), không đụng các nhánh khác; đóng PR 2 (SES), giữ nhánh |
+| 15/11 | BL168 | Soát chéo độc lập cho 5R (đề xuất (b)) đã chạy 14 đến 15/11: X1 và X2 (102 đột biến: 69 bị bắt, 33 sống sót, 9 tương đương) tìm ra lỗi thật; hai vòng sửa (`45f6285`, `84a0b96`), các sửa theo supervisor S1, S2 (`9b49cdc`, `c59cbce`) và theo vòng soát 3 (`5292935`, sửa lỗi hai lượt chạy chen nhau làm hai email tóm tắt); soát xác nhận trên commit cuối. Kết quả, danh sách lỗi và số test: `PROGRESS.md` mục "Soát chéo và sửa (14 đến 15/11)". Soát tổng 2 agent của 5P trước go live vẫn còn |
+| 15/11 | BL167 | Làm theo đề xuất (c) và hơn: menu **Email → Làm mới ảnh QR chuyển khoản**; số phiên bản `BANK_QR_REV` (Script Property) nằm trong dấu và khoá bộ nhớ đệm máy chủ và trình duyệt, tăng khi chạy menu 2, khi sửa tay 4 ô CONFIG (`BANK_QR_IMAGE`, `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER`) và khi dùng menu Làm mới, nên khách thấy ảnh mới ngay. Phần còn lại (thay file sau khi đã sửa tài khoản, không chạy menu nào): BL170. Test I165, I194, U66 |
+| 12/11 | BL22 | Form đăng ký tô viền đỏ ĐÚNG ô nhập sai (tên, email, điện thoại, ảnh, ô đồng ý, nhóm gói), con trỏ về ô sai đầu tiên, sửa ô nào thì ô đó hết đỏ ngay. Làm ở bản 8.1.8, test U50 |
 | 01/11 tối | Mới | 5K, 5L soát chéo 1 agent mỗi sub chunk; từ 5P lại 2 agent |
 | 01/11 tối | Mới | Chưa tách STAGING và PRODUCTION tới hết chunk 5; mọi bản chỉ dán STAGING. Chunk 6: chuyển PRODUCTION đơn giản nhất, không mất dữ liệu, 2 bản chức năng tương đương chạy song song, hướng dẫn tắt hết trigger STAGING khi PRODUCTION chạy chính thức. Thay BL11 |
 | 01/11 tối | Mới | Mục chưa duyệt, chưa trả lời, chưa xử lý giữ ở BACKLOG; anh rà ở sub chunk cuối chunk 5 (5Q), coder nhắc |
