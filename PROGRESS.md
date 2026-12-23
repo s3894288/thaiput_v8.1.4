@@ -1,16 +1,69 @@
 # Thaiput v8 · Tiến độ theo chunk
 
-**12/12/2026 (lần 2): bộ kế hoạch v9 mới, không đổi code (main vẫn 8.1.4).** Ba file trong `plan/`: `KE_HOACH_V9.md` (kế hoạch v9 gộp, thay `KE_HOACH_V9_CHI_TIET.md` và `KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`; hai file cũ đã xoá), `V9_CLAUDE_CLOUD.md` (Claude Code trên cloud) và `V9_CLAUDE_LOCAL_MAC.md` (Claude Code trên MacBook, kèm hướng dẫn 20 bước chuyển từ cloud sang local). Gốc v8 là 8.1.4 hoặc 8.1.9; chunk SES tên 5S (bản vá `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch` áp được lên 8.1.4, không áp được lên 8.1.9). Đã sửa các chỗ trỏ tới hai file cũ (`AGENTS.md`, `README.md`, `HUONG_DAN_DOC_PROJECT.md`, `PROJECT_MEMORY.md`, `plan/P0_BUOC_TUNG_BUOC.md` có thêm ghi chú số 8.1.5 là số cũ). BACKLOG: thêm BL176 đến BL181, còn **58 câu chờ anh** (mục A 54, mục B 4). Không chạy lại test vì không đổi code.
+## Thay đổi so với bản trước
+
+Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). Anh Chris đang thử 8.1.9 trên STAGING. **8.1.10 chưa gộp và chưa chạy trên Google thật.**
+
+## Chunk 5S: gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi qua Resend (bản 8.1.10, 24/12/2026)
+
+### Làm gì
+
+* **Gói:** thêm `PASS_10` (10 buổi trong 30 ngày) và `PASS_20` (20 buổi trong 30 ngày), giá 0, đang bán. File mới tinh: `PASS_2W`, `PASS_1M` có dòng nhưng tắt bán. File đã có dữ liệu: menu 1 chỉ thêm 2 dòng, gói đã bán giữ nguyên quyền lợi.
+* **Đếm lượt:** giữ chỗ, hoàn thành, vắng, huỷ muộn trừ lượt; huỷ đúng hạn và buổi lỗi phía trường trả lượt. Ngày cuối = bắt đầu + 29. Tối đa 1 buổi mỗi ngày.
+* **Bù:** gói có số buổi khác TRIAL được +1 lượt và +`COMP_DAYS_COUNTED` (3) ngày mỗi buổi, không trần. TRIAL +3 một lần, gói không giới hạn +1. Gói 10, 20 buổi đã hết hạn mà được bù trong `COMP_REOPEN_DAYS` thì mở lại chính nó.
+* **Gói nối đuôi:** gói trước có số buổi đã hết lượt thì gói sau bắt đầu từ buổi đầu đặt bằng nó (`start_source` = `NEXT`); gói trước còn lượt hoặc không giới hạn thì như cũ.
+* **Lịch tutor:** `TUTOR_DEADLINE_AT` mặc định `SAT 15`. Từ 15:00 thứ Bảy tuần kế tiếp khoá: tutor không thêm giờ (`TUTOR_WEEK_LOCKED`), bỏ giờ thành yêu cầu chờ duyệt, rút yêu cầu được. Còn yêu cầu chờ duyệt thì tutor chưa ghi được kết quả (`CANCEL_UNDECIDED`). Buổi đã có kết quả được lương không duyệt huỷ được.
+* **Admin mở, đóng giờ:** trang một tutor có mục **Lịch dạy**, kể cả sau hạn, chỉ giờ chưa bắt đầu; giờ có học viên không đóng thẳng. Nhật ký `AVAIL_ADMIN_OPEN`, `AVAIL_ADMIN_CLOSE`; tutor nhận một email (`TUTOR_SLOTS_CHANGED`) mỗi lần lưu.
+* **Resend:** `MAIL_TRANSPORT` = `RESEND`, mặc định tắt; khoá ở Script Property `RESEND_API_KEY`; khoá CONFIG mới `MAIL_FROM_ADDRESS`, `MAIL_DAILY_CAP` (100); lỗi thì tự gửi lại bằng đường Google; quyền mới `script.external_request`. **Chưa gửi thật qua Resend; hạn mức gói chưa kiểm.** Hết giờ chờ hai lần thì có thể thành hai thư (BL189); mặc định marketing bị chặn khi bật (BL190).
+* **Sửa thêm:** bản ghi phát hành 2 phần bị cắt giữa lúc xoá để lại phần mồ côi, nay được dọn.
+
+### Kết quả test
+
+Sau khi thêm Resend: hàm thuần 34/34, kịch bản 46/46, tích hợp 262/262, giao diện 77/77, thử tải 2/2; `dist/` khớp `src/`. Thử phá 27 chỗ của chunk 5S và 17 chỗ của Resend, đều có test đỏ. Một số test cũ đổi kỳ vọng theo quyết định mới, gồm kịch bản E31, E32, E36 của `docs/03_KICH_BAN_TEST_40.md`. **Chưa chạy trên Google thật, chưa gửi thật qua Resend.**
+
+### Việc của admin (đúng thứ tự)
+
+1. Nâng theo `HUONG_DAN_PHAT_HANH.md` mục 3B (từ 8.1.9) hoặc 3C (từ 8.1.4): dán code và `appsscript.json`, lưu, **cấp quyền mới trước mọi việc khác** (chạy menu 1, Cho phép, chạy lại), rồi mới Triển khai phiên bản mới; chạy menu 2.
+2. Điền `price_vnd` cho `PASS_10`, `PASS_20` (giá 0 thì web chỉ hiện nút Zalo).
+3. Ghi `FALSE` ở `active` của `PASS_2W`, `PASS_1M` nếu ngừng bán (đăng ký đang chờ vẫn duyệt được).
+4. Mẫu `TUTOR_REMIND` đã tự sửa thì tự bỏ câu nói còn thêm giờ được sau hạn.
+5. Báo tutor hạn 15:00 thứ Bảy và luật lương. Cập nhật sau 15:00 thứ Bảy thì tuần kế tiếp khoá luôn.
+6. Gói Trial: code không đổi số ngày (7 ngày), dòng PACKAGES đang có được giữ.
+7. Muốn bật Resend (không bắt buộc): `HUONG_DAN_VAN_HANH.md` mục N4.
+
+### Khác biệt database được phép khi menu 1 nâng cấp từ 8.1.9
+
+* **Thêm:** PACKAGES 2 dòng; CONFIG 7 dòng (gồm `MAIL_FROM_ADDRESS`, `MAIL_DAILY_CAP`); CONTENT 32 dòng; EMAIL_TEMPLATES 1 dòng; ACTIVITY_LOG `TUTOR_DEADLINE_MOVED`, `RELEASE`, `SETUP_RUN`; 1 thông báo, 1 email tóm tắt, dòng MAIL_LOG; RELEASE_LOG; META `MIG_TUTOR_SAT15`.
+* **Đổi ô:** CONFIG `TUTOR_DEADLINE_AT` từ `SAT 22` thành `SAT 15`; META dấu phát hành; Script Properties `APP_VERSION_LAST`, `MIG_TUTOR_SAT15`.
+* **Chỉ ô chữ gốc admin chưa sửa:** CONTENT 8 ô của 2 dòng `ad.ev.TRIAL_*`; EMAIL_TEMPLATES `TUTOR_REMIND` phần thân.
+* **Không đổi ô nào:** dòng gói cũ, STUDENT_PACKAGES, BOOKINGS, REGISTRATIONS, PAYMENTS, AVAILABILITY, USERS, AUTH, NOTIFY_RULES. Không thêm cột, tab. Thêm một quyền OAuth: `script.external_request`.
+
+Gói đang chờ (`QUEUED`, chưa tới ngày) sau gói đã hết lượt: trang và đặt buổi áp luật mới ngay sau khi dán code; dòng trong Sheets được ghi lại ở lượt job hoặc thao tác kế tiếp.
+
+### Giới hạn còn lại
+
+* Gói trước được bù thì gói chờ dời theo; có thể báo `COMP_QUEUE_CONFLICT` (BL184).
+* Duyệt huỷ kiểu tự chọn sau giờ học vẫn có thể giao buổi đã qua (BL185).
+* Trial hết hạn được bù khi gói sau đã chạy: vẫn chuyển ngày sang gói sau (BL186).
+* **Lịch dạy** của admin chưa xem bằng mắt trên trình duyệt thật (BL187).
+* Chuyển hệ thống, lưu trữ, thử tải chưa có test riêng cho gói mới (BL188).
+* Resend: các giới hạn và điều chưa kiểm ở BL189 đến BL197.
+
+### Số câu BACKLOG còn chờ
+
+94 (mục A 91, mục B 3).
+
+**12/12/2026 (lần 2): bộ kế hoạch v9 mới, không đổi code (main vẫn 8.1.4).** Ba file trong `plan/`: `KE_HOACH_V9.md` (kế hoạch v9 gộp, thay `KE_HOACH_V9_CHI_TIET.md` và `KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`; hai file cũ đã xoá), `V9_CLAUDE_CLOUD.md` (Claude Code trên cloud) và `V9_CLAUDE_LOCAL_MAC.md` (Claude Code trên MacBook, kèm hướng dẫn 20 bước chuyển từ cloud sang local). Gốc v8 là 8.1.4 hoặc 8.1.9; chunk SES tên 5T (bản vá `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch` áp được lên 8.1.4, không áp được lên 8.1.9). Đã sửa các chỗ trỏ tới hai file cũ (`AGENTS.md`, `README.md`, `HUONG_DAN_DOC_PROJECT.md`, `PROJECT_MEMORY.md`, `plan/P0_BUOC_TUNG_BUOC.md` có thêm ghi chú số 8.1.5 là số cũ). BACKLOG: thêm BL176 đến BL181, còn **58 câu chờ anh** (mục A 54, mục B 4). Không chạy lại test vì không đổi code.
 
 **12/12/2026: bộ kế hoạch v9 mới đưa vào nhánh này, không đổi code (vẫn 8.1.9).** Thêm 3 file `plan/KE_HOACH_V9.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md` (giống hệt bản ở `main`; hai file kế hoạch v9 cũ chỉ có ở `main`, không có ở nhánh này). BACKLOG: thêm BL176 đến BL181 (dùng chung mọi nhánh), còn **61 câu chờ anh** (mục A 58, mục B 3). Test không đổi: hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228, giao diện 71/71, thử tải 2/2; `dist/` không đổi (chạy lại 12/12). Bộ kế hoạch trỏ tới bốn chỗ chỉ có ở `main`: `plan/P0_BUOC_TUNG_BUOC.md`, `AGENTS.md`, `PROJECT_MEMORY.md`, `handoff/EMAIL_SES_RESEND/`; nhánh này có chúng sau khi gộp với `main` (BL101).
 
 **12/12/2026: chốt lộ trình, không đổi code (main vẫn 8.1.4).** Anh chốt 3 bước: (1) thử bản 8.1.9 của PR 1 trên STAGING, xanh hết thì gộp vào main (BL101; BL99 đã quyết); (2) kế hoạch v9; (3) Claude Code chạy trên máy anh với repo GitHub. Chưa có lệnh làm bước nào. Alex chạy lại test nhánh PR 1 (8.1.9): hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228, giao diện 71/71, thử tải 2/2, `dist/` dựng lại trùng `src/`. Thử gộp PR 1 vào main trên giấy: không xung đột ở `src/`, `test/`; xung đột 8 file tài liệu và CI (danh sách và cách giải: `PROJECT_MEMORY.md` mục 3). Nhánh: anh tự xoá `dong-bo-27-11`, `gop-814-28-11` (05/12); `Merge-814-at-28Nov` lỡ xoá 05/12, Alex tạo lại đúng commit `6bb14bc`; `backup_pr1` (bản sao PR 1) anh tạo, giữ; `claude/hopeful-galileo-xa1dv9` giữ tới khi anh ra lệnh (BL100). Repo vẫn Public (BL98). BACKLOG còn **52 câu chờ anh** (mục A 48, mục B 4); câu mới bắt đầu từ BL102. Tới lượt anh rà BACKLOG (5N, 5O đã làm trên PR 1).
 
-**28/11/2026: gộp tài liệu nhánh PR 2 vào main, không đổi code (main vẫn 8.1.4).** Lấy từ nhánh `claude/hopeful-galileo-xa1dv9`: 3 file kế hoạch v9 (`plan/KE_HOACH_V9_CHI_TIET.md`, `plan/KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`, `plan/P0_BUOC_TUNG_BUOC.md`), `AGENTS.md`, `handoff/EMAIL_SES_RESEND/` (bản vá code SES, bản `test/unit.js` viết lại để so), workflow GitHub Actions mới (cache npm, `npm run build`). Không lấy code SES (chunk 5S, bản 8.1.5), quyền `script.external_request`, `test/unit.js` viết lại. Bỏ 2 file trùng của nhánh đó (`04_HUONG_DAN_CAI_SES_TUNG_BUOC.md` chép lại P0, `03_repo_ci.patch` đã có trên main). 16 câu BACKLOG giữ số gốc BL70 đến BL85. Test chạy lại 28/11 trên bản gộp: 34/34, 46/46, 134/134, 48/48, 2/2; `dist/` dựng lại khớp `src/`.
+**28/11/2026: gộp tài liệu nhánh PR 2 vào main, không đổi code (main vẫn 8.1.4).** Lấy từ nhánh `claude/hopeful-galileo-xa1dv9`: 3 file kế hoạch v9 (`plan/KE_HOACH_V9_CHI_TIET.md`, `plan/KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`, `plan/P0_BUOC_TUNG_BUOC.md`), `AGENTS.md`, `handoff/EMAIL_SES_RESEND/` (bản vá code SES, bản `test/unit.js` viết lại để so), workflow GitHub Actions mới (cache npm, `npm run build`). Không lấy code SES (chunk 5T, bản 8.1.5), quyền `script.external_request`, `test/unit.js` viết lại. Bỏ 2 file trùng của nhánh đó (`04_HUONG_DAN_CAI_SES_TUNG_BUOC.md` chép lại P0, `03_repo_ci.patch` đã có trên main). 16 câu BACKLOG giữ số gốc BL70 đến BL85. Test chạy lại 28/11 trên bản gộp: 34/34, 46/46, 134/134, 48/48, 2/2; `dist/` dựng lại khớp `src/`.
 
 Sau khi gộp (PR 4): tạo nhánh `Merge-814-at-28Nov` từ main; đóng PR 2. Xoá 3 nhánh thừa (`dong-bo-27-11`, `gop-814-28-11`, `claude/hopeful-galileo-xa1dv9`) bị proxy của phiên Claude chặn (lỗi 403): anh tự xoá (BL100). Nhánh 8.1.9 (PR 1) không đụng. BACKLOG còn **52 câu chờ anh** (mục A 48, mục B 4); câu mới bắt đầu từ BL101.
 
-**05/11 đến 14/11/2026 (nhánh PR 2, tóm tắt khi gộp 28/11):** phiên Claude Code lập kế hoạch v9 (14 điểm nghẽn Apps Script và Sheets; Next.js, Supabase, Cloudflare Workers, Amazon SES; sprint S0 đến S16; hạ tầng khoảng 35 USD mỗi tháng; điều phối 3 làn Claude, Codex, Gemini), làm P0 phần repo (`.gitignore`, GitHub Actions, `AGENTS.md`) và bản 8.1.5 gửi email qua SES (test 34/34, 46/46, 137/137, 48/48, 2/2 trên nhánh đó, chưa thử Google và AWS thật). 14/11 tạm dừng nhánh. 28/11 nhánh đổi tên chunk SES từ 5R thành 5S để không trùng 5R của nhánh 8.1.9. Chi tiết: các file plan v9 và `handoff/EMAIL_SES_RESEND/README.md`.
+**05/11 đến 14/11/2026 (nhánh PR 2, tóm tắt khi gộp 28/11):** phiên Claude Code lập kế hoạch v9 (14 điểm nghẽn Apps Script và Sheets; Next.js, Supabase, Cloudflare Workers, Amazon SES; sprint S0 đến S16; hạ tầng khoảng 35 USD mỗi tháng; điều phối 3 làn Claude, Codex, Gemini), làm P0 phần repo (`.gitignore`, GitHub Actions, `AGENTS.md`) và bản 8.1.5 gửi email qua SES (test 34/34, 46/46, 137/137, 48/48, 2/2 trên nhánh đó, chưa thử Google và AWS thật). 14/11 tạm dừng nhánh. 28/11 nhánh đổi tên chunk SES từ 5R thành 5T để không trùng 5R của nhánh 8.1.9. Chi tiết: các file plan v9 và `handoff/EMAIL_SES_RESEND/README.md`.
 
 **27/11/2026 tối: GitHub, không đổi code (main vẫn 8.1.4).** Repo main đồng bộ với project qua PR 3 (BL97 xong). Phát hiện nhánh `claude/wizardly-gates-8xzfbn` (PR 1, nháp, chưa gộp) đã có bản **8.1.9** (5O, 5N, bản vá 8.1.8, 5R; soát chéo PASS; test chạy lại 27/11: 34/34, 46/46, 228/228, 71/71, 2/2; chưa kiểm Google thật). Anh chốt: giữ main 8.1.4, không đụng nhánh khác; đóng PR 2 (8.1.5 SES), giữ nhánh. Chuyển repo Private bị proxy chặn, anh tự làm (BL98). Đánh số lại BL70, BL71, BL72 thành BL96, BL97, BL98 (nhánh 8.1.9 đã dùng BL70 đến BL95). Thêm BL99 (quyết nhánh 8.1.9 trước khi làm 5N, 5O). BACKLOG còn **35 câu chờ anh** (mục A 31, mục B 4).
 

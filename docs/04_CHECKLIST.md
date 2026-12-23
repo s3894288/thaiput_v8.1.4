@@ -1,5 +1,9 @@
 # Thaiput v7 · Checklist từ chuẩn bị đến vận hành
 
+## Thay đổi so với bản trước
+
+24/12/2026: mục A15 nói giá các gói đang bán của bản 8.1.10 thay cho số gói cũ. Phần khác không đổi.
+
 *Cập nhật: 05/10/2026 · Đánh dấu [x] khi xong. Mục nào không đạt: chụp màn hình, dán cho Claude, ghi số mục.*
 
 *`thaiput.vn` là tên miền ví dụ; thay bằng tên miền anh mua. Hướng dẫn từng bước cho phần A nằm ở file 06.*
@@ -27,7 +31,7 @@
 * [ ] A12. Chia sẻ thư mục `Export` cho một tài khoản Google khác do trường giữ (dự phòng khi `booking@` gặp sự cố).
 * [ ] A13. Chia sẻ quyền chỉnh sửa 2 file Sheets cho Gmail của anh và của admin. Không chia sẻ cho tutor.
 * [ ] A14. Cài Claude Code và Node.js trên máy; cài clasp (`npm install -g @google/clasp`); chạy `clasp login` bằng `booking@`; bật Apps Script API tại script.google.com/home/usersettings (đăng nhập bằng `booking@`).
-* [ ] A15. Gửi Claude danh sách: email và số điện thoại 4 tutor, link Zalo và số điện thoại admin, giá 4 gói, thông tin ngân hàng, tên miền đã mua.
+* [ ] A15. Gửi Claude danh sách: email và số điện thoại 4 tutor, link Zalo và số điện thoại admin, giá các gói đang bán (Trial, 10 buổi, 20 buổi), thông tin ngân hàng, tên miền đã mua.
 * [ ] A16. Báo admin: từ ngày launch, tutor nộp lịch trên web thay cho file Sheets.
 
 ## B. Test trên STAGING thật (sau phase 5, khoảng 1,5 đến 2 giờ)

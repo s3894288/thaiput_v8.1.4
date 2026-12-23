@@ -4,12 +4,16 @@
 >
 > Trạng thái: kế hoạch v9 **chưa duyệt** (BACKLOG BL70 đến BL85). Hai nguồn gốc lập ngày 05/11/2026 và gộp tài liệu vào main ngày 28/11/2026 (main giữ code 8.1.4; code SES chưa áp). Giá và hạn mức kiểm 10 đến 11/2026, phải mở lại trang giá chính thức trước khi đăng ký từng dịch vụ. Điều kiện bắt đầu v9 giữ như cũ (mục 2, điểm 1).
 
+## Thay đổi so với bản trước
+
+24/12/2026: tên chunk email SES đổi từ 5S thành **5T**, vì 5S nay là chunk gói học và lịch tutor của bản 8.1.10. Bản 8.1.10 đã thêm đường gửi qua Resend, không đưa SES vào; số bản của chunk SES phải lấy sau 8.1.10. Phần còn lại của kế hoạch không đổi và vẫn chưa duyệt.
+
 ## Thay đổi so với bản 1 và bản 2
 
 Mọi con số (giá, hạn mức, ngày, số lượng) giữ nguyên như hai bản gốc, trừ các chỗ nêu dưới đây, mỗi chỗ có lý do.
 
-1. **Gộp.** Nơi bản 2 ghi đè bản 1 thì theo bản 2: hosting Cloudflare Workers thay Vercel (web qua vinext, dự phòng OpenNext; Worker `jobs` riêng bằng Hono; Hyperdrive, KV, R2, Turnstile); email Amazon SES ngay từ 5S thay Resend (Resend thành dự phòng); bỏ Google AI Pro, dùng Gemini CLI miễn phí; hạ tầng chạy thật 65 USD thành 35 USD mỗi tháng; công cụ AI lúc xây 60 USD thành 40 USD mỗi tháng. Các số của bản 1 vẫn nằm ở mục 4 để so. Các mục đã đổi theo bản 2 (chữ bản 1 giữ nguyên ở 5.5 cho Vercel, Cloudflare và SES, ở 6.5 cho Resend): mục 3 (hàng 1, 5, 8, 9, 10, 11), 5.1, 5.4, 7 (`registrations`, `mail_log`, `metrics`), 8.1 và 8.3, 9, 10 (bước 3 và 4), 12 (hàng 5S, S0, S2 S3, S10), 14 (điểm 1 và 4), 15 (hàng 3 và 6).
-2. **Mốc v8 (lý do: PR 1 và PR 2 đã tách từ 27/11 và 28/11).** Bản 1 và bản 2 viết khi chỉ có một dòng v8 và gọi chunk email là "bản 8.1.5". Nay có hai gốc v8 (8.1.4 trên main, 8.1.9 trên nhánh PR 1) và các số 8.1.5 đến 8.1.9 đã dùng cho 5O, 5N, bản vá 8.1.8 và 5R của PR 1. Chunk email tên **5S**. Bản vá SES áp được lên 8.1.4 nhưng không áp được lên 8.1.9. Chi tiết ở mục 1.
+1. **Gộp.** Nơi bản 2 ghi đè bản 1 thì theo bản 2: hosting Cloudflare Workers thay Vercel (web qua vinext, dự phòng OpenNext; Worker `jobs` riêng bằng Hono; Hyperdrive, KV, R2, Turnstile); email Amazon SES ngay từ 5T thay Resend (Resend thành dự phòng); bỏ Google AI Pro, dùng Gemini CLI miễn phí; hạ tầng chạy thật 65 USD thành 35 USD mỗi tháng; công cụ AI lúc xây 60 USD thành 40 USD mỗi tháng. Các số của bản 1 vẫn nằm ở mục 4 để so. Các mục đã đổi theo bản 2 (chữ bản 1 giữ nguyên ở 5.5 cho Vercel, Cloudflare và SES, ở 6.5 cho Resend): mục 3 (hàng 1, 5, 8, 9, 10, 11), 5.1, 5.4, 7 (`registrations`, `mail_log`, `metrics`), 8.1 và 8.3, 9, 10 (bước 3 và 4), 12 (hàng 5T, S0, S2 S3, S10), 14 (điểm 1 và 4), 15 (hàng 3 và 6).
+2. **Mốc v8 (lý do: PR 1 và PR 2 đã tách từ 27/11 và 28/11).** Bản 1 và bản 2 viết khi chỉ có một dòng v8 và gọi chunk email là "bản 8.1.5". Nay có hai gốc v8 (8.1.4 trên main, 8.1.9 trên nhánh PR 1) và các số 8.1.5 đến 8.1.9 đã dùng cho 5O, 5N, bản vá 8.1.8 và 5R của PR 1. Chunk email tên **5T**. Bản vá SES áp được lên 8.1.4 nhưng không áp được lên 8.1.9. Chi tiết ở mục 1.
 3. **Tách môi trường Claude Code (lý do: anh yêu cầu 12/12).** Cột "Cách gọi" của làn Claude và các chỗ nói về phiên cloud chuyển sang B (cloud) và C (local Mac). Mục 13 giữ nguyên vai, quyền sửa file, kiểm làn bằng CI, vòng đời việc, nhịp tuần của bản 2.
 4. **Cập nhật tình trạng đã đổi từ 05/11 (lý do: thực tế repo).** `test/unit.js`, `.gitignore`, GitHub Actions, `AGENTS.md`, `.clasp.json.example` đã có trên main (27/11 và 28/11), nên các dòng "việc ngay" và rủi ro nói thiếu `test/unit.js` được đánh dấu xong (mục 15, mục 17). Lịch ngày của `P0_BUOC_TUNG_BUOC.md` đã cũ, theo ghi chú đầu file đó.
 5. **Mục 8.4 mới (lý do: gốc 8.1.9 có 59 luật).** Bản 1 ánh xạ 57 luật. `CLAUDE.md` của nhánh PR 1 thêm luật 58 (tô màu Sheets) và 59 (ảnh QR, gộp key trùng, tóm tắt nâng cấp, bộ thử nâng cấp). Mục 8.4 đề xuất cách ánh xạ hai luật đó bằng các cơ chế có sẵn của v9, không thêm công cụ.
@@ -26,14 +30,14 @@ v9 lấy v8 làm đặc tả: hàm thuần, 40 kịch bản, tài liệu quyết
 | **8.1.4** | Đang chạy thật, nhánh `main`, gửi thư bằng GmailApp | 34/34, 46/46, 134/134, 48/48, 2/2 | Nguồn chuẩn tới khi PR 1 gộp |
 | **8.1.9** | Nhánh PR 1 `claude/wizardly-gates-8xzfbn` (5O, 5N, vá 8.1.8, 5R), chưa chạy trên Google thật. Thành gốc chính thức SAU KHI thử STAGING không lỗi và gộp vào main (BACKLOG BL101 của main, anh chốt 12/12) | 34/34, 46/46, 228/228, 71/71, 2/2; `dist/` trùng `src/` | `CLAUDE.md` có 59 luật; BACKLOG riêng BL150 đến BL175; main dùng BL01 đến BL85 và BL96 đến BL101, câu mới của main từ BL102 (kế hoạch này dùng từ BL176 để không trùng nhánh nào) |
 
-**Chunk SES (5S) và số phiên bản.** Bản 1 và bản 2 ghi "5S, bản 8.1.5". Số 8.1.5 đến 8.1.9 đã bị PR 1 dùng (5O 8.1.5 và 8.1.6, 5N 8.1.7, vá 8.1.8, 5R 8.1.9), nên câu đó không còn đúng với mọi gốc. Bản vá `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch` (tên file giữ 5R vì xuất trước khi đổi tên thành 5S) kiểm ngày 12/12/2026 bằng `git apply --check`:
+**Chunk SES (5T) và số phiên bản.** Bản 1 và bản 2 ghi "5T, bản 8.1.5". Số 8.1.5 đến 8.1.9 đã bị PR 1 dùng (5O 8.1.5 và 8.1.6, 5N 8.1.7, vá 8.1.8, 5R 8.1.9), nên câu đó không còn đúng với mọi gốc. Bản vá `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch` (tên file giữ 5R vì xuất trước khi đổi tên thành 5T) kiểm ngày 12/12/2026 bằng `git apply --check`:
 
-| Gốc | Kết quả | Việc phải làm cho 5S |
+| Gốc | Kết quả | Việc phải làm cho 5T |
 |---|---|---|
 | 8.1.4 | Áp được | Áp bản vá, mang số 8.1.5. Số này trùng 5O của PR 1: khi sau đó gộp PR 1 sẽ xung đột số bản và mã test (BL169 của nhánh PR 1) |
 | 8.1.9 | KHÔNG áp được: hỏng ở `src/Config.gs`, `test/gas_mock.js`, `test/integration.js` | Viết lại chunk SES trên gốc 8.1.9, lấy số bản sau 8.1.9 (đề xuất 8.1.10; `PROJECT_MEMORY.md` mục 5 số 10 ghi "không dùng lại 8.1.5 đến 8.1.9"), mã test lấy mã trống kế tiếp; dùng bản vá và `handoff/EMAIL_SES_RESEND/README.md` mục 4 làm đặc tả |
 
-Đề xuất (BL176): làm 5S trên gốc 8.1.9, sau khi PR 1 gộp, để khỏi gộp hai nhánh cùng sửa `MailTransport.gs`, `Setup.gs`, `integration.js`. Vì anh đã chốt 12/12 "bước 1: thử 8.1.9 và gộp, rồi kế hoạch v9", thứ tự này khớp. Tên dùng: chunk **5S**; không ghi "5R" cho SES (5R là gộp key trùng và QR của PR 1).
+Đề xuất (BL176): làm 5T trên gốc 8.1.9, sau khi PR 1 gộp, để khỏi gộp hai nhánh cùng sửa `MailTransport.gs`, `Setup.gs`, `integration.js`. Vì anh đã chốt 12/12 "bước 1: thử 8.1.9 và gộp, rồi kế hoạch v9", thứ tự này khớp. Tên dùng: chunk **5T**; không ghi "5R" cho SES (5R là gộp key trùng và QR của PR 1).
 
 Số lượng test của v9: chép từ gốc nào thì lấy số của gốc đó (S2, S3 và các sprint sau). Gốc 8.1.9 có thêm test nâng cấp 8.1.4 lên 8.1.9 (I151 đến I158), không cần chuyển sang v9 (xem 8.4).
 
@@ -42,14 +46,14 @@ Số lượng test của v9: chép từ gốc nào thì lấy số của gốc �
 1. **Không chuyển chỉ vì muốn "xịn hơn".** Điều kiện bắt đầu v9 không đổi: v8 chạy ổn ít nhất 8 tuần sau chunk 9, hoặc chạm một ngưỡng trong mục 4.2, 4.4 của tư vấn 16/10 (`archive/TU_VAN_VA_KIEN_TRUC.md`): trên 300 học viên hoạt động mỗi tháng, trên 1.000 người nhận email mỗi ngày, p95 xem slot trên 3 giây trong 3 ngày, lỗi bận trên 0,5% lượt đặt mỗi tuần.
 2. **Hạn mức công cụ AI là nút thắt thật** (Claude Pro bằng khoảng một phần năm Max). 16 tuần với Max, 20 đến 24 tuần với Pro.
 3. **Người không viết code tự xây hệ thống có dữ liệu cá nhân là rủi ro:** bắt buộc test tự động, một vòng soát bảo mật bởi người thật, chạy bóng song song trước khi cắt chuyển.
-4. **Mới:** riêng email thì **không cần chờ v9**. Điểm nghẽn hạn mức thư là điểm duy nhất chặn tăng trưởng ngay bây giờ (tài khoản dùng thử khoảng 100 thư mỗi ngày, trả phí 1.500) và v8 đã có chỗ cắm đường gửi khác. Làm ở 5S, khoảng 2 cửa sổ Claude, không đụng luật nghiệp vụ.
+4. **Mới:** riêng email thì **không cần chờ v9**. Điểm nghẽn hạn mức thư là điểm duy nhất chặn tăng trưởng ngay bây giờ (tài khoản dùng thử khoảng 100 thư mỗi ngày, trả phí 1.500) và v8 đã có chỗ cắm đường gửi khác. Làm ở 5T, khoảng 2 cửa sổ Claude, không đụng luật nghiệp vụ.
 5. **Mới:** `CLAUDE.md` hiện ghi "không thêm máy chủ ngoài" (quyết định 16/10). Bước 0 chỉ thêm một dịch vụ gửi thư (không phải máy chủ chạy code), vẫn hợp luật 19 và BL31. Khi vào S0 của v9 mới sửa dòng chiến lược đó; tới lúc ấy v8 vẫn là hệ thống thật và `CLAUDE.md` của repo v8 giữ nguyên.
 
 ## 3. Điểm nghẽn của Apps Script + Sheets và cách gỡ trong v9
 
 | # | Điểm nghẽn hiện tại (v8 đã phải né bằng gì) | Cách gỡ ở v9 |
 |---|---|---|
-| 1 | **Hạn mức email** MailApp 1.500 người nhận mỗi ngày, dùng thử khoảng 100; `sendMail_` ưu tiên `low` tự bỏ thư nhắc khi gần hết; marketing dừng ở `MARKETING_QUOTA_RESERVE` | Amazon SES từ 5S (bản 2, mục 6 của file này): 0,10 USD mỗi 1.000 thư, 1.500 thư mỗi ngày khoảng 5 USD mỗi tháng; thư trả về qua SNS. v9 dùng tiếp. Resend Pro 20 USD (50.000 thư mỗi tháng, không trần ngày; có báo đã tới, bị trả về, báo spam) là dự phòng (bản 1) |
+| 1 | **Hạn mức email** MailApp 1.500 người nhận mỗi ngày, dùng thử khoảng 100; `sendMail_` ưu tiên `low` tự bỏ thư nhắc khi gần hết; marketing dừng ở `MARKETING_QUOTA_RESERVE` | Amazon SES từ 5T (bản 2, mục 6 của file này): 0,10 USD mỗi 1.000 thư, 1.500 thư mỗi ngày khoảng 5 USD mỗi tháng; thư trả về qua SNS. v9 dùng tiếp. Resend Pro 20 USD (50.000 thư mỗi tháng, không trần ngày; có báo đã tới, bị trả về, báo spam) là dự phòng (bản 1) |
 | 2 | **Một khoá toàn hệ thống** `LockService` 30 giây: mọi lượt đặt, huỷ, duyệt xếp hàng; lỗi "hệ thống đang bận"; phải gom ghi `afterLock_`, `deferWrite_`, tối đa 2 lần lấy khoá | Giao dịch Postgres: khoá theo dòng (`SELECT ... FOR UPDATE` gói của học viên), chỉ mục duy nhất chống trùng slot và trùng ngày. Hai học viên đặt hai tutor khác nhau chạy song song |
 | 3 | **Giới hạn 6 phút mỗi lần chạy:** lưu trữ cắt lô 3,5 phút, marketing dừng 4,5 phút, nhắc tutor có giới hạn giờ, `DONE_<việc>` để làm bù | Việc nền chạy theo hàng đợi (bảng `outbox`), mỗi lượt cron xử lý một lô, không có trần 6 phút ở mức hệ thống; việc dài chia lô tự nhiên |
 | 4 | **Sheets làm database:** đọc cả tab mỗi lần (`table_`), không giao dịch, không kiểu dữ liệu (luật 22, 26: cột text, dấu nháy), 10 triệu ô, phải lưu trữ 60 ngày để tab nhỏ, `purgeRows_` phức tạp, admin sửa tay làm hỏng (onEdit trả lại, `pkgHealAllInLock_`) | PostgreSQL: kiểu dữ liệu, ràng buộc `CHECK`, khoá ngoại, chỉ mục; hàng triệu dòng không cần lưu trữ; không ai sửa tay vì mọi việc qua trang admin; nhật ký chỉ ghi thêm bằng quyền và trigger |
@@ -106,7 +110,7 @@ Hiệu năng ở quy mô dự kiến (10 tutor, 400 học viên, khoảng 170 bu
 
 | Khoản | Từ khi nào | USD mỗi tháng |
 |---|---|---|
-| Resend Pro | bước 0 (5S), chỉ khi cần trên 100 thư mỗi ngày | 20 |
+| Resend Pro | bước 0 (5T), chỉ khi cần trên 100 thư mỗi ngày | 20 |
 | Supabase Pro (1 dự án production; staging có thể Free nhưng tự dừng sau 1 tuần không dùng) | S0 | 25 (PITR thêm nếu chọn, BL76) |
 | Vercel Pro (1 ghế) | S0 | 20 |
 | Sentry, Better Stack | S11 | 0 (gói free đủ) |
@@ -283,10 +287,10 @@ Bản 1 mục 7 (A mục 10), bước 3 và 4 của cắt chuyển:
 4. Bật cron v9, gửi email song ngữ "hệ thống mới, đăng nhập lại" cho ACTIVE (mẫu NEW_SYSTEM).
 ```
 
-Bản 1 mục 8 (A mục 12), hàng 5S, S0, S2 S3, S10:
+Bản 1 mục 8 (A mục 12), hàng 5T, S0, S2 S3, S10:
 
 ```text
-| **5S** (trước v9, trong v8) | Email Resend (mục 2) | U mới, I133 mở rộng | 1.500 thư mỗi ngày trên PRODUCTION, 5 hộp thư nhận được |
+| **5T** (trước v9, trong v8) | Email Resend (mục 2) | U mới, I133 mở rộng | 1.500 thư mỗi ngày trên PRODUCTION, 5 hộp thư nhận được |
 | **S0** | Tài khoản Supabase, Vercel, Resend, Sentry, Better Stack; repo v9 theo mục 6; CI chạy test rỗng; `CLAUDE.md` v9 (chép luật mục 5); đo hạn mức 3 công cụ | | Trang "Xin chào" trên `staging.<tên miền>`, CI xanh |
 | **S2, S3** | Chuyển core: Time, Phone, Packages (`pkgPlan_`, `pkgDailyTransition_`, `pkgPlanNewPurchase_`), Compensation, Assign (`buildTutorCandidates_`, `pickTutor_`), trạng thái buổi, `tutorSchedule_`; `config` mặc định; `content` và `email_templates` mặc định chuyển nguyên | `test/unit.js` (34, hiện thiếu trong repo, mục 11), `scenarios.js` 46 kịch bản | 46 kịch bản xanh trên core v9 |
 | **S10** | `outbox` worker; Resend SDK + webhook; Calendar API với service account, `lessonEventId`, khách mời, Meet, admin khách `sendUpdates: 'none'`; cron: reminder 15 phút, hourly, daily 06:00, outbox mỗi phút; nhắc tutor và học viên theo tuần | I nhóm CalendarQueue, Jobs, Notify | Email Delivered trên webhook; Meet tạo đúng trên lịch thử; chạy lại job không tạo trùng |
@@ -303,14 +307,14 @@ Bản 1 mục 11 (A mục 15), hàng 3 và 6:
 
 ```text
 | Hai hệ thống cùng gửi email và mời Calendar trong lúc chạy bóng | v9 staging chặn gửi ra ngoài (danh sách cho phép ở Resend, Calendar lịch thử); v8 vẫn là nguồn tới S15 |
-| Resend tên miền mới bị coi là spam tuần đầu | Warm up 2 tuần ngay ở 5S (sớm hơn v9 nhiều tháng), DMARC `p=none` rồi `quarantine` |
+| Resend tên miền mới bị coi là spam tuần đầu | Warm up 2 tuần ngay ở 5T (sớm hơn v9 nhiều tháng), DMARC `p=none` rồi `quarantine` |
 ```
 
-## 6. Bước 0 (ngay trong v8): email qua bên thứ ba, chunk 5S, làm SES một lần
+## 6. Bước 0 (ngay trong v8): email qua bên thứ ba, chunk 5T, làm SES một lần
 
 **Mục tiêu (bản 1):** hệ thống gửi được 1.500 thư mỗi ngày trở lên ngay, không phụ thuộc tuổi tài khoản Workspace; thư đi từ tên miền riêng có SPF, DKIM, DMARC; biết thư nào bị trả về.
 
-Bản 1 đề xuất Resend ở 5S rồi có thể đổi SES ở v9: trả 20 USD mỗi tháng và chuyển hai lần. Bản 2: **SES một lần, dùng từ 5S tới hết v9** (BL80 thay BL70).
+Bản 1 đề xuất Resend ở 5T rồi có thể đổi SES ở v9: trả 20 USD mỗi tháng và chuyển hai lần. Bản 2: **SES một lần, dùng từ 5T tới hết v9** (BL80 thay BL70).
 
 ### 6.1 So sánh dịch vụ
 
@@ -347,7 +351,7 @@ Dự phòng nếu AWS từ chối ra khỏi sandbox (hiếm với mục đích r
 * Test: `sigV4_` khớp vector mẫu của AWS, gửi qua SES với máy chủ giả (mã 200, 400, 429, 500, mất mạng, thiếu khoá), hạn mức và bộ đếm, menu 2 báo LỖI thiếu khoá; I133 mở rộng quét thêm `amazonaws.com` (ngoài `MailTransport.gs` không file nào gọi `UrlFetchApp`). Bản vá cũ dùng I136 đến I138; nhánh đích đã dùng mã nào thì lấy mã trống kế tiếp.
 * **Giới hạn đã biết:** chưa gửi thật qua AWS lần nào; lần gửi đầu trên STAGING là lần kiểm thật (lỗi thì thư tự đi GmailApp, không mất thư). Thêm `REMINDER_MODE = PER_LESSON | MORNING_ONLY` giảm khoảng 40% thư nhắc làm ở v9, không bắt buộc (BL80).
 
-### 6.4 Cách đưa 5S vào từng gốc v8
+### 6.4 Cách đưa 5T vào từng gốc v8
 
 Gốc 8.1.4 (nếu anh chọn làm ngay trên main, BL176 phương án b):
 
@@ -512,14 +516,14 @@ CLAUDE.md, PROGRESS.md, BACKLOG.md, NEXT.md
 
 | Giai đoạn | Thời gian (ước, Claude Pro) | Việc | Điều kiện sang giai đoạn sau |
 |---|---|---|---|
-| **P0 · Trong v8** | 11 đến 12/2026, xen kẽ chunk 6, 7 | ~~Lấy lại `test/unit.js`, thêm `.gitignore`, GitHub Actions cho v8~~ (xong trên main 27/11 và 28/11); **5S email SES**; `AGENTS.md` dùng chung 3 công cụ (mục 13); đăng ký Cloudflare, Supabase, AWS, Sentry (chưa trả tiền); Gemini viết "bản luật v9" từ file 01, 03 và hàm thuần | v8 PRODUCTION chạy ổn 2 tuần (chunk 8); bản luật v9 anh duyệt |
+| **P0 · Trong v8** | 11 đến 12/2026, xen kẽ chunk 6, 7 | ~~Lấy lại `test/unit.js`, thêm `.gitignore`, GitHub Actions cho v8~~ (xong trên main 27/11 và 28/11); **5T email SES**; `AGENTS.md` dùng chung 3 công cụ (mục 13); đăng ký Cloudflare, Supabase, AWS, Sentry (chưa trả tiền); Gemini viết "bản luật v9" từ file 01, 03 và hàm thuần | v8 PRODUCTION chạy ổn 2 tuần (chunk 8); bản luật v9 anh duyệt |
 | **P1 · Nền** | 01/2027, 4 tuần (S0 đến S3) | Thử nghiệm S0 chốt hosting; repo v9; migration; `import_sheets`; core TypeScript + 46 kịch bản | 46 kịch bản xanh; nhập đủ dữ liệu v8 |
 | **P2 · Sản phẩm** | 02 đến 03/2027, 8 tuần (S4 đến S9) | Đăng nhập; cổng học viên; cổng tutor; trang admin | Mọi việc của hướng dẫn vận hành làm được trên web |
 | **P3 · Nền tảng** | 04/2027, 3 tuần (S10, S11) | Worker jobs: outbox, SES, Calendar, cron; giám sát, sao lưu, health | Email Delivered qua SNS; Meet tạo đúng; báo động trong 5 phút |
 | **P4 · Chạy bóng và cắt chuyển** | 05/2027, 5 tuần (S12 đến S15) | 14 đêm so sánh; k6; soát bảo mật người thật; cắt chuyển cuối tuần | 7 đêm không chênh; không lỗi CAO |
 | **P5 · Chăm sóc** | 06/2027 | Đóng v8 sau 30 ngày; sổ tay sự cố; bàn giao đồng sáng lập thứ hai | 2 tuần không lỗi CAO |
 
-Tổng khoảng 22 tuần từ 01/2027 với Claude Pro; nâng Max trong P2 và P3 thì khoảng 16 tuần, cắt chuyển cuối 04/2027. Điều kiện bắt đầu P1 giữ như bản 01/11: v8 ổn định hoặc chạm ngưỡng; P0 làm được ngay vì không đụng v8 đang chạy (trừ 5S, là một sub chunk bình thường của v8).
+Tổng khoảng 22 tuần từ 01/2027 với Claude Pro; nâng Max trong P2 và P3 thì khoảng 16 tuần, cắt chuyển cuối 04/2027. Điều kiện bắt đầu P1 giữ như bản 01/11: v8 ổn định hoặc chạm ngưỡng; P0 làm được ngay vì không đụng v8 đang chạy (trừ 5T, là một sub chunk bình thường của v8).
 
 *Các mốc tháng là mốc của bản 2 (lập 05/11/2026). P0 chưa chạy tới 12/12/2026: tính lại từ ngày anh duyệt, giữ nguyên độ dài từng giai đoạn. Thứ tự anh chốt 12/12 trước P0 (`PROJECT_MEMORY.md` mục 5): (1) thử 8.1.9 trên STAGING rồi gộp PR 1 (BL101); (2) kế hoạch v9 này; (3) Claude Code chạy trên máy anh (C).*
 
@@ -529,7 +533,7 @@ Thời gian như bản 01/11: 16 tuần với Claude Max, 20 đến 24 tuần v�
 
 | Sprint | Việc cụ thể | Test chép từ v8 | Điều kiện xong |
 |---|---|---|---|
-| **5S** (trước v9, trong v8) | Email SES (mục 6), gốc theo BL176 (đề xuất 8.1.9, mục 1) | U mới, I133 mở rộng | 1.500 thư mỗi ngày trên PRODUCTION, 5 hộp thư nhận được |
+| **5T** (trước v9, trong v8) | Email SES (mục 6), gốc theo BL176 (đề xuất 8.1.9, mục 1) | U mới, I133 mở rộng | 1.500 thư mỗi ngày trên PRODUCTION, 5 hộp thư nhận được |
 | **S0** | Tài khoản Supabase, Cloudflare, AWS (SES), Sentry, Better Stack; thử nghiệm S0 chốt hosting (mục 5.3); repo v9 theo mục 9; CI chạy test rỗng; `CLAUDE.md` v9 (chép luật mục 8); đo hạn mức 3 công cụ | | Trang "Xin chào" trên `staging.<tên miền>`, CI xanh |
 | **S1** | Migration đầy đủ mục 7, RLS, trigger chống xoá, sequence mã; `import_sheets.ts`; kiểu sinh | Kiểm ràng buộc bằng dữ liệu bẩn (Codex) | Nhập đủ v8, số đếm khớp, chỉ mục duy nhất chặn trùng slot |
 | **S2, S3** | Chuyển core: Time, Phone, Packages (`pkgPlan_`, `pkgDailyTransition_`, `pkgPlanNewPurchase_`), Compensation, Assign (`buildTutorCandidates_`, `pickTutor_`), trạng thái buổi, `tutorSchedule_`; `config` mặc định; `content` và `email_templates` mặc định chuyển nguyên | `test/unit.js` (34; có lại trên main từ 27/11, BL85 còn so hai bản), `scenarios.js` 46 kịch bản | 46 kịch bản xanh trên core v9 |
@@ -683,7 +687,7 @@ Quy tắc chung: không làm cùng một nhánh ở hai nơi cùng lúc; đồng
 | Hai hệ thống cùng gửi email và mời Calendar trong lúc chạy bóng | v9 staging chặn gửi ra ngoài (bản 1: danh sách cho phép ở Resend, Calendar lịch thử; cơ chế tương ứng ở SES là UNVERIFIED, kiểm ở S0); v8 vẫn là nguồn tới S15 |
 | Supabase Auth không có hạn link theo vai trò như luật 36 | BL72: chấp nhận một hạn chung (15 phút) hoặc giữ bảng `login_links` tự viết; đề xuất chấp nhận |
 | Service account Calendar cần Admin Console uỷ quyền toàn miền (bước admin, dễ sai) | Hướng dẫn có hình ở S10; phương án dự phòng OAuth admin@ với refresh token |
-| Email từ tên miền mới bị coi là spam tuần đầu | Warm up ngay ở 5S (sớm hơn v9 nhiều tháng): bản 2 ghi ngày đầu 200 thư, `MAIL_DAILY_CAP` theo P0 là 300 rồi 600 rồi 1.400, gấp đôi mỗi 2 ngày; DMARC `p=none` rồi `quarantine` sau 2 tuần |
+| Email từ tên miền mới bị coi là spam tuần đầu | Warm up ngay ở 5T (sớm hơn v9 nhiều tháng): bản 2 ghi ngày đầu 200 thư, `MAIL_DAILY_CAP` theo P0 là 300 rồi 600 rồi 1.400, gấp đôi mỗi 2 ngày; DMARC `p=none` rồi `quarantine` sau 2 tuần |
 | Một người hiểu hệ thống | Mục 14, điểm 8; sổ tay sự cố; mỗi sprint Gemini cập nhật hướng dẫn |
 
 ## 16. Quyết định cần anh chốt
@@ -692,8 +696,8 @@ Các câu BL70 đến BL85 là của nhánh PR 2, đã gộp vào BACKLOG của 
 
 | Mã | Câu hỏi (chữ ngắn) | Đề xuất | Chặn | Trạng thái |
 |---|---|---|---|---|
-| BL70 | Dịch vụ email bước 0: Resend Pro 20 USD, Postmark, hay Amazon SES | Resend (bản 1); bản 2 đổi sang SES, xem BL80 | 5S | chờ duyệt |
-| BL71 | Làm 5S khi nào: ngay sau 5N, 5O (trước chunk 6) hay sau chunk 7 | Ngay sau 5N, 5O (5N, 5O đã xong trên PR 1; nay nghĩa là ngay sau khi PR 1 gộp, BL101) | 5S | chờ duyệt |
+| BL70 | Dịch vụ email bước 0: Resend Pro 20 USD, Postmark, hay Amazon SES | Resend (bản 1); bản 2 đổi sang SES, xem BL80 | 5T | chờ duyệt |
+| BL71 | Làm 5T khi nào: ngay sau 5N, 5O (trước chunk 6) hay sau chunk 7 | Ngay sau 5N, 5O (5N, 5O đã xong trên PR 1; nay nghĩa là ngay sau khi PR 1 gộp, BL101) | 5T | chờ duyệt |
 | BL72 | Đăng nhập v9: Supabase Auth (hạn link chung, ví dụ 15 phút) hay giữ link theo vai trò tự viết | Supabase Auth | v9 S4 | chờ duyệt |
 | BL73 | Repo v9: repo riêng `thaiput_v9` hay thư mục trong repo v8 | Tách riêng | v9 S0 | chờ duyệt |
 | BL74 | Ảnh chuyển khoản v9: Supabase Storage hay giữ Google Drive (bản 2: thêm lựa chọn Cloudflare R2) | Storage | v9 S1 | chờ duyệt |
@@ -702,18 +706,18 @@ Các câu BL70 đến BL85 là của nhánh PR 2, đã gộp vào BACKLOG của 
 | BL77 | Nâng Claude lên Max trong các tháng xây v9 (16 tuần thay vì 20 đến 24) | Có, nếu muốn 16 tuần; bản 2 thu hẹp còn 2 tháng nặng (BL82) | v9 S0 | chờ duyệt |
 | BL78 | Dòng "không thêm máy chủ ngoài" trong `CLAUDE.md`: sửa trong repo v9 khi vào S0, hay sửa ngay | Khi vào S0, trong repo v9; repo v8 giữ nguyên | v9 S0 | chờ duyệt |
 | BL79 | Mức hạ tầng: Pro gọn 35 USD, An toàn 65 USD, Tột cùng 10 USD | Pro gọn; thử nghiệm S0 đỏ thì web về Vercel | v9 S0 | chờ duyệt |
-| BL80 | Email: Amazon SES ngay từ 5S (thay BL70) hay Resend ở 5S rồi đổi SES; kèm `REMINDER_MODE` giảm khoảng 40% thư ở v9. Ghi chú 28/11: code SES CHƯA vào main (giữ 8.1.4) | SES; `REMINDER_MODE` làm ở v9 | 5S | chờ duyệt |
+| BL80 | Email: Amazon SES ngay từ 5T (thay BL70) hay Resend ở 5T rồi đổi SES; kèm `REMINDER_MODE` giảm khoảng 40% thư ở v9. Ghi chú 28/11: code SES CHƯA vào main (giữ 8.1.4) | SES; `REMINDER_MODE` làm ở v9 | 5T | chờ duyệt |
 | BL81 | Công cụ AI: bỏ Google AI Pro dùng Gemini CLI miễn phí (1.000 lượt mỗi ngày), hay giữ AI Pro | Bỏ, trừ khi anh dùng AI Pro việc khác | v9 S0 | chờ duyệt |
 | BL82 | Nâng Claude Max 5x chỉ trong 2 tháng nặng nhất (P2, P3), khoảng +160 USD một lần | Có | v9 P2 | chờ duyệt |
 | BL83 | Tách Worker `jobs` (Hono, cron, outbox, webhook SES) khỏi Worker `web` (Next.js qua vinext hoặc OpenNext) | Có | v9 S0 | chờ duyệt |
-| BL84 | Làm P0 ngay trong tháng 11 xen kẽ chunk 6, 7 (`test/unit.js`, `.gitignore`, Actions, `AGENTS.md`, 5S). Ghi chú 28/11: phần repo của P0 đã có trên main; phần SES chưa. Lịch tháng 11 đã qua: tính lại (mục 11) | Có | P0 | chờ duyệt |
+| BL84 | Làm P0 ngay trong tháng 11 xen kẽ chunk 6, 7 (`test/unit.js`, `.gitignore`, Actions, `AGENTS.md`, 5T). Ghi chú 28/11: phần repo của P0 đã có trên main; phần SES chưa. Lịch tháng 11 đã qua: tính lại (mục 11) | Có | P0 | chờ duyệt |
 | BL85 | `test/unit.js` viết lại 10/11: giữ bản viết lại, hay lấy bản gốc rồi gộp test còn thiếu. Ghi chú 28/11: main dùng bản gốc; bản viết lại chỉ ở `02_test_unit_js.patch` | (b) nếu còn file, không thì (a) | Không chặn | chờ duyệt |
 
 **Câu mới từ BL176** (chi tiết và cột như `BACKLOG.md` mục A; khi bộ file vào repo, chép sáu dòng BL176 đến BL181 vào mục A). Nhánh 8.1.9 dừng ở BL175, nên số kế tiếp tự nhiên của nhánh đó trùng BL176: sau khi chép, câu mới của nhánh 8.1.9 và của kế hoạch v9 lấy từ BL182; câu mới của main vẫn từ BL102 (BL102 đến BL149 còn trống, không trùng nhánh nào).
 
 | Mã | Câu hỏi (chữ ngắn) | Đề xuất | Chặn | Trạng thái |
 |---|---|---|---|---|
-| BL176 | Chunk SES (5S): (a) viết lại trên gốc 8.1.9 sau khi PR 1 gộp, số bản sau 8.1.9; (b) áp bản vá lên main 8.1.4 ngay (bản 8.1.5, trùng số 5O của PR 1) | (a) | 5S | chờ duyệt |
+| BL176 | Chunk SES (5T): (a) viết lại trên gốc 8.1.9 sau khi PR 1 gộp, số bản sau 8.1.9; (b) áp bản vá lên main 8.1.4 ngay (bản 8.1.5, trùng số 5O của PR 1) | (a) | 5T | chờ duyệt |
 | BL177 | Hai môi trường Claude Code: (a) cloud là mặc định, local cho việc xoá nhánh, clasp, MCP riêng; (b) chỉ cloud; (c) chuyển hẳn sang local | (a) | v9 S0 | chờ duyệt |
 | BL178 | CI (`.github/workflows/test.yml`) dùng Node 20, đã hết hỗ trợ từ 24/03/2026; máy anh dùng Node 22. (a) nâng CI lên Node 22; (b) giữ | (a) | Không chặn | chờ duyệt |
 | BL179 | Bảo vệ nhánh: (a) bật luật chống xoá (Restrict deletions) cho `main`, `Merge-814-at-28Nov`, `backup_pr1` và Automatically delete head branches; (b) không | (a) | Không chặn | chờ duyệt |

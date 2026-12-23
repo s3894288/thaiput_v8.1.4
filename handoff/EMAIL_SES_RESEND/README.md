@@ -1,13 +1,17 @@
 # Bàn giao: gửi email qua dịch vụ bên thứ ba (Amazon SES, Resend) cho v8
 
-> **Ghi chú gộp 28/11/2026 (đọc trước):** file này đến từ nhánh `claude/hopeful-galileo-xa1dv9` (PR 2). Anh Chris chốt 28/11: **main giữ code 8.1.4**, chỉ gộp tài liệu; PR 2 đóng sau khi gộp (nhánh chưa xoá được, anh tự xoá: BACKLOG BL100). Trên main: code SES (bản 8.1.5, chunk 5S) CHƯA có, nằm ở `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch`; `test/unit.js` là bản gốc; `.github/workflows/test.yml`, `.gitignore`, `.clasp.json.example` đã có. Số BACKLOG BL70 đến BL85 giữ nguyên số của nhánh PR 2 (nhánh 8.1.9 đã đổi số của nó sang BL150 đến BL175 ngày 28/11, không trùng).
+## Thay đổi so với bản trước
+
+24/12/2026: chunk email SES đổi tên từ 5S thành **5T** (5S nay là chunk gói học và lịch tutor của bản 8.1.10). **Resend đã viết code trong 8.1.10** (`src/MailTransport.gs`, mặc định tắt, chưa gửi thật; cách bật: `HUONG_DAN_VAN_HANH.md` mục N4), nên các câu dưới đây nói Resend chưa viết code là của bản cũ, và mục 5.1 không còn phải làm. SES vẫn chưa vào code. Bản vá `01_code_5R_ses.patch` **không còn áp thẳng được** lên 8.1.10 (`git apply --check` hỏng ở `src/`): muốn làm SES phải gộp tay.
+
+> **Ghi chú gộp 28/11/2026 (đọc trước):** file này đến từ nhánh `claude/hopeful-galileo-xa1dv9` (PR 2). Anh Chris chốt 28/11: **main giữ code 8.1.4**, chỉ gộp tài liệu; PR 2 đóng sau khi gộp (nhánh chưa xoá được, anh tự xoá: BACKLOG BL100). Trên main: code SES (bản 8.1.5, chunk 5T) CHƯA có, nằm ở `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch`; `test/unit.js` là bản gốc; `.github/workflows/test.yml`, `.gitignore`, `.clasp.json.example` đã có. Số BACKLOG BL70 đến BL85 giữ nguyên số của nhánh PR 2 (nhánh 8.1.9 đã đổi số của nó sang BL150 đến BL175 ngày 28/11, không trùng).
 *Xuất 14/11/2026 từ nhánh `claude/hopeful-galileo-xa1dv9` (PR #2, đang tạm dừng theo lệnh anh Chris). Mục đích: mang toàn bộ phần email sang nhánh khác để hoàn thiện tiếp v8 đang vận hành, trong vòng sửa sau pilot. Thư mục này tự đủ: không cần đọc nhánh cũ.*
 
-*Ghi chú 28/11: chunk này đã đổi tên từ 5R thành 5S; các file patch giữ tên cũ (`01_code_5R_ses.patch`) và giữ nguyên comment cũ ghi 5R vì đã xuất trước khi đổi tên.*
+*Ghi chú 28/11: chunk này đã đổi tên từ 5R thành 5T; các file patch giữ tên cũ (`01_code_5R_ses.patch`) và giữ nguyên comment cũ ghi 5R vì đã xuất trước khi đổi tên.*
 
 ## 1. Tóm tắt một đoạn
 
-v8 gửi email qua Google (GmailApp), bị hạn mức của Google: khoảng 100 thư mỗi ngày khi Workspace còn dùng thử, 1.500 khi đã trả phí đủ ngày. Đã viết xong và test xong đường gửi thứ ba qua **Amazon SES** (bản 8.1.5), cắm vào đúng chỗ `src/MailTransport.gs` đã chừa từ 5Q. Bật bằng một ô CONFIG `MAIL_TRANSPORT = SES`; chưa bật thì email chạy y như 8.1.4. **Chưa gửi thật qua AWS lần nào**: chữ ký đã khớp vector mẫu của AWS trong test, lần gửi đầu trên STAGING là lần kiểm thật. **Resend** là phương án dự phòng: đã lên kế hoạch, chưa viết code.
+v8 gửi email qua Google (GmailApp), bị hạn mức của Google: khoảng 100 thư mỗi ngày khi Workspace còn dùng thử, 1.500 khi đã trả phí đủ ngày. Đã viết xong và test xong đường gửi thứ ba qua **Amazon SES** (bản 8.1.5), cắm vào đúng chỗ `src/MailTransport.gs` đã chừa từ 5Q. Bật bằng một ô CONFIG `MAIL_TRANSPORT = SES`; chưa bật thì email chạy y như 8.1.4. **Chưa gửi thật qua AWS lần nào**: chữ ký đã khớp vector mẫu của AWS trong test, lần gửi đầu trên STAGING là lần kiểm thật. **Resend** là phương án dự phòng: nay đã có code ở 8.1.10 (xem mục đầu file).
 
 ## 2. Các file trong thư mục này
 
@@ -40,10 +44,10 @@ Lưu ý khi áp:
 3. **`dist/` không nằm trong patch** (luật 28): chạy `npm run build` sau khi áp, commit cả `dist/`.
 4. **Mã test:** patch dùng I136, I137, I138 cho test SES. Nhánh đích đã dùng các mã này thì đổi sang mã trống kế tiếp.
 
-## 4. Thiết kế đã làm (bản 8.1.5, chunk 5S)
+## 4. Thiết kế đã làm (bản 8.1.5, chunk 5T)
 
 ### 4.1 Chỗ cắm
-Mọi email đi `sendTpl_` → `sendMail_` (Notify.gs) → `mailDeliver_` (MailTransport.gs). Chỉ `MailTransport.gs` được gọi dịch vụ gửi thư, đọc hạn mức và (từ 5S) gọi `UrlFetchApp`; test I133 quét `src/` và báo đỏ nếu file khác gọi (luật 19).
+Mọi email đi `sendTpl_` → `sendMail_` (Notify.gs) → `mailDeliver_` (MailTransport.gs). Chỉ `MailTransport.gs` được gọi dịch vụ gửi thư, đọc hạn mức và (từ 5T) gọi `UrlFetchApp`; test I133 quét `src/` và báo đỏ nếu file khác gọi (luật 19).
 
 ### 4.2 Gửi qua SES
 * API SES v2: `POST https://email.<vùng>.amazonaws.com/v2/email/outbound-emails`, thân JSON (`FromEmailAddress` có tên hiển thị, `Destination` To, Cc, Bcc, `ReplyToAddresses` = ADMIN_EMAIL, `Content.Simple` có Subject, Text, Html, đều UTF-8).
@@ -84,7 +88,7 @@ Thử phá: 3 đột biến SES (bỏ sắp xếp header ký, coi mã 400 là th
 
 ## 5. Vì sao chọn SES trước Resend
 
-| | Amazon SES (đã làm) | Resend (dự phòng, chưa làm) |
+| | Amazon SES (đã viết ở bản vá, chưa vào main) | Resend (đã vào code 8.1.10) |
 |---|---|---|
 | Giá cho khoảng 1.500 thư mỗi ngày (45.000 mỗi tháng) | khoảng 5 USD (0,10 USD mỗi 1.000 thư; tài khoản mới không còn tầng miễn phí) | Pro 20 USD (50.000 thư mỗi tháng, không trần ngày). Free chỉ 100 thư mỗi ngày |
 | Cài đặt | Nhiều bước: tài khoản AWS, xin ra khỏi sandbox (khoảng 24 giờ), IAM, DKIM, SNS | Ít bước: tài khoản, 3 bản ghi DNS, khoá API |
@@ -94,7 +98,7 @@ Thử phá: 3 đột biến SES (bỏ sắp xếp header ký, coi mã 400 là th
 
 Kết luận (BL80, chờ anh duyệt): SES rẻ hơn khoảng 4 lần và dùng thẳng tới v9, không phải chuyển hai lần. Chọn Resend khi AWS từ chối cho ra khỏi sandbox hoặc anh muốn trang quản lý thư dễ xem hơn.
 
-### 5.1 Nếu cần làm Resend (khoảng 1 cửa sổ Claude)
+### 5.1 Kế hoạch cũ để làm Resend (đã làm ở 8.1.10, giữ làm lịch sử)
 Cắm cùng chỗ, không đụng file khác:
 1. `MAIL_TRANSPORTS_` thêm `RESEND`; Script Property `RESEND_API_KEY`.
 2. `resendSend_(to, subject, body, opts)`: `UrlFetchApp.fetch('https://api.resend.com/emails', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + key }, payload: JSON.stringify({ from: '"<tên>" <' + from + '>', to: [...], cc, bcc, reply_to: ADMIN_EMAIL, subject, html, text, tags: [{ name: 'kind', value: kind }] }) })`. Mã khác 2xx thì ném lỗi; dùng lại nhánh tự gửi lại GmailApp và `mailFallbackNotice_` như SES (đổi `from` thành `RESEND`).

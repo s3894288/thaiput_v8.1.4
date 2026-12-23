@@ -1,13 +1,18 @@
-# Hướng dẫn thử tải trên STAGING (bản 8.1.4)
+# Hướng dẫn thử tải trên STAGING (bản 8.1.10)
 
-*Cập nhật 02/11/2026. Chỉ chạy trên STAGING (tài khoản Workspace chạy STAGING). PRODUCTION không bao giờ mở được cổng thử tải. Làm trước go live.*
+*Cập nhật 24/12/2026. Chỉ chạy trên STAGING (tài khoản Workspace chạy STAGING). PRODUCTION không bao giờ mở được cổng thử tải. Làm trước go live.*
 
-## Thay đổi so với bản trước (8.0.10, 17/10)
+## Thay đổi so với bản trước (8.1.4, 02/11/2026)
+
+* Bản cần có là 8.1.10 đã **Triển khai phiên bản mới**. Cách thử không đổi.
+* Người ảo vẫn dùng gói 1 tháng (`PASS_1M`, dù đã tắt bán; dòng gói phải còn trong tab PACKAGES). Thử tải riêng với gói 10, 20 buổi chưa có.
+
+Thay đổi của bản 8.1.4 so với 8.0.10:
 
 * Cách thử, lệnh chạy, file `run.js`, `browser.js` không đổi.
 * Menu **Xoá dữ liệu test** nay nằm ở **thaiput → Công cụ kỹ thuật** (menu gom nhóm 8.1.3). Sửa mô tả sai của bản trước: mức 1 xoá mọi học viên và dữ liệu phát sinh, không chỉ dữ liệu giả (mục 4). Menu thử tải vẫn ở **thaiput → Test (chỉ STAGING)**.
 * Email của học viên giả vẫn không gửi thật; dòng MAIL_LOG của họ có cột `transport` trống (8.1.4).
-* Bản cần có: 8.1.4 đã **Triển khai phiên bản mới**.
+* Bản cần có của bản hướng dẫn đó: 8.1.4 đã **Triển khai phiên bản mới**.
 * Mỗi email chỉ xin link đăng nhập 1 lần mỗi giờ trên trang (8.1.1): không ảnh hưởng thử tải vì người ảo được đăng nhập sẵn qua cổng thử tải.
 
 Cách đọc: chữ **đậm** là tên nút hoặc mục menu trong file Google Sheets STAGING. `Chữ đơn cách` là lệnh hoặc nội dung gõ đúng từng ký tự.
@@ -23,7 +28,7 @@ Cách đọc: chữ **đậm** là tên nút hoặc mục menu trong file Google
 
 ## 2. Chuẩn bị (1 lần, khoảng 10 phút)
 
-1. STAGING đã chạy bản 8.1.4, **đã Triển khai phiên bản mới** sau khi dán code (link `/exec` của bản quá cũ không có cổng thử tải).
+1. STAGING đã chạy bản 8.1.10, **đã Triển khai phiên bản mới** sau khi dán code (link `/exec` của bản quá cũ không có cổng thử tải).
 2. Máy tính của admin cài **Node 18 trở lên** (nodejs.org, bản LTS). Kiểm: mở Terminal (Mac) hoặc PowerShell (Windows), gõ `node -v`.
 3. Tạo một thư mục, ví dụ `thaiput_loadtest`, chép vào đó 2 file `run.js` và `browser.js` coder gửi.
 4. Sheets STAGING: menu **thaiput → Test (chỉ STAGING) → Thử tải: tạo dữ liệu giả**. Tạo 100 học viên `lt0001@loadtest.invalid` đến `lt0100@loadtest.invalid`, mỗi người một gói 1 tháng đang chạy, và 10 tutor `ltt01@...` đến `ltt10@...` mở mọi giờ 14 ngày tới. Chạy lại không tạo trùng.

@@ -1,8 +1,16 @@
-# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.9)
+# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.10)
 
-*Cập nhật 15/11/2026 (sau soát chéo 5R). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
+*Cập nhật 24/12/2026 (bản 8.1.10). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
 
-## Thay đổi so với bản trước (8.1.4, 02/11/2026)
+## Thay đổi so với bản trước (8.1.9, 15/11/2026)
+
+* **Mục 3B mới:** nâng 8.1.9 lên 8.1.10 (gói 10, 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi thư qua Resend).
+* **Mục 3C mới:** nâng thẳng 8.1.4 lên 8.1.10, gồm cách quay lại.
+* Bản 8.1.10 **thêm quyền mới** (`script.external_request`): phải dán cả `appsscript.json` và **cấp quyền lại trước mọi bước khác**, kể cả khi không bật Resend.
+* Mục 3.4 mục 2: ô `TUTOR_DEADLINE_AT` từ 8.1.10 mặc định `SAT 15`.
+
+Thay đổi của bản 8.1.9 so với 8.1.4 (vẫn đúng cho mục 3A):
+
 
 * **Mục 3A mới:** nâng từ 8.1.4 lên 8.1.9 từng bước (hệ thống anh đang chạy là 8.1.4), kèm **danh sách việc cần kiểm trước khi nâng** (3A.0), danh sách chính xác những gì đổi trong database (3A.2), cách đọc các dòng cảnh báo trong hộp thoại menu 1 (3A.3) và cách quay lui (3A.4). Sau soát chéo 5R, bước chạy **menu 2 trước menu 1** được thêm vào (để thấy khoá CONFIG trùng và key trùng trước khi menu 1 đụng tới).
 * **Menu 1 nay tự tóm tắt mỗi lần đổi phiên bản (8.1.9):** hộp thoại liệt kê thay đổi của mọi bản sau bản đang chạy cộng những gì lượt chạy thật sự làm; ghi vào tab mới `RELEASE_LOG`; gửi một thông báo `RELEASE_NOTES` và một email "Tóm tắt cập nhật" tới `ADMIN_EMAIL`. Menu mới **Cập nhật phiên bản → Phát hành: xem thay đổi của bản này**. Việc giao tóm tắt được ghi bền: khoá bận hay bị ngắt giữa chừng thì hộp thoại ghi "CÒN DỞ" và lần chạy menu 1 kế tiếp (hoặc job mỗi giờ) làm nốt; mỗi bản tóm tắt chỉ gửi email một lần (ngoại lệ hiếm: bấm menu 1 hai lần thật sát nhau, BL174; hoặc, hiếm khi, nếu bị ngắt đúng lúc, anh nhận thông báo `MAIL_FAILED` "có thể đã hoặc chưa gửi" thay cho email, hoặc cả email lẫn thông báo đó). Chạy lại menu 1 cùng phiên bản khi đã giao đủ thì im lặng (chỉ thêm một dòng `SETUP_RUN` ở nhật ký; lần chạy lại đầu tiên còn có thể nâng mốc mã thông báo ở META cho kịp lượt trước, I155).
@@ -101,7 +109,7 @@ Bản 8.1.4 gồm mọi thay đổi của 8.1.0 (bù buổi), 8.1.1 (đăng nh�
 ### 3.4 Kiểm dữ liệu (5 phút)
 
 1. Tab PACKAGES: `price_vnd` của TRIAL, PASS_2W, PASS_1M phải là giá thật. Giá 0 thì gói không đăng ký được trên web (chỉ nút Zalo). Menu 2 không còn LỖI gói.
-2. Tab CONFIG: có các ô mới `MAIL_TRANSPORT` (`GMAILAPP`), `LOG_KEEP_DAYS` (60), `STUDENT_LINK_MINUTES`, `TUTOR_REMIND_AT` (`FRI 15`), `TUTOR_DEADLINE_AT` (`SAT 22`), `SHORT_URL_*`. Ô cũ còn nằm đó không sao (`HUONG_DAN_VAN_HANH.md` B15).
+2. Tab CONFIG: có các ô mới `MAIL_TRANSPORT` (`GMAILAPP`), `LOG_KEEP_DAYS` (60), `STUDENT_LINK_MINUTES`, `TUTOR_REMIND_AT` (`FRI 15`), `TUTOR_DEADLINE_AT` (ở 8.1.4 mặc định muộn hơn; từ 8.1.10 là `SAT 15`), `SHORT_URL_*`. Ô cũ còn nằm đó không sao (`HUONG_DAN_VAN_HANH.md` B15).
 3. Tab META có dòng `APP_VERSION` = `8.1.4`.
 
 ### 3.5 Kiểm email và triển khai (10 phút)
@@ -131,7 +139,7 @@ Sau 1 tuần chạy ổn: `ADMIN_LINK_LOGIN = FALSE`.
 
 ### 3.7 Những gì khác đi sau khi lên 8.1.4 (báo tutor, học viên khi cần)
 
-* Tutor: link đăng nhập bấm được nhiều lần trong 15 phút; mỗi email xin link 1 lần mỗi giờ. Nhắc mở lịch tuần sau lúc 15:00 thứ Sáu, hạn 22:00 thứ Bảy. Không còn tự Hoàn thành: tutor phải chọn kết quả, quá 24 giờ thì báo đỏ, quá 48 giờ thành Không hoàn thành (không lương).
+* Tutor: link đăng nhập bấm được nhiều lần trong 15 phút; mỗi email xin link 1 lần mỗi giờ. Nhắc mở lịch tuần sau lúc 15:00 thứ Sáu, hạn 22:00 thứ Bảy (của bản 8.1.4; từ 8.1.10 là 15:00 thứ Bảy). Không còn tự Hoàn thành: tutor phải chọn kết quả, quá 24 giờ thì báo đỏ, quá 48 giờ thành Không hoàn thành (không lương).
 * Học viên: buổi lỗi phía trường được cộng ngày bù và có email báo. Huỷ muộn (admin huỷ sau 15:00 hôm trước theo yêu cầu học viên) bị trừ lượt.
 * Admin: menu gom nhóm; xử lý theo `HUONG_DAN_VAN_HANH.md`.
 
@@ -211,6 +219,76 @@ Bảng đầy đủ kèm cách xử lý: `HUONG_DAN_VAN_HANH.md` mục L9. Tóm 
 * **Chỉ code lỗi, dữ liệu không sao:** như mục 4 dòng đầu (chọn lại phiên bản triển khai cũ, rồi dán lại code cũ và Lưu). Theo thiết kế, bản cũ bỏ qua tab và cột lạ (`RELEASE_LOG`, `admin_done_at`) nên không gây hại; **chưa có test chạy code 8.1.4 trên database đã nâng, và chưa kiểm trên Google thật**.
 * **Muốn lấy lại dòng EMAIL_TEMPLATES đã gộp hoặc chữ bị bỏ:** hai cách. (1) Chữ bị bỏ khi hai dòng cùng có chữ khác nhau nằm ở ACTIVITY_LOG, hành động `TEMPLATE_DEDUPE_TEXT`; làm theo `HUONG_DAN_VAN_HANH.md` Phần F. Sau LOG_KEEP_DAYS ngày (mặc định 60) các dòng TEMPLATE_DEDUPE_TEXT, như mọi dòng ACTIVITY_LOG, được chuyển sang file lưu trữ theo năm "THAIPUT · Lưu trữ · <môi trường> · <năm>", tab ACTIVITY_LOG, không mất; khi đó làm các bước trên ở file lưu trữ đó. Bản sao ..._TRUOC_8.1.9_... trong thư mục Releases cũng giữ nguyên các dòng trước khi gộp. (2) Mở bản sao `THAIPUT_DB_..._TRUOC_8.1.9_...` trong thư mục `THAIPUT_V8_<môi trường>_Releases` (menu 1 sao lưu ngay trước khi đổi cấu trúc, không bao giờ tự xoá) và chép chữ cũ về tab.
 * **Quay cả dữ liệu về trước menu 1:** như dòng "Muốn quay về" ở mục 4: không dùng bản sao Releases để chạy (hệ thống vẫn trỏ vào file gốc); chỉ khi coder đồng ý và đi cùng, khôi phục file bằng **Tệp → Nhật ký phiên bản** về mốc trước menu 1 (mất dữ liệu ghi sau đó). Hiếm khi cần: nâng cấp này không đụng dữ liệu học viên, gói, buổi, thanh toán (đã so từng ô trong bộ mô phỏng).
+
+## 3B. Nâng từ 8.1.9 lên 8.1.10 (khoảng 30 phút)
+
+Bản 8.1.10 gồm: gói 10 buổi và 20 buổi trong 30 ngày, gói mua thêm chạy ngay khi gói trước hết lượt, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở và đóng giờ của tutor trên web, gửi thư qua Resend (mặc định **tắt**). Resend chưa từng được gửi thật. **Mức độ đã kiểm:** chạy và so dữ liệu trong bộ mô phỏng Node. **Chưa chạy trên Google thật**; dán STAGING trước.
+
+**Nên nâng vào lúc nào:** hạn chốt mới có hiệu lực ngay sau menu 1. Nâng sau 15:00 thứ Bảy thì tuần kế tiếp khoá luôn. Nên nâng đầu tuần và báo tutor trước.
+
+### 3B.0 Chuẩn bị
+
+1. Menu **Cập nhật phiên bản → Phát hành: sao lưu ngay**, ghi lại tên bản sao.
+2. Chạy **menu 2** và ghi lại dòng LỖI, LƯU Ý đang có.
+3. Ghi lại giá trị hiện tại của CONFIG `TUTOR_DEADLINE_AT`.
+4. Có 3 file coder gửi: `Code.gs` (dòng 2 ghi `THAIPUT v8.1.10`), `Index.html`, `appsscript.json` (bản mới có thêm một quyền).
+
+### 3B.1 Làm theo thứ tự (luật: dán code, lưu, menu 1, rồi mới Triển khai)
+
+1. Menu **Cập nhật phiên bản → Bảo trì: chỉ xem**.
+2. Trình soạn: dán `appsscript.json`, `Code.gs`, `Index.html`; **Lưu** từng file. `appsscript.json` phải có dòng quyền `script.external_request`. Nếu `appsscript.json` đang dùng có dòng `https://mail.google.com/` thì giữ lại dòng đó.
+3. Sheets: **F5**.
+4. **Cấp quyền trước mọi việc khác:** chạy **menu 1** bằng tài khoản chạy hệ thống. **Google hỏi cấp quyền mới** (kết nối dịch vụ bên ngoài): **Cho phép**, rồi chạy lại menu 1 (bấm một lần, chờ hộp thoại). Chưa cấp quyền thì trang web và job có thể ngừng chạy, kể cả khi không dùng Resend (chưa kiểm trên Google thật). Hộp thoại phải có dòng sao lưu trước cập nhật (8.1.9 sang 8.1.10) và tóm tắt thay đổi.
+5. Chạy **menu 2**: không có dòng LỖI. Menu 3 không cần chạy (vẫn 8 trigger).
+6. **Triển khai → Quản lý các lần triển khai → bút chì → Phiên bản mới** → Mô tả `8.1.10` → **Triển khai**. Không bấm "Triển khai mới".
+7. Menu **Cập nhật phiên bản → Bảo trì: tắt**.
+
+Lỡ dán mà chưa chạy menu 1: chạy menu 1 ngay. Lưu ý luật gói nối đuôi mới áp dụng ngay sau khi dán code (mục 3B.3).
+
+### 3B.2 Database đổi những gì
+
+| Loại | Nội dung |
+|---|---|
+| Dòng thêm ở PACKAGES (2) | `PASS_10`, `PASS_20`: giá 0, `active` TRUE (giá 0 nên web chỉ hiện nút Zalo cho tới khi điền giá) |
+| Dòng thêm ở CONFIG | `PKG_10_DAYS`, `PKG_10_SESSIONS`, `PKG_20_DAYS`, `PKG_20_SESSIONS`, `COMP_DAYS_COUNTED`, `MAIL_FROM_ADDRESS`, `MAIL_DAILY_CAP` (7 dòng) |
+| Dòng thêm khác | CONTENT, EMAIL_TEMPLATES (`TUTOR_SLOTS_CHANGED`), ACTIVITY_LOG (`TUTOR_DEADLINE_MOVED`, `RELEASE`, `SETUP_RUN`), 1 thông báo, 1 email tóm tắt, RELEASE_LOG |
+| Ô đổi | CONFIG `TUTOR_DEADLINE_AT` từ `SAT 22` thành `SAT 15` (một lần, chỉ khi đang đúng `SAT 22`); META phiên bản; chữ gốc chưa sửa của 8 ô nhãn `ad.ev.TRIAL_*` và thân mẫu `TUTOR_REMIND` (câu cũ nay sai) |
+| Không đổi ô nào | Dòng gói cũ trong PACKAGES, STUDENT_PACKAGES, BOOKINGS, REGISTRATIONS, PAYMENTS, AVAILABILITY, USERS, AUTH, NOTIFY_RULES. Không thêm cột, tab |
+
+Ô chữ admin đã tự sửa được giữ nguyên.
+
+### 3B.3 Kiểm sau khi nâng
+
+1. PACKAGES: thấy `PASS_10`, `PASS_20`. Đặt giá và tắt gói cũ theo `HUONG_DAN_VAN_HANH.md` mục K3.
+2. CONFIG `TUTOR_DEADLINE_AT` là `SAT 15`. META `APP_VERSION` là `8.1.10`.
+3. Trang quản trị → tab **Tutor** → chọn một tutor: có mục **Lịch dạy**.
+4. Trang tutor: sau hạn thì tuần kế tiếp báo đã chốt.
+5. Học viên có gói mua sẵn đang chờ mà gói trước đã hết lượt (ví dụ đã dùng đủ 2 buổi Trial): trang học viên và trang quản trị báo gói bắt đầu từ buổi đầu đặt bằng gói đó. Dòng trong Sheets được ghi lại ở lượt job mỗi giờ, hằng ngày hoặc thao tác kế tiếp.
+6. **Email → Kiểm tra gửi email**: thư tới, đường gửi `GMAILAPP` (Resend chưa bật).
+7. Đặt thử một buổi bằng tài khoản thử rồi huỷ.
+
+Bật Resend là bước riêng, làm sau: `HUONG_DAN_VAN_HANH.md` mục N4.
+
+### 3B.4 Quay lại 8.1.9
+
+* **Chỉ code lỗi:** chọn lại phiên bản triển khai cũ, dán lại code và `appsscript.json` của 8.1.9, **Lưu**. Muốn hạn tutor về như cũ: sửa CONFIG `TUTOR_DEADLINE_AT` thành `SAT 22`.
+* **Đã có học viên mua hoặc dùng gói 10, 20 buổi, hoặc có gói chờ buổi đầu:** không tự quay lại. Code 8.1.9 chưa được thử trên dữ liệu đó (cách cộng ngày bù và gói chờ buổi đầu khác). Bật **Bảo trì: chỉ xem**, báo coder.
+* Không xoá dòng, ô do bản mới thêm. Bản sao trước cập nhật nằm ở thư mục Releases.
+
+## 3C. Nâng thẳng 8.1.4 lên 8.1.10 (khoảng 45 phút)
+
+Menu 1 cộng dồn mọi thay đổi, không cần dừng ở 8.1.9. Đã có test nâng từ database 8.1.4 mẫu trong bộ mô phỏng; chưa chạy trên Google thật.
+
+1. Làm toàn bộ mục 3A.0 (kiểm trước khi nâng), với file 8.1.10 thay cho 8.1.9.
+2. Bảo trì chỉ xem. Dán `appsscript.json`, `Code.gs`, `Index.html` của 8.1.10, **Lưu** (khác mục 3A: lần này **phải** dán `appsscript.json`).
+3. F5. **Cấp quyền trước:** lần chạy menu đầu tiên Google hỏi quyền mới; **Cho phép** rồi chạy lại menu đó. Sau đó **menu 2** (đọc khoá CONFIG và key trùng như 3A.1 mục 3), rồi **menu 1**.
+4. Đọc tóm tắt và các dòng "CHÚ Ý QUAN TRỌNG", "CẢNH BÁO", "CÒN DỞ" (3A.3); làm các bước 3A.1 mục 5 đến 9.
+5. Menu 2 không có LỖI, **Triển khai → Phiên bản mới** `8.1.10`, tắt bảo trì.
+6. Kiểm theo 3A.1 mục 11 và 3B.3.
+
+**Database đổi:** cộng danh sách ở 3A.2 và 3B.2.
+
+**Quay lại 8.1.4:** như 3A.4 (chỉ đổi phiên bản triển khai và dán lại code cũ khi chỉ code lỗi). Khi đã bán gói 10, 20 buổi hoặc đã nâng dữ liệu, không tự quay lại: bật bảo trì chỉ xem, báo coder.
 
 ## 4. Quay lui khi bản mới có lỗi
 

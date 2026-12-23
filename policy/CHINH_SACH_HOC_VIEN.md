@@ -1,35 +1,49 @@
-# Chính sách học viên thaiput (BẢN NHÁP 02/11/2026, theo code 8.1.4)
+# Chính sách học viên thaiput (BẢN NHÁP 24/12/2026, theo code 8.1.10)
 
-*Trạng thái: nháp, chưa công bố. Mục đánh dấu **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md`. Số ngày, số giờ lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG; khi đổi phải cập nhật lại bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
+*Trạng thái: nháp, chưa công bố. Mục đánh dấu **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md`. Số ngày, số giờ lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG hoặc tab PACKAGES; khi đổi phải cập nhật lại bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
 
 ## Thay đổi so với bản trước
 
-Bản nháp 02/11 lần 5 (code 8.1.3, 8.1.4). Luật học, đặt, huỷ, bù **không đổi**. Thêm:
-* mục 1: gói có giá 0 (gói đặc biệt) chỉ đăng ký qua Zalo;
-* mục 4: tutor nghỉ hẳn thì buổi sắp tới đổi sang tutor khác, không có người thay thì huỷ và bù **[đã làm theo đề xuất, chờ chốt BL04]**;
-* mục 6: số điện thoại không bắt buộc, ghi tự do; email gửi từ địa chỉ của trường;
-* đánh dấu các mục còn chờ chốt: BL53 (buổi Không hoàn thành), BL57 (thời gian chờ xin link).
+Bản nháp 24/12 (code 8.1.10), so với bản nháp 02/11 lần 5 (code 8.1.4):
+* mục 1: thêm **Gói 10 buổi** và **Gói 20 buổi**, mỗi gói học trong 30 ngày; gói 2 tuần và gói 30 ngày không giới hạn buổi **không bán mới**, người đã mua giữ nguyên quyền lợi;
+* mục 1: gói mới mua thêm được dùng ngay khi gói cũ đã hết lượt;
+* mục 2: tutor chốt lịch tuần sau chậm nhất **15:00 thứ Bảy** (trước đây 22:00);
+* mục 4: gói 10, 20 buổi được bù **+1 buổi và +3 ngày cho mỗi buổi**, không giới hạn số lần khi buổi bù hợp lệ;
+* Gói Học thử giữ nguyên 7 ngày, 2 buổi.
 
-Trước đó, bản nháp 01/11 lần 4 (code 5J, bản 8.1.1): thông báo tuần sau, đăng nhập đã có trong code; thêm dòng buổi Không hoàn thành ở mục 3 (**chờ duyệt**). Trước đó, lần 3: luật bù buổi đã có trong code bản 8.1.0 (bỏ các nhãn chờ code 5M). Trước đó, lần 2: đã chốt BL40, BL42, BL46, BL47, BL48; thông báo lịch tuần sau trên web từ thứ Bảy; xin link đăng nhập 1 lần mỗi giờ.
+Trước đó, bản nháp 02/11 lần 5 (code 8.1.3, 8.1.4): gói giá 0 chỉ đăng ký qua Zalo, tutor nghỉ hẳn thì đổi tutor hoặc huỷ và bù, số điện thoại không bắt buộc.
 
 ## 1. Gói học
 
-| Gói | Thời hạn | Số buổi |
-|---|---|---|
-| Học thử (Trial) | 7 ngày | Tối đa 2 buổi; mỗi email chỉ được học thử 1 lần |
-| Gói 2 tuần | 14 ngày | Không giới hạn, tối đa 1 buổi mỗi ngày |
-| Gói 30 ngày | 30 ngày | Không giới hạn, tối đa 1 buổi mỗi ngày |
+Các gói đang bán:
 
+| Gói | Thời hạn | Số buổi | Mỗi ngày |
+|---|---|---|---|
+| Học thử (Trial) | 7 ngày | Tối đa 2 buổi; mỗi email chỉ được học thử 1 lần | Tối đa 1 buổi |
+| Gói 10 buổi trong 30 ngày | 30 ngày | 10 buổi | Tối đa 1 buổi |
+| Gói 20 buổi trong 30 ngày | 30 ngày | 20 buổi | Tối đa 1 buổi |
+
+Gói **không bán mới**: Gói 2 tuần (14 ngày) và Gói 30 ngày, đều không giới hạn số buổi, tối đa 1 buổi mỗi ngày. Học viên đã mua, hoặc đã gửi đăng ký đang chờ duyệt, giữ nguyên quyền lợi cũ: không giới hạn số buổi, giữ hạn, bù +1 ngày mỗi buổi (mục 4).
+
+* Giá từng gói xem trên trang web. Gói hiện "Liên hệ Zalo" thay cho nút đăng ký: nhắn trường qua Zalo để đăng ký.
 * Mỗi buổi chiếm một khung 30 phút, giờ bắt đầu từ 08:00 đến 23:30.
-* Thời hạn **tính cả ngày đầu**. Ví dụ gói 30 ngày bắt đầu 05/10 thì ngày cuối là 03/11.
+* **Gói hết khi nào tới trước:** hết số buổi, hoặc hết hạn. Buổi chưa dùng khi gói hết hạn thì không còn.
+* **Buổi tính vào số buổi của gói:** buổi đã đặt đang giữ chỗ, buổi đã học, học viên vắng, huỷ muộn, sự cố kỹ thuật do phía học viên. Huỷ đúng hạn và buổi không diễn ra vì lỗi phía trường thì được trả lại buổi.
+* Thời hạn **tính cả ngày đầu**: ngày cuối = ngày bắt đầu + số ngày − 1. Ví dụ gói 10 buổi bắt đầu thứ Hai 04/01/2027 thì ngày cuối là **02/02/2027**. Gói Học thử bắt đầu 04/01/2027 thì ngày cuối là **10/01/2027**.
 * **Ngày bắt đầu gói** là ngày của buổi học hoàn chỉnh đầu tiên.
   * Buổi đầu không diễn ra vì lỗi phía trường (tutor vắng, tutor bận không có người thay, trường huỷ, sự cố kỹ thuật không do học viên): ngày bắt đầu lùi sang buổi kế tiếp.
   * Buổi đầu học viên vắng, sự cố kỹ thuật do phía học viên, hoặc xin huỷ muộn (từ 15:00 ngày D trừ 1): ngày bắt đầu vẫn là ngày của buổi đó.
   * Học viên tự huỷ buổi đầu đúng hạn trên web: ngày bắt đầu lùi theo buổi kế tiếp.
 * **Ngày bắt đầu đã xác định thì không thay đổi.**
 * Gói đã mua mà quá 30 ngày chưa có buổi nào đang tính thì tự bắt đầu tính hạn từ ngày tự kích hoạt. Buổi bị huỷ vì lỗi phía trường làm 30 ngày được đếm lại.
-* Mua gói mới khi gói cũ còn hạn: gói mới bắt đầu ngay sau ngày cuối của gói cũ. Gói cũ được cộng ngày bù thì gói mới tự lùi theo.
-* Gói hiện "Liên hệ Zalo" thay cho nút đăng ký (gói đặc biệt, ưu đãi riêng): nhắn trường qua Zalo để đăng ký.
+
+### Mua thêm gói
+
+* **Gói cũ còn lượt** (hoặc gói không giới hạn buổi) và còn hạn: gói mới nối đuôi, bắt đầu ngay sau ngày cuối của gói cũ. Ví dụ gói cũ hạn tới 02/02/2027 thì gói mới 30 ngày chạy từ **03/02/2027** đến **04/03/2027**. Gói cũ được cộng ngày bù thì gói mới tự lùi theo.
+* **Gói cũ có số buổi đã hết lượt** (tính cả buổi đang giữ chỗ): gói mới dùng được ngay, không chờ gói cũ hết hạn. Ngày bắt đầu của gói mới là ngày của buổi đầu tiên đặt bằng gói mới. Áp dụng cho cả gói mua trước lẫn mua sau khi hết lượt.
+  * Ví dụ: gói 10 buổi hạn tới 02/02/2027, ngày 20/01/2027 đã dùng đủ 10 lượt. Buổi đầu đặt bằng gói 20 buổi là 22/01/2027 thì gói 20 buổi chạy từ **22/01/2027** đến **20/02/2027**.
+  * Gói mới chưa được đặt buổi nào thì chưa tính hạn. Luật tự kích hoạt sau 30 ngày đếm từ ngày của buổi cuối gói trước.
+* Nếu gói cũ được trả lại lượt (huỷ đúng hạn, được bù) khi gói mới **chưa** có buổi nào: gói mới quay về nối đuôi. Nếu gói mới **đã** có buổi: gói mới giữ nguyên ngày bắt đầu; lượt trả lại của gói cũ vẫn dùng được trong hạn gói cũ.
 
 ## 2. Đặt lịch
 
@@ -37,17 +51,17 @@ Trước đó, bản nháp 01/11 lần 4 (code 5J, bản 8.1.1): thông báo tu�
 * Đặt xa nhất 28 ngày tới, chỉ trong những giờ tutor đã mở.
 * Mỗi ngày tối đa 1 buổi, kể cả gói học thử.
 * Học viên không chọn được tutor. Hệ thống tự xếp tutor đang trống.
-* Tutor mở lịch tuần sau chậm nhất 22:00 thứ Bảy. Từ thứ Bảy, khi tuần sau đã có giờ trống, trang học viên hiện thông báo mời đặt lịch. Trường không gửi email nhắc.
+* Tutor chốt lịch tuần sau chậm nhất **15:00 thứ Bảy**. Sau mốc đó trường vẫn có thể mở thêm giờ. Từ thứ Bảy, khi tuần sau đã có giờ trống, trang học viên hiện thông báo mời đặt lịch. Trường không gửi email nhắc.
 * Buổi thứ Hai phải đặt trước 15:00 Chủ nhật.
 
 ## 3. Huỷ và vắng
 
 | Trường hợp | Kết quả |
 |---|---|
-| Học viên tự huỷ trên web trước 15:00 ngày D trừ 1 | Không trừ buổi, không mất gì. Được đặt lại ngày đó nếu còn trước hạn đặt |
-| Học viên xin huỷ (qua Zalo) từ 15:00 ngày D trừ 1 trở đi | Buổi vẫn tính là đã học; gói học thử bị trừ 1 lượt |
-| Học viên vắng mặt | Buổi tính là đã học; gói học thử bị trừ 1 lượt |
-| Tutor không xác nhận kết quả sau 48 giờ (trang học viên hiện "Trường đang kiểm tra") **[chờ chốt BL53]** | Tạm tính là đã học; gói học thử bị trừ 1 lượt; ngày bắt đầu gói chưa khoá theo buổi này. Buổi không diễn ra thì nhắn trường qua Zalo: trường đổi thành Tutor vắng và bù theo mục 4 |
+| Học viên tự huỷ trên web trước 15:00 ngày D trừ 1 | Buổi được trả lại, không mất gì. Được đặt lại ngày đó nếu còn trước hạn đặt |
+| Học viên xin huỷ (qua Zalo) từ 15:00 ngày D trừ 1 trở đi | Buổi vẫn tính là đã học; gói có số buổi (Học thử, 10, 20 buổi) bị trừ 1 lượt |
+| Học viên vắng mặt | Buổi tính là đã học; gói có số buổi bị trừ 1 lượt |
+| Tutor không xác nhận kết quả sau 48 giờ (trang học viên hiện "Trường đang kiểm tra") **[chờ chốt BL53]** | Tạm tính là đã học; gói có số buổi bị trừ 1 lượt; ngày bắt đầu gói chưa khoá theo buổi này. Buổi không diễn ra thì nhắn trường qua Zalo: trường đổi thành Tutor vắng và bù theo mục 4 |
 | Đổi giờ | Là huỷ rồi đặt lại, áp đúng các hạn trên |
 
 ## 4. Bù khi buổi học không diễn ra vì lỗi phía trường
@@ -58,14 +72,21 @@ Trước đó, bản nháp 01/11 lần 4 (code 5J, bản 8.1.1): thông báo tu�
   * tutor nghỉ hẳn (bị khoá tài khoản) và không có tutor thay cho buổi sắp tới; có người thay thì buổi đổi tutor, học viên nhận email;
   * trường huỷ buổi trước 15:00 ngày D trừ 1 (trường huỷ hộ từ 15:00 trở đi được xử lý như học viên xin huỷ muộn: trừ lượt, không cộng ngày);
   * sự cố kỹ thuật được xác định là lỗi tutor hoặc lỗi khách quan.
-* **Buổi đó không bị trừ.** Gói học thử được trả lại lượt.
+* **Buổi đó không bị trừ.** Gói có số buổi được trả lại lượt (+1 buổi).
 * **Cộng ngày vào hạn gói**, sau khi ngày bắt đầu đã xác định:
-  * gói 2 tuần, gói 30 ngày: **+1 ngày** cho mỗi buổi;
-  * gói học thử: **+3 ngày, chỉ một lần**. Lần bù sau chỉ trả lại lượt, không cộng ngày;
-  * hạn mới luôn bảo đảm có đủ số ngày cộng thêm mà học viên **còn kịp đặt** theo luật 15:00 ngày D trừ 1. Ngày cộng thêm không bảo đảm có giờ trống.
+
+| Gói | Được bù mỗi buổi hợp lệ | Giới hạn số lần |
+|---|---|---|
+| Gói 10 buổi, gói 20 buổi | +1 buổi và hạn **+3 ngày** | Không giới hạn, miễn buổi được bù hợp lệ |
+| Học thử (Trial) | +1 buổi; hạn +3 ngày | Chỉ cộng ngày **một lần**; lần sau chỉ trả lại buổi |
+| Gói 2 tuần, gói 30 ngày đã mua | Hạn +1 ngày | Không giới hạn |
+
+* Ví dụ gói 10 buổi bắt đầu 04/01/2027, hạn 02/02/2027: tutor vắng 1 buổi giữa gói thì hạn thành **05/02/2027**; thêm 1 buổi nữa thì hạn thành **08/02/2027**. Mỗi lần học viên được trả lại 1 buổi.
+* Ví dụ Học thử hạn 10/01/2027: buổi bù đầu tiên đưa hạn thành **13/01/2027**.
+* Hạn mới luôn bảo đảm có đủ số ngày cộng thêm mà học viên **còn kịp đặt** theo luật 15:00 ngày D trừ 1, nên đôi khi được cộng nhiều hơn. Ví dụ gói 10 buổi hạn 02/02/2027, buổi ngày 02/02 được ghi Vắng tutor lúc 20:00 cùng ngày: ngày sớm nhất còn đặt được là 04/02, hạn mới là **06/02/2027**.
 * Trước khi ngày bắt đầu xác định, học viên không mất ngày (ngày bắt đầu lùi theo), nên không cộng thêm.
-* **Không bù khi:** học viên vắng, học viên tự huỷ, sự cố kỹ thuật được xác định là lỗi phía học viên (khi đó gói học thử bị trừ lượt).
-* Gói vừa hết hạn mà buổi được bù nằm trong hạn gói: tự cộng ngày và mở lại gói, nếu gói hết hạn chưa quá 7 ngày. Trường hợp khác: trường cộng ngày thủ công.
+* **Không bù khi:** học viên vắng; học viên tự huỷ (huỷ đúng hạn thì được trả lại buổi nhưng không cộng ngày); học viên xin huỷ muộn; trường huỷ hộ từ 15:00 ngày D trừ 1 theo yêu cầu của học viên; sự cố kỹ thuật được xác định là lỗi phía học viên; buổi Không hoàn thành chưa được làm rõ (mục 3).
+* Gói đã hết hạn mà có buổi được bù trong hạn gói, hết hạn chưa quá 7 ngày: tự cộng ngày và mở lại gói. Với gói 10, 20 buổi, gói cũ được mở lại kể cả khi gói sau đã chạy. Trường hợp khác trường xử lý thủ công.
 * Học viên nhận email báo số ngày được cộng và hạn mới. Trang học viên hiện "Đã cộng N ngày bù".
 * Ngày cộng thêm không bảo đảm có giờ trống. Giờ học phụ thuộc lịch tutor mở.
 
