@@ -133,6 +133,7 @@ function onEditInstallable(e) { requireOperator_(e);
   // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG 60 giây, danh sách slot 60 giây).
   if (name === 'CONFIG') { dropConfigCache_(); bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); } }
   if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') bumpSlotsVersion_();
+  if (/^REPORT_/.test(name)) { try { reportEdited_(name, e.range.getColumn()); } catch (rx) { Logger.log('Sửa tay tab báo cáo: ' + rx.message); } return; }
   // Chunk 5I: nhật ký ghi mọi sửa tay trong Sheets (tab, ô, giá trị cũ và mới). Lỗi ghi nhật ký không chặn việc xử lý bên dưới.
   try { logSheetEdit_(e, sh, name); } catch (x) { Logger.log('Không ghi được nhật ký sửa tay: ' + x.message); }
   // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).

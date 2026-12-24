@@ -486,6 +486,30 @@ module.exports = function (t) {
     assert.ok(at('REPORT_MONTH', 'Lỗi nè').indexOf(nm) === 0 && JSON.stringify(S('REPORT_MONTH')).includes('Của tôi')); go(); assert.ok(S('REPORT_MONTH').find(r => r[0] === 'Tutor')[14] === 'Ghi chú của admin: Của tôi' && at('REPORT_MONTH', 'Lỗi nè').indexOf(nm) === 0);
   });
 
+  t('I373', '8.1.13 (soát vòng 2): đổi tháng thì không ghi chú cũ nào sót lại ở bất cứ cột nào; hai tutor trùng tên không lẫn ghi chú; gõ đè số trong bảng được ghi lại đúng, gõ ở cột ghi chú thì không; hỏng giữa hai tab thì lượt sau dựng lại cả hai', () => {
+    const c = payEnv(), { api, env } = c, sheets = env.state.spreadsheets.DB_STAGING_TEST.sheets, S = (n) => sheets[n].values;
+    const set = (r, i, x) => { while (r.length <= i) r.push(''); r[i] = x; }, job = () => { api.clearDbCache_(); const x = api.calendarJob(); api.clearDbCache_(); return x; };
+    const build = (m) => { api.clearDbCache_(); api.refreshReportMonth_(2026, m); };
+    build(9);
+    ['REPORT_MONTH', 'REPORT_PAYROLL'].forEach(n => { const w = n === 'REPORT_MONTH' ? 14 : 17; S(n).forEach((r, i) => { if (r[0]) [0, 1, 3].forEach(k => { if (r[0] !== 'Tutor') set(r, w + k, 'CU' + i + k); }); }); });
+    build(10);
+    assert.ok(!/CU\d/.test(JSON.stringify(S('REPORT_MONTH')) + JSON.stringify(S('REPORT_PAYROLL'))), 'không sót ghi chú tháng 9');
+    // Trùng tên: ghi chú của T001 không sang dòng của T002 khi dòng của T001 mất.
+    api.withLock_(() => { const t = api.table_('USERS'); t.update(t.byId('T002'), { name: api.userById_('T001').name }); }); build(10);
+    const done = (id) => S('REPORT_PAYROLL').find(r => r[1] === id && /^Có lương · Hoàn thành/.test(r[2]));
+    set(done('T001'), 17, 'cua T001'); set(done('T002'), 17, 'cua T002');
+    api.withLock_(() => { const t = api.table_('BOOKINGS'); t.update(t.byId('BK000001'), { status: 'STUDENT_ABSENT' }); }); build(10);
+    assert.ok(!done('T001')); assert.strictEqual(done('T002')[17], 'cua T002');
+    assert.ok(S('REPORT_PAYROLL').some(r => r[17] === 'cua T001' && /T001/.test(r[0])), 'ghi chú T001 xuống cuối tab, có mã tutor');
+    // Gõ đè số tiền trong bảng.
+    const edit = (col, value) => { const i = S('REPORT_MONTH').findIndex(r => typeof r[1] === 'number' && /T002/.test(r[0])); set(S('REPORT_MONTH')[i], col - 1, value); api.onEditInstallable({ range: env.globals.SpreadsheetApp.openById('DB_STAGING_TEST').getSheetByName('REPORT_MONTH').getRange(i + 1, col), value, user: { getEmail: () => ADMIN } }); return () => S('REPORT_MONTH').find(r => typeof r[1] === 'number' && /T002/.test(r[0])); };
+    let row = edit(9, 1); job(); assert.strictEqual(row()[8], 360000, 'số đúng được ghi lại');
+    const stamp = S('REPORT_MONTH')[0][2]; c.at('2026-10-31 23:30'); row = edit(15, 'ok'); job(); assert.deepStrictEqual([row()[14], S('REPORT_MONTH')[0][2]], ['ok', stamp], 'gõ ghi chú không làm dựng lại');
+    // Menu tháng khác hỏng ở tab thứ hai: lượt tự làm mới sau đưa hai tab về cùng một tháng.
+    env.state.failSetValuesOnce = 'REPORT_PAYROLL'; assert.throws(() => build(9)); api.clearDbCache_(); api.hourlyJob();
+    assert.strictEqual(S('REPORT_MONTH')[0][0], S('REPORT_PAYROLL')[0][0]);
+  });
+
   t('I372', '8.1.13 (soát F2, F3, F5): lỗi buổi tháng trước quyết trong tháng này, PAYROLL_STATUSES, xin huỷ treo đều làm báo cáo tự làm mới; ghi hỏng thì tab và ghi chú còn nguyên, hỏng hai lượt liền báo admin một lần; bộ lọc giữ tiêu chí; đang có lượt ghi thì nhường', () => {
     const c = payEnv(), { api, env } = c, sheets = env.state.spreadsheets.DB_STAGING_TEST.sheets, job = (n) => { api.clearDbCache_(); const r = api[n || 'hourlyJob'](); api.clearDbCache_(); return r; };
     api.withLock_(() => { const t = api.table_('BOOKINGS'); t.update(t.byId('BK000020'), { status: 'TECH_ISSUE', tech_fault: 'TUTOR', result_at: at(9, 10, 20) }); });

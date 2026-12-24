@@ -994,6 +994,7 @@ function onEditInstallable(e) { requireOperator_(e);
   // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG 60 giây, danh sách slot 60 giây).
   if (name === 'CONFIG') { dropConfigCache_(); bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); } }
   if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') bumpSlotsVersion_();
+  if (/^REPORT_/.test(name)) { try { reportEdited_(name, e.range.getColumn()); } catch (rx) { Logger.log('Sửa tay tab báo cáo: ' + rx.message); } return; }
   // Chunk 5I: nhật ký ghi mọi sửa tay trong Sheets (tab, ô, giá trị cũ và mới). Lỗi ghi nhật ký không chặn việc xử lý bên dưới.
   try { logSheetEdit_(e, sh, name); } catch (x) { Logger.log('Không ghi được nhật ký sửa tay: ' + x.message); }
   // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).
@@ -12520,7 +12521,7 @@ var REPORT_STYLE_ = {
   title: { bold: true }, warn: { bg: '#f8d7da', fc: '#842029', bold: true }, head: { bg: '#141414', fc: '#ffffff', bold: true },
   tutor: { bg: '#cfe2f3', bold: true }, total: { bold: true, bg: '#f6f6f3' }, check: { bg: '#fff3cd' }, paid: { bg: '#d1e7dd' }, unpaid: { bg: '#e9ecef' }
 };
-var REPORT_OVERWRITE_NOTE_ = 'Tab này do hệ thống ghi và TỰ LÀM MỚI khi kết quả buổi đổi (vài phút tới một giờ; cần ngay: menu Báo cáo): chữ gõ trong bảng bị GHI ĐÈ. Chỉ ghi chú ở cột "Ghi chú của admin" bên phải bảng (giữ theo dòng, tới khi đổi sang tháng khác), hoặc cột admin_note của buổi (tab BOOKINGS).';
+var REPORT_OVERWRITE_NOTE_ = 'Tab này do hệ thống ghi và TỰ LÀM MỚI khi kết quả buổi đổi (vài phút tới một giờ; cần ngay: menu Báo cáo): chữ gõ trong bảng bị GHI ĐÈ. Chỉ ghi chú ở cột "Ghi chú của admin" bên phải bảng (giữ theo dòng, tới khi đổi sang tháng khác; công thức thành số), hoặc cột admin_note của buổi (tab BOOKINGS).';
 var REPORT_NOTE_HEAD_ = 'Ghi chú của admin';
 var REPORT_LOST_TITLE_ = 'GHI CHÚ ADMIN CỦA DÒNG KHÔNG CÒN TRONG BÁO CÁO (xoá ô ghi chú là dòng này mất ở lần làm mới sau)';
 
@@ -12554,7 +12555,8 @@ function reportRowKeys_(rows) {
     if (code) label = code[0] + ' · ' + (section === 'SPECIAL' ? sub : first);
     else if (section === 'TOP') label = first.substring(0, 14);
     else label = (section === 'SPECIAL' ? first.replace(/:[^:]*$/, '') : first) + (typeof r[2] === 'string' && r[2] ? ' · ' + cell(2) : '');
-    var key = section + '|' + label;
+    var tutor = /^T\d+$/.test(cell(1)) ? ' (' + cell(1) + ')' : '';   // REPORT_PAYROLL: hai tutor trùng tên không chung khoá
+    var key = section + '|' + label + tutor;
     seen[key] = (seen[key] || 0) + 1;
     return seen[key] > 1 ? key + '#' + seen[key] : key;
   });
@@ -12598,7 +12600,9 @@ function writeReportTab_(name, page, width, heads) {
     page.add([REPORT_LOST_TITLE_], 'warn'); side.push([]);
     lost.forEach(function (x) { page.add([safeCellText_(x[0])]); side.push(x.slice(1)); });
   }
-  var headAt = rows.map(function (r) { return r[0]; }).indexOf('Tutor'), extra = side.reduce(function (n, x) { return Math.max(n, x.length); }, 1), total = width + extra;
+  var headAt = rows.map(function (r) { return r[0]; }).indexOf('Tutor');
+  // Phủ hết các cột đang có chữ: ghi chú tháng cũ ở cột xa không được sót lại cạnh dòng của tháng mới.
+  var extra = side.reduce(function (n, x) { return Math.max(n, x.length); }, Math.max(1, sh.getLastColumn() - width)), total = width + extra;
   var data = rows.map(function (r, i) {
     var a = r.slice(); while (a.length < width) a.push('');
     for (var j = 0; j < extra; j++) a.push(clean(side[i][j]));
@@ -12727,6 +12731,12 @@ function reportShownMonth_() {
 
 // ── 8.1.13: tự làm mới ──
 var REPORT_DIRTY_KEY_ = 'report_dirty', REPORT_BUSY_KEY_ = 'report_busy';
+/** Admin gõ vào trong bảng của tab báo cáo (không phải cột ghi chú): quên dấu để lượt tự làm mới sau ghi lại số đúng. */
+function reportEdited_(name, col) {
+  var w = { REPORT_MONTH: REPORT_MONTH_HEAD_.length, REPORT_PAYROLL: PAYROLL_HEAD_.length }[name];
+  if (!w || col > w) return;
+  props_().deleteProperty('REPORT_SIG'); reportTouch_();
+}
 /** Có buổi vừa đổi: job 5 phút (calendarJob) kiểm báo cáo. Mất dấu thì hourlyJob vẫn kiểm mỗi giờ. */
 function reportTouch_() { try { CacheService.getScriptCache().put(REPORT_DIRTY_KEY_, '1', 21600); } catch (e) { } }
 
@@ -12836,6 +12846,7 @@ function refreshReportMonth_(year, month, onlyIfChanged) {
   if (onlyIfChanged && props_().getProperty('REPORT_SIG') === sig) return null;
   var busy = null; try { busy = CacheService.getScriptCache(); busy.put(REPORT_BUSY_KEY_, '1', 300); } catch (e) { busy = null; }
   try {
+    if (props_().getProperty('REPORT_SIG')) props_().deleteProperty('REPORT_SIG');   // hỏng giữa hai tab: lượt tự làm mới sau phải dựng lại
     var sh = writeReportTab_('REPORT_MONTH', page, W, REPORT_MONTH_HEAD_);
     formatReportTab_(sh, page, W, { widths: [190, 95, 95, 130, 130, 130, 100, 110, 260, 110, 130, 170, 125, 110], wrap: [8], frozen: 1 });
     var sp = writeReportTab_('REPORT_PAYROLL', pay.page, PAYROLL_HEAD_.length, PAYROLL_HEAD_);
