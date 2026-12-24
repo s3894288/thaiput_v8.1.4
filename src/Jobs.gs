@@ -343,6 +343,7 @@ function hourlyJob(e) { requireOperator_(e);
   if (res && res.revoked) { forgetSessions_(res.revoked.hashes, res.revoked.users); res.revoked = res.revoked.hashes.length; }
   // Chunk 5G: lưu trữ hằng tháng, 1 lần mỗi ngày từ ARCHIVE_HOUR, mỗi tab một khoá ngắn riêng (ngoài khoá của hourlyJob).
   if (res) { try { res.archive = archiveIfDue_(getNow_()); } catch (ae) { mailAdminError_('Lưu trữ lỗi', (ae && ae.stack) || String(ae)); } }
+  if (res) res.report = reportAutoRefresh_();   // 8.1.13: báo cáo tháng đang hiện theo kịp kết quả mới, sửa tay, buổi vừa tới giờ
   return res;
 }
 

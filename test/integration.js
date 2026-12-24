@@ -5327,7 +5327,7 @@ t('I150', 'Tóm tắt cập nhật của menu 1: file mới tinh không có tóm
   // (6) menu xem ghi chú: chỉ người vận hành
   fr.env.state.uiScript = []; a.menuReleaseNotes();
   const al = fr.env.state.uiLog.filter(x => x.kind === 'alert').map(x => x.title + x.msg).pop();   // alert_ chỉ truyền một chuỗi: mock ghi vào title
-  assert.ok(al.indexOf('THAY ĐỔI CỦA BẢN ' + a.APP.VERSION + ' (' + a.APP.VERSION_DATE + ')') !== -1 && /DIGEST_ROUTINE_EVENTS/.test(al) && /REPORT_PAYROLL/.test(al), al.substring(0, 200));
+  assert.ok(al.indexOf('THAY ĐỔI CỦA BẢN ' + a.APP.VERSION + ' (' + a.APP.VERSION_DATE + ')') !== -1 && /tự làm mới/.test(al) && /REPORT_PAYROLL/.test(al), al.substring(0, 200));
   fr.env.state.activeUserEmail = 's003@student.test'; assert.throws(() => a.menuReleaseNotes(), /Không có quyền/);
 });
 
@@ -5444,7 +5444,7 @@ t('I152', 'Nâng cấp 8.1.4 (b): menu 1 chạy không lỗi; bản sao Releases
   ['BOOKINGS', 'PAYMENTS', 'USERS', 'STUDENT_PACKAGES', 'AVAILABILITY', 'AUTH', 'REGISTRATIONS'].forEach(n => before[n].rows.forEach((row, i) => assert.deepStrictEqual(after[n].rows[i].slice(0, row.length), row, n + ' dòng ' + (i + 2))));
   // Script Properties: chỉ 3 khoá đổi (ghi nhận phiên bản, thư mục Releases, danh sách tab)
   const ch = Object.keys(Object.assign({}, props0, st.props)).filter(k => props0[k] !== st.props[k]).sort();
-  assert.deepStrictEqual(ch, ['APP_VERSION_LAST', 'MIG_TUTOR_SAT15', 'RELEASES_FOLDER_ID', 'SHEET_SNAP'], 'thuộc tính đổi: ' + ch.join(','));
+  assert.deepStrictEqual(ch, ['APP_VERSION_LAST', 'MIG_TUTOR_SAT15', 'RELEASES_FOLDER_ID', 'REPORT_SIG', 'SHEET_SNAP'], 'thuộc tính đổi: ' + ch.join(','));
   assert.strictEqual(st.props.APP_VERSION_LAST, api.APP.VERSION);
   ['MIG_MORNING_OFF', 'MIG_1610', 'MIG_5M'].forEach(k => assert.strictEqual(st.props[k], props0[k], 'bước chuyển ' + k + ' không chạy lại'));
   // trigger: vẫn đúng 8, không nhân đôi
@@ -5946,7 +5946,7 @@ t('I170', 'Soát X2 (FIX B): bị cắt sau khi gộp key, sau khi đổi cấu 
   // số lệnh ghi Script Properties của bản ghi giao trong MỘT lượt menu 1 liền: có giới hạn
   const g = fx814(), c = xPropWrites(g, () => g.api.setupFirstRun());
   // 8.1.10: từ 8.1.4 có 66 việc đo nên bản ghi cần 2 phần, thêm một lệnh xoá phần khi giao xong.
-  assert.ok(c.release <= 16, 'lệnh ghi Script Properties của bản ghi giao (8.1.11: bản ghi 3 phần, thêm một lệnh xoá phần): ' + c.release + ' (tổng ' + c.total + ')'); assert.ok(c.total <= 24, 'tổng lệnh ghi Script Properties một lượt menu 1: ' + c.total);
+  assert.ok(c.release <= 16, 'lệnh ghi Script Properties của bản ghi giao (8.1.11: bản ghi 3 phần, thêm một lệnh xoá phần): ' + c.release + ' (tổng ' + c.total + ')'); assert.ok(c.total <= 25, 'tổng lệnh ghi Script Properties một lượt menu 1: ' + c.total);
 });
 
 t('I171', 'Soát X2 (FIX B): câu "không phải thêm khoá, cột, tab hay dòng chữ nào" chỉ khi đúng cho CẢ đợt (kể cả lượt bị cắt); số đo của bản đích khác không lẫn vào; quá nhiều mục thì giữ việc đã làm, bỏ bớt khoá lạ và BÁO số mục không lưu hết (không im lặng); bản ghi quá 8 KB chia nhiều giá trị', () => {
@@ -6154,7 +6154,7 @@ t('I185', 'X2 (M74, ex X211): lỗi bất ngờ khi dựng tóm tắt không là
 t('I186', 'X2 (M79, ex X212): quá 400 mục thì RELEASE_LOG ghi 400 dòng cộng một dòng TRUNCATED nói còn bao nhiêu mục', () => {
   const f = fx814(), h = X2h; for (let i = 0; i < 450; i++) h.addRow(f, 'CONFIG', { key: 'X2_KHOA_LA_' + i, value: '1' });
   f.api.setupFirstRun();
-  const rl = h.rows(f, 'RELEASE_LOG'); assert.strictEqual(rl.length, 401, 'số dòng ' + rl.length);
+  const rl = h.rows(f, 'RELEASE_LOG'); assert.strictEqual(rl.length, 421, 'số dòng ' + rl.length);
   const tr = rl.filter(x => x.kind === 'TRUNCATED'); assert.strictEqual(tr.length, 1); assert.ok(Number(tr[0].item) > 0);
 });
 
@@ -6168,8 +6168,8 @@ t('I187', 'X2 (M83, ex X213, ĐỔI theo thiết kế mới): sao lưu hỏng v�
   const keys = xPending(g); assert.ok(keys.length >= 5, 'chia nhiều giá trị: ' + keys.length); keys.forEach(k => assert.ok(Buffer.byteLength(k + props[k], 'utf8') <= 9 * 1024, k));
   assert.strictEqual(xRun(g).releasePendingRead_().items.filter(x => x.kind === 'CONTENT_ADDED').length, defKeys.length - g.api.ADMIN_PAGE_KEYS_8111_.length - (g.api.NOTICE_KEYS_8112_.length - 1) + 2 + 5, 'bản ghi chưa niêm phong không mất mục nào (kèm 5 câu lỗi r.* mới của 8.1.10; chữ 8.1.12 gộp một mục)');
   DA.getFileById = orig; xRun(g).setupFirstRun(); assert.strictEqual(xPending(g).length, 0);
-  // RELEASE_LOG ghi tối đa 400 dòng (RELEASE_LOG_MAX_ROWS_): quá thì có dòng TRUNCATED, và việc đo bị bỏ bớt được báo bằng MEASURED_TRUNCATED (không im lặng)
-  const lg = xSet(g, 'RELEASE_LOG'); assert.strictEqual(lg.length, 401); assert.ok(lg.some(x => x.kind === 'TRUNCATED') && lg.some(x => x.kind === 'MEASURED_TRUNCATED'), 'có cảnh báo cắt bớt'); assert.ok(lg.filter(x => x.kind === 'CONTENT_ADDED').length >= 200, 'CONTENT_ADDED ' + lg.filter(x => x.kind === 'CONTENT_ADDED').length);   // ghi chú 8.1.10 và 8.1.11 dài hơn nên còn ít chỗ hơn trong 400 dòng
+  // RELEASE_LOG ghi tối đa 420 dòng (RELEASE_LOG_MAX_ROWS_): quá thì có dòng TRUNCATED, và việc đo bị bỏ bớt được báo bằng MEASURED_TRUNCATED (không im lặng)
+  const lg = xSet(g, 'RELEASE_LOG'); assert.strictEqual(lg.length, 421); assert.ok(lg.some(x => x.kind === 'TRUNCATED') && lg.some(x => x.kind === 'MEASURED_TRUNCATED'), 'có cảnh báo cắt bớt'); assert.ok(lg.filter(x => x.kind === 'CONTENT_ADDED').length >= 200, 'CONTENT_ADDED ' + lg.filter(x => x.kind === 'CONTENT_ADDED').length);   // ghi chú 8.1.10 và 8.1.11 dài hơn nên còn ít chỗ hơn trong 400 dòng
 });
 
 t('I188', 'X2 (M88, ex X214): số đo giữ lại cho một phiên bản đích khác (8.1.7) không bị cộng vào lượt nâng lên 8.1.9', () => {
@@ -6884,7 +6884,7 @@ t('I290', '5S D2: nâng cấp 8.1.9 lên 8.1.10: khác biệt CHỈ gồm dòng 
   assert.strictEqual(pick('NOTIFICATIONS', 'added').length + ' ' + pick('MAIL_LOG', 'added').length, '1 1');
   assert.deepStrictEqual(pick('META', 'added'), ['MIG_TUTOR_SAT15#1']);
   const ch = Object.keys(Object.assign({}, props0, st.props)).filter(k => props0[k] !== st.props[k] && k !== 'SHEET_SNAP').sort();
-  assert.deepStrictEqual(ch, ['APP_VERSION_LAST', 'MIG_TUTOR_SAT15'], 'thuộc tính đổi: ' + ch.join(','));
+  assert.deepStrictEqual(ch, ['APP_VERSION_LAST', 'MIG_TUTOR_SAT15', 'REPORT_SIG'], 'thuộc tính đổi: ' + ch.join(','));
   assert.strictEqual(JSON.stringify(st.events), events0); assert.strictEqual(st.triggers.length, api.TRIGGER_COUNT_);
   assert.strictEqual(fxRows(after, 'PACKAGES').find(p => p.code === 'TRIAL').days, 14, 'số ngày TRIAL admin đã sửa được giữ');
   assert.ok(rec.result.lines.some(l => /TUTOR_DEADLINE_AT từ SAT 22 sang SAT 15/.test(l)) && rec.result.lines.some(l => l === 'Thêm gói PASS_10'));

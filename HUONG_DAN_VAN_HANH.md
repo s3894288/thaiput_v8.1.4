@@ -1,8 +1,14 @@
-# Hướng dẫn vận hành thaiput v8 (bản 8.1.12)
+# Hướng dẫn vận hành thaiput v8 (bản 8.1.13)
 
-*Cập nhật 24/12/2026 (bản 8.1.12). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị, không cần sửa code.*
+*Cập nhật 24/12/2026 (bản 8.1.13). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị, không cần sửa code.*
 
 ## Thay đổi so với bản trước
+
+Bản 8.1.13 (24/12/2026), so với bản 8.1.12:
+
+* **Báo cáo tháng tự làm mới** khi kết quả buổi đổi: tutor xác nhận sau khi được nhắc thì buổi rời cột "Đang chờ kết quả" trong vài phút (Phần P1).
+* Dòng **CHƯA NÊN CHỐT LƯƠNG** ghi mã buổi và tutor còn chờ; dòng **CHƯA CÓ ĐƠN GIÁ** nêu tutor chưa điền `rate_vnd`.
+* Thông báo Khẩn "quá hạn chọn kết quả" tự thành đã đọc khi buổi có kết quả.
 
 Bản 8.1.12 (24/12/2026), so với bản 8.1.11:
 
@@ -1088,8 +1094,8 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | METRICS | Số đo tốc độ mỗi giờ | |
 | META | Phiên bản, mốc mã tự sinh, bước chuyển dữ liệu đã chạy, giờ chuẩn bị chuyển | Code ghi ở menu 1 và Chuyển hệ thống Bước 1 |
 | RELEASE_LOG | (8.1.9) Tóm tắt mỗi lần đổi phiên bản, mỗi mục một dòng: `at`, `from_version`, `to_version`, `kind`, `item`, `detail` | Chỉ ghi thêm, không sửa, không xoá. Mỗi lần nâng cấp tối đa 400 dòng, quá thì thêm một dòng `TRUNCATED` nói còn bao nhiêu mục. Không lưu trữ, không bị xoá khi xoá dữ liệu test, không chép sang hệ thống mới |
-| REPORT_MONTH | Báo cáo tháng | Menu Báo cáo ghi đè mỗi lần chạy |
-| REPORT_PAYROLL | Chi tiết lương từng buổi (Phần P) | Menu Báo cáo ghi đè mỗi lần chạy. Chỉ xem, sửa ở đây không có tác dụng |
+| REPORT_MONTH | Báo cáo tháng | Tự làm mới khi kết quả buổi đổi; menu 1, menu Báo cáo ghi đè (Phần P) |
+| REPORT_PAYROLL | Chi tiết lương từng buổi (Phần P) | Tự làm mới cùng REPORT_MONTH; menu 1, menu Báo cáo ghi đè. Chỉ xem, sửa ở đây không có tác dụng |
 | CONTENT, EMAIL_TEMPLATES, MARKETING_EMAILS | Chữ web, mẫu email, email marketing | Phần D, F, G |
 
 ## Phần L. Xử lý tình huống
@@ -1380,8 +1386,8 @@ Chuyển sang hệ thống mới (menu **Chuyển hệ thống**) không chép `
 
 ### P1. Từng bước
 
-1. Ngày 2 hoặc 3 hằng tháng (sau khi buổi cuối tháng đã quá hạn xác nhận 48 giờ): menu **thaiput → Báo cáo → Báo cáo tháng trước**. Sửa gì sau đó thì chạy lại menu này: tab không tự cập nhật. **Menu 1** cũng dựng lại hai tab, giữ đúng tháng đang hiện trên tab (không đọc được thì tháng này). Mỗi lần dựng lại là **ghi đè cả tab**: đừng gõ ghi chú vào hai tab này, ghi ở cột `admin_note` của buổi.
-2. Mở `REPORT_MONTH`. Nếu có dòng **CHƯA NÊN CHỐT LƯƠNG**: xử lý hết (chọn kết quả, chọn lỗi buổi kỹ thuật, đổi tutor hoặc huỷ buổi kẹt) rồi chạy lại báo cáo.
+1. Ngày 2 hoặc 3 hằng tháng (sau khi buổi cuối tháng đã quá hạn xác nhận 48 giờ): menu **thaiput → Báo cáo → Báo cáo tháng trước**. Từ 8.1.13 tab **tự làm mới** đúng tháng đang hiện: vài phút sau khi tutor hoặc admin ghi kết quả trên web hay ở cột admin_action, trong một giờ với ô sửa tay, đơn giá, khoản thu và buổi vừa tới giờ học. Ô C1 ghi giờ cập nhật; cần ngay thì chạy lại menu này. Chữ gõ trong bảng bị ghi đè; ghi chú ở `admin_note`, hoặc ở cột trống bên phải bảng (được giữ theo dòng khi làm mới cùng tháng, mất khi đổi tháng). **Menu 1** cũng dựng lại hai tab, giữ đúng tháng đang hiện trên tab (không đọc được thì tháng này).
+2. Mở `REPORT_MONTH`. Nếu có dòng **CHƯA NÊN CHỐT LƯƠNG**: xử lý hết (chọn kết quả, chọn lỗi buổi kỹ thuật, đổi tutor hoặc huỷ buổi kẹt); dòng này ghi mã buổi còn chờ và tự mất khi xử lý xong. Dòng **CHƯA CÓ ĐƠN GIÁ**: điền `rate_vnd` ở tab USERS, nếu không thành tiền là 0.
 3. Đọc mục **Buổi đặc biệt** theo từng tutor. Mỗi dòng có mã BK (bấm mở đúng dòng BOOKINGS), có hay không tính lương, số tiền, lý do, ai quyết, lúc nào, ghi chú admin.
 4. Đọc mục **Buổi tháng trước được ghi hoặc đổi kết quả trong tháng này**: so với payslip tháng trước; chênh lệch thì bù hoặc trừ vào kỳ này. Các buổi này không nằm trong tổng tháng này.
 5. Mở `REPORT_PAYROLL`: theo từng tutor, trên cùng là khối **TÓM TẮT** (số buổi có lương theo loại, đơn giá, thành tiền; số buổi **cần đối chiếu**; số buổi **còn chờ kết quả**), dưới là mọi buổi. Màu dòng: xanh = có lương, xám = không lương, **vàng = cần đối chiếu** (chưa rõ lỗi, chưa có kết quả, Không hoàn thành, kết quả bị đổi, sửa tay; cột cuối ghi CẦN ĐỐI CHIẾU). Dòng **TỔNG** phải ghi **KHỚP REPORT_MONTH**. Dùng bộ lọc ở dòng tiêu đề (cột `Mã tutor`, `Cần đối chiếu`, `Tính lương`) để gửi tutor đối chiếu theo mã buổi.

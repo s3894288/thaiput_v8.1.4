@@ -399,6 +399,61 @@ module.exports = function (t) {
     assert.ok(r.ok && r.lines.some(l => /LƯU Ý: chưa dựng lại được báo cáo/.test(l)) && /Xong\. Chạy tiếp menu 2/.test(r.lines.join('\n')), r.lines.join('|'));
   });
 
+  t('I370', '8.1.13: tutor được nhắc sau 24 giờ rồi xác nhận Hoàn thành: báo cáo tự làm mới (calendarJob 5 phút), hết "đang chờ", hết cảnh báo, không bị gắn cờ, thông báo quá hạn thành đã đọc; sửa tay và buổi vừa tới giờ do hourlyJob; không đổi gì thì không dựng lại', () => {
+    const c = mk(), { api, env } = c;
+    const [b] = c.book('S003', [['2026-10-13', '19:00']]); assert.ok(b.ok, b.reason);
+    const more = [['S004', '19:00'], ['S005', '20:00']].map(q => { const [x] = c.book(q[0], [['2026-10-16', q[1]]]); assert.ok(x.ok, x.reason); return x.bookingId; });
+    const tid = c.row('BOOKINGS', b.bookingId).tutor_id, job = (when, fn) => { c.at(when); api.clearDbCache_(); const x = api[fn || 'hourlyJob'](); api.clearDbCache_(); return x; };
+    const row = (id) => sheetOf(c, 'REPORT_MONTH').find(r => typeof r[1] === 'number' && String(r[0]).indexOf('(' + id + ')') !== -1), stamp = () => String(sheetOf(c, 'REPORT_MONTH')[0][2]);
+    setRates(c, RATE);
+    // Chưa từng tạo báo cáo: job không tự tạo.
+    job('2026-10-13 12:00'); assert.ok(!env.state.spreadsheets.DB_STAGING_TEST.sheets.REPORT_MONTH);
+    api.refreshReportMonth_(2026, 10); assert.strictEqual(row(tid)[11], 0);
+    // Buổi vừa tới giờ: job mỗi giờ tự đưa vào "đang chờ".
+    job('2026-10-13 21:00'); assert.strictEqual(row(tid)[11], 1);
+    // Quá 24 giờ: nhắc tutor, báo Khẩn; báo cáo nêu mã buổi.
+    job('2026-10-14 20:00');
+    assert.ok(c.row('BOOKINGS', b.bookingId).result_notice_at, 'đã nhắc');
+    const urgent = () => c.rows('NOTIFICATIONS').filter(n => n.event === 'RESULT_OVERDUE' && n.entity_id === b.bookingId);
+    assert.ok(urgent().length === 1 && String(urgent()[0].read) !== 'true');
+    assert.ok(sheetOf(c, 'REPORT_MONTH')[1][0].indexOf('1 buổi chưa có kết quả hoặc chưa có tutor [' + b.bookingId) !== -1, sheetOf(c, 'REPORT_MONTH')[1][0]);
+    // Ghi chú admin bên phải bảng (cột trống) và số "Hoàn thành" trước khi xác nhận.
+    const v = sheetOf(c, 'REPORT_MONTH'), at0 = v.indexOf(row(tid)); while (v[at0].length < 14) v[at0].push(''); v[at0][14] = 'Lỗi nè';
+    // Tutor xác nhận: chưa cần bấm menu nào.
+    c.at('2026-10-14 20:10'); assert.ok(api.submitSessionResultFor_(tid, b.bookingId, 'COMPLETED', 'x@tutor.test').ok);
+    assert.strictEqual(String(urgent()[0].read), 'true', 'thông báo quá hạn đã xong việc');
+    job('2026-10-14 20:15', 'calendarJob');
+    assert.deepStrictEqual([row(tid)[1], row(tid)[6], row(tid)[11], row(tid)[14]], [1, 1, 0, 'Lỗi nè']);
+    assert.strictEqual(sheetOf(c, 'REPORT_MONTH')[1][0], '', 'hết cảnh báo chưa nên chốt');
+    const line = api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === b.bookingId);
+    assert.deepStrictEqual([line.paid, line.special, line.flags], [true, false, []], 'được nhắc rồi xác nhận là buổi bình thường');
+    // Không có gì đổi: không dựng lại (giờ cập nhật giữ nguyên).
+    const s0 = stamp(); job('2026-10-14 20:20', 'calendarJob'); job('2026-10-14 21:00'); assert.strictEqual(stamp(), s0);
+    // Sửa tay đơn giá: hourlyJob làm mới; tutor chưa có đơn giá được nêu tên.
+    setRates(c, { [tid]: 0 }); job('2026-10-14 22:00');
+    assert.ok(sheetOf(c, 'REPORT_MONTH').some(r => /^CHƯA CÓ ĐƠN GIÁ/.test(r[0]) && r[0].indexOf('(' + tid + ')') !== -1));
+    setRates(c, { [tid]: 150000 }); job('2026-10-14 23:00');
+    assert.ok(row(tid)[8] === 150000 && !sheetOf(c, 'REPORT_MONTH').some(r => /^CHƯA CÓ ĐƠN GIÁ/.test(r[0])));
+    assert.strictEqual(row(tid)[14], 'Lỗi nè', 'ghi chú vẫn theo dòng khi thêm bớt dòng cảnh báo');
+    // Báo cáo kiểu cũ 12 cột: chữ ở cột 13 là của admin, chuyển sang bên phải bảng mới. Đổi tháng thì không mang theo.
+    const sh = env.state.spreadsheets.DB_STAGING_TEST.sheets.REPORT_MONTH, nm = row(tid)[0];
+    sh.values = [['BÁO CÁO THÁNG 10/2026', 'Cập nhật', '', '', '', '', '', '', '', '', '', '', ''], ['Tutor'].concat(Array(11).fill('x'), ['']), [nm].concat(Array(11).fill(0), ['=lỗi cũ'])];   // nm: 'Tên (T00x)'
+    api.refreshReportMonth_(2026, 10); assert.strictEqual(String(row(tid)[14]).replace(/^'/, ''), '=lỗi cũ');
+    api.refreshReportMonth_(2026, 9); assert.ok(!row(tid)[14]);
+    // Admin chọn kết quả hộ hoặc ghi Vắng tutor cũng làm thông báo quá hạn thành đã đọc.
+    ['COMPLETED', 'ABSENT'].forEach((how, i) => {
+      const x = { bookingId: more[i] };
+      c.at('2026-10-17 21:0' + i); api.clearDbCache_(); api.hourlyJob(); api.clearDbCache_();
+      const n = () => c.rows('NOTIFICATIONS').find(z => z.event === 'RESULT_OVERDUE' && z.entity_id === x.bookingId);
+      assert.ok(n() && String(n().read) !== 'true', how);
+      const r = how === 'ABSENT' ? api.adminMarkTutorAbsent_(x.bookingId, ADMIN, {}) : api.adminSetResult_(x.bookingId, ADMIN, 'COMPLETED', {});
+      assert.ok(r.ok, how + JSON.stringify(r)); api.clearDbCache_(); assert.strictEqual(String(n().read), 'true', how);
+    });
+    // Lỗi khi dựng không làm hỏng job.
+    api.refreshReportMonth_(2026, 10); setRates(c, { [tid]: 170000 }); env.state.failSetValuesOnce = 'REPORT_MONTH';
+    assert.ok(job('2026-10-15 01:00') && c.rows('NOTIFICATIONS').every(n => !/Tự làm mới/.test(n.message)));
+  });
+
   t('I356', '8.1.12 B2, B3: REPORT_PAYROLL đầu mỗi tutor có khối tóm tắt khớp countPayroll_; dòng tiêu đề cố định, bộ lọc, độ rộng cột, định dạng tiền, tô màu có lương, không lương, cần đối chiếu; cảnh báo chưa nên chốt ở đầu; dặn ghi đè; không mã nội bộ trần; chạy lại được', () => {
     const c = payEnv(), { api, env } = c;
     api.refreshReportMonth_(2026, 9);    // tháng ít dòng trước, rồi tháng nhiều dòng: bộ lọc cũ phải được bỏ và tạo lại đúng vùng

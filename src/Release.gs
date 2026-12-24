@@ -379,10 +379,17 @@ var RELEASE_NOTES_ = [
     admin: [
       { vi: 'Sau menu 1: triển khai phiên bản web mới, chạy menu 2. Gói đang còn ít lượt hoặc sắp hết hạn được nhắc một lần ở sáng hôm sau; buổi đang quá hạn chưa có kết quả được nhắc tutor một lần.', en: 'After menu 1: deploy a new web version and run menu 2. Packages already low or ending are reminded once the next morning; overdue lessons without a result remind their tutor once.' }
     ]
+  },
+  { version: '8.1.13', date: '24/12/2026',
+    users: [
+      { vi: 'Báo cáo tháng (REPORT_MONTH, REPORT_PAYROLL) tự làm mới: vài phút sau khi tutor hoặc admin ghi kết quả trên web, trong một giờ với sửa tay ở Sheets. Buổi đã xác nhận sau khi được nhắc không còn bị tính là chờ. Dòng cảnh báo ghi mã buổi và tutor còn chờ; tutor chưa có đơn giá được báo riêng. Ghi chú gõ ở cột trống bên phải bảng được giữ khi làm mới cùng tháng.',
+        en: 'The monthly report tabs refresh themselves: a few minutes after a result is recorded on the web, within an hour for hand edits. A lesson confirmed after a reminder no longer counts as waiting. The warning names the lessons still waiting; tutors without a rate are listed. Notes typed to the right of the table are kept when the same month is refreshed.' },
+      { vi: 'Khi buổi quá hạn đã có kết quả, thông báo Khẩn "quá hạn chọn kết quả" của buổi đó tự chuyển thành đã đọc.', en: 'When an overdue lesson gets its result, its urgent "result overdue" notice is marked as read.' }
+    ]
   }
 ];
 
-var RELEASE_LOG_MAX_ROWS_ = 400;
+var RELEASE_LOG_MAX_ROWS_ = 420;
 /** Khoá chữ được ghi chú theo nhóm (mục có keys): số đo của menu 1 gộp thành một dòng. */
 function releaseGroupedKeys_() {
   var out = {};

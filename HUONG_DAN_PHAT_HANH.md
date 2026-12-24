@@ -379,6 +379,17 @@ Menu 1 cộng dồn mọi thay đổi, không dừng ở 8.1.10, 8.1.11.
 
 Chọn lại phiên bản triển khai cũ, dán lại code 8.1.11, **Lưu**. Cột, dòng thêm không phải xoá (bản cũ bỏ qua). Tab báo cáo bản cũ ghi lại theo kiểu cũ khi chạy menu Báo cáo; định dạng cột và bộ lọc còn lại trên tab có thể phải bỏ tay.
 
+### 3E.4b Từ 8.1.12 lên 8.1.13, và nâng thẳng 8.1.9 lên 8.1.13
+
+Bản 8.1.13 chỉ sửa báo cáo tháng (tự làm mới, nêu mã buổi còn chờ, báo thiếu đơn giá). Không thêm cột, khoá CONFIG, quyền.
+
+* **Từ 8.1.12:** làm như 3E.1 với file 8.1.13 (dòng 2 của `Code.gs` ghi `THAIPUT v8.1.13`): sao lưu, dán `Code.gs` và `Index.html`, F5, menu 1, menu 2, triển khai phiên bản mới.
+* **Từ 8.1.9:** làm như 3E.3 với 3 file 8.1.13 (nhớ cấp quyền trước).
+* Database: thêm Script Property `REPORT_SIG`; không đổi ô dữ liệu nào.
+* Quay lại 8.1.12: dán lại code 8.1.12, triển khai. Tab báo cáo tạo lại bằng menu Báo cáo.
+
+**Kiểm thêm cho 8.1.13 (sau 3E.5):** tạo báo cáo tháng này khi có một buổi đã qua giờ mà tutor chưa xác nhận: cột "Đang chờ kết quả" là 1 và dòng đầu có mã buổi đó. Đăng nhập tutor, bấm **Hoàn thành**, chờ khoảng 5 đến 10 phút (không bấm menu): cột về 0, "Hoàn thành" tăng 1, dòng cảnh báo mất, giờ ở ô C1 đổi.
+
 ### 3E.5 Danh sách kiểm STAGING cho 8.1.10, 8.1.11, 8.1.12 (đạt hết mới báo "STAGING xanh")
 
 **Phần 1. Gói, lịch tutor, gửi thư (từ 8.1.10)**

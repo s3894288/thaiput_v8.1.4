@@ -182,7 +182,9 @@ function payrollLines_(input) {
     // Buổi đổi đi rồi về lại tutor ban đầu: không phải dạy thay.
     if (former.length && first && payJson_(first.detail).from === b.tutor_id) flag(line, 'RETURNED', 'Buổi từng chuyển cho ' + others + ' rồi trở lại tutor này.', 'The lesson moved to ' + others + ' and came back to this tutor.');
     else if (former.length) flag(line, 'SUBSTITUTE', 'Dạy thay cho ' + others + '.', 'Substitute for ' + others + '.');
-    var resultAdmin = b.result_by && b.result_by !== 'SYSTEM' && /^(COMPLETED|STUDENT_ABSENT|TECH_ISSUE|TUTOR_ABSENT)$/.test(s) &&
+    // Nhật ký SESSION_RESULT chỉ do tutor tự bấm: người ghi là tutor dù email ở USERS đã đổi sau đó (8.1.13).
+    var selfDone = list.some(function (l) { return l.action === 'SESSION_RESULT' && l.actor === b.result_by; });
+    var resultAdmin = !selfDone && b.result_by && b.result_by !== 'SYSTEM' && /^(COMPLETED|STUDENT_ABSENT|TECH_ISSUE|TUTOR_ABSENT)$/.test(s) &&
       !(emails[String(b.result_by).toLowerCase()] && emails[String(b.result_by).toLowerCase()].role === 'TUTOR');
     var chosen = lastLog(list, 'ADMIN_RESULT'), absent = s === BOOKING_STATUS.TUTOR_ABSENT ? lastLog(list, 'TUTOR_ABSENT') : null;
     if (resultAdmin || chosen || absent) {

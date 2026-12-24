@@ -67,6 +67,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **Bản đang chạy trên STAGING:** không file nào ghi. Hỏi anh (8.0.10 hay 8.1.4) trước bước 1 mục 5.
 
 * **8.1.11 (đang làm, chưa gộp, chờ anh báo STAGING xanh):** email tổng hợp 12:00 và 21:00, báo cáo lương theo buổi (`REPORT_PAYROLL`), trang quản trị mới (`src/AdminWeb.gs`, `src/ui/Admin.html`; thao tác trên web đi đúng đường dropdown Sheets `handleAdminEdit_`, đổi một bên phải giữ test I330). Câu chờ: BL200, BL202 đến BL206. Chưa thử trên Google thật.
+* **8.1.13 (chồng trên 8.1.12, chưa gộp, chờ lệnh):** báo cáo tháng tự làm mới, nêu mã buổi còn chờ.
 * **8.1.12 (chồng trên 8.1.11, chưa gộp, chờ anh báo STAGING xanh):** email tổng hợp mỗi mốc một thư, cắt đúng ở giờ, chỉ việc quan trọng; menu 1 dựng lại báo cáo; `REPORT_PAYROLL` để làm payslip; giá gói `parsePrice_`; nhắc học viên (`pkgNotice_`); nhắc tutor (`tutorResultMailInLock_`). Kiểm STAGING: `HUONG_DAN_PHAT_HANH.md` mục 3E.5. Câu chờ: BL208 đến BL213. Chưa thử trên Google thật.
 
 ## 4. Dòng thời gian quyết định và việc đã xong

@@ -1,5 +1,5 @@
 {
- "version": "8.1.12",
+ "version": "8.1.13",
  "config": {
   "ADMIN_EMAIL": "admin@thaiput.vn",
   "ADMIN_JOIN_MEET": true,

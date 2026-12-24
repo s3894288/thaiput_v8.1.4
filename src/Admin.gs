@@ -339,6 +339,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
     }
     if (sheetName === 'AVAILABILITY' && header === 'admin_decision') {
       if (!value || value === TUTOR_CANCEL_DECISION.PENDING) return null;
+      reportTouch_();
       var d = decideTutorCancel_(id, value, actor);
       var txt = { REASSIGNED: 'Đã duyệt, đã đổi sang tutor khác.', CANCELLED_TUTOR: 'Đã duyệt, buổi đã huỷ và báo học viên (không trừ buổi).', SLOT_CANCELLED: 'Đã duyệt huỷ slot.', REJECTED: 'Đã từ chối, tutor vẫn dạy.' };
       return { ok: d.ok, reason: d.reason, outcome: d.outcome, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) + ' Xem cột outcome.' };
@@ -353,6 +354,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
     }
     if (sheetName === 'BOOKINGS' && header === 'admin_action') {
       if (BOOKING_ADMIN_ACTIONS.indexOf(value) === -1) return null;
+      reportTouch_();
       // Nhận việc trong khoá: xoá ô admin_action trước. Trigger chạy lần 2 cho cùng một lần chọn (ví dụ có 2 bộ trigger)
       // thấy ô đã trống thì bỏ qua, không đổi tutor hay huỷ 2 lần.
       var b = withLock_(function () {
