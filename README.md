@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-24/12/2026 (bản 8.1.12, chưa gộp, chưa thử trên Google thật): email tổng hợp một thư mỗi mốc chỉ việc quan trọng, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên sắp hết gói, nhắc tutor ghi kết quả (`HUONG_DAN_VAN_HANH.md` Phần O, P, Q).
+24/12/2026 (bản 8.1.13, chưa gộp, chưa thử trên Google thật): báo cáo tháng tự làm mới khi tutor xác nhận. Bản 8.1.12: email tổng hợp một thư mỗi mốc chỉ việc quan trọng, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên sắp hết gói, nhắc tutor ghi kết quả (`HUONG_DAN_VAN_HANH.md` Phần O, P, Q).
 
 24/12/2026 (bản 8.1.11, chưa gộp, chưa thử trên Google thật): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới (Tổng quan, Thông báo giữ đủ, xử lý việc ngay trên web, Báo cáo; `HUONG_DAN_VAN_HANH.md` Phần I, O, P).
 

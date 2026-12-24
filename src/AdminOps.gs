@@ -94,6 +94,7 @@ function adminMarkTutorAbsent_(bookingId, actor, opts) {
     var prev = b.status;
     table_('BOOKINGS').update(b, { status: BOOKING_STATUS.TUTOR_ABSENT, result_at: getNow_(), result_by: actor });
     recomputeStudentPackages_(b.student_id, actor);
+    overdueSettled_(bookingId);
     logActivity_(actor, 'TUTOR_ABSENT', 'BOOKING', bookingId, prev === BOOKING_STATUS.CONFIRMED ? '' : { from: prev });
     noteBookingAct_('TUTOR_ABSENT', b, actor, 'ghi Vắng tutor', 'marked Tutor absent');
     return { ok: true };

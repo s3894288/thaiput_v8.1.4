@@ -23,8 +23,10 @@ function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
     // Chunk 5M: buổi kỹ thuật mặc định lỗi tutor (không trừ lượt, được bù) tới khi admin chọn lỗi khác.
     if (result === 'TECH_ISSUE') { patch.tech_fault = TECH_FAULT.TUTOR; patch.tech_decided_at = ''; }
     table_('BOOKINGS').update(b, patch);
+    reportTouch_();   // 8.1.13: báo cáo tháng đang hiện theo kịp trong vài phút
     // Chunk 5M: mọi kết quả đều tính lại gói (Hoàn thành, Vắng học viên khoá ngày bắt đầu; kỹ thuật được bù).
     recomputeStudentPackages_(b.student_id, actor);
+    overdueSettled_(bookingId);
     // Ghi mã phiên (thiết bị) đã bấm: bằng chứng khi có tranh chấp (chunk 5D).
     logActivity_(actor, 'SESSION_RESULT', 'BOOKING', bookingId, opts && opts.session ? { result: result, session: opts.session } : result);
     var stu = userById_(b.student_id), tut = userById_(tutorId);
@@ -33,6 +35,12 @@ function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
       message_en: (tut ? tut.name : tutorId) + ' confirmed ' + (BOOKING_STATUS_EN_[result] || result) + ': ' + (stu ? stu.name : b.student_id) + ' · ' + fmtDayEn_(b.date) + ' ' + b.slot });
     return { ok: true, reason: REASONS.OK };
   });
+}
+
+/** 8.1.13: buổi đã có kết quả thì thông báo Khẩn "quá hạn chọn kết quả" của nó đã xong việc: đánh dấu đã đọc. Gọi trong withLock_. */
+function overdueSettled_(bookingId) {
+  var t = table_('NOTIFICATIONS');
+  t.all().forEach(function (n) { if (n.event === 'RESULT_OVERDUE' && n.entity_id === bookingId && !isRead_(n)) t.update(n, { read: true }); });
 }
 
 /**
@@ -170,6 +178,7 @@ function adminSetResult_(bookingId, actor, result) {
     if (result === 'TECH_ISSUE' && 'tech_fault' in table_('BOOKINGS').colIndex) { patch.tech_fault = ''; patch.tech_decided_at = ''; }
     table_('BOOKINGS').update(b, patch);
     recomputeStudentPackages_(b.student_id, actor);
+    overdueSettled_(bookingId);
     logActivity_(actor, 'ADMIN_RESULT', 'BOOKING', bookingId, { result: result, from: prev });
     noteBookingAct_('ADMIN_RESULT', b, actor, 'chọn kết quả ' + (BOOKING_STATUS_VI[result] || result), 'chose the result ' + (BOOKING_STATUS_EN_[result] || result));
     return { ok: true };

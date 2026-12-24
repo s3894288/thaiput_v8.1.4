@@ -272,7 +272,7 @@ function calendarCreateEvents_(items, t0) {
 
 /** Job mỗi 5 phút. */
 function calendarJob(e) { requireOperator_(e);
-  try { var out = runCalendarQueue_({}); heartbeat_('calendarJob'); return out; }
+  try { var out = runCalendarQueue_({}); heartbeat_('calendarJob'); reportRefreshIfTouched_(); return out; }
   catch (err) {
     if (String((err && err.message) || err) === BUSY_MESSAGE_) { heartbeat_('calendarJob'); return { busy: true }; }
     mailAdminError_('Job calendarJob lỗi', (err && err.stack) || String(err));

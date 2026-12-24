@@ -133,6 +133,7 @@ function onEditInstallable(e) { requireOperator_(e);
   // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG 60 giây, danh sách slot 60 giây).
   if (name === 'CONFIG') { dropConfigCache_(); bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); } }
   if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') bumpSlotsVersion_();
+  if (/^REPORT_/.test(name)) { try { reportEdited_(name, e.range.getColumn()); } catch (rx) { Logger.log('Sửa tay tab báo cáo: ' + rx.message); } return; }
   // Chunk 5I: nhật ký ghi mọi sửa tay trong Sheets (tab, ô, giá trị cũ và mới). Lỗi ghi nhật ký không chặn việc xử lý bên dưới.
   try { logSheetEdit_(e, sh, name); } catch (x) { Logger.log('Không ghi được nhật ký sửa tay: ' + x.message); }
   // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).
@@ -339,6 +340,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
     }
     if (sheetName === 'AVAILABILITY' && header === 'admin_decision') {
       if (!value || value === TUTOR_CANCEL_DECISION.PENDING) return null;
+      reportTouch_();
       var d = decideTutorCancel_(id, value, actor);
       var txt = { REASSIGNED: 'Đã duyệt, đã đổi sang tutor khác.', CANCELLED_TUTOR: 'Đã duyệt, buổi đã huỷ và báo học viên (không trừ buổi).', SLOT_CANCELLED: 'Đã duyệt huỷ slot.', REJECTED: 'Đã từ chối, tutor vẫn dạy.' };
       return { ok: d.ok, reason: d.reason, outcome: d.outcome, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) + ' Xem cột outcome.' };
@@ -353,6 +355,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
     }
     if (sheetName === 'BOOKINGS' && header === 'admin_action') {
       if (BOOKING_ADMIN_ACTIONS.indexOf(value) === -1) return null;
+      reportTouch_();
       // Nhận việc trong khoá: xoá ô admin_action trước. Trigger chạy lần 2 cho cùng một lần chọn (ví dụ có 2 bộ trigger)
       // thấy ô đã trống thì bỏ qua, không đổi tutor hay huỷ 2 lần.
       var b = withLock_(function () {
