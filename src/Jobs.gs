@@ -322,7 +322,6 @@ function hourlyJob(e) { requireOperator_(e);
     var morning = morningRemindersInLock_(now);
     var noAvail = tutorNoAvailabilityInLock_(now);
     var tutorRemind = 0; try { tutorRemind = tutorRemindInLock_(now); } catch (te) { Logger.log('Nhắc tutor lỗi: ' + te.message); }
-    var digest = onceAfterHour_('DIGEST', cfg_('DIGEST_HOUR'), now, function () { return sendDailyDigestInLock_(now); });
     // Dọn tab AUTH 1 lần mỗi ngày từ 03:00 (chunk 5D).
     var authPurged = onceAfterHour_('AUTHPURGE', 3, now, function () { return purgeAuthInLock_(now); });
     // Chunk 5F: tổng kết lô Calendar đêm qua (sau 00:00), đối soát dữ liệu, chép số đo, dọn METRICS cũ.
@@ -330,6 +329,8 @@ function hourlyJob(e) { requireOperator_(e);
     // 5K: METRICS không xoá 90 ngày nữa, chuyển sang file lưu trữ cùng nhật ký (Archive.gs, LOG_KEEP_DAYS).
     var issues = 0; try { issues = reconcileInLock_(now); } catch (re) { Logger.log('Đối soát lỗi: ' + re.message); }
     var metrics = 0; try { metrics = flushMetricsInLock_(); } catch (me) { Logger.log('Ghi số đo lỗi: ' + me.message); }
+    // 8.1.11: email tổng hợp sau mọi bước trên để thấy cả sự kiện và việc chờ vừa sinh trong lượt này (giờ lấy lại, không dùng now đầu job).
+    var digest = null; try { digest = digestInLock_(getNow_(), logQueued); } catch (de) { Logger.log('Email tổng hợp lỗi: ' + de.message); mailAdminError_('Email tổng hợp (hourlyJob)', (de && de.stack) || String(de)); }
     // Chunk 5G: dọn khoá DONE_ cũ hơn 7 ngày (soát R1 L8, R2 T23); dọn lần bỏ dòng dở (purgeRows_ bị cắt).
     onceAfterHour_('PROPCLEAN', 3, now, function () { return cleanDoneProps_(now); });
 
@@ -359,7 +360,7 @@ function dailyJob(e) { requireOperator_(e);
       var mine = byStudent[sp.student_id] || [];
       var patch = pkgDailyTransition_(sp, def, mine, today, autoDays, { suspended: !!suspended[sp.student_id], next: pkgNextWait_(sp, studentPackages_(sp.student_id), defs, mine, today) });
       // Gói mua sau một gói vừa tự kích hoạt về nối đuôi ngay, không cùng tự chạy.
-      if (patch) { t.update(sp, patch); changed++; logActivity_('SYSTEM', 'PACKAGE_' + patch.status, 'STUDENT_PACKAGE', sp.sp_id, ''); pkgChainSync_(sp.student_id, 'SYSTEM', mine); }
+      if (patch) { var was = String(sp.status); t.update(sp, patch); changed++; logActivity_('SYSTEM', 'PACKAGE_' + patch.status, 'STUDENT_PACKAGE', sp.sp_id, ''); notePackage_(sp, was, false, 'SYSTEM'); pkgChainSync_(sp.student_id, 'SYSTEM', mine); }
       if (sp.status === PKG_STATUS.ACTIVE && def.type !== 'SESSIONS' && sp.end_date && !sp.expiry_notice_at && diffDays_(today, sp.end_date) === notice) {
         var hasNext = t.filter(function (o) { return o.student_id === sp.student_id && (o.status === PKG_STATUS.QUEUED || (o.status === PKG_STATUS.INACTIVE && o.start_source === 'NEXT')); }).length > 0;
         if (!hasNext && mailExpirySoon_(userById_(sp.student_id), sp, def)) { t.update(sp, { expiry_notice_at: getNow_() }); mailed++; }

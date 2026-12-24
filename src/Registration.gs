@@ -116,7 +116,7 @@ function approveRegistration_(regId, actor, loginUrlFn) {
       // Soát vòng 2 (3): học viên đang tạm khoá mua gói mới: gói mới cũng tính từ lúc khoá, mở khoá thì dời cùng gói trước (không chồng).
       suspend_started_at: user.status === USER_STATUS.SUSPENDED && newDefDays_(def) ? (plan.status === PKG_STATUS.QUEUED ? suspendStartOf_(user.user_id, now) : toMidnight_(now)) : ''
     });
-    table_('PAYMENTS').insert({
+    var pay = table_('PAYMENTS').insert({
       payment_id: nextId_('PAYMENTS'), date: now, student_id: user.user_id, package_code: def.code,
       amount_vnd: def.price_vnd, screenshot_url: reg.screenshot_url, reg_id: regId, recorded_by: actor
     });
@@ -124,6 +124,11 @@ function approveRegistration_(regId, actor, loginUrlFn) {
     // Chunk 5S: gói trước đã hết lượt thì gói mới dùng được ngay, không nằm chờ.
     pkgChainSync_(user.user_id, actor);
     logActivity_(actor, 'REG_APPROVED', 'REGISTRATION', regId, { user: user.user_id, sp: sp.sp_id, status: sp.status });
+    note_('REG_APPROVED', actor, function () {
+      var who = actorName_(actor), money = String(Number(pay.amount_vnd || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ', codes = ' · ' + user.user_id + ' · ' + sp.sp_id + ' (' + sp.status + ') · thanh toán ' + pay.payment_id + ' ' + money;
+      return { student_id: user.user_id, entity: 'REGISTRATION', entity_id: regId, link: rowLink_('PAYMENTS', pay._row),
+        message: who + ' duyệt ' + regId + ': ' + user.name + ', gói ' + def.code + codes, message_en: who + ' approved ' + regId + ': ' + user.name + ', package ' + def.code + codes.replace('thanh toán', 'payment') };
+    });
     // Mặc định dùng link đăng nhập thật (Auth.gs); test có thể truyền hàm khác.
     var url = typeof loginUrlFn === 'function' ? loginUrlFn(user) : createLoginLinkInLock_(user);
     mailWelcome_(user, def, url);
@@ -138,6 +143,10 @@ function rejectRegistration_(regId, actor, note) {
     if (reg.processed_at) return { ok: true, already: true };
     table_('REGISTRATIONS').update(reg, { admin_action: ADMIN_DECISION.REJECT, processed_at: getNow_(), processed_by: actor, note: note || '' });
     logActivity_(actor, 'REG_REJECTED', 'REGISTRATION', regId, note || '');
+    note_('REG_REJECTED', actor, function () {
+      var who = actorName_(actor), tail = regId + ': ' + reg.name + ', ' + reg.package_code + (note ? ' · ' + note : '');
+      return { entity: 'REGISTRATION', entity_id: regId, link: rowLink_('REGISTRATIONS', reg._row), message: who + ' từ chối ' + tail, message_en: who + ' rejected ' + tail };
+    });
     mailRegistrationRejected_(reg, note);
     return { ok: true };
   });

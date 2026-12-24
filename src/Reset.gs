@@ -60,7 +60,7 @@ function resetTestData_(mode, phrase, actor) {
     flushDb_();
     RESET_DATA_TABS_.filter(function (t) { return t !== 'ACTIVITY_LOG'; }).forEach(function (t) { removed[t] = purgeRows_(t, function () { return false; }); });
     removed.USERS = purgeRows_('USERS', function (u) { return u.role === 'ADMIN' || (mode === 'KEEP_TUTORS' && u.role === 'TUTOR'); });
-    try { var rep = dbSpreadsheet_().getSheetByName('REPORT_MONTH'); if (rep) rep.clear(); } catch (e) { }
+    ['REPORT_MONTH', 'REPORT_PAYROLL'].forEach(function (n) { try { var rep = dbSpreadsheet_().getSheetByName(n); if (rep) rep.clear(); } catch (e) { } });
     logActivity_(actor, 'DATA_RESET', 'DB', mode, { backup: backup, removed: removed, eventsPending: eventIds.length });
   }); } finally {
     // 3. Dù bước xoá lỗi giữa chừng: phiên cũ vẫn hết hiệu lực ngay (kể cả bộ nhớ đệm).

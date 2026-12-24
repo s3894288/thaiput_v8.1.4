@@ -4,8 +4,9 @@
  * Mọi sự kiện cần admin biết đều ghi 1 dòng vào tab NOTIFICATIONS (lưu lại để tra cứu, tô màu theo mức).
  * Kênh của từng sự kiện do admin chỉnh ở tab NOTIFY_RULES:
  *   EMAIL   gửi email ngay tới ADMIN_EMAIL (việc cần xử lý: huỷ, lỗi, chờ duyệt)
- *   DIGEST  gom vào 1 email tổng hợp lúc DIGEST_HOUR (việc bình thường: buổi hoàn thành, đổi tutor)
- *   LOG     chỉ ghi vào tab, không email
+ *   DIGEST  không email riêng (việc bình thường: buổi hoàn thành, đổi tutor)
+ *   LOG     chỉ ghi vào tab, không email riêng
+ * Từ 8.1.11 email tổng hợp trưa và tối (Digest.gs) gồm MỌI kênh, nên DIGEST và LOG chỉ khác tên.
  * Email admin chỉ gửi tới ADMIN_EMAIL (một địa chỉ, hoặc nhóm admin@ trên Workspace), để không nhân hạn mức email.
  */
 
@@ -53,6 +54,20 @@ var DEFAULT_NOTIFY_RULES_ = {
   // Chunk 5N: buổi kẹt Chờ đổi tutor (PENDING_REASSIGN) quá REASSIGN_STUCK_HOURS giờ: chưa có tutor dạy, admin phải đổi tutor hoặc huỷ.
   REASSIGN_STUCK: ['CRITICAL', 'EMAIL', 'Buổi kẹt ở Chờ đổi tutor quá REASSIGN_STUCK_HOURS giờ: chọn Đổi tutor hoặc Huỷ bởi admin ở cột admin_action'],
   // Chunk 5R: một lần sau menu 1 khi phiên bản code đổi (Release.gs): tổng hợp thay đổi và những gì lượt chạy đã làm.
+  // 8.1.11: việc làm thay đổi buổi, gói, tiền, tài khoản mà trước đây chỉ có ở ACTIVITY_LOG. Kênh LOG: không thêm email rời.
+  TUTOR_CANCELLED: ['WARNING', 'LOG', 'Buổi bị huỷ vì tutor (không có người thay, admin chọn huỷ, khoá tutor)'],
+  TUTOR_CANCEL_DECIDED: ['INFO', 'LOG', 'Admin quyết định yêu cầu huỷ của tutor'],
+  ADMIN_RESULT: ['INFO', 'LOG', 'Admin chọn kết quả buổi thay tutor'],
+  TUTOR_ABSENT: ['INFO', 'LOG', 'Admin ghi Vắng tutor'],
+  TECH_FAULT_SET: ['INFO', 'LOG', 'Admin chọn lỗi của buổi kỹ thuật'],
+  SLOTS_ADMIN: ['INFO', 'LOG', 'Admin mở, đóng giờ dạy của tutor'],
+  REG_APPROVED: ['INFO', 'LOG', 'Đăng ký được duyệt, đã ghi khoản thanh toán'],
+  REG_REJECTED: ['INFO', 'LOG', 'Đăng ký bị từ chối'],
+  PACKAGE_STATUS: ['INFO', 'LOG', 'Gói học kích hoạt, chốt ngày bắt đầu, nối đuôi, hết hạn, hoặc admin sửa ngày cộng'],
+  COMP_RETRACTED: ['INFO', 'LOG', 'Ngày bù bị rút khỏi gói học'],
+  STUDENT_SUSPENSION: ['INFO', 'LOG', 'Tạm khoá hoặc mở khoá học viên'],
+  USER_ACCOUNT: ['INFO', 'LOG', 'Thêm, khoá, mở khoá tài khoản tutor hoặc admin'],
+  MAINTENANCE_CHANGED: ['INFO', 'LOG', 'Bật hoặc tắt chế độ bảo trì'],
   RELEASE_NOTES: ['INFO', 'EMAIL', 'Sau menu 1 khi phiên bản code đổi: tóm tắt thay đổi của bản mới và những gì lượt chạy đã làm, một lần mỗi lần đổi phiên bản (chi tiết ở tab RELEASE_LOG)'],
   TECH_MIGRATED: ['WARNING', 'EMAIL', 'Bản 8.1.0 chuyển buổi kỹ thuật cũ "Tính lương" sang Lỗi khách quan: admin xem lại từng buổi và chọn đúng lỗi']
 };
@@ -132,24 +147,25 @@ function mailAdminNotice_(level, event, info) {
 }
 
 /**
- * Email tổng hợp cuối ngày: mọi thông báo kênh DIGEST chưa tổng hợp. Gọi từ hourlyJob, 1 lần mỗi ngày từ DIGEST_HOUR.
- * Không có gì thì không gửi. Trả số dòng đã tổng hợp.
+ * 8.1.11: thông báo cho một việc ĐÃ ghi xong. build() trả phần còn lại của info (entity, message...). Không bao giờ làm hỏng việc chính
+ * (luật 39): lỗi dựng câu hay ghi dòng chỉ ghi log.
  */
-function sendDailyDigestInLock_(now) {
-  var t = table_('NOTIFICATIONS');
-  var rows = t.filter(function (n) { return n.channel === NOTIFY_CHANNEL.DIGEST && !n.digest_at; });
-  if (!rows.length) return 0;
-  var order = { CRITICAL: 0, WARNING: 1, INFO: 2 };
-  rows.sort(function (a, b) { return (order[a.level] - order[b.level]) || (new Date(a.time) - new Date(b.time)); });
-  var count = {};
-  rows.forEach(function (n) { count[n.event] = (count[n.event] || 0) + 1; });
-  var summary = Object.keys(count).map(function (k) { return '<li>' + esc_(k) + ': <b>' + count[k] + '</b></li>'; }).join('');
-  var list = rows.slice(0, 200).map(function (n) {
-    return '<tr><td style="padding:4px 8px;white-space:nowrap">' + esc_(fmtDateTime_(new Date(n.time))) + '</td><td style="padding:4px 8px">' + esc_(n.level) + '</td><td style="padding:4px 8px">' + esc_(n.message) + (n.message_en ? '<br><span style="color:#63635d">' + esc_(n.message_en) + '</span>' : '') + '</td></tr>';   // chunk 5I: kèm câu tiếng Anh
-  }).join('');
-  var ok = sendTpl_('ADMIN_DIGEST', adminEmails_().join(','), { date: fmtDate_(now), count: rows.length, summary_html: '<ul>' + summary + '</ul>',
-    table_html: '<table style="border-collapse:collapse;font-size:13px">' + list + '</table>' + (rows.length > 200 ? '<p>Còn ' + (rows.length - 200) + ' dòng, xem tab NOTIFICATIONS.</p>' : ''),
-    sheet_link: rowLink_('NOTIFICATIONS') }, { kind: 'ADMIN_DIGEST' });
-  if (ok) rows.forEach(function (n) { t.update(n, { digest_at: now }); });
-  return ok ? rows.length : 0;
+function note_(event, actor, build) {
+  try { notify_(event, Object.assign({ actor: actor }, build())); } catch (e) { Logger.log('note_ ' + event + ' lỗi: ' + e.message); }
+}
+/** Tên người làm cho câu thông báo: tên tài khoản theo email, không có thì chính chuỗi đó. */
+function actorName_(actor) { var u = userByEmail_(actor); return (u && u.name) || actor || 'SYSTEM'; }
+/** Tên theo mã người dùng, không có thì mã. */
+function userName_(id) { var u = userById_(id); return (u && u.name) || id; }
+
+/** Thông báo gói học đổi trạng thái hoặc được chốt ngày bắt đầu. before: trạng thái trước; locked: vừa chốt ngày bắt đầu. */
+function notePackage_(sp, before, locked, actor) {
+  if (sp.status === before && !locked) return;
+  note_('PACKAGE_STATUS', actor, function () {
+    var name = userName_(sp.student_id), span = sp.start_date instanceof Date && sp.end_date instanceof Date ? ' (' + fmtDate_(sp.start_date) + ' – ' + fmtDate_(sp.end_date) + ')' : '';
+    var vi = { ACTIVE: 'đang chạy', EXPIRED: 'hết hạn', QUEUED: 'chờ nối đuôi', INACTIVE: 'chưa bắt đầu' }, st = String(sp.status);
+    return { student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
+      message: 'Gói ' + sp.sp_id + ' (' + sp.package_code + ') của ' + name + ': ' + (before !== st ? (vi[st] || st) : 'đã chốt ngày bắt đầu') + span,
+      message_en: 'Package ' + sp.sp_id + ' (' + sp.package_code + ') of ' + name + ': ' + (before !== st ? st.toLowerCase() : 'start date fixed') + span };
+  });
 }

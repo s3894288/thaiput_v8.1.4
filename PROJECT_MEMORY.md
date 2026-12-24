@@ -66,6 +66,8 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **BACKLOG main còn 58 câu chờ anh** (mục A 54, mục B 4), số liệu 12/12: thêm BL176 đến BL181 (kế hoạch v9 mới, dùng chung mọi nhánh; câu mới của kế hoạch v9 và nhánh 8.1.9 từ BL182); BL99 đã quyết (chuyển sang "Đã chốt"), thêm BL101 (thử 8.1.9 trên STAGING rồi gộp PR 1); BL100 còn mở (chờ lệnh xoá `claude/hopeful-galileo-xa1dv9`). Số giữa các nhánh: main BL01 đến BL85 và BL96 đến BL101; nhánh 8.1.9 BL150 đến BL175. Câu mới của main bắt đầu từ **BL102**.
 * **Bản đang chạy trên STAGING:** không file nào ghi. Hỏi anh (8.0.10 hay 8.1.4) trước bước 1 mục 5.
 
+* **8.1.11 (đang làm, chưa gộp, chờ anh báo STAGING xanh):** email tổng hợp 12:00 và 21:00, báo cáo lương theo buổi (`REPORT_PAYROLL`), trang quản trị mới (`src/AdminWeb.gs`, `src/ui/Admin.html`; thao tác trên web đi đúng đường dropdown Sheets `handleAdminEdit_`, đổi một bên phải giữ test I330). Câu chờ: BL200, BL202 đến BL206. Chưa thử trên Google thật.
+
 ## 4. Dòng thời gian quyết định và việc đã xong
 
 * **01/11:** anh chốt tối 01/11: KHÔNG tách STAGING và PRODUCTION tới hết chunk 5, mọi bản chỉ dán STAGING. Chunk 6 go live: đơn giản nhất, không mất dữ liệu, 2 bản chức năng tương đương chạy song song, có hướng dẫn tắt hết trigger STAGING.

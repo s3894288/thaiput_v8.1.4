@@ -2,7 +2,57 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới. Chưa gộp, chưa thử trên Google thật.
+
+Trước đó:
+
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6, chưa thử trên Google thật.** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.1.11: email tổng hợp trưa và tối, báo cáo lương theo buổi (24/12/2026)
+
+### Làm gì
+
+* Email tổng hợp 12:00 (`DIGEST_NOON_HOUR`) và 21:00: mọi sự kiện mọi kênh, mỗi sự kiện đúng một lần, việc cần xử lý, số liệu, link theo mã; chia phần khi dài (`src/Digest.gs`).
+* Thông báo chưa đọc một mình không làm gửi email. Giờ tutor tự mở, đóng và ô sửa tay trong Sheets gộp thành dòng trong email.
+* 13 loại thông báo mới (kênh LOG) cho việc trước đây chỉ có trong nhật ký.
+* Báo cáo: mục Buổi đặc biệt, 2 cột mới, tab `REPORT_PAYROLL` tự kiểm KHỚP (`src/Payroll.gs`). Luật lương không đổi (đã so 12 cột cũ với code 8.1.10 trên cùng dữ liệu).
+* Sửa thêm: bản ghi giao tóm tắt cập nhật nay có thể 3 phần, xoá từ phần cuối để không sót phần mồ côi.
+
+### Trang quản trị (đợt 2 của 8.1.11)
+
+* Trang đầu **Tổng quan** (việc theo độ gấp có hạn chót, buổi hôm nay, biểu đồ 7 hoặc 14 ngày, số tháng); tab **Thông báo** giữ mọi thông báo (lọc, tìm, phân trang tới hết, đã đọc theo dòng, theo ngày); tab **Báo cáo** (bảng lương theo tutor, buổi đặc biệt).
+* Xử lý ngay trên web: yêu cầu xin huỷ, lỗi kỹ thuật, kết quả buổi, đổi tutor. Chạy đúng đường của dropdown Sheets (`src/AdminWeb.gs`, test I330 so hai đường trên cùng dữ liệu); dòng đã đổi thì báo, không ghi đè.
+* Không đổi luật lương, lượt, bù; không thêm cột hay tab dữ liệu. Trang học viên, tutor không đổi.
+* Ghi chú nâng cấp: 150 chữ mới `ad.*` của trang quản trị gộp thành một dòng trong RELEASE_LOG và số đo menu 1.
+* Test mới I330 đến I337, U80 đến U84; 18 đột biến, sống 0. Ảnh 390, 768, 1280px dựng bằng Chromium với máy chủ giả. **Chưa thử trên Google thật, chưa thử trên điện thoại thật.**
+
+### Sửa sau soát độc lập vòng 1 và 3 lỗi hiển thị (24/12/2026)
+
+* **Huỷ sau hạn:** báo cáo ghi lý do admin đã ghi và người huỷ, loại lỗi "Chưa xác định" (không còn gán lỗi học viên khi admin huỷ).
+* **Dán, kéo nhiều ô ở BOOKINGS:** nhật ký ghi thêm cột và mã buổi; buổi vào mục Buổi đặc biệt với chữ CẦN ĐỐI CHIẾU; buổi được lương thiếu người ghi hoặc giờ ghi cũng vậy. Dữ liệu thử nâng từ 8.1.4, 8.1.9, 8.1.10: 0 buổi cũ bị gắn hai cờ này.
+* **Email tổng hợp:** thư bị bỏ vì gần hết hạn mức, gói mới, marketing, "Đã xử lý" và các việc không có thông báo riêng được gộp thành dòng; danh sách cố ý bỏ ở Phần O; hành động nhật ký mới chưa phân nhóm thì test đỏ.
+* **`admin_note`:** không ghi đè chữ người viết; hộp thao tác trên web có ô ghi chú. Đổi tutor mà hết người trống thì báo rõ buổi đã huỷ.
+* **Giao diện admin:** tiêu đề trang không dính vào thanh trên; thẻ thông báo cuối danh sách ghi rõ "khác, chưa nằm trong danh sách trên", tiêu đề danh sách đổi thành "Việc đang chờ"; đăng ký chờ duyệt hiện tên gói.
+* **Hộp Huỷ buổi (BL207):** câu cũ nói học viên không bao giờ bị trừ buổi; nay nói đúng: trước hạn huỷ hôm trước hoặc buổi Chờ đổi tutor không trừ, từ mốc đó trở đi trừ lượt. Luật không đổi.
+* **Tài liệu:** mục 3D (số liệu đo lại, danh sách kiểm STAGING từng bước), Phần I, O, P, BACKLOG. Câu "job hằng ngày ghi tab báo cáo" (sai) đã bỏ.
+
+Luật lương, lượt, bù không đổi; trang học viên, tutor không đổi; không thêm cột, tab dữ liệu.
+
+### Kết quả test
+
+Toàn bộ 5 bộ test và build xanh: unit 34/34, scenarios 46/46, tích hợp 301/301, giao diện 83/83, thử tải 2/2, `dist/` khớp `src/`. Thử phá: đợt email và báo cáo 24, đợt trang quản trị 18, đợt sửa sau soát 19 đột biến, sống 0 (câu hộp huỷ sửa sau đó, có test I340, không thử phá riêng). **Chưa chạy trên Google thật.**
+
+### Việc của admin (theo đúng thứ tự)
+
+Dán code, Lưu, menu 1, menu 2, triển khai phiên bản web mới, rồi làm danh sách kiểm STAGING (`HUONG_DAN_PHAT_HANH.md` mục 3D). Sau đó đọc Phần I, O, P của `HUONG_DAN_VAN_HANH.md`.
+
+### Giới hạn còn lại
+
+Email tổng hợp gửi trong khoá (BL200). Nhật ký đã lưu trữ thì đổi tutor do admin không còn dấu vết. Sửa tay `status` không sinh thông báo (BL203). Đơn giá trong báo cáo là giá hiện tại. Chưa gộp vào main.
+
+### Số câu BACKLOG còn chờ
+
+**101** (mục A 98, mục B 3), thêm BL200, BL202, BL203, BL204, BL205, BL206; BL201 và BL207 đã chốt.
 
 ## Chunk 5S: gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi qua Resend (bản 8.1.10, 24/12/2026)
 

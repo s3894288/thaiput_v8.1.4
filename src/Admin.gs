@@ -176,12 +176,12 @@ function a1Of_(row, col, nr, nc) { var a = colLetter_(col) + row; return nr > 1 
 /**
  * Hàm thuần: chi tiết của một lần sửa tay (chữ trung tính, không theo một thứ tiếng). Giá trị dài cắt còn 200 ký tự.
  * oldV undefined: Google không gửi giá trị cũ (ô cũ trống, hoặc dán đè): ghi "?" thay vì giả là trống (soát 5I A11).
- * values (sửa nhiều ô, tối đa 20 ô): giá trị mới từng ô.
+ * values (sửa nhiều ô, tối đa 20 ô): giá trị mới từng ô. scope (nhiều ô của BOOKINGS): sheetEditScope_.
  */
-function sheetEditDetail_(name, a1, header, oldV, newV, cells, values) {
+function sheetEditDetail_(name, a1, header, oldV, newV, cells, values, scope) {
   var cut = function (v) { v = v === undefined || v === null ? '' : String(v); return v.length > 200 ? v.substring(0, 200) + '…' : v; };
   var hide = SHEET_EDIT_HIDE_VALUES_.indexOf(name) !== -1;
-  if (cells > 1) return a1 + ' ×' + cells + (values && !hide ? ': ' + values.map(function (x) { return x[0] + '="' + cut(x[1]) + '"'; }).join(', ').substring(0, 1500) : '');
+  if (cells > 1) return a1 + ' ×' + cells + (scope || '') + (values && !hide ? ': ' + values.map(function (x) { return x[0] + '="' + cut(x[1]) + '"'; }).join(', ').substring(0, 1500) : '');
   if (hide) return a1 + (header ? ' (' + header + ')' : '') + ': •••';
   return a1 + (header ? ' (' + header + ')' : '') + ': ' + (oldV === undefined ? '?' : '"' + cut(oldV) + '"') + ' → "' + cut(newV) + '"';
 }
@@ -195,7 +195,67 @@ function logSheetEdit_(e, sh, name) {
   if (nr * nc > 1 && nr * nc <= 20) {
     try { var vv = r.getValues(); values = []; vv.forEach(function (line, i) { line.forEach(function (v, j) { values.push([a1Of_(row + i, col + j, 1, 1), v instanceof Date ? fmtDateTime_(v) : v]); }); }); } catch (x) { values = null; }
   }
-  logMenu_(e, 'SHEET_EDIT', name, name === 'AUTH' ? '' : id, sheetEditDetail_(name, a1Of_(row, col, nr, nc), header, oldV, newV, nr * nc, values));
+  var scope = '';
+  if (name === 'BOOKINGS' && nr * nc > 1) { try { scope = sheetEditScope_(sh, row, col, nr, nc); } catch (x) { Logger.log('Không đọc được vùng sửa: ' + x.message); } }
+  logMenu_(e, 'SHEET_EDIT', name, name === 'AUTH' ? '' : id, sheetEditDetail_(name, a1Of_(row, col, nr, nc), header, oldV, newV, nr * nc, values, scope));
+}
+
+var SHEET_EDIT_IDS_MAX_ = 1000;
+/**
+ * Sửa nhiều ô của BOOKINGS (dán, kéo xuống, dán đè dòng): tên các cột và mã các buổi bị chạm, để báo cáo lương gắn cờ đúng buổi
+ * (payEditScope_). Đứng ngay sau số ô nên còn nguyên khi chi tiết bị cắt; danh sách mã quá dài thì bỏ, suy theo số dòng.
+ */
+function sheetEditScope_(sh, row, col, nr, nc) {
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+  var cols = head.slice(col - 1, col - 1 + nc).filter(Boolean), kc = head.indexOf(SCHEMA.BOOKINGS.id) + 1, ids = [];
+  var from = Math.max(row, 2), to = Math.min(row + nr - 1, sh.getLastRow());
+  if (kc && to >= from) sh.getRange(from, kc, to - from + 1, 1).getValues().forEach(function (v) { if (v[0]) ids.push(String(v[0])); });
+  var list = compressIds_(ids);
+  return ' (' + cols.join(',') + ')' + (list.length > SHEET_EDIT_IDS_MAX_ ? '' : ' [' + list + ']');
+}
+function colNumber_(letters) { return String(letters).split('').reduce(function (n, ch) { return n * 26 + ch.charCodeAt(0) - 64; }, 0); }
+/** ['BK000001','BK000002','BK000003','BK000007'] → 'BK000001-BK000003,BK000007'. */
+function compressIds_(ids) {
+  var out = [], num = function (s) { return Number(String(s).replace(/^\D+/, '')); };
+  for (var i = 0, j = 0; i < ids.length; i = j + 1) {
+    j = i;
+    while (j + 1 < ids.length && num(ids[j + 1]) === num(ids[j]) + 1) j++;
+    out.push(j > i ? ids[i] + '-' + ids[j] : ids[i]);
+  }
+  return out.join(',');
+}
+function expandIds_(list) {
+  var out = [];
+  String(list).split(',').forEach(function (part) {
+    var m = part.match(/^(\D+)(\d+)-\D+(\d+)$/);
+    if (!m) { if (part) out.push(part); return; }
+    for (var n = Number(m[2]); n <= Number(m[3]); n++) out.push(m[1] + ('000000' + n).slice(-Math.max(m[2].length, String(n).length)));
+  });
+  return out;
+}
+
+/*
+ * Ô admin_note (8.1.11, D11): hệ thống ghi kết quả thao tác "Đã: ...", "Lỗi: ...", "Chờ xác nhận: ..." và KHÔNG ghi đè chữ người
+ * viết: chữ đó nối phía sau dưới dạng "‖ Ghi chú: ...".
+ */
+var NOTE_SEP_ = ' ‖ ', NOTE_LABEL_ = 'Ghi chú: ';
+// Chữ hệ thống luôn kết bằng " · ngày giờ · người làm": thiếu đuôi đó (người tự gõ "Lỗi: ...") thì là chữ người viết.
+var NOTE_SYSTEM_RE_ = /^(Đã|Lỗi|Chờ xác nhận): .*? · \d{2}\/\d{2}(\/\d{4})? \d{2}:\d{2} · [^\s‖]+/;
+/** Phần chữ người viết trong ô ghi chú ('' nếu chỉ có chữ hệ thống). Một phần chỉ gồm mã tutor là lệnh chỉ định, không phải ghi chú. */
+function noteHuman_(note) {
+  return String(note || '').split('‖').map(function (part) {
+    return part.trim().replace(NOTE_SYSTEM_RE_, '').trim().replace(/^Ghi chú: /, '');
+  }).filter(function (x) { return x && !/^T\d{3,}$/i.test(x); }).join(' · ');
+}
+/** Chữ để hiện trong báo cáo: ghi chú của người, không có thì cả ô. */
+function noteText_(note) { return noteHuman_(note) || String(note || ''); }
+/** Ghép phần đứng đầu (chữ hệ thống hoặc mã tutor) với ghi chú của người. */
+function noteCompose_(head, human) { return [head, human ? NOTE_LABEL_ + human : ''].filter(Boolean).join(NOTE_SEP_); }
+/** Mã tutor admin vừa gõ (bỏ phần "Ghi chú:" đã lưu từ lần trước, để không tự chọn lại người cũ). */
+function noteTutorCode_(note) {
+  var fresh = String(note || '').split('‖').filter(function (p) { return p.trim().indexOf(NOTE_LABEL_) !== 0; }).join(' ');
+  var m = fresh.toUpperCase().match(/\bT\d{3,}\b/);
+  return m ? m[0] : null;
 }
 
 /**
@@ -267,7 +327,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
       if (!value || value === TUTOR_CANCEL_DECISION.PENDING) return null;
       var d = decideTutorCancel_(id, value, actor);
       var txt = { REASSIGNED: 'Đã duyệt, đã đổi sang tutor khác.', CANCELLED_TUTOR: 'Đã duyệt, buổi đã huỷ và báo học viên (không trừ buổi).', SLOT_CANCELLED: 'Đã duyệt huỷ slot.', REJECTED: 'Đã từ chối, tutor vẫn dạy.' };
-      return { ok: d.ok, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) + ' Xem cột outcome.' };
+      return { ok: d.ok, reason: d.reason, outcome: d.outcome, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) + ' Xem cột outcome.' };
     }
     // Khoá tài khoản (status DISABLED) trong tab USERS: thoát mọi thiết bị ngay, không chờ job mỗi giờ.
     if (sheetName === 'USERS' && header === 'status') {
@@ -289,14 +349,15 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
       }), out;
       if (b === 'DONE') return null;
       if (!b) return { ok: false, message: 'Không thấy booking ' + id };
-      var note = '';
+      var note = '', tutorCode = value === 'Đổi tutor' ? noteTutorCode_(b.admin_note) : null;
+      var human = noteHuman_(b.admin_note);   // chữ người viết được giữ lại khi hệ thống ghi kết quả vào cùng ô
       if (value === 'Huỷ bởi admin') {
-        out = adminCancelBooking_(id, actor, b.admin_note || 'Admin huỷ', opts.at);
+        out = adminCancelBooking_(id, actor, noteHuman_(b.admin_note) || 'Admin huỷ', opts.at);
         if (out.ok && out.late) note = ' (sau ' + cfg_('CANCEL_CUTOFF_HOUR') + ':00 hôm trước: Huỷ muộn, trừ lượt, không bù)';
       } else if (value === 'Đổi tutor') {
         // Soát 5Q: admin_note thường còn chữ cũ ("Đã: ...", "Lỗi: ..."): chỉ lấy đúng một mã tutor, không có thì tự chọn.
-        var tm = String(b.admin_note || '').toUpperCase().match(/\bT\d{3,}\b/);
-        out = adminReassignBooking_(id, actor, tm ? tm[0] : null);
+        out = adminReassignBooking_(id, actor, tutorCode);
+        if (out.ok && out.outcome === 'CANCELLED_TUTOR') note = ' (không còn tutor trống: buổi đã HUỶ, không trừ buổi của học viên)';
       }
       else if (value === 'Vắng tutor') {
         // Ghi đè buổi đã có kết quả: tutor mất lương buổi đó, nên phải chọn lại lần hai trong TUTOR_ABSENT_CONFIRM_MIN_ phút.
@@ -306,9 +367,9 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
           props_().setProperty(ck, String(getNow_().getTime()));
           withLock_(function () {
             var f2 = table_('BOOKINGS').byId(id);
-            table_('BOOKINGS').update(f2, { admin_action: '', admin_note: 'Chờ xác nhận: buổi đang ' + (BOOKING_STATUS_VI[out.status] || out.status) + ', ghi Vắng tutor thì tutor mất lương buổi này. Chọn lại "Vắng tutor" trong ' + TUTOR_ABSENT_CONFIRM_MIN_ + ' phút để xác nhận. · ' + fmtDateTime_(getNow_()) + ' · ' + actor });
+            table_('BOOKINGS').update(f2, { admin_action: '', admin_note: noteCompose_('Chờ xác nhận: buổi đang ' + (BOOKING_STATUS_VI[out.status] || out.status) + ', ghi Vắng tutor thì tutor mất lương buổi này. Chọn lại "Vắng tutor" trong ' + TUTOR_ABSENT_CONFIRM_MIN_ + ' phút để xác nhận. · ' + fmtDateTime_(getNow_()) + ' · ' + actor, human) });
           });
-          return { ok: false, message: 'Buổi đã có kết quả (' + (BOOKING_STATUS_VI[out.status] || out.status) + '). Chọn lại "Vắng tutor" trong ' + TUTOR_ABSENT_CONFIRM_MIN_ + ' phút để xác nhận.' };
+          return { ok: false, reason: 'NEED_CONFIRM', status: out.status, message: 'Buổi đã có kết quả (' + (BOOKING_STATUS_VI[out.status] || out.status) + '). Chọn lại "Vắng tutor" trong ' + TUTOR_ABSENT_CONFIRM_MIN_ + ' phút để xác nhận.' };
         }
         if (out.ok) props_().deleteProperty(ck);
       } else if (value === ADMIN_MARK_DONE_ACTION_) {
@@ -318,12 +379,13 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
       } else if (ADMIN_RESULT_ACTIONS_[value]) out = adminSetResult_(id, actor, ADMIN_RESULT_ACTIONS_[value]);
       else out = adminSetTechFault_(id, actor, TECH_FAULT_ACTIONS_[value]);
       withLock_(function () {
-        var fresh = table_('BOOKINGS').byId(id), patch = { admin_action: '', admin_note: (out.ok ? 'Đã: ' : 'Lỗi: ') + value + note + (out.ok ? '' : ' (' + (REASON_TEXT_VI[out.reason] || out.reason) + ')') + ' · ' + fmtDateTime_(getNow_()) + ' · ' + actor };
+        var done = (out.ok ? 'Đã: ' : 'Lỗi: ') + value + note + (out.ok ? '' : ' (' + (REASON_TEXT_VI[out.reason] || out.reason) + ')') + ' · ' + fmtDateTime_(getNow_()) + ' · ' + actor;
+        var fresh = table_('BOOKINGS').byId(id), patch = { admin_action: '', admin_note: noteCompose_(done, human) };
         // Chunk 5N: chạy thành công thì ghi admin_done_at (tô màu "chưa xử lý" so mốc này với result_at). Thiếu cột (chưa chạy menu 1): bỏ qua.
         if (out.ok && 'admin_done_at' in table_('BOOKINGS').colIndex) patch.admin_done_at = getNow_();
         table_('BOOKINGS').update(fresh, patch);
       });
-      return { ok: out.ok, message: (out.ok ? 'Đã xử lý: ' : 'Không xử lý được: ') + value + note };
+      return { ok: out.ok, reason: out.reason, outcome: out.outcome, message: (out.ok ? 'Đã xử lý: ' : 'Không xử lý được: ') + value + note };
     }
     return null;
   } catch (err) {
@@ -404,6 +466,7 @@ function addAdmin_(o, actor) {
     if (userByEmail_(o.email)) return { ok: false, reason: REASONS.INVALID_INPUT };
     var u = table_('USERS').insert({ user_id: nextId_('USERS_ADMIN'), role: 'ADMIN', email: String(o.email).trim().toLowerCase(), name: String(o.name).trim(), status: USER_STATUS.ACTIVE, created_at: getNow_() });
     logActivity_(actor, 'ADMIN_ADDED', 'USER', u.user_id, u.email);
+    noteAccount_(u.user_id, actor, 'thêm tài khoản', 'added account');
     return { ok: true, userId: u.user_id };
   });
 }
@@ -417,12 +480,13 @@ function addTutor_(o, actor) {
     var u = table_('USERS').insert({ user_id: nextId_('USERS_TUTOR'), role: 'TUTOR', email: String(o.email).trim().toLowerCase(), name: String(o.name).trim(),
       phone: ph.phone, contact_link: contactFormula_(ph.phone), status: USER_STATUS.ACTIVE, rate_vnd: Number(o.rate_vnd || 0), color_id: String((table_('USERS').filter(function (x) { return x.role === 'TUTOR'; }).length % 11) + 1), created_at: getNow_() });
     logActivity_(actor, 'TUTOR_ADDED', 'USER', u.user_id, u.email);
+    noteAccount_(u.user_id, actor, 'thêm tài khoản', 'added account');
     return { ok: true, userId: u.user_id };
   });
 }
 
-function menuReportThisMonth(e) { requireOperator_(e); refreshReportMonth_(); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', dateKey_(getNow_()).substring(0, 7), ''); alert_('Đã làm mới tab REPORT_MONTH.'); }
-function menuReportLastMonth(e) { requireOperator_(e); var n = getNow_(); var d = new Date(n.getFullYear(), n.getMonth() - 1, 1); refreshReportMonth_(d.getFullYear(), d.getMonth() + 1); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', d.getFullYear() + '-' + pad2_(d.getMonth() + 1), ''); alert_('Đã ghi báo cáo tháng ' + (d.getMonth() + 1) + ' vào tab REPORT_MONTH.'); }
+function menuReportThisMonth(e) { requireOperator_(e); refreshReportMonth_(); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', dateKey_(getNow_()).substring(0, 7), ''); alert_('Đã làm mới tab REPORT_MONTH và REPORT_PAYROLL.'); }
+function menuReportLastMonth(e) { requireOperator_(e); var n = getNow_(); var d = new Date(n.getFullYear(), n.getMonth() - 1, 1); refreshReportMonth_(d.getFullYear(), d.getMonth() + 1); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', d.getFullYear() + '-' + pad2_(d.getMonth() + 1), ''); alert_('Đã ghi báo cáo tháng ' + (d.getMonth() + 1) + ' vào tab REPORT_MONTH và REPORT_PAYROLL.'); }
 /**
  * 5K (BL03 phương án a): 4 link rút gọn trên tên miền (URL Redirect ở Namecheap). Đổi hệ thống hay tài khoản chỉ cần đổi
  * đích ở Namecheap; học viên, tutor giữ link cũ. Menu hiện link rút gọn đang ghi trong CONFIG và đích cần đặt ở Namecheap.

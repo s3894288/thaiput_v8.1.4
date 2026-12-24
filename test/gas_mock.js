@@ -65,7 +65,7 @@ function createGasEnv(opts) {
       if (row < 1 || col < 1 || row + nr - 1 > maxRows() || col + nc - 1 > maxCols()) throw new Error('Exception: The coordinates of the range are outside the dimensions of the sheet. (' + name + ' hàng ' + (row + nr - 1) + '/' + maxRows() + ')');
       const R = {
         // Google thật: getValues trả KẾT QUẢ của công thức (HYPERLINK trả chữ hiển thị), getFormulas mới trả công thức.
-        getValues: () => { state.readCalls = (state.readCalls || 0) + 1; state.cellsRead = (state.cellsRead || 0) + nr * nc; const out = []; for (let i = 0; i < nr; i++) { const line = sh.values[row - 1 + i] || []; const o = []; for (let j = 0; j < nc; j++) { const v = line[col - 1 + j]; o.push(v === undefined ? '' : (line._lit && line._lit[col - 1 + j]) ? v : displayOf(v)); } out.push(o); } return out; },
+        getValues: () => { state.readCalls = (state.readCalls || 0) + 1; if (state.readLog) state.readLog.push(name); state.cellsRead = (state.cellsRead || 0) + nr * nc; const out = []; for (let i = 0; i < nr; i++) { const line = sh.values[row - 1 + i] || []; const o = []; for (let j = 0; j < nc; j++) { const v = line[col - 1 + j]; o.push(v === undefined ? '' : (line._lit && line._lit[col - 1 + j]) ? v : displayOf(v)); } out.push(o); } return out; },
         getFormulas: () => { const out = []; for (let i = 0; i < nr; i++) { const line = sh.values[row - 1 + i] || []; const o = []; for (let j = 0; j < nc; j++) { const v = line[col - 1 + j]; o.push(typeof v === 'string' && v.charAt(0) === '=' && !(line._lit && line._lit[col - 1 + j]) ? v : ''); } out.push(o); } return out; },
         getValue: () => R.getValues()[0][0],
         setValues: (vals) => {

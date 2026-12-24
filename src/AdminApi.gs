@@ -6,10 +6,10 @@
  * cho trang của học viên, tutor. Máy chủ gửi mã (trạng thái buổi, mã sự kiện, mã hành động) và cặp câu { vi, en }; trình duyệt
  * dựng nhãn theo ngôn ngữ admin chọn bằng nút VI | EN.
  *
- *   apiAdminHome           số việc cần xử lý + thông báo chưa đọc mới nhất + chữ của trang admin
- *   apiAdminNotifications  lọc thông báo (chưa đọc, mức, theo tutor hoặc học viên)
- *   apiAdminMarkRead       đánh dấu đã đọc (tick cột read của NOTIFICATIONS)
- *   apiAdminLessons        danh sách buổi hôm nay hoặc buổi chờ tutor xác nhận (ô số liệu trên đầu trang)
+ *   apiAdminHome           việc cần xử lý, buổi hôm nay, trang thông báo đầu, chữ của trang admin (thao tác, biểu đồ, báo cáo: AdminWeb.gs)
+ *   apiAdminNotifications  lọc, tìm, chia trang thông báo (đã đọc và chưa đọc)
+ *   apiAdminMarkRead       đánh dấu đã đọc: từng dòng, cả ngày, tất cả (tick cột read)
+ *   apiAdminLessons        danh sách buổi hôm nay, chờ tutor xác nhận, hoặc của một ngày
  *   apiAdminPeople         danh sách tutor và học viên kèm số liệu nhanh
  *   apiAdminPerson         chi tiết một tutor hoặc học viên
  *   apiAdminBooking        chi tiết một buổi học
@@ -48,18 +48,61 @@ function adminNotifView_(n) {
 }
 function isRead_(n) { return n.read === true || String(n.read).toUpperCase() === 'TRUE'; }
 
-/** Thông báo mới nhất trước. q: { unread, level, personId, limit }. personId khớp cột student_id hoặc tutor_id (có thể nhiều mã cách dấu phẩy). */
-function adminNotifications_(q) {
-  q = q || {};
-  var limit = Math.min(Number(q.limit) || 50, ADMIN_LIST_LIMIT_), pid = String(q.personId || '');
-  var rows = table_('NOTIFICATIONS').filter(function (n) {
+/** Chữ so khớp khi tìm: chữ thường, bỏ dấu tiếng Việt (gõ "van" ra "Vân"). */
+function adminFold_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+function adminNotifDay_(n) { var t = n.time instanceof Date ? n.time : new Date(n.time); return isNaN(t.getTime()) ? '' : dateKey_(t); }
+function adminNotifMs_(n) { var t = new Date(n.time).getTime(); return isNaN(t) ? 0 : t; }
+
+/**
+ * Hàm lọc thông báo dùng chung cho danh sách và "Đã đọc". q: { unread, level, event, from, to (yyyy-mm-dd), day, personId, text }.
+ * personId khớp cột student_id hoặc tutor_id (có thể nhiều mã cách dấu phẩy). text khớp câu (hai thứ tiếng), mã (BK..., N...) và tên người liên quan.
+ */
+function adminNotifMatch_(q, names) {
+  var pid = String(q.personId || ''), text = adminFold_(String(q.text || '').trim()), from = String(q.from || ''), to = String(q.to || ''), day = String(q.day || '');
+  return function (n) {
     if (q.unread && isRead_(n)) return false;
     if (q.level && n.level !== q.level) return false;
-    if (pid && String(n.student_id).split(',').indexOf(pid) === -1 && String(n.tutor_id).split(',').indexOf(pid) === -1) return false;
-    return true;
+    if (q.event && n.event !== q.event) return false;
+    if (from || to || day) {
+      var k = adminNotifDay_(n);
+      if (!k || (from && k < from) || (to && k > to) || (day && k !== day)) return false;
+    }
+    var ids = String(n.student_id || '').split(',').concat(String(n.tutor_id || '').split(',')).filter(Boolean);
+    if (pid && ids.indexOf(pid) === -1) return false;
+    if (!text) return true;
+    var hay = [n.message, n.message_en, n.entity_id, n.notif_id, n.student_id, n.tutor_id, n.actor].concat(ids.map(function (id) { return names[id] || ''; })).join(' ');
+    return adminFold_(hay).indexOf(text) !== -1;
+  };
+}
+
+/**
+ * Thông báo mới nhất trước, MỌI dòng còn trong tab NOTIFICATIONS, chia trang bằng con trỏ { ts, id } (8.1.11): không cắt im lặng.
+ * q: bộ lọc của adminNotifMatch_ cộng { limit (tối đa ADMIN_LIST_LIMIT_ mỗi trang), cursor, meta }.
+ * meta: kèm danh sách loại sự kiện đang có, người để lọc, số chưa đọc khớp bộ lọc theo ngày.
+ */
+function adminNotifications_(q) {
+  q = q || {};
+  var limit = Math.max(1, Math.min(Number(q.limit) || 50, ADMIN_LIST_LIMIT_)), names = {}, people = [];
+  table_('USERS').all().forEach(function (u) {
+    names[u.user_id] = u.name;
+    if (u.role === 'TUTOR' || u.role === 'STUDENT') people.push({ id: u.user_id, name: u.name, role: u.role });
   });
-  rows.sort(function (a, b) { return new Date(b.time) - new Date(a.time) || (a.notif_id < b.notif_id ? 1 : -1); });
-  return { total: rows.length, items: rows.slice(0, limit).map(adminNotifView_) };
+  var all = table_('NOTIFICATIONS').all(), match = adminNotifMatch_(q, names), rows = all.filter(match);
+  var cmp = function (a, b) { return adminNotifMs_(b) - adminNotifMs_(a) || (a.notif_id < b.notif_id ? 1 : a.notif_id > b.notif_id ? -1 : 0); };
+  rows.sort(cmp);
+  var rest = rows, cur = q.cursor && typeof q.cursor === 'object' ? { ts: Number(q.cursor.ts) || 0, id: String(q.cursor.id || '') } : null;
+  if (cur) rest = rows.filter(function (n) { var ts = adminNotifMs_(n); return ts < cur.ts || (ts === cur.ts && String(n.notif_id) < cur.id); });
+  var page = rest.slice(0, limit), last = page[page.length - 1];
+  var out = { total: rows.length, items: page.map(adminNotifView_), next: rest.length > page.length ? { ts: adminNotifMs_(last), id: String(last.notif_id) } : null };
+  if (q.meta) {
+    var ev = {}, days = {}, unread = 0;
+    all.forEach(function (n) { ev[n.event] = (ev[n.event] || 0) + 1; });
+    rows.forEach(function (n) { if (!isRead_(n)) { unread++; var k = adminNotifDay_(n); days[k] = (days[k] || 0) + 1; } });
+    out.events = Object.keys(ev).sort().map(function (k) { return { event: k, n: ev[k] }; });
+    out.people = people.sort(function (a, b) { return a.role.localeCompare(b.role) || String(a.name).localeCompare(String(b.name)); });
+    out.unread = unread; out.unreadDays = days;
+  }
+  return out;
 }
 
 /** Buổi "hôm nay" và "chờ tutor xác nhận": cùng luật cho ô số liệu và danh sách (không lệch nhau). */
@@ -76,8 +119,8 @@ function adminLessonsWaiting_(bks, now) {
   });
 }
 
-/** Bộ lọc thông báo ban đầu của trang admin: chưa đọc, mọi mức (apiAdminHome gửi sẵn để trang không phải gọi lần hai). */
-var ADMIN_FEED_FIRST_ = { unread: true, level: '', limit: 100 };
+/** Bộ lọc thông báo ban đầu (8.1.11: Tất cả, kể cả đã đọc); apiAdminHome gửi sẵn để trang không phải gọi lần hai. */
+var ADMIN_FEED_FIRST_ = { unread: false, level: '', limit: 50, meta: true };
 
 function apiAdminHome(token) {
   return apiWrap_('apiAdminHome', function () {
@@ -93,7 +136,9 @@ function apiAdminHome(token) {
       waitingResult: adminLessonsWaiting_(bks, now).length,
       techIssues: bks.filter(function (b) { return b.status === BOOKING_STATUS.TECH_ISSUE && b.date >= addDays_(today, -30); }).length
     };
+    var byId = usersById_(), todo = adminOverviewTasks_(now, byId);
     return { ok: true, data: { me: { name: u.name, email: u.email, lang: userLang_(u) }, now: fmtDateTime_(now), today: dateKey_(now), unread: unread, counts: counts,
+      tasks: todo.tasks, taskTotal: todo.total, unreadOther: todo.unreadOther, timeline: adminTodayTimeline_(bks, now, byId),
       sheetUrl: rowLink_('NOTIFICATIONS'), links: { registrations: rowLink_('REGISTRATIONS'), availability: rowLink_('AVAILABILITY'), bookings: rowLink_('BOOKINGS') },
       feed: adminNotifications_(ADMIN_FEED_FIRST_), feedQuery: ADMIN_FEED_FIRST_, content: adminContent_(), logDays: activityKeepDays_() } };
   });
@@ -106,30 +151,36 @@ function apiAdminNotifications(token, q) {
   });
 }
 
-/** ids: mảng mã thông báo, hoặc 'ALL' (mọi thông báo chưa đọc). */
+/** ids: mảng mã thông báo, 'ALL' (mọi thông báo chưa đọc), hoặc { day: 'yyyy-mm-dd', ...bộ lọc đang xem } (đánh dấu cả ngày). */
 function apiAdminMarkRead(token, ids) {
   return apiWrap_('apiAdminMarkRead', function () {
     var u = requireRole_(token, 'ADMIN');
     return withLock_(function () {
-      var t = table_('NOTIFICATIONS'), n = 0, all = ids === 'ALL', set = {};
-      if (!all) (Array.isArray(ids) ? ids : []).slice(0, 500).forEach(function (x) { set[String(x)] = true; });
-      var targets = t.all().filter(function (r) { return !isRead_(r) && (all || set[r.notif_id]); });
+      var t = table_('NOTIFICATIONS'), n = 0, all = ids === 'ALL', set = {}, byDay = null;
+      if (ids && !all && !Array.isArray(ids) && /^\d{4}-\d{2}-\d{2}$/.test(String(ids.day || ''))) {
+        var names = {};
+        table_('USERS').all().forEach(function (x) { names[x.user_id] = x.name; });
+        byDay = adminNotifMatch_(ids, names);
+      }
+      if (!all && !byDay) (Array.isArray(ids) ? ids : []).slice(0, 500).forEach(function (x) { set[String(x)] = true; });
+      var targets = t.all().filter(function (r) { return !isRead_(r) && (all || (byDay ? byDay(r) : set[r.notif_id])); });
       n = targets.length;
       if (n > 20) setColumnForRows_(t, 'read', targets, true);   // nhiều dòng: ghi một lần cả cột, không giữ khoá lâu
       else targets.forEach(function (r) { t.update(r, { read: true }); });
       // 5K (BL02): mở một thông báo là xem, không ghi nhật ký; chỉ ghi khi bấm "Đã đọc hết" (thao tác của admin).
-      if (all) logActivity_(u.email, 'NOTIF_READ', 'NOTIFICATIONS', 'ALL', String(n));
+      if (all || byDay) logActivity_(u.email, 'NOTIF_READ', 'NOTIFICATIONS', all ? 'ALL' : String(ids.day), String(n));
       return { ok: true, data: { count: n } };
     });
   });
 }
 
-/** Danh sách buổi cho ô số liệu: kind 'today' (hôm nay, theo giờ) hoặc 'waiting' (đã diễn ra, tutor chưa xác nhận, mới nhất trước). */
+/** Danh sách buổi: kind 'today' (hôm nay, theo giờ), 'waiting' (đã diễn ra, tutor chưa xác nhận, mới nhất trước) hoặc ngày 'yyyy-mm-dd' (cột của biểu đồ, mọi trạng thái). */
 function apiAdminLessons(token, kind) {
   return apiWrap_('apiAdminLessons', function () {
     requireRole_(token, 'ADMIN');
-    var now = getNow_(), bks = table_('BOOKINGS').all(), byId = usersById_(), k = kind === 'waiting' ? 'waiting' : 'today';
-    var list = k === 'today' ? adminLessonsToday_(bks, now).sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); })
+    var now = getNow_(), bks = table_('BOOKINGS').all(), byId = usersById_(), day = /^\d{4}-\d{2}-\d{2}$/.test(String(kind)) ? String(kind) : '', k = day || (kind === 'waiting' ? 'waiting' : 'today');
+    var list = day ? bks.filter(function (b) { return b.date instanceof Date && dateKey_(b.date) === day; }).sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); })
+      : k === 'today' ? adminLessonsToday_(bks, now).sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); })
       : adminLessonsWaiting_(bks, now).sort(function (a, b) { return slotStart_(b.date, b.slot) - slotStart_(a.date, a.slot); });
     return { ok: true, data: { kind: k, total: list.length, items: list.slice(0, ADMIN_LIST_LIMIT_).map(function (b) { return adminBookingView_(b, byId); }), sheetLink: rowLink_('BOOKINGS'), hours: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) || 0, expireHours: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) || 0 } };
   });
@@ -182,7 +233,9 @@ function adminBookingView_(b, usersById) {
     meetLink: b.meet_link || '', past: slotStart_(b.date, b.slot) <= now,
     // Buổi đã bắt đầu không huỷ trên web (huỷ sẽ gửi thư huỷ và mất lương tutor); xử lý ở cột admin_action của BOOKINGS.
     canCancel: (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) && slotStart_(b.date, b.slot) > now, resultBy: b.result_by || '', cancelReason: b.cancel_reason || '',
-    cancelReasonKey: CANCEL_REASON_KEYS_[String(b.cancel_reason || '').trim()] || '' };
+    cancelReasonKey: CANCEL_REASON_KEYS_[String(b.cancel_reason || '').trim()] || '',
+    // 8.1.11: có nút "Xử lý" không, và lỗi kỹ thuật đã chọn (để hiện ngay trên dòng).
+    actions: adminBookingChoices_(b, now).length > 0, needs: adminNeedsAction_(b, now), techFault: b.status === BOOKING_STATUS.TECH_ISSUE && b.tech_decided_at ? techFault_(b) : '' };
 }
 /** Lý do huỷ do hệ thống tự ghi (tiếng Việt cố định trong BOOKINGS): trang quản trị hiện theo ngôn ngữ (key ad.reason.*), soát 5I B4. */
 var CANCEL_REASON_KEYS_ = { 'Học viên huỷ': 'STUDENT', 'Tutor huỷ, admin chọn không dạy thay': 'TUTOR_NO_SUB', 'Tutor huỷ, không có tutor thay': 'TUTOR_NO_COVER', 'Tutor nghỉ, không có tutor thay': 'TUTOR_LOCKED', 'Admin huỷ': 'ADMIN' };
@@ -326,15 +379,6 @@ function adminCancelRun_(u, bookingId, reason) {
     }
     if (cur && !(slotStart_(cur.date, cur.slot) > getNow_())) return adminFail_(REASONS.INVALID_INPUT, 'ad.cancel_started');
     var r = adminCancelBooking_(String(bookingId || ''), u.email, why, at);
-    if (r.ok) {
-      // Huỷ đã xong: lỗi khi ghi thông báo (hệ thống bận) không được làm trang báo "chưa huỷ".
-      try {
-        var b = table_('BOOKINGS').byId(String(bookingId));
-        notify_('ADMIN_CANCELLED', { actor: u.email, student_id: b ? b.student_id : '', tutor_id: b ? b.tutor_id : '', entity: 'BOOKING', entity_id: String(bookingId),
-          link: b ? rowLink_('BOOKINGS', b._row) : '', message: u.name + ' huỷ buổi ' + bookingId + (b ? ' (' + fmtDayVi_(b.date) + ' ' + b.slot + ')' : '') + ': ' + why,
-          message_en: u.name + ' cancelled lesson ' + bookingId + (b ? ' (' + fmtDayEn_(b.date) + ' ' + b.slot + ')' : '') + ': ' + (isDefault ? contentText_('ad.cancel_reason_default', null, 'en') : why) });
-      } catch (e) { Logger.log('ADMIN_CANCELLED notify lỗi: ' + e.message); }
-    }
     return r;
 }
 

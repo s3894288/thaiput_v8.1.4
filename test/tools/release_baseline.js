@@ -72,14 +72,14 @@ function diffItems(d) {
 /** Mục thay đổi chưa có ghi chú khớp (group, key, kind) trong các phần tử notes. RENAMED được tính là khớp ADDED hoặc REMOVED. */
 function uncovered(d, notes) {
   const have = {};
-  notes.forEach(n => Object.keys(n).forEach(g => { if (Array.isArray(n[g])) n[g].forEach(x => { if (x.key) have[g + '|' + x.key + '|' + x.kind] = true; }); }));
+  notes.forEach(n => Object.keys(n).forEach(g => { if (Array.isArray(n[g])) n[g].forEach(x => { (x.keys || (x.key ? [x.key] : [])).forEach(k => { have[g + '|' + k + '|' + x.kind] = true; }); }); }));
   return diffItems(d).filter(i => !have[i.group + '|' + i.key + '|' + i.kind] && !((i.kind === 'ADDED' || i.kind === 'REMOVED') && have[i.group + '|' + i.key + '|RENAMED']));
 }
 /** Ghi chú có khoá (key, kind) mà dấu vân tay không có thay đổi tương ứng: ghi điều không có. */
 function invented(d, notes) {
   const real = {}; diffItems(d).forEach(i => { real[i.group + '|' + i.key + '|' + i.kind] = true; });
   const out = [];
-  notes.forEach(n => Object.keys(n).forEach(g => { if (Array.isArray(n[g])) n[g].forEach(x => { if (x.key && x.kind !== 'RENAMED' && !real[g + '|' + x.key + '|' + x.kind]) out.push(n.version + ' ' + g + ' ' + x.key + ' ' + x.kind); }); }));
+  notes.forEach(n => Object.keys(n).forEach(g => { if (Array.isArray(n[g])) n[g].forEach(x => { (x.keys || (x.key ? [x.key] : [])).forEach(k => { if (x.kind !== 'RENAMED' && !real[g + '|' + k + '|' + x.kind]) out.push(n.version + ' ' + g + ' ' + k + ' ' + x.kind); }); }); }));
   return out;
 }
 

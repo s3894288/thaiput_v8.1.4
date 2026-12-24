@@ -101,6 +101,7 @@ function recomputeCompFor_(sid, actor, opts) {
       var adm = intOr0_(tgt.comp_days_admin) - d, oldT = tgt.end_date;
       t.update(tgt, { comp_days_admin: adm || '' }); pkgAdmShadowSet_(tgt.sp_id, adm); props_().deleteProperty(key);
       logActivity_(actor, 'COMP_RETRACTED', 'BOOKING', x.b.booking_id, { sp: tgt.sp_id, days: d, via: 'COMP_TO_NEXT' });
+      if (!opts.silent) noteRetracted_(tgt, x.b, d, actor);
       var stu0 = userById_(sid) || {}, nm = defsName_(tgt.package_code);
       if (stu0.email && !opts.silent && oldT instanceof Date) { var vv = { name: stu0.name || '', package: nm[0], package_en: nm[1], old_end: fmtDate_(oldT), end_date: fmtDate_(addDays_(oldT, -d)), portal_url: portalUrl_('student') };
         afterLock_(function () { sendTpl_('PACKAGE_DATES_CHANGED', stu0.email, vv, { kind: 'PACKAGE_DATES_CHANGED' }); }); }
@@ -121,6 +122,7 @@ function recomputeCompFor_(sid, actor, opts) {
       logActivity_(actor, 'PACKAGE_RECOMPUTED', 'STUDENT_PACKAGE', sp0.sp_id, { status: sp0.status, start: sp0.start_date instanceof Date ? dateKey_(sp0.start_date) : '', end: sp0.end_date instanceof Date ? dateKey_(sp0.end_date) : '',
         comp: intOr0_(sp0.comp_days), comp_admin: intOr0_(sp0.comp_days_admin), source: sp0.start_source });
       if (patch.start_locked_at) logActivity_(actor, 'PACKAGE_START_LOCKED', 'STUDENT_PACKAGE', sp0.sp_id, { start: dateKey_(patch.start_date_locked), booking: patch.start_booking_id });
+      if (!opts.silent && !MIG5M_RUNNING_) notePackage_(sp0, String(before.status), !!patch.start_locked_at, actor);
     }
     compEvents_(plan, sp0, def, actor, oldEnd, opts);
   });
@@ -137,6 +139,15 @@ function pkgAdmShadowSet_(spId, n) { try { if (intOr0_(n)) props_().setProperty(
 function compReasonCode_(b) {
   if (b.status === BOOKING_STATUS.TECH_ISSUE) return techFault_(b) === TECH_FAULT.OBJECTIVE ? 'TECH_OBJECTIVE' : 'TECH_TUTOR';
   return String(b.status);
+}
+
+function noteRetracted_(sp, b, days, actor) {
+  note_('COMP_RETRACTED', actor, function () {
+    var name = userName_(sp.student_id), end = sp.end_date instanceof Date ? ', hạn ' + fmtDate_(sp.end_date) : '';
+    return { student_id: sp.student_id, tutor_id: b.tutor_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
+      message: 'Rút ' + days + ' ngày bù khỏi gói ' + sp.sp_id + ' của ' + name + ' (buổi ' + b.booking_id + ' không còn được bù)' + end,
+      message_en: days + ' compensation day(s) removed from package ' + sp.sp_id + ' of ' + name + ' (lesson ' + b.booking_id + ' is no longer compensated)' };
+  });
 }
 
 /** Ghi nhật ký, báo admin, email học viên cho các sự kiện của một lần tính gói. */
@@ -165,6 +176,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     } else if (ev.type === 'COMP_RETRACTED') {
       retracted = true;
       logActivity_(actor, 'COMP_RETRACTED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days, end: end ? dateKey_(end) : '' });
+      if (!opts.silent) noteRetracted_(sp, b, ev.days, actor);
     } else if (ev.type === 'COMP_ON_EXPIRED') {
       logActivity_(actor, 'COMP_ON_EXPIRED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days });
       var whyVi = ev.unlocked ? 'đã hết hạn trước khi ngày bắt đầu được chốt' : 'đã hết hạn quá ' + cfg_('COMP_REOPEN_DAYS') + ' ngày hoặc gói sau đã chạy';
@@ -341,6 +353,11 @@ function handlePackageEdit_(e, sh, actor) {
     var prevEnd = addDays_(sp.start_date, Number(def0.days || 0) + intOr0_(sp.suspended_days) + intOr0_(sp.comp_days) + oldAdm - 1);
     table_('STUDENT_PACKAGES').update(sp, d.patch); pkgAdmShadowSet_(id, d.patch.comp_days_admin);
     logActivity_(actor, 'PACKAGE_ADMIN_EDIT', 'STUDENT_PACKAGE', id, { col: header, comp_days_admin: d.patch.comp_days_admin, old_end: dateKey_(prevEnd) });
+    note_('PACKAGE_STATUS', actor, function () {
+      var tail = id + ' của ' + userName_(sp.student_id) + ': ' + (intOr0_(d.patch.comp_days_admin));
+      return { student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: id, link: rowLink_('STUDENT_PACKAGES', sp._row),
+        message: actorName_(actor) + ' sửa ngày cộng tay (comp_days_admin) của gói ' + tail, message_en: actorName_(actor) + ' changed comp_days_admin of package ' + id + ' to ' + intOr0_(d.patch.comp_days_admin) };
+    });
     recomputeStudentPackages_(sp.student_id, actor, { force: id, adminEdit: id, oldEnd: prevEnd });
     return { action: 'APPLY', end: sp.end_date };
   });
