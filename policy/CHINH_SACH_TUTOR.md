@@ -79,7 +79,7 @@ Admin có quyền không duyệt. Chế tài (nếu có) **theo hợp đồng v�
 * **Nhắc qua email và trang tutor:** buổi vừa xong hiện ngay ở trang tutor. Quá 24 giờ chưa chọn, tutor nhận email ghi rõ **giờ** buổi sẽ thành Không hoàn thành. Khi buổi đã thành Không hoàn thành, tutor nhận email báo buổi đó không tính lương, và trang tutor liệt kê trong 7 ngày. Email là lời nhắc thêm: **không nhận được email không đổi kết quả**; tutor tự theo dõi tab Cần xác nhận.
 * Vẫn không chọn sau **48 giờ** kể từ giờ kết thúc (và ít nhất 24 giờ sau khi hiện thông báo đỏ): buổi tự chuyển **Không hoàn thành** và **không tính lương**. Job chạy mỗi giờ nên mốc có thể trễ tới khoảng 1 giờ. Hệ thống bảo trì (tutor không chọn được kết quả) thì mốc dời theo: mở lại xong tutor còn đủ 24 giờ.
 * Với học viên, buổi Không hoàn thành tính là **buổi đã dùng** (như buổi hoàn thành). Admin có thể đổi kết quả sau khi làm rõ: Hoàn thành, Vắng học viên (có lương), Vấn đề kỹ thuật (lương theo lỗi, mục 4), hoặc Vắng tutor (học viên được bù). Admin cũng chọn được 3 kết quả này thay tutor ngay khi tutor quên chọn **[chờ chốt BL55]**.
-* Buổi đã ghi kết quả vẫn có thể bị admin đổi thành **Vắng tutor** khi học viên phản ánh. Khi đó buổi không được tính lương.
+* Buổi đã ghi kết quả vẫn được admin **duyệt lại và đổi** sang kết quả khác khi học viên phản ánh hoặc hai bên không khớp. Lương tính theo **kết quả cuối cùng** của admin (mục 4): ví dụ đổi thành Vắng tutor thì buổi không có lương, đổi từ Vắng tutor về Hoàn thành thì buổi có lương lại. Tutor không tự sửa kết quả đã ghi.
 * Thông tin học viên (email, số điện thoại) không hiện cho tutor và không được xin ngoài hệ thống.
 
 ## 4. Lương theo từng loại buổi

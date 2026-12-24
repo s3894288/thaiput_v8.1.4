@@ -1,13 +1,13 @@
-# Hướng dẫn triển khai thaiput v8 trên Google Workspace (bản 8.1.10)
+# Hướng dẫn triển khai thaiput v8 trên Google Workspace (bản 8.1.14)
 
 *Cập nhật 24/12/2026. Dùng cho cả thử nghiệm (STAGING) lẫn chạy thật (PRODUCTION); cả hai đều chạy trên tài khoản Google Workspace, không dùng Gmail thường. Không cần biết code. Làm lần lượt từ trên xuống; mỗi mục ghi thời gian dự kiến.*
 
 ## Thay đổi so với bản trước (8.1.4, 02/11/2026)
 
-* Số bản và bộ file là 8.1.10 (mục 2, 3). `appsscript.json` 8.1.10 có thêm quyền `script.external_request` cho Resend (mặc định tắt; cách bật: `HUONG_DAN_VAN_HANH.md` mục N4). Hệ thống đang có: cấp quyền lại trước mọi bước khác.
+* Số bản và bộ file là 8.1.14 (mục 2, 3). `appsscript.json` từ 8.1.10 có thêm quyền `script.external_request` cho Resend (mặc định tắt; cách bật: `HUONG_DAN_VAN_HANH.md` mục N4). Hệ thống đang có: cấp quyền lại trước mọi bước khác.
 * Tab PACKAGES có 5 gói; mở bán `PASS_10`, `PASS_20`, gói 2 tuần và 30 ngày không bán mới (mục 3.4).
 * Nâng hệ thống đang có: `HUONG_DAN_PHAT_HANH.md` mục 3B, 3C.
-* Các phần khác giữ như bản 8.1.4, chưa thử lại trên Google thật với 8.1.10.
+* Các phần khác giữ như bản 8.1.4, chưa thử lại trên Google thật với bản mới.
 
 Thay đổi của bản 8.1.4 so với 8.0.10:
 
@@ -99,15 +99,15 @@ Hai co-founder dùng chung `admin@`: không cần tài khoản admin thứ hai, 
    * (b) chuyển sang cách cùng tổ chức: tạo `admintest@` trong tổ chức trả phí của `admin@` (thêm 1 suất người dùng), dựng lại STAGING theo mục 3;
    * (c) bỏ STAGING sau go live, sửa thẳng trên PRODUCTION (không nên: mất nơi thử an toàn).
 
-## 2. Bộ file cần có (bản 8.1.10)
+## 2. Bộ file cần có (bản 8.1.14)
 
 Coder gửi 3 file cho dự án chính và 2 file cho dự án phụ đăng nhập Google:
 
 | File | Dán vào |
 |---|---|
-| `Code.gs` (khoảng 10.000 dòng, dòng đầu ghi `THAIPUT v8.1.10`) | File `Code.gs` của dự án Apps Script |
+| `Code.gs` (khoảng 14900 dòng, dòng 2 ghi `THAIPUT v8.1.14`) | File `Code.gs` của dự án Apps Script |
 | `Index.html` (đã gộp sẵn 7 phần giao diện) | File HTML tên `Index` |
-| `appsscript.json` | Tệp kê khai của dự án chính (bản 8.1.10 thêm quyền `script.external_request`) |
+| `appsscript.json` | Tệp kê khai của dự án chính (từ 8.1.10 có quyền `script.external_request`) |
 | `GoogleLogin.gs`, `appsscript.json` (dự án phụ, file nhỏ có `USER_ACCESSING`) | Dự án phụ "thaiput Google login" (`HUONG_DAN_VAN_HANH.md` Phần M). Không dán vào dự án chính |
 
 Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PRODUCTION"; chạy giống hệt bản một file.
@@ -139,7 +139,7 @@ Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PR
 ### 3.3 Đưa trang web lên (10 phút)
 
 1. **Triển khai → Tùy chọn triển khai mới**, bánh răng cạnh "Chọn loại" → **Ứng dụng web**:
-   * Mô tả: `8.1.10`;
+   * Mô tả: `8.1.14`;
    * **Thực thi với tư cách: Tôi**;
    * **Ai có quyền truy cập: Bất kỳ ai**. Không có lựa chọn này: làm mục 1.4 bước 1, chờ 10 phút, thử lại.
 2. Bấm **Triển khai**, chép **URL ứng dụng web** (kết thúc bằng `/exec`).
@@ -172,7 +172,7 @@ Menu 2: phải **KHÔNG CÓ LỖI** và "Đủ 8 trigger". Dòng "LƯU Ý" chỉ
 
 ## 4. Cập nhật STAGING đã có lên bản mới
 
-Làm theo `HUONG_DAN_PHAT_HANH.md`: mục 3 khi nâng từ 8.0.10 lên 8.1.4, mục 3B hoặc 3C khi nâng lên 8.1.10, mục 2 cho mọi lần cập nhật sau. Thứ tự luôn là: dán code, **Lưu**, F5 Sheets, menu 1, menu 2, **Triển khai phiên bản mới** (sửa bản triển khai cũ, không tạo bản mới).
+Làm theo `HUONG_DAN_PHAT_HANH.md`: mục 3 khi nâng từ 8.0.10 lên 8.1.4, mục 3E khi nâng từ 8.1.9 trở lên tới 8.1.14, mục 2 cho mọi lần cập nhật sau. Thứ tự luôn là: dán code, **Lưu**, F5 Sheets, menu 1, menu 2, **Triển khai phiên bản mới** (sửa bản triển khai cũ, không tạo bản mới).
 
 ## 5. Chạy thử đầu cuối trên STAGING (khoảng 60 phút, trên điện thoại)
 

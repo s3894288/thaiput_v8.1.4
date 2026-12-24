@@ -163,24 +163,30 @@ function resultDeadlineInfo_(b, now) {
 
 /**
  * Admin chọn kết quả thay tutor (chunk 5J): buổi đã bắt đầu còn CONFIRMED, hoặc đã thành NOT_COMPLETED.
+ * 8.1.14: buổi ĐÃ có kết quả (tutor hay admin ghi) cũng đổi lại được, vì học viên có thể báo ngược với tutor. Phải có opts.confirm,
+ * không thì trả NEED_CONFIRM. Lương, lượt, ngày bù tính lại theo kết quả mới (rút lại ngày bù nếu buổi hết được bù).
  * result: COMPLETED hoặc STUDENT_ABSENT. Tính lương theo kết quả admin chọn.
  */
-function adminSetResult_(bookingId, actor, result) {
+function adminSetResult_(bookingId, actor, result, opts) {
   // Soát 5J: thêm Vấn đề kỹ thuật; sau đó admin chọn lỗi (tutor, học viên, khách quan) ở cùng cột như buổi kỹ thuật tutor báo.
   if (['COMPLETED', 'STUDENT_ABSENT', 'TECH_ISSUE'].indexOf(result) === -1) return { ok: false, reason: REASONS.INVALID_INPUT };
   return withLock_(function () {
     var b = table_('BOOKINGS').byId(bookingId);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
-    if (b.status !== BOOKING_STATUS.CONFIRMED && b.status !== BOOKING_STATUS.NOT_COMPLETED) return { ok: false, reason: REASONS.INVALID_INPUT };
+    var over = RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1;
+    if (b.status === result || (!over && b.status !== BOOKING_STATUS.CONFIRMED && b.status !== BOOKING_STATUS.NOT_COMPLETED)) return { ok: false, reason: REASONS.INVALID_INPUT };
     if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
+    if (over && !(opts && opts.confirm)) return { ok: false, reason: 'NEED_CONFIRM', status: b.status };
     var prev = b.status;
-    var patch = { status: result, result_at: getNow_(), result_by: actor };
+    var patch = Object.assign(resultReset_(b), { status: result, result_at: getNow_(), result_by: actor });
+    if (result === 'TECH_ISSUE') patch.payroll_override = false;   // dấu TRUE cũ sẽ bị hiểu là lỗi khách quan (techFault_)
     if (result === 'TECH_ISSUE' && 'tech_fault' in table_('BOOKINGS').colIndex) { patch.tech_fault = ''; patch.tech_decided_at = ''; }
     table_('BOOKINGS').update(b, patch);
-    recomputeStudentPackages_(b.student_id, actor);
+    recomputeStudentPackages_(b.student_id, actor, { restart: bookingId });
     overdueSettled_(bookingId);
     logActivity_(actor, 'ADMIN_RESULT', 'BOOKING', bookingId, { result: result, from: prev });
-    noteBookingAct_('ADMIN_RESULT', b, actor, 'chọn kết quả ' + (BOOKING_STATUS_VI[result] || result), 'chose the result ' + (BOOKING_STATUS_EN_[result] || result));
+    noteBookingAct_('ADMIN_RESULT', b, actor, over ? 'đổi kết quả từ ' + (BOOKING_STATUS_VI[prev] || prev) + ' sang ' + (BOOKING_STATUS_VI[result] || result) : 'chọn kết quả ' + (BOOKING_STATUS_VI[result] || result),
+      over ? 'changed the result from ' + (BOOKING_STATUS_EN_[prev] || prev) + ' to ' + (BOOKING_STATUS_EN_[result] || result) : 'chose the result ' + (BOOKING_STATUS_EN_[result] || result));
     return { ok: true };
   });
 }

@@ -11,7 +11,8 @@
  * Cột chứa chữ người dùng nhập (tên, email, ghi chú) để dạng chữ: Sheets không chạy công thức trong ô dạng chữ.
  */
 var SCHEMA = {
-  CONFIG: { cols: ['key', 'value', 'note'], id: 'key', text: ['key', 'value'] },
+  // 8.1.14: huong_dan = giải thích từng khoá, menu 1 ghi (ConfigGuide.gs); note là ghi chú của admin.
+  CONFIG: { cols: ['key', 'value', 'note', 'huong_dan'], id: 'key', text: ['key', 'value', 'huong_dan'], optional: ['huong_dan'] },
   // Chunk 5I: name_en = tên gói tiếng Anh (trống thì dùng name). optional: code chạy được trước khi admin chạy menu 1.
   PACKAGES: { cols: ['code', 'name', 'name_en', 'type', 'days', 'sessions', 'price_vnd', 'active', 'note'], id: 'code', text: ['name', 'name_en'], optional: ['name_en'] },
   USERS: {

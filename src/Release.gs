@@ -96,6 +96,8 @@ function menuReleaseBackup(e) { requireOperator_(e);
  */
 /** Chữ web mới của 8.1.12, ghi chú gộp một mục. */
 var NOTICE_KEYS_8112_ = ['r.PACKAGE_PRICE_BAD', 's.notice_btn', 's.notice_expiry', 's.notice_left', 's.notice_title', 's.notice_today', 's.notice_used', 't.not_done_note', 't.not_done_title', 't.pending_cancel_note', 't.todo_top'];
+/** Chữ mới của 8.1.14: hộp đổi kết quả buổi. */
+var CHANGE_KEYS_8114_ = ['ad.confirm_change_yes', 'ad.cq.comp_kept', 'ad.cq.comp_none', 'ad.cq.deduct_back', 'ad.cq.end', 'ad.cq.mail.comp_back', 'ad.cq.over', 'ad.cq.pay_gain', 'ad.cq.start_cleared', 'ad.cq.start_kept', 'ad.cq.start_moved', 'ad.r.CHANGE_CONFIRM'];
 var ADMIN_PAGE_KEYS_8111_ = [
   'ad.tab_overview', 'ad.tab_report', 'ad.overview_title', 'ad.updated_at', 'ad.todo_title', 'ad.todo_none', 'ad.todo_more', 'ad.unread_other', 'ad.act_note', 'ad.act_cancelled',
   'ad.task.REGISTRATION', 'ad.task.TUTOR_CANCEL', 'ad.task.STUCK', 'ad.task.TECH', 'ad.task.WAITING', 'ad.task.NOT_COMPLETED', 'ad.do.REGISTRATION', 'ad.do.TUTOR_CANCEL',
@@ -385,6 +387,18 @@ var RELEASE_NOTES_ = [
       { vi: 'Báo cáo tháng (REPORT_MONTH, REPORT_PAYROLL) tự làm mới: vài phút sau khi tutor hoặc admin ghi kết quả trên web, trong một giờ với sửa tay ở Sheets. Buổi đã xác nhận sau khi được nhắc không còn bị tính là chờ. Dòng cảnh báo ghi mã buổi và tutor còn chờ; tutor chưa có đơn giá được báo riêng. Cột mới "Ghi chú của admin" bên phải bảng được giữ theo dòng khi làm mới cùng tháng.',
         en: 'The monthly report tabs refresh themselves: a few minutes after a result is recorded on the web, within an hour for hand edits. A lesson confirmed after a reminder no longer counts as waiting. The warning names the lessons still waiting; tutors without a rate are listed. The new column "Ghi chú của admin" to the right of the table keeps your notes on their row when the same month is refreshed.' },
       { vi: 'Khi buổi quá hạn đã có kết quả, thông báo Khẩn "quá hạn chọn kết quả" của buổi đó tự chuyển thành đã đọc.', en: 'When an overdue lesson gets its result, its urgent "result overdue" notice is marked as read.' }
+    ]
+  },
+  { version: '8.1.14', date: '24/12/2026',
+    users: [
+      { vi: 'Admin duyệt lại và đổi được kết quả của buổi đã có kết quả (tutor hay admin ghi): Hoàn thành, Vắng học viên, Vấn đề kỹ thuật, Vắng tutor, theo mọi chiều. Trước đây chỉ đổi được thành Vắng tutor. Lương, lượt và ngày bù tính lại ngay theo kết quả mới. Sửa kết quả của buổi quyết định ngày bắt đầu gói thì ngày bắt đầu tự dời theo, như khi ghi đúng ngay từ đầu. Phải xác nhận hai lần (trong Sheets: chọn lại cùng lựa chọn trong 10 phút).',
+        en: 'Admins can review and change the result of a lesson that already has one (set by the tutor or an admin), in any direction: Completed, Student absent, Technical issue, Tutor absent. Before, only Tutor absent was possible. Pay, lesson count and compensation days are recalculated at once, and the package start date moves if that lesson had fixed it. Two confirmations are required (in Sheets: pick the same choice again within 10 minutes).' }
+    ],
+    data: [
+      { key: 'CONFIG.huong_dan', kind: 'ADDED', vi: 'Tab CONFIG có cột mới huong_dan: ý nghĩa và cách dùng của từng khoá, kèm giá trị mặc định. Menu 1 ghi cột này; ghi chú riêng của admin để ở cột note.', en: 'CONFIG has a new column huong_dan explaining each key, with its default. Menu 1 writes it; keep your own notes in the note column.' }
+    ],
+    content: [
+      { keys: CHANGE_KEYS_8114_, label: 'chữ hộp đổi kết quả buổi (8.1.14)', kind: 'ADDED', vi: 'Chữ mới của hộp xác nhận khi đổi kết quả buổi (ad.cq.*, ad.confirm_change_yes, ad.r.CHANGE_CONFIRM). Hai câu cũ ad.confirm_again_yes, ad.r.NEED_CONFIRM giữ nguyên trong Sheets, không còn dùng.', en: 'New texts of the box that changes a lesson result (ad.cq.*, ad.confirm_change_yes, ad.r.CHANGE_CONFIRM). The old ad.confirm_again_yes and ad.r.NEED_CONFIRM stay in the sheet unused.' }
     ]
   }
 ];

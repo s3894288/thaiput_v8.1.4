@@ -2,17 +2,19 @@
 
 ## Thay đổi so với bản trước
 
-24/12/2026 (bản 8.1.13, chưa gộp, chưa thử trên Google thật): báo cáo tháng tự làm mới khi tutor xác nhận. Bản 8.1.12: email tổng hợp một thư mỗi mốc chỉ việc quan trọng, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên sắp hết gói, nhắc tutor ghi kết quả (`HUONG_DAN_VAN_HANH.md` Phần O, P, Q).
+24/12/2026 (bản 8.1.14, vào main bằng PR 10, cùng 8.1.10 đến 8.1.13; chưa chạy trên STAGING): admin duyệt lại và đổi được kết quả của buổi đã có kết quả; ngày bắt đầu gói tự dời theo; tab CONFIG có cột `huong_dan` giải thích từng khoá.
 
-24/12/2026 (bản 8.1.11, chưa gộp, chưa thử trên Google thật): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới (Tổng quan, Thông báo giữ đủ, xử lý việc ngay trên web, Báo cáo; `HUONG_DAN_VAN_HANH.md` Phần I, O, P).
+24/12/2026 (bản 8.1.13, PR 9): báo cáo tháng tự làm mới khi tutor xác nhận. Bản 8.1.12: email tổng hợp một thư mỗi mốc chỉ việc quan trọng, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên sắp hết gói, nhắc tutor ghi kết quả (`HUONG_DAN_VAN_HANH.md` Phần O, P, Q).
 
-24/12/2026: bản 8.1.10 (chunk 5S và Resend) đã vào main (PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
+24/12/2026 (bản 8.1.11, PR 7): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới (Tổng quan, Thông báo giữ đủ, xử lý việc ngay trên web, Báo cáo; `HUONG_DAN_VAN_HANH.md` Phần I, O, P).
 
-Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.10** (24/12/2026, đã vào main bằng PR 6; **chưa thử trên Google thật**). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
+24/12/2026: bản 8.1.10 (chunk 5S và Resend, PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
+
+Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.14** (24/12/2026, main; Anh Chris báo STAGING xanh ngày 24/12, lúc đó file mới nhất đã gửi là 8.1.13; **8.1.14 chưa chạy trên STAGING**). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
 
 Repo này là bản đầy đủ của dự án: mã nguồn, bộ test chạy bằng Node (giả lập Google), bản dán tay, tài liệu, kế hoạch, lịch sử. Từ 05/11/2026 repo GitHub là nguồn chính; 2 file bundle trong claude.ai project (`v8/repo/`) giữ làm bản dự phòng. Bàn giao giữa các chat: `PROJECT_MEMORY.md` (đọc đầu tiên); bản đồ file: `HUONG_DAN_DOC_PROJECT.md`.
 
-Nhánh (24/12): `main` (nguồn chuẩn, 8.1.10, gộp bằng PR 6; trước đó 8.1.9 bằng PR 5, PR 1 đóng ở trạng thái đã gộp), `Merge-814-at-28Nov` (bản dự phòng 8.1.4), `claude/v8.1.10` (nhánh làm bản 8.1.10, đã gộp), `claude/wizardly-gates-8xzfbn` (PR 1), `backup_pr1` (bản sao PR 1 anh tạo), `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng, SES; giữ tới khi anh ra lệnh, BL100).
+Nhánh (24/12): `main` (nguồn chuẩn, 8.1.14, gộp bằng PR 6 đến PR 10 ngày 24/12; trước đó 8.1.9 bằng PR 5, PR 1 đóng ở trạng thái đã gộp), `Merge-814-at-28Nov` (bản dự phòng 8.1.4), `claude/v8.1.10` đến `claude/v8.1.14` (nhánh làm từng bản, đã gộp), `claude/wizardly-gates-8xzfbn` (PR 1), `backup_pr1` (bản sao PR 1 anh tạo), `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng, SES; giữ tới khi anh ra lệnh, BL100).
 
 ## Cấu trúc
 
@@ -46,7 +48,7 @@ npm run build:prod     dist_production/: mỗi file src/*.gs một file, kèm MA
 npm run clasp:push     đẩy src/ lên dự án Apps Script ghi trong .clasp.json
 ```
 
-Kết quả bản 8.1.10 (gồm Resend): hàm thuần 34/34, kịch bản 46/46, tích hợp 269/269, giao diện 77/77, thử tải 2/2. Chưa thử trên Google thật. `npm test` mất vài phút. Kết quả bản 8.1.9 và soát chéo:
+Kết quả bản 8.1.14: hàm thuần 34/34, kịch bản 46/46, tích hợp 323/323, giao diện 87/87, thử tải 2/2. Chưa chạy trên STAGING. `npm test` mất vài phút. Kết quả bản 8.1.9 và soát chéo:
 
 Kết quả bản 8.1.9 (tới commit `5292935`, rà lại ngày 26 đến 27/11, sau soát chéo): hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228 (211 tới `5292935`; I213 đến I229 thêm ở lượt rà lần 2), giao diện 71/71 (67 tới `5292935`; U68 đến U71 thêm ở lượt rà lần 2), thử tải 2/2. `npm test` mất khoảng 2,5 phút.
 

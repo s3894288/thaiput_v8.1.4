@@ -4,7 +4,9 @@
 
 ## Thay đổi so với bản trước
 
-**Lần 5 (24/12):** 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; BL101, BL169 đóng). Chunk 5S và Resend làm bản 8.1.10, vào main bằng PR 6 (chưa thử trên Google thật). Chunk email SES đổi tên thành 5T. Thêm mục 3 mới, sửa mục 5.
+**Lần 6 (24/12):** 8.1.10 đến 8.1.14 vào main bằng PR 6 đến PR 10, theo lệnh anh Chris. Anh Chris báo STAGING xanh ngày 24/12, lúc đó file mới nhất đã gửi là 8.1.13; **8.1.14 chưa chạy trên STAGING**. Việc kế tiếp: anh dán 8.1.14 lên STAGING, kiểm `HUONG_DAN_PHAT_HANH.md` mục 3E.4c.
+
+**Lần 5 (24/12):** 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; BL101, BL169 đóng). Chunk 5S và Resend làm bản 8.1.10 (PR 6). Chunk email SES đổi tên thành 5T. Thêm mục 3 mới, sửa mục 5.
 
 **Lần 4 (12/12):** anh chốt lộ trình 3 bước (mục 5): thử 8.1.9 trên STAGING, xanh thì gộp PR 1 vào main; rồi kế hoạch v9; rồi Claude Code chạy trên máy anh. BL99 đã quyết. Nhánh: anh tự xoá `dong-bo-27-11`, `gop-814-28-11`; lỡ xoá `Merge-814-at-28Nov` ngày 05/12, Alex tạo lại đúng commit cũ; `backup_pr1` là bản sao PR 1 do anh tạo; `claude/hopeful-galileo-xa1dv9` giữ tới khi anh ra lệnh. Chạy lại test PR 1 (xanh) và thử gộp trên giấy: xung đột chỉ ở 8 file tài liệu và CI. Sửa mục 3, 4, 5, 6, 9.
 
@@ -41,10 +43,10 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 3. Trạng thái tại 24/12/2026
 
-* **Main: 8.1.10** (PR 6). Trước đó 8.1.9 là commit `1034ee4` (PR 5, gộp ngày 24/12, giờ Việt Nam), PR 1 đóng ở trạng thái đã gộp. `Merge-814-at-28Nov` là bản dự phòng 8.1.4.
-* **STAGING:** anh Chris thử trên STAGING; bản cần thử là 8.1.10. **8.1.10 chưa thử trên Google thật.**
-* **8.1.10:** đã ở main (PR 6, làm trên nhánh `claude/v8.1.10`), **chưa thử trên Google thật**. Gồm chunk 5S (gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gói mua sau chờ gói trước) và gửi qua Resend (mặc định tắt, chưa gửi thật; thêm quyền nên phải cấp lại). Test: 34/34, 46/46, 268/268, 77/77, 2/2.
-* **BACKLOG:** 95 câu chờ (mục A 92, mục B 3); câu mới từ BL199.
+* **Main: 8.1.14** (PR 10; 8.1.10 đến 8.1.13 là PR 6 đến PR 9). Trước đó 8.1.9 là commit `1034ee4` (PR 5, gộp ngày 24/12, giờ Việt Nam), PR 1 đóng ở trạng thái đã gộp. `Merge-814-at-28Nov` là bản dự phòng 8.1.4.
+* **STAGING:** Anh Chris báo STAGING xanh ngày 24/12, lúc đó file mới nhất đã gửi là 8.1.13; **8.1.14 chưa chạy trên STAGING**. Resend chưa gửi thật.
+* **8.1.10:** đã ở main (PR 6). Gồm chunk 5S (gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gói mua sau chờ gói trước) và gửi qua Resend (mặc định tắt, chưa gửi thật; thêm quyền nên phải cấp lại). Test: 34/34, 46/46, 268/268, 77/77, 2/2.
+* **BACKLOG:** 107 câu chờ (mục A 104, mục B 3); câu mới từ BL215.
 
 ### 3 cũ. Trạng thái tại 12/12/2026 (lịch sử)
 
@@ -66,9 +68,10 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **BACKLOG main còn 58 câu chờ anh** (mục A 54, mục B 4), số liệu 12/12: thêm BL176 đến BL181 (kế hoạch v9 mới, dùng chung mọi nhánh; câu mới của kế hoạch v9 và nhánh 8.1.9 từ BL182); BL99 đã quyết (chuyển sang "Đã chốt"), thêm BL101 (thử 8.1.9 trên STAGING rồi gộp PR 1); BL100 còn mở (chờ lệnh xoá `claude/hopeful-galileo-xa1dv9`). Số giữa các nhánh: main BL01 đến BL85 và BL96 đến BL101; nhánh 8.1.9 BL150 đến BL175. Câu mới của main bắt đầu từ **BL102**.
 * **Bản đang chạy trên STAGING:** không file nào ghi. Hỏi anh (8.0.10 hay 8.1.4) trước bước 1 mục 5.
 
-* **8.1.11 (đang làm, chưa gộp, chờ anh báo STAGING xanh):** email tổng hợp 12:00 và 21:00, báo cáo lương theo buổi (`REPORT_PAYROLL`), trang quản trị mới (`src/AdminWeb.gs`, `src/ui/Admin.html`; thao tác trên web đi đúng đường dropdown Sheets `handleAdminEdit_`, đổi một bên phải giữ test I330). Câu chờ: BL200, BL202 đến BL206. Chưa thử trên Google thật.
-* **8.1.13 (chồng trên 8.1.12, chưa gộp, chờ lệnh):** báo cáo tháng tự làm mới, nêu mã buổi còn chờ.
-* **8.1.12 (chồng trên 8.1.11, chưa gộp, chờ anh báo STAGING xanh):** email tổng hợp mỗi mốc một thư, cắt đúng ở giờ, chỉ việc quan trọng; menu 1 dựng lại báo cáo; `REPORT_PAYROLL` để làm payslip; giá gói `parsePrice_`; nhắc học viên (`pkgNotice_`); nhắc tutor (`tutorResultMailInLock_`). Kiểm STAGING: `HUONG_DAN_PHAT_HANH.md` mục 3E.5. Câu chờ: BL208 đến BL213. Chưa thử trên Google thật.
+* **8.1.11 (main, PR 7):** email tổng hợp 12:00 và 21:00, báo cáo lương theo buổi (`REPORT_PAYROLL`), trang quản trị mới (`src/AdminWeb.gs`, `src/ui/Admin.html`; thao tác trên web đi đúng đường dropdown Sheets `handleAdminEdit_`, đổi một bên phải giữ test I330). Câu chờ: BL200, BL202 đến BL206.
+* **8.1.14 (main, PR 10; chưa chạy trên STAGING):** admin đổi lại kết quả của buổi đã có kết quả, mọi chiều; lương, lượt, bù tính lại; ngày bắt đầu gói tự dời theo; tab CONFIG có cột `huong_dan` giải thích từng khoá.
+* **8.1.13 (main, PR 9):** báo cáo tháng tự làm mới, nêu mã buổi còn chờ.
+* **8.1.12 (main, PR 8):** email tổng hợp mỗi mốc một thư, cắt đúng ở giờ, chỉ việc quan trọng; menu 1 dựng lại báo cáo; `REPORT_PAYROLL` để làm payslip; giá gói `parsePrice_`; nhắc học viên (`pkgNotice_`); nhắc tutor (`tutorResultMailInLock_`). Kiểm STAGING: `HUONG_DAN_PHAT_HANH.md` mục 3E.5. Câu chờ: BL208 đến BL213.
 
 ## 4. Dòng thời gian quyết định và việc đã xong
 
@@ -86,7 +89,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 5. Việc còn tồn, xếp theo thứ tự làm
 
-**24/12 (sau khi gộp 8.1.10):** (1) thử trên STAGING: nâng lên 8.1.10 theo `HUONG_DAN_PHAT_HANH.md` mục 3B hoặc 3C; (2) điền giá 2 gói mới (BL183). Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
+**24/12 (sau khi gộp 8.1.14):** (1) dán 8.1.14 lên STAGING theo `HUONG_DAN_PHAT_HANH.md` mục 3E.4c, kiểm phần "Kiểm thêm cho 8.1.14"; (2) điền giá 2 gói mới (BL183). Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
 
 Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nhắc.
 
@@ -110,15 +113,15 @@ Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nh
 7. **Hướng dẫn go live chunk 6** (chưa viết). Đọc `plan/KE_HOACH_5J_5P.md` mục 5, `plan/LO_TRINH_V8_TOI_CUOI.md`, BL52. Còn 5P (soát tổng, thử tải lại) chưa làm.
 8. **GitHub:** anh chuyển repo sang Private (BL98: Settings, Danger Zone, Change visibility); lệnh xoá `claude/hopeful-galileo-xa1dv9` khi anh muốn (BL100). Đề xuất bật Settings, General, "Automatically delete head branches" và luật Restrict deletions cho `main`, `Merge-814-at-28Nov`, `backup_pr1` (chưa duyệt).
 9. **Đề xuất chờ anh duyệt từ 13/11:** sửa code trong chat bằng bundle (không qua GitHub) thì cuối việc báo anh "GitHub chưa có bản này" và gửi file đổi.
-10. **Số phiên bản:** gộp PR 1 thì main là 8.1.9, làm tiếp từ 8.1.10. Không dùng lại 8.1.5 đến 8.1.9 (PR 1 đã dùng; đợt SES 5T cũng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
+10. **Số phiên bản:** main là 8.1.14, làm tiếp từ 8.1.15. Không dùng lại số cũ (đợt SES 5T từng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
 
 ## 6. Khi cần sửa code
 
 Cách chia hai đường dưới đây là đề xuất, rút từ `BOOTSTRAP.md` và `CLAUDE.md`; anh chưa chốt riêng. Chọn một trong hai đường cho mỗi việc, không trộn trong cùng một việc.
 
 * **Đường 1, làm ngay trong chat bằng bundle dự phòng.** Dựng repo theo `v8/repo/BOOTSTRAP.md` mục 1: giải 2 file `v8/repo/SRC_BUNDLE.txt` và `v8/repo/TEST_BUNDLE.txt`, `npm install`, chạy `TZ=Asia/Ho_Chi_Minh node test/harness.js` (phải xanh hết), dựng `dist/` rồi so với `v8/dist/Code.gs`. Test đỏ, bundle hỏng, hoặc `dist/` không trùng: dừng, báo anh, không code tiếp. Chat không chạy được lệnh (không có môi trường chạy mã): dừng, chỉ làm việc kế hoạch hoặc tài liệu.
-* **Đường 2, làm trên repo GitHub bằng Claude Code** theo `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`. Phù hợp việc lớn. Lưu ý: main là 8.1.4; muốn làm tiếp trên bản 8.1.9 thì làm trên nhánh `claude/wizardly-gates-8xzfbn` và đọc BACKLOG, PROGRESS của chính nhánh đó (khác main).
-* **Nguồn đúng của code là GitHub** theo BOOTSTRAP: bundle và GitHub lệch nhau thì tin GitHub (hiện `src/` hai bên trùng 8.1.4). Đề xuất chờ anh duyệt: nếu làm Đường 1, cuối việc phải nói rõ với anh "GitHub chưa có bản này", gửi từng file đã đổi để anh đưa lên GitHub, và ghi dòng đó vào PROGRESS.
+* **Đường 2, làm trên repo GitHub bằng Claude Code** theo `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`. Phù hợp việc lớn. Main là 8.1.14 (24/12): làm nhánh mới từ main.
+* **Nguồn đúng của code là GitHub** theo BOOTSTRAP: bundle và GitHub lệch nhau thì tin GitHub (bundle là 8.1.4, GitHub là 8.1.14). Đề xuất chờ anh duyệt: nếu làm Đường 1, cuối việc phải nói rõ với anh "GitHub chưa có bản này", gửi từng file đã đổi để anh đưa lên GitHub, và ghi dòng đó vào PROGRESS.
 * Mọi thay đổi code: test mới cho thay đổi đó, tăng `VERSION` trong `src/Config.gs` (số kế tiếp: xem mục 5 số 9), việc lớn soát chéo 2 agent độc lập và thử phá, việc nhỏ 1 agent. Không sửa `dist/` bằng tay (luật 28).
 
 ## 7. Cuối mỗi việc (bắt buộc, nếu không chat sau mất công)
@@ -148,7 +151,7 @@ Các bước 1, 2, 4, 5 dưới đây dành cho việc làm trong chat (Đườn
 ## 9. Chỗ tài liệu còn lệch (biết trước để khỏi vấp)
 
 * Bảng phiên bản ở `plan/KE_HOACH_5J_5P.md` mục 1 (5N 8.1.1, 5O 8.2.0, 5P 8.2.1, 5Q 8.2.2) là số cũ, 8.1.1 đã dùng cho 5J, 8.1.4 cho 5Q phần A. Nội dung 5Q trong plan là bản gốc, phần đã làm xem PROGRESS mục 5Q.
-* Project (`v8/`) phản ánh main 8.1.4. Bản 8.1.9 (code, BACKLOG BL150 đến BL175, hướng dẫn 8.1.9) chỉ có trên nhánh PR 1 và `backup_pr1` của GitHub, chưa đưa vào project. Cần đọc thì lấy từ GitHub, không đoán.
+* Project (`v8/`) phản ánh main 8.1.4. Bản mới hơn (tới 8.1.14) chỉ có ở main của GitHub, chưa đưa vào project. Cần đọc thì lấy từ GitHub, không đoán.
 * `plan/KE_HOACH_V9_*.md` và `plan/P0_BUOC_TUNG_BUOC.md` viết trên nhánh PR 2: lịch ngày và số phiên bản trong đó đã cũ (xem ghi chú gộp ở đầu mỗi file).
 * Memory chỉ để tham khảo, file project thắng.
 
@@ -160,7 +163,7 @@ Hỏi anh một câu ngắn, kèm 2 đến 3 phương án để anh chọn. Khô
 
 Ba câu đầu tiên mẫu:
 
-* "Đọc v8/PROJECT_MEMORY.md rồi hướng dẫn anh thử 8.1.10 trên STAGING."
+* "Đọc v8/PROJECT_MEMORY.md rồi hướng dẫn anh thử 8.1.14 trên STAGING (HUONG_DAN_PHAT_HANH mục 3E.4c)."
 * "Đọc v8/PROJECT_MEMORY.md rồi cho anh biết tình hình, chưa làm gì."
 * "Đọc v8/PROJECT_MEMORY.md rồi rà BACKLOG với anh."
 

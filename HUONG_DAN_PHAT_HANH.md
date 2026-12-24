@@ -1,9 +1,10 @@
-# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.12)
+# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.14)
 
-*Cập nhật 24/12/2026 (bản 8.1.12). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
+*Cập nhật 24/12/2026 (bản 8.1.14). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
 
-## Thay đổi so với bản trước (8.1.12, 24/12/2026)
+## Thay đổi so với bản trước (24/12/2026)
 
+* **Mục 3E.4b, 3E.4c mới:** lên 8.1.13 và 8.1.14.
 * **Mục 3E mới:** nâng 8.1.11 lên 8.1.12 và nâng thẳng 8.1.9 lên 8.1.12 (kèm cấp quyền).
 * **Danh sách kiểm STAGING cho cả 8.1.10, 8.1.11, 8.1.12 gộp một nơi ở mục 3E.5.** Danh sách ở mục 3D.3 đã chuyển vào đó.
 * Bản 8.1.12 không thêm quyền; thêm 3 cột (dấu đã gửi thư nhắc), 3 ô CONFIG, 5 mẫu email.
@@ -389,6 +390,15 @@ Bản 8.1.13 chỉ sửa báo cáo tháng (tự làm mới, nêu mã buổi còn
 * Quay lại 8.1.12: dán lại code 8.1.12, triển khai. Tab báo cáo tạo lại bằng menu Báo cáo.
 
 **Kiểm thêm cho 8.1.13 (sau 3E.5):** tạo báo cáo tháng này khi có một buổi đã qua giờ mà tutor chưa xác nhận: cột "Đang chờ kết quả" là 1 và dòng đầu có mã buổi đó. Đăng nhập tutor, bấm **Hoàn thành**, chờ khoảng 5 đến 10 phút (không bấm menu): cột về 0, "Hoàn thành" tăng 1, dòng cảnh báo mất, giờ ở ô C1 đổi. Gõ một chữ vào cột **Ghi chú của admin** của một tutor, đổi `rate_vnd` của tutor đó, chờ tối đa một giờ: đơn giá mới hiện và chữ vẫn ở đúng dòng.
+
+### 3E.4c Lên 8.1.14
+
+Bản 8.1.14 thêm: admin đổi lại kết quả của buổi đã có kết quả (ngày bắt đầu gói tự dời theo khi cần); cột `huong_dan` ở tab CONFIG. Menu 1 chỉ thêm và ghi cột mới này, không đổi giá trị nào ở CONFIG, không dời ngày của gói đang có.
+
+* **Từ 8.1.13 hoặc 8.1.12:** làm như 3E.1 với file 8.1.14. **Từ 8.1.9:** làm như 3E.3 với 3 file 8.1.14 (nhớ cấp quyền trước). Dòng 2 của `Code.gs` ghi `THAIPUT v8.1.14`.
+* Quay lại 8.1.13: dán lại code 8.1.13, triển khai. Kết quả đã đổi vẫn giữ nguyên.
+
+**Kiểm thêm cho 8.1.14 (sau 3E.5):** tutor chọn **Vắng học viên** cho một buổi. Admin mở buổi đó trên trang quản trị → Xử lý → **Vắng tutor**: đọc Hậu quả, xác nhận hai lần. Báo cáo: buổi hết lương; gói của học viên được trả lượt (và cộng ngày nếu ngày bắt đầu đã chốt). Tab CONFIG: mọi khoá có chữ ở cột `huong_dan`, cột `value` và `note` giữ nguyên. Rồi đổi buổi đó thành **Hoàn thành**: buổi có lương lại, lượt bị trừ, ngày bù được rút.
 
 ### 3E.5 Danh sách kiểm STAGING cho 8.1.10, 8.1.11, 8.1.12 (đạt hết mới báo "STAGING xanh")
 

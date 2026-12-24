@@ -306,6 +306,7 @@
 
 | Ngày | Mã | Kết quả |
 |---|---|---|
+| 24/12 | BL214 | Admin sửa kết quả của buổi quyết định ngày bắt đầu gói thì ngày bắt đầu TỰ DỜI như khi ghi đúng ngay từ đầu (bản 8.1.14). Không dời khi gói hết hạn đã lâu hoặc gói sau đã chạy. Test I374, I375 |
 | 24/12 | BL207 | Sửa ở 8.1.11: câu trong hộp Huỷ buổi của trang quản trị nói đúng luật (trước hạn huỷ hôm trước hoặc buổi Chờ đổi tutor không trừ lượt; từ mốc đó trở đi bị trừ). Ô CONTENT admin đã sửa được giữ. Test I340. Luật không đổi |
 | 24/12 | BL101 | Đã gộp 8.1.9 vào main: PR 5 (commit `1034ee4`), PR 1 đóng ở trạng thái đã gộp. Nhánh `Merge-814-at-28Nov` giữ làm bản dự phòng 8.1.4. Anh đang thử 8.1.9 trên STAGING |
 | 24/12 | BL169 | Đóng: nhánh 8.1.9 đã vào main, không gộp PR 2 (SES). Bản 8.1.10 chỉ thêm đường gửi Resend, không đưa SES vào. Chunk SES đổi tên thành 5T vì 5S nay là chunk gói học và lịch tutor của 8.1.10 |

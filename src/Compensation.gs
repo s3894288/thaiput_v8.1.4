@@ -23,6 +23,12 @@ function pkgCompReady_() {
 
 function spSortKey_(sp) { var d = sp.start_date || sp.purchased_at; d = d ? new Date(d) : null; return d && !isNaN(d.getTime()) ? d.getTime() : 8640000000000000; }
 
+/** Ngày bù đã chuyển sang gói sau (COMPNEXT_<buổi>): gói nhận, số ngày, và các buổi đã đặt làm không rút lại được. */
+function compNextBlock_(rec, bks) {
+  var parts = rec.split(':'), tgt = table_('STUDENT_PACKAGES').byId(parts[0]), d = Number(parts[1]) || 0;
+  var tEnd = tgt && tgt.end_date instanceof Date ? addDays_(tgt.end_date, -d) : null;
+  return { tgt: tgt, days: d, block: tEnd ? bks.filter(function (o) { return String(o.sp_id) === String(tgt.sp_id) && o.date instanceof Date && bookingDeducts_(o) && o.date > tEnd; }).map(function (o) { return o.booking_id; }) : [] };
+}
 /**
  * Tính lại mọi gói theo ngày của một học viên (chunk 5M). Gọi trong withLock_.
  * opts.dryRun: chỉ trả danh sách thay đổi, không ghi, không gửi.
@@ -70,7 +76,9 @@ function recomputeCompFor_(sid, actor, opts) {
       next: succ && succ.status === PKG_STATUS.QUEUED ? { end: succ.end_date, dates: bks.filter(function (b) { return String(b.sp_id) === String(succ.sp_id) && b.date instanceof Date && bookingDeducts_(b); }) } : null,
       nextStarted: !!succ && succ.status !== PKG_STATUS.QUEUED,
       prevEnd: opts.adminEdit === sp0.sp_id && opts.oldEnd ? opts.oldEnd : null,
-      adminEdit: opts.adminEdit === sp0.sp_id
+      adminEdit: opts.adminEdit === sp0.sp_id,
+      restart: opts.restart || '',
+      laterRunning: !!opts.restart && sp0.start_date instanceof Date && sps.some(function (o) { return o !== sp0 && o.status === PKG_STATUS.ACTIVE && o.start_date instanceof Date && o.start_date > sp0.start_date && o.start_date <= ctx0.today; })
     });
     var plan = pkgPlan_(sp, def, bks, ctx), patch = plan.patch;
     if (sp !== sp0) patch = Object.assign({ start_date: sp.start_date, start_date_locked: sp.start_date_locked }, patch || {});
@@ -79,7 +87,7 @@ function recomputeCompFor_(sid, actor, opts) {
     var newEnd = patch && 'end_date' in patch ? (patch.end_date instanceof Date ? patch.end_date : null) : (sp0.end_date instanceof Date ? sp0.end_date : null);
     if (patch || plan.bookings.length || plan.events.length) {
       var after = { status: patch && patch.status ? patch.status : sp0.status, start: patch && 'start_date' in patch ? (patch.start_date instanceof Date ? dateKey_(patch.start_date) : '') : before.start, end: newEnd ? dateKey_(newEnd) : '' };
-      changes.push({ sp_id: sp0.sp_id, student_id: sid, before: before, after: after, events: plan.events.map(function (e) { return e.type + (e.b ? ':' + e.b.booking_id : ''); }) });
+      changes.push({ sp_id: sp0.sp_id, student_id: sid, before: before, after: after, raw: opts.dryRun ? plan.events : null, restarted: !!plan.restarted, events: plan.events.map(function (e) { return e.type + (e.b ? ':' + e.b.booking_id : ''); }) });
     }
     if (oldEnd && newEnd && !sameDate_(oldEnd, newEnd)) moved.push({ sp: sp0, oldEnd: oldEnd, newEnd: newEnd });
     if (opts.dryRun) return;
@@ -89,10 +97,8 @@ function recomputeCompFor_(sid, actor, opts) {
       if (x.patch.comp_days !== '') return;
       var key = 'COMPNEXT_' + x.b.booking_id, rec = props_().getProperty(key);
       if (!rec) return;
-      var parts = rec.split(':'), tgt = t.byId(parts[0]), d = Number(parts[1]) || 0;
+      var cn = compNextBlock_(rec, bks), tgt = cn.tgt, d = cn.days, block = cn.block;
       if (!tgt || !d) { props_().deleteProperty(key); return; }
-      var tEnd = tgt.end_date instanceof Date ? addDays_(tgt.end_date, -d) : null;
-      var block = tEnd ? bks.filter(function (o) { return String(o.sp_id) === String(tgt.sp_id) && o.date instanceof Date && bookingDeducts_(o) && o.date > tEnd; }).map(function (o) { return o.booking_id; }) : [];
       if (block.length) {
         x.patch = { comp_days: 0, comp_gap: 0 };
         plan.events.push({ type: 'COMP_RETRACT_BLOCKED', b: x.b, days: d, blockers: block });
@@ -208,8 +214,8 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     } else if (ev.type === 'TRIAL_OVER_LIMIT') {
       if (!once('TRIALOVER_' + sp.sp_id)) return;
       notify_('TRIAL_OVER_LIMIT', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
-        message: name + ' dùng quá số lượt của ' + pkgVi + ' (gói ' + sp.sp_id + ', thừa ' + ev.days + ') sau khi đổi lỗi buổi kỹ thuật. Hệ thống không tự huỷ buổi nào: admin quyết định.',
-        message_en: name + ' is over the lesson limit of ' + pkgEn + ' (package ' + sp.sp_id + ', ' + ev.days + ' extra) after a technical fault change. No lesson was cancelled automatically: admin decides.' });
+        message: name + ' dùng quá số lượt của ' + pkgVi + ' (gói ' + sp.sp_id + ', thừa ' + ev.days + ') sau khi đổi kết quả hoặc lỗi của buổi. Hệ thống không tự huỷ buổi nào: admin quyết định.',
+        message_en: name + ' is over the lesson limit of ' + pkgEn + ' (package ' + sp.sp_id + ', ' + ev.days + ' extra) after a lesson result or fault change. No lesson was cancelled automatically: admin decides.' });
     } else if (ev.type === 'TRIAL_LEFT_UNUSED') {
       if (!once('TRIALLEFT_' + sp.sp_id + '_' + (end ? dateKey_(end) : ''))) return;
       notify_('TRIAL_LEFT_UNUSED', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
@@ -218,7 +224,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     }
   });
   var changedEnd = oldEnd && end && !sameDate_(oldEnd, end);
-  if (changedEnd && !extended && (retracted || opts.adminEdit === sp.sp_id)) mail('PACKAGE_DATES_CHANGED', { old_end: fmtDate_(oldEnd) });
+  if (changedEnd && !extended && (retracted || plan.restarted || opts.adminEdit === sp.sp_id)) mail('PACKAGE_DATES_CHANGED', { old_end: fmtDate_(oldEnd) });
 }
 
 /**
