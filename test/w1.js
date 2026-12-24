@@ -23,6 +23,23 @@ function breakMail(c, to) {
   return () => { G.sendEmail = g; M.sendEmail = m; };
 }
 
+/** Giá trị ô mà Sheets trả về khi admin gõ `typed` ở file kiểu Mỹ ('us') hoặc kiểu Việt ('vi'): số thì đổi ngay, không đọc được thì giữ chữ. */
+function sheetValue(locale, typed) {
+  const [group, dec] = locale === 'us' ? [',', '.'] : ['.', ','];
+  if (new RegExp('^\\d{1,3}(\\' + group + '\\d{3})+$').test(typed)) return Number(typed.split(group).join(''));
+  if (new RegExp('^\\d+(\\' + dec + '\\d+)?$').test(typed)) return Number(typed.replace(dec, '.'));
+  return typed;
+}
+/** Sửa tay ô price_vnd của một gói: ghi đúng giá trị Sheets trả về rồi chạy trigger onEdit. */
+function editPrice(c, code, value) {
+  const { env, api } = c, sheet = env.state.spreadsheets.DB_STAGING_TEST.sheets.PACKAGES;
+  const col = sheet.values[0].indexOf('price_vnd') + 1, row = sheet.values.findIndex(r => r[0] === code) + 1;
+  sheet.values[row - 1][col - 1] = value;
+  api.clearDbCache_();
+  return api.onEditInstallable({ range: env.globals.SpreadsheetApp.openById('DB_STAGING_TEST').getSheetByName('PACKAGES').getRange(row, col), value, user: { getEmail: () => ADMIN } });
+}
+const webPrice = (c, code) => { c.api.clearDbCache_(); const p = c.api.apiPublicInfo().data.packages.find(x => x.code === code); return p && p.price; };
+
 // ── Gói có số buổi cho các test nhắc học viên ──
 function counted(c) {
   const { api } = c;
@@ -60,16 +77,8 @@ module.exports = function (t) {
     assert.deepStrictEqual(['1.500.000', '1500000đ', '1,500,000', '1 500 000 VND', '1500000₫', 1500000, 0, '', null].map(api.parsePrice_),
       [1500000, 1500000, 1500000, 1500000, 1500000, 1500000, 0, 0, 0]);
     ['1.5', '1,50', '15.00.000', '1.500,000', 'abc', '1tr5', 'đ', '-5', -5, 1.5].forEach(v => assert.ok(isNaN(api.parsePrice_(v)), 'sai dạng: ' + v));
-    const sheet = env.state.spreadsheets.DB_STAGING_TEST.sheets.PACKAGES;
-    const col = sheet.values[0].indexOf('price_vnd') + 1, rowNo = sheet.values.findIndex(r => r[0] === 'PASS_1M') + 1;
-    const edit = (value) => {
-      const range = env.globals.SpreadsheetApp.openById('DB_STAGING_TEST').getSheetByName('PACKAGES').getRange(rowNo, col);
-      sheet.formats[rowNo + ':' + col] = '@';
-      range.setValue(value);
-      env.state.toasts = [];
-      return api.onEditInstallable({ range, value, user: { getEmail: () => ADMIN } });
-    };
-    const price = () => { api.clearDbCache_(); const p = api.apiPublicInfo().data.packages.find(x => x.code === 'PASS_1M'); return p && p.price; };
+    const edit = (typed) => editPrice(c, 'PASS_1M', sheetValue('vi', typed));
+    const price = () => webPrice(c, 'PASS_1M');
     assert.strictEqual(price(), 1790000);
     assert.deepStrictEqual(edit('1.500.000').priceIssues, []);
     assert.strictEqual(price(), 1500000, 'web theo ngay');
@@ -94,6 +103,37 @@ module.exports = function (t) {
     assert.strictEqual(c.rows('PAYMENTS').find(p => p.reg_id === reg.regId).amount_vnd, 1700000);
     edit(''); assert.strictEqual(price(), 0, 'xoá giá: chỉ còn nút Zalo');
     assert.strictEqual(api.submitRegistration_(c.form({ package_code: 'PASS_1M', email: 'ba@test.com' })).reasons[0], 'PACKAGE_CONTACT');
+  });
+
+  t('I358', '8.1.12 D21 (soát F1): giá dưới 1 triệu gõ có dấu chấm, dấu phẩy ở file kiểu Mỹ và kiểu Việt: ra đúng số tiền, hoặc bị báo ngay (toast, menu 2), gói ẩn, không duyệt; không tự nhân 1.000', () => {
+    const c = mk(), { api } = c;
+    const reg = api.submitRegistration_(c.form({ package_code: 'PASS_1M' }));
+    assert.ok(reg.ok);
+    const seen = { accepted: 0, rejected: 0 };
+    for (const locale of ['us', 'vi']) {
+      for (const typed of ['850000', '850.000', '850,000', '1.500.000', '1,500,000', '99.000', '99,000', '1.500', '10000', '9999', '99']) {
+        const value = sheetValue(locale, typed), amount = Number(typed.replace(/[.,]/g, ''));
+        const toast = editPrice(c, 'PASS_1M', value).priceIssues;
+        const shown = webPrice(c, 'PASS_1M'), label = locale + ' gõ ' + typed + ' → ô ' + JSON.stringify(value);
+        if (shown !== undefined) { assert.strictEqual(shown, amount, label + ': giá sai không được lên web'); assert.deepStrictEqual(toast, [], label); seen.accepted++; continue; }
+        seen.rejected++;
+        assert.ok(toast.length === 1 && /PASS_1M/.test(toast[0]), label + ': phải có toast: ' + JSON.stringify(toast));
+        api.clearDbCache_();
+        assert.strictEqual(api.approveRegistration_(reg.regId, ADMIN).reason, 'PACKAGE_PRICE_BAD', label);
+      }
+    }
+    assert.ok(seen.accepted >= 10 && seen.rejected >= 6, JSON.stringify(seen));
+    assert.strictEqual(c.rows('PAYMENTS').filter(x => x.reg_id === reg.regId).length, 0, 'không ghi khoản thu theo giá sai');
+    assert.deepStrictEqual([sheetValue('us', '850.000'), sheetValue('vi', '850,000')], [850, 850]);
+    assert.deepStrictEqual([10000, 9999].map(v => { editPrice(c, 'PASS_1M', v); return webPrice(c, 'PASS_1M'); }), [10000, undefined], 'đúng mức tối thiểu thì nhận, dưới một đồng thì không');
+    editPrice(c, 'PASS_1M', 850); api.clearDbCache_();
+    assert.ok(api.testSystem().errors.some(e => /PASS_1M.*giá \(cột price_vnd\).*850.*10\.000/.test(e)), 'menu 2 báo, nêu mức tối thiểu');
+    assert.strictEqual(c.rows('PACKAGES').find(x => x.code === 'PASS_1M').price_vnd, 850, 'ô giữ nguyên, không tự nhân');
+    assert.strictEqual(api.addPackage_({ code: 'PASS_Y', name: 'Y', name_en: 'Y', type: 'DAYS', days: 5, price_vnd: '850' }, ADMIN).ok, false, 'menu Thêm gói cùng luật');
+    cfgSet(c, 'PRICE_MIN_VND', 500); assert.strictEqual(webPrice(c, 'PASS_1M'), 850, 'CONFIG đổi mức tối thiểu');
+    cfgSet(c, 'PRICE_MIN_VND', 10000); editPrice(c, 'PASS_1M', 850000); api.clearDbCache_();
+    assert.ok(api.approveRegistration_(reg.regId, ADMIN).ok);
+    assert.strictEqual(c.rows('PAYMENTS').find(x => x.reg_id === reg.regId).amount_vnd, 850000);
   });
 
   t('I351', '8.1.12 D1 (D19): PASS_10, PASS_20 nhắc khi còn 2 lượt (3 thì chưa), TRIAL khi còn 1; còn 1, 0 cũng đúng một email mỗi gói; huỷ rồi đặt lại, được trả lượt rồi lại hết: không gửi lần hai; gói không giới hạn không nhắc lượt', () => {
@@ -278,6 +318,17 @@ module.exports = function (t) {
     const both = tutorMails(c)[0];
     assert.ok(/action needed, and unpaid lessons \(2\)/.test(both.subject) && both.htmlBody.indexOf(c.a) !== -1 && both.htmlBody.indexOf(c.b) !== -1, both.subject);
     assert.ok(c.row('BOOKINGS', c.a).unpaid_mail_at && c.row('BOOKINGS', c.b).result_mail_at);
+    // Soát F6: tắt riêng mẫu gộp không làm mất lời nhắc 24 giờ; buổi không lương báo ở lượt sau, mỗi lượt một thư.
+    c = taught(); api = c.api;
+    api.withLock_(() => api.table_('EMAIL_TEMPLATES').insert({ key: 'TUTOR_RESULT_BOTH', active: false }));
+    api.clearContentCache_();
+    api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(c.a), { status: 'NOT_COMPLETED', result_by: 'SYSTEM', result_at: at(10, 14, 20) }));
+    job(c, '2026-10-14 20:45');
+    assert.strictEqual(tutorMails(c).length, 1, 'lời nhắc 24 giờ vẫn đi');
+    assert.ok(tutorMails(c)[0].htmlBody.indexOf(c.b) !== -1 && tutorMails(c)[0].htmlBody.indexOf(c.a) === -1 && c.row('BOOKINGS', c.b).result_mail_at && !c.row('BOOKINGS', c.a).unpaid_mail_at);
+    job(c, '2026-10-14 21:45'); job(c, '2026-10-14 22:45');
+    assert.strictEqual(tutorMails(c).length, 2);
+    assert.ok(tutorMails(c)[1].htmlBody.indexOf(c.a) !== -1 && /Unpaid lessons/.test(tutorMails(c)[1].subject));
     // Tutor bị khoá.
     c = taught(); api = c.api;
     api.withLock_(() => api.table_('USERS').update(api.table_('USERS').byId('T001'), { status: 'DISABLED' }));
@@ -321,4 +372,49 @@ module.exports = function (t) {
     job(c, '2026-10-14 20:45');
     assert.strictEqual(tutorMails(c).length, 0);
   });
+
+  t('I365', '8.1.12 soát F5: thư nhắc bị hoãn vì gần hết hạn mức rồi gửi được thì email tổng hợp không báo "bị bỏ"; còn chờ thì đếm một lần và nói sẽ thử lại; thư không thử lại vẫn báo người nhận KHÔNG nhận được', () => {
+    const digest = (c) => c.env.state.mails.filter(m => /Tổng hợp/.test(m.subject)).map(m => m.htmlBody);
+    const low = (c) => cfgSet(c, 'MAIL_LOW_QUOTA_RESERVE', 100000);
+    const skips = (c) => c.rows('ACTIVITY_LOG').filter(l => l.action === 'MAIL_SKIPPED_LOW_QUOTA').length;
+    const event = (c, when) => { c.at(when); c.api.notify_('ADMIN_CANCELLED', { message: 'việc quan trọng', message_en: 'x' }); };
+    // (a) Bị hoãn hai lượt, gửi được trước mốc tối.
+    let c = taught();
+    low(c); job(c, '2026-10-14 19:45'); job(c, '2026-10-14 20:45');
+    assert.strictEqual(skips(c), 2);
+    cfgSet(c, 'MAIL_LOW_QUOTA_RESERVE', 15); job(c, '2026-10-14 20:55');
+    assert.strictEqual(tutorMails(c).length, 1, 'tutor đã nhận');
+    event(c, '2026-10-14 20:58'); job(c, '2026-10-14 21:05');
+    let h = digest(c).pop();
+    assert.ok(h.indexOf('TUTOR_RESULT') === -1 && !/BỊ BỎ|CHƯA gửi được/.test(h), 'không báo sai: ' + h.substring(h.indexOf('Hoạt động khác'), h.indexOf('Hoạt động khác') + 400));
+    // (b) Vẫn chưa gửi được tới mốc tối, kể cả lượt job đang gửi lại: đếm một thư.
+    c = taught();
+    low(c); job(c, '2026-10-14 19:45'); job(c, '2026-10-14 20:45');
+    job(c, '2026-10-14 21:05');
+    assert.strictEqual(digest(c).length, 1, 'riêng thư chưa gửi được đã đủ để gửi email');
+    h = digest(c)[0];
+    assert.ok(/Thư nhắc CHƯA gửi được[^<]*: 1 thư<\/b>/.test(h) && /TUTOR_RESULT_DUE ×1/.test(h) && h.indexOf('van@tutor.test') !== -1 && !/KHÔNG nhận được/.test(h), h.substring(h.indexOf('Hoạt động khác'), h.indexOf('Hoạt động khác') + 400));
+    // Sau đó gửi được: email kế không nhắc lại.
+    cfgSet(c, 'MAIL_LOW_QUOTA_RESERVE', 15); job(c, '2026-10-14 22:05');
+    event(c, '2026-10-15 09:00'); job(c, '2026-10-15 12:05');
+    assert.ok(!/TUTOR_RESULT|BỊ BỎ|CHƯA gửi được/.test(digest(c).pop()));
+    // (c) Thư không có đường thử lại: vẫn báo bị bỏ, mỗi thư một lần đếm.
+    c = mk(); low(c); c.at('2026-10-14 09:00');
+    c.api.sendMail_(EMAIL.S003, 'x', '<p>x</p>', 'MORNING', 'low'); c.api.clearDbCache_();
+    job(c, '2026-10-14 12:05');
+    assert.ok(/Thư BỊ BỎ[^<]*KHÔNG nhận được\): 1 thư/.test(digest(c)[0]));
+    // (d) Nhắc trước giờ học bị bỏ rồi thử lại trong cửa sổ nhắc: tới được thì không báo; không tới được thì mỗi người một thư.
+    const remind = (again) => {
+      const d = taught();
+      low(d); d.at('2026-10-13 17:55'); d.api.reminderJob(); d.api.clearDbCache_();
+      if (again) cfgSet(d, 'MAIL_LOW_QUOTA_RESERVE', 15);
+      d.at('2026-10-13 18:10'); d.api.reminderJob(); d.api.clearDbCache_();
+      cfgSet(d, 'MAIL_LOW_QUOTA_RESERVE', 15); event(d, '2026-10-13 20:00'); job(d, '2026-10-13 21:05');
+      return digest(d).pop();
+    };
+    const lostMail = remind(false);
+    assert.ok(/KHÔNG nhận được\): 2 thư<\/b> · loại REMINDER_(STUDENT|TUTOR) ×1, REMINDER_(STUDENT|TUTOR) ×1/.test(lostMail), 'học viên và tutor, mỗi người một lần: ' + lostMail.substring(lostMail.indexOf('Hoạt động khác'), lostMail.indexOf('Hoạt động khác') + 300));
+    assert.ok(!/BỊ BỎ|CHƯA gửi được/.test(remind(true)), 'thử lại tới được');
+  });
+
 };

@@ -6,7 +6,7 @@
 
 * **Mục 3E mới:** nâng 8.1.11 lên 8.1.12 và nâng thẳng 8.1.9 lên 8.1.12 (kèm cấp quyền).
 * **Danh sách kiểm STAGING cho cả 8.1.10, 8.1.11, 8.1.12 gộp một nơi ở mục 3E.5.** Danh sách ở mục 3D.3 đã chuyển vào đó.
-* Bản 8.1.12 không thêm quyền; thêm 3 cột (dấu đã gửi thư nhắc), 2 ô CONFIG, 5 mẫu email.
+* Bản 8.1.12 không thêm quyền; thêm 3 cột (dấu đã gửi thư nhắc), 3 ô CONFIG, 5 mẫu email.
 
 ## Thay đổi của bản 8.1.11
 
@@ -355,7 +355,7 @@ Menu 1 phải chạy ngay sau khi dán: trước đó thư nhắc tutor và nh�
 | Loại | Nội dung |
 |---|---|
 | Thêm cột (3), dòng cũ để trống | STUDENT_PACKAGES `low_notice_at`; BOOKINGS `result_mail_at`, `unpaid_mail_at` |
-| Thêm CONFIG | `DIGEST_ROUTINE_EVENTS`, `LOW_SESSIONS_NOTICE` |
+| Thêm CONFIG | `DIGEST_ROUTINE_EVENTS`, `LOW_SESSIONS_NOTICE`, `PRICE_MIN_VND` |
 | Thêm CONTENT | 11 dòng (`s.notice_*`, `t.todo_top`, `t.pending_cancel_note`, `t.not_done_*`, `r.PACKAGE_PRICE_BAD`) |
 | Thêm EMAIL_TEMPLATES | `LESSONS_LOW`, `LESSONS_LOW_EXPIRY`, `TUTOR_RESULT_DUE`, `TUTOR_RESULT_EXPIRED`, `TUTOR_RESULT_BOTH` |
 | Tab báo cáo | `REPORT_MONTH`, `REPORT_PAYROLL` được ghi lại (không phải tab dữ liệu) |
@@ -438,7 +438,7 @@ Cần: trang quản trị (đăng nhập email admin), file Sheets STAGING, 2 h�
 
 **Phần 3. Việc mới của 8.1.12**
 
-19. **Giá gói:** tab PACKAGES, gõ `2.000.000` vào `price_vnd` của `PASS_10`, mở lại trang đăng ký: hiện `2.000.000đ`. Gõ `hai triệu`: có thông báo nổi, gói biến mất khỏi trang, menu 2 báo LỖI. Ghi lại giá đúng.
+19. **Giá gói:** tab PACKAGES, gõ số liền `850000` vào `price_vnd` của `PASS_10`, mở lại trang đăng ký: hiện `850.000đ`. Gõ `850.000`: **hoặc** trang hiện đúng `850.000đ` (file kiểu Việt), **hoặc** có thông báo nổi, gói biến mất khỏi trang và menu 2 báo LỖI (file kiểu Mỹ); không bao giờ hiện `850đ`. Thử tiếp `850,000`: cùng yêu cầu. Gõ `hai triệu`: thông báo nổi, gói ẩn. Ghi lại giá đúng bằng số liền, và ghi lại ngôn ngữ của file (Tệp → Cài đặt → Ngôn ngữ).
 20. **Báo cáo:** tab `REPORT_PAYROLL` có khối TÓM TẮT mỗi tutor, cột tiền hiện dạng `100.000đ`, dòng tiêu đề đứng yên khi cuộn, bộ lọc lọc được theo `Mã tutor` và `Cần đối chiếu`, màu xanh, xám, vàng. Chạy **menu 1** hai lần: không lỗi bộ lọc, giữ đúng tháng. (Định dạng và bộ lọc mới chỉ kiểm trong mô phỏng: xem kỹ ở bước này.)
 21. **Nhắc học viên:** chọn học viên thử có gói còn đúng 3 lượt, đặt thêm 1 buổi (còn 2). Menu **Test → Chạy dailyJob**: học viên nhận một thư, chữ đậm hiện đúng (không có dấu `**`); trang học viên có khung vàng và nút **Gia hạn**. Chạy lại **dailyJob**: không có thư thứ hai.
 22. **Nhắc tutor:** đặt thay một buổi ngày mai cho học viên thử. Bật giả lập thời gian 1 giờ sau buổi đó: trang tutor có khung vàng. Giả lập 25 giờ sau: **Chạy hourlyJob**, tutor nhận một thư có giờ cụ thể; trang tutor tô đỏ cùng giờ đó. Giả lập quá giờ đó: **Chạy hourlyJob**, buổi thành Không hoàn thành, tutor nhận thư "không tính lương", trang tutor liệt kê buổi ở "Không tính lương trong 7 ngày qua". Chạy lại: không có thư lặp.

@@ -618,16 +618,31 @@ var PKG_TYPES_ = ['DAYS', 'SESSIONS'];
 var PKG_CODE_RE_ = /^[A-Z0-9_]{2,20}$/;
 
 /**
- * 8.1.12 (D18, hàm thuần): giá admin gõ ở cột price_vnd → số nguyên đồng. Nhận số, "1.500.000", "1,500,000", "1500000đ", "1 500 000 VND";
- * ô trống = 0. Sai dạng (chữ khác, số âm, số lẻ như 1.5 do Sheets hiểu "1.500" theo kiểu Mỹ) trả NaN.
+ * 8.1.12 (D18): chữ hay số ở cột price_vnd → số nguyên đồng (hàm thuần). Nhận số, "1.500.000", "1,500,000", "1500000đ", "1 500 000 VND";
+ * ô trống = 0. Sai dạng (chữ khác, số âm, số lẻ) trả NaN.
  */
-function parsePrice_(v) {
+function priceNumber_(v) {
   if (v === '' || v === null || v === undefined) return 0;
   if (typeof v === 'number') return v >= 0 && Math.floor(v) === v ? v : NaN;
   var s = String(v).replace(/[\s\u00a0]/g, '').replace(/(đ|₫|vnđ|vnd)$/i, '');
   if (s === '') return String(v).trim() === '' ? 0 : NaN;
   if (/^\d+$/.test(s)) return Number(s);
   return /^\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(s) ? Number(s.replace(/[.,]/g, '')) : NaN;
+}
+/**
+ * Luật giá DUY NHẤT cho mọi nơi đọc price_vnd (D18, D21): như priceNumber_, thêm: giá lớn hơn 0 mà nhỏ hơn PRICE_MIN_VND là sai dạng,
+ * vì Sheets đổi "850.000" (file kiểu Mỹ) hay "850,000" (file kiểu Việt) thành số 850 trước khi code đọc. Không tự nhân 1.000.
+ */
+function parsePrice_(v) {
+  var n = priceNumber_(v);
+  return n > 0 && n < Number(cfg_('PRICE_MIN_VND')) ? NaN : n;
+}
+/** Câu nói vì sao giá ở ô sai dạng (dùng cho menu 2 và toast). */
+function priceProblem_(v) {
+  var n = priceNumber_(v);
+  return n > 0 && n < Number(cfg_('PRICE_MIN_VND'))
+    ? 'đang là ' + v + ', nhỏ hơn mức tối thiểu ' + Number(cfg_('PRICE_MIN_VND')).toLocaleString('vi-VN') + 'đ (PRICE_MIN_VND): Sheets có thể đã hiểu "850.000" thành 850. Gõ số liền không dấu, ví dụ 850000'
+    : 'đang ghi "' + v + '": phải là số đồng từ 0 trở lên, gõ số liền không dấu, ví dụ 850000';
 }
 
 /** Lỗi của một dòng gói (hàm thuần). Trả mảng câu lỗi, rỗng là hợp lệ. */
@@ -641,7 +656,7 @@ function packageRowErrors_(p) {
   if (type === 'DAYS' && !(Math.floor(num(p.days)) === num(p.days) && num(p.days) > 0)) e.push('gói theo ngày cần số ngày (cột days) là số nguyên lớn hơn 0');
   if (type === 'SESSIONS' && !(Math.floor(num(p.sessions)) === num(p.sessions) && num(p.sessions) > 0)) e.push('gói theo buổi cần số buổi (cột sessions) là số nguyên lớn hơn 0');
   if (p.sessions !== '' && p.sessions !== null && p.sessions !== undefined && !(num(p.sessions) >= 0)) e.push('số buổi (cột sessions) phải là số');
-  if (isNaN(parsePrice_(p.price_vnd))) e.push('giá (cột price_vnd) đang ghi "' + p.price_vnd + '": phải là số đồng từ 0 trở lên, ví dụ 1500000 hoặc 1.500.000');
+  if (isNaN(parsePrice_(p.price_vnd))) e.push('giá (cột price_vnd) ' + priceProblem_(p.price_vnd));
   return e;
 }
 

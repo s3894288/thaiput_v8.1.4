@@ -8,10 +8,10 @@ Bản 8.1.12 (24/12/2026), so với bản 8.1.11:
 
 * **Email tổng hợp:** mỗi mốc đúng MỘT email; khoảng cắt đúng ở 12:00 và 21:00; chỉ liệt kê việc quan trọng và việc cần xử lý; việc thường gộp một dòng đếm và một mình không gửi thư (Phần O, viết lại).
 * **Menu 1 dựng lại báo cáo tháng;** `REPORT_PAYROLL` có khối tóm tắt từng tutor, định dạng, tô màu, bộ lọc (Phần P).
-* **Giá gói** gõ `1.500.000` hay `1500000đ` đều được; ghi sai dạng thì gói tạm ẩn và được báo (K3).
+* **Giá gói** gõ số liền (`850000`); giá sai dạng hoặc nhỏ bất thường (dưới `PRICE_MIN_VND`) thì gói tạm ẩn và được báo (K3).
 * **Nhắc học viên** khi sắp hết lượt hoặc sắp hết hạn, **nhắc tutor** ghi kết quả sau 24 giờ và báo khi buổi thành không lương (Phần Q, mới).
 * **Sửa lỗi có từ trước:** chữ `**đậm**` bao quanh biến trong mẫu email (ví dụ `**{{package}}**`) nay in đậm đúng; trước đây thư hiện dấu sao và đậm nhầm chỗ.
-* CONFIG mới `DIGEST_ROUTINE_EVENTS`, `LOW_SESSIONS_NOTICE`; mẫu email mới `LESSONS_LOW`, `LESSONS_LOW_EXPIRY`, `TUTOR_RESULT_DUE`, `TUTOR_RESULT_EXPIRED`, `TUTOR_RESULT_BOTH`; 3 cột dấu đã gửi (không sửa tay).
+* CONFIG mới `DIGEST_ROUTINE_EVENTS`, `LOW_SESSIONS_NOTICE`, `PRICE_MIN_VND`; mẫu email mới `LESSONS_LOW`, `LESSONS_LOW_EXPIRY`, `TUTOR_RESULT_DUE`, `TUTOR_RESULT_EXPIRED`, `TUTOR_RESULT_BOTH`; 3 cột dấu đã gửi (không sửa tay).
 
 Bản 8.1.11 (24/12/2026), so với bản 8.1.10:
 
@@ -66,7 +66,7 @@ Cách đọc: chữ **đậm** là tên nút hoặc mục menu. `Chữ đơn cá
 Nội dung:
 
 * Phần A. Luật chung khi sửa CONFIG
-* Phần B. 110 ô CONFIG
+* Phần B. 111 ô CONFIG
 * Phần C. Menu thaiput
 * Phần D. Chữ trên trang web (tab CONTENT), hai thứ tiếng
 * Phần E. Ngôn ngữ của từng người dùng
@@ -93,7 +93,7 @@ Nội dung:
 6. Sửa nhiều ô một lúc: chạy menu 2 sau khi sửa.
 
 
-## Phần B. 110 ô CONFIG
+## Phần B. 111 ô CONFIG
 
 Mặc định là giá trị code dùng khi ô trống hoặc không có dòng. Menu 1 thêm dòng còn thiếu với giá trị mặc định, không ghi đè ô đã sửa.
 
@@ -112,6 +112,7 @@ Mặc định là giá trị code dùng khi ô trống hoặc không có dòng. 
 | `INACTIVE_AUTO_ACTIVATE_DAYS` | 30 | Gói đã mua mà học viên chưa đặt buổi nào: quá chừng này ngày thì tự bắt đầu tính hạn |
 | `MAX_BOOKINGS_PER_DAY` | 1 | Mỗi học viên tối đa mấy buổi mỗi ngày |
 | `TRIAL_ONCE_PER_EMAIL` | TRUE | Mỗi email chỉ mua Trial 1 lần (tính cả đăng ký Trial đang chờ duyệt) |
+| `PRICE_MIN_VND` | 10000 | (8.1.12) Giá gói lớn hơn 0 mà nhỏ hơn số này là sai dạng: gói ẩn, không duyệt được (K3). Ghi 0 để bỏ kiểm tra |
 | `PKG_EDITORS` | trống | Email được sửa `end_date` và `comp_days_admin` ở STUDENT_PACKAGES, cách nhau dấu phẩy. Trống = chỉ `ADMIN_EMAIL`. Google không cho biết người sửa (thường gặp với Gmail thường) thì thêm chữ `ADMIN` |
 
 ### B2. Bù buổi (từ 8.1.0)
@@ -878,7 +879,7 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 
 | Muốn | Đổi |
 |---|---|
-| Nhận email ngay khi tutor quá hạn chọn kết quả | `RESULT_OVERDUE` kênh `EMAIL` (có thể nhiều email nếu nhiều buổi) hoặc `DIGEST` (một email lúc 21:00) |
+| Nhận email ngay khi tutor quá hạn chọn kết quả | `RESULT_OVERDUE` kênh `EMAIL` (có thể nhiều email nếu nhiều buổi) hoặc `DIGEST` hay `LOG` (không email riêng; vào email tổng hợp trưa hoặc tối, Phần O) |
 | Biết ngay khi học viên vắng | `RESULT_STUDENT_ABSENT` kênh `EMAIL` |
 | Bớt email học viên huỷ đúng hạn | `STUDENT_CANCELLED` kênh `DIGEST` |
 | Không nhận email tổng hợp | `DIGEST_HOUR = -1` và `DIGEST_NOON_HOUR = -1` ở CONFIG; thông báo chỉ còn trên web |
@@ -946,7 +947,7 @@ Học viên mới không thêm tay ở USERS: học viên gửi form đăng ký,
 | `type` | `DAYS` (theo ngày, có thể giới hạn số buổi như Trial) hoặc `SESSIONS` (theo buổi) |
 | `days` | Số ngày (gói `DAYS`, số nguyên lớn hơn 0) |
 | `sessions` | Số buổi tối đa (Trial 2; gói `SESSIONS` bắt buộc; trống = không giới hạn) |
-| `price_vnd` | Giá (đồng). Gõ `1500000`, `1.500.000`, `1,500,000` hay `1500000đ` đều được. **0 hoặc trống = gói chỉ đăng ký qua Zalo**: trang hiện thẻ Zalo thay cho form; menu 2 báo LƯU Ý |
+| `price_vnd` | Giá (đồng). **Gõ số liền, không dấu**, ví dụ `850000`, `1500000`. **0 hoặc trống = gói chỉ đăng ký qua Zalo**: trang hiện thẻ Zalo thay cho form; menu 2 báo LƯU Ý |
 | `active` | `TRUE` = đang bán (hiện trên form). `FALSE` = ngừng bán; học viên đã mua vẫn học bình thường |
 | `note` | Ghi chú |
 
@@ -960,7 +961,9 @@ Gói mặc định từ 8.1.10:
 | `PASS_2W` | 2 tuần, không giới hạn (không bán mới) | 14 | trống | 2W |
 | `PASS_1M` | 30 ngày, không giới hạn (không bán mới) | 30 | trống | 1M |
 
-**Đổi giá:** sửa ô `price_vnd` bất cứ lúc nào; trang đăng ký, form gia hạn (mở lại trang) và email theo ngay, không cần chạy menu. Ghi sai dạng (chữ, số âm, số lẻ như `1.5`): có thông báo nổi trong Sheets ngay khi gõ, gói **tạm ẩn** khỏi trang, không nhận đăng ký, không duyệt được đơn của gói đó (không ghi khoản thu 0 đồng), menu 2 báo LỖI. **Đơn đã gửi trước khi đổi giá:** khoản thu ở PAYMENTS ghi theo giá **lúc duyệt** (như các bản trước), không theo giá lúc học viên gửi; duyệt hết đơn đang chờ trước khi đổi giá, hoặc sửa `amount_vnd` sau khi duyệt. Khoản thu đã ghi không đổi.
+**Vì sao gõ số liền.** Sheets đổi chữ anh gõ thành số theo ngôn ngữ của file trước khi hệ thống đọc. File kiểu Mỹ hiểu `850.000` là 850; file kiểu Việt hiểu `850,000` là 850. Hệ thống **không tự nhân 1.000**: giá lớn hơn 0 mà nhỏ hơn `PRICE_MIN_VND` (10.000) bị coi là sai dạng, có thông báo nổi ngay khi gõ, menu 2 báo LỖI, gói tạm ẩn và không duyệt được. Gõ `850000` thì đúng ở cả hai kiểu file.
+
+**Đổi giá:** sửa ô `price_vnd` bất cứ lúc nào; trang đăng ký, form gia hạn (mở lại trang) và email theo ngay, không cần chạy menu. Ghi sai dạng (chữ, số âm, số lẻ như `1.5`, hay số nhỏ dưới mức tối thiểu): có thông báo nổi trong Sheets ngay khi gõ, gói **tạm ẩn** khỏi trang, không nhận đăng ký, không duyệt được đơn của gói đó (không ghi khoản thu 0 đồng), menu 2 báo LỖI. **Đơn đã gửi trước khi đổi giá:** khoản thu ở PAYMENTS ghi theo giá **lúc duyệt** (như các bản trước), không theo giá lúc học viên gửi; duyệt hết đơn đang chờ trước khi đổi giá, hoặc sửa `amount_vnd` sau khi duyệt. Khoản thu đã ghi không đổi.
 
 Thêm gói: menu **Gói học → Thêm gói** (kiểm lỗi trước khi ghi). Thêm tay cũng được, sau đó chạy menu 2. Dòng sai (mã trùng, thiếu tên, kiểu sai, khoảng trắng thừa ở mã) bị menu 2 báo LỖI, bị ẩn khỏi trang và không đăng ký được (`PACKAGE_BROKEN`) tới khi sửa. Trước khi mở bán: kiểm `price_vnd` của TRIAL, `PASS_10`, `PASS_20` khác 0 (mục N1).
 
@@ -1349,7 +1352,9 @@ Chuyển sang hệ thống mới (menu **Chuyển hệ thống**) không chép `
 
 ## Phần O. Email tổng hợp trưa và tối (từ 8.1.11)
 
-**Gửi cho ai, mấy email.** Chỉ `ADMIN_EMAIL`; học viên và tutor không nhận. Mỗi mốc **đúng một email**, tối đa hai email một ngày, dù có bao nhiêu sự kiện.
+**Gửi cho ai, mấy email.** Chỉ `ADMIN_EMAIL`; học viên và tutor không nhận. Mỗi mốc **đúng một email tổng hợp**, tối đa hai email tổng hợp một ngày, dù có bao nhiêu sự kiện.
+
+**Email rời vẫn gửi ngay như trước.** Giới hạn hai email chỉ áp cho email tổng hợp. Loại sự kiện có kênh `EMAIL` ở tab NOTIFY_RULES (đăng ký mới, tutor xin huỷ, lỗi hệ thống và các việc Khẩn khác) vẫn gửi một email riêng ngay khi xảy ra, ví dụ 5 đơn đăng ký là 5 email. Muốn loại nào chỉ nằm trong email tổng hợp thì đổi kênh của loại đó thành `DIGEST` (Phần J).
 
 **Khoảng thời gian cắt ở giờ, không theo lúc job chạy.** Email trưa (`DIGEST_NOON_HOUR`, 12:00) gồm việc **sau 21:00 hôm trước đến 12:00 hôm nay**. Email tối (`DIGEST_HOUR`, 21:00) gồm việc **sau 12:00 đến 21:00 hôm nay**. Job chạy mỗi giờ nên thư tới trong khoảng một giờ sau mốc; việc xảy ra lúc 12:30 vẫn thuộc email tối dù thư trưa gửi lúc 12:47. Việc sau 21:00 vào email trưa hôm sau. Đầu thư ghi rõ khoảng. Lỡ cả một lượt (job không chạy) thì lượt sau gồm cả phần lỡ và ghi "kèm N sự kiện sớm hơn". Đổi giờ hay tắt một lượt bằng -1 không làm mất hay lặp việc nào.
 
@@ -1439,8 +1444,9 @@ Cột **Ghi chú admin** hiện chữ người viết ở `admin_note` (hoặc g
 | Sau `RESULT_NOTICE_AFTER_HOURS` (24) giờ chưa chọn | Khung đỏ, ghi giờ sẽ thành Không hoàn thành | `TUTOR_RESULT_DUE`: từng buổi kèm mã và **giờ thật** sẽ chuyển |
 | Sau `RESULT_EXPIRE_AFTER_HOURS` (48) giờ | Danh sách "Không tính lương trong 7 ngày qua" kèm nút Zalo | `TUTOR_RESULT_EXPIRED`: buổi đó không tính lương, cần sửa thì nhắn admin |
 
+* **Lời cảnh báo nằm trong thư 24 giờ.** Không có thư cảnh báo riêng ngay trước khi đánh dấu: ở mốc 48 giờ hệ thống đánh dấu Không hoàn thành rồi mới gửi thư báo buổi đó **đã** không tính lương.
 * Mỗi tutor **một thư mỗi lượt**, gộp các buổi (có cả hai loại thì dùng `TUTOR_RESULT_BOTH`). Mỗi buổi mỗi mốc một lần (cột `result_mail_at`, `unpaid_mail_at` của BOOKINGS).
 * Đang **bảo trì** thì không nhắc; mở lại xong mốc được lùi và thư ghi giờ mới. Bật bảo trì sau khi đã gửi thư thì giờ thật muộn hơn giờ trong thư (không gửi lại; trang tutor luôn đúng).
 * **Không nhắc** khi tutor đã chọn, admin đã chọn thay, buổi còn yêu cầu xin huỷ chờ quyết định, tutor bị khoá, hoặc `PAYROLL_STATUSES` có `NOT_COMPLETED`.
 * Buổi đã không lương thì tutor không tự sửa được. Nếu tutor dạy thật: trang quản trị hoặc BOOKINGS cột `admin_action` → **Hoàn thành (admin chọn)**.
-* Thư nhắc là thư ưu tiên thấp: gần hết hạn mức ngày thì bị bỏ (email tổng hợp báo "Thư BỊ BỎ") và giờ sau thử lại. Luật lương và mốc 48 giờ không đổi.
+* Thư nhắc là thư ưu tiên thấp: gần hết hạn mức ngày thì hoãn và giờ sau thử lại (email tổng hợp ghi "Thư nhắc CHƯA gửi được" nếu tới lúc đó chưa tới; đã tới thì không ghi). Tắt riêng mẫu `TUTOR_RESULT_BOTH` thì thư nhắc và thư không lương đi thành hai lượt. Luật lương và mốc 48 giờ không đổi.

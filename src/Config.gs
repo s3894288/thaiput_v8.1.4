@@ -126,6 +126,8 @@ var DEFAULTS_ = {
   // 8.1.12 (D19): gói có số buổi còn từ ngần này lượt trở xuống thì nhắc học viên (email và trang), mỗi gói một lần; gói Trial: còn 1 lượt.
   // -1 = không nhắc theo số lượt.
   LOW_SESSIONS_NOTICE: 2,
+  // 8.1.12 (D21): giá gói lớn hơn 0 mà nhỏ hơn số này là sai dạng (Sheets đã hiểu "850.000" hay "850,000" thành 850 theo ngôn ngữ file).
+  PRICE_MIN_VND: 10000,
   MAIL_FROM_NAME: 'thaiput',
   // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ), MAILAPP (dự phòng, dễ bị trả về) hoặc RESEND (chunk 5S, khoá ở
   // Script Property RESEND_API_KEY). Xem MailTransport.gs.

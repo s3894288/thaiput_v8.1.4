@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-*24/12/2026 (bản 8.1.12): thêm BL208 đến BL211 (nhắc học viên, giá lúc duyệt, nhắc tutor khi bảo trì, đơn gia hạn chờ duyệt). BL200 nay chỉ còn về thư tổng hợp (mỗi mốc một thư). **Còn 105 câu chờ anh (mục A 102, mục B 3).***
+*24/12/2026 (bản 8.1.12): thêm BL208 đến BL213 (nhắc học viên, giá lúc duyệt, nhắc tutor khi bảo trì, đơn gia hạn chờ duyệt, email rời ngoài email tổng hợp, thư cảnh báo tutor ở mốc 48 giờ). BL200 nay chỉ còn về thư tổng hợp (mỗi mốc một thư). **Còn 107 câu chờ anh (mục A 104, mục B 3).***
 
 *24/12/2026 (bản 8.1.11). Trang quản trị: thêm BL204 đến BL206. Thêm BL200, BL202, BL203 (email tổng hợp, báo cáo lương). BL207 (câu sai trong hộp huỷ buổi) đã sửa, chuyển sang "Đã chốt"; sửa chữ BL203 cho đúng code. BL201 đã chốt: thông báo chưa đọc một mình không làm gửi email; Khẩn và Cần xử lý chưa đọc quá 7 ngày chỉ đếm theo loại kèm link. **Còn 101 câu chờ anh (mục A 98, mục B 3).***
 
@@ -248,6 +248,8 @@
 | BL209 | Khoản thu ghi theo giá lúc DUYỆT đơn (như cũ). Nay admin sửa giá trên Sheets thường xuyên hơn. (a) giữ, duyệt hết đơn chờ trước khi đổi giá; (b) lưu giá lúc học viên gửi đơn và dùng khi duyệt (thêm cột) | (a) | Không chặn |
 | BL210 | Đã gửi tutor thư "hạn là ..." rồi mới bật bảo trì: mốc thật lùi muộn hơn, không gửi lại thư (trang tutor hiện giờ đúng). (a) giữ; (b) gửi lại khi mốc đổi | (a) | Không chặn |
 | BL211 | Đang có đơn gia hạn chờ duyệt thì không nhắc học viên (cả email lẫn khung trang), tránh chuyển khoản hai lần. Đơn để quên không xử lý thì học viên không được nhắc. (a) giữ; (b) vẫn hiện khung trang với câu "đơn đang chờ duyệt" | (a) | Không chặn |
+| BL212 | Ngoài hai email tổng hợp, loại sự kiện kênh `EMAIL` (đăng ký, xin huỷ, việc Khẩn) vẫn gửi email rời ngay, nên một ngày đông có thể nhiều email. Câu "quá nhiều sự kiện cũng chỉ gửi 2 mốc email" được hiểu là nói về email tổng hợp. (a) giữ email rời như hiện nay (đổi từng loại ở NOTIFY_RULES được); (b) bỏ mọi email rời, chỉ còn 2 email tổng hợp | (a) | Không chặn |
+| BL213 | Thư tutor: thư 24 giờ mang lời cảnh báo, mốc 48 giờ đánh dấu rồi mới gửi thư "đã không tính lương" (hiện nay). (a) giữ; (b) thêm một thư cảnh báo ngay trước mốc 48 giờ rồi mới đánh dấu | (a) | Không chặn |
 | BL204 | Biểu đồ Tổng quan: khoảng ngày. Đang chọn 7 ngày = 3 ngày trước, hôm nay, 3 ngày sau; 14 ngày = 10 trước, hôm nay, 3 sau. (a) giữ; (b) chỉ ngày đã qua; (c) cân giữa | (a) | Khi anh xem STAGING |
 | BL205 | Báo cáo tiếng Anh: cột "ai quyết" vẫn ghi "không còn nhật ký", "không ghi", "Hệ thống" bằng tiếng Việt (chữ từ `payrollLines_`). (a) thêm bản tiếng Anh; (b) giữ | (a) | Bản sau |
 | BL206 | Tab Báo cáo đọc cả ACTIVITY_LOG mỗi lần mở (như khi tạo báo cáo): chậm khi nhật ký lớn. (a) giữ; (b) nhớ đệm vài phút | (a), đo trên STAGING. Sau khi thử thật | Không chặn |

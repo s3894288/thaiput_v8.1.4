@@ -309,7 +309,7 @@ function sendTpl_(key, to, vars, opts) {
   // opts.beforeSend({ subject, html }): gọi SAU khi thư đã dựng và TRƯỚC khi gửi; trả false thì không gửi (sendTpl_ trả false). Dùng cho nơi phải "nhận việc gửi" rồi mới gửi (Release.gs).
   // opts.collect: mảng nhận dòng MAIL_LOG thay vì ghi (nơi gọi tự ghi sau).
   if (opts.beforeSend && opts.beforeSend({ subject: r.subject, html: r.html }) === false) return false;
-  return sendMail_(to, r.subject, r.html, opts.kind || key, opts.priority || 'high', opts.collect ? { collect: opts.collect } : undefined);
+  return sendMail_(to, r.subject, r.html, opts.kind || key, opts.priority || 'high', opts.collect || opts.ref ? { collect: opts.collect, ref: opts.ref } : undefined);
 }
 /**
  * Dựng tiêu đề và HTML của một mẫu (không gửi). Trả { subject, html }, hoặc null nếu mẫu bị tắt (ghi MAIL_TEMPLATE_OFF). Ném lỗi nếu không có mẫu.

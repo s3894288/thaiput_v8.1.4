@@ -114,8 +114,12 @@ function tutorResultMailInLock_(now) {
   Object.keys(per).forEach(function (tid) {
     var tutor = userById_(tid), x = per[tid];
     if (!tutor || tutor.status === USER_STATUS.DISABLED || !tutor.email) return;
-    var key = x.due.length && x.expired.length ? 'TUTOR_RESULT_BOTH' : x.due.length ? 'TUTOR_RESULT_DUE' : 'TUTOR_RESULT_EXPIRED';
-    if (!active[key]) return;   // admin tắt mẫu: thôi nhắc, không thử lại mỗi giờ
+    // Admin tắt mẫu nào thì thôi loại thư đó (không đánh dấu, không thử lại mỗi giờ). Tắt mẫu gộp (soát F6): lời nhắc 24 giờ đi trước,
+    // buổi không lương chưa đánh dấu nên đi ở lượt sau: vẫn một thư mỗi lượt.
+    if (!active.TUTOR_RESULT_DUE) x.due = [];
+    if (!active.TUTOR_RESULT_EXPIRED) x.expired = [];
+    if (x.due.length && x.expired.length && !active.TUTOR_RESULT_BOTH) x.expired = [];
+    if (!x.due.length && !x.expired.length) return;
     x.due.concat(x.expired).forEach(function (it) { var s = userById_(it.booking.student_id); it.student = s ? s.name : it.booking.student_id; });
     x.due.forEach(function (it) { t.update(it.booking, { result_mail_at: now }); });
     x.expired.forEach(function (it) { t.update(it.booking, { unpaid_mail_at: now }); });

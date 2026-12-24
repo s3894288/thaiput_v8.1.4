@@ -31,8 +31,13 @@ var DIGEST_IMPORTANT_EVENTS_ = ['SYSTEM_ERROR', 'CALENDAR_FAILED', 'DATA_INVARIA
   'MAINTENANCE_CHANGED', 'TECH_MIGRATED'];
 /** D16: sửa tay những cột này (hoặc bất kỳ ô nào của PAYMENTS, khoá CONFIG về tiền) là quan trọng. */
 var DIGEST_MONEY_COLS_ = ['status', 'tech_fault', 'payroll_override', 'tutor_id', 'date', 'slot', 'result_at', 'result_by', 'tech_decided_at', 'rate_vnd', 'price_vnd',
-  'amount_vnd', 'comp_days', 'comp_days_admin', 'end_date', 'sessions_total', 'days', 'sessions'];
-var DIGEST_MONEY_CONFIG_ = ['PAYROLL_STATUSES', 'BANK_NAME', 'BANK_ACCOUNT', 'BANK_HOLDER', 'BANK_QR_IMAGE', 'ADMIN_EMAIL'];
+  'amount_vnd', 'comp_days', 'comp_days_admin', 'comp_gap', 'end_date', 'sessions_total', 'days', 'sessions', 'sp_id', 'student_id', 'package_code', 'type'];
+/** Khoá CONFIG đổi lương, ngày bù, hạn gói, tiền hay người được sửa các thứ đó. */
+var DIGEST_MONEY_CONFIG_ = ['PAYROLL_STATUSES', 'RESULT_NOTICE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_NOTICE_HOURS', 'TECH_DECIDE_HOURS',
+  'TUTOR_CANCEL_DECIDE_BEFORE_HOURS', 'CANCEL_CUTOFF_HOUR', 'COMP_DAYS_PER_SESSION', 'COMP_DAYS_COUNTED', 'COMP_DAYS_TRIAL', 'COMP_TRIAL_MAX_DAYS', 'COMP_REOPEN_DAYS',
+  'INACTIVE_AUTO_ACTIVATE_DAYS', 'PKG_EDITORS', 'PRICE_MIN_VND', 'BANK_NAME', 'BANK_ACCOUNT', 'BANK_HOLDER', 'BANK_QR_IMAGE', 'ADMIN_EMAIL'];
+/** Ô của STUDENT_PACKAGES chỉ là dấu đã gửi thư nhắc; mọi ô khác của tab này đổi gói học. */
+var DIGEST_PKG_MARKS_ = ['expiry_notice_at', 'low_notice_at'];
 /** Thông báo Khẩn, Cần xử lý chưa đọc cũ hơn số ngày này chỉ đếm theo loại, kèm link (D9). */
 var DIGEST_UNREAD_DETAIL_DAYS_ = 7;
 
@@ -116,7 +121,7 @@ function sheetEditCols_(tab, detail) {
 function digestMoneyEdit_(l) {
   if (l.entity === 'PAYMENTS') return true;
   if (l.entity === 'CONFIG') return !l.entity_id || DIGEST_MONEY_CONFIG_.indexOf(String(l.entity_id)) !== -1;
-  return sheetEditCols_(l.entity, l.detail).some(function (c) { return DIGEST_MONEY_COLS_.indexOf(c) !== -1; });
+  return sheetEditCols_(l.entity, l.detail).some(function (c) { return l.entity === 'STUDENT_PACKAGES' ? DIGEST_PKG_MARKS_.indexOf(c) === -1 : DIGEST_MONEY_COLS_.indexOf(c) !== -1; });
 }
 
 /** Mốc cũ nhất được đưa vào email: ghi một lần ở lượt đầu (email tổng hợp trước hoặc 24 giờ gần nhất, lấy mốc mới hơn). */
@@ -351,21 +356,25 @@ function digestActivity_(from, to, url) {
       return;
     }
     if (!DIGEST_LOG_COUNTED_[l.action]) return quiet(contentText_('ad.act.' + l.action, null, 'vi'), 1, at);
+    if (l.action === 'MAIL_SKIPPED_LOW_QUOTA') return dropped.push({ d: digestJson_(l.detail), at: at });
     loud++;
-    if (l.action === 'MAIL_SKIPPED_LOW_QUOTA') return dropped.push(digestJson_(l.detail));
     var a = acts[l.action] || (acts[l.action] = { n: 0, who: [], ids: [], sent: 0, failed: 0, row: l._row });
     a.n++;
     if (a.who.indexOf(l.actor) === -1) a.who.push(l.actor);
     String(l.entity_id || '').split(',').forEach(function (id) { if (id && a.ids.indexOf(id) === -1) a.ids.push(id); });
     if (l.action === 'MARKETING_SENT') { var d = digestJson_(l.detail); a.sent += Number(d.sent || 0); a.failed += Number(d.failed || 0); }
   });
-  var lines = [];
-  if (dropped.length) {
+  var lines = [], mail = digestDropped_(dropped);
+  loud += mail.lost.length + mail.waiting.length;
+  var dropLine = function (title, list) {
+    if (!list.length) return;
     var kinds = {}, to0 = [];
-    dropped.forEach(function (d) { kinds[d.kind] = (kinds[d.kind] || 0) + 1; if (d.to && to0.indexOf(d.to) === -1) to0.push(d.to); });
-    lines.push('<b style="color:#8a5300">Thư BỊ BỎ vì gần hết hạn mức gửi trong ngày (người nhận KHÔNG nhận được): ' + dropped.length + ' thư</b> · loại ' +
-      esc_(Object.keys(kinds).map(function (k) { return k + ' ×' + kinds[k]; }).join(', ')) + ' · tới ' + esc_(digestList_(to0, 10)) + ' — <a href="' + esc_(rowLink_('MAIL_LOG')) + '">Mở MAIL_LOG</a>');
-  }
+    list.forEach(function (d) { kinds[d.kind] = (kinds[d.kind] || 0) + 1; if (d.to && to0.indexOf(d.to) === -1) to0.push(d.to); });
+    lines.push('<b style="color:#8a5300">' + title + ': ' + list.length + ' thư</b> · loại ' + esc_(Object.keys(kinds).map(function (k) { return k + ' ×' + kinds[k]; }).join(', ')) +
+      ' · tới ' + esc_(digestList_(to0, 10)) + ' — <a href="' + esc_(rowLink_('MAIL_LOG')) + '">Mở MAIL_LOG</a>');
+  };
+  dropLine('Thư BỊ BỎ vì gần hết hạn mức gửi trong ngày (người nhận KHÔNG nhận được)', mail.lost);
+  dropLine('Thư nhắc CHƯA gửi được vì gần hết hạn mức gửi trong ngày (hệ thống thử lại khi còn cần nhắc)', mail.waiting);
   Object.keys(edits).sort().forEach(function (k) {
     var e = edits[k];
     lines.push(esc_('Sửa tay ảnh hưởng tiền, lương · tab ' + e.tab + ' · ' + e.actor + ': ' + e.cells + ' ô' + (e.cols.length ? ' (cột ' + digestList_(e.cols, 8) + ')' : '')) +
@@ -377,6 +386,39 @@ function digestActivity_(from, to, url) {
       (codes ? ' · ' + codes + (a.ids.length > 10 ? ' (+' + (a.ids.length - 10) + ')' : '') : '') + ' — <a href="' + esc_(rowLink_('ACTIVITY_LOG', a.row)) + '">Mở ACTIVITY_LOG</a>');
   });
   return { lines: lines, loud: loud, routine: routine, first: first };
+}
+
+/** Dấu đã gửi theo tiền tố mã việc của thư: [tab, cột]. R, U: thư tutor; L, E: nhắc gói; M: nhắc buổi học. */
+var DIGEST_MAIL_MARKS_ = { R: ['BOOKINGS', 'result_mail_at'], U: ['BOOKINGS', 'unpaid_mail_at'], M: ['BOOKINGS', 'reminder_sent_at'],
+  L: ['STUDENT_PACKAGES', 'low_notice_at'], E: ['STUDENT_PACKAGES', 'expiry_notice_at'] };
+/**
+ * Soát F5: thư bị hoãn vì hạn mức. Thư có mã việc (ref) thì lần sau được thử lại: việc đã có dấu gửi SAU lúc bị hoãn là đã tới nơi, bỏ
+ * khỏi báo cáo; còn lại đếm một lần cho mỗi người nhận dù bị hoãn nhiều lượt. Thư không có mã việc (không thử lại): mỗi lần là một thư mất.
+ * Nhắc buổi học (M) chỉ thử lại trong cửa sổ nhắc nên vẫn ghi là mất nếu không tới. Trả { lost, waiting }: mảng { to, kind }.
+ * Dấu của lượt này chưa được đặt khi hàm chạy (hourlyJob gửi tổng hợp trước khi nhận việc gửi thư tutor).
+ */
+function digestDropped_(dropped) {
+  var lost = [], groups = {}, marks = {};
+  var sentAt = function (ref) {
+    var m = String(ref).split(':'), def = DIGEST_MAIL_MARKS_[m[0]];
+    if (!def) return 0;
+    var tab = marks[def[0]];
+    if (!tab) { var t = table_(def[0]), key = t.schema.id; tab = marks[def[0]] = {}; t.all().forEach(function (r) { tab[r[key]] = r; }); }
+    var v = tab[m[1]] && tab[m[1]][def[1]], at = v ? new Date(v).getTime() : 0;
+    return isNaN(at) ? 0 : at;
+  };
+  dropped.forEach(function (x) {
+    var refs = x.d.ref || [];
+    if (!refs.length) return lost.push(x.d);
+    refs.forEach(function (ref) {
+      if (sentAt(ref) > x.at) return;
+      var lesson = /^M:/.test(ref);
+      groups[x.d.to + '|' + (lesson ? ref : /^[RU]:/.test(ref) ? 'tutor' : 'package')] = { d: x.d, lesson: lesson };
+    });
+  });
+  var waiting = [];
+  Object.keys(groups).forEach(function (k) { (groups[k].lesson ? lost : waiting).push(groups[k].d); });
+  return { lost: lost, waiting: waiting };
 }
 
 /** Dòng gộp việc thường: số việc theo loại, từ lúc nào tới lúc nào, link tra cứu. '' khi không có. */

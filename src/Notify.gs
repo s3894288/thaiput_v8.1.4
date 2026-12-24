@@ -16,7 +16,8 @@ function sendMail_(to, subject, html, kind, priority, opts) {
   if (priority === 'low') {
     var remaining = mailBudget_();
     if (remaining >= 0 && remaining <= cfg_('MAIL_LOW_QUOTA_RESERVE')) {
-      logActivity_('SYSTEM', 'MAIL_SKIPPED_LOW_QUOTA', 'MAIL', '', { to: to, kind: kind, remaining: remaining });
+      // ref: mã việc của thư sẽ được thử lại, để email tổng hợp biết nó đã tới nơi sau đó hay chưa (digestDropped_).
+      logActivity_('SYSTEM', 'MAIL_SKIPPED_LOW_QUOTA', 'MAIL', '', { to: to, kind: kind, remaining: remaining, ref: opts && opts.ref });
       return false;
     }
   }
@@ -214,11 +215,11 @@ function mailLessonReminder_(booking, person, isTutor, other) {
   if (isTutor) {
     var it = [{ booking: booking, vi: 'Học viên: ' + esc_(other.name) + ' · ' + meetA_(booking.meet_link, 'vi'), en: 'Student: ' + esc_(other.name) + ' · ' + meetA_(booking.meet_link, 'en') }];
     return sendTpl_('REMINDER_TUTOR', person.email, { name: person.name, slot: booking.slot, lesson_html_vi: lessonsHtml_(it, 'vi'), lesson_html_en: lessonsHtml_(it, 'en') },
-      { enFirst: true, kind: 'REMINDER_TUTOR', priority: 'low' });
+      { enFirst: true, kind: 'REMINDER_TUTOR', priority: 'low', ref: ['M:' + booking.booking_id] });
   }
   var st = [{ booking: booking, vi: 'Tutor ' + esc_(other.name), en: 'Tutor ' + esc_(other.name) }];
   return sendTpl_('REMINDER_STUDENT', person.email, { name: person.name, slot: booking.slot, lesson_html_vi: lessonsHtml_(st, 'vi'), lesson_html_en: lessonsHtml_(st, 'en'),
-    meet_url: booking.meet_link || portalUrl_('student') }, { kind: 'REMINDER_STUDENT', priority: 'low' });
+    meet_url: booking.meet_link || portalUrl_('student') }, { kind: 'REMINDER_STUDENT', priority: 'low', ref: ['M:' + booking.booking_id] });
 }
 /** Email nhắc buổi sáng: các buổi hôm nay của một người. */
 function mailMorningReminder_(person, bookings, isTutor) {
@@ -234,7 +235,8 @@ function mailMorningReminder_(person, bookings, isTutor) {
 /** 8.1.12 (D19): thư nhắc học viên. key: LESSONS_LOW, LESSONS_LOW_EXPIRY, hoặc EXPIRY_SOON (chỉ hạn, như cũ); n từ pkgNotice_. */
 function mailPackageNotice_(key, student, sp, def, n) {
   return sendTpl_(key, student.email, { name: student.name, package: def.name || def.code, package_en: def.name_en || def.name || def.code, end_date: sp.end_date ? fmtDate_(sp.end_date) : '',
-    left: n.left, total: n.total, renew_url: portalUrl_('renew') }, { kind: key, priority: 'low' });
+    left: n.left, total: n.total, renew_url: portalUrl_('renew') }, { kind: key, priority: 'low',
+    ref: (key === 'EXPIRY_SOON' ? [] : ['L:' + sp.sp_id]).concat(key === 'LESSONS_LOW' ? [] : ['E:' + sp.sp_id]) });
 }
 /** 8.1.12 (D20): một thư cho một tutor: due = [{ booking, student, expireAt }] cần ghi kết quả, expired = [{ booking, student }] vừa không lương. */
 function mailTutorResults_(tutor, due, expired) {
@@ -248,7 +250,8 @@ function mailTutorResults_(tutor, due, expired) {
   var d = items(due), e = items(expired);
   return sendTpl_(key, tutor.email, { name: tutor.name, count: due.length + expired.length, notice: cfg_('RESULT_NOTICE_AFTER_HOURS'),
     lessons_html_vi: lessonsHtml_(d, 'vi'), lessons_html_en: lessonsHtml_(d, 'en'), expired_html_vi: lessonsHtml_(e, 'vi'), expired_html_en: lessonsHtml_(e, 'en'),
-    portal_url: portalUrl_('tutor'), zalo_url: cfg_('ADMIN_ZALO_URL') }, { enFirst: true, kind: key, priority: 'low' });
+    portal_url: portalUrl_('tutor'), zalo_url: cfg_('ADMIN_ZALO_URL') }, { enFirst: true, kind: key, priority: 'low',
+    ref: due.map(function (x) { return 'R:' + x.booking.booking_id; }).concat(expired.map(function (x) { return 'U:' + x.booking.booking_id; })) });
 }
 function mailTutorRemindAvailability_(tutor, weekStart, deadline) {
   var dl = deadline || tutorWeekDeadline_(weekStart);

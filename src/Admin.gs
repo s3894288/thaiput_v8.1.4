@@ -163,7 +163,7 @@ function priceEditIssues_(range) {
   clearDbCache_();
   var from = range.getRow(), to = from + range.getNumRows() - 1;
   return table_('PACKAGES').all().filter(function (p) { return p._row >= from && p._row <= to && isNaN(parsePrice_(p.price_vnd)); })
-    .map(function (p) { return 'Giá gói ' + p.code + ' (dòng ' + p._row + ') đang ghi "' + p.price_vnd + '", không đọc được. Gói này tạm ẩn khỏi trang đăng ký; ghi số đồng, ví dụ 1500000.'; });
+    .map(function (p) { return 'Giá gói ' + p.code + ' (dòng ' + p._row + ') ' + priceProblem_(p.price_vnd) + '. Gói này tạm ẩn khỏi trang đăng ký và không duyệt được.'; });
 }
 
 /** Sửa tay tab CONFIG chạm tới dòng BANK_QR_IMAGE, BANK_NAME, BANK_ACCOUNT hoặc BANK_HOLDER (hoặc vùng lớn không đọc hết được) thì làm mới ảnh QR cho khách (soát 5R). Trả true nếu đã làm mới. */
@@ -533,7 +533,7 @@ function menuAddPackage(e) { requireOperator_(e);
     o.type = ask('Kiểu gói', 'DAYS = theo ngày (không giới hạn buổi, tối đa 1 buổi mỗi ngày); SESSIONS = theo số buổi').toUpperCase() || 'DAYS';
     o.days = ask('Số ngày', o.type === 'SESSIONS' ? 'Gói theo buổi: để trống (không giới hạn ngày)' : 'Ví dụ 90');
     o.sessions = ask('Số buổi tối đa', o.type === 'SESSIONS' ? 'Ví dụ 12' : 'Để trống = không giới hạn (Trial thì ghi số buổi)');
-    o.price_vnd = ask('Giá (VND)', 'Ví dụ 1500000 hoặc 1.500.000. 0 = chỉ đăng ký qua Zalo, không chọn được trên web');
+    o.price_vnd = ask('Giá (VND)', 'Số liền không dấu, ví dụ 1500000. 0 = chỉ đăng ký qua Zalo, không chọn được trên web');
     o.active = !/^(n|no|không|khong|false|0)$/i.test(ask('Đang bán?', 'Có hoặc Không (mặc định Có)'));
   } catch (x) { if (String(x.message) === 'CANCEL') { alert_('Đã huỷ, chưa thêm gói nào.'); return null; } throw x; }
   var r = addPackage_(o, adminActor_(e));

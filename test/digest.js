@@ -278,6 +278,14 @@ module.exports = function (t) {
     money.forEach(x => assert.ok(api.digestMoneyEdit_({ entity: x[0], detail: x[1], entity_id: 'X' }), 'quan trọng: ' + x.join(' ')));
     plain.forEach(x => assert.ok(!api.digestMoneyEdit_({ entity: x[0], detail: x[1], entity_id: 'X' }), 'thường: ' + x.join(' ')));
     assert.ok(api.digestMoneyEdit_({ entity: 'CONFIG', detail: 'B2 (value): "a" → "b"', entity_id: 'BANK_ACCOUNT' }) && !api.digestMoneyEdit_({ entity: 'CONFIG', detail: 'B9 (value): "a" → "b"', entity_id: 'SESSION_DAYS' }));
+    // Soát F4: cấu hình và ô gói đổi lương, ngày bù hay hạn gói là bằng chứng quyết định.
+    ['RESULT_NOTICE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_NOTICE_HOURS', 'TECH_DECIDE_HOURS', 'COMP_DAYS_PER_SESSION', 'COMP_DAYS_COUNTED', 'COMP_DAYS_TRIAL',
+      'COMP_TRIAL_MAX_DAYS', 'COMP_REOPEN_DAYS', 'CANCEL_CUTOFF_HOUR', 'TUTOR_CANCEL_DECIDE_BEFORE_HOURS', 'INACTIVE_AUTO_ACTIVATE_DAYS', 'PKG_EDITORS', 'PRICE_MIN_VND', 'PAYROLL_STATUSES'].forEach(k =>
+      assert.ok(api.digestMoneyEdit_({ entity: 'CONFIG', detail: 'B2 (value): "1" → "2"', entity_id: k }), 'quan trọng: CONFIG ' + k));
+    ['SESSION_DAYS', 'DIGEST_HOUR', 'SCHOOL_NAME', 'MAIL_FROM_NAME'].forEach(k => assert.ok(!api.digestMoneyEdit_({ entity: 'CONFIG', detail: 'B2 (value): "1" → "2"', entity_id: k }), 'thường: ' + k));
+    api.SCHEMA.STUDENT_PACKAGES.cols.forEach((col) => assert.strictEqual(api.digestMoneyEdit_({ entity: 'STUDENT_PACKAGES', detail: 'B2 (' + col + '): "1" → "2"', entity_id: 'SP00001' }),
+      ['expiry_notice_at', 'low_notice_at'].indexOf(col) === -1, 'STUDENT_PACKAGES ' + col));
+    [['BOOKINGS', 'D2 (sp_id): "a" → "b"'], ['BOOKINGS', 'B2 (student_id): "a" → "b"'], ['BOOKINGS', 'Z2 (comp_gap): "0" → "1"']].forEach(x => assert.ok(api.digestMoneyEdit_({ entity: x[0], detail: x[1], entity_id: 'X' }), x.join(' ')));
     job(c, '2026-10-12 10:00');
     c.at('2026-10-12 10:30');
     plain.forEach(x => api.logMenu_({ user: { getEmail: () => ADMIN } }, 'SHEET_EDIT', x[0], 'X', x[1]));
@@ -538,7 +546,7 @@ module.exports = function (t) {
     assert.ok(/Việc thường, không cần xử lý:/.test(m[0].htmlBody), 'việc nền đi kèm thư có lý do gửi, chỉ đếm');
     assert.ok(!/LOGIN|Đăng nhập ×/.test(m[0].htmlBody), 'đăng nhập cố ý bỏ');
     c.at('2026-10-14 15:00');
-    assert.ok(api.addPackage_({ code: 'PASS_X', name: 'Gói X', name_en: 'Pack X', type: 'DAYS', days: 30, price_vnd: 100 }, ADMIN).ok); api.clearDbCache_();
+    assert.ok(api.addPackage_({ code: 'PASS_X', name: 'Gói X', name_en: 'Pack X', type: 'DAYS', days: 30, price_vnd: 100000 }, ADMIN).ok); api.clearDbCache_();
     api.withLock_(() => {
       api.logActivity_(ADMIN, 'MARKETING_SENT', 'MARKETING_EMAILS', 'MK001', { sent: 7, failed: 1 });
       api.logActivity_(ADMIN, 'ADMIN_MARK_DONE', 'BOOKING', 'BK000123', { status: 'NOT_COMPLETED' });
