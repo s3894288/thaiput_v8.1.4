@@ -103,7 +103,8 @@ function adminMarkTutorAbsent_(bookingId, actor, opts) {
     recomputeStudentPackages_(b.student_id, actor);
     overdueSettled_(bookingId);
     logActivity_(actor, 'TUTOR_ABSENT', 'BOOKING', bookingId, prev === BOOKING_STATUS.CONFIRMED ? '' : { from: prev });
-    noteBookingAct_('TUTOR_ABSENT', b, actor, 'ghi Vắng tutor', 'marked Tutor absent');
+    var redo = RESULT_OVERWRITE_.indexOf(String(prev)) !== -1;
+    noteBookingAct_('TUTOR_ABSENT', b, actor, redo ? 'đổi kết quả từ ' + (BOOKING_STATUS_VI[prev] || prev) + ' sang Vắng tutor' : 'ghi Vắng tutor', redo ? 'changed the result from ' + (BOOKING_STATUS_EN_[prev] || prev) + ' to Tutor absent' : 'marked Tutor absent');
     return { ok: true };
   });
 }

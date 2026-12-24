@@ -363,11 +363,14 @@
       if (o.wasDeducts && !o.deducts) out.push(L('cq.deduct_back'));
       if (o.over) out.push(L('cq.over', { n: o.over }));
       out.push(o.comp ? L('cq.comp_yes') : L('cq.comp_no'));
-      if (o.wasComp && !o.comp) out.push(L('cq.comp_back'));
+      var f = o.facts;
+      if (o.wasComp && !o.comp) out.push(!f ? L('cq.comp_back') : f.back ? L('cq.comp_back') : f.kept ? L('cq.comp_kept', { n: f.kept, x: f.blockers.join(', ') }) : L('cq.comp_none'));
+      if (f && f.endFrom && f.endTo) out.push(L('cq.end', { a: T.day(f.endFrom), b: T.day(f.endTo) }));
+      if (f && f.startKept) out.push(L('cq.start_kept', { d: T.day(f.startKept) }));
     }
     if (c.key === 'TECH') out.push(L('cq.tech_next'));
     if (c.key === 'MARK_DONE') out.push(L('cq.mark_done'));
-    out.push(c.mail ? L('cq.mail.' + c.mail) : (o && o.comp && !o.wasComp ? L('cq.mail.comp') : o && !o.comp && o.wasComp ? L('cq.mail.comp_back') : L('cq.mail.none')));
+    out.push(c.mail ? L('cq.mail.' + c.mail) : (o && o.comp && !o.wasComp ? L('cq.mail.comp') : o && !o.comp && o.wasComp && (!o.facts || o.facts.back) ? L('cq.mail.comp_back') : L('cq.mail.none')));
     return out;
   }
   function choiceLabel(info, c) {
@@ -420,7 +423,7 @@
       done();
       if (!r.ok && r.reason === 'NEED_CONFIRM') {
         T.sheet('<h2>' + T.esc(L('confirm_again')) + '</h2>' + actionHead(info) + '<p class="alert warn">' + T.esc(T.m(r) || r.message) + '</p>',
-          [{ label: L('confirm_again_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false }]).then(function (yes) { if (yes) runAction(root, info, c, tutor, note, after); else if (after) after(); });
+          [{ label: L('confirm_change_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false }]).then(function (yes) { if (yes) runAction(root, info, c, tutor, note, after); else if (after) after(); });
         return;
       }
       // Đổi tutor mà không còn ai trống thì buổi bị huỷ: phải nói đúng kết quả, không chỉ "Đã xử lý".

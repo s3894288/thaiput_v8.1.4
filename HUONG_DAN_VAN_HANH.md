@@ -1040,7 +1040,7 @@ Trạng thái (`status`): `CONFIRMED` Xác nhận, `PENDING_REASSIGN` Chờ xác
 | Vấn đề kỹ thuật (admin chọn) | Tutor quên chọn, buổi lỗi kỹ thuật | `TECH_ISSUE`, rồi chọn tiếp 1 trong 3 dòng lỗi kỹ thuật ở trên |
 | Đã xử lý (giữ nguyên) | Dòng đang tô màu nhưng anh đã xem và KHÔNG muốn đổi gì (Vắng học viên, Không hoàn thành) | Không đổi trạng thái, lương hay gói. Chỉ ghi `admin_done_at` nên dòng hết màu. Không chọn được ở buổi chưa có kết quả, buổi Chờ đổi tutor, buổi kỹ thuật chưa chọn lỗi: ô sẽ báo rõ việc cần làm |
 
-3 lựa chọn "(admin chọn)" dùng cho buổi đã bắt đầu: chưa có kết quả, Không hoàn thành, hoặc **đã có kết quả mà cần đổi lại**.
+3 lựa chọn "(admin chọn)" dùng cho buổi đã bắt đầu: chưa có kết quả, Không hoàn thành, hoặc **đã có kết quả mà cần đổi lại**. Kết quả của mỗi lần chọn ghi ở `admin_note` ("Đã: ..." hoặc "Lỗi: ..."); chữ bạn đã viết ở ô đó được giữ phía sau, sau dấu `‖ Ghi chú:`.
 
 **Đổi lại kết quả đã có (từ 8.1.14).** Dùng khi học viên báo ngược với kết quả tutor đã chọn. Hỏi hai bên trước, ghi lý do vào ô ghi chú (hiện ở báo cáo lương), rồi chọn kết quả đúng. Trong Sheets phải chọn lại **cùng lựa chọn** lần nữa trong 10 phút; ô `admin_note` nói trước lương, lượt, ngày bù sẽ đổi ra sao. Tutor không sửa lại được sau đó.
 
@@ -1052,10 +1052,10 @@ Trạng thái (`status`): `CONFIRMED` Xác nhận, `PENDING_REASSIGN` Chờ xác
 | Vấn đề kỹ thuật, lỗi khách quan | Có | Trả lại | Được bù |
 | Vấn đề kỹ thuật, lỗi học viên | Có | Bị trừ | Không |
 
+* **Buổi quyết định ngày bắt đầu gói** (thường là buổi đầu): ngày bắt đầu đã chốt thì **không dời**, dù kết quả đó ghi sai và được sửa lại. Ví dụ gói 2 tuần: buổi đầu 13/10 bị ghi nhầm Vắng học viên, sửa thành Vắng tutor, buổi kế tiếp 17/10: gói vẫn tính từ 13/10 (tới 27/10 kể cả 1 ngày bù); nếu ghi đúng ngay từ đầu thì gói chạy 17/10 đến 30/10. Hộp xác nhận báo trước. Muốn trả đủ ngày: cộng số ngày thiếu (ví dụ này là 3) ở `comp_days_admin`, tab STUDENT_PACKAGES.
 * Học viên đã đặt buổi vào những ngày bù thì hệ thống không rút ngày, và báo admin (`COMP_RETRACT_BLOCKED`). Học viên đã dùng lượt được trả để đặt buổi khác thì gói vượt số lượt: hộp xác nhận nói trước, không buổi nào tự huỷ.
-* Buổi của **tháng trước**: lương tháng trước đổi theo. Báo cáo tháng này liệt kê buổi ở mục Buổi tháng trước (Phần P) để bù hoặc trừ vào kỳ này.
+* Buổi của **tháng trước**: lương tháng trước đổi theo. Báo cáo tháng này liệt kê buổi ở mục Buổi tháng trước (Phần P) để bù hoặc trừ vào kỳ này, kèm kết quả và lương lúc đầu tháng để so với payslip cũ.
 * Tutor không nhận email khi admin đổi kết quả: hãy tự báo tutor. Buổi đã huỷ không đổi bằng cách này.
- Kết quả của mỗi lần chọn ghi ở `admin_note` ("Đã: ..." hoặc "Lỗi: ..."); chữ bạn đã viết ở ô đó được giữ phía sau, sau dấu `‖ Ghi chú:`.
 
 Buổi `TECH_ISSUE` chưa chọn lỗi sau `TECH_DECIDE_HOURS` (48) giờ: hệ thống coi là lỗi tutor.
 

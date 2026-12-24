@@ -95,6 +95,8 @@ function menuReleaseBackup(e) { requireOperator_(e);
  * RELEASE_LOG_MAX_ROWS_ và đẩy bớt việc menu 1 đã làm ra khỏi RELEASE_LOG). Test I148, I149 kiểm từng khoá.
  */
 /** Chữ web mới của 8.1.12, ghi chú gộp một mục. */
+/** Chữ mới của 8.1.14: hộp đổi kết quả buổi. */
+var CHANGE_KEYS_8114_ = ['ad.confirm_change_yes', 'ad.cq.comp_kept', 'ad.cq.comp_none', 'ad.cq.deduct_back', 'ad.cq.end', 'ad.cq.mail.comp_back', 'ad.cq.over', 'ad.cq.pay_gain', 'ad.cq.start_kept', 'ad.r.CHANGE_CONFIRM'];
 var NOTICE_KEYS_8112_ = ['r.PACKAGE_PRICE_BAD', 's.notice_btn', 's.notice_expiry', 's.notice_left', 's.notice_title', 's.notice_today', 's.notice_used', 't.not_done_note', 't.not_done_title', 't.pending_cancel_note', 't.todo_top'];
 var ADMIN_PAGE_KEYS_8111_ = [
   'ad.tab_overview', 'ad.tab_report', 'ad.overview_title', 'ad.updated_at', 'ad.todo_title', 'ad.todo_none', 'ad.todo_more', 'ad.unread_other', 'ad.act_note', 'ad.act_cancelled',
@@ -393,11 +395,7 @@ var RELEASE_NOTES_ = [
         en: 'Admins can review and change the result of a lesson that already has one (set by the tutor or an admin), in any direction: Completed, Student absent, Technical issue, Tutor absent. Before, only Tutor absent was possible. Pay, lesson count and compensation days are recalculated at once. Two confirmations are required (in Sheets: pick the same choice again within 10 minutes).' }
     ],
     content: [
-      { key: 'ad.cq.pay_gain', kind: 'ADDED', vi: 'Hộp xác nhận: tutor được tính lương lại.', en: 'Confirmation box: the tutor gets paid again.' },
-      { key: 'ad.cq.deduct_back', kind: 'ADDED', vi: 'Hộp xác nhận: lượt được trả lại học viên.', en: 'Confirmation box: the lesson is returned to the student.' },
-      { key: 'ad.cq.over', kind: 'ADDED', vi: 'Hộp xác nhận: gói vượt số lượt vì học viên đã dùng lượt được trả.', en: 'Confirmation box: the package goes over its limit.' },
-      { key: 'ad.cq.mail.comp_back', kind: 'ADDED', vi: 'Hộp xác nhận: học viên nhận email khi ngày bù bị rút.', en: 'Confirmation box: the student is emailed when days are taken back.' },
-      { key: 'ad.r.CHANGE_CONFIRM', kind: 'ADDED', vi: 'Câu hỏi lại khi đổi kết quả đã có (thay câu ad.r.NEED_CONFIRM chỉ nói về Vắng tutor; ô cũ giữ nguyên, không còn dùng).', en: 'Second question when changing an existing result (replaces ad.r.NEED_CONFIRM, which stays in the sheet unused).' }
+      { keys: CHANGE_KEYS_8114_, label: 'chữ hộp đổi kết quả buổi (8.1.14)', kind: 'ADDED', vi: 'Chữ mới của hộp xác nhận khi đổi kết quả buổi (ad.cq.*, ad.confirm_change_yes, ad.r.CHANGE_CONFIRM). Hai câu cũ ad.confirm_again_yes, ad.r.NEED_CONFIRM giữ nguyên trong Sheets, không còn dùng.', en: 'New texts of the box that changes a lesson result (ad.cq.*, ad.confirm_change_yes, ad.r.CHANGE_CONFIRM). The old ad.confirm_again_yes and ad.r.NEED_CONFIRM stay in the sheet unused.' }
     ]
   }
 ];

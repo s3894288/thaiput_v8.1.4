@@ -379,7 +379,9 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
       else if (value === 'Vắng tutor' || ADMIN_RESULT_ACTIONS_[value]) {
         // Buổi đã có kết quả: đổi kết quả làm đổi lương, lượt, ngày bù, nên phải chọn lại đúng lựa chọn đó lần hai trong RESULT_CONFIRM_MIN_ phút.
         var target = ADMIN_RESULT_ACTIONS_[value] || BOOKING_STATUS.TUTOR_ABSENT, cur = table_('BOOKINGS').byId(id) || {};
-        var ck = 'TA_CONFIRM_' + id + '_' + cur.status + '_' + target, pv = Number(props_().getProperty(ck) || 0), confirmed = !!pv && getNow_().getTime() - pv <= RESULT_CONFIRM_MIN_ * 60000;
+        sec = function (v) { return Math.floor((Number(adminMs_(v)) || 0) / 1000); };
+        // Khoá mang cả giờ ghi kết quả và giờ chọn lỗi: buổi đổi gì ở giữa thì câu đã báo hết đúng, phải hỏi lại.
+        var ck = 'TA_CONFIRM_' + [id, cur.status, sec(cur.result_at), sec(cur.tech_decided_at), target].join('_'), pv = Number(props_().getProperty(ck) || 0), confirmed = !!pv && getNow_().getTime() - pv <= RESULT_CONFIRM_MIN_ * 60000;
         out = target === BOOKING_STATUS.TUTOR_ABSENT ? adminMarkTutorAbsent_(id, actor, { confirm: confirmed }) : adminSetResult_(id, actor, target, { confirm: confirmed });
         if (out.reason === 'NEED_CONFIRM') {
           props_().setProperty(ck, String(getNow_().getTime()));

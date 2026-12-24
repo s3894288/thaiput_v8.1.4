@@ -23,6 +23,12 @@ function pkgCompReady_() {
 
 function spSortKey_(sp) { var d = sp.start_date || sp.purchased_at; d = d ? new Date(d) : null; return d && !isNaN(d.getTime()) ? d.getTime() : 8640000000000000; }
 
+/** Ngày bù đã chuyển sang gói sau (COMPNEXT_<buổi>): gói nhận, số ngày, và các buổi đã đặt làm không rút lại được. */
+function compNextBlock_(rec, bks) {
+  var parts = rec.split(':'), tgt = table_('STUDENT_PACKAGES').byId(parts[0]), d = Number(parts[1]) || 0;
+  var tEnd = tgt && tgt.end_date instanceof Date ? addDays_(tgt.end_date, -d) : null;
+  return { tgt: tgt, days: d, block: tEnd ? bks.filter(function (o) { return String(o.sp_id) === String(tgt.sp_id) && o.date instanceof Date && bookingDeducts_(o) && o.date > tEnd; }).map(function (o) { return o.booking_id; }) : [] };
+}
 /**
  * Tính lại mọi gói theo ngày của một học viên (chunk 5M). Gọi trong withLock_.
  * opts.dryRun: chỉ trả danh sách thay đổi, không ghi, không gửi.
@@ -79,7 +85,7 @@ function recomputeCompFor_(sid, actor, opts) {
     var newEnd = patch && 'end_date' in patch ? (patch.end_date instanceof Date ? patch.end_date : null) : (sp0.end_date instanceof Date ? sp0.end_date : null);
     if (patch || plan.bookings.length || plan.events.length) {
       var after = { status: patch && patch.status ? patch.status : sp0.status, start: patch && 'start_date' in patch ? (patch.start_date instanceof Date ? dateKey_(patch.start_date) : '') : before.start, end: newEnd ? dateKey_(newEnd) : '' };
-      changes.push({ sp_id: sp0.sp_id, student_id: sid, before: before, after: after, events: plan.events.map(function (e) { return e.type + (e.b ? ':' + e.b.booking_id : ''); }) });
+      changes.push({ sp_id: sp0.sp_id, student_id: sid, before: before, after: after, raw: opts.dryRun ? plan.events : null, events: plan.events.map(function (e) { return e.type + (e.b ? ':' + e.b.booking_id : ''); }) });
     }
     if (oldEnd && newEnd && !sameDate_(oldEnd, newEnd)) moved.push({ sp: sp0, oldEnd: oldEnd, newEnd: newEnd });
     if (opts.dryRun) return;
@@ -89,10 +95,8 @@ function recomputeCompFor_(sid, actor, opts) {
       if (x.patch.comp_days !== '') return;
       var key = 'COMPNEXT_' + x.b.booking_id, rec = props_().getProperty(key);
       if (!rec) return;
-      var parts = rec.split(':'), tgt = t.byId(parts[0]), d = Number(parts[1]) || 0;
+      var cn = compNextBlock_(rec, bks), tgt = cn.tgt, d = cn.days, block = cn.block;
       if (!tgt || !d) { props_().deleteProperty(key); return; }
-      var tEnd = tgt.end_date instanceof Date ? addDays_(tgt.end_date, -d) : null;
-      var block = tEnd ? bks.filter(function (o) { return String(o.sp_id) === String(tgt.sp_id) && o.date instanceof Date && bookingDeducts_(o) && o.date > tEnd; }).map(function (o) { return o.booking_id; }) : [];
       if (block.length) {
         x.patch = { comp_days: 0, comp_gap: 0 };
         plan.events.push({ type: 'COMP_RETRACT_BLOCKED', b: x.b, days: d, blockers: block });

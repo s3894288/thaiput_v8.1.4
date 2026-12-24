@@ -236,6 +236,17 @@ function payrollLines_(input) {
     return hit[0] || null;
   };
 
+  /** Buổi tháng trước: kết quả và lương lúc đầu tháng này (trước lần đổi đầu tiên trong tháng), để so với payslip cũ. null khi không có nhật ký. */
+  var monthStart = function (b) {
+    var list = (logs[b.booking_id] || []).filter(function (l) { return ['ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT', 'SESSION_RESULT', 'RESULT_NOT_COMPLETED'].indexOf(l.action) !== -1; });
+    var i = list.map(function (l) { return inRange(payTime_(l.time)); }).indexOf(true);
+    if (i === -1) return null;
+    var s = list[i].action === 'TECH_FAULT' ? BOOKING_STATUS.TECH_ISSUE : payJson_(list[i].detail).from || BOOKING_STATUS.CONFIRMED;
+    var fault = '';
+    list.slice(0, i).forEach(function (l) { fault = l.action === 'TECH_FAULT' ? String(l.detail) : ''; });
+    return { status: s, paid: payUnits_(Object.assign({}, b, { status: s, tech_fault: fault, payroll_override: '' }), input.payStatuses) > 0 };
+  };
+
   var lines = [], prior = [];
   input.bookings.forEach(function (b) {
     if (!(b.date instanceof Date)) return;
@@ -243,10 +254,11 @@ function payrollLines_(input) {
     if (b.date >= from) return;
     var at = changedInMonth(b);
     if (!at) return;
+    var was = monthStart(b);
     linesOf(b).filter(function (l) { return !l.former; }).forEach(function (l) {
       l.special = true; l.flags.push('PRIOR_MONTH'); l.changedAt = at;
-      l.reasonVi = 'Buổi tháng ' + pad2_(b.date.getMonth() + 1) + '/' + b.date.getFullYear() + ' được ghi hoặc đổi lúc ' + fmtDateTime_(at) + ', kiểm lại payslip cũ. ' + l.reasonVi;
-      l.reasonEn = 'Lesson of an earlier month changed at ' + fmtDateTime_(at) + ', check the old payslip. ' + l.reasonEn;
+      l.reasonVi = 'Buổi tháng ' + pad2_(b.date.getMonth() + 1) + '/' + b.date.getFullYear() + ' được ghi hoặc đổi lúc ' + fmtDateTime_(at) + ', kiểm lại payslip cũ. ' + (was ? 'Đầu tháng này buổi đang là ' + (was.status === 'CONFIRMED' ? 'chưa có kết quả' : BOOKING_STATUS_VI[was.status] || was.status) + (was.paid ? ' (CÓ lương)' : ' (KHÔNG lương)') + '. ' : '') + l.reasonVi;
+      l.reasonEn = 'Lesson of an earlier month changed at ' + fmtDateTime_(at) + ', check the old payslip. ' + (was ? 'At the start of this month it was ' + (was.status === 'CONFIRMED' ? 'without a result' : BOOKING_STATUS_EN_[was.status] || was.status) + (was.paid ? ' (paid)' : ' (unpaid)') + '. ' : '') + l.reasonEn;
       prior.push(l);
     });
   });

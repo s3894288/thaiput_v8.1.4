@@ -193,15 +193,42 @@ function adminOverLimit_(b) {
   var limit = def ? pkgSessionLimit_(sp, def) : 0;
   return limit > 0 ? Math.max(0, spConsumingBookings_(sp, studentBookings_(b.student_id)).length + 1 - limit) : 0;
 }
+/**
+ * 8.1.14: việc SẼ xảy ra với gói khi buổi b đổi theo patch, tính thử bằng chính hàm tính gói (không ghi gì). null khi chưa có cột bù ngày.
+ *   back: ngày bù bị rút; kept, blockers: ngày bù giữ lại vì học viên đã đặt các buổi đó; endFrom, endTo: hạn gói trước và sau;
+ *   startKept: ngày bắt đầu đã chốt mà kết quả mới đáng lẽ làm đổi (luật: chốt rồi không dời).
+ */
+function adminResultFacts_(b, patch) {
+  if (!pkgCompReady_()) return null;
+  var sid = b.student_id, nb = Object.assign({}, b, patch), by = {}, id = String(b.booking_id), f = { back: 0, kept: 0, blockers: [], endFrom: '', endTo: '', startKept: '' };
+  by[sid] = studentBookings_(sid).map(function (x) { return String(x.booking_id) === id ? nb : x; });
+  (recomputeCompFor_(sid, 'DRYRUN', { dryRun: true, byStudent: by }) || []).forEach(function (c) {
+    if (String(c.sp_id) === String(b.sp_id) && c.before.end !== c.after.end) { f.endFrom = c.before.end; f.endTo = c.after.end; }
+    (c.raw || []).forEach(function (e) {
+      if (!e.b || String(e.b.booking_id) !== id) return;
+      if (e.type === 'COMP_RETRACTED') f.back = e.days;
+      if (e.type === 'COMP_RETRACT_BLOCKED') { f.kept = e.days; f.blockers = e.blockers; }
+    });
+  });
+  var rec = !bookingCompensable_(nb) && props_().getProperty('COMPNEXT_' + id), cn = rec ? compNextBlock_(rec, by[sid]) : null;
+  if (cn && cn.tgt && cn.days) { if (cn.block.length) { f.kept = cn.days; f.blockers = cn.block; } else f.back = cn.days; }
+  var sp = table_('STUDENT_PACKAGES').byId(b.sp_id), st = sp && sp.start_date_locked instanceof Date ? sp.start_date_locked : null;
+  if (st && String(sp.start_source) === 'LOCKED' && bookingAnchors_(b) !== bookingAnchors_(nb) &&
+    (bookingAnchors_(nb) ? b.date < st : String(sp.start_booking_id) === id)) f.startKept = dateKey_(st);
+  return f;
+}
 /** Các ô quyết định lương, lượt, bù khi buổi chuyển sang kết quả target. */
 function adminResultPatch_(target) { return { status: target, tech_fault: '', tech_decided_at: '', payroll_override: '' }; }
 /** Hậu quả của việc đổi kết quả, một câu tiếng Việt cho ô admin_note trong Sheets (trang web có danh sách riêng). */
 function resultChangeText_(b, target) {
-  var o = adminOutcome_(b, adminResultPatch_(target), 0, cfgList_('PAYROLL_STATUSES'));
+  var o = adminOutcome_(b, adminResultPatch_(target), 0, cfgList_('PAYROLL_STATUSES')), f = adminResultFacts_(b, adminResultPatch_(target));
+  var dm = function (k) { return k.split('-').reverse().join('/'); };
+  var lost = !f ? 'KHÔNG còn được bù' : f.back ? 'KHÔNG còn được bù, rút lại ' + f.back + ' ngày bù' : f.kept ? 'KHÔNG còn được bù nhưng GIỮ ' + f.kept + ' ngày bù vì học viên đã đặt buổi ' + f.blockers.join(', ') + ' trong những ngày đó' : 'KHÔNG còn được bù (trước đó chưa cộng ngày nào)';
   var say = function (was, now, gain, lose, yes, no) { return now === was ? (now ? yes : no) : now ? gain : lose; };
   return [say(o.wasPaid, o.paid, 'tutor ĐƯỢC tính lương', 'tutor MẤT lương buổi này', 'tutor vẫn có lương', 'tutor vẫn không lương'),
     say(o.wasDeducts, o.deducts, 'học viên BỊ trừ lượt', 'học viên được trả lại lượt', 'học viên vẫn bị trừ lượt', 'học viên vẫn không bị trừ lượt'),
-    say(o.wasComp, o.comp, 'được bù', 'KHÔNG còn được bù (rút ngày bù đã cộng)', 'vẫn được bù', 'không bù')]
+    say(o.wasComp, o.comp, 'được bù', lost, 'vẫn được bù', 'không bù')]
+    .concat(f && f.endFrom && f.endTo ? ['hạn gói ' + dm(f.endFrom) + ' thành ' + dm(f.endTo)] : [], f && f.startKept ? ['ngày bắt đầu gói ' + dm(f.startKept) + ' đã chốt, KHÔNG dời (cần thì chỉnh ở comp_days_admin)'] : [])
     .concat(o.over ? ['gói VƯỢT ' + o.over + ' buổi so với số lượt'] : [], target === 'TECH_ISSUE' ? ['sau đó chọn lỗi (tutor, học viên, khách quan)'] : []).join(', ');
 }
 
@@ -213,7 +240,7 @@ function adminBookingInfo_(b) {
     var c = { key: key }, fault = key.indexOf('FAULT_') === 0 ? key.substring(6) : '';
     var patch = ADMIN_CHOICE_STATUS_[key] ? adminResultPatch_(ADMIN_CHOICE_STATUS_[key])
       : fault ? { tech_fault: fault, tech_decided_at: now, payroll_override: fault !== TECH_FAULT.TUTOR } : null;
-    if (patch) c.out = adminOutcome_(b, patch, rate, pays);
+    if (patch) { c.out = adminOutcome_(b, patch, rate, pays); c.out.facts = adminResultFacts_(b, patch); }
     if (key === 'REASSIGN') {
       c.mail = tutors.length ? 'reassign' : 'cancel_lesson';
       if (!tutors.length) c.out = adminOutcome_(b, { status: S.CANCELLED_TUTOR }, rate, pays);

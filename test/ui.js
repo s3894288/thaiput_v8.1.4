@@ -2176,6 +2176,22 @@ t('U81', '8.1.11: xử lý ngay trên trang: chọn kết quả có hộp hậu 
   p.clean();
 });
 
+t('U86', '8.1.14: đổi lại kết quả đã có trên trang: hộp hậu quả nêu mất lương, được lương lại, trả lượt, không có ngày để rút, xác nhận lần hai; hủy ở bước hai thì không ghi', async () => {
+  const c = actFixture(), id = c.ids.done, p = await openAdmin(c);
+  const openIt = async () => { p.click('[data-day="2026-10-13"]'); await p.flush(60); p.click('[data-booking="' + id + '"]'); await p.flush(60); p.sheetBtn('Xử lý buổi này'); await p.flush(60); };
+  const redo = async (label, ok) => { p.sheetBtn(label); await p.flush(); const txt = confirmText(p); p.sheetBtn('Xác nhận'); await p.flush(120);
+    assert.ok(/Đổi kết quả sẽ đổi lương của tutor/.test(p.text('.sheet')), p.text('.sheet')); const b = p.$$('.sheet button').map(x => x.textContent.trim()); p.sheetBtn(ok ? b[0] : 'Huỷ'); await p.flush(120); return txt; };
+  await openIt();
+  let txt = await redo('Vắng tutor', false); assert.strictEqual(c.row('BOOKINGS', id).status, 'COMPLETED');
+  assert.ok(/sẽ MẤT lương/.test(txt) && /được trả lại học viên/.test(txt), txt);
+  p.click('.tab[data-tab="overview"]'); await p.flush(100); await openIt();
+  p.sheetBtn('Vắng tutor'); await p.flush(); p.sheetBtn('Xác nhận'); await p.flush(120);   // làm lại trong 10 phút: đã hỏi rồi, xác nhận này là lần hai
+  assert.strictEqual(c.row('BOOKINGS', id).status, 'TUTOR_ABSENT');
+  p.click('.tab[data-tab="overview"]'); await p.flush(100); await openIt(); txt = await redo('Hoàn thành', true);
+  assert.strictEqual(c.row('BOOKINGS', id).status, 'COMPLETED'); assert.ok(/sẽ ĐƯỢC tính lương lại/.test(txt) && /(Ngày bù đã cộng trước đó|chưa được cộng ngày bù nào)/.test(txt) && !/ad\.|undefined|\{/.test(txt), txt);
+  p.clean();
+});
+
 t('U82', '8.1.11: Vắng tutor đè lên buổi đã có kết quả cần xác nhận hai lần; chữ người dùng nhập (tên, ghi chú) không chèn được HTML ở Tổng quan, Thông báo, Báo cáo, hộp thoại', async () => {
   const c = actFixture(), ids = c.ids, XSS = '<img src=x onerror="window.__xss=1">';
   c.api.withLock_(() => {
@@ -2201,7 +2217,7 @@ t('U82', '8.1.11: Vắng tutor đè lên buổi đã có kết quả cần xác 
   p.sheetBtn('Xác nhận'); await p.flush(100);
   assert.strictEqual(c.row('BOOKINGS', ids.done).status, 'COMPLETED', 'bước một chưa đổi');
   assert.ok(/Cần xác nhận lần nữa/.test(p.text('.sheet h2')), p.text('.sheet'));
-  p.sheetBtn('Ghi đè, tutor mất lương buổi này'); await p.flush(150);
+  p.sheetBtn('Đổi kết quả'); await p.flush(150);
   assert.strictEqual(c.row('BOOKINGS', ids.done).status, 'TUTOR_ABSENT');
   p.clean();
 });
