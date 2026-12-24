@@ -83,23 +83,36 @@
 
   function lessonRow(l, extra) {
     var s = l.student || {};
-    // Chunk 5J: quá hạn chọn kết quả thì tô đỏ, ghi giờ sẽ thành Không hoàn thành.
-    if (l.overdue) extra = '<div class="alert bad overdue">' + T.t('t.overdue', { at: T.esc(l.expireAt) }) + '</div>' + (extra || '');
-    return '<div class="lesson' + (l.overdue ? ' is-overdue' : '') + '">' + whenBox(l.date, l.slot) + '<div class="body">' +
+    // Chunk 5J: quá hạn chọn kết quả thì tô đỏ, ghi giờ sẽ thành Không hoàn thành. Đang xin huỷ (8.1.12): chưa chọn được, không dọa mất lương.
+    if (l.pendingCancel) extra = '<div class="alert warn">' + T.t('t.pending_cancel_note') + '</div>' + (extra || '');
+    else if (l.overdue) extra = '<div class="alert bad overdue">' + T.t('t.overdue', { at: T.esc(l.expireAt) }) + '</div>' + (extra || '');
+    return '<div class="lesson' + (isLate(l) ? ' is-overdue' : '') + '">' + whenBox(l.date, l.slot) + '<div class="body">' +
       '<div class="spread"><b>' + T.esc(s.name) + '</b>' + (s.level ? '<span class="pill">' + T.esc(levelLabel(s.level)) + '</span>' : '') + '</div>' +
       (s.note ? '<small>' + T.esc(s.note) + '</small>' : '') + (extra || '') + '</div></div>';
   }
 
+  function isLate(l) { return l.overdue && !l.pendingCancel; }
+  /** 8.1.12 (D20): buổi vừa bị đánh dấu Không hoàn thành (không lương) trong 7 ngày, kèm cách liên hệ admin. */
+  function notDoneBox() {
+    var list = st.home.schedule.notDone || [];
+    if (!list.length) return '';
+    return '<section class="stack" id="not-done"><h3>' + T.t('t.not_done_title') + '</h3><div class="alert bad">' + T.t('t.not_done_note') + '</div><div class="card stack">' +
+      list.map(function (l) { return '<div class="lesson">' + whenBox(l.date, l.slot) + '<div class="body"><b>' + T.esc(l.student) + '</b><small class="mono">' + T.esc(l.bookingId) + '</small></div></div>'; }).join('<hr class="list-divider">') +
+      '</div>' + T.contact(st.home.contact) + '</section>';
+  }
+
   function drawSchedule(body) {
-    var up = st.home.schedule.upcoming, late = st.home.schedule.toConfirm.filter(function (l) { return l.overdue; }).length;
-    body.innerHTML = (late ? '<div class="alert bad" id="overdue-top">' + T.t('t.overdue_top', { n: late }) + ' <button class="btn btn-sm btn-primary" type="button" id="go-confirm">' + T.t('t.overdue_go') + '</button></div>' : '') +
+    var up = st.home.schedule.upcoming, todo = st.home.schedule.toConfirm, red = todo.filter(isLate).length;
+    var fresh = todo.filter(function (l) { return l.ended && !l.overdue && !l.pendingCancel; }).length;
+    var go = function (id) { return ' <button class="btn btn-sm btn-primary" type="button" id="' + id + '" data-go>' + T.t('t.overdue_go') + '</button></div>'; };
+    body.innerHTML = (red ? '<div class="alert bad" id="overdue-top">' + T.t('t.overdue_top', { n: red }) + go('go-confirm') : '') +
+      (fresh ? '<div class="alert warn" id="todo-top">' + T.t('t.todo_top', { n: fresh, notice: (st.home.rules || { notice: 24 }).notice }) + go('go-todo') : '') +
       '<section class="stack"><div class="spread"><h2>' + T.t('t.upcoming') + '</h2><small class="mono">' + T.esc(st.home.now) + '</small></div>' +
       (up.length ? '<div class="card stack">' + up.map(function (l) {
         return lessonRow(l, l.meetLink ? '<div class="row"><a class="btn btn-primary btn-sm" href="' + T.esc(T.safeUrl(l.meetLink)) + '" target="_blank" rel="noopener">' + T.t('t.open_meet') + '</a></div>' : '<small class="muted">' + (l.inviteWhen ? T.t('t.meet_pending_at', { when: T.esc(l.inviteWhen) }) : T.t('t.meet_pending')) + '</small>');
       }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.t('t.upcoming_empty') + '</div>') +
-      '</section><section class="stack"><h3>' + T.t('t.help') + '</h3>' + T.contact(st.home.contact) + '</section>';
-    var gc = T.$('#go-confirm', body);
-    if (gc) gc.onclick = function () { var b = document.querySelector('.tab[data-tab="confirm"]'); if (b) b.click(); };
+      '</section>' + notDoneBox() + '<section class="stack"><h3>' + T.t('t.help') + '</h3>' + T.contact(st.home.contact) + '</section>';
+    T.$$('[data-go]', body).forEach(function (g) { g.onclick = function () { var b = document.querySelector('.tab[data-tab="confirm"]'); if (b) b.click(); }; });
   }
 
   // ── Availability ──
@@ -262,7 +275,7 @@
         return lessonRow(l, '<div class="row" role="group">' + RES.map(function (x) {
           return '<button class="chip" type="button" aria-pressed="false" data-res="' + x[0] + '" data-id="' + T.esc(l.bookingId) + '">' + T.t(x[1]) + '</button>';
         }).join('') + '</div>');
-      }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.t('t.confirm_empty') + '</div>') + '</section>';
+      }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.t('t.confirm_empty') + '</div>') + '</section>' + notDoneBox();
     paintPicks(body);
     updateConfirmBar(root);
     T.$$('[data-res]', body).forEach(function (b) {

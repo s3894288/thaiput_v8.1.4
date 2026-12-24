@@ -335,6 +335,38 @@ function pkgSummary_(sp, def, bookings) {
   };
 }
 
+// ── 8.1.12 (D19): nhắc học viên khi sắp hết lượt hoặc sắp hết hạn ──
+
+/**
+ * Hàm thuần: gói sp (đã áp luật nối đuôi) đang ở tình trạng cần nhắc không. sps: mọi gói của học viên. limits: { low: LOW_SESSIONS_NOTICE,
+ * days: EXPIRY_NOTICE_DAYS } (-1 = tắt lý do đó). Trả { left, total, daysLeft } (left null = không nhắc theo lượt; daysLeft null = không
+ * nhắc theo hạn) hoặc null. Đã có gói khác còn dùng được sau gói này (mua sẵn) thì không nhắc.
+ */
+function pkgNotice_(sp, sps, defsByCode, bookings, today, limits) {
+  var def = defsByCode[sp.package_code], t = toMidnight_(today);
+  if (!def || sp.status === PKG_STATUS.EXPIRED || sp.status === PKG_STATUS.QUEUED) return null;
+  var end = sp.end_date instanceof Date ? toMidnight_(sp.end_date) : null;
+  if (end && end < t) return null;
+  var waiting = sps.some(function (o) {
+    var d = o !== sp && o.sp_id !== sp.sp_id && defsByCode[o.package_code];
+    if (!d || o.status === PKG_STATUS.EXPIRED || pkgUsedUp_(o, d, bookings)) return false;
+    return !(o.end_date instanceof Date) || !end || o.end_date > end;
+  });
+  if (waiting) return null;
+  var out = { left: null, total: pkgSessionLimit_(sp, def), daysLeft: null }, used = spConsumingBookings_(sp, bookings).length;
+  var low = sp.package_code === 'TRIAL' ? Math.min(1, limits.low) : limits.low;
+  if (out.total > 0 && used > 0 && limits.low >= 0 && out.total - used <= low) out.left = Math.max(0, out.total - used);
+  if (limits.days >= 0 && def.type !== 'SESSIONS' && sp.status === PKG_STATUS.ACTIVE && end && diffDays_(t, end) <= limits.days) out.daysLeft = diffDays_(t, end);
+  return out.left === null && out.daysLeft === null ? null : out;
+}
+function pkgNoticeLimits_() { return { low: Number(cfg_('LOW_SESSIONS_NOTICE')), days: Number(cfg_('EXPIRY_NOTICE_DAYS')) }; }
+/** Email có đơn gia hạn đang chờ duyệt: không nhắc gia hạn nữa (tránh chuyển khoản hai lần). Trả { email: true }. */
+function pendingRenewals_() {
+  var out = {};
+  table_('REGISTRATIONS').all().forEach(function (r) { if (!r.processed_at && r.reg_id && r.package_code !== 'TRIAL') out[String(r.email).toLowerCase()] = true; });
+  return out;
+}
+
 // ══ Chunk 5M: khoá ngày bắt đầu, bù ngày (plan/TU_VAN_BU_BUOI.md, BL40, BL42, BL46, BL47, BL48) ══
 
 function intOr0_(v) { var n = Number(v); return v === '' || v === null || v === undefined || isNaN(n) ? 0 : Math.round(n); }
@@ -418,7 +450,7 @@ function firstBookableDay_(now) {
 function compCtx_(now) {
   return { now: now, today: toMidnight_(now), F: firstBookableDay_(now), techHours: Number(cfg_('TECH_DECIDE_HOURS')),
     per: Number(cfg_('COMP_DAYS_PER_SESSION')), countedPer: Number(cfg_('COMP_DAYS_COUNTED')), trialPer: Number(cfg_('COMP_DAYS_TRIAL')), trialMax: Number(cfg_('COMP_TRIAL_MAX_DAYS')),
-    reopenDays: Number(cfg_('COMP_REOPEN_DAYS')) };
+    reopenDays: Number(cfg_('COMP_REOPEN_DAYS')), noticeDays: Number(cfg_('EXPIRY_NOTICE_DAYS')) };
 }
 
 /**
@@ -537,7 +569,9 @@ function pkgPlan_(sp, def, bookings, ctx) {
   else if (!PKG_STATUS[status]) status = end < today && !ctx.suspended ? PKG_STATUS.EXPIRED : (src === 'FIXED' && start > today ? PKG_STATUS.QUEUED : PKG_STATUS.ACTIVE);
   else if (status === PKG_STATUS.ACTIVE && src === 'FIXED' && start > today) status = PKG_STATUS.QUEUED;
   want.status = status; want.start_date = start; want.end_date = end; want.comp_days = compSum;
-  if (oldEnd && !sameDate_(oldEnd, end) && sp.expiry_notice_at) want.expiry_notice_at = '';
+  // 8.1.12: chỉ mở lại dấu nhắc hạn khi hạn mới còn từ EXPIRY_NOTICE_DAYS ngày (như cũ: nhắc lại đúng mốc). Hạn đổi nhưng vẫn trong
+  // khoảng đã nhắc thì giữ dấu, không gửi thêm thư ngay sáng hôm sau (D19).
+  if (oldEnd && !sameDate_(oldEnd, end) && sp.expiry_notice_at && diffDays_(ctx.today, end) >= ctx.noticeDays) want.expiry_notice_at = '';
   out.end = end;
   // Soát 01/11 D: ngày bắt đầu khoá sớm hơn (đổi lỗi kỹ thuật sang học viên trước khi khoá) làm buổi đã đặt rơi ra ngoài hạn: báo admin.
   var outside = mine.filter(function (b) { return (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) && (b.date > end || b.date < start); });
@@ -583,6 +617,36 @@ function pkgShiftQueued_(sp, oldEnd, newEnd) {
 var PKG_TYPES_ = ['DAYS', 'SESSIONS'];
 var PKG_CODE_RE_ = /^[A-Z0-9_]{2,20}$/;
 
+/**
+ * 8.1.12 (D18): chữ hay số ở cột price_vnd → số nguyên đồng (hàm thuần). Nhận số, "1.500.000", "1,500,000", "1500000đ", "1 500 000 VND";
+ * ô trống = 0. Sai dạng (chữ khác, số âm, số lẻ) trả NaN.
+ */
+function priceNumber_(v) {
+  if (v === '' || v === null || v === undefined) return 0;
+  if (typeof v === 'number') return v >= 0 && Math.floor(v) === v ? v : NaN;
+  var s = String(v).replace(/[\s\u00a0]/g, '').replace(/(đ|₫|vnđ|vnd)$/i, '');
+  if (s === '') return String(v).trim() === '' ? 0 : NaN;
+  if (/^\d+$/.test(s)) return Number(s);
+  return /^\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(s) ? Number(s.replace(/[.,]/g, '')) : NaN;
+}
+/**
+ * Luật giá DUY NHẤT cho mọi nơi đọc price_vnd (D18, D21): như priceNumber_, thêm: giá lớn hơn 0 mà nhỏ hơn PRICE_MIN_VND là sai dạng,
+ * vì Sheets đổi "850.000" (file kiểu Mỹ) hay "850,000" (file kiểu Việt) thành số 850 trước khi code đọc. Không tự nhân 1.000.
+ */
+function parsePrice_(v) {
+  var n = priceNumber_(v);
+  return n > 0 && n < priceMin_() ? NaN : n;
+}
+/** Mức giá tối thiểu. Số lớn hơn 0 mà dưới 1.000 là mức bị gõ có dấu ("10.000" đọc thành 10): dùng mặc định. 0 = tắt kiểm. */
+function priceMin_() { var m = Number(cfg_('PRICE_MIN_VND')); return m > 0 && m < 1000 ? DEFAULTS_.PRICE_MIN_VND : m; }
+/** Câu nói vì sao giá ở ô sai dạng (dùng cho menu 2 và toast). */
+function priceProblem_(v) {
+  var n = priceNumber_(v);
+  return n > 0 && n < priceMin_()
+    ? 'đang là ' + v + ', nhỏ hơn mức tối thiểu ' + priceMin_().toLocaleString('vi-VN') + 'đ (PRICE_MIN_VND): Sheets có thể đã hiểu "850.000" thành 850. Gõ số liền không dấu, ví dụ 850000'
+    : 'đang ghi "' + v + '": phải là số đồng từ 0 trở lên, gõ số liền không dấu, ví dụ 850000';
+}
+
 /** Lỗi của một dòng gói (hàm thuần). Trả mảng câu lỗi, rỗng là hợp lệ. */
 function packageRowErrors_(p) {
   var e = [], code = String(p.code || '').trim(), type = String(p.type || 'DAYS').trim().toUpperCase();
@@ -594,7 +658,7 @@ function packageRowErrors_(p) {
   if (type === 'DAYS' && !(Math.floor(num(p.days)) === num(p.days) && num(p.days) > 0)) e.push('gói theo ngày cần số ngày (cột days) là số nguyên lớn hơn 0');
   if (type === 'SESSIONS' && !(Math.floor(num(p.sessions)) === num(p.sessions) && num(p.sessions) > 0)) e.push('gói theo buổi cần số buổi (cột sessions) là số nguyên lớn hơn 0');
   if (p.sessions !== '' && p.sessions !== null && p.sessions !== undefined && !(num(p.sessions) >= 0)) e.push('số buổi (cột sessions) phải là số');
-  if (!(num(p.price_vnd === '' ? 0 : p.price_vnd) >= 0)) e.push('giá (cột price_vnd) phải là số từ 0 trở lên');
+  if (isNaN(parsePrice_(p.price_vnd))) e.push('giá (cột price_vnd) ' + priceProblem_(p.price_vnd));
   return e;
 }
 
@@ -635,7 +699,9 @@ function brokenPackageCodes_() {
 function addPackage_(o, actor) {
   var row = { code: String(o.code || '').trim().toUpperCase(), name: String(o.name || '').trim().substring(0, 80), name_en: String(o.name_en || '').trim().substring(0, 80),
     type: String(o.type || 'DAYS').trim().toUpperCase(), days: o.days === '' || o.days === undefined ? '' : Number(o.days),
-    sessions: o.sessions === '' || o.sessions === undefined ? '' : Number(o.sessions), price_vnd: Number(o.price_vnd || 0), active: o.active !== false };
+    sessions: o.sessions === '' || o.sessions === undefined ? '' : Number(o.sessions), price_vnd: o.price_vnd, active: o.active !== false };
+  var price = parsePrice_(o.price_vnd);
+  if (!isNaN(price)) row.price_vnd = price;
   if (row.type === 'SESSIONS' && row.days === '') row.days = '';
   var errs = packageRowErrors_(row);
   if (errs.length) return { ok: false, reason: REASONS.INVALID_INPUT, errors: errs };

@@ -285,7 +285,7 @@ module.exports = function (t) {
     c.ok(c.bookDays(b, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11])).forEach(r => assert.strictEqual(c.spOf(r.bookingId), two));
     assert.strictEqual(c.state(nx), 'QUEUED|27/10|25/11|FIXED');
 
-    c.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 1, active: true }]);
+    c.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 100000, active: true }]);
     const own = c.buy(e, 'PASS_3'); c.ok(c.bookDays(e, [1, 2]));
     const after = c.buy(e, 'PASS_1M');
     assert.strictEqual(c.state(after).split('|')[0], 'QUEUED');
@@ -513,7 +513,7 @@ module.exports = function (t) {
     assert.strictEqual(g.state(t1), 'ACTIVE|21/11|20/12|BOOKING');
     // ba gói: gói đầu được trả lượt sau khi gói giữa đã chạy sớm thì gói thứ ba vẫn nối sau hạn gói đầu, không chồng
     const h = env5s(), y = h.student();
-    h.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 1, active: true }]);
+    h.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 100000, active: true }]);
     const u1 = h.buy(y, 'PASS_3'), three = h.ok(h.bookDays(y, [1, 2, 3])), u2 = h.buy(y, 'PASS_2W');
     h.ok(h.bookDays(y, [4]));
     const u3 = h.buy(y, 'PASS_2W');
@@ -528,7 +528,7 @@ module.exports = function (t) {
     assert.strictEqual(i.state(v3), 'ACTIVE|14/11|13/12|NEXT');
     // gói giữa đã hết lượt, gói đầu còn lượt nhưng buổi của nó đặt xa: gói thứ ba không được bắt đầu sớm hơn gói đầu
     const j = env5s(), m = j.student();
-    j.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 1, active: true }]);
+    j.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 100000, active: true }]);
     const m1 = j.buy(m, 'TRIAL'), m2 = j.buy(m, 'PASS_3'), m3 = j.buy(m, 'PASS_10');
     j.cfgSet('BOOKING_HORIZON_DAYS', 60);
     j.ok(j.bookDays(m, [11, 18, 19, 20]));
@@ -592,7 +592,7 @@ module.exports = function (t) {
     const CODES = ['TRIAL', 'PASS_3', 'PASS_10', 'PASS_2W'];
     for (let run = 0; run < 240; run++) {
       const c = env5s(), { api } = c, s = c.student(), from = seed, started = new Set(), log = [];
-      c.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 1, active: true }]);
+      c.putRows('PACKAGES', [{ code: 'PASS_3', name: 'Gói 3 buổi', name_en: '3 lessons', type: 'DAYS', days: 20, sessions: 3, price_vnd: 100000, active: true }]);
       students++;
       let d = 0, owned = 0, trial = false;
       const why = (m) => 'hạt giống ' + from + ' (học viên ' + run + '): ' + m + '\n' + log.join(' ; ');

@@ -135,6 +135,12 @@ function onEditInstallable(e) { requireOperator_(e);
   if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') bumpSlotsVersion_();
   // Chunk 5I: nhật ký ghi mọi sửa tay trong Sheets (tab, ô, giá trị cũ và mới). Lỗi ghi nhật ký không chặn việc xử lý bên dưới.
   try { logSheetEdit_(e, sh, name); } catch (x) { Logger.log('Không ghi được nhật ký sửa tay: ' + x.message); }
+  // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).
+  if (name === 'PACKAGES') {
+    var bad = priceEditIssues_(e.range);
+    if (bad.length) { try { SpreadsheetApp.getActive().toast(bad.join(' · '), 'thaiput', 10); } catch (x) { } }
+    return { priceIssues: bad };
+  }
   if (name === 'STUDENT_PACKAGES') {
     var pr = null;
     try { pr = handlePackageEdit_(e, sh, adminActor_(e)); } catch (pe) { mailAdminError_('Sửa tay STUDENT_PACKAGES', (pe && pe.stack) || String(pe)); }
@@ -150,6 +156,14 @@ function onEditInstallable(e) { requireOperator_(e);
   var res = handleAdminEdit_(name, String(header), id, value, adminActor_(e), { at: editedAt });
   if (res && res.message) { try { SpreadsheetApp.getActive().toast(res.message, 'thaiput', 8); } catch (x) { } }
   return res;
+}
+
+/** Câu báo cho các dòng PACKAGES trong vùng vừa sửa có giá sai dạng ([] nếu ổn). */
+function priceEditIssues_(range) {
+  clearDbCache_();
+  var from = range.getRow(), to = from + range.getNumRows() - 1;
+  return table_('PACKAGES').all().filter(function (p) { return p._row >= from && p._row <= to && isNaN(parsePrice_(p.price_vnd)); })
+    .map(function (p) { return 'Giá gói ' + p.code + ' (dòng ' + p._row + ') ' + priceProblem_(p.price_vnd) + '. Gói này tạm ẩn khỏi trang đăng ký và không duyệt được.'; });
 }
 
 /** Sửa tay tab CONFIG chạm tới dòng BANK_QR_IMAGE, BANK_NAME, BANK_ACCOUNT hoặc BANK_HOLDER (hoặc vùng lớn không đọc hết được) thì làm mới ảnh QR cho khách (soát 5R). Trả true nếu đã làm mới. */
@@ -519,7 +533,7 @@ function menuAddPackage(e) { requireOperator_(e);
     o.type = ask('Kiểu gói', 'DAYS = theo ngày (không giới hạn buổi, tối đa 1 buổi mỗi ngày); SESSIONS = theo số buổi').toUpperCase() || 'DAYS';
     o.days = ask('Số ngày', o.type === 'SESSIONS' ? 'Gói theo buổi: để trống (không giới hạn ngày)' : 'Ví dụ 90');
     o.sessions = ask('Số buổi tối đa', o.type === 'SESSIONS' ? 'Ví dụ 12' : 'Để trống = không giới hạn (Trial thì ghi số buổi)');
-    o.price_vnd = ask('Giá (VND)', 'Số, không dấu chấm. 0 = chỉ đăng ký qua Zalo, không chọn được trên web').replace(/[.,\s]/g, '');
+    o.price_vnd = ask('Giá (VND)', 'Số liền không dấu, ví dụ 1500000. 0 = chỉ đăng ký qua Zalo, không chọn được trên web');
     o.active = !/^(n|no|không|khong|false|0)$/i.test(ask('Đang bán?', 'Có hoặc Không (mặc định Có)'));
   } catch (x) { if (String(x.message) === 'CANCEL') { alert_('Đã huỷ, chưa thêm gói nào.'); return null; } throw x; }
   var r = addPackage_(o, adminActor_(e));

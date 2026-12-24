@@ -1,8 +1,14 @@
-# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.11)
+# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.12)
 
-*Cập nhật 24/12/2026 (bản 8.1.11). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
+*Cập nhật 24/12/2026 (bản 8.1.12). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
 
-## Thay đổi so với bản trước (8.1.11, 24/12/2026)
+## Thay đổi so với bản trước (8.1.12, 24/12/2026)
+
+* **Mục 3E mới:** nâng 8.1.11 lên 8.1.12 và nâng thẳng 8.1.9 lên 8.1.12 (kèm cấp quyền).
+* **Danh sách kiểm STAGING cho cả 8.1.10, 8.1.11, 8.1.12 gộp một nơi ở mục 3E.5.** Danh sách ở mục 3D.3 đã chuyển vào đó.
+* Bản 8.1.12 không thêm quyền; thêm 3 cột (dấu đã gửi thư nhắc), 3 ô CONFIG, 5 mẫu email.
+
+## Thay đổi của bản 8.1.11
 
 * **Mục 3D mới:** nâng 8.1.10 lên 8.1.11 (trang quản trị mới, email tổng hợp trưa và tối, báo cáo lương theo buổi) kèm danh sách kiểm STAGING từng bước. Không thêm quyền, không thêm cột, tab dữ liệu.
 
@@ -322,7 +328,68 @@ Bản 8.1.11 gồm: **trang quản trị mới** (Tổng quan, Thông báo, Báo
 
 Email tổng hợp đầu tiên chỉ gồm sự kiện sau email tổng hợp cũ (không quá 24 giờ).
 
-### 3D.3 Danh sách kiểm STAGING (làm theo đúng thứ tự, đạt hết mới báo "STAGING xanh")
+### 3D.3 Danh sách kiểm STAGING
+
+Đã chuyển vào mục 3E.5 (gộp 8.1.10 đến 8.1.12).
+
+### 3D.4 Quay lại 8.1.10
+
+Chọn lại phiên bản triển khai cũ, dán lại code 8.1.10, **Lưu**. Dòng và tab thêm không phải xoá (bản cũ bỏ qua). Email tổng hợp trở lại một lượt lúc 21:00, chỉ gồm kênh DIGEST chưa gửi.
+
+## 3E. Nâng lên 8.1.12 (từ 8.1.11 khoảng 20 phút; kiểm STAGING khoảng 90 phút)
+
+Bản 8.1.12 gồm: email tổng hợp mỗi mốc một email, chỉ việc quan trọng; menu 1 dựng lại báo cáo, `REPORT_PAYROLL` trình bày để làm payslip; giá gói gõ kiểu nào cũng đọc được; nhắc học viên sắp hết lượt, sắp hết hạn; nhắc tutor ghi kết quả sau 24 giờ và báo buổi không lương; sửa chữ đậm quanh biến trong email. **Mức độ đã kiểm:** bộ mô phỏng Node và ảnh chụp Chromium; **chưa chạy trên Google thật**, dán STAGING trước.
+
+### 3E.1 Từ 8.1.11: làm theo thứ tự
+
+1. Menu **thaiput → Cập nhật phiên bản → Phát hành: sao lưu ngay**; chạy **2. Kiểm tra hệ thống**, ghi lại dòng LỖI đang có.
+2. Ghi lại (chụp) tab `REPORT_MONTH` tháng đang hiện để đối chiếu.
+3. Dán `Code.gs` (dòng 2 ghi `THAIPUT v8.1.12`), `Index.html`; `appsscript.json` không đổi. **Lưu**.
+4. Sheets **F5**, chạy **menu 1** (hộp thoại có dòng sao lưu 8.1.11 sang 8.1.12 và dòng "Dựng lại báo cáo tháng ..."), rồi **menu 2**.
+5. **Triển khai → Quản lý các lần triển khai → bút chì → Phiên bản mới** `8.1.12`.
+
+Menu 1 phải chạy ngay sau khi dán: trước đó thư nhắc tutor và nhắc sắp hết lượt chưa gửi (thiếu cột dấu đã gửi); nhắc sắp hết hạn vẫn gửi.
+
+### 3E.2 Database đổi những gì (đo trên bản database thử 8.1.11, chạy menu 1 thật của 8.1.12)
+
+| Loại | Nội dung |
+|---|---|
+| Thêm cột (3), dòng cũ để trống | STUDENT_PACKAGES `low_notice_at`; BOOKINGS `result_mail_at`, `unpaid_mail_at` |
+| Thêm CONFIG | `DIGEST_ROUTINE_EVENTS`, `LOW_SESSIONS_NOTICE`, `PRICE_MIN_VND` |
+| Thêm CONTENT | 11 dòng (`s.notice_*`, `t.todo_top`, `t.pending_cancel_note`, `t.not_done_*`, `r.PACKAGE_PRICE_BAD`) |
+| Thêm EMAIL_TEMPLATES | `LESSONS_LOW`, `LESSONS_LOW_EXPIRY`, `TUTOR_RESULT_DUE`, `TUTOR_RESULT_EXPIRED`, `TUTOR_RESULT_BOTH` |
+| Tab báo cáo | `REPORT_MONTH`, `REPORT_PAYROLL` được ghi lại (không phải tab dữ liệu) |
+| Thêm như mọi lần nâng | Nhật ký, 1 thông báo, 1 email tóm tắt, RELEASE_LOG, META |
+| Không đổi | Mọi ô cũ của mọi tab dữ liệu |
+| Sau đó, khi chạy | Gói đang trong `EXPIRY_NOTICE_DAYS` chưa từng được nhắc, gói còn ít lượt: mỗi gói một thư ở sáng hôm sau. Buổi quá 24 giờ chưa có kết quả: tutor nhận một thư ở giờ kế tiếp. Buổi vừa thành Không hoàn thành trong 48 giờ qua: tutor nhận một thư |
+
+### 3E.3 Nâng thẳng 8.1.9 lên 8.1.12 (khoảng 40 phút)
+
+Menu 1 cộng dồn mọi thay đổi, không dừng ở 8.1.10, 8.1.11.
+
+1. Làm mục 3B.0 (chuẩn bị), với file 8.1.12: `Code.gs`, `Index.html` và **`appsscript.json`** (8.1.10 thêm quyền `script.external_request`).
+2. Bảo trì chỉ xem. Dán cả ba file, **Lưu** từng file. F5.
+3. **Cấp quyền trước mọi việc khác:** chạy **menu 1** bằng tài khoản chạy hệ thống; Google hỏi quyền mới: **Cho phép** rồi chạy lại menu 1. Chưa cấp quyền thì trang web và job có thể ngừng chạy.
+4. Menu 2 không có LỖI. Triển khai **Phiên bản mới** `8.1.12`. Tắt bảo trì.
+5. Đặt giá gói mới theo `HUONG_DAN_VAN_HANH.md` mục K3. Kiểm theo 3E.5.
+
+**Database đổi:** cộng danh sách ở 3B.2, 3D.2 và 3E.2. Từ 8.1.10 lên thẳng 8.1.12: dán `Code.gs`, `Index.html`, chạy menu 1, menu 2, triển khai (quyền đã cấp ở 8.1.10).
+
+### 3E.4 Quay lại 8.1.11
+
+Chọn lại phiên bản triển khai cũ, dán lại code 8.1.11, **Lưu**. Cột, dòng thêm không phải xoá (bản cũ bỏ qua). Tab báo cáo bản cũ ghi lại theo kiểu cũ khi chạy menu Báo cáo; định dạng cột và bộ lọc còn lại trên tab có thể phải bỏ tay.
+
+### 3E.5 Danh sách kiểm STAGING cho 8.1.10, 8.1.11, 8.1.12 (đạt hết mới báo "STAGING xanh")
+
+**Phần 1. Gói, lịch tutor, gửi thư (từ 8.1.10)**
+
+1. PACKAGES có `PASS_10`, `PASS_20`; CONFIG `TUTOR_DEADLINE_AT` là `SAT 15` (trừ khi admin đã tự chỉnh).
+2. Trang quản trị → **Tutor** → một tutor: có mục **Lịch dạy**, mở và đóng được một giờ.
+3. Trang tutor sau hạn: tuần kế tiếp báo đã chốt.
+4. Học viên có gói mua sẵn đang chờ mà gói trước đã hết lượt: trang báo gói bắt đầu từ buổi đầu đặt bằng gói đó.
+5. **Email → Kiểm tra gửi email**: thư tới, đường gửi `GMAILAPP`.
+
+**Phần 2. Trang quản trị, báo cáo, email tổng hợp (từ 8.1.11, đã cập nhật theo 8.1.12)**
 
 Cần: trang quản trị (đăng nhập email admin), file Sheets STAGING, 2 hộp thư học viên thử và 2 hộp thư tutor thử. "Menu" là menu **thaiput** trong Sheets. Mốc giờ: gọi **hôm nay** là N.
 
@@ -366,12 +433,16 @@ Cần: trang quản trị (đăng nhập email admin), file Sheets STAGING, 2 h�
 
 **H. Email tổng hợp**
 
-17. **Bật giả lập thời gian** ngày N+3 lúc 23:00, menu **Test (chỉ STAGING) → Chạy hourlyJob**. Mong đợi: hộp thư `ADMIN_EMAIL` có email `[Tổng hợp ...` gồm **Việc cần xử lý**, **Số liệu**, **Hoạt động khác** (dòng "Sửa tay trong Sheets · tab BOOKINGS") và các sự kiện ở bước C đến F; bấm vài link mã BK tới đúng dòng. Trigger hằng giờ cũng chạy theo giờ giả lập nên có thể đã gửi một phần từ trước: xét **gộp các email tổng hợp** nhận được trong lúc kiểm, mỗi sự kiện chỉ nằm ở một email. Chạy lại **Chạy hourlyJob**: không có thêm email.
-18. Menu **Test (chỉ STAGING) → Tắt giả lập thời gian**. Chạy menu **thaiput → Báo cáo → Báo cáo tháng trước**, đối chiếu 12 cột cũ của bảng tổng với bản chụp ở 3D.1 bước 2: giống nhau. Chạy **2. Kiểm tra hệ thống**: không có LỖI mới so với bước 3D.1.1. Trên STAGING, các ngày đã giả lập (N+1 đến N+3) có thể không gửi lại email tổng hợp khi tới ngày thật: đúng, vì lượt đó đã được đánh dấu.
+17. **Bật giả lập thời gian** ngày N+3 lúc 23:00, menu **Test (chỉ STAGING) → Chạy hourlyJob**. Mong đợi: hộp thư `ADMIN_EMAIL` có **một** email `[Tổng hợp tối ...`, đầu thư ghi "Sự kiện từ sau ... 12:00 đến ... 21:00", gồm **Việc cần xử lý**, **Số liệu**, **Hoạt động khác** (dòng "Sửa tay ảnh hưởng tiền, lương · tab BOOKINGS"), các sự kiện quan trọng ở bước C đến F và một dòng **Việc thường, không cần xử lý** (đặt buổi không được liệt kê riêng). Việc ghi sau 21:00 giả lập nằm ở email trưa hôm sau. Bấm vài link mã BK tới đúng dòng. Chạy lại **Chạy hourlyJob**: không có thêm email. Mở email trên Gmail web và điện thoại: **không có dòng "[Thư bị cắt bớt]"** (Message clipped).
+18. Menu **Test (chỉ STAGING) → Tắt giả lập thời gian**. Chạy menu **thaiput → Báo cáo → Báo cáo tháng trước**, đối chiếu 12 cột cũ của bảng tổng với bản chụp trước khi nâng (3E.1 bước 2): giống nhau. Chạy **2. Kiểm tra hệ thống**: không có LỖI mới so với bước 3E.1 mục 1. Trên STAGING, các ngày đã giả lập (N+1 đến N+3) có thể không gửi lại email tổng hợp khi tới ngày thật: đúng, vì lượt đó đã được đánh dấu.
 
-### 3D.4 Quay lại 8.1.10
+**Phần 3. Việc mới của 8.1.12**
 
-Chọn lại phiên bản triển khai cũ, dán lại code 8.1.10, **Lưu**. Dòng và tab thêm không phải xoá (bản cũ bỏ qua). Email tổng hợp trở lại một lượt lúc 21:00, chỉ gồm kênh DIGEST chưa gửi.
+19. **Giá gói:** tab PACKAGES, gõ số liền `850000` vào `price_vnd` của `PASS_10`, mở lại trang đăng ký: hiện `850.000đ`. Gõ `850.000`: **hoặc** trang hiện đúng `850.000đ` (file kiểu Việt), **hoặc** có thông báo nổi, gói biến mất khỏi trang và menu 2 báo LỖI (file kiểu Mỹ); không bao giờ hiện `850đ`. Thử tiếp `850,000`: cùng yêu cầu. Gõ `hai triệu`: thông báo nổi, gói ẩn. Ghi lại giá đúng bằng số liền, và ghi lại ngôn ngữ của file (Tệp → Cài đặt → Ngôn ngữ).
+20. **Báo cáo:** tab `REPORT_PAYROLL` có khối TÓM TẮT mỗi tutor, cột tiền hiện dạng `100.000đ`, dòng tiêu đề đứng yên khi cuộn, bộ lọc lọc được theo `Mã tutor` và `Cần đối chiếu`, màu xanh, xám, vàng. Chạy **menu 1** hai lần: không lỗi bộ lọc, giữ đúng tháng. (Định dạng và bộ lọc mới chỉ kiểm trong mô phỏng: xem kỹ ở bước này.)
+21. **Nhắc học viên:** chọn học viên thử có gói còn đúng 3 lượt, đặt thêm 1 buổi (còn 2). Menu **Test → Chạy dailyJob**: học viên nhận một thư, chữ đậm hiện đúng (không có dấu `**`); trang học viên có khung vàng và nút **Gia hạn**. Chạy lại **dailyJob**: không có thư thứ hai.
+22. **Nhắc tutor:** đặt thay một buổi ngày mai cho học viên thử. Bật giả lập thời gian 1 giờ sau buổi đó: trang tutor có khung vàng. Giả lập 25 giờ sau: **Chạy hourlyJob**, tutor nhận một thư có giờ cụ thể; trang tutor tô đỏ cùng giờ đó. Giả lập quá giờ đó: **Chạy hourlyJob**, buổi thành Không hoàn thành, tutor nhận thư "không tính lương", trang tutor liệt kê buổi ở "Không tính lương trong 7 ngày qua". Chạy lại: không có thư lặp.
+23. Tắt giả lập thời gian, menu 2 không có LỖI mới.
 
 ## 4. Quay lui khi bản mới có lỗi
 

@@ -331,10 +331,13 @@ function hourlyJob(e) { requireOperator_(e);
     var metrics = 0; try { metrics = flushMetricsInLock_(); } catch (me) { Logger.log('Ghi số đo lỗi: ' + me.message); }
     // 8.1.11: email tổng hợp sau mọi bước trên để thấy cả sự kiện và việc chờ vừa sinh trong lượt này (giờ lấy lại, không dùng now đầu job).
     var digest = null; try { digest = digestInLock_(getNow_(), logQueued); } catch (de) { Logger.log('Email tổng hợp lỗi: ' + de.message); mailAdminError_('Email tổng hợp (hourlyJob)', (de && de.stack) || String(de)); }
+    // 8.1.12 (D20): thư nhắc tutor ghi kết quả và thư báo buổi vừa không lương. SAU email tổng hợp: lúc tổng hợp đọc dấu gửi, mọi dấu
+    // đều của lượt trước (đã gửi xong hoặc đã bỏ dấu), không phải việc vừa nhận của lượt này (soát F5).
+    var resultMail = 0; try { resultMail = tutorResultMailInLock_(now); } catch (rm) { Logger.log('Nhắc tutor ghi kết quả lỗi: ' + rm.message); mailAdminError_('Nhắc tutor ghi kết quả (hourlyJob)', (rm && rm.stack) || String(rm)); }
     // Chunk 5G: dọn khoá DONE_ cũ hơn 7 ngày (soát R1 L8, R2 T23); dọn lần bỏ dòng dở (purgeRows_ bị cắt).
     onceAfterHour_('PROPCLEAN', 3, now, function () { return cleanDoneProps_(now); });
 
-    return { rejected: rejected, completed: completed, stuck: stuck, packages: heal, morning: morning, noAvailability: noAvail, tutorRemind: tutorRemind, digest: digest, authPurged: authPurged, revoked: revoked, issues: issues, metrics: metrics, calendarNight: night };
+    return { rejected: rejected, completed: completed, resultMail: resultMail, stuck: stuck, packages: heal, morning: morning, noAvailability: noAvail, tutorRemind: tutorRemind, digest: digest, authPurged: authPurged, revoked: revoked, issues: issues, metrics: metrics, calendarNight: night };
   });
   if (res) forgetLogQueue_(logQueued);   // dữ liệu đã ghi khi ra khỏi khoá: mới xoá hàng chờ nhật ký
   if (res && res.revoked) { forgetSessions_(res.revoked.hashes, res.revoked.users); res.revoked = res.revoked.hashes.length; }
@@ -343,11 +346,55 @@ function hourlyJob(e) { requireOperator_(e);
   return res;
 }
 
-/** 06:00 hằng ngày: chuyển trạng thái gói, email sắp hết hạn (câu 3, 6, 41). */
+/**
+ * 8.1.12 (D19): nhắc học viên sắp hết lượt, sắp hết hạn (pkgNotice_). Mỗi gói mỗi lý do một email, hai lý do cùng lúc gộp một thư. Dấu đã
+ * gửi ở low_notice_at, expiry_notice_at của STUDENT_PACKAGES (bền). Trong khoá chỉ chọn và đánh dấu, gửi sau khi nhả khoá (luật 5: ngày
+ * nâng cấp có thể có nhiều thư); gửi hỏng thì bỏ dấu để sáng sau gửi lại. Gọi trong withLock_. Trả số thư đưa đi gửi.
+ */
+function studentNoticesInLock_(now, defs, byStudent) {
+  var t = table_('STUDENT_PACKAGES'), limits = pkgNoticeLimits_(), pending = pendingRenewals_(), hasLow = 'low_notice_at' in t.colIndex, per = {}, jobs = [];
+  t.all().forEach(function (sp) { (per[sp.student_id] = per[sp.student_id] || []).push(sp); });
+  Object.keys(per).forEach(function (sid) {
+    var user = userById_(sid);
+    if (!user || user.status !== USER_STATUS.ACTIVE || !user.email || pending[String(user.email).toLowerCase()]) return;
+    per[sid].forEach(function (sp) {
+      var n = pkgNotice_(sp, per[sid], defs, byStudent[sid] || [], now, limits);
+      if (!n) return;
+      var low = n.left !== null && hasLow && !sp.low_notice_at, expiry = n.daysLeft !== null && !sp.expiry_notice_at;
+      var key = low && expiry ? 'LESSONS_LOW_EXPIRY' : low ? 'LESSONS_LOW' : expiry ? 'EXPIRY_SOON' : '';
+      var tpl = key && emailTemplate_(key);
+      if (!tpl || !tpl.active) return;   // admin tắt mẫu: không đánh dấu, không thử gửi
+      var patch = {};
+      if (low) patch.low_notice_at = getNow_();
+      if (expiry) patch.expiry_notice_at = getNow_();
+      t.update(sp, patch);
+      jobs.push({ user: user, sp: sp, def: defs[sp.package_code], n: n, key: key, patch: patch });
+    });
+  });
+  if (jobs.length) afterLock_(function () {
+    var failed = [];
+    jobs.forEach(function (j) {
+      var ok = false;
+      try { ok = mailPackageNotice_(j.key, j.user, j.sp, j.def, j.n); } catch (e) { afterLockError_(e); }
+      if (!ok) failed.push(j);
+    });
+    if (failed.length) deferWrite_(function () {
+      var tb = table_('STUDENT_PACKAGES');
+      failed.forEach(function (j) {
+        var r = tb.byId(j.sp.sp_id), undo = {};
+        Object.keys(j.patch).forEach(function (k) { undo[k] = ''; });
+        if (r) tb.update(r, undo);
+      });
+    });
+  });
+  return jobs.length;
+}
+
+/** 06:00 hằng ngày: chuyển trạng thái gói, email nhắc sắp hết lượt, sắp hết hạn (câu 3, 6, 41; D19). */
 function dailyJob(e) { requireOperator_(e);
   return runJob_('dailyJob', function () {
     var today = toMidnight_(getNow_()), defs = pkgDefs_(), t = table_('STUDENT_PACKAGES'), bks = table_('BOOKINGS').all();
-    var autoDays = cfg_('INACTIVE_AUTO_ACTIVATE_DAYS'), notice = cfg_('EXPIRY_NOTICE_DAYS'), changed = 0, mailed = 0;
+    var autoDays = cfg_('INACTIVE_AUTO_ACTIVATE_DAYS'), changed = 0, mailed = 0;
     // Chunk 5M: học viên đang tạm khoá thì gói không đổi trạng thái (không hết hạn khi đang khoá).
     var suspended = {}; table_('USERS').all().forEach(function (u) { if (u.status === USER_STATUS.SUSPENDED) suspended[u.user_id] = true; });
     var byStudent = {}; bks.forEach(function (b) { (byStudent[b.student_id] = byStudent[b.student_id] || []).push(b); });
@@ -361,11 +408,8 @@ function dailyJob(e) { requireOperator_(e);
       var patch = pkgDailyTransition_(sp, def, mine, today, autoDays, { suspended: !!suspended[sp.student_id], next: pkgNextWait_(sp, studentPackages_(sp.student_id), defs, mine, today) });
       // Gói mua sau một gói vừa tự kích hoạt về nối đuôi ngay, không cùng tự chạy.
       if (patch) { var was = String(sp.status); t.update(sp, patch); changed++; logActivity_('SYSTEM', 'PACKAGE_' + patch.status, 'STUDENT_PACKAGE', sp.sp_id, ''); notePackage_(sp, was, false, 'SYSTEM'); pkgChainSync_(sp.student_id, 'SYSTEM', mine); }
-      if (sp.status === PKG_STATUS.ACTIVE && def.type !== 'SESSIONS' && sp.end_date && !sp.expiry_notice_at && diffDays_(today, sp.end_date) === notice) {
-        var hasNext = t.filter(function (o) { return o.student_id === sp.student_id && (o.status === PKG_STATUS.QUEUED || (o.status === PKG_STATUS.INACTIVE && o.start_source === 'NEXT')); }).length > 0;
-        if (!hasNext && mailExpirySoon_(userById_(sp.student_id), sp, def)) { t.update(sp, { expiry_notice_at: getNow_() }); mailed++; }
-      }
     });
+    mailed = studentNoticesInLock_(getNow_(), defs, byStudent);
     return { changed: changed, mailed: mailed };
   });
 }

@@ -448,12 +448,24 @@ function studentHomeData_(u, opts) {
         profile: { name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
         packages: sps.map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, bks); }),
         weekBanner: studentWeekBanner_(u, sps, now, slots),
+        notices: studentNotices_(u, sps, defs, bks, now),
         upcoming: upcoming, history: history.slice(0, 50), contact: contactInfo_(), now: fmtDateTime_(now),
         rules: { bookingLeadHours: bookingLeadHours_(), cutoffHour: cfg_('BOOKING_CUTOFF_HOUR'), cancelHour: cfg_('CANCEL_CUTOFF_HOUR') },
         // Chunk 5F: mở cổng kèm luôn slot 14 ngày (1 lượt gọi thay vì 2; BOOKINGS đã đọc ở trên nên không đọc lại).
         slots: slots
     };
   }
+}
+
+/** 8.1.12 (D19): khung nhắc đầu trang học viên: gói còn ít lượt hoặc sắp hết hạn; mất khi có gói mới, đơn gia hạn chờ duyệt, hay không còn đúng. */
+function studentNotices_(u, sps, defs, bks, now) {
+  if (u.status !== USER_STATUS.ACTIVE) return [];
+  var limits = pkgNoticeLimits_(), out = [];
+  sps.forEach(function (sp) {
+    var n = pkgNotice_(sp, sps, defs, bks, now, limits), d = defs[sp.package_code];
+    if (n) out.push({ name: d.name || d.code, nameEn: d.name_en || d.name || d.code, left: n.left, total: n.total, daysLeft: n.daysLeft, end: sp.end_date ? dateKey_(sp.end_date) : '' });
+  });
+  return out.length && pendingRenewals_()[String(u.email).toLowerCase()] ? [] : out;
 }
 
 /**

@@ -94,6 +94,8 @@ function menuReleaseBackup(e) { requireOperator_(e);
  * Chữ mới của trang quản trị 8.1.11: một mục ghi chú và một dòng số đo cho cả nhóm (148 dòng giống nhau làm bản tóm tắt vượt
  * RELEASE_LOG_MAX_ROWS_ và đẩy bớt việc menu 1 đã làm ra khỏi RELEASE_LOG). Test I148, I149 kiểm từng khoá.
  */
+/** Chữ web mới của 8.1.12, ghi chú gộp một mục. */
+var NOTICE_KEYS_8112_ = ['r.PACKAGE_PRICE_BAD', 's.notice_btn', 's.notice_expiry', 's.notice_left', 's.notice_title', 's.notice_today', 's.notice_used', 't.not_done_note', 't.not_done_title', 't.pending_cancel_note', 't.todo_top'];
 var ADMIN_PAGE_KEYS_8111_ = [
   'ad.tab_overview', 'ad.tab_report', 'ad.overview_title', 'ad.updated_at', 'ad.todo_title', 'ad.todo_none', 'ad.todo_more', 'ad.unread_other', 'ad.act_note', 'ad.act_cancelled',
   'ad.task.REGISTRATION', 'ad.task.TUTOR_CANCEL', 'ad.task.STUCK', 'ad.task.TECH', 'ad.task.WAITING', 'ad.task.NOT_COMPLETED', 'ad.do.REGISTRATION', 'ad.do.TUTOR_CANCEL',
@@ -346,6 +348,36 @@ var RELEASE_NOTES_ = [
     ],
     admin: [
       { vi: 'Sau menu 1: triển khai phiên bản web mới. Muốn đổi hay tắt giờ email tổng hợp thì sửa DIGEST_NOON_HOUR, DIGEST_HOUR ở tab CONFIG. Email tổng hợp kèm cả thông báo chưa đọc: đã xử lý hết thì bấm "Đã đọc hết" ở trang quản trị.', en: 'After menu 1: deploy a new web version. Change or turn off the summary hours with DIGEST_NOON_HOUR and DIGEST_HOUR in CONFIG. The summary also lists unread notices: once handled, press "mark all read" on the admin page.' }
+    ]
+  },
+  { version: '8.1.12', date: '24/12/2026',
+    users: [
+      { vi: 'Email tổng hợp chỉ gửi admin, mỗi mốc đúng một email: trưa gồm sau 21:00 hôm trước đến 12:00, tối gồm sau 12:00 đến 21:00 (cắt đúng ở giờ, không theo lúc job chạy). Chỉ liệt kê việc quan trọng và việc cần xử lý; việc thường gộp một dòng đếm, một mình không gửi thư; quá dài thì rút gọn và ghi rõ còn bao nhiêu sự kiện, không chia nhiều email.', en: 'The admin summary is admin only, exactly one email per slot: noon covers after 21:00 the day before up to 12:00, evening after 12:00 up to 21:00 (cut at the hour, not at the run time). Only important events and open tasks are listed; routine ones are one counted line and never send an email alone; long mails are shortened and say how many events are left, never split.' },
+      { vi: 'Menu 1 dựng lại REPORT_MONTH và REPORT_PAYROLL. Bảng lương có khối tóm tắt đầu mỗi tutor, định dạng tiền, tô màu có lương, không lương, cần đối chiếu, bộ lọc, dòng tiêu đề cố định. Số liệu và luật lương không đổi. Giá gói nên gõ số liền (850000). Chữ như 1500000đ vẫn đọc được. Giá ghi sai dạng, hoặc lớn hơn 0 mà nhỏ hơn PRICE_MIN_VND (Sheets đã hiểu 850.000 thành 850), thì gói tạm ẩn, không duyệt được, có toast và menu 2 báo.', en: 'Menu 1 rebuilds REPORT_MONTH and REPORT_PAYROLL. The payroll tab has a summary block per tutor, money format, colours for paid, unpaid and to check, a filter and frozen headers. Figures and pay rules are unchanged. Type package prices as plain digits (850000). Text such as 1500000đ is still read. An unreadable price, or one above 0 but below PRICE_MIN_VND (Sheets read 850.000 as 850), hides the package, blocks approval and is reported by a toast and menu 2.' },
+      { vi: 'Học viên được nhắc (email và khung trên trang) khi gói còn LOW_SESSIONS_NOTICE lượt (Trial: 1) hoặc còn EXPIRY_NOTICE_DAYS ngày, mỗi gói mỗi lý do một email, không nhắc khi đã mua gói tiếp. Tutor được email sau RESULT_NOTICE_AFTER_HOURS giờ chưa ghi kết quả (kèm giờ sẽ thành Không hoàn thành) và email khi buổi thành không lương; trang tutor có khung nhắc ngay khi xong buổi và danh sách buổi không lương 7 ngày qua. Luật lương và mốc 48 giờ không đổi.', en: 'Students are reminded (email and a box on their page) when LOW_SESSIONS_NOTICE lessons are left (Trial: 1) or EXPIRY_NOTICE_DAYS days remain, once per package and reason, not when the next package is already bought. Tutors get an email after RESULT_NOTICE_AFTER_HOURS without a result (with the time it becomes Not completed) and another when a lesson becomes unpaid; the tutor page shows a box as soon as a lesson ends and lists unpaid lessons of the last 7 days. Pay rules and the 48 hour mark are unchanged.' }
+    ],
+    config: [
+      { key: 'DIGEST_ROUTINE_EVENTS', kind: 'ADDED', value: 'BOOKED,RESULT_COMPLETED,AUTO_COMPLETED,PACKAGE_STATUS,CALENDAR_NIGHTLY,RELEASE_NOTES', vi: 'Loại thông báo là việc thường: email tổng hợp chỉ đếm gộp, một mình không gửi. Mức Khẩn, Cần xử lý luôn được liệt kê. Ghi - để không có việc thường.', en: 'Notification types treated as routine: only counted in the summary and never send it alone. Critical and warning ones are always listed. Write - for none.' },
+      { key: 'PRICE_MIN_VND', kind: 'ADDED', value: '10000', vi: 'Giá gói lớn hơn 0 mà nhỏ hơn số này bị coi là sai dạng. Không tự nhân 1.000.', en: 'A package price above 0 but below this is treated as invalid. Nothing is multiplied automatically.' },
+      { key: 'LOW_SESSIONS_NOTICE', kind: 'ADDED', value: '2', vi: 'Gói còn từ ngần này lượt trở xuống thì nhắc học viên (Trial: 1). -1 = không nhắc theo lượt.', en: 'Remind the student when this many lessons or fewer are left (Trial: 1). -1 = off.' }
+    ],
+    content: [
+      { keys: NOTICE_KEYS_8112_, label: 'chữ nhắc gói và nhắc ghi kết quả (8.1.12)', kind: 'ADDED', vi: 'Chữ mới: khung nhắc gói trên trang học viên (s.notice_*), khung nhắc ghi kết quả và danh sách buổi không lương trên trang tutor (t.todo_top, t.pending_cancel_note, t.not_done_*), câu báo giá gói sai dạng (r.PACKAGE_PRICE_BAD).', en: 'New text: package reminder box (s.notice_*), tutor result reminders and unpaid list (t.todo_top, t.pending_cancel_note, t.not_done_*), unreadable price message (r.PACKAGE_PRICE_BAD).' }
+    ],
+    templates: [
+      { key: 'LESSONS_LOW', kind: 'ADDED', vi: 'Mẫu nhắc học viên sắp hết lượt.', en: 'Student reminder: few lessons left.' },
+      { key: 'LESSONS_LOW_EXPIRY', kind: 'ADDED', vi: 'Mẫu gộp sắp hết lượt và sắp hết hạn.', en: 'Student reminder: few lessons left and ending soon.' },
+      { key: 'TUTOR_RESULT_DUE', kind: 'ADDED', vi: 'Mẫu nhắc tutor ghi kết quả.', en: 'Tutor reminder to record results.' },
+      { key: 'TUTOR_RESULT_EXPIRED', kind: 'ADDED', vi: 'Mẫu báo tutor buổi không tính lương.', en: 'Tutor notice: unpaid lessons.' },
+      { key: 'TUTOR_RESULT_BOTH', kind: 'ADDED', vi: 'Mẫu gộp cả hai cho một tutor.', en: 'Both of the above in one mail.' }
+    ],
+    data: [
+      { key: 'STUDENT_PACKAGES.low_notice_at', kind: 'ADDED', vi: 'Cột mới STUDENT_PACKAGES.low_notice_at (lúc đã gửi thư nhắc sắp hết lượt). Menu 1 thêm ở bên phải, dòng cũ để trống.', en: 'New column STUDENT_PACKAGES.low_notice_at (when the few lessons left mail was sent). Added on the right, old rows empty.' },
+      { key: 'BOOKINGS.result_mail_at', kind: 'ADDED', vi: 'Cột mới BOOKINGS.result_mail_at (lúc đã gửi tutor thư nhắc ghi kết quả).', en: 'New column BOOKINGS.result_mail_at (when the tutor was reminded to record the result).' },
+      { key: 'BOOKINGS.unpaid_mail_at', kind: 'ADDED', vi: 'Cột mới BOOKINGS.unpaid_mail_at (lúc đã gửi tutor thư báo buổi không tính lương).', en: 'New column BOOKINGS.unpaid_mail_at (when the tutor was told the lesson is unpaid).' }
+    ],
+    admin: [
+      { vi: 'Sau menu 1: triển khai phiên bản web mới, chạy menu 2. Gói đang còn ít lượt hoặc sắp hết hạn được nhắc một lần ở sáng hôm sau; buổi đang quá hạn chưa có kết quả được nhắc tutor một lần.', en: 'After menu 1: deploy a new web version and run menu 2. Packages already low or ending are reminded once the next morning; overdue lessons without a result remind their tutor once.' }
     ]
   }
 ];

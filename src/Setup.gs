@@ -286,6 +286,8 @@ function setupCore_(ss) {
   releasePersist_();
   // 6. Trigger
   lines.push('Trigger: ' + createTriggers_(ss) + ' cái');
+  // 8.1.12 (D17): dựng lại REPORT_MONTH, REPORT_PAYROLL (giữ tháng đang hiện); lỗi báo cáo không làm hỏng menu 1.
+  lines.push(reportRebuildLine_());
   SpreadsheetApp.flush();
   var recLine = releaseRecord_(); if (recLine) lines.push(recLine);
   RELEASE_SUMMARY_LINES_.forEach(function (l) { lines.push(l); });   // 5R: tóm tắt cập nhật (chỉ có khi phiên bản đổi trên file đã có dữ liệu)
@@ -853,6 +855,12 @@ function testSystem(e) { requireOperator_(e);
     else if (free.length) warn('Gói đang bán có giá 0 (chỉ đăng ký qua Zalo, không chọn được trên web): ' + free.join(', '));
     if (free.length && !String(cfg_('ADMIN_ZALO_URL') || '').trim()) warn('Có gói giá 0 nhưng ADMIN_ZALO_URL trống: gói đó không có nút Zalo');
   } catch (pe) { }
+  // 8.1.12 (D16): tên gõ sai trong DIGEST_ROUTINE_EVENTS không có tác dụng (email tổng hợp vẫn chạy).
+  try {
+    var ri = digestRoutineIssues_();
+    if (ri.unknown.length) warn('DIGEST_ROUTINE_EVENTS có tên không phải loại thông báo nào: ' + ri.unknown.join(', ') + ' (xem cột event của tab NOTIFY_RULES)');
+    if (ri.important.length) warn('DIGEST_ROUTINE_EVENTS: ' + ri.important.join(', ') + ' đang ở mức Khẩn hoặc Cần xử lý nên email tổng hợp vẫn liệt kê');
+  } catch (re3) { }
   var calId = cfg_('LESSON_CALENDAR_ID');
   if (!calId) err('Thiếu LESSON_CALENDAR_ID: chạy lại Cài đặt lần đầu');
   else { try { var tz = Calendar.Calendars.get(calId).timeZone; if (tz !== APP.TIMEZONE) err('Múi giờ lịch Calendar là ' + tz); else ok('Lịch Calendar đúng múi giờ'); } catch (e) { err('Không mở được lịch Calendar: ' + e.message + ' (bật dịch vụ Calendar trong Services)'); } }

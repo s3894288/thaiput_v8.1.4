@@ -2,11 +2,66 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.1.12** (24/12/2026): email tổng hợp một thư mỗi mốc, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên, nhắc tutor. Chưa gộp, chưa thử trên Google thật.
+
+Trước đó:
+
 Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới. Chưa gộp, chưa thử trên Google thật.
 
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6, chưa thử trên Google thật.** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.1.12: email một thư mỗi mốc, payslip, nhắc học viên và tutor (24/12/2026)
+
+### Làm gì
+
+* **Email tổng hợp (`src/Digest.gs`):** chỉ admin; khoảng cắt ở giờ cấu hình (trưa: sau 21:00 hôm trước đến 12:00; tối: sau 12:00 đến 21:00); đúng một thư mỗi mốc, dưới 100.000 byte (mức nặng trước, "còn N sự kiện"); chỉ việc quan trọng, việc thường gộp một dòng (CONFIG `DIGEST_ROUTINE_EVENTS`).
+* **Báo cáo (`src/Report.gs`):** menu 1 dựng lại hai tab, giữ tháng đang hiện; `REPORT_PAYROLL` có khối tóm tắt từng tutor, định dạng, màu, bộ lọc. Số liệu không đổi (so 24.272 ô với code 8.1.11 trên cùng 1.500 buổi).
+* **Giá gói:** gõ số liền; chữ `1500000đ` vẫn đọc được; sai dạng, hoặc lớn hơn 0 mà dưới `PRICE_MIN_VND` (10.000), thì gói ẩn, toast, menu 2 báo, không duyệt. Không tự nhân 1.000.
+* **Nhắc học viên:** email và khung trang khi còn ít lượt (`LOW_SESSIONS_NOTICE`, Trial 1) hoặc còn `EXPIRY_NOTICE_DAYS` ngày.
+* **Nhắc tutor:** thư sau 24 giờ kèm giờ thật sẽ chuyển, thư khi buổi thành không lương; trang tutor có khung nhắc và danh sách 7 ngày. Luật lương, mốc 48 giờ không đổi.
+* **Sửa lỗi có từ trước:** `**{{biến}}**` trong mẫu email hiện dấu sao và đậm nhầm chỗ (mọi bản tới 8.1.11).
+* 3 cột mới: STUDENT_PACKAGES `low_notice_at`; BOOKINGS `result_mail_at`, `unpaid_mail_at`. Không thêm quyền.
+
+### Sửa sau soát độc lập vòng 1 (24/12/2026)
+
+* **F1 (nặng), D21:** file kiểu Mỹ đổi `850.000` thành số 850 (file kiểu Việt đổi `850,000`) và bản trước nhận, bán, ghi khoản thu 850. Nay mọi nơi đọc giá dùng một luật (`parsePrice_`) có mức tối thiểu `PRICE_MIN_VND`. Test nhập giá trị SỐ như Google trả về (I358).
+* **F4:** sửa tay cấu hình hạn kết quả, ngày bù, hạn huỷ, người được sửa hạn, mức giá tối thiểu và mọi ô gói học viên (trừ dấu đã nhắc) nay là việc quan trọng trong email tổng hợp.
+* **F5:** thư nhắc bị hoãn vì hạn mức rồi gửi được thì không còn bị báo "người nhận KHÔNG nhận được"; còn chờ thì đếm một lần. Thư tutor nay nhận việc gửi sau email tổng hợp trong lượt job.
+* **F6:** tắt mẫu gộp `TUTOR_RESULT_BOTH` không còn làm mất lời nhắc 24 giờ (hai loại thư đi hai lượt).
+* **F2, F3, F7:** Phần O nói rõ email rời vẫn gửi (BL212); Phần Q nói rõ mốc cảnh báo (BL213); sửa dòng ghi sai về kênh `DIGEST`.
+* F4, F5, F6, F1 đều có test đỏ trên bản đã commit trước khi sửa.
+
+### Test cũ đã sửa (chỉ vì hành vi đổi)
+
+| Test | Sửa gì | Lý do |
+|---|---|---|
+| I300 đến I303, I305, I307 (digest.js) | Sự kiện mẫu đổi từ việc thường sang việc quan trọng; "đúng một lần" chỉ tính việc quan trọng | D16 |
+| I301 | Lỗi gửi thư ghi lúc 13:05 nay thuộc lượt tối | D14 |
+| I304, I309 | Bỏ chia phần; thay bằng một email và cắt có đếm | D15 |
+| I308, I311, I313 | Việc thường chỉ đếm; ô tiền, lương liệt kê riêng | D16 |
+| I149 đến I155, I157, I170 đến I172, I187, I202, I290, I291 | Thêm 3 khoá CONFIG, 11 chữ, 5 mẫu, 3 cột; nhóm chữ 8.1.12 gộp một mục | D16, D19, D20 |
+| I151 | Gói đang trong hạn nhắc được gửi một thư ở dailyJob | D19 |
+| I152, I155, I290 | Menu 1 ghi lại `REPORT_MONTH`, `REPORT_PAYROLL` | D17 |
+| I313, chunk5s (I261, I286, I289) | Gói thử có giá 100 và 1 đổi thành 100.000 | D21 |
+| `test/tools/fixture_io.js` | Phân loại `DIGEST_FLOOR`, `DIGEST_LOG_AT` là giờ mô phỏng (cho fixture 8.1.11) | D14 |
+
+### Kết quả test
+
+Cổng kiểm xanh: unit 34/34, scenarios 46/46, tích hợp 316/316, giao diện 85/85, thử tải 2/2, `dist/` khớp `src/`. Test mới: I350 đến I357 (giá gói, nhắc học viên, nhắc tutor, payslip, nâng từ 8.1.11), I360 đến I364 (email tổng hợp), I358 (giá theo ngôn ngữ file), I365 (thư bị hoãn), U86, U87; fixture mới `test/fixtures/db_8_1_11.json` dựng bằng code 8.1.11 thật. Thử phá: 46 đột biến, sống 0. Ảnh Chromium trang học viên, tutor (390, 1280; vi, en) đã xem. **Chưa chạy trên Google thật.**
+
+### Việc của admin (theo đúng thứ tự)
+
+Dán code, Lưu, menu 1, menu 2, triển khai phiên bản web mới, rồi làm danh sách kiểm STAGING (`HUONG_DAN_PHAT_HANH.md` mục 3E.5). Đọc Phần O, P, Q và mục K3 của `HUONG_DAN_VAN_HANH.md`.
+
+### Giới hạn còn lại
+
+Chưa thử trên Google thật: định dạng và bộ lọc tab báo cáo, cỡ thư trên Gmail, toast khi sửa giá. Thư nhắc học viên chỉ gửi mỗi sáng. Khoản thu theo giá lúc duyệt (BL209). Bảo trì sau khi đã gửi thư nhắc tutor thì giờ thật muộn hơn giờ trong thư (BL210). Chưa gộp vào main.
+
+### Số câu BACKLOG còn chờ
+
+**107** (mục A 104, mục B 3): thêm BL208 đến BL213.
 
 ## Bản 8.1.11: email tổng hợp trưa và tối, báo cáo lương theo buổi (24/12/2026)
 

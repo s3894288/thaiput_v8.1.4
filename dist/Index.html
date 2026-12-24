@@ -90,6 +90,7 @@ small, .muted { color: var(--muted); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.005em; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .stack-lg { display: flex; flex-direction: column; gap: 24px; }
+main.stack-lg > .alert:first-child { margin-top: 12px; }   /* 8.1.12: khung nhắc đầu trang không dính sát thanh trên */
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .spread { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .spread > *, .row > * { min-width: 0; }
@@ -1473,6 +1474,17 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       '<div class="row"><button class="btn btn-primary btn-sm" type="button" id="wb-book">' + T.t('s.week_banner_btn') + '</button><button class="btn btn-ghost btn-sm" type="button" id="wb-seen">' + T.t('s.week_banner_seen') + '</button></div></div>';
   }
 
+  // 8.1.12 (D19): khung nhắc gói sắp hết lượt, sắp hết hạn (máy chủ quyết định khi nào hiện).
+  function packageNotices(h) {
+    return (h.notices || []).map(function (n) {
+      var lines = [];
+      if (n.left !== null) lines.push(n.left ? T.t('s.notice_left', { left: n.left, total: n.total }) : T.t('s.notice_used', { total: n.total }));
+      if (n.daysLeft !== null) lines.push(T.t(n.daysLeft ? 's.notice_expiry' : 's.notice_today', { date: T.ddmmyyyy(n.end), days: n.daysLeft }));
+      return '<div class="alert warn pkg-notice"><b>' + T.t('s.notice_title', { package: T.esc(T.pkgName(n)) }) + '</b><div>' + lines.join(' ') + '</div>' +
+        '<div class="row"><button class="btn btn-primary btn-sm" type="button" data-renew>' + T.t('s.notice_btn') + '</button></div></div>';
+    }).join('');
+  }
+
   function frame(root, opts) {
     var h = st.home, pkgs = h.packages.slice().sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ });
     var main = pkgs.length ? passCard(pkgs[0]) : '<div class="alert warn">' + T.t('s.no_package') + '</div>';
@@ -1481,6 +1493,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       '<main class="stack-lg">' +
       (h.profile.status === 'SUSPENDED' ? '<div class="alert warn">' + T.t('s.suspended') + '</div>' : '') +
       (h.profile.needsPhone ? '<div class="alert warn">' + T.t('s.needs_phone') + '</div>' : '') +
+      packageNotices(h) +
       weekBanner(h) +
       '<div class="stack side">' + main + (others ? '<div class="panel stack">' + others + '</div>' : '') + '</div>' +
       '<section id="tab-body"></section></main>' +
@@ -1490,6 +1503,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     T.$('#logout', root).onclick = T.logout;
     T.$$('.tab', root).forEach(function (b) { b.onclick = function () { st.tab = b.getAttribute('data-tab'); st.sel = {}; frame(root, {}); }; });
     T.$('#ab-go', root).onclick = function () { submitBooking(root); };
+    T.$$('[data-renew]', root).forEach(function (b) { b.onclick = function () { st.tab = 'account'; st.sel = {}; frame(root, { renew: true }); }; });
     var wb = T.$('#wb-book', root), ws = T.$('#wb-seen', root);
     if (wb) wb.onclick = function () { st.tab = 'book'; st.sel = {}; frame(root, {}); };
     if (ws) ws.onclick = function () { try { T.store.shared.set(WB_KEY, h.weekBanner.week); } catch (e) { } var x = T.$('#week-banner', root); if (x) x.hidden = true; };
@@ -1763,23 +1777,36 @@ body[data-page=admin] main.admin { padding-top: 16px; }
 
   function lessonRow(l, extra) {
     var s = l.student || {};
-    // Chunk 5J: quá hạn chọn kết quả thì tô đỏ, ghi giờ sẽ thành Không hoàn thành.
-    if (l.overdue) extra = '<div class="alert bad overdue">' + T.t('t.overdue', { at: T.esc(l.expireAt) }) + '</div>' + (extra || '');
-    return '<div class="lesson' + (l.overdue ? ' is-overdue' : '') + '">' + whenBox(l.date, l.slot) + '<div class="body">' +
+    // Chunk 5J: quá hạn chọn kết quả thì tô đỏ, ghi giờ sẽ thành Không hoàn thành. Đang xin huỷ (8.1.12): chưa chọn được, không dọa mất lương.
+    if (l.pendingCancel) extra = '<div class="alert warn">' + T.t('t.pending_cancel_note') + '</div>' + (extra || '');
+    else if (l.overdue) extra = '<div class="alert bad overdue">' + T.t('t.overdue', { at: T.esc(l.expireAt) }) + '</div>' + (extra || '');
+    return '<div class="lesson' + (isLate(l) ? ' is-overdue' : '') + '">' + whenBox(l.date, l.slot) + '<div class="body">' +
       '<div class="spread"><b>' + T.esc(s.name) + '</b>' + (s.level ? '<span class="pill">' + T.esc(levelLabel(s.level)) + '</span>' : '') + '</div>' +
       (s.note ? '<small>' + T.esc(s.note) + '</small>' : '') + (extra || '') + '</div></div>';
   }
 
+  function isLate(l) { return l.overdue && !l.pendingCancel; }
+  /** 8.1.12 (D20): buổi vừa bị đánh dấu Không hoàn thành (không lương) trong 7 ngày, kèm cách liên hệ admin. */
+  function notDoneBox() {
+    var list = st.home.schedule.notDone || [];
+    if (!list.length) return '';
+    return '<section class="stack" id="not-done"><h3>' + T.t('t.not_done_title') + '</h3><div class="alert bad">' + T.t('t.not_done_note') + '</div><div class="card stack">' +
+      list.map(function (l) { return '<div class="lesson">' + whenBox(l.date, l.slot) + '<div class="body"><b>' + T.esc(l.student) + '</b><small class="mono">' + T.esc(l.bookingId) + '</small></div></div>'; }).join('<hr class="list-divider">') +
+      '</div>' + T.contact(st.home.contact) + '</section>';
+  }
+
   function drawSchedule(body) {
-    var up = st.home.schedule.upcoming, late = st.home.schedule.toConfirm.filter(function (l) { return l.overdue; }).length;
-    body.innerHTML = (late ? '<div class="alert bad" id="overdue-top">' + T.t('t.overdue_top', { n: late }) + ' <button class="btn btn-sm btn-primary" type="button" id="go-confirm">' + T.t('t.overdue_go') + '</button></div>' : '') +
+    var up = st.home.schedule.upcoming, todo = st.home.schedule.toConfirm, red = todo.filter(isLate).length;
+    var fresh = todo.filter(function (l) { return l.ended && !l.overdue && !l.pendingCancel; }).length;
+    var go = function (id) { return ' <button class="btn btn-sm btn-primary" type="button" id="' + id + '" data-go>' + T.t('t.overdue_go') + '</button></div>'; };
+    body.innerHTML = (red ? '<div class="alert bad" id="overdue-top">' + T.t('t.overdue_top', { n: red }) + go('go-confirm') : '') +
+      (fresh ? '<div class="alert warn" id="todo-top">' + T.t('t.todo_top', { n: fresh, notice: (st.home.rules || { notice: 24 }).notice }) + go('go-todo') : '') +
       '<section class="stack"><div class="spread"><h2>' + T.t('t.upcoming') + '</h2><small class="mono">' + T.esc(st.home.now) + '</small></div>' +
       (up.length ? '<div class="card stack">' + up.map(function (l) {
         return lessonRow(l, l.meetLink ? '<div class="row"><a class="btn btn-primary btn-sm" href="' + T.esc(T.safeUrl(l.meetLink)) + '" target="_blank" rel="noopener">' + T.t('t.open_meet') + '</a></div>' : '<small class="muted">' + (l.inviteWhen ? T.t('t.meet_pending_at', { when: T.esc(l.inviteWhen) }) : T.t('t.meet_pending')) + '</small>');
       }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.t('t.upcoming_empty') + '</div>') +
-      '</section><section class="stack"><h3>' + T.t('t.help') + '</h3>' + T.contact(st.home.contact) + '</section>';
-    var gc = T.$('#go-confirm', body);
-    if (gc) gc.onclick = function () { var b = document.querySelector('.tab[data-tab="confirm"]'); if (b) b.click(); };
+      '</section>' + notDoneBox() + '<section class="stack"><h3>' + T.t('t.help') + '</h3>' + T.contact(st.home.contact) + '</section>';
+    T.$$('[data-go]', body).forEach(function (g) { g.onclick = function () { var b = document.querySelector('.tab[data-tab="confirm"]'); if (b) b.click(); }; });
   }
 
   // ── Availability ──
@@ -1942,7 +1969,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
         return lessonRow(l, '<div class="row" role="group">' + RES.map(function (x) {
           return '<button class="chip" type="button" aria-pressed="false" data-res="' + x[0] + '" data-id="' + T.esc(l.bookingId) + '">' + T.t(x[1]) + '</button>';
         }).join('') + '</div>');
-      }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.t('t.confirm_empty') + '</div>') + '</section>';
+      }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.t('t.confirm_empty') + '</div>') + '</section>' + notDoneBox();
     paintPicks(body);
     updateConfirmBar(root);
     T.$$('[data-res]', body).forEach(function (b) {

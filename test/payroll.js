@@ -374,4 +374,69 @@ module.exports = function (t) {
     }));
     assert.ok(paid >= 8, 'đã xét ' + paid + ' buổi được lương của 8.1.4');
   });
+
+  t('I355', '8.1.12 B1 (D17): menu 1 dựng lại REPORT_MONTH và REPORT_PAYROLL, giữ tháng đang hiện (không có thì tháng này); mỗi tab dữ liệu đọc một lần; báo cáo hỏng không làm hỏng menu 1', () => {
+    const c = payEnv(), { api, env } = c;
+    delete env.state.spreadsheets.DB_STAGING_TEST.sheets.REPORT_PAYROLL;
+    env.state.activeUserEmail = env.state.effectiveUserEmail;
+    env.state.activeSpreadsheetId = 'DB_STAGING_TEST';
+    let r = api.setupFirstRun();
+    assert.ok(r.ok && r.lines.some(l => /Dựng lại báo cáo tháng 10\/2026/.test(l)), r.lines.join('|'));
+    assert.strictEqual(sheetOf(c, 'REPORT_MONTH')[0][0], 'BÁO CÁO THÁNG 10/2026');
+    api.clearDbCache_(); api.refreshReportMonth_(2026, 9);
+    c.at('2026-11-20 09:00'); api.clearDbCache_();
+    r = api.setupFirstRun();
+    assert.ok(r.lines.some(l => /Dựng lại báo cáo tháng 09\/2026/.test(l)), 'giữ tháng đang hiện');
+    assert.strictEqual(sheetOf(c, 'REPORT_PAYROLL')[0][0], 'BÁO CÁO THÁNG 09/2026');
+    // Đọc mỗi tab một lần.
+    api.clearDbCache_(); env.state.readLog = [];
+    api.refreshReportMonth_(2026, 10);
+    ['BOOKINGS', 'USERS', 'PAYMENTS', 'MAIL_LOG', 'AVAILABILITY', 'ACTIVITY_LOG'].forEach(n => assert.strictEqual(env.state.readLog.filter(x => x === n).length, 1, n + ' đọc ' + env.state.readLog.filter(x => x === n).length + ' lần'));
+    env.state.readLog = null;
+    // Báo cáo hỏng: menu 1 vẫn xong.
+    env.state.failSetValuesOnce = 'REPORT_MONTH'; api.clearDbCache_();
+    r = api.setupFirstRun();
+    assert.ok(r.ok && r.lines.some(l => /LƯU Ý: chưa dựng lại được báo cáo/.test(l)) && /Xong\. Chạy tiếp menu 2/.test(r.lines.join('\n')), r.lines.join('|'));
+  });
+
+  t('I356', '8.1.12 B2, B3: REPORT_PAYROLL đầu mỗi tutor có khối tóm tắt khớp countPayroll_; dòng tiêu đề cố định, bộ lọc, độ rộng cột, định dạng tiền, tô màu có lương, không lương, cần đối chiếu; cảnh báo chưa nên chốt ở đầu; dặn ghi đè; không mã nội bộ trần; chạy lại được', () => {
+    const c = payEnv(), { api, env } = c;
+    api.refreshReportMonth_(2026, 9);    // tháng ít dòng trước, rồi tháng nhiều dòng: bộ lọc cũ phải được bỏ và tạo lại đúng vùng
+    api.clearDbCache_();
+    api.refreshReportMonth_(2026, 10);
+    const sh = env.state.spreadsheets.DB_STAGING_TEST.sheets.REPORT_PAYROLL, p = sh.values, head = p.findIndex(r => r[0] === 'Tutor') + 1;
+    assert.ok(/GHI ĐÈ.*admin_note/.test(p[0][3]) && /GHI ĐÈ.*admin_note/.test(sheetOf(c, 'REPORT_MONTH')[0][3]));
+    assert.ok(/^CHƯA NÊN CHỐT LƯƠNG/.test(p[1][0]) && /^CHƯA NÊN CHỐT LƯƠNG/.test(sheetOf(c, 'REPORT_MONTH')[1][0]), 'cảnh báo ở đầu');
+    assert.strictEqual(head, 5);
+    assert.strictEqual(sh.frozenRows, head);
+    assert.deepStrictEqual([sh.filter.row, sh.filter.col, sh.filter.nc], [head, 1, 17]);
+    assert.ok(sh.filter.nr === p.length - head + 1);
+    assert.strictEqual(Object.keys(sh.widths).length, 17);
+    const { rep, detail } = api.payrollFor_(2026, 10);
+    ['T001', 'T002', 'T003'].forEach(id => {
+      const start = p.findIndex(r => r[1] === id && /^▸ TÓM TẮT/.test(r[2]));
+      assert.ok(start >= head, 'khối tóm tắt ' + id);
+      assert.ok(start < p.findIndex((r, i) => i >= head && r[1] === id && /HYPERLINK/.test(r[2])) || !detail.lines.some(l => l.tutorId === id), 'tóm tắt đứng trước các buổi');
+      const block = p.slice(start + 1).slice(0, p.slice(start + 1).findIndex(r => /^Buổi còn chờ/.test(r[2])) + 1);
+      const kinds = block.filter(r => /^Có lương · /.test(r[2])), total = block.find(r => r[2] === 'Tổng buổi có lương');
+      const tu = rep.tutors[id];
+      assert.deepStrictEqual([total[9], total[10], total[11]], [tu.payable, tu.rate, tu.amount], 'khớp countPayroll_ ' + id);
+      assert.strictEqual(kinds.reduce((n, r) => n + r[9], 0), tu.payable);
+      assert.strictEqual(kinds.reduce((n, r) => n + r[11], 0), tu.amount);
+      const mine = detail.lines.filter(l => l.tutorId === id);
+      assert.strictEqual(block.find(r => /^Buổi cần đối chiếu/.test(r[2]))[9], mine.filter(api.payNeedsCheck_).length);
+      assert.strictEqual(block.find(r => /^Buổi còn chờ/.test(r[2]))[9], mine.filter(l => l.reasonCode === 'WAITING_RESULT' || l.reasonCode === 'PENDING_REASSIGN').length);
+    });
+    assert.ok(p.some(r => r[2] === 'Có lương · Vấn đề kỹ thuật (lỗi: khách quan)') && p.some(r => r[2] === 'Có lương · Vắng học viên'));
+    // Màu và định dạng theo từng dòng.
+    const rowOf = (bk, tid) => p.findIndex(r => idOf(r[2]) === bk && r[1] === (tid || 'T001')) + 1;
+    const bg = (bk, tid) => sh.backgrounds[rowOf(bk, tid) + ':1'];
+    assert.deepStrictEqual([bg('BK000001'), bg('BK000003'), bg('BK000007'), bg('BK000008')], ['#d1e7dd', '#e9ecef', '#fff3cd', '#fff3cd']);
+    assert.strictEqual(p[rowOf('BK000007') - 1][16], 'CẦN ĐỐI CHIẾU');
+    assert.strictEqual(sh.numberFormats[rowOf('BK000001') + ':12'], '#,##0"đ"');
+    assert.strictEqual(sh.numberFormats[rowOf('BK000001') + ':4'], 'General');
+    const text = JSON.stringify(p) + JSON.stringify(sheetOf(c, 'REPORT_MONTH'));
+    assert.ok(!/NOT_COMPLETED|TECH_ISSUE|STUDENT_ABSENT|TUTOR_ABSENT|CANCELLED_|CONFIRMED|PENDING_REASSIGN|WAITING_RESULT|TECH_UNDECIDED/.test(text), 'không mã nội bộ trần');
+  });
+
 };
