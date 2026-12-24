@@ -268,6 +268,55 @@ var RELEASE_NOTES_ = [
       { vi: 'Báo tutor hạn chốt mới 15:00 thứ Bảy và luật lương khi huỷ giờ có học viên. Triển khai phiên bản web mới sau menu 1.', en: 'Tell tutors the new Saturday 15:00 deadline and the pay rule for cancelling a booked slot. Deploy a new web version after menu 1.' },
       { vi: 'Muốn bật Resend (không bắt buộc): xác minh tên miền ở resend.com, đặt Script Property RESEND_API_KEY, ghi MAIL_FROM_ADDRESS, đổi MAIL_TRANSPORT thành RESEND, chạy menu 2 và menu Email → Kiểm tra gửi email.', en: 'To enable Resend (optional): verify the domain at resend.com, set the script property RESEND_API_KEY, fill MAIL_FROM_ADDRESS, set MAIL_TRANSPORT to RESEND, run menu 2 and the mail test menu.' }
     ]
+  },
+  { version: '8.1.11', date: '24/12/2026',
+    users: [
+      { vi: 'Email tổng hợp cho admin gửi hai lượt, khoảng 12:00 và 21:00, gồm MỌI sự kiện của kỳ (mỗi sự kiện đúng một lần), việc đang chờ xử lý kèm cách làm, số liệu, và link tới đúng dòng Sheets. Không có gì mới thì không gửi; dài quá thì chia phần.', en: 'The admin summary email now goes twice a day, around 12:00 and 21:00, with every event of the period (each exactly once), pending work with how to handle it, figures and a link to the exact Sheets row. Nothing new means no email; long ones are split into parts.' },
+      { vi: 'Thêm thông báo (không gửi email rời) cho việc trước đây chỉ có trong nhật ký: admin chọn kết quả, vắng tutor, chọn lỗi, duyệt hoặc từ chối đăng ký, quyết định xin huỷ, huỷ vì tutor, đổi giờ dạy, gói đổi trạng thái, rút ngày bù, khoá tài khoản, bảo trì.', en: 'New notifications (no separate email) for actions that were only in the log: admin results, tutor absence, fault choice, registration decisions, cancel request decisions, tutor side cancellations, slot changes, package status, removed compensation, account locks, maintenance.' },
+      { vi: 'Báo cáo tháng thêm mục "Buổi đặc biệt" theo từng tutor (mã BK, loại lỗi, có tính lương không, số tiền, lý do, ai quyết), hai cột dạy thay và mất do xin huỷ, và tab mới REPORT_PAYROLL liệt kê mọi buổi, tự kiểm KHỚP với bảng tổng. Luật tính lương không đổi.', en: 'The monthly report adds a "special lessons" section per tutor (booking ID, fault type, paid or not, amount, reason, who decided), two columns (substitute, lost to cancel requests) and a new REPORT_PAYROLL tab with every lesson, self checked against the summary. Pay rules are unchanged.' }
+    ],
+    config: [
+      { key: 'DIGEST_NOON_HOUR', kind: 'ADDED', value: '12', vi: 'Giờ gửi email tổng hợp buổi trưa cho admin (job chạy mỗi giờ). -1 = tắt, email tối gồm cả ngày. DIGEST_HOUR vẫn là giờ email tối.', en: 'Hour of the midday admin summary email (hourly job). -1 = off, the evening email then covers the whole day. DIGEST_HOUR is still the evening hour.' }
+    ],
+    content: [
+      { key: 'ad.ev.TUTOR_CANCELLED', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.TUTOR_CANCEL_DECIDED', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.ADMIN_RESULT', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.TUTOR_ABSENT', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.TECH_FAULT_SET', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.SLOTS_ADMIN', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.REG_APPROVED', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.REG_REJECTED', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.PACKAGE_STATUS', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.COMP_RETRACTED', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.STUDENT_SUSPENSION', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.USER_ACCOUNT', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { key: 'ad.ev.MAINTENANCE_CHANGED', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' }
+    ],
+    templates: [
+      { key: 'ADMIN_DIGEST', kind: 'CHANGED', vi: 'Tiêu đề và đầu đề ghi lượt trưa hay tối, số sự kiện và số việc cần xử lý. Ô còn chữ gốc cũ được nâng lên; ô admin đã sửa được giữ và vẫn chạy đúng.', en: 'Subject and title show noon or evening, event and to do counts. Cells still holding the old default are upgraded; edited cells are kept and still work.' }
+    ],
+    notify: [
+      { key: 'TUTOR_CANCELLED', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'TUTOR_CANCEL_DECIDED', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'ADMIN_RESULT', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'TUTOR_ABSENT', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'TECH_FAULT_SET', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'SLOTS_ADMIN', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'REG_APPROVED', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'REG_REJECTED', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'PACKAGE_STATUS', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'COMP_RETRACTED', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'STUDENT_SUSPENSION', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'USER_ACCOUNT', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' },
+      { key: 'MAINTENANCE_CHANGED', kind: 'ADDED', vi: 'Sự kiện mới, chỉ ghi vào tab Thông báo và vào email tổng hợp (kênh LOG), không gửi email rời.', en: 'New event, listed in Notifications and in the summary email only (channel LOG), no separate email.' }
+    ],
+    data: [
+      { vi: 'Không thêm cột hay tab dữ liệu. Tab báo cáo mới REPORT_PAYROLL (menu 1 tạo, chỉ để xem). Cột digest_at của NOTIFICATIONS nay được ghi cho mọi kênh từ lần gửi đầu sau nâng cấp; không gửi lại sự kiện cũ hơn email tổng hợp trước hoặc 24 giờ.', en: 'No new data column or tab. New report tab REPORT_PAYROLL (created by menu 1, read only). The digest_at column of NOTIFICATIONS is now written for every channel from the first summary after the upgrade; events older than the previous summary or 24 hours are not sent again.' }
+    ],
+    admin: [
+      { vi: 'Sau menu 1: triển khai phiên bản web mới. Muốn đổi hay tắt giờ email tổng hợp thì sửa DIGEST_NOON_HOUR, DIGEST_HOUR ở tab CONFIG. Email tổng hợp nhắc cả thông báo Cần xử lý chưa đọc: đã xử lý hết thì bấm "Đã đọc hết" ở trang quản trị.', en: 'After menu 1: deploy a new web version. Change or turn off the summary hours with DIGEST_NOON_HOUR and DIGEST_HOUR in CONFIG. The summary repeats unread action items: once handled, press "mark all read" on the admin page.' }
+    ]
   }
 ];
 
@@ -590,7 +639,9 @@ function releasePendingRead_() {
 function releasePendingClear_(scan) {
   var props = props_(), n = RELEASE_PARTS_SEEN_ === null ? 0 : RELEASE_PARTS_SEEN_;
   props.deleteProperty('RELEASE_PENDING');
-  for (var i = 1; i < n; i++) props.deleteProperty('RELEASE_PENDING_' + i);
+  // 8.1.11: xoá từ phần cuối về phần 1 (bản ghi nay có thể 3 phần): bị cắt giữa chừng thì phần còn lại luôn gồm phần 1, là phần
+  // mà releasePendingRead_ dùng để nhận ra và dọn nốt.
+  for (var i = n - 1; i >= 1; i--) props.deleteProperty('RELEASE_PENDING_' + i);
   if (scan) Object.keys(props.getProperties()).forEach(function (k) { if (/^RELEASE_PENDING_\d+$/.test(k)) props.deleteProperty(k); });
   RELEASE_PARTS_SEEN_ = 0;
 }
@@ -644,7 +695,7 @@ function releaseActSeen_(rec, atSec) {
  *  3. THỪA MỘT DÒNG NHẬT KÝ RELEASE chỉ khi sau lần ghi dở có hơn 300 dòng nhật ký khác được ghi trước khi lượt sau chạy (lượt sau chỉ đọc 300 dòng cuối để nhận ra dòng đã ghi).
  *     Ma trận cắt: 0 điểm.
  *  4. EMAIL ĐÃ ĐI NHƯNG CÓ MỘT THÔNG BÁO "CÓ THỂ ĐÃ HOẶC CHƯA GỬI" VÀ KHÔNG BAO GIỜ CÓ DÒNG MAIL_LOG. Bị cắt ngay SAU khi Google nhận thư, trước khi bản ghi kịp ghi mail = 1 (đọc lại bản ghi,
- *     ghi trạng thái): lượt sau thấy dấu 4, không gửi lại, báo thông báo ở mục 1; dòng MAIL_LOG của email đó không còn ai ghi (chỉ ảnh hưởng số đếm hạn mức trong ngày). Đo: 4 điểm liền nhau.
+ *     ghi trạng thái): lượt sau thấy dấu 4, không gửi lại, báo thông báo ở mục 1; dòng MAIL_LOG của email đó không còn ai ghi (chỉ ảnh hưởng số đếm hạn mức trong ngày). Đo: 4 điểm liền nhau (bản ghi 1 phần); bản ghi nâng từ 8.1.4 có nhiều phần nên mỗi phần thêm một điểm (8.1.11: 6).
  * Mọi điểm cắt khác: đúng một thông báo, đúng một dòng RELEASE, đúng một email, RELEASE_LOG đủ và không trùng. Hai lượt chạy xen kẽ ở bất kỳ lần lấy khoá nào: mỗi đường làm đồng bộ lại
  * bản ghi TRONG khoá (sync), nên lượt đến sau thấy việc đã làm (hoặc bản ghi đã xoá: gone) và không làm lại.
  */

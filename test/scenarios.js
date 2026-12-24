@@ -675,8 +675,9 @@ sc('F39', '5J (câu 29 đổi 01/11): quá 24 giờ chưa chọn kết quả th�
   assert.ok(c.rows('NOTIFICATIONS').some(x => x.event === 'RESULT_NOT_COMPLETED' && x.entity_id.indexOf(r[0].bookingId) !== -1));
   const rep = api.computeMonthReport_(2026, 10).tutors[b.tutor_id];
   assert.strictEqual(rep.NOT_COMPLETED + '|' + rep.COMPLETED, '1|0', 'không tính lương');
+  const before = c.mailsTo(EMAIL.ADMIN).length;
   c.at('2026-10-16 21:05'); api.hourlyJob();
-  const dg = c.mailsTo(EMAIL.ADMIN).filter(m => m.subject.indexOf('[Tổng hợp') === 0);
+  const dg = c.mailsTo(EMAIL.ADMIN).slice(before).filter(m => m.subject.indexOf('[Tổng hợp') === 0);
   assert.ok(dg.length === 1 && dg[0].htmlBody.indexOf(r[0].bookingId) !== -1, 'Không hoàn thành vào email tổng hợp 21:00');
   // Admin sửa: đã học thật thì chọn Hoàn thành (admin chọn): tính lương
   c.at('2026-10-17 09:00');

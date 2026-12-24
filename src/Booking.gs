@@ -42,6 +42,7 @@ function pkgChainSync_(sid, actor, bks) {
     var before = { status: x.sp.status, start: x.sp.start_date instanceof Date ? dateKey_(x.sp.start_date) : '', source: x.sp.start_source };
     t.update(x.sp, x.patch);
     logActivity_(actor, 'PACKAGE_RECOMPUTED', 'STUDENT_PACKAGE', x.sp.sp_id, Object.assign({ rule: 'NEXT' }, before));
+    notePackage_(x.sp, String(before.status), false, actor);
   });
 }
 
@@ -53,9 +54,10 @@ function recomputeLegacy_(sid, actor) {
   studentPackages_(sid).forEach(function (sp) {
     var def = defs[sp.package_code];
     if (!def) return;
-    var patch = pkgRecomputeAfterChange_(sp, def, bks);
+    var patch = pkgRecomputeAfterChange_(sp, def, bks), was = String(sp.status);
     if (patch) {
       t.update(sp, patch);
+      notePackage_(sp, was, false, actor);
       logActivity_(actor, 'PACKAGE_RECOMPUTED', 'STUDENT_PACKAGE', sp.sp_id, { status: patch.status, start: patch.start_date ? dateKey_(patch.start_date) : '', end: patch.end_date ? dateKey_(patch.end_date) : '' });
     }
   });
@@ -221,6 +223,19 @@ function cancelBookingInternal_(b, newStatus, actor, reason, byWhom) {
   var student = userById_(b.student_id), tutor = userById_(b.tutor_id);
   afterLock_(function () { mailCancelled_(b, student, tutor, byWhom); });
   logActivity_(actor, 'CANCELLED', 'BOOKING', b.booking_id, { status: newStatus, reason: reason || '' });
+  // Học viên tự huỷ đã có thông báo STUDENT_CANCELLED (cancelBookingFor_).
+  if (byWhom !== 'STUDENT') noteCancelled_(b, byWhom, actor, reason);
+}
+
+function noteCancelled_(b, byWhom, actor, reason) {
+  var event = byWhom === 'ADMIN' ? 'ADMIN_CANCELLED' : 'TUTOR_CANCELLED';
+  note_(event, actor, function () {
+    var why = reason || 'Admin huỷ', who = actorName_(actor);
+    var whyEn = why === 'Admin huỷ' ? contentText_('ad.cancel_reason_default', null, 'en') : why;
+    return { student_id: b.student_id, tutor_id: b.tutor_id, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
+      message: who + ' huỷ buổi ' + b.booking_id + ' (' + fmtDayVi_(b.date) + ' ' + b.slot + '): ' + why,
+      message_en: who + ' cancelled lesson ' + b.booking_id + ' (' + fmtDayEn_(b.date) + ' ' + b.slot + '): ' + whyEn };
+  });
 }
 
 // ── Dữ liệu cho cổng học viên (Api.gs dùng ở chunk 3) ──

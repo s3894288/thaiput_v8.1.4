@@ -1,8 +1,12 @@
-# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.10)
+# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.11)
 
 *Cập nhật 24/12/2026 (bản 8.1.10). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
 
-## Thay đổi so với bản trước (8.1.9, 15/11/2026)
+## Thay đổi so với bản trước (8.1.10, 24/12/2026)
+
+* **Mục 3D mới:** nâng 8.1.10 lên 8.1.11 (email tổng hợp trưa và tối, báo cáo lương theo buổi). Không thêm quyền, không thêm cột, tab dữ liệu.
+
+## Thay đổi của bản 8.1.10
 
 * **Mục 3B mới:** nâng 8.1.9 lên 8.1.10 (gói 10, 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi thư qua Resend).
 * **Mục 3C mới:** nâng thẳng 8.1.4 lên 8.1.10, gồm cách quay lại.
@@ -290,6 +294,38 @@ Menu 1 cộng dồn mọi thay đổi, không cần dừng ở 8.1.9. Đã có t
 **Database đổi:** cộng danh sách ở 3A.2 và 3B.2.
 
 **Quay lại 8.1.4:** như 3A.4 (chỉ đổi phiên bản triển khai và dán lại code cũ khi chỉ code lỗi). Khi đã bán gói 10, 20 buổi hoặc đã nâng dữ liệu, không tự quay lại: bật bảo trì chỉ xem, báo coder.
+
+## 3D. Nâng từ 8.1.10 lên 8.1.11 (khoảng 20 phút)
+
+Bản 8.1.11: email tổng hợp 12:00 và 21:00 gồm mọi sự kiện và việc cần xử lý; báo cáo tháng có mục Buổi đặc biệt và tab `REPORT_PAYROLL`; thêm 13 loại thông báo (không gửi email rời). **Mức độ đã kiểm:** bộ mô phỏng Node; **chưa chạy trên Google thật**, dán STAGING trước. Từ 8.1.4 lên thẳng 8.1.11: làm theo mục 3C với file của 8.1.11 (cấp quyền mới ở menu 1), rồi kiểm thêm mục 3D.3.
+
+### 3D.1 Làm theo thứ tự
+
+1. Menu **Cập nhật phiên bản → Phát hành: sao lưu ngay**; chạy **menu 2**, ghi lại dòng LỖI đang có.
+2. Dán `Code.gs` (dòng 2 ghi `THAIPUT v8.1.11`), `Index.html`; `appsscript.json` không đổi. **Lưu**.
+3. Sheets **F5**, chạy **menu 1** (hộp thoại có dòng sao lưu 8.1.10 sang 8.1.11), rồi **menu 2**.
+4. **Triển khai → Quản lý các lần triển khai → bút chì → Phiên bản mới** `8.1.11`.
+
+### 3D.2 Database đổi những gì
+
+| Loại | Nội dung |
+|---|---|
+| Thêm | CONFIG `DIGEST_NOON_HOUR` (12); 13 dòng NOTIFY_RULES; 13 dòng CONTENT `ad.ev.*`; tab báo cáo `REPORT_PAYROLL`; nhật ký, thông báo, email tóm tắt, RELEASE_LOG như mọi lần |
+| Ô đổi | Mẫu `ADMIN_DIGEST` nếu còn chữ gốc cũ (ô đã sửa giữ nguyên); META phiên bản |
+| Không đổi | Mọi dữ liệu cũ ở BOOKINGS, PAYMENTS, USERS, STUDENT_PACKAGES, AVAILABILITY, REGISTRATIONS, NOTIFICATIONS, ACTIVITY_LOG |
+| Sau đó, khi chạy | Cột `digest_at` của NOTIFICATIONS được ghi cho mọi dòng đã vào email; Script Property `DIGEST_FLOOR` (mốc không gửi lại sự kiện cũ) |
+
+Email tổng hợp đầu tiên chỉ gồm sự kiện sau email tổng hợp cũ (không quá 24 giờ).
+
+### 3D.3 Kiểm sau khi nâng
+
+1. Chờ mốc 12:00 hoặc 21:00 (hoặc tạm đặt `DIGEST_NOON_HOUR` bằng giờ hiện tại trên STAGING): có một email tổng hợp; bấm vài link mã BK, R tới đúng dòng.
+2. Menu **Báo cáo → Báo cáo tháng này**: `REPORT_PAYROLL` mọi dòng TỔNG ghi KHỚP; bấm link mã buổi.
+3. Đối chiếu bảng tổng `REPORT_MONTH` của tháng trước với bản đã in trước khi nâng: 12 cột cũ giống nhau.
+
+### 3D.4 Quay lại 8.1.10
+
+Chọn lại phiên bản triển khai cũ, dán lại code 8.1.10, **Lưu**. Dòng và tab thêm không phải xoá (bản cũ bỏ qua). Email tổng hợp trở lại một lượt lúc 21:00, chỉ gồm kênh DIGEST chưa gửi.
 
 ## 4. Quay lui khi bản mới có lỗi
 

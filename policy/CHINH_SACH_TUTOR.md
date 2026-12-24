@@ -1,8 +1,12 @@
-# Chính sách tutor thaiput (BẢN NHÁP 24/12/2026, theo code 8.1.10)
+# Chính sách tutor thaiput (BẢN NHÁP 24/12/2026, theo code 8.1.11)
 
 *Trạng thái: nháp, chưa công bố. Mục **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md`. Số giờ, số ngày lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG. Mức lương mỗi buổi ghi riêng trong hợp đồng, không nằm trong bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
 
 ## Thay đổi so với bản trước
+
+Bản theo code 8.1.11 (24/12/2026): mục 4 thêm phần **đối chiếu lương theo mã buổi**. Luật tính lương không đổi.
+
+Các thay đổi trước đó:
 
 Bản nháp 24/12 (code 8.1.10), so với bản nháp 02/11 lần 5 (code 8.1.4):
 * mục 1: hạn chốt lịch tuần sau là **15:00 thứ Bảy** (trước đây 22:00);
@@ -92,6 +96,8 @@ Admin có quyền không duyệt. Chế tài (nếu có) **theo hợp đồng v�
 
 * Khi chưa xác định, buổi vấn đề kỹ thuật **mặc định là lỗi phía tutor**.
 * Admin có thể đổi quyết định sau khi làm việc với các bên. Báo cáo lương tháng tính theo quyết định cuối.
+
+**Đối chiếu theo mã buổi.** Mỗi buổi học có một mã dạng `BK000123`. Bảng lương của trường liệt kê từng buổi theo mã này, kèm có tính lương hay không và lý do (kể cả buổi dạy thay và buổi đã chuyển cho tutor khác). Tutor muốn kiểm lại thì nhắn admin kèm mã buổi trong vòng một kỳ lương **[chờ chốt BL202]**. Buổi được ghi hoặc đổi kết quả sau khi kỳ lương đã chốt thì được bù hoặc trừ ở kỳ sau.
 
 ## 5. Đăng nhập
 

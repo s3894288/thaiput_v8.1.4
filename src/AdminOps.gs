@@ -18,6 +18,7 @@ function suspendStudent_(studentId, actor) {
       if (d && d.type !== 'SESSIONS' && sp.status !== PKG_STATUS.EXPIRED) table_('STUDENT_PACKAGES').update(sp, { suspend_started_at: today });
     });
     logActivity_(actor, 'STUDENT_SUSPENDED', 'USER', studentId, '');
+    noteSuspension_(u, actor, true);
     return { ok: true };
   });
 }
@@ -39,6 +40,7 @@ function unsuspendStudent_(studentId, actor) {
     // Chunk 5M: tính lại ngay (gói chuyển trạng thái trong lúc khoá, khoá ngày bắt đầu); chạy lại không cộng thêm.
     recomputeStudentPackages_(studentId, actor);
     logActivity_(actor, 'STUDENT_UNSUSPENDED', 'USER', studentId, '');
+    noteSuspension_(u, actor, false);
     return { ok: true };
   });
 }
@@ -93,6 +95,7 @@ function adminMarkTutorAbsent_(bookingId, actor, opts) {
     table_('BOOKINGS').update(b, { status: BOOKING_STATUS.TUTOR_ABSENT, result_at: getNow_(), result_by: actor });
     recomputeStudentPackages_(b.student_id, actor);
     logActivity_(actor, 'TUTOR_ABSENT', 'BOOKING', bookingId, prev === BOOKING_STATUS.CONFIRMED ? '' : { from: prev });
+    noteBookingAct_('TUTOR_ABSENT', b, actor, 'ghi Vắng tutor', 'marked Tutor absent');
     return { ok: true };
   });
 }
@@ -110,6 +113,9 @@ function adminSetTechFault_(bookingId, actor, fault) {
     table_('BOOKINGS').update(b, { tech_fault: fault, tech_decided_at: getNow_(), payroll_override: fault !== TECH_FAULT.TUTOR });
     recomputeStudentPackages_(b.student_id, actor);
     logActivity_(actor, 'TECH_FAULT', 'BOOKING', bookingId, fault);
+    var vi = { TUTOR: 'lỗi tutor (không lương)', STUDENT: 'lỗi học viên (có lương)', OBJECTIVE: 'lỗi khách quan (có lương)' };
+    var en = { TUTOR: 'tutor fault (unpaid)', STUDENT: 'student fault (paid)', OBJECTIVE: 'objective fault (paid)' };
+    noteBookingAct_('TECH_FAULT_SET', b, actor, 'chọn ' + vi[fault], 'chose ' + en[fault]);
     return { ok: true };
   });
 }
@@ -134,4 +140,31 @@ function adminMarkDone_(bookingId, actor) {
 /** Bản cũ (giữ tên cho code và test cũ): "Tính lương buổi kỹ thuật" = lỗi học viên; tắt = lỗi tutor. */
 function adminPayrollOverride_(bookingId, actor, on) {
   return adminSetTechFault_(bookingId, actor, on !== false ? TECH_FAULT.STUDENT : TECH_FAULT.TUTOR);
+}
+
+/** Thông báo "<người> <việc> cho buổi <mã> (ngày giờ, tutor, học viên)" (8.1.11). */
+function noteBookingAct_(event, b, actor, vi, en) {
+  note_(event, actor, function () {
+    var who = actorName_(actor), tail = ', ' + userName_(b.tutor_id) + ', ' + userName_(b.student_id) + ')';
+    return { student_id: b.student_id, tutor_id: b.tutor_id, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
+      message: who + ' ' + vi + ' cho buổi ' + b.booking_id + ' (' + fmtDayVi_(b.date) + ' ' + b.slot + tail,
+      message_en: who + ' ' + en + ' for lesson ' + b.booking_id + ' (' + fmtDayEn_(b.date) + ' ' + b.slot + tail };
+  });
+}
+
+function noteSuspension_(u, actor, on) {
+  note_('STUDENT_SUSPENSION', actor, function () {
+    var who = actorName_(actor);
+    return { student_id: u.user_id, entity: 'USER', entity_id: u.user_id, link: rowLink_('USERS', u._row),
+      message: who + (on ? ' tạm khoá ' : ' mở khoá ') + u.name + ' (' + u.user_id + ')', message_en: who + (on ? ' suspended ' : ' unsuspended ') + u.name + ' (' + u.user_id + ')' };
+  });
+}
+
+/** Tài khoản tutor hoặc admin được thêm, khoá, mở khoá (8.1.11). */
+function noteAccount_(userId, actor, vi, en) {
+  note_('USER_ACCOUNT', actor, function () {
+    var u = userById_(userId) || {}, who = actorName_(actor), label = (u.name || userId) + ' (' + userId + ', ' + (u.role || '') + ')';
+    return { tutor_id: u.role === 'TUTOR' ? userId : '', entity: 'USER', entity_id: userId, link: rowLink_('USERS', u._row),
+      message: who + ' ' + vi + ' ' + label, message_en: who + ' ' + en + ' ' + label };
+  });
 }

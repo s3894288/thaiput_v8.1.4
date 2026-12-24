@@ -86,7 +86,7 @@ function setupCore_(ss) {
     var rows = sh.getMaxRows() - 1;
     (SCHEMA[name].text || []).forEach(function (c) { sh.getRange(2, full.indexOf(c) + 1, rows, 1).setNumberFormat('@'); });
   });
-  if (!ss.getSheetByName('REPORT_MONTH')) ss.insertSheet('REPORT_MONTH');
+  ['REPORT_MONTH', 'REPORT_PAYROLL'].forEach(function (n) { if (!ss.getSheetByName(n)) ss.insertSheet(n); });
 
   // 2. Dropdown cho admin
   Object.keys(dropdownSpec_()).forEach(function (n) { var sh = ss.getSheetByName(n); applyDropdowns_(sh, n, 2, sh.getMaxRows() - 1); });

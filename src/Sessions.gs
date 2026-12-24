@@ -109,6 +109,7 @@ function adminSetResult_(bookingId, actor, result) {
     table_('BOOKINGS').update(b, patch);
     recomputeStudentPackages_(b.student_id, actor);
     logActivity_(actor, 'ADMIN_RESULT', 'BOOKING', bookingId, { result: result, from: prev });
+    noteBookingAct_('ADMIN_RESULT', b, actor, 'chọn kết quả ' + (BOOKING_STATUS_VI[result] || result), 'chose the result ' + (BOOKING_STATUS_EN_[result] || result));
     return { ok: true };
   });
 }

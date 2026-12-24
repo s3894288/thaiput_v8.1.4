@@ -326,15 +326,6 @@ function adminCancelRun_(u, bookingId, reason) {
     }
     if (cur && !(slotStart_(cur.date, cur.slot) > getNow_())) return adminFail_(REASONS.INVALID_INPUT, 'ad.cancel_started');
     var r = adminCancelBooking_(String(bookingId || ''), u.email, why, at);
-    if (r.ok) {
-      // Huỷ đã xong: lỗi khi ghi thông báo (hệ thống bận) không được làm trang báo "chưa huỷ".
-      try {
-        var b = table_('BOOKINGS').byId(String(bookingId));
-        notify_('ADMIN_CANCELLED', { actor: u.email, student_id: b ? b.student_id : '', tutor_id: b ? b.tutor_id : '', entity: 'BOOKING', entity_id: String(bookingId),
-          link: b ? rowLink_('BOOKINGS', b._row) : '', message: u.name + ' huỷ buổi ' + bookingId + (b ? ' (' + fmtDayVi_(b.date) + ' ' + b.slot + ')' : '') + ': ' + why,
-          message_en: u.name + ' cancelled lesson ' + bookingId + (b ? ' (' + fmtDayEn_(b.date) + ' ' + b.slot + ')' : '') + ': ' + (isDefault ? contentText_('ad.cancel_reason_default', null, 'en') : why) });
-      } catch (e) { Logger.log('ADMIN_CANCELLED notify lỗi: ' + e.message); }
-    }
     return r;
 }
 

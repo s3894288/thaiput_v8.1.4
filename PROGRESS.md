@@ -2,7 +2,36 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, báo cáo lương theo buổi. Chưa gộp, chưa thử trên Google thật.
+
+Trước đó:
+
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6, chưa thử trên Google thật.** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.1.11: email tổng hợp trưa và tối, báo cáo lương theo buổi (24/12/2026)
+
+### Làm gì
+
+* Email tổng hợp 12:00 (`DIGEST_NOON_HOUR`) và 21:00: mọi sự kiện mọi kênh, mỗi sự kiện đúng một lần, việc cần xử lý, số liệu, link theo mã; chia phần khi dài (`src/Digest.gs`).
+* 13 loại thông báo mới (kênh LOG) cho việc trước đây chỉ có trong nhật ký.
+* Báo cáo: mục Buổi đặc biệt, 2 cột mới, tab `REPORT_PAYROLL` tự kiểm KHỚP (`src/Payroll.gs`). Luật lương không đổi (đã so 12 cột cũ với code 8.1.10 trên cùng dữ liệu).
+* Sửa thêm: bản ghi giao tóm tắt cập nhật nay có thể 3 phần, xoá từ phần cuối để không sót phần mồ côi.
+
+### Kết quả test
+
+`.orch/gate.sh`: 5 bộ test và build, xem `.orch/U1/HANDOFF.md`. Thử phá 18 đột biến, sống sót 0 (`.orch/U1/mutations.md`). **Chưa chạy trên Google thật.**
+
+### Việc của admin (theo đúng thứ tự)
+
+Dán code, Lưu, menu 1, menu 2, triển khai phiên bản web mới (`HUONG_DAN_PHAT_HANH.md` mục 3D). Sau đó đọc Phần O, P của `HUONG_DAN_VAN_HANH.md`.
+
+### Giới hạn còn lại
+
+Email tổng hợp gửi trong khoá (BL200). Nhật ký đã lưu trữ thì đổi tutor do admin không còn dấu vết. Sửa tay `status` không sinh thông báo (BL203). Đơn giá trong báo cáo là giá hiện tại.
+
+### Số câu BACKLOG còn chờ
+
+**99** (mục A 96, mục B 3), thêm BL200 đến BL203.
 
 ## Chunk 5S: gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi qua Resend (bản 8.1.10, 24/12/2026)
 

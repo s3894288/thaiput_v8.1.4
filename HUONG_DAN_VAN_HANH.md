@@ -1,8 +1,15 @@
-# Hướng dẫn vận hành thaiput v8 (bản 8.1.10)
+# Hướng dẫn vận hành thaiput v8 (bản 8.1.11)
 
 *Cập nhật 24/12/2026 (bản 8.1.10). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị, không cần sửa code.*
 
 ## Thay đổi so với bản trước
+
+Bản 8.1.11 (24/12/2026), so với bản 8.1.10:
+
+* **Email tổng hợp hai lượt, 12:00 và 21:00**, gồm mọi sự kiện, việc cần xử lý kèm cách làm, số liệu và link tới đúng dòng Sheets (Phần O).
+* **Báo cáo tháng có mục Buổi đặc biệt và tab mới `REPORT_PAYROLL`** để làm payslip và đối chiếu từng buổi (Phần P).
+* **13 loại thông báo mới** (chỉ ghi vào tab Thông báo và email tổng hợp, không gửi email rời): J4b.
+* CONFIG mới `DIGEST_NOON_HOUR`.
 
 Bản 8.1.10 (24/12/2026), so với bản 8.1.9:
 
@@ -71,7 +78,7 @@ Nội dung:
 6. Sửa nhiều ô một lúc: chạy menu 2 sau khi sửa.
 
 
-## Phần B. 107 ô CONFIG
+## Phần B. 108 ô CONFIG
 
 Mặc định là giá trị code dùng khi ô trống hoặc không có dòng. Menu 1 thêm dòng còn thiếu với giá trị mặc định, không ghi đè ô đã sửa.
 
@@ -187,7 +194,8 @@ Không còn tự Hoàn thành. Tutor phải chọn kết quả trên trang tutor
 | `MAIL_LOW_QUOTA_RESERVE` | 15 | Hạn mức email còn lại trong ngày nhỏ hơn hoặc bằng số này thì tạm bỏ email ưu tiên thấp (nhắc buổi, sắp hết hạn) |
 | `MARKETING_QUOTA_RESERVE` | 100 | Email marketing dừng khi hạn mức còn lại chỉ còn chừng này (Phần G). **Khi bật Resend:** mặc định 100 bằng `MAIL_DAILY_CAP` 100 nên marketing không gửi được; xem mục N4 |
 | `MORNING_REMINDER_HOUR` | -1 | Email nhắc buổi học buổi sáng. -1 = tắt. Bật: ghi giờ, ví dụ 8 |
-| `DIGEST_HOUR` | 21 | Email tổng hợp cuối ngày cho admin. -1 = tắt |
+| `DIGEST_HOUR` | 21 | Giờ email tổng hợp buổi tối cho admin (Phần O). -1 = tắt |
+| `DIGEST_NOON_HOUR` | 12 | Giờ email tổng hợp buổi trưa (Phần O). -1 = tắt, email tối gồm cả ngày |
 | `ADMIN_JOIN_MEET` | TRUE | Thêm admin làm khách mọi buổi (không gửi thư) để vào được mọi phòng Meet |
 
 ### B9. Hàng đợi Calendar
@@ -332,7 +340,7 @@ Menu nằm trên thanh công cụ của file Sheets (tải lại trang nếu ch�
 | Mục | Làm gì |
 |---|---|
 | Gói học → Thêm gói | Hộp thoại hỏi mã, tên, kiểu, số ngày hoặc số buổi, giá. Kiểm như menu 2 trước khi ghi (K3) |
-| Báo cáo → Làm mới báo cáo tháng này / Báo cáo tháng trước | Ghi tab REPORT_MONTH: số buổi, lương từng tutor, doanh thu, số email, buổi Không hoàn thành |
+| Báo cáo → Làm mới báo cáo tháng này / Báo cáo tháng trước | Ghi tab REPORT_MONTH (số buổi, lương từng tutor, buổi đặc biệt, doanh thu, số email) và REPORT_PAYROLL (mọi buổi, Phần P) |
 
 ### C4. Email
 
@@ -638,11 +646,11 @@ Học viên hoặc tutor nhắn Zalo xin ngừng nhận: tab USERS, dòng của 
 | Khi nào | Việc |
 |---|---|
 | Mỗi ngày | Trang quản trị: bấm ô Khẩn, Cần xử lý, Chờ tutor xác nhận. Duyệt đăng ký ở REGISTRATIONS (cột `admin_action`). Quyết yêu cầu huỷ của tutor ở AVAILABILITY (cột `admin_decision`). Chọn lỗi cho buổi kỹ thuật (dòng đỏ ở BOOKINGS) |
-| Mỗi ngày, 21:00 | Đọc email tổng hợp cuối ngày |
+| Mỗi ngày, khoảng 12:00 và 21:00 | Đọc email tổng hợp, làm theo phần "Việc cần xử lý" (Phần O) |
 | Thứ Sáu 15:00 | Hệ thống tự nhắc tutor chưa mở giờ tuần sau (`TUTOR_REMIND_AT`). Không cần làm gì |
 | Thứ Bảy sau 15:00 | Thông báo `TUTOR_NO_AVAILABILITY` liệt kê tutor chưa mở giờ nào: nhắn Zalo tutor đó; cần thì mở giờ hộ (mục N2) |
 | Mỗi tuần | Đọc dòng `MAIL_FAILED` trong thông báo; admin.google.com → Báo cáo → Tìm kiếm nhật ký email: xem thư Bounced (L3) |
-| Cuối tháng | Menu **Báo cáo → Báo cáo tháng trước**: tab REPORT_MONTH có số buổi, lương từng tutor, doanh thu, số email. Xử lý hết buổi Không hoàn thành trước khi trả lương |
+| Cuối tháng | Menu **Báo cáo → Báo cáo tháng trước**, rồi làm payslip theo Phần P |
 | Mỗi tháng | Menu **Lưu trữ → Lưu trữ: xem tình trạng**: không có lô dở, không có lỗi |
 | Trước mỗi lần cập nhật code | `HUONG_DAN_PHAT_HANH.md` mục 2: Lưu → menu 1 → menu 3 (khi bản mới yêu cầu) → menu 2 → Triển khai phiên bản mới |
 
@@ -697,7 +705,7 @@ Mọi việc admin cần biết đều thành **một dòng ở tab NOTIFICATION
 | Kênh (`channel`) | Làm gì |
 |---|---|
 | `EMAIL` | Ghi dòng NOTIFICATIONS **và** gửi email ngay tới `ADMIN_EMAIL` (chỉ địa chỉ này; tài khoản ADMIN khác trong USERS không nhận) |
-| `DIGEST` | Ghi dòng, rồi gom vào **một** email tổng hợp mỗi ngày lúc `DIGEST_HOUR` (mặc định 21:00), xếp Khẩn trước. Không có gì thì không gửi. `DIGEST_HOUR = -1`: không gửi tổng hợp, chỉ xem trên web |
+| `DIGEST` | Ghi dòng, không email riêng. Từ 8.1.11 email tổng hợp trưa và tối gồm **mọi** kênh (Phần O), nên `DIGEST` và `LOG` chỉ còn khác tên |
 | `LOG` | Chỉ ghi dòng, không email. Xem trên trang quản trị |
 
 Mọi kênh đều ghi dòng NOTIFICATIONS và hiện trên trang quản trị. Kênh chỉ quyết định có email hay không.
@@ -732,7 +740,7 @@ Luật dùng:
 | `message`, `message_en` | Nội dung tiếng Việt, tiếng Anh |
 | `link` | Mở đúng tab, đúng dòng trong Sheets |
 | `emailed_at` | Giờ đã gửi email (kênh EMAIL) |
-| `digest_at` | Giờ đã vào email tổng hợp (kênh DIGEST) |
+| `digest_at` | Giờ đã vào email tổng hợp (mọi kênh, từ 8.1.11). Trống = chưa gửi. Không sửa tay |
 | `read` | Đã đọc trên trang quản trị |
 
 Dòng cũ được chuyển sang file lưu trữ theo Phần B13; thông báo Khẩn và Cần xử lý chưa đọc không bị chuyển.
@@ -817,11 +825,25 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 | Nhận email ngay khi tutor quá hạn chọn kết quả | `RESULT_OVERDUE` kênh `EMAIL` (có thể nhiều email nếu nhiều buổi) hoặc `DIGEST` (một email lúc 21:00) |
 | Biết ngay khi học viên vắng | `RESULT_STUDENT_ABSENT` kênh `EMAIL` |
 | Bớt email học viên huỷ đúng hạn | `STUDENT_CANCELLED` kênh `DIGEST` |
-| Không nhận email tổng hợp | `DIGEST_HOUR = -1` ở CONFIG; mọi thông báo DIGEST chỉ còn trên web |
+| Không nhận email tổng hợp | `DIGEST_HOUR = -1` và `DIGEST_NOON_HOUR = -1` ở CONFIG; thông báo chỉ còn trên web |
 | Thông báo Khẩn nhưng không email | Không nên. Nếu vẫn muốn: kênh `LOG`, và mỗi ngày mở ô "Khẩn chưa đọc" |
 
 Sau khi đổi: không cần menu nào. Chạy menu 2 nếu đổi nhiều dòng.
 
+
+### J4b. Sự kiện thêm ở bản 8.1.11 (đều mức Thông tin, riêng `TUTOR_CANCELLED` là Cần xử lý; kênh LOG)
+
+| Mã | Khi nào |
+|---|---|
+| `TUTOR_CANCELLED` | Buổi huỷ vì tutor: không ai dạy thay, admin chọn huỷ, khoá tutor |
+| `TUTOR_CANCEL_DECIDED` | Admin quyết định yêu cầu huỷ, hoặc tutor rút yêu cầu |
+| `ADMIN_RESULT`, `TUTOR_ABSENT`, `TECH_FAULT_SET` | Admin chọn kết quả, ghi Vắng tutor, chọn lỗi buổi kỹ thuật |
+| `SLOTS_ADMIN` | Admin mở, đóng giờ của tutor |
+| `REG_APPROVED`, `REG_REJECTED` | Duyệt (kèm gói và khoản thanh toán), từ chối đăng ký |
+| `PACKAGE_STATUS` | Gói kích hoạt, chốt ngày bắt đầu, nối đuôi, hết hạn, admin sửa ngày cộng |
+| `COMP_RETRACTED` | Rút ngày bù |
+| `STUDENT_SUSPENSION`, `USER_ACCOUNT` | Khoá, mở học viên; thêm, khoá, mở tài khoản tutor, admin |
+| `MAINTENANCE_CHANGED` | Bật, tắt bảo trì |
 
 ## Phần K. Thao tác trên từng tab Sheets
 
@@ -1006,6 +1028,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | META | Phiên bản, mốc mã tự sinh, bước chuyển dữ liệu đã chạy, giờ chuẩn bị chuyển | Code ghi ở menu 1 và Chuyển hệ thống Bước 1 |
 | RELEASE_LOG | (8.1.9) Tóm tắt mỗi lần đổi phiên bản, mỗi mục một dòng: `at`, `from_version`, `to_version`, `kind`, `item`, `detail` | Chỉ ghi thêm, không sửa, không xoá. Mỗi lần nâng cấp tối đa 400 dòng, quá thì thêm một dòng `TRUNCATED` nói còn bao nhiêu mục. Không lưu trữ, không bị xoá khi xoá dữ liệu test, không chép sang hệ thống mới |
 | REPORT_MONTH | Báo cáo tháng | Menu Báo cáo ghi đè mỗi lần chạy |
+| REPORT_PAYROLL | Chi tiết lương từng buổi (Phần P) | Menu Báo cáo ghi đè mỗi lần chạy. Chỉ xem, sửa ở đây không có tác dụng |
 | CONTENT, EMAIL_TEMPLATES, MARKETING_EMAILS | Chữ web, mẫu email, email marketing | Phần D, F, G |
 
 ## Phần L. Xử lý tình huống
@@ -1265,3 +1288,57 @@ Mặc định tắt: khi chưa bật, thư gửi như 8.1.9 và không gọi ra 
 **Có thể bị hai thư:** khi Resend hết giờ chờ, hệ thống gọi lại một lần với cùng mã chống trùng. Nếu cả hai lần đều hết giờ chờ mà Resend thật ra đã nhận thư, thư đi thêm bằng Google và người nhận có thể được 2 thư. Chọn cách này để không mất link đăng nhập và thư đặt lịch. Lúc Resend chậm, thao tác trên web cũng chờ lâu hơn.
 
 Chuyển sang hệ thống mới (menu **Chuyển hệ thống**) không chép `RESEND_API_KEY`: đặt lại khoá ở hệ thống mới.
+
+## Phần O. Email tổng hợp trưa và tối (từ 8.1.11)
+
+**Khi nào gửi.** Khoảng 12:00 (`DIGEST_NOON_HOUR`) và 21:00 (`DIGEST_HOUR`), tới `ADMIN_EMAIL`. Job chạy mỗi giờ nên thư đi trong khoảng một giờ sau mốc. Email trưa gồm mọi việc từ sau email trước; email tối gồm phần còn lại trong ngày; việc sau 21:00 vào email trưa hôm sau. Mỗi sự kiện nằm ở đúng một email.
+
+**Khi nào không gửi.** Không có sự kiện mới và không có việc chờ. Sự kiện thuần kỹ thuật (tổng kết Calendar đêm không lỗi, tóm tắt cập nhật) một mình không đủ để gửi, nhưng được liệt kê khi có thư. Việc chờ cũ mà không có gì mới chỉ nhắc ở email tối.
+
+**Đọc từ trên xuống.**
+
+1. **Việc cần xử lý:** thông báo Khẩn chưa đọc, buổi kẹt chờ đổi tutor, tutor xin huỷ, đăng ký chờ duyệt, buổi kỹ thuật chưa chọn lỗi, buổi chờ kết quả hoặc quá hạn, buổi Không hoàn thành chưa xử lý, thông báo Cần xử lý chưa đọc. Mỗi nhóm ghi cách xử lý; mỗi dòng có link mã (BK, S, T, R, SP, AV) tới đúng dòng Sheets. Thông báo Cần xử lý cũ hơn 7 ngày chỉ đếm theo loại. Xử lý xong hết thì bấm **Đã đọc hết** trên trang quản trị, không thì tối nào cũng được nhắc lại.
+2. **Số liệu:** buổi học hôm nay, số sự kiện theo loại.
+3. **Toàn bộ sự kiện** theo nhóm, mỗi dòng: giờ, mức, nội dung tiếng Việt, câu tiếng Anh, link, mã thông báo.
+
+**Email dài.** Câu tiếng Anh rút còn tên sự kiện; vẫn dài thì chia phần ("phần 1/3"). Không bỏ sự kiện nào. Link lấy lại lúc gửi theo mã, nên sắp xếp tab trước đó không làm sai; sắp xếp tab **sau** khi thư đã đi thì link trong thư cũ có thể lệch dòng (tìm theo mã). Dòng đã lưu trữ ghi "không còn trong bảng".
+
+**Gửi hỏng** (hết hạn mức, địa chỉ lỗi): sự kiện giữ nguyên và gửi lại ở lượt job sau. **Tắt một lượt** bằng -1 thì lượt còn lại gồm cả ngày. Tắt mẫu `ADMIN_DIGEST` (cột `active`) là tắt cả hai. Mẫu đã sửa vẫn chạy (biến cũ `date, count, summary_html, table_html, sheet_link`; biến mới `todo_count, period`).
+
+## Phần P. Đọc báo cáo tháng và làm payslip (từ 8.1.11)
+
+### P1. Từng bước
+
+1. Ngày 2 hoặc 3 hằng tháng (sau khi buổi cuối tháng đã quá hạn xác nhận 48 giờ): menu **Báo cáo → Báo cáo tháng trước**.
+2. Mở `REPORT_MONTH`. Nếu có dòng **CHƯA NÊN CHỐT LƯƠNG**: xử lý hết (chọn kết quả, chọn lỗi buổi kỹ thuật, đổi tutor hoặc huỷ buổi kẹt) rồi chạy lại báo cáo.
+3. Đọc mục **Buổi đặc biệt** theo từng tutor. Mỗi dòng có mã BK (bấm mở đúng dòng BOOKINGS), có hay không tính lương, số tiền, lý do, ai quyết, lúc nào, ghi chú admin.
+4. Đọc mục **Buổi tháng trước được ghi hoặc đổi kết quả trong tháng này**: so với payslip tháng trước; chênh lệch thì bù hoặc trừ vào kỳ này. Các buổi này không nằm trong tổng tháng này.
+5. Mở `REPORT_PAYROLL`: mọi buổi theo tutor. Dòng **TỔNG** của từng tutor phải ghi **KHỚP REPORT_MONTH**. Lọc theo `Mã tutor` để gửi tutor đối chiếu theo mã buổi.
+6. Payslip của tutor = **Thành tiền** ở bảng tổng; chi tiết đính kèm lấy từ `REPORT_PAYROLL`.
+
+Cột của bảng tổng giữ như bản cũ, thêm **Dạy thay (có lương)** (buổi nhận thay tutor khác) và **Mất do xin huỷ** (buổi tutor xin huỷ được duyệt). Đơn giá là giá **hiện tại** ở USERS: đổi giá giữa tháng thì chạy báo cáo trước khi đổi. Báo cáo chỉ đọc dữ liệu; luật tính lương không đổi.
+
+### P2. Ý nghĩa từng lý do
+
+| Lý do | Loại lỗi | Lương |
+|---|---|---|
+| Buổi hoàn thành | | Có |
+| Học viên vắng | Của học viên | Có |
+| Tutor vắng | Chủ quan của tutor | Không |
+| Kỹ thuật, lỗi khách quan | Khách quan | Có |
+| Kỹ thuật, lỗi phía học viên | Của học viên | Có |
+| Kỹ thuật, lỗi phía tutor | Chủ quan của tutor | Không |
+| Kỹ thuật chưa chọn lỗi | Chưa xác định | Không (tạm), chọn lỗi trước khi chốt |
+| Không hoàn thành | Chủ quan của tutor | Không |
+| Học viên huỷ muộn | Của học viên | Không |
+| Học viên huỷ đúng hạn | Của học viên | Không (không vào mục đặc biệt) |
+| Admin huỷ (kèm lý do ghi) | Phía trường | Không |
+| Huỷ do tutor xin huỷ được duyệt | Chủ quan của tutor | Không |
+| Huỷ do tài khoản tutor bị khoá | Phía trường | Không |
+| Huỷ vì không có tutor, không thấy yêu cầu xin huỷ | Chưa xác định, kiểm lại | Không |
+| Chưa có kết quả; đang chờ đổi tutor | Chưa xác định | Chưa, đừng chốt |
+| Chuyển tutor khác (dòng của tutor cũ): do xin huỷ; do khoá; do admin đổi | Chủ quan; phía trường; phía trường | Không |
+
+Ghi chú thêm có thể đi kèm: dạy thay; kết quả do admin chọn hoặc đổi (kèm trạng thái trước); lỗi đổi nhiều lần; sửa tay trong Sheets (kèm ô và người sửa); tutor đang xin huỷ; cột `payroll_override` ghi khác nhưng không làm đổi lương.
+
+"**Không còn nhật ký**": nhật ký giai đoạn đó đã chuyển sang file lưu trữ (Phần B13), hệ thống không đoán. Đổi tutor do admin hoặc khoá tài khoản trước mốc đó có thể không hiện dòng của tutor cũ.

@@ -141,11 +141,11 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
     '[{{tag}}] {{message}}', '{{tag}}',
     '{{message}}\n\n{{button:sheet_link|Open in Sheets}}\n\nEvent {{event}} · {{time}}',
     'tag, message, event, time, sheet_link'],
-  ADMIN_DIGEST: ['ADMIN', '[Tổng hợp {{date}}] {{count}} thông báo', 'Tổng hợp trong ngày',
+  ADMIN_DIGEST: ['ADMIN', '[Tổng hợp {{period}} {{date}}] {{count}} sự kiện · {{todo_count}} việc cần xử lý', 'Tổng hợp {{period}}',
     '{{summary_html}}\n\n{{table_html}}\n\n{{button:sheet_link|Mở tab NOTIFICATIONS}}',
-    '[Daily summary {{date}}] {{count}} notifications', 'Daily summary',
-    '{{count}} notifications today. Full list above and in the NOTIFICATIONS tab.',
-    'date, count, summary_html, table_html, sheet_link'],
+    '[Summary {{period}} {{date}}] {{count}} events · {{todo_count}} to do', 'Summary ({{period}})',
+    '{{count}} events and {{todo_count}} items to handle. Details are above and in the NOTIFICATIONS tab.',
+    'date, count, todo_count, period, summary_html, table_html, sheet_link'],
   // Chunk 5R: gửi một lần sau menu 1 khi phiên bản code đổi (Release.gs, releaseDeliver_). {{summary_html}} do code dựng, hai thứ tiếng (summary_html_en cho nửa tiếng Anh).
   ADMIN_RELEASE_NOTES: ['ADMIN', 'thaiput đã cập nhật lên bản {{to}}', 'Tóm tắt cập nhật lên bản {{to}}',
     'Hệ thống vừa cập nhật từ bản **{{from}}** lên bản **{{to}}** ({{date}}). Dưới đây là thay đổi của từng bản và những gì lượt chạy menu 1 vừa làm (đo thật).\n\n{{summary_html}}\n\n{{button:sheet_link|Mở tab RELEASE_LOG}}\n\nEmail này chỉ gửi một lần mỗi lần đổi phiên bản.',
@@ -174,6 +174,9 @@ DEFAULT_EMAIL_TEMPLATES_.MARKETING_FOOTER = ['MARKETING', 'Chân email marketing
  */
 // key → cột → các chữ gốc cũ (một chữ hoặc danh sách).
 var TEMPLATE_UPGRADES_ = {
+  // 8.1.11: email tổng hợp trưa và tối.
+  ADMIN_DIGEST: { subject_vi: '[Tổng hợp {{date}}] {{count}} thông báo', title_vi: 'Tổng hợp trong ngày', subject_en: '[Daily summary {{date}}] {{count}} notifications', title_en: 'Daily summary',
+    body_en: '{{count}} notifications today. Full list above and in the NOTIFICATIONS tab.', variables: 'date, count, summary_html, table_html, sheet_link' },
   ADMIN_NOTICE: { subject_en: '[{{tag}}] {{event}}', body_en: 'Event {{event}} at {{time}}. Details are in Vietnamese above and in the NOTIFICATIONS tab.' },
   // Chunk 5J: nhắc thứ Sáu nên không còn "hôm nay". Chunk 5S: sau hạn chốt không còn thêm giờ được.
   TUTOR_REMIND: { body_vi: ['Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn: **hôm nay {{deadline}}**.\n\n{{button:portal_url|Mở lịch rảnh}}',
@@ -309,6 +312,6 @@ function sampleTplVars_(key) {
     device: 'Chrome · Windows', via: 'link email', via_en: 'email link',
     tag: 'Cần xử lý', tag_en: 'Action needed', message: 'Ví dụ thông báo', message_en: 'Sample notification', code: 'MT0000', sender: 'admin@example.com', event: 'STUDENT_CANCELLED', time: fmtDateTime_(getNow_()),
     lesson_date: 'Thứ 2 20/10', lesson_slot: '19:00', days: 3, old_end: '20/10/2026',
-    summary_html: '<ul><li>RESULT_COMPLETED: <b>5</b></li></ul>', from: '8.1.4', to: '8.1.9', table_html: '', subject: 'Ví dụ lỗi', detail_html: '<pre>Ví dụ chi tiết lỗi</pre>'
+    summary_html: '<ul><li>RESULT_COMPLETED: <b>5</b></li></ul>', todo_count: 2, period: 'tối', period_en: 'evening', from: '8.1.4', to: '8.1.9', table_html: '', subject: 'Ví dụ lỗi', detail_html: '<pre>Ví dụ chi tiết lỗi</pre>'
   };
 }

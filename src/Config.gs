@@ -14,7 +14,7 @@
  */
 
 var APP = {
-  VERSION: '8.1.10',
+  VERSION: '8.1.11',
   VERSION_DATE: '24/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
@@ -139,8 +139,10 @@ var DEFAULTS_ = {
   // Nhắc buổi học buổi sáng, mỗi người 1 email liệt kê buổi trong ngày. -1 = tắt (mặc định từ 15/10 theo quyết định anh Chris).
   // Muốn bật lại: ghi giờ, ví dụ 8 (job chạy mỗi giờ, nên thực tế từ 8:00 đến 8:59).
   MORNING_REMINDER_HOUR: -1,
-  // Email tổng hợp cuối ngày cho admin (các sự kiện kênh DIGEST trong NOTIFY_RULES). Ghi -1 để tắt.
+  // Email tổng hợp cho admin (Digest.gs): giờ lượt tối (DIGEST_HOUR) và lượt trưa (DIGEST_NOON_HOUR). Mỗi sự kiện nằm ở đúng một
+  // email. Job chạy mỗi giờ nên thư đi trong khoảng một giờ sau mốc. Ghi -1 để tắt lượt đó; lượt còn lại gồm cả ngày.
   DIGEST_HOUR: 21,
+  DIGEST_NOON_HOUR: 12,
   // TRUE: thêm email admin (ADMIN_EMAIL) làm khách của mọi buổi học, không gửi thư mời, để admin vào được mọi phòng Meet.
   ADMIN_JOIN_MEET: true,
 

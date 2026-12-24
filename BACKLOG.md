@@ -2,6 +2,8 @@
 
 ## Thay đổi so với bản trước
 
+*24/12/2026 (bản 8.1.11). Thêm BL200 đến BL203 (email tổng hợp, báo cáo lương). **Còn 99 câu chờ anh (mục A 96, mục B 3).***
+
 *24/12/2026 (bản 8.1.10). BL101, BL169, BL96 chuyển sang "Đã chốt". Thêm BL182 đến BL198 (BL189 đến BL197 là giới hạn của Resend). Tên chunk email SES đổi từ 5S thành 5T (5S nay là chunk gói học và lịch tutor). **Còn 95 câu chờ anh (mục A 92, mục B 3).** Câu mới bắt đầu từ BL199.*
 
 *Cập nhật khi gộp bản 8.1.9 (PR 1) vào main: gộp BACKLOG của hai nhánh, mỗi mã một dòng. **Còn 81 câu chờ anh (mục A 78, mục B 3).** Câu mới bắt đầu từ BL182. Các mục "Thay đổi" bên dưới lấy từ cả hai nhánh, mới nhất trước; số câu chờ ghi trong đó là số của từng nhánh lúc ghi (mục ghi "(lần N)" là của main, mục ghi "lần N" không ngoặc là của nhánh 8.1.9).*
@@ -237,6 +239,10 @@
 | BL196 | Chuyển hệ thống không chép `RESEND_API_KEY`: phải đặt lại ở hệ thống mới. (a) giữ, ghi trong hướng dẫn; (b) menu 2 nhắc riêng khi chuyển | (a) | Trước chunk 6 |
 | BL197 | Resend chậm thì mỗi thư chờ lâu, gọi lại làm thời gian chờ gấp đôi, kể cả khi đang giữ khoá. (a) giữ, tắt Resend nếu chậm; (b) coder chuyển việc gửi ra ngoài khoá | (a), theo dõi sau khi bật | Không chặn |
 | BL198 | 5S: học viên đặt buổi đầu sớm hơn, hoặc được mở khoá tài khoản, thì gói đang chờ dời ngày theo; buổi đã đặt sẵn trong gói đó có thể rơi ra ngoài hạn mới. Buổi vẫn giữ, admin được báo `BOOKING_OUT_OF_RANGE` (gần với BL184). (a) giữ, admin xử lý tay; (b) coder đổi luật | (a) | Không chặn |
+| BL200 | Email tổng hợp gửi trong khi đang giữ khoá (như bản cũ) để không bao giờ gửi đôi khi hai lượt job chạy cùng lúc; thư dài nhiều phần thì người dùng có thể chờ thêm vài giây. (a) giữ; (b) chuyển gửi ra ngoài khoá, chấp nhận thêm một cửa sổ gửi đôi | (a) | Không chặn |
+| BL201 | Thông báo Cần xử lý chưa đọc cũ hơn 7 ngày chỉ đếm theo loại trong email tổng hợp (Khẩn vẫn liệt kê từng dòng); còn chưa đọc thì tối nào cũng gửi email. (a) giữ, admin bấm Đã đọc hết; (b) bỏ hẳn thông báo cũ khỏi email; (c) liệt kê hết từng dòng | (a) | Không chặn |
+| BL202 | Chính sách tutor: hạn để tutor khiếu nại bảng lương theo mã buổi. (a) một kỳ lương; (b) 7 ngày; (c) không ghi | (a) | Trước khi công bố chính sách |
+| BL203 | Sửa tay thẳng ô `status` ở BOOKINGS không sinh thông báo (chỉ có ở ACTIVITY_LOG; báo cáo lương có gắn cờ). (a) giữ; (b) thêm thông báo khi sửa tay cột ảnh hưởng lương | (a) | Không chặn |
 
 ## B. Câu hỏi cũ chưa thấy trả lời
 

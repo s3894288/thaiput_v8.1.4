@@ -69,8 +69,13 @@ function setAvailabilityFor_(tutorId, changes, actor) {
         // Tutor bật lại slot đang chờ huỷ = rút yêu cầu: được cả sau hạn.
         if (row && row.status === AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; return; }
         if (afterDeadline && !(row && row.status === AVAIL_STATUS.CANCEL_PENDING)) { res.reason = REASONS.TUTOR_WEEK_LOCKED; return; }
+        var withdrawn = !!row && row.status === AVAIL_STATUS.CANCEL_PENDING;
         row = openAvail_(tutorId, x, now);
         logActivity_(actor, 'AVAIL_OPEN', 'AVAILABILITY', row.avail_id, c.date + ' ' + x.slot);
+        if (withdrawn) note_('TUTOR_CANCEL_DECIDED', actor, function () {
+          return { tutor_id: tutorId, entity: 'AVAILABILITY', entity_id: row.avail_id, link: rowLink_('AVAILABILITY', row._row),
+            message: tutor.name + ' rút yêu cầu huỷ ' + fmtDayVi_(x.date) + ' ' + x.slot + ' (vẫn dạy)', message_en: tutor.name + ' withdrew the cancel request for ' + fmtDayEn_(x.date) + ' ' + x.slot };
+        });
         res.ok = true; res.state = AVAIL_STATUS.OPEN; return;
       }
       if (!row || row.status !== AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; return; }
@@ -126,7 +131,16 @@ function setSlotsByAdmin_(tutorId, changes, actor) {
       logActivity_(actor, c.open ? 'AVAIL_ADMIN_OPEN' : 'AVAIL_ADMIN_CLOSE', 'AVAILABILITY', row.avail_id, { tutor: tutorId, date: c.date, slot: x.slot, from: from });
       res.ok = true; res.state = row.status;
     });
-    if (opened.length || closed.length) afterLock_(function () { mailTutorSlotsChanged_(tutor, opened, closed); });
+    if (opened.length || closed.length) {
+      note_('SLOTS_ADMIN', actor, function () {
+        var list = function (a, day) { return a.map(function (x) { return day(x.date) + ' ' + x.slot; }).join(', '); };
+        var who = actorName_(actor);
+        return { tutor_id: tutorId, entity: 'USER', entity_id: tutorId, link: rowLink_('AVAILABILITY'),
+          message: who + ' đổi giờ của ' + tutor.name + ': mở ' + opened.length + (opened.length ? ' (' + list(opened, fmtDayVi_) + ')' : '') + ', đóng ' + closed.length + (closed.length ? ' (' + list(closed, fmtDayVi_) + ')' : ''),
+          message_en: who + ' changed slots of ' + tutor.name + ': opened ' + opened.length + ', closed ' + closed.length };
+      });
+      afterLock_(function () { mailTutorSlotsChanged_(tutor, opened, closed); });
+    }
     return { ok: true, data: out };
   });
 }
@@ -158,6 +172,16 @@ function decideTutorCancelInLock_(availId, decision, actor) {
   var done = function (status, outcome) {
     t.update(row, { status: status, admin_decision: decision, decided_at: now, decided_by: actor, outcome: outcome + ' · ' + fmtDateTime_(now) });
   };
+  // SYSTEM tự từ chối đã có TUTOR_CANCEL_AUTO_REJECTED (hourlyJob).
+  var told = function (vi, en) {
+    if (actor === 'SYSTEM') return;
+    note_('TUTOR_CANCEL_DECIDED', actor, function () {
+      var who = actorName_(actor), what = userName_(row.tutor_id) + ' ', bk = booking ? ' · buổi ' + booking.booking_id : '';
+      return { tutor_id: row.tutor_id, student_id: booking ? booking.student_id : '', entity: 'AVAILABILITY', entity_id: availId, link: rowLink_('AVAILABILITY', row._row),
+        message: who + ' quyết định yêu cầu huỷ của ' + what + '(' + fmtDayVi_(row.date) + ' ' + row.slot + bk + '): ' + vi,
+        message_en: who + ' decided the cancel request of ' + what + '(' + fmtDayEn_(row.date) + ' ' + row.slot + (booking ? ' · lesson ' + booking.booking_id : '') + '): ' + en };
+    });
+  };
 
   // Chunk 5S: buổi ở slot này đã có kết quả được trả lương thì không duyệt huỷ được (duyệt sẽ coi là slot trống và tutor vẫn được lương).
   var paid = decision === D.REJECT ? null : resultAtSlot_(row.tutor_id, row.date, row.slot);
@@ -168,12 +192,14 @@ function decideTutorCancelInLock_(availId, decision, actor) {
   if (decision === D.REJECT) {
     done(AVAIL_STATUS.OPEN, 'Từ chối, tutor vẫn dạy');
     logActivity_(actor, 'AVAIL_CANCEL_REJECTED', 'AVAILABILITY', availId, '');
+    told('Từ chối, tutor vẫn dạy', 'rejected, the tutor still teaches');
     afterLock_(function () { mailTutorDecision_(tutor, row, false); });
     return { ok: true, outcome: 'REJECTED' };
   }
   if (!booking) {
     done(AVAIL_STATUS.CANCELLED, 'Đã huỷ slot (chưa có học viên)');
     logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, '');
+    told('Duyệt, huỷ giờ (chưa có học viên)', 'approved, slot cancelled (no student)');
     afterLock_(function () { mailTutorDecision_(tutor, row, true); });
     return { ok: true, outcome: 'SLOT_CANCELLED' };
   }
@@ -184,6 +210,7 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     if (!r.ok) { t.update(row, { admin_decision: D.PENDING, outcome: 'Không chỉ định được ' + want[0] + ': tutor này không mở hoặc đã bận giờ đó · ' + fmtDateTime_(now) }); return r; }
     done(AVAIL_STATUS.BLOCKED, 'Đã đổi sang ' + want[0] + ' (admin chỉ định)');
     logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, 'BLOCKED, giao ' + want[0]);
+    told('Duyệt, giao ' + want[0], 'approved, assigned to ' + want[0]);
     return r;
   }
   // Slot đang có học viên mà duyệt huỷ: tutor bận giờ đó, khoá hẳn (BLOCKED), không ai đặt hay tự mở lại được.
@@ -191,12 +218,14 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     done(AVAIL_STATUS.BLOCKED, 'Đã huỷ buổi ' + booking.booking_id + ', học viên không bị trừ buổi');
     logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, JSON.stringify({ status: 'BLOCKED', booking: 'CANCELLED' }));
     cancelBookingInternal_(booking, BOOKING_STATUS.CANCELLED_TUTOR, actor, 'Tutor huỷ, admin chọn không dạy thay', 'TUTOR');
+    told('Duyệt, huỷ buổi', 'approved, lesson cancelled');
     afterLock_(function () { mailTutorDecision_(tutor, row, true); });
     return { ok: true, outcome: 'CANCELLED_TUTOR' };
   }
   done(AVAIL_STATUS.BLOCKED, 'Đang tìm tutor thay');
   logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, 'BLOCKED');
   var out = reassignBookingInLock_(booking, [row.tutor_id], actor, 'TUTOR', null);
+  told(out.outcome === 'REASSIGNED' ? 'Duyệt, giao ' + out.tutorId : 'Duyệt, không ai trống: huỷ buổi', out.outcome === 'REASSIGNED' ? 'approved, assigned to ' + out.tutorId : 'approved, nobody free: lesson cancelled');
   t.update(row, { outcome: (out.outcome === 'REASSIGNED' ? 'Đã đổi sang ' + out.tutorId + ' (tự chọn)' : 'Không có tutor trống: đã huỷ buổi, học viên không bị trừ buổi') + ' · ' + fmtDateTime_(now) });
   return out;
 }
