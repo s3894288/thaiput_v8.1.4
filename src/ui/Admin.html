@@ -183,7 +183,7 @@
   function tabBtn(id, label, count) { return '<button class="tab' + (st.tab === id && !st.view ? ' on' : '') + '" type="button" data-tab="' + id + '"' + (st.tab === id && !st.view ? ' aria-current="page"' : '') + '>' + (TAB_ICONS[id] || '') + '<span>' + T.esc(label) + countBadge(count) + '</span></button>'; }
   function backBtn(label) { return '<button class="btn btn-ghost btn-sm" type="button" id="back">← ' + T.esc(label || L('back')) + '</button>'; }
   /** Quay về danh sách: tải lại số liệu (sau khi huỷ, đặt thay, đánh dấu đã đọc thì số đã đổi). */
-  function backToList(root) { T.views.admin.render(root, { tab: st.tab }); }
+  function backToList(root) { window.scrollTo(0, 0); T.views.admin.render(root, { tab: st.tab }); }
 
   /** Vẽ lại số trên các ô và trên tab Thông báo từ dữ liệu đang có, không vẽ lại phần thân. */
   function paintCounts(root) {
@@ -213,7 +213,7 @@
   // ── Tổng quan ──
   var TASK_URGENCY = { overdue: 'bad', today: 'warn', normal: '' };
   function taskWho(t) {
-    if (t.kind === 'REGISTRATION') return t.name + ' · ' + t.pkg + ' · ' + t.id;
+    if (t.kind === 'REGISTRATION') return t.name + ' · ' + pkgName({ name: t.pkg, nameEn: t.pkgEn }) + ' · ' + t.id;
     return T.day(t.date) + ' ' + t.slot + ' · ' + t.tutor + (t.student ? ' · ' + t.student : '') + ' · ' + (t.bookingId || t.id);
   }
   function taskTime(t) {
@@ -235,8 +235,10 @@
   }
   function tasksHtml() {
     var h = st.home, list = h.tasks || [], o = h.unreadOther || {}, shown = st.taskAll ? list : list.slice(0, 6);
-    var notices = o.CRITICAL || o.WARNING ? '<button type="button" class="notice-card' + (o.CRITICAL ? ' bad' : ' warn') + '" data-go-unread="' + (o.CRITICAL ? 'CRITICAL' : 'WARNING') + '"><span>' +
-      T.esc(L('unread_other', { c: o.CRITICAL || 0, w: o.WARNING || 0 })) + '</span><b aria-hidden="true">›</b></button>' : '';
+    // Chỉ đếm thông báo không gắn với việc nào ở trên, nên nói rõ "khác": số này không phải số ở ô trên đầu trang.
+    var others = ['CRITICAL', 'WARNING'].filter(function (k) { return o[k]; }).map(function (k) { return levelLabel(k) + ': ' + o[k]; }).join(', ');
+    var notices = others ? '<button type="button" class="notice-card' + (o.CRITICAL ? ' bad' : ' warn') + '" data-go-unread="' + (o.CRITICAL ? 'CRITICAL' : 'WARNING') + '"><span>' +
+      T.esc(L('unread_other', { list: others })) + '</span><b aria-hidden="true">›</b></button>' : '';
     return '<h3 id="h-todo">' + T.esc(L('todo_title', { n: h.taskTotal || 0 })) + '</h3>' +
       (list.length ? '<ul class="tasks">' + shown.map(taskCard).join('') + '</ul>' : empty(L('todo_none'))) +
       (list.length > shown.length ? '<button class="btn btn-ghost btn-sm" type="button" id="task-more">' + T.esc(L('todo_more', { n: list.length - shown.length })) + '</button>' : '') +
@@ -373,7 +375,6 @@
     var who = T.day(info.date) + ' ' + info.slot + ' · ' + info.tutor.name + (info.student ? ' · ' + info.student.name : ' · ' + L('no_student'));
     return '<p><b>' + T.esc(who) + '</b></p><p class="muted mono">' + T.esc(info.kind === 'cancel' ? info.id + (info.bookingId ? ' · ' + info.bookingId : '') : info.id) + '</p>' +
       (info.booking ? '<p><span class="pill' + statusCls(info.booking) + '">' + T.esc(statusLabel(info.booking)) + '</span></p>' : '') +
-      (info.reason ? '<p class="note">' + T.esc(L('cancel_reason_x', { r: info.reason })) + '</p>' : '') +
       (info.resulted ? '<p class="alert warn">' + T.esc(L('act_resulted', { id: info.resulted })) + '</p>' : '');
   }
   /** Mở hộp chọn việc cho một buổi ('booking') hoặc một yêu cầu xin huỷ ('cancel'). after(): tải lại trang đang xem. */
@@ -396,27 +397,31 @@
     var select = pick ? '<label class="field" for="act-tutor">' + T.esc(L('act_tutor')) + '<select id="act-tutor">' +
       (c.key === 'REASSIGN' ? '<option value="">' + T.esc(L('auto_any')) + '</option>' : '') +
       info.tutors.map(function (t) { return '<option value="' + T.esc(t.id) + '">' + T.esc(L('tutor_load', { name: t.name, n: t.load }) + ' · ' + t.id) + '</option>'; }).join('') + '</select></label>' : '';
+    var note = '', noteBox = '<label class="field" for="act-note">' + T.esc(L('act_note')) + '<input id="act-note" type="text" maxlength="500" autocomplete="off"></label>';
     var dlg = T.sheet('<h2>' + T.esc(L('confirm_q', { x: choiceLabel(info, c) })) + '</h2>' + actionHead(info) + select +
-      '<p><b>' + T.esc(L('cq.title')) + '</b></p><ul class="consequences">' + consequences(info, c).map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul>',
+      '<p><b>' + T.esc(L('cq.title')) + '</b></p><ul class="consequences">' + consequences(info, c).map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul>' + noteBox,
       [{ label: L('confirm_yes'), kind: c.mail === 'cancel_lesson' ? 'danger' : 'primary', value: true }, { label: L('cancel'), value: false }]);
     var el = document.getElementById('act-tutor');
     if (el) el.addEventListener('change', function () { tutor = el.value; });   // hộp bị gỡ khi bấm nút: nhớ lựa chọn lúc đổi
-    dlg.then(function (yes) { if (yes) runAction(root, info, c, tutor, after); });
+    var ni = document.getElementById('act-note');
+    if (ni) ni.addEventListener('input', function () { note = ni.value; });
+    dlg.then(function (yes) { if (yes) runAction(root, info, c, tutor, note, after); });
   }
-  function runAction(root, info, c, tutor, after) {
+  function runAction(root, info, c, tutor, note, after) {
     if (st.acting) return;
     st.acting = true;
     T.$$('[data-act]', root).forEach(function (b) { b.disabled = true; });
     T.toast(L('act_busy', { id: info.id }));
     var done = function () { st.acting = false; T.$$('[data-act]', root).forEach(function (b) { b.disabled = false; }); };
-    T.authed('apiAdminAct', info.kind, info.id, c.key, tutor, info.state).then(function (r) {
+    T.authed('apiAdminAct', info.kind, info.id, c.key, tutor, info.state, note).then(function (r) {
       done();
       if (!r.ok && r.reason === 'NEED_CONFIRM') {
         T.sheet('<h2>' + T.esc(L('confirm_again')) + '</h2>' + actionHead(info) + '<p class="alert warn">' + T.esc(T.m(r) || r.message) + '</p>',
-          [{ label: L('confirm_again_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false }]).then(function (yes) { if (yes) runAction(root, info, c, tutor, after); else if (after) after(); });
+          [{ label: L('confirm_again_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false }]).then(function (yes) { if (yes) runAction(root, info, c, tutor, note, after); else if (after) after(); });
         return;
       }
-      T.toast(r.ok ? L('act_done', { id: info.id }) : (T.m(r) || r.message));
+      // Đổi tutor mà không còn ai trống thì buổi bị huỷ: phải nói đúng kết quả, không chỉ "Đã xử lý".
+      T.toast(r.ok ? L(r.data.outcome === 'CANCELLED_TUTOR' ? 'act_cancelled' : 'act_done', { id: info.id }) : (T.m(r) || r.message));
       if (after) after();   // kể cả khi lỗi, đã đổi hoặc chưa chắc: tải lại để hiện đúng sự thật
     }).catch(done);
   }

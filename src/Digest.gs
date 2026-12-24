@@ -3,7 +3,7 @@
  *
  * Hai lượt mỗi ngày: trưa (DIGEST_NOON_HOUR) và tối (DIGEST_HOUR), -1 = tắt lượt đó. Mỗi email gồm:
  *   1. Việc cần xử lý (adminPendingTasks_), kèm chỗ bấm và cách xử lý;
- *   2. Số liệu, và một dòng gộp cho giờ tutor tự mở, đóng và cho ô sửa tay trong Sheets (từ ACTIVITY_LOG, D10);
+ *   2. Số liệu, và các dòng gộp từ ACTIVITY_LOG cho việc không có thông báo riêng (DIGEST_LOG_COUNTED_);
  *   3. MỌI dòng NOTIFICATIONS chưa vào email tổng hợp nào (mọi kênh EMAIL, DIGEST, LOG), theo nhóm.
  * Cột digest_at đánh dấu dòng đã vào email, chỉ ghi SAU khi thư của phần đó gửi được: mỗi sự kiện đúng một lần, gửi hỏng thì giờ
  * sau gửi lại. Đánh dấu theo dòng (không theo mốc giờ) nên dòng ghi muộn sau lúc gửi vẫn vào lượt kế. Script Property
@@ -76,6 +76,36 @@ function digestFloor_(now) {
   p.setProperty('DIGEST_FLOOR', String(v));
   return v;
 }
+
+/*
+ * Mỗi hành động ghi ở ACTIVITY_LOG thuộc đúng MỘT trong ba nhóm dưới đây (test I353 quét src/: hành động mới chưa khai báo là đỏ):
+ *   NOTIFIED: có thông báo ở NOTIFICATIONS, email liệt kê từ đó; COUNTED: không có thông báo, email gộp một dòng từ nhật ký;
+ *   SKIPPED: cố ý không đưa vào email, kèm lý do (liệt kê lại ở HUONG_DAN_VAN_HANH.md Phần O).
+ */
+var DIGEST_LOG_NOTIFIED_ = ['ADMIN_ADDED', 'ADMIN_RESULT', 'AVAIL_ADMIN_CLOSE', 'AVAIL_ADMIN_OPEN', 'AVAIL_CANCEL_APPROVED', 'AVAIL_CANCEL_REJECTED', 'AVAIL_CANCEL_REQUEST', 'BOOKED',
+  'BOOKING_OUT_OF_RANGE', 'CANCELLED', 'COMP_EXTENDED', 'COMP_ON_EXPIRED', 'COMP_RETRACTED', 'COMP_RETRACT_BLOCKED', 'COMP_TO_NEXT', 'MAIL_FAILED', 'MAINTENANCE_CLOSED', 'MAINTENANCE_OFF',
+  'MAINTENANCE_READONLY', 'PACKAGE_ACTIVE', 'PACKAGE_ADMIN_EDIT', 'PACKAGE_EDIT_DENIED', 'PACKAGE_EXPIRED', 'PACKAGE_INACTIVE', 'PACKAGE_QUEUED', 'PACKAGE_START_LOCKED', 'REASSIGNED',
+  'REASSIGN_STUCK', 'REG_APPROVED', 'REG_CREATED', 'REG_REJECTED', 'RELEASE', 'RESULT_NOT_COMPLETED', 'RESULT_OVERDUE', 'SESSION_RESULT', 'STUDENT_SUSPENDED', 'STUDENT_UNSUSPENDED',
+  'TECH_FAULT', 'TUTOR_ABSENT', 'TUTOR_ADDED', 'TUTOR_DISABLED', 'TUTOR_ENABLED', 'USER_CREATED'];
+
+/** true: một mình đủ để gửi email; false: chỉ đi kèm email đã có lý do gửi (D10 và việc kỹ thuật). */
+var DIGEST_LOG_COUNTED_ = {
+  MAIL_SKIPPED_LOW_QUOTA: true, PACKAGE_ADDED: true, PACKAGE_REMOVED: true, MARKETING_SENT: true, ADMIN_MARK_DONE: true, DATA_RESET: true, DATA_RESET_STARTED: true,
+  AVAIL_OPEN: false, AVAIL_CLOSE: false, SHEET_EDIT: false, SHEET_CHANGE: false, ARCHIVED: false, ARCHIVE_FILE_CREATED: false, ARCHIVE_FOLDER_CREATED: false, ARCHIVE_RECOVER: false,
+  BANK_QR_REFRESH: false, BOOKING_MOVED_PKG: false, CALENDAR_ADMIN_GUEST_FAILED: false, CALENDAR_CREATE_FAILED: false, CALENDAR_PATCH_FAILED: false, CALENDAR_REMOVE_FAILED: false,
+  COMP_NO_DAYS: false, CONTENT_REFRESHED: false, ENV_PRODUCTION: false, EVENTS_DETACHED: false, EVENTS_RECREATED: false, FORBIDDEN_CANCEL_ATTEMPT: false, FORBIDDEN_RESULT_ATTEMPT: false,
+  FORBIDDEN_ROLE: false, GOOGLE_LOGIN_DENIED: false, GOOGLE_LOGIN_SECRET_CREATED: false, LOADTEST_OFF: false, LOADTEST_ON: false, LOADTEST_SEED: false, MAIL_FALLBACK: false,
+  MAIL_TEMPLATE_OFF: false, PACKAGE_MIGRATED: false, PROFILE_UPDATED: false, PURGE_RECOVERED: false, RELEASE_BACKUP: false, SETUP_RUN: false, SIM_NOW: false, SYSTEM_IMPORTED: false,
+  SYSTEM_MOVE_PREPARED: false, TEMPLATE_DEDUPE: false, TRIGGERS_CREATED: false, TRIGGERS_STOPPED: false, TUTOR_DEADLINE_MOVED: false
+};
+
+var DIGEST_LOG_SKIPPED_ = {
+  LOGIN: 'đăng nhập', LOGOUT: 'thoát', LOGOUT_ALL: 'thoát mọi thiết bị', LOGIN_LINK_SENT: 'xin link đăng nhập', LOGIN_LINK_RESENT: 'gửi lại link đăng nhập',
+  SESSIONS_REVOKED_DISABLED: 'thoát phiên của tài khoản đã khoá (việc khoá đã có ở trên)', NOTIF_READ: 'đánh dấu đã đọc thông báo', REPORT_REFRESHED: 'tạo lại tab báo cáo (chỉ đọc dữ liệu)',
+  COMP_DRY_RUN: 'xem thử ngày bù (chỉ đọc)', MAIL_PREVIEW: 'xem thử một mẫu thư', MAIL_TEST: 'thư kiểm tra của admin', MARKETING_TEST: 'thư marketing gửi thử cho admin',
+  CALENDAR_QUEUE: 'tổng kết mỗi lượt đồng bộ lịch (lỗi có dòng riêng)', JOB_SLOW: 'đo tốc độ job', SPEED_TEST: 'đo tốc độ', BACKUP_DONE: 'sao lưu đêm bình thường (hỏng thì có thông báo lỗi)',
+  PACKAGE_RECOMPUTED: 'tính lại gói sau một việc đã liệt kê', TEMPLATE_DEDUPE_TEXT: 'bản lưu chữ của lượt gộp key trùng (lượt gộp đã có dòng riêng)'
+};
 
 // ── Link theo mã ──
 
@@ -221,22 +251,42 @@ function digestLogCutoff_(now, drained) {
   return cut;
 }
 
+function digestJson_(s) { try { var o = JSON.parse(s); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+/** "a, b, c (+2)". */
+function digestList_(items, max) { return items.slice(0, max).join(', ') + (items.length > max ? ' (+' + (items.length - max) + ')' : ''); }
+
 /**
- * D10: việc không có thông báo riêng, gộp từ ACTIVITY_LOG trong khoảng (from, to]: mỗi tutor một dòng giờ tự mở, đóng (tính lần cuối
- * của mỗi giờ), mỗi tab và người sửa một dòng số ô sửa tay. Trả các mảnh HTML (rỗng nếu không có gì).
+ * Việc không có thông báo riêng (DIGEST_LOG_COUNTED_), gộp từ ACTIVITY_LOG trong khoảng (from, to]: thư bị bỏ trước tiên, mỗi tutor
+ * một dòng giờ tự mở, đóng (tính lần cuối của mỗi giờ), mỗi tab và người sửa một dòng số ô sửa tay, mỗi hành động khác một dòng.
+ * Trả { blocks: mảnh HTML (rỗng nếu không có gì), loud: có dòng đủ lý do để gửi thư }.
  */
 function digestActivityBlocks_(from, to, url) {
-  var slots = {}, edits = {};
+  var slots = {}, edits = {}, dropped = [], acts = {}, loud = false;
   table_('ACTIVITY_LOG').all().forEach(function (l) {
     var at = new Date(l.time).getTime();
-    if (!(at > from && at <= to)) return;
+    if (!(at > from && at <= to) || DIGEST_LOG_COUNTED_[l.action] === undefined) return;
+    if (DIGEST_LOG_COUNTED_[l.action]) loud = true;
     if (l.action === 'AVAIL_OPEN' || l.action === 'AVAIL_CLOSE') { if (!slots[l.entity_id] || at >= slots[l.entity_id].at) slots[l.entity_id] = { at: at, open: l.action === 'AVAIL_OPEN', actor: l.actor }; }
     else if (l.action === 'SHEET_EDIT') {
       var k = l.entity + '|' + l.actor, e = edits[k] || (edits[k] = { tab: l.entity, actor: l.actor, cells: 0, row: l._row }), m = String(l.detail).match(/^\S+ ×(\d+)/);
       e.cells += m ? Number(m[1]) : 1;
     }
+    else if (l.action === 'MAIL_SKIPPED_LOW_QUOTA') dropped.push(digestJson_(l.detail));
+    else {
+      var a = acts[l.action] || (acts[l.action] = { n: 0, who: [], ids: [], sent: 0, failed: 0, row: l._row });
+      a.n++;
+      if (a.who.indexOf(l.actor) === -1) a.who.push(l.actor);
+      String(l.entity_id || '').split(',').forEach(function (id) { if (id && a.ids.indexOf(id) === -1) a.ids.push(id); });
+      if (l.action === 'MARKETING_SENT') { var d = digestJson_(l.detail); a.sent += Number(d.sent || 0); a.failed += Number(d.failed || 0); }
+    }
   });
   var lines = [], per = {}, ids = Object.keys(slots), tutorOf = {};
+  if (dropped.length) {
+    var kinds = {}, to0 = [];
+    dropped.forEach(function (d) { kinds[d.kind] = (kinds[d.kind] || 0) + 1; if (d.to && to0.indexOf(d.to) === -1) to0.push(d.to); });
+    lines.push('<b style="color:#8a5300">Thư BỊ BỎ vì gần hết hạn mức gửi trong ngày (người nhận KHÔNG nhận được): ' + dropped.length + ' thư</b> · loại ' +
+      esc_(Object.keys(kinds).map(function (k) { return k + ' ×' + kinds[k]; }).join(', ')) + ' · tới ' + esc_(digestList_(to0, 10)) + ' — <a href="' + esc_(rowLink_('MAIL_LOG')) + '">Mở MAIL_LOG</a>');
+  }
   if (ids.length) table_('AVAILABILITY').all().forEach(function (a) { tutorOf[a.avail_id] = a.tutor_id; });
   ids.forEach(function (id) { var t = tutorOf[id] || slots[id].actor, p = per[t] || (per[t] = { open: 0, close: 0 }); p[slots[id].open ? 'open' : 'close']++; });
   Object.keys(per).sort().forEach(function (t) {
@@ -248,7 +298,13 @@ function digestActivityBlocks_(from, to, url) {
     var e = edits[k];
     lines.push(esc_('Sửa tay trong Sheets · tab ' + e.tab + ' · ' + e.actor + ': ' + e.cells + ' ô') + ' — <a href="' + esc_(rowLink_('ACTIVITY_LOG', e.row)) + '">Mở ACTIVITY_LOG</a>');
   });
-  return lines.map(function (x, i) { return { head: '<h3 style="margin:14px 0 4px;font-size:15px">Hoạt động khác</h3>', group: 'ACTIVITY', mark: i === lines.length - 1, html: '<div style="margin:2px 0 2px 10px">• ' + x + '</div>' }; });
+  Object.keys(acts).sort(function (x, y) { return (DIGEST_LOG_COUNTED_[y] ? 1 : 0) - (DIGEST_LOG_COUNTED_[x] ? 1 : 0) || (x < y ? -1 : 1); }).forEach(function (k) {
+    var a = acts[k], codes = a.ids.slice(0, 10).map(function (c) { var u = url(c); return u ? '<a href="' + esc_(u) + '">' + esc_(c) + '</a>' : esc_(c); }).join(' · ');
+    lines.push(esc_(contentText_('ad.act.' + k, null, 'vi') + ': ' + a.n + ' lần' + (k === 'MARKETING_SENT' ? ' (đã gửi ' + a.sent + ', lỗi ' + a.failed + ')' : '') + ' · bởi ' + digestList_(a.who, 3)) +
+      (codes ? ' · ' + codes + (a.ids.length > 10 ? ' (+' + (a.ids.length - 10) + ')' : '') : '') + ' — <a href="' + esc_(rowLink_('ACTIVITY_LOG', a.row)) + '">Mở ACTIVITY_LOG</a>');
+  });
+  var blocks = lines.map(function (x, i) { return { head: '<h3 style="margin:14px 0 4px;font-size:15px">Hoạt động khác</h3>', group: 'ACTIVITY', mark: i === lines.length - 1, html: '<div style="margin:2px 0 2px 10px">• ' + x + '</div>' }; });
+  return { blocks: blocks, loud: loud };
 }
 
 /** Mảnh HTML của mọi sự kiện theo nhóm, trong nhóm theo giờ. */
@@ -311,13 +367,15 @@ function digestInLock_(now, drained) {
   // Việc chờ cũ mà không có sự kiện mới chỉ gửi ở lượt cuối ngày (không nhắc hai lần một ngày); thông báo chưa đọc không phải
   // việc chờ thật, một mình không làm gửi thư (D9).
   var tasks = loud || slot.last ? adminPendingTasks_(now) : [];
-  if (!loud && !tasks.some(function (x) { return !DIGEST_UNREAD_KINDS_[x.kind]; })) { props.setProperty(doneKey, '1'); return 0; }
-
   var url = codeLinker_(), inMail = {};
   rows.forEach(function (n) { inMail[n.notif_id] = true; });
   var logAt = Number(props.getProperty('DIGEST_LOG_AT')), cut = digestLogCutoff_(now, drained);
-  var top = digestTaskBlocks_(tasks, url, now, inMail).concat([{ head: '', html: digestStatsHtml_(rows, now) }],
-    digestActivityBlocks_(logAt > floor && logAt <= now.getTime() ? logAt : floor, cut, url));
+  var activity = digestActivityBlocks_(logAt > floor && logAt <= now.getTime() ? logAt : floor, cut, url);
+  if (!loud && !activity.loud && !tasks.some(function (x) { return !DIGEST_UNREAD_KINDS_[x.kind]; })) { props.setProperty(doneKey, '1'); return 0; }
+  // Lượt trưa gửi chỉ vì nhật ký thì vẫn kèm việc đang chờ.
+  if (!loud && !slot.last) tasks = adminPendingTasks_(now);
+
+  var top = digestTaskBlocks_(tasks, url, now, inMail).concat([{ head: '', html: digestStatsHtml_(rows, now) }], activity.blocks);
   var parts = digestPack_(top.concat(digestEventBlocks_(rows, url, true)), DIGEST_PART_BYTES_);
   if (parts.length > 1) parts = digestPack_(top.concat(digestEventBlocks_(rows, url, false)), DIGEST_PART_BYTES_);   // rút gọn trước khi chia
 

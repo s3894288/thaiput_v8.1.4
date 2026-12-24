@@ -2138,7 +2138,7 @@ t('U80', '8.1.11: trang đầu Tổng quan: việc theo độ gấp có hạn ch
   assert.ok(/Buổi ngày Thứ 3 13\/10 \(4\)/.test(p.text('#tab-body h2')), p.text('#tab-body').slice(0, 200));
   p.click('#back'); await p.flush(60);
   p.click('[data-langsw]'); await p.flush(60);
-  assert.ok(/To do/.test(p.text('#ov-todo')) && /Lessons by day/.test(p.text('#ov-chart')) && p.$$('.chart .col').length === 14, 'đổi ngôn ngữ giữ khoảng 14 ngày');
+  assert.ok(/Waiting for you/.test(p.text('#ov-todo')) && /Lessons by day/.test(p.text('#ov-chart')) && p.$$('.chart .col').length === 14, 'đổi ngôn ngữ giữ khoảng 14 ngày');
   p.clean();
 });
 
@@ -2255,6 +2255,32 @@ t('U84', '8.1.11: tab Báo cáo: chọn tháng, bảng lương từng tutor, bu�
   const m = p.$('#rp-month'); m.value = '2026-09'; m.onchange(); await p.flush(80);
   assert.strictEqual(p.$('#rp-month').value, '2026-09');
   assert.strictEqual(p.$$('.pline').length, 0);
+  p.clean();
+});
+
+t('U85', '8.1.11 F6, F8, V2, V3: hộp thao tác có ô ghi chú gửi vào admin_note; đổi tutor mà không còn ai trống thì báo buổi đã HUỶ; đăng ký hiện tên gói; thẻ thông báo khác ghi rõ "chưa nằm trong danh sách trên"', async () => {
+  const c = actFixture(), ids = c.ids;
+  c.api.submitRegistration_(c.form({ name: 'Người Mới', email: 'moi85@test.com' }));
+  c.api.withLock_(() => c.api.notify_('CALENDAR_FAILED', { message: 'lỗi lịch', message_en: 'calendar', entity: 'CONFIG', entity_id: 'x' }));
+  const p = await openAdmin(c);
+  assert.ok(/Đăng ký chờ duyệt/.test(p.text('#ov-todo')) && !/PASS_/.test(p.text('#ov-todo')), p.text('#ov-todo'));
+  assert.ok(/chưa nằm trong danh sách trên: (Khẩn|Cần xử lý): \d/.test(p.text('.notice-card')) && !/: 0/.test(p.text('.notice-card')), p.text('.notice-card'));
+  p.click('.task [data-act="booking:' + ids.w + '"]'); await p.flush(60);
+  p.sheetBtn('Hoàn thành'); await p.flush();
+  p.type('#act-note', 'Đã gọi tutor xác nhận');
+  p.sheetBtn('Xác nhận'); await p.flush(150);
+  assert.ok(/‖ Ghi chú: Đã gọi tutor xác nhận$/.test(c.row('BOOKINGS', ids.w).admin_note), c.row('BOOKINGS', ids.w).admin_note);
+  // Không còn tutor nào trống giờ của buổi sắp tới: đổi tutor thành huỷ buổi, trang phải nói đúng.
+  c.api.withLock_(() => { const t = c.api.table_('AVAILABILITY'), b = c.api.table_('BOOKINGS').byId(ids.up); t.all().filter(a => a.status === 'OPEN' && +a.date === +b.date && a.slot === b.slot).forEach(a => t.update(a, { status: 'CLOSED' })); });
+  c.api.clearDbCache_();
+  p.click('.tab[data-tab="overview"]'); await p.flush(60);
+  p.click('[data-day="2026-10-15"]'); await p.flush(60);
+  p.click('#tab-body [data-booking="' + ids.up + '"]'); await p.flush(60);
+  p.sheetBtn('Xử lý buổi này'); await p.flush(60);
+  p.sheetBtn('Đổi tutor'); await p.flush();
+  p.sheetBtn('Xác nhận'); await p.flush(150);
+  assert.strictEqual(c.row('BOOKINGS', ids.up).status, 'CANCELLED_TUTOR');
+  assert.ok(/đã HUỶ/.test(p.text('#tp-toast')), p.text('#tp-toast'));
   p.clean();
 });
 

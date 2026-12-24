@@ -204,13 +204,13 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     return { ok: true, outcome: 'SLOT_CANCELLED' };
   }
   if (decision === D.ASSIGN) {
-    var want = String(row.admin_note || '').trim().toUpperCase().match(/T\d+/);
+    var want = noteTutorCode_(row.admin_note);   // 8.1.11: bỏ qua mã nằm trong phần "Ghi chú:" đã lưu
     if (!want) { t.update(row, { admin_decision: D.PENDING, outcome: 'Chưa chỉ định: ghi mã tutor (ví dụ T002) ở cột admin_note rồi chọn lại' }); return { ok: false, reason: REASONS.INVALID_INPUT }; }
-    var r = reassignBookingInLock_(booking, [row.tutor_id], actor, 'TUTOR', want[0]);
-    if (!r.ok) { t.update(row, { admin_decision: D.PENDING, outcome: 'Không chỉ định được ' + want[0] + ': tutor này không mở hoặc đã bận giờ đó · ' + fmtDateTime_(now) }); return r; }
-    done(AVAIL_STATUS.BLOCKED, 'Đã đổi sang ' + want[0] + ' (admin chỉ định)');
-    logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, 'BLOCKED, giao ' + want[0]);
-    told('Duyệt, giao ' + want[0], 'approved, assigned to ' + want[0]);
+    var r = reassignBookingInLock_(booking, [row.tutor_id], actor, 'TUTOR', want);
+    if (!r.ok) { t.update(row, { admin_decision: D.PENDING, outcome: 'Không chỉ định được ' + want + ': tutor này không mở hoặc đã bận giờ đó · ' + fmtDateTime_(now) }); return r; }
+    done(AVAIL_STATUS.BLOCKED, 'Đã đổi sang ' + want + ' (admin chỉ định)');
+    logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, 'BLOCKED, giao ' + want);
+    told('Duyệt, giao ' + want, 'approved, assigned to ' + want);
     return r;
   }
   // Slot đang có học viên mà duyệt huỷ: tutor bận giờ đó, khoá hẳn (BLOCKED), không ai đặt hay tự mở lại được.

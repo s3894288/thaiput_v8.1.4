@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-*24/12/2026 (bản 8.1.11). Trang quản trị: thêm BL204 đến BL206. Thêm BL200, BL202, BL203 (email tổng hợp, báo cáo lương). BL201 đã chốt: thông báo chưa đọc một mình không làm gửi email; Khẩn và Cần xử lý chưa đọc quá 7 ngày chỉ đếm theo loại kèm link. **Còn 98 câu chờ anh (mục A 95, mục B 3).***
+*24/12/2026 (bản 8.1.11). Trang quản trị: thêm BL204 đến BL206. Thêm BL200, BL202, BL203 (email tổng hợp, báo cáo lương). BL207 (câu sai trong hộp huỷ buổi) đã sửa, chuyển sang "Đã chốt"; sửa chữ BL203 cho đúng code. BL201 đã chốt: thông báo chưa đọc một mình không làm gửi email; Khẩn và Cần xử lý chưa đọc quá 7 ngày chỉ đếm theo loại kèm link. **Còn 101 câu chờ anh (mục A 98, mục B 3).***
 
 *24/12/2026 (bản 8.1.10). BL101, BL169, BL96 chuyển sang "Đã chốt". Thêm BL182 đến BL198 (BL189 đến BL197 là giới hạn của Resend). Tên chunk email SES đổi từ 5S thành 5T (5S nay là chunk gói học và lịch tutor). **Còn 95 câu chờ anh (mục A 92, mục B 3).** Câu mới bắt đầu từ BL199.*
 
@@ -241,10 +241,10 @@
 | BL198 | 5S: học viên đặt buổi đầu sớm hơn, hoặc được mở khoá tài khoản, thì gói đang chờ dời ngày theo; buổi đã đặt sẵn trong gói đó có thể rơi ra ngoài hạn mới. Buổi vẫn giữ, admin được báo `BOOKING_OUT_OF_RANGE` (gần với BL184). (a) giữ, admin xử lý tay; (b) coder đổi luật | (a) | Không chặn |
 | BL200 | Email tổng hợp gửi trong khi đang giữ khoá (như bản cũ) để không bao giờ gửi đôi khi hai lượt job chạy cùng lúc; thư dài nhiều phần thì người dùng có thể chờ thêm vài giây. (a) giữ; (b) chuyển gửi ra ngoài khoá, chấp nhận thêm một cửa sổ gửi đôi | (a) | Không chặn |
 | BL202 | Chính sách tutor: hạn để tutor khiếu nại bảng lương theo mã buổi. (a) một kỳ lương; (b) 7 ngày; (c) không ghi | (a) | Trước khi công bố chính sách |
-| BL203 | Sửa tay thẳng ô `status` ở BOOKINGS không sinh thông báo riêng (email tổng hợp chỉ đếm số ô sửa theo tab và người sửa; báo cáo lương gắn cờ từng buổi). (a) giữ; (b) thêm thông báo khi sửa tay cột ảnh hưởng lương | (a) | Không chặn |
-| BL204 | Biểu đồ Tổng quan: khoảng ngày. Đang chọn 7 ngày = 3 ngày trước, hôm nay, 3 ngày sau; 14 ngày = 10 trước, hôm nay, 3 sau | (a) giữ; (b) chỉ ngày đã qua; (c) cân giữa | (a) | Khi anh xem STAGING |
-| BL205 | Báo cáo tiếng Anh: cột "ai quyết" vẫn ghi "không còn nhật ký", "không ghi", "Hệ thống" bằng tiếng Việt (chữ từ `payrollLines_`) | (a) thêm bản tiếng Anh; (b) giữ | (a) | Bản sau |
-| BL206 | Tab Báo cáo đọc cả ACTIVITY_LOG mỗi lần mở (như khi tạo báo cáo): chậm khi nhật ký lớn | (a) giữ; (b) nhớ đệm vài phút | (a), đo trên STAGING | Sau khi thử thật |
+| BL203 | Sửa tay cột ảnh hưởng lương ở BOOKINGS (ví dụ `status`) không sinh thông báo riêng: email tổng hợp chỉ đếm số ô sửa theo tab và người sửa; báo cáo lương gắn cờ từng buổi (sửa một ô: ghi ô và giá trị; dán, kéo nhiều ô: ghi CẦN ĐỐI CHIẾU). (a) giữ; (b) thêm thông báo khi sửa tay các cột này | (a) | Không chặn |
+| BL204 | Biểu đồ Tổng quan: khoảng ngày. Đang chọn 7 ngày = 3 ngày trước, hôm nay, 3 ngày sau; 14 ngày = 10 trước, hôm nay, 3 sau. (a) giữ; (b) chỉ ngày đã qua; (c) cân giữa | (a) | Khi anh xem STAGING |
+| BL205 | Báo cáo tiếng Anh: cột "ai quyết" vẫn ghi "không còn nhật ký", "không ghi", "Hệ thống" bằng tiếng Việt (chữ từ `payrollLines_`). (a) thêm bản tiếng Anh; (b) giữ | (a) | Bản sau |
+| BL206 | Tab Báo cáo đọc cả ACTIVITY_LOG mỗi lần mở (như khi tạo báo cáo): chậm khi nhật ký lớn. (a) giữ; (b) nhớ đệm vài phút | (a), đo trên STAGING. Sau khi thử thật | Không chặn |
 
 ## B. Câu hỏi cũ chưa thấy trả lời
 
@@ -298,6 +298,7 @@
 
 | Ngày | Mã | Kết quả |
 |---|---|---|
+| 24/12 | BL207 | Sửa ở 8.1.11: câu trong hộp Huỷ buổi của trang quản trị nói đúng luật (trước hạn huỷ hôm trước hoặc buổi Chờ đổi tutor không trừ lượt; từ mốc đó trở đi bị trừ). Ô CONTENT admin đã sửa được giữ. Test I340. Luật không đổi |
 | 24/12 | BL101 | Đã gộp 8.1.9 vào main: PR 5 (commit `1034ee4`), PR 1 đóng ở trạng thái đã gộp. Nhánh `Merge-814-at-28Nov` giữ làm bản dự phòng 8.1.4. Anh đang thử 8.1.9 trên STAGING |
 | 24/12 | BL169 | Đóng: nhánh 8.1.9 đã vào main, không gộp PR 2 (SES). Bản 8.1.10 chỉ thêm đường gửi Resend, không đưa SES vào. Chunk SES đổi tên thành 5T vì 5S nay là chunk gói học và lịch tutor của 8.1.10 |
 | 24/12 | BL96 | Đã làm ở 8.1.10 theo lệnh anh: admin mở, đóng giờ của tutor ở trang một tutor, mục **Lịch dạy**, kể cả sau hạn chốt |

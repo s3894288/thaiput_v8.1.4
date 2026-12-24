@@ -341,4 +341,67 @@ module.exports = function (t) {
     assert.ok(parts.length > 3 && parts.every(p => p.table.indexOf('<h3>nhom</h3><table') === 0 && /<\/table>$/.test(p.table)));
     assert.deepStrictEqual(parts.reduce((all, p) => all.concat(p.events), []), Array.from({ length: 30 }, (_, i) => 'e' + i));
   });
+
+  t('I312', '8.1.11 F3: mọi hành động logActivity_, logMenu_ trong src/ thuộc đúng một nhóm (có thông báo, dòng gộp trong email, cố ý bỏ); danh sách bỏ trùng Phần O của hướng dẫn', () => {
+    const { api } = load(), src = path.join(__dirname, '..', 'src');
+    const all = fs.readdirSync(src).filter(f => f.endsWith('.gs')).map(f => fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
+    const secondArg = (s, i) => { let depth = 0, q = null, n = 0, out = ''; for (; i < s.length; i++) { const ch = s[i];
+      if (q) { if (ch === '\\') { i++; continue; } if (ch === q) q = null; if (n === 1) out += ch; continue; }
+      if (ch === "'" || ch === '"') { q = ch; if (n === 1) out += ch; continue; }
+      if (ch === '(' || ch === '[' || ch === '{') depth++; else if (ch === ')' || ch === ']' || ch === '}') { if (depth === 0) break; depth--; }
+      else if (ch === ',' && depth === 0) { n++; if (n === 2) break; continue; }
+      if (n === 1) out += ch; } return out; };
+    const acts = new Set(), expand = { PACKAGE_: Object.keys(api.PKG_STATUS), MAINTENANCE_: ['OFF', 'READONLY', 'CLOSED'] };
+    let m; const re = /(?:logActivity_|logMenu_)\(/g;
+    while ((m = re.exec(all))) {
+      if (/function\s*$/.test(all.substring(m.index - 9, m.index))) continue;
+      const arg = secondArg(all, m.index + m[0].length), lit = (arg.match(/'[A-Z][A-Z_0-9]{2,}'/g) || []).map(x => x.slice(1, -1));
+      assert.ok(lit.length, 'tên hành động phải là chữ viết sẵn để phân nhóm được: ' + all.substr(m.index, 100));
+      lit.forEach(a => { if (/_$/.test(a)) { assert.ok(expand[a], 'tiền tố mới: ' + a); expand[a].forEach(x => acts.add(a + x)); } else acts.add(a); });
+    }
+    assert.ok(acts.size >= 90, 'đã quét ' + acts.size);
+    const groups = [api.DIGEST_LOG_NOTIFIED_, Object.keys(api.DIGEST_LOG_COUNTED_), Object.keys(api.DIGEST_LOG_SKIPPED_)];
+    const bad = Array.from(acts).filter(a => groups.filter(g => g.indexOf(a) !== -1).length !== 1);
+    assert.deepStrictEqual(bad, [], 'hành động chưa khai báo hoặc khai báo hai nhóm (Digest.gs)');
+    assert.deepStrictEqual([].concat(...groups).filter(a => !acts.has(a)), [], 'khai báo thừa');
+    const doc = fs.readFileSync(path.join(__dirname, '..', 'HUONG_DAN_VAN_HANH.md'), 'utf8');
+    const part = doc.slice(doc.indexOf('## Phần O.'), doc.indexOf('## Phần P.')), sec = part.slice(part.indexOf('**Cố ý không đưa vào email'));
+    const listed = (sec.slice(0, sec.indexOf('\n\n**', 5)).match(/`[A-Z][A-Z_0-9]+`/g) || []).map(x => x.slice(1, -1));
+    assert.deepStrictEqual(listed.sort(), Object.keys(api.DIGEST_LOG_SKIPPED_).sort(), 'Phần O phải liệt kê đúng các hành động cố ý bỏ');
+  });
+
+  t('I313', '8.1.11 F3: thư nhắc bị bỏ vì gần hết hạn mức, gói mới thêm, chiến dịch marketing, "Đã xử lý" đều vào email tổng hợp; giờ tự đổi và việc đăng nhập không tự làm email được gửi', () => {
+    const c = mk(), { api } = c;
+    job(c, '2026-10-12 21:05');
+    c.at('2026-10-13 09:00');
+    api.withLock_(() => { api.logActivity_('van@tutor.test', 'PROFILE_UPDATED', 'USER', 'T001', 'phone'); api.logActivity_('a@b.test', 'LOGIN', 'USER', 'S003', ''); });
+    const n0 = digests(c).length;
+    job(c, '2026-10-13 21:05');
+    assert.strictEqual(digests(c).length, n0, 'chỉ việc nền thì không gửi');
+    c.at('2026-10-14 09:00');
+    cfgSet(c, 'MAIL_LOW_QUOTA_RESERVE', 100000);
+    assert.strictEqual(api.sendMail_('s003@student.test', 'Nhắc', '<p>x</p>', 'REMINDER', 'low'), false);
+    assert.strictEqual(api.sendMail_('van@tutor.test', 'Nhắc', '<p>x</p>', 'REMINDER', 'low'), false);
+    api.clearDbCache_();
+    job(c, '2026-10-14 12:05');
+    let m = digests(c).slice(n0);
+    assert.strictEqual(m.length, 1, 'chỉ riêng thư bị bỏ đã đủ để gửi');
+    assert.ok(/Thư BỊ BỎ[^<]*: 2 thư/.test(m[0].htmlBody) && m[0].htmlBody.indexOf('REMINDER ×2') !== -1 && m[0].htmlBody.indexOf('s003@student.test, van@tutor.test') !== -1, m[0].htmlBody);
+    assert.ok(/Người dùng sửa hồ sơ|hồ sơ/i.test(m[0].htmlBody), 'việc nền đi kèm thư có lý do gửi');
+    assert.ok(!/LOGIN|Đăng nhập/.test(m[0].htmlBody.split('Hoạt động khác')[1]), 'đăng nhập cố ý bỏ');
+    c.at('2026-10-14 15:00');
+    assert.ok(api.addPackage_({ code: 'PASS_X', name: 'Gói X', name_en: 'Pack X', type: 'DAYS', days: 30, price_vnd: 100 }, ADMIN).ok); api.clearDbCache_();
+    api.withLock_(() => {
+      api.logActivity_(ADMIN, 'MARKETING_SENT', 'MARKETING_EMAILS', 'MK001', { sent: 7, failed: 1 });
+      api.logActivity_(ADMIN, 'ADMIN_MARK_DONE', 'BOOKING', 'BK000123', { status: 'NOT_COMPLETED' });
+    });
+    api.clearDbCache_();
+    job(c, '2026-10-14 21:05');
+    m = digests(c).slice(n0 + 1);
+    assert.strictEqual(m.length, 1);
+    const h = m[0].htmlBody;
+    assert.ok(h.indexOf('PASS_X') !== -1 && h.indexOf('(đã gửi 7, lỗi 1)') !== -1 && h.indexOf('BK000123') !== -1 && h.indexOf('#gid=ACTIVITY_LOG') !== -1, h);
+    assert.ok(h.indexOf('Thư BỊ BỎ') === -1, 'mỗi việc một lần');
+  });
+
 };

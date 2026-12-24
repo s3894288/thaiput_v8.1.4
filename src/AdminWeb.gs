@@ -30,7 +30,7 @@ function adminUrgency_(deadlineMs, nowMs) {
  * chỉ đếm, xem ở tab Thông báo.
  */
 function adminOverviewTasks_(now, byId) {
-  var nowMs = now.getTime(), tasks = [], unread = { CRITICAL: 0, WARNING: 0 }, order = Object.keys(DIGEST_TASKS_), links = {};
+  var nowMs = now.getTime(), tasks = [], unread = { CRITICAL: 0, WARNING: 0 }, order = Object.keys(DIGEST_TASKS_), links = {}, defs = null;
   var link = function (tab, row) { if (links[tab] === undefined) links[tab] = rowLink_(tab); return links[tab] ? links[tab] + '&range=A' + row : ''; };
   var name = function (id) { return (byId[id] || {}).name || id || ''; };
   adminPendingTasks_(now).forEach(function (x) {
@@ -38,7 +38,8 @@ function adminOverviewTasks_(now, byId) {
     var r = x.ref.row, k = x.kind, deadline = null, why = '', since = null;
     var t = { kind: k, link: link(x.ref.tab, r._row) };
     if (k === 'REGISTRATION') {
-      t.id = r.reg_id; t.name = String(r.name || ''); t.pkg = String(r.package_code || ''); since = r.created_at ? new Date(r.created_at) : null;
+      var def = (defs = defs || pkgDefs_())[r.package_code];   // chỉ đọc PACKAGES khi có đăng ký chờ
+      t.id = r.reg_id; t.name = String(r.name || ''); t.pkg = String(def ? def.name : r.package_code || ''); t.pkgEn = String(def ? def.name_en : ''); since = r.created_at ? new Date(r.created_at) : null;
     } else {
       t.date = dateKey_(r.date); t.slot = r.slot;
       var bk = k === 'TUTOR_CANCEL' ? x.ref.booking : r;
@@ -219,7 +220,7 @@ function adminCancelInfo_(a) {
   choices.push({ key: 'REJECT', mail: 'tutor' });
   return { kind: 'cancel', id: a.avail_id, state: adminCancelState_(a), date: dateKey_(a.date), slot: a.slot,
     tutor: { id: a.tutor_id, name: (byId[a.tutor_id] || {}).name || a.tutor_id }, student: bk ? { id: bk.student_id, name: (byId[bk.student_id] || {}).name || bk.student_id } : null,
-    bookingId: bk ? bk.booking_id : '', reason: String(a.cancel_reason || ''), resulted: paid ? paid.booking_id : '',
+    bookingId: bk ? bk.booking_id : '', resulted: paid ? paid.booking_id : '',
     choices: choices, tutors: tutors, sheetLink: rowLink_('AVAILABILITY', a._row) };
 }
 
@@ -240,7 +241,7 @@ function apiAdminActionInfo(token, kind, id) {
  * Chạy một lựa chọn đúng như admin chọn nó trong dropdown của Sheets: trong một lượt khoá, kiểm dấu trạng thái, ghi ô
  * (admin_action, admin_decision, mã tutor ở admin_note) rồi gọi handleAdminEdit_. Email, Calendar chạy sau khi nhả khoá.
  */
-function adminWebAct_(user, kind, id, choice, tutorId, state) {
+function adminWebAct_(user, kind, id, choice, tutorId, state, note) {
   var cancel = kind === 'cancel', tab = cancel ? 'AVAILABILITY' : 'BOOKINGS', col = cancel ? 'admin_decision' : 'admin_action', at = getNow_();
   var value = adminSheetValue_(cancel ? 'cancel' : 'booking', String(choice || ''));
   if (!value) return adminFail_(REASONS.INVALID_INPUT, 'ad.r.INVALID_INPUT');
@@ -252,13 +253,12 @@ function adminWebAct_(user, kind, id, choice, tutorId, state) {
     var allowed = cancel ? adminCancelInfo_(row).choices.map(function (c) { return c.key; }) : adminBookingChoices_(row, at);
     if (allowed.indexOf(choice) === -1) return adminFail_(REASONS.INVALID_INPUT, 'ad.r.INVALID_INPUT');
     var patch = {}; patch[col] = value;
-    var want = String(tutorId || '').toUpperCase();
-    if (choice === 'ASSIGN') {
-      if (!/^T\d+$/.test(want)) return adminFail_(REASONS.INVALID_INPUT, 'ad.r.INVALID_INPUT');
-      patch.admin_note = want;
-    }
-    // Đổi tutor: mã tutor nằm ở admin_note như trong Sheets; để trống là tự chọn (xoá mã cũ còn sót để đúng là tự chọn).
-    if (choice === 'REASSIGN') patch.admin_note = /^T\d{3,}$/.test(want) ? want : '';
+    var want = String(tutorId || '').toUpperCase(), typed = String(note || '').replace(/‖/g, ' ').replace(/\s+/g, ' ').trim().substring(0, ADMIN_NOTE_MAX_);
+    if (choice === 'ASSIGN' && !/^T\d+$/.test(want)) return adminFail_(REASONS.INVALID_INPUT, 'ad.r.INVALID_INPUT');
+    // Mã tutor nằm ở admin_note như trong Sheets (để trống là tự chọn). Ghi chú đã có và ghi chú mới gõ được nối, không ghi đè.
+    var code = choice === 'ASSIGN' || (choice === 'REASSIGN' && /^T\d{3,}$/.test(want)) ? want : '';
+    var human = [noteHuman_(row.admin_note), typed].filter(Boolean).join(' · ');
+    if (code || typed || choice === 'REASSIGN') patch.admin_note = noteCompose_(code, human);
     t.update(row, patch);
     var res = handleAdminEdit_(tab, col, row[t.schema.id], value, user.email, { at: at }) || { ok: false, reason: 'STALE' };
     if (res.ok) return { ok: true, data: { id: row[t.schema.id], outcome: res.outcome || '' } };
@@ -268,10 +268,12 @@ function adminWebAct_(user, kind, id, choice, tutorId, state) {
   });
 }
 
-function apiAdminAct(token, kind, id, choice, tutorId, state, rid) {
+var ADMIN_NOTE_MAX_ = 500;
+/** note: ghi chú không bắt buộc của admin, vào cột admin_note và báo cáo lương. */
+function apiAdminAct(token, kind, id, choice, tutorId, state, note, rid) {
   return apiWrap_('apiAdminAct', function () {
     var u = requireRole_(token, 'ADMIN');
-    return idem_(u.user_id + '|adminact', rid, function () { return adminWebAct_(u, kind, id, choice, tutorId, state); });
+    return idem_(u.user_id + '|adminact', rid, function () { return adminWebAct_(u, kind, id, choice, tutorId, state, note); });
   });
 }
 

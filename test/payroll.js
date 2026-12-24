@@ -60,6 +60,7 @@ function payEnv() {
     log(at(10, 3, 20), ADMIN, 'TUTOR_ABSENT', 'BK000003', ''),
     log(at(10, 5, 9), ADMIN, 'TECH_FAULT', 'BK000004', 'TUTOR'),
     log(at(10, 7, 9), ADMIN, 'TECH_FAULT', 'BK000006', 'OBJECTIVE'),
+    log(at(10, 8, 20), ADMIN, 'CANCELLED', 'BK000009', { status: 'CANCELLED_LATE' }),
     log(at(10, 8, 9), ADMIN, 'CANCELLED', 'BK000010', { status: 'CANCELLED_ADMIN' }),
     log(at(10, 13, 9), ADMIN, 'REASSIGNED', 'BK000015', { from: 'T001', to: 'T002' }),
     log(at(10, 19, 9), ADMIN, 'ADMIN_RESULT', 'BK000016', { result: 'COMPLETED', from: 'NOT_COMPLETED' }),
@@ -79,7 +80,7 @@ const EXPECT = {
   'BK000006/T001': ['TECH_OBJECTIVE', true, 100000, 'OBJECTIVE'],
   'BK000007/T001': ['TECH_UNDECIDED', false, 0, 'UNKNOWN'],
   'BK000008/T001': ['NOT_COMPLETED', false, 0, 'TUTOR'],
-  'BK000009/T001': ['CANCELLED_LATE', false, 0, 'STUDENT'],
+  'BK000009/T001': ['CANCELLED_LATE_ADMIN', false, 0, 'UNKNOWN'],
   'BK000010/T001': ['CANCELLED_ADMIN', false, 0, 'SCHOOL'],
   'BK000011/T001': ['CANCELLED_TUTOR_REQUEST', false, 0, 'TUTOR'],
   'BK000012/T001': ['CANCELLED_STUDENT', false, 0, 'STUDENT'],
@@ -235,5 +236,142 @@ module.exports = function (t) {
     api.clearConfigCache_(); api.clearDbCache_();
     const rr = api.resetTestData_('KEEP_TUTORS', api.resetPhrase_('KEEP_TUTORS'), ADMIN); assert.ok(rr.ok, rr.error);
     assert.strictEqual(sheetOf(c, 'REPORT_PAYROLL').length, 0, 'xoá dữ liệu test dọn tab báo cáo lương');
+  });
+
+  t('I324', '8.1.11 F1: admin huỷ sau hạn huỷ: hai tab và trang Báo cáo hiện lý do đã ghi và đúng người huỷ, không gán lỗi cho học viên; luật lương, lượt không đổi', () => {
+    const c = mk('2026-10-12 10:00'), { api } = c;
+    setRates(c, RATE);
+    const id = c.book('S003', [[K(14, 10), '19:00']])[0].bookingId, id2 = c.book('S005', [[K(14, 10), '19:00']])[0].bookingId;
+    c.at('2026-10-14 09:00'); api.clearDbCache_();
+    assert.deepStrictEqual(api.adminCancelBooking_(id, ADMIN, 'Trường mất điện, lỗi phía trường'), { ok: true, status: 'CANCELLED_LATE', late: true });
+    assert.ok(api.adminCancelBooking_(id2, ADMIN, '').ok);
+    api.clearDbCache_();
+    const lines = api.payrollFor_(2026, 10).detail.lines, l = lines.find(x => x.bookingId === id), l2 = lines.find(x => x.bookingId === id2);
+    assert.deepStrictEqual([l.reasonCode, l.fault, l.faultVi, l.paid, l.decidedBy, l.special], ['CANCELLED_LATE_ADMIN', 'UNKNOWN', 'Chưa xác định', false, 'Karn', true]);
+    assert.ok(/Admin huỷ sau hạn/.test(l.reasonVi) && /Lý do ghi: Trường mất điện, lỗi phía trường\./.test(l.reasonVi) && !/[Hh]ọc viên huỷ/.test(l.reasonVi), l.reasonVi);
+    assert.ok(/by admin/.test(l.reasonEn) && /Trường mất điện/.test(l.reasonEn));
+    assert.ok(/không ghi lý do riêng/.test(l2.reasonVi) && /no specific reason/.test(l2.reasonEn), l2.reasonVi);
+    api.refreshReportMonth_(2026, 10);
+    ['REPORT_MONTH', 'REPORT_PAYROLL'].forEach(tab => {
+      const row = sheetOf(c, tab).find(r => r.some(v => String(v).indexOf('"' + id + '")') !== -1));
+      assert.ok(row && row.some(v => /Lý do ghi: Trường mất điện/.test(v)) && row.indexOf('Karn') !== -1, tab + ' ' + JSON.stringify(row));
+    });
+    const web = api.adminReport_('2026-10').tutors.reduce((a, x) => a.concat(x.special), []).find(x => x.bookingId === id);
+    assert.ok(/Trường mất điện/.test(web.reasonVi) && web.decidedBy === 'Karn' && web.faultVi === 'Chưa xác định');
+    // Nhật ký cũ do chính học viên huỷ muộn thì vẫn là lỗi học viên; không còn nhật ký thì không đoán.
+    const pure = (logs) => api.payrollLines_({ year: 2026, month: 10, now: api.getNow_(), users: api.table_('USERS').all(), availability: [], payStatuses: ['COMPLETED'],
+      bookings: [booking('BK999998', 'T001', at(10, 3), 'CANCELLED_LATE', { cancel_reason: 'Học viên huỷ' })], logs }).lines[0];
+    const stu = api.userById_('S003').email;
+    assert.deepStrictEqual([pure([log(at(10, 2), stu, 'CANCELLED', 'BK999998', '')]).reasonCode, pure([log(at(10, 2), stu, 'CANCELLED', 'BK999998', '')]).fault], ['CANCELLED_LATE', 'STUDENT']);
+    assert.deepStrictEqual([pure([]).reasonCode, pure([]).fault], ['CANCELLED_LATE_UNKNOWN', 'UNKNOWN']);
+  });
+
+  /** Năm buổi của tutor T001 ngày 13/10 đã qua; trả môi trường và hàm sửa tay đi qua onEditInstallable như Google gửi sự kiện. */
+  function handEnv() {
+    const c = mk('2026-10-20 10:00'), { api } = c;
+    setRates(c, RATE);
+    const rows = [1, 2, 3, 4, 5].map(i => booking('BK00000' + i, 'T001', at(10, 13), 'CONFIRMED', { slot: (16 + i) + ':00', created_at: at(10, 1) }));
+    // Buổi thứ 6: tutor tự xác nhận theo đường thật, không ai sửa tay.
+    rows.push(booking('BK000006', 'T002', at(10, 13), 'CONFIRMED', { created_at: at(10, 1) }));
+    c.putRows('BOOKINGS', rows);
+    api.clearDbCache_();
+    assert.ok(api.submitSessionResultFor_('T002', 'BK000006', 'COMPLETED', 'anh@tutor.test').ok);
+    const sheet = () => api.dbSpreadsheet_().getSheetByName('BOOKINGS');
+    const col = (name) => api.SCHEMA.BOOKINGS.cols.indexOf(name) + 1;
+    /** Dán values (mảng 2 chiều) vào dòng row, cột name; Google không gửi value, oldValue khi sửa nhiều ô. */
+    c.paste = (row, name, values) => {
+      api.clearDbCache_();
+      const rg = sheet().getRange(row, col(name), values.length, values[0].length);
+      rg.setValues(values);
+      api.onEditInstallable({ range: rg, user: { getEmail: () => ADMIN } });
+      api.clearDbCache_();
+    };
+    c.lines = () => { api.clearDbCache_(); return api.payrollFor_(2026, 10); };
+    return c;
+  }
+  const check = (c) => {
+    const { rep, detail } = c.lines();
+    ['T001', 'T002'].forEach(id => assert.deepStrictEqual([detail.tutors[id].units, detail.tutors[id].amount], [rep.tutors[id].payable, rep.tutors[id].amount], id));
+    const normal = detail.lines.find(l => l.bookingId === 'BK000006');
+    assert.deepStrictEqual([normal.flags, normal.special, normal.paid], [[], false, true], 'buổi tutor tự xác nhận không bị gắn cờ');
+    return (id) => detail.lines.find(l => l.bookingId === id);
+  };
+
+  t('I325', '8.1.11 F2: dán nhiều hàng, kéo xuống, dán một hàng nhiều cột, dán đè cả dòng qua onEditInstallable: buổi vào mục Buổi đặc biệt; tổng lương vẫn đúng countPayroll_; buổi bình thường không bị cờ', () => {
+    // Dán 3 ô status (nhiều hàng): buổi thành có lương mà không ai ghi kết quả.
+    let c = handEnv();
+    c.paste(2, 'status', [['COMPLETED'], ['COMPLETED'], ['COMPLETED']]);
+    let line = check(c);
+    ['BK000001', 'BK000002', 'BK000003'].forEach(id => {
+      const l = line(id);
+      assert.deepStrictEqual([l.paid, l.special, l.flags.sort().join()], [true, true, 'HAND_EDIT,NO_RESULT_RECORD'], id);
+      assert.ok(/Sửa nhiều ô một lần/.test(l.reasonVi) && /vùng [A-Z]+2:[A-Z]+4, cột status/.test(l.reasonVi) && /CẦN ĐỐI CHIẾU/.test(l.reasonVi), l.reasonVi);
+    });
+    assert.deepStrictEqual(line('BK000004').flags, [], 'dòng ngoài vùng dán không bị cờ');
+    // Admin sắp xếp lại tab sau khi dán: cờ đi theo mã buổi đã ghi trong nhật ký, không theo số dòng.
+    const v = c.env.state.spreadsheets.DB_STAGING_TEST.sheets.BOOKINGS.values, tmp = v[1];
+    v[1] = v[4]; v[4] = tmp;
+    line = check(c);
+    assert.ok(line('BK000001').flags.indexOf('HAND_EDIT') !== -1 && line('BK000004').flags.length === 0, 'cờ theo mã sau khi sắp xếp');
+    c.api.refreshReportMonth_(2026, 10);
+    const special = sheetOf(c, 'REPORT_MONTH').filter(r => /HYPERLINK/.test(r[0])).map(r => idOf(r[0]));
+    assert.ok(['BK000001', 'BK000002', 'BK000003'].every(id => special.indexOf(id) !== -1) && special.indexOf('BK000006') === -1, special.join());
+
+    // Đã có người ghi từ trước (tutor chọn Vắng học viên), kéo xuống đè Hoàn thành: chỉ cờ sửa tay.
+    c = handEnv();
+    ['BK000004', 'BK000005'].forEach((id, i) => assert.ok(c.api.submitSessionResultFor_('T001', id, 'STUDENT_ABSENT', 'van@tutor.test').ok || i < 0));
+    c.paste(5, 'status', [['COMPLETED'], ['COMPLETED']]);
+    line = check(c);
+    ['BK000004', 'BK000005'].forEach(id => assert.deepStrictEqual([line(id).paid, line(id).flags.join()], [true, 'HAND_EDIT'], id));
+
+    // Một hàng nhiều cột (status, ... tới result_by): hàng đơn, nhiều ô.
+    c = handEnv();
+    const cols = c.api.SCHEMA.BOOKINGS.cols, a = cols.indexOf('status'), b = cols.indexOf('result_by');
+    const r2 = c.api.dbSpreadsheet_().getSheetByName('BOOKINGS').getRange(3, a + 1, 1, b - a + 1).getValues();
+    r2[0][0] = 'COMPLETED'; r2[0][b - a] = ADMIN; r2[0][cols.indexOf('result_at') - a] = at(10, 14, 9);
+    c.paste(3, 'status', r2);
+    line = check(c);
+    assert.deepStrictEqual([line('BK000002').paid, line('BK000002').flags.indexOf('HAND_EDIT') !== -1, line('BK000002').special], [true, true, true]);
+    assert.deepStrictEqual(line('BK000001').flags, []);
+
+    // Dán đè cả dòng.
+    c = handEnv();
+    const whole = c.api.dbSpreadsheet_().getSheetByName('BOOKINGS').getRange(4, 1, 1, cols.length).getValues();
+    whole[0][cols.indexOf('status')] = 'COMPLETED';
+    c.paste(4, 'booking_id', whole);
+    line = check(c);
+    assert.ok(line('BK000003').paid && line('BK000003').flags.indexOf('HAND_EDIT') !== -1 && line('BK000003').special);
+
+    // Cột không đổi lương (dán nhiều ô ghi chú): không cờ.
+    c = handEnv();
+    c.paste(2, 'admin_note', [['a'], ['b']]);
+    line = check(c);
+    assert.deepStrictEqual([line('BK000001').flags, line('BK000002').flags], [[], []]);
+  });
+
+  t('I326', '8.1.11 F2: nhật ký sửa nhiều ô ghi trước 8.1.11 (không có mã buổi) suy theo vùng dòng; danh sách mã dài nén được; dữ liệu nâng từ 8.1.4 không buổi nào bị cờ sai', () => {
+    const c = handEnv(), { api } = c;
+    api.withLock_(() => api.logAppend_('ACTIVITY_LOG', { time: at(10, 15, 9), actor: ADMIN, action: 'SHEET_EDIT', entity: 'BOOKINGS', entity_id: '', detail: 'G2:G3 ×2: G2="COMPLETED", G3="COMPLETED"' }));
+    assert.strictEqual(api.SCHEMA.BOOKINGS.cols[6], 'status');
+    let line = check(c);
+    ['BK000001', 'BK000002'].forEach(id => assert.ok(line(id).flags.indexOf('HAND_EDIT') !== -1 && /suy theo số dòng/.test(line(id).reasonVi), id));
+    assert.deepStrictEqual(line('BK000003').flags, []);
+    const ids = ['BK000001', 'BK000002', 'BK000003', 'BK000007', 'BK000009', 'BK000010'];
+    assert.strictEqual(api.compressIds_(ids), 'BK000001-BK000003,BK000007,BK000009-BK000010');
+    assert.deepStrictEqual(api.expandIds_(api.compressIds_(ids)), ids);
+    assert.deepStrictEqual(api.payEditScope_('G2:H4 ×6 (status,date) [BK000001-BK000002]: …'), { cols: ['status', 'date'], multi: true, ids: ['BK000001', 'BK000002'], a1: 'G2:H4', r1: 2, r2: 4 });
+
+    const fxio = require('./tools/fixture_io'), { load } = require('./load'), fs = require('fs'), path = require('path');
+    const old = load({ props: {} }), data = fxio.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'db_8_1_4.json'), 'utf8'));
+    fxio.rebaseRealClock(data, Date.now()); fxio.restore(old.env, data);
+    old.env.state.activeUserEmail = old.env.state.effectiveUserEmail;
+    old.api.setupFirstRun(); old.api.clearDbCache_();
+    const months = Array.from(new Set(old.api.table_('BOOKINGS').all().filter(b => b.date instanceof Date).map(b => b.date.getFullYear() * 100 + b.date.getMonth() + 1)));
+    let paid = 0;
+    months.forEach(m => old.api.payrollFor_(Math.floor(m / 100), m % 100).detail.lines.forEach(l => {
+      if (l.paid) paid++;
+      assert.ok(l.flags.indexOf('HAND_EDIT') === -1 && l.flags.indexOf('NO_RESULT_RECORD') === -1, l.bookingId + ' ' + l.flags.join());
+    }));
+    assert.ok(paid >= 8, 'đã xét ' + paid + ' buổi được lương của 8.1.4');
   });
 };

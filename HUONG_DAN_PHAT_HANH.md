@@ -1,10 +1,10 @@
 # Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.11)
 
-*Cập nhật 24/12/2026 (bản 8.1.10). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
+*Cập nhật 24/12/2026 (bản 8.1.11). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
 
-## Thay đổi so với bản trước (8.1.10, 24/12/2026)
+## Thay đổi so với bản trước (8.1.11, 24/12/2026)
 
-* **Mục 3D mới:** nâng 8.1.10 lên 8.1.11 (email tổng hợp trưa và tối, báo cáo lương theo buổi). Không thêm quyền, không thêm cột, tab dữ liệu.
+* **Mục 3D mới:** nâng 8.1.10 lên 8.1.11 (trang quản trị mới, email tổng hợp trưa và tối, báo cáo lương theo buổi) kèm danh sách kiểm STAGING từng bước. Không thêm quyền, không thêm cột, tab dữ liệu.
 
 ## Thay đổi của bản 8.1.10
 
@@ -295,33 +295,79 @@ Menu 1 cộng dồn mọi thay đổi, không cần dừng ở 8.1.9. Đã có t
 
 **Quay lại 8.1.4:** như 3A.4 (chỉ đổi phiên bản triển khai và dán lại code cũ khi chỉ code lỗi). Khi đã bán gói 10, 20 buổi hoặc đã nâng dữ liệu, không tự quay lại: bật bảo trì chỉ xem, báo coder.
 
-## 3D. Nâng từ 8.1.10 lên 8.1.11 (khoảng 20 phút)
+## 3D. Nâng từ 8.1.10 lên 8.1.11 (nâng khoảng 20 phút, kiểm STAGING khoảng 60 phút)
 
-Bản 8.1.11: email tổng hợp 12:00 và 21:00 gồm mọi sự kiện và việc cần xử lý; báo cáo tháng có mục Buổi đặc biệt và tab `REPORT_PAYROLL`; thêm 13 loại thông báo (không gửi email rời). **Mức độ đã kiểm:** bộ mô phỏng Node; **chưa chạy trên Google thật**, dán STAGING trước. Từ 8.1.4 lên thẳng 8.1.11: làm theo mục 3C với file của 8.1.11 (cấp quyền mới ở menu 1), rồi kiểm thêm mục 3D.3.
+Bản 8.1.11 gồm: **trang quản trị mới** (Tổng quan, Thông báo, Báo cáo, xử lý việc ngay trên web kèm ô ghi chú); email tổng hợp khoảng 12:00 và 21:00 gồm mọi sự kiện, việc cần xử lý và việc không có thông báo riêng; báo cáo tháng có mục Buổi đặc biệt và tab `REPORT_PAYROLL`; thêm 13 loại thông báo (không gửi email rời); ô `admin_note` không còn bị hệ thống ghi đè chữ người viết. **Mức độ đã kiểm:** bộ mô phỏng Node và ảnh chụp trình duyệt; **chưa chạy trên Google thật**, dán STAGING trước. Từ 8.1.4 lên thẳng 8.1.11: làm theo mục 3C với file của 8.1.11 (cấp quyền mới ở menu 1), rồi kiểm mục 3D.3.
 
 ### 3D.1 Làm theo thứ tự
 
-1. Menu **Cập nhật phiên bản → Phát hành: sao lưu ngay**; chạy **menu 2**, ghi lại dòng LỖI đang có.
-2. Dán `Code.gs` (dòng 2 ghi `THAIPUT v8.1.11`), `Index.html`; `appsscript.json` không đổi. **Lưu**.
-3. Sheets **F5**, chạy **menu 1** (hộp thoại có dòng sao lưu 8.1.10 sang 8.1.11), rồi **menu 2**.
-4. **Triển khai → Quản lý các lần triển khai → bút chì → Phiên bản mới** `8.1.11`.
+1. Menu **thaiput → Cập nhật phiên bản → Phát hành: sao lưu ngay**; chạy **2. Kiểm tra hệ thống**, ghi lại dòng LỖI đang có.
+2. **In hoặc chụp lại tab `REPORT_MONTH` của tháng trước** (menu **thaiput → Báo cáo → Báo cáo tháng trước** rồi chụp) để đối chiếu sau khi nâng.
+3. Dán `Code.gs` (dòng 2 ghi `THAIPUT v8.1.11`), `Index.html`; `appsscript.json` không đổi. **Lưu**.
+4. Sheets **F5**, chạy menu **thaiput → 1. Cài đặt lần đầu / cập nhật cấu trúc** (hộp thoại có dòng sao lưu 8.1.10 sang 8.1.11), rồi **2. Kiểm tra hệ thống**.
+5. **Triển khai → Quản lý các lần triển khai → bút chì → Phiên bản mới** `8.1.11`.
 
-### 3D.2 Database đổi những gì
+### 3D.2 Database đổi những gì (đo trên bản database thử 8.1.10, chạy menu 1 thật của 8.1.11)
 
 | Loại | Nội dung |
 |---|---|
-| Thêm | CONFIG `DIGEST_NOON_HOUR` (12); 13 dòng NOTIFY_RULES; 13 dòng CONTENT `ad.ev.*`; tab báo cáo `REPORT_PAYROLL`; nhật ký, thông báo, email tóm tắt, RELEASE_LOG như mọi lần |
-| Ô đổi | Mẫu `ADMIN_DIGEST` nếu còn chữ gốc cũ (ô đã sửa giữ nguyên); META phiên bản |
-| Không đổi | Mọi dữ liệu cũ ở BOOKINGS, PAYMENTS, USERS, STUDENT_PACKAGES, AVAILABILITY, REGISTRATIONS, NOTIFICATIONS, ACTIVITY_LOG |
-| Sau đó, khi chạy | Cột `digest_at` của NOTIFICATIONS được ghi cho mọi dòng đã vào email; Script Property `DIGEST_FLOOR` (mốc không gửi lại sự kiện cũ) |
+| Thêm CONFIG | 1 dòng: `DIGEST_NOON_HOUR` (12) |
+| Thêm NOTIFY_RULES | 13 dòng |
+| Thêm CONTENT | **163 dòng**: 13 tên sự kiện `ad.ev.*` và 150 chữ `ad.*` của trang quản trị |
+| Thêm tab | `REPORT_PAYROLL` (tab báo cáo, không phải tab dữ liệu) |
+| Thêm như mọi lần nâng | Nhật ký 2 dòng, 1 thông báo, 1 email tóm tắt (và dòng MAIL_LOG), khoảng 70 dòng RELEASE_LOG |
+| Ô đổi | CONTENT `ad.cancel_note` (câu trong hộp Huỷ buổi của admin; câu cũ nói sai): 4 ô `vi`, `en`, `default_vi`, `default_en` nếu chưa sửa; ô `vi`, `en` đã sửa giữ nguyên. Mẫu `ADMIN_DIGEST` nếu còn chữ gốc cũ (ô đã sửa giữ nguyên); 3 ô ở META (phiên bản) |
+| Không đổi | Mọi ô cũ ở BOOKINGS, PAYMENTS, USERS, STUDENT_PACKAGES, AVAILABILITY, REGISTRATIONS, NOTIFICATIONS, ACTIVITY_LOG, PACKAGES, CONFIG |
+| Sau đó, khi chạy | Cột `digest_at` của NOTIFICATIONS được ghi cho dòng đã vào email; Script Property `DIGEST_FLOOR`, `DIGEST_LOG_AT` |
 
 Email tổng hợp đầu tiên chỉ gồm sự kiện sau email tổng hợp cũ (không quá 24 giờ).
 
-### 3D.3 Kiểm sau khi nâng
+### 3D.3 Danh sách kiểm STAGING (làm theo đúng thứ tự, đạt hết mới báo "STAGING xanh")
 
-1. Chờ mốc 12:00 hoặc 21:00 (hoặc tạm đặt `DIGEST_NOON_HOUR` bằng giờ hiện tại trên STAGING): có một email tổng hợp; bấm vài link mã BK, R tới đúng dòng.
-2. Menu **Báo cáo → Báo cáo tháng này**: `REPORT_PAYROLL` mọi dòng TỔNG ghi KHỚP; bấm link mã buổi.
-3. Đối chiếu bảng tổng `REPORT_MONTH` của tháng trước với bản đã in trước khi nâng: 12 cột cũ giống nhau.
+Cần: trang quản trị (đăng nhập email admin), file Sheets STAGING, 2 hộp thư học viên thử và 2 hộp thư tutor thử. "Menu" là menu **thaiput** trong Sheets. Mốc giờ: gọi **hôm nay** là N.
+
+**A. Chuẩn bị dữ liệu**
+
+0. Menu **Test (chỉ STAGING) → Chạy hourlyJob** một lần (khi chưa bật giả lập): ghi mốc để email tổng hợp không lấy sự kiện cũ.
+1. Trang quản trị, tab **Tutor** → bấm từng tutor thử → mở ít nhất các giờ 19:00, 20:00 của ngày N+1 và N+2.
+2. Tab **Học viên** → bấm học viên thử → **Đặt thay** → đặt: buổi **K1** ngày N+1 19:00 (học viên 1), buổi **K2** ngày N+1 20:00 (học viên 2), buổi **K3** ngày N+2 19:00 (học viên 1), buổi **K4** ngày N+2 20:00 (học viên 2). Ghi lại 4 mã BK và tutor của từng buổi.
+3. Đăng nhập cổng tutor (tab USERS, chọn dòng tutor của K2, menu **Người dùng → Gửi link đăng nhập**), bỏ giờ của K2 → thành yêu cầu xin huỷ.
+
+**B. Tổng quan và Thông báo**
+
+4. Trang quản trị, tab **Tổng quan**, bấm **Tải lại**. Mong đợi: tiêu đề "Tổng quan" nằm trọn dưới thanh trên; có thẻ **Tutor xin huỷ** của K2; biểu đồ **7 ngày** và **14 ngày** có cột ngày N+1, N+2; nếu có đăng ký chờ duyệt thì thẻ ghi **tên gói**, không ghi mã `PASS_...`.
+5. Tab **Thông báo**: có thông báo đặt buổi và xin huỷ. Bấm **✓** một dòng, rồi bấm lọc **Tất cả**: dòng đó vẫn còn.
+
+**C. Xin huỷ (chỉ định tutor thay, kèm ghi chú)**
+
+6. Tab **Tổng quan**, thẻ Tutor xin huỷ → **Quyết định** → **Duyệt, chỉ định tutor thay** → chọn tutor → ô **Ghi chú** gõ `tutor ốm, thử ghi chú` → **Xác nhận**.
+7. Mong đợi ở Sheets: BOOKINGS dòng K2 `tutor_id` là tutor mới, `status` CONFIRMED; AVAILABILITY dòng xin huỷ có `admin_note` dạng `T002 ‖ Ghi chú: tutor ốm, thử ghi chú`, cột `outcome` ghi "Đã đổi sang ...". Email: học viên, tutor cũ, tutor mới đều nhận. NOTIFICATIONS có dòng tutor đổi buổi và quyết định xin huỷ.
+
+**D. Đổi tutor**
+
+8. Trang quản trị, biểu đồ → bấm cột ngày N+2 → bấm buổi K3 → **Xử lý buổi này** → **Đổi tutor** → để hệ thống chọn → **Xác nhận**. Mong đợi: nếu còn tutor trống thì BOOKINGS `tutor_id` đổi, email đến đủ ba người; nếu không còn ai trống thì trang báo **buổi đã HUỶ**, `status` CANCELLED_TUTOR.
+
+**E. Chọn kết quả và chọn lỗi**
+
+9. Menu **Test (chỉ STAGING) → Bật giả lập thời gian**, gõ ngày N+1 lúc 21:00 (dạng `YYYY-MM-DD 21:00`). Trang quản trị bấm **Tải lại**.
+10. Thẻ "Buổi xong chưa có kết quả" của K1 → **Chọn kết quả** → **Vấn đề kỹ thuật** → **Xác nhận**. Mong đợi: BOOKINGS K1 `status` TECH_ISSUE; xuất hiện thẻ "Buổi kỹ thuật chưa chọn lỗi".
+11. Trong Sheets, gõ vào BOOKINGS K1 cột `admin_note`: `Cúp điện cả khu vực`. Trang quản trị **Tải lại** → **Chọn lỗi** → **Lỗi khách quan (tính lương và bù)** → ô Ghi chú gõ `đã xác nhận với tutor` → **Xác nhận**. Mong đợi: `tech_fault` OBJECTIVE; `admin_note` bắt đầu bằng "Đã: Lỗi khách quan..." và **vẫn còn** `‖ Ghi chú: Cúp điện cả khu vực · đã xác nhận với tutor`. Thông báo mới ở tab Thông báo; admin không nhận email rời cho việc này.
+12. Thẻ của K2 → **Chọn kết quả** → **Hoàn thành** → **Xác nhận**. Mong đợi: `status` COMPLETED, `result_by` là email admin.
+
+**F. Huỷ sau hạn và dán nhiều ô**
+
+13. **Bật giả lập thời gian** ngày N+2 lúc 09:00. Trang quản trị, **Tải lại**, mục **Buổi hôm nay** → bấm K4 → **Huỷ buổi này**. Hộp hỏi phải ghi: huỷ trước hạn huỷ của ngày hôm trước hoặc buổi Chờ đổi tutor thì không trừ lượt, **từ mốc đó trở đi học viên BỊ TRỪ LƯỢT** (còn câu "không bị trừ buổi" thì tab CONTENT dòng `ad.cancel_note` đã bị sửa tay). Ô lý do gõ `Trường mất điện` → **Huỷ buổi này**. Mong đợi: `status` CANCELLED_LATE (đang là 09:00 ngày học, đã qua mốc 15:00 hôm trước), `cancel_reason` `Trường mất điện`.
+14. Đặt thay thêm 2 buổi ngày N+3 cho 2 học viên (giờ tutor đã mở), đặt liền nhau, mã K5, K6 (hai dòng liền nhau trong BOOKINGS). **Bật giả lập thời gian** ngày N+3 lúc 22:00. Trong Sheets, tab BOOKINGS: sao chép ô `status` của K2 (đang là COMPLETED), **bôi chọn cả hai ô** `status` của K5 và K6 rồi dán.
+
+**G. Báo cáo**
+
+15. Trang quản trị tab **Báo cáo**, chọn tháng của các buổi trên. Mở tutor tương ứng: K4 ghi "Admin huỷ sau hạn huỷ...", **Lý do ghi: Trường mất điện**, loại lỗi "Chưa xác định", không tính lương; K1 ghi lỗi khách quan, có ghi chú; K5, K6 có chữ **CẦN ĐỐI CHIẾU**; K2 (tutor mới) có "Dạy thay", tutor cũ có dòng không lương kèm ghi chú `tutor ốm...`.
+16. Menu **Báo cáo → Làm mới báo cáo tháng này** (khi còn bật giả lập). Mong đợi: tab `REPORT_MONTH` mục **Buổi đặc biệt** có đủ K1, K2, K4, K5, K6; tab `REPORT_PAYROLL` mọi dòng TỔNG ghi **KHỚP REPORT_MONTH**; bấm một mã BK mở đúng dòng BOOKINGS.
+
+**H. Email tổng hợp**
+
+17. **Bật giả lập thời gian** ngày N+3 lúc 23:00, menu **Test (chỉ STAGING) → Chạy hourlyJob**. Mong đợi: hộp thư `ADMIN_EMAIL` có email `[Tổng hợp ...` gồm **Việc cần xử lý**, **Số liệu**, **Hoạt động khác** (dòng "Sửa tay trong Sheets · tab BOOKINGS") và các sự kiện ở bước C đến F; bấm vài link mã BK tới đúng dòng. Trigger hằng giờ cũng chạy theo giờ giả lập nên có thể đã gửi một phần từ trước: xét **gộp các email tổng hợp** nhận được trong lúc kiểm, mỗi sự kiện chỉ nằm ở một email. Chạy lại **Chạy hourlyJob**: không có thêm email.
+18. Menu **Test (chỉ STAGING) → Tắt giả lập thời gian**. Chạy menu **thaiput → Báo cáo → Báo cáo tháng trước**, đối chiếu 12 cột cũ của bảng tổng với bản chụp ở 3D.1 bước 2: giống nhau. Chạy **2. Kiểm tra hệ thống**: không có LỖI mới so với bước 3D.1.1. Trên STAGING, các ngày đã giả lập (N+1 đến N+3) có thể không gửi lại email tổng hợp khi tới ngày thật: đúng, vì lượt đó đã được đánh dấu.
 
 ### 3D.4 Quay lại 8.1.10
 

@@ -93,12 +93,12 @@ module.exports = function (t) {
       const tab = kind === 'cancel' ? 'AVAILABILITY' : 'BOOKINGS', col = kind === 'cancel' ? 'admin_decision' : 'admin_action';
       const note = choice === 'ASSIGN' ? tutor : choice === 'REASSIGN' ? tutor : undefined;
       const twice = name === 'tutor absent over result';
-      let w = web.api.apiAdminAct(admin, kind, id, choice, tutor, info.data.state, 'r_' + name.replace(/\W/g, '') + '_0001');
+      let w = web.api.apiAdminAct(admin, kind, id, choice, tutor, info.data.state, '', 'r_' + name.replace(/\W/g, '') + '_0001');
       let s = inSheets(sheet, tab, id, col, sheetValue(kind, choice), note);
       if (twice) {
         assert.strictEqual(w.reason, 'NEED_CONFIRM', JSON.stringify(w));
         assert.strictEqual(web.row('BOOKINGS', id).status, 'COMPLETED', 'bước một chưa đổi gì');
-        w = web.api.apiAdminAct(admin, kind, id, choice, tutor, info.data.state, 'r_second_000001');
+        w = web.api.apiAdminAct(admin, kind, id, choice, tutor, info.data.state, '', 'r_second_000001');
         s = inSheets(sheet, tab, id, col, sheetValue(kind, choice), note);
       }
       assert.ok(w.ok, name + ': web ' + JSON.stringify(w));
@@ -138,7 +138,7 @@ module.exports = function (t) {
     ['T001', 'T002', 'T003', 'T004'].filter(x => x !== cur).forEach(x => c.setSlot(x, '2026-10-15', '19:00', 'CANCELLED'));
     const none = info('booking', 'up');
     assert.deepStrictEqual([none.tutors.length, none.choices[0].mail, none.choices[0].out.comp, none.choices[0].out.deducts], [0, 'cancel_lesson', true, false]);
-    assert.ok(api.apiAdminAct(admin, 'booking', c.ids.up, 'REASSIGN', '', none.state, 'r_none_00000001').ok);
+    assert.ok(api.apiAdminAct(admin, 'booking', c.ids.up, 'REASSIGN', '', none.state, '', 'r_none_00000001').ok);
     assert.strictEqual(c.row('BOOKINGS', c.ids.up).status, 'CANCELLED_TUTOR');
   });
 
@@ -147,23 +147,23 @@ module.exports = function (t) {
     const info = api.apiAdminActionInfo(admin, 'booking', c.ids.w).data;
     assert.ok(inSheets(c, 'BOOKINGS', c.ids.w, 'admin_action', 'Vắng học viên (admin chọn)').ok);
     const before = JSON.stringify(snapshot(c));
-    const r = api.apiAdminAct(admin, 'booking', c.ids.w, 'COMPLETE', '', info.state, 'r_stale_0000001');
+    const r = api.apiAdminAct(admin, 'booking', c.ids.w, 'COMPLETE', '', info.state, '', 'r_stale_0000001');
     assert.deepStrictEqual([r.ok, r.reason, !!(r.msg && r.msg.vi && r.msg.en)], [false, 'STALE', true]);
     assert.strictEqual(JSON.stringify(snapshot(c)), before, 'không ghi gì');
     const av = api.apiAdminActionInfo(admin, 'cancel', c.ids.av).data;
     assert.ok(inSheets(c, 'AVAILABILITY', c.ids.av, 'admin_decision', 'Từ chối').ok);
     const b2 = JSON.stringify(snapshot(c));
-    assert.strictEqual(api.apiAdminAct(admin, 'cancel', c.ids.av, 'CANCEL', '', av.state, 'r_stale_0000002').reason, 'STALE');
+    assert.strictEqual(api.apiAdminAct(admin, 'cancel', c.ids.av, 'CANCEL', '', av.state, '', 'r_stale_0000002').reason, 'STALE');
     assert.strictEqual(api.apiAdminActionInfo(admin, 'cancel', c.ids.av).reason, 'STALE', 'đã quyết thì không mở lại được');
     assert.strictEqual(JSON.stringify(snapshot(c)), b2);
     const up = api.apiAdminActionInfo(admin, 'booking', c.ids.up).data;
-    assert.strictEqual(api.apiAdminAct(admin, 'booking', c.ids.up, 'COMPLETE', '', up.state, 'r_bad_000000001').reason, 'INVALID_INPUT', 'lựa chọn không hợp với buổi');
-    assert.strictEqual(api.apiAdminAct(admin, 'booking', c.ids.up, 'Huỷ bởi admin', '', up.state, 'r_bad_000000002').reason, 'INVALID_INPUT');
-    assert.strictEqual(api.apiAdminAct(admin, 'booking', 'BK999999', 'COMPLETE', '', '', 'r_bad_000000003').reason, 'NOT_FOUND');
+    assert.strictEqual(api.apiAdminAct(admin, 'booking', c.ids.up, 'COMPLETE', '', up.state, '', 'r_bad_000000001').reason, 'INVALID_INPUT', 'lựa chọn không hợp với buổi');
+    assert.strictEqual(api.apiAdminAct(admin, 'booking', c.ids.up, 'Huỷ bởi admin', '', up.state, '', 'r_bad_000000002').reason, 'INVALID_INPUT');
+    assert.strictEqual(api.apiAdminAct(admin, 'booking', 'BK999999', 'COMPLETE', '', '', '', 'r_bad_000000003').reason, 'NOT_FOUND');
     assert.strictEqual(c.row('BOOKINGS', c.ids.up).admin_action || '', '', 'không để lại ô admin_action');
     const tech = api.apiAdminActionInfo(admin, 'booking', c.ids.tech).data;
-    const one = api.apiAdminAct(admin, 'booking', c.ids.tech, 'FAULT_OBJECTIVE', '', tech.state, 'r_same_000000001');
-    const two = api.apiAdminAct(admin, 'booking', c.ids.tech, 'FAULT_OBJECTIVE', '', tech.state, 'r_same_000000001');
+    const one = api.apiAdminAct(admin, 'booking', c.ids.tech, 'FAULT_OBJECTIVE', '', tech.state, '', 'r_same_000000001');
+    const two = api.apiAdminAct(admin, 'booking', c.ids.tech, 'FAULT_OBJECTIVE', '', tech.state, '', 'r_same_000000001');
     assert.ok(one.ok && two.ok && two.replay === true, JSON.stringify(two));
     assert.strictEqual(c.rows('ACTIVITY_LOG').filter(l => l.action === 'TECH_FAULT' && l.entity_id === c.ids.tech).length, 1);
     assert.strictEqual(c.rows('ACTIVITY_LOG').filter(l => l.action === 'TECH_FAULT')[0].actor, ADMIN, 'ghi người làm');
@@ -174,7 +174,7 @@ module.exports = function (t) {
     const bad = [token(c, 'T001'), token(c, 'S003'), '', 'x'.repeat(64)];
     const state = api.adminBookingState_(c.row('BOOKINGS', c.ids.w)), before = JSON.stringify(snapshot(c));
     bad.forEach((tok, i) => {
-      [['apiAdminStats', [7]], ['apiAdminActionInfo', ['booking', c.ids.w]], ['apiAdminAct', ['booking', c.ids.w, 'COMPLETE', '', state, 'r_perm_00000000' + i]],
+      [['apiAdminStats', [7]], ['apiAdminActionInfo', ['booking', c.ids.w]], ['apiAdminAct', ['booking', c.ids.w, 'COMPLETE', '', state, '', 'r_perm_00000000' + i]],
         ['apiAdminReport', ['2026-10']], ['apiAdminNotifications', [{}]], ['apiAdminMarkRead', [{ day: '2026-10-14' }]], ['apiAdminHome', []]].forEach(([fn, args]) => {
         const r = api[fn](tok, ...args);
         assert.ok(r && r.ok === false && !r.data, fn + ' phải từ chối: ' + JSON.stringify(r).slice(0, 200));
@@ -253,7 +253,7 @@ module.exports = function (t) {
 
   t('I336', '8.1.11 U2: số báo cáo trên web khớp tab REPORT_MONTH; buổi đặc biệt có mã BK, lý do hai thứ tiếng, có tính lương hay không; chỉ đọc', () => {
     const c = fixture(), api = c.api, admin = token(c, 'A01');
-    assert.ok(api.apiAdminAct(admin, 'booking', c.ids.w, 'ABSENT_TUTOR', '', api.apiAdminActionInfo(admin, 'booking', c.ids.w).data.state, 'r_rep_000000001').ok);
+    assert.ok(api.apiAdminAct(admin, 'booking', c.ids.w, 'ABSENT_TUTOR', '', api.apiAdminActionInfo(admin, 'booking', c.ids.w).data.state, '', 'r_rep_000000001').ok);
     const before = JSON.stringify(snapshot(c));
     const r = api.apiAdminReport(admin, '2026-10'), d = r.data;
     assert.ok(r.ok && d.month === '2026-10' && d.months[0] === '2026-10' && d.payrollLink === '', 'chưa có tab thì không có link');
@@ -287,11 +287,88 @@ module.exports = function (t) {
     api.clearDbCache_(); api.apiAdminHome(admin); seen.length = 0;   // lượt đầu làm nóng bộ nhớ đệm CONFIG, chữ
     api.clearDbCache_(); assert.ok(api.apiAdminHome(admin).ok);
     delete c.env.state.readLog;
-    // 8.1.10 (commit df105f1) đo trên cùng fixture: xem .orch/U2/reads.js
+    // Mốc của 8.1.10 (commit df105f1), đo bằng cách đếm state.readLog trên cùng fixture.
     const BASE = HOME_READS_8110;
     assert.ok(seen.length <= Math.floor(BASE * 1.2), 'lượt đọc ' + seen.length + ' so với ' + BASE + ': ' + seen.join());
     assert.ok(!seen.some(n => /ACTIVITY_LOG|PAYMENTS|MAIL_LOG|METRICS/.test(n)), seen.join());
   });
+
+  t('I338', '8.1.11 F6 (D11): hệ thống không ghi đè chữ admin đã viết ở admin_note; ghi chú gõ trong hộp thao tác vào admin_note và báo cáo lương; mã tutor cũ trong ghi chú không tự được chọn lại', () => {
+    const c = fixture(), api = c.api, admin = token(c, 'A01'), note = () => c.row('BOOKINGS', c.ids.tech).admin_note;
+    api.withLock_(() => { const t = api.table_('BOOKINGS'); t.update(t.byId(c.ids.tech), { admin_note: 'Cúp điện cả khu vực, không phải lỗi ai' }); });
+    api.clearDbCache_();
+    inSheets(c, 'BOOKINGS', c.ids.tech, 'admin_action', 'Lỗi khách quan: tính lương và bù');
+    assert.ok(/^Đã: Lỗi khách quan.* · .*@.* ‖ Ghi chú: Cúp điện cả khu vực, không phải lỗi ai$/.test(note()), note());
+    const act = (id, choice, tutor, text, rid) => { const info = api.apiAdminActionInfo(admin, 'booking', id); assert.ok(info.ok, JSON.stringify(info)); const r = api.apiAdminAct(admin, 'booking', id, choice, tutor, info.data.state, text, rid); api.clearDbCache_(); return r; };
+    assert.ok(act(c.ids.tech, 'FAULT_STUDENT', '', 'Xem lại: học viên báo sai giờ', 'r_note_00000001').ok);
+    assert.ok(/^Đã: Tính lương buổi kỹ thuật/.test(note()) && /‖ Ghi chú: Cúp điện cả khu vực, không phải lỗi ai · Xem lại: học viên báo sai giờ$/.test(note()), note());
+    const line = api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === c.ids.tech);
+    assert.strictEqual(line.adminNote, 'Cúp điện cả khu vực, không phải lỗi ai · Xem lại: học viên báo sai giờ');
+    assert.strictEqual(api.adminReport_('2026-10').tutors.reduce((a, x) => a.concat(x.special), []).find(x => x.bookingId === c.ids.tech).adminNote, line.adminNote);
+    // Đổi tutor có chỉ định và ghi chú; lần đổi sau để tự chọn không lấy lại mã đã lưu trong ghi chú.
+    const up = () => c.row('BOOKINGS', c.ids.up);
+    api.withLock_(() => { const t = api.table_('BOOKINGS'); t.update(t.byId(c.ids.up), { admin_note: 'T001 nghỉ phép' }); });
+    const info = api.apiAdminActionInfo(admin, 'booking', c.ids.up), pick = info.data.tutors[0].id;
+    assert.ok(act(c.ids.up, 'REASSIGN', pick, 'đã hỏi trước', 'r_note_00000002').ok);
+    assert.strictEqual(up().tutor_id, pick);
+    assert.ok(/Ghi chú: T001 nghỉ phép · đã hỏi trước$/.test(up().admin_note), up().admin_note);
+    assert.strictEqual(api.noteTutorCode_(up().admin_note), null);
+    // Người viết bắt đầu bằng chữ giống hệ thống vẫn là chữ người viết; chữ hệ thống thật (có giờ, người làm) thì không.
+    assert.strictEqual(api.noteHuman_('Lỗi: tutor mất mạng từ 19:05'), 'Lỗi: tutor mất mạng từ 19:05');
+    assert.strictEqual(api.noteHuman_('Lỗi: Đổi tutor (không có tutor) · 12/10 10:00 · admin'), '');
+    assert.strictEqual(api.noteTutorCode_('Đã: Đổi tutor · 12/10/2026 10:00 · a@b.c T004'), 'T004', 'gõ thêm mã sau chữ hệ thống vẫn nhận');
+    // Chưa ai viết gì thì ô chỉ có chữ hệ thống, như trước.
+    assert.ok(act(c.ids.w, 'COMPLETE', '', '', 'r_note_00000003').ok);
+    assert.ok(/^Đã: Hoàn thành \(admin chọn\) · [^‖]+$/.test(c.row('BOOKINGS', c.ids.w).admin_note));
+    // Yêu cầu xin huỷ: ghi chú vào AVAILABILITY.admin_note, mã tutor vẫn đứng đầu; báo cáo hiện ghi chú đó.
+    const av = () => c.row('AVAILABILITY', c.ids.av);
+    const ci = api.apiAdminActionInfo(admin, 'cancel', c.ids.av), to = ci.data.tutors[0].id;
+    assert.ok(api.apiAdminAct(admin, 'cancel', c.ids.av, 'ASSIGN', to, ci.data.state, 'Tutor ốm', 'r_note_00000004').ok);
+    api.clearDbCache_();
+    assert.strictEqual(av().admin_note, to + ' ‖ Ghi chú: Tutor ốm');
+    assert.strictEqual(api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === c.ids.cancel && l.former).adminNote, 'Tutor ốm');
+  });
+
+  t('I339', '8.1.11 F7, F8, V3: đổi tutor mà không còn ai trống thì API, ô ghi chú và toast Sheets nói buổi đã huỷ; hộp xin huỷ không có ô lý do chết; đăng ký chờ duyệt hiện tên gói hai thứ tiếng', () => {
+    const c = fixture(), api = c.api, admin = token(c, 'A01');
+    const info = api.apiAdminActionInfo(admin, 'booking', c.ids.up);
+    api.withLock_(() => { const t = api.table_('AVAILABILITY'); t.all().filter(a => a.status === 'OPEN' && api.dateKey_(a.date) === '2026-10-15' && a.slot === '19:00').forEach(a => t.update(a, { status: 'CLOSED' })); });
+    api.clearDbCache_();
+    const r = api.apiAdminAct(admin, 'booking', c.ids.up, 'REASSIGN', '', info.data.state, '', 'r_none_00000009');
+    assert.deepStrictEqual([r.ok, r.data.outcome], [true, 'CANCELLED_TUTOR']);
+    assert.strictEqual(c.row('BOOKINGS', c.ids.up).status, 'CANCELLED_TUTOR');
+    assert.ok(/buổi đã HUỶ/.test(c.row('BOOKINGS', c.ids.up).admin_note));
+    assert.ok(!('reason' in api.apiAdminActionInfo(admin, 'cancel', c.ids.av).data));
+    const reg = api.submitRegistration_(c.form()); assert.ok(reg.ok); api.clearDbCache_();
+    const task = api.apiAdminHome(admin).data.tasks.find(x => x.kind === 'REGISTRATION');
+    const def = api.pkgDefs_()[c.row('REGISTRATIONS', reg.regId).package_code];
+    assert.deepStrictEqual([task.pkg, task.pkgEn], [def.name, def.name_en]);
+    assert.notStrictEqual(task.pkg, def.code);
+  });
+
+
+  t('I340', '8.1.11 BL207: câu trong hộp Huỷ buổi đúng với kết quả thật trước và từ mốc huỷ, và với buổi Chờ đổi tutor; ô admin đã sửa không bị menu 1 đổi', () => {
+    const c = mk('2026-10-12 10:00'), api = c.api, admin = token(c, 'A01');
+    const book = (sid, slot) => { const r = c.book(sid, [['2026-10-14', slot]])[0]; assert.ok(r.ok, r.reason); return r.bookingId; };
+    const early = book('S003', '19:00'), late = book('S005', '19:00'), stuck = book('S004', '20:00');
+    api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(stuck), { status: 'PENDING_REASSIGN' }));
+    const cancel = (id, at, rid) => { c.at(at); api.clearDbCache_(); assert.ok(api.apiAdminCancel(admin, id, '', rid).ok, id); const b = c.row('BOOKINGS', id); return [b.status, api.bookingDeducts_(b)]; };
+    assert.deepStrictEqual(cancel(early, '2026-10-13 14:59', 'r_bl207_0000001'), ['CANCELLED_ADMIN', false], 'trước mốc: không trừ lượt');
+    assert.deepStrictEqual(cancel(late, '2026-10-13 15:00', 'r_bl207_0000002'), ['CANCELLED_LATE', true], 'từ mốc đó: trừ lượt');
+    assert.deepStrictEqual(cancel(stuck, '2026-10-13 16:00', 'r_bl207_0000003'), ['CANCELLED_ADMIN', false], 'Chờ đổi tutor: không trừ dù đã qua mốc');
+    const d = api.contentDefaults_(), note = d['ad.cancel_note'];
+    assert.strictEqual(api.cfg_('CANCEL_CUTOFF_HOUR'), 15);
+    assert.ok(note.vi.indexOf('CANCEL_CUTOFF_HOUR, mặc định 15:00') !== -1 && note.vi.indexOf('hoặc buổi đang ' + d['ad.st.PENDING_REASSIGN'].vi + ': học viên không bị trừ lượt') !== -1 &&
+      note.vi.indexOf('Huỷ từ mốc đó trở đi: tính là ' + d['ad.st.CANCELLED_LATE'].vi + ', học viên BỊ TRỪ LƯỢT') !== -1, note.vi);
+    assert.ok(/15:00 by default/.test(note.en) && /pending reassignment: the student keeps the credit/.test(note.en) && /From the cut-off on .* LOSES the credit/.test(note.en), note.en);
+    // Ô admin đã sửa: menu 1 giữ nguyên, chỉ cập nhật cột chữ gốc.
+    c.env.state.activeUserEmail = c.env.state.effectiveUserEmail; c.env.state.activeSpreadsheetId = 'DB_STAGING_TEST';
+    assert.ok(api.setupFirstRun().ok); api.clearDbCache_();
+    api.withLock_(() => { const t = api.table_('CONTENT'); t.update(t.byId('ad.cancel_note'), { vi: 'Chữ riêng của trường', default_vi: 'chữ gốc cũ' }); });
+    assert.ok(api.setupFirstRun().ok);
+    const row = c.row('CONTENT', 'ad.cancel_note');
+    assert.deepStrictEqual([row.vi, row.default_vi], ['Chữ riêng của trường', note.vi]);
+  });
 };
-const HOME_READS_8110 = 5;   // đo bằng .orch/U2/reads.js trên mã df105f1
+const HOME_READS_8110 = 5;   // đo trên mã 8.1.10 (commit df105f1)
 module.exports.fixture = fixture;
