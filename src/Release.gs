@@ -382,8 +382,8 @@ var RELEASE_NOTES_ = [
   },
   { version: '8.1.13', date: '24/12/2026',
     users: [
-      { vi: 'Báo cáo tháng (REPORT_MONTH, REPORT_PAYROLL) tự làm mới: vài phút sau khi tutor hoặc admin ghi kết quả trên web, trong một giờ với sửa tay ở Sheets. Buổi đã xác nhận sau khi được nhắc không còn bị tính là chờ. Dòng cảnh báo ghi mã buổi và tutor còn chờ; tutor chưa có đơn giá được báo riêng. Ghi chú gõ ở cột trống bên phải bảng được giữ khi làm mới cùng tháng.',
-        en: 'The monthly report tabs refresh themselves: a few minutes after a result is recorded on the web, within an hour for hand edits. A lesson confirmed after a reminder no longer counts as waiting. The warning names the lessons still waiting; tutors without a rate are listed. Notes typed to the right of the table are kept when the same month is refreshed.' },
+      { vi: 'Báo cáo tháng (REPORT_MONTH, REPORT_PAYROLL) tự làm mới: vài phút sau khi tutor hoặc admin ghi kết quả trên web, trong một giờ với sửa tay ở Sheets. Buổi đã xác nhận sau khi được nhắc không còn bị tính là chờ. Dòng cảnh báo ghi mã buổi và tutor còn chờ; tutor chưa có đơn giá được báo riêng. Cột mới "Ghi chú của admin" bên phải bảng được giữ theo dòng khi làm mới cùng tháng.',
+        en: 'The monthly report tabs refresh themselves: a few minutes after a result is recorded on the web, within an hour for hand edits. A lesson confirmed after a reminder no longer counts as waiting. The warning names the lessons still waiting; tutors without a rate are listed. The new column "Ghi chú của admin" to the right of the table keeps your notes on their row when the same month is refreshed.' },
       { vi: 'Khi buổi quá hạn đã có kết quả, thông báo Khẩn "quá hạn chọn kết quả" của buổi đó tự chuyển thành đã đọc.', en: 'When an overdue lesson gets its result, its urgent "result overdue" notice is marked as read.' }
     ]
   }
@@ -641,7 +641,7 @@ function utf8Len_(str) {
 /** Cỡ tối đa (byte UTF-8) của MỘT giá trị Script Property của bản ghi: giới hạn thật 9.216 byte (tính cả tên khoá), chừa dư cho sai lệch cách đếm. */
 var RELEASE_PENDING_MAX_BYTES_ = 8000;
 var RELEASE_PENDING_MAX_PARTS_ = 12;   // soát X2 L2: 12 x 8.000 byte = 96 KB, chừa chỗ cho hàng chờ nhật ký LOGQ_ và các khoá khác trong kho 500 KB
-var RELEASE_ITEMS_MAX_ = 400;   // bằng RELEASE_LOG_MAX_ROWS_: quá số này RELEASE_LOG cũng không ghi hết
+var RELEASE_ITEMS_MAX_ = 400;   // không quá RELEASE_LOG_MAX_ROWS_: quá số này RELEASE_LOG cũng không ghi hết
 var RELEASE_MAIL_MAX_TRIES_ = 5;
 var RELEASE_LEG_MAX_FAILS_ = 5;
 var RELEASE_PARTS_SEEN_ = null;

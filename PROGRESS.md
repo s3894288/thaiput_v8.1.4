@@ -19,12 +19,13 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 ## Bản 8.1.13: báo cáo tháng tự làm mới (24/12/2026)
 
 * **Lỗi anh Chris báo:** tutor được nhắc sau 24 giờ, đã xác nhận Hoàn thành, mà REPORT_MONTH vẫn ghi 1 ở cột chờ. Nguyên nhân: tab là bản chụp lúc chạy menu, không theo dữ liệu.
-* **Sửa (`src/Report.gs`):** `reportAutoRefresh_` so dấu dữ liệu (`REPORT_SIG`) rồi dựng lại đúng tháng đang hiện: calendarJob khi vừa có kết quả, hourlyJob cho sửa tay và buổi vừa tới giờ. Không đổi gì thì không dựng.
-* Cảnh báo nêu mã buổi còn chờ; báo tutor chưa có đơn giá; giữ ghi chú gõ bên phải bảng (cùng tháng); đổi tên cột thành "Đang chờ kết quả (tutor chưa xác nhận)".
+* **Sửa (`src/Report.gs`):** `reportAutoRefresh_` dựng nội dung rồi so với lần ghi trước (`REPORT_SIG`), khác mới ghi; dựng lại đúng tháng đang hiện: calendarJob khi vừa có kết quả, hourlyJob cho sửa tay và buổi vừa tới giờ. Không đổi gì thì không dựng.
+* Cảnh báo nêu mã buổi còn chờ; báo tutor chưa có đơn giá; cột "Ghi chú của admin" giữ theo dòng, dòng mất thì chuyển xuống cuối tab; đổi tên cột thành "Đang chờ kết quả (tutor chưa xác nhận)".
 * Thông báo RESULT_OVERDUE tự đã đọc khi buổi có kết quả (tutor ghi, admin chọn, Vắng tutor).
 * Buổi tutor tự xác nhận không còn bị ghi "admin chọn" khi email của tutor đổi sau đó (`payrollLines_` xét nhật ký SESSION_RESULT).
-* RELEASE_LOG_MAX_ROWS_ 400 thành 420. Luật tính lương không đổi. Test mới I370; test sửa vì số bản, trần dòng, thuộc tính mới: I150, I152, I170, I186, I187, I290.
-* **Test:** 34/34, 46/46, 317/317, 85/85, 2/2.
+* **Soát độc lập vòng 1** nêu ba lỗi ở phần tự làm mới (sót buổi tháng trước đổi lỗi và PAYROLL_STATUSES; ghi chú nhảy dòng hoặc mất; ghi hỏng làm trống tab): đã sửa. Ghi cả bảng một lần rồi mới dọn phần thừa; hỏng hai lượt liền thì báo admin; bộ lọc giữ tiêu chí.
+* RELEASE_LOG_MAX_ROWS_ 400 thành 420. Luật tính lương không đổi. Test mới I370, I371, I372; test sửa vì số bản, trần dòng, thuộc tính mới: I150, I152, I170, I186, I187, I290.
+* **Test:** 34/34, 46/46, 319/319, 85/85, 2/2.
 
 ## Bản 8.1.12: email một thư mỗi mốc, payslip, nhắc học viên và tutor (24/12/2026)
 

@@ -194,7 +194,7 @@ Vì sao thứ tự Lưu → menu 2 → menu 1 → Triển khai: như mục 2 (tr
 
 | Loại | Nội dung |
 |---|---|
-| Tab mới | `RELEASE_LOG` (chỉ ghi thêm; 64 dòng trên bộ dữ liệu mẫu, tối đa 400 dòng mỗi lần nâng cấp) |
+| Tab mới | `RELEASE_LOG` (chỉ ghi thêm; 64 dòng trên bộ dữ liệu mẫu, tối đa 400 dòng mỗi lần nâng cấp, từ 8.1.13 là 420) |
 | Cột mới | `BOOKINGS.admin_done_at` (chỉ tiêu đề, các dòng cũ để trống) |
 | Dòng thêm ở CONFIG (2 khoá) | `BANK_QR_IMAGE`, `REASSIGN_STUCK_HOURS`, đều có ghi chú "Mới ở ..." ở cột `note` |
 | Dòng thêm ở NOTIFY_RULES (2) | `REASSIGN_STUCK`, `RELEASE_NOTES` |
@@ -388,7 +388,7 @@ Bản 8.1.13 chỉ sửa báo cáo tháng (tự làm mới, nêu mã buổi còn
 * Database: thêm Script Property `REPORT_SIG`; không đổi ô dữ liệu nào.
 * Quay lại 8.1.12: dán lại code 8.1.12, triển khai. Tab báo cáo tạo lại bằng menu Báo cáo.
 
-**Kiểm thêm cho 8.1.13 (sau 3E.5):** tạo báo cáo tháng này khi có một buổi đã qua giờ mà tutor chưa xác nhận: cột "Đang chờ kết quả" là 1 và dòng đầu có mã buổi đó. Đăng nhập tutor, bấm **Hoàn thành**, chờ khoảng 5 đến 10 phút (không bấm menu): cột về 0, "Hoàn thành" tăng 1, dòng cảnh báo mất, giờ ở ô C1 đổi.
+**Kiểm thêm cho 8.1.13 (sau 3E.5):** tạo báo cáo tháng này khi có một buổi đã qua giờ mà tutor chưa xác nhận: cột "Đang chờ kết quả" là 1 và dòng đầu có mã buổi đó. Đăng nhập tutor, bấm **Hoàn thành**, chờ khoảng 5 đến 10 phút (không bấm menu): cột về 0, "Hoàn thành" tăng 1, dòng cảnh báo mất, giờ ở ô C1 đổi. Gõ một chữ vào cột **Ghi chú của admin** của một tutor, đổi `rate_vnd` của tutor đó, chờ tối đa một giờ: đơn giá mới hiện và chữ vẫn ở đúng dòng.
 
 ### 3E.5 Danh sách kiểm STAGING cho 8.1.10, 8.1.11, 8.1.12 (đạt hết mới báo "STAGING xanh")
 

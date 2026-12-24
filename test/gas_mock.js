@@ -47,6 +47,8 @@ function createGasEnv(opts) {
   }
   // Google thật: ô ghi '=1+1 (có dấu nháy) là CHỮ: getValues trả "=1+1", getFormulas trả rỗng. Đánh dấu theo hàng để đi theo khi xoá hàng.
   function lit(line, idx, on) { if (on) { if (!line._lit) Object.defineProperty(line, '_lit', { value: {}, writable: true, enumerable: false }); line._lit[idx] = true; } else if (line._lit) delete line._lit[idx]; }
+  // Bộ lọc của tab: tiêu chí theo số cột trong vùng (1 là cột đầu), mất khi bỏ bộ lọc, như Google thật.
+  const filterOf = (sh) => ({ remove: () => { delete sh.filter; }, getColumnFilterCriteria: (c) => sh.filter.criteria[c] || null, setColumnFilterCriteria: (c, x) => { sh.filter.criteria[c] = x; } });
   function makeSheet(ss, name) {
     const sh = ss.sheets[name];
     const ensureRow = (r) => { while (sh.values.length < r) sh.values.push([]); };
@@ -89,7 +91,8 @@ function createGasEnv(opts) {
         // Trình bày tab báo cáo (8.1.12). Google thật: mảng 2 chiều phải đúng cỡ vùng; mỗi tab chỉ một bộ lọc.
         setBackgrounds: (g) => grid2d('backgrounds', g), setFontColors: (g) => grid2d('fontColors', g), setFontWeights: (g) => grid2d('fontWeights', g),
         setNumberFormats: (g) => { grid2d('numberFormats', g); for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) sh.formats[(row + i) + ':' + (col + j)] = g[i][j]; return R; },
-        createFilter: () => { if (sh.filter) throw new Error('Exception: You can\'t create a filter in a sheet that already has a filter.'); sh.filter = { row, col, nr, nc }; return {}; },
+        createFilter: () => { if (sh.filter) throw new Error('Exception: You can\'t create a filter in a sheet that already has a filter.'); sh.filter = { row, col, nr, nc, criteria: {} }; return filterOf(sh); },
+        clear: () => { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) { const line = sh.values[row - 1 + i], key = (row + i) + ':' + (col + j); if (line && line[col - 1 + j] !== undefined) line[col - 1 + j] = ''; ['formats', 'backgrounds', 'fontColors', 'fontWeights', 'numberFormats'].forEach(k => { if (sh[k]) delete sh[k][key]; }); } while (sh.values.length && sh.values[sh.values.length - 1].every(x => x === '' || x === undefined)) sh.values.pop(); return R; },
         clearContent: () => { if (state.failClearOnce) { state.failClearOnce = false; throw new Error('Service error: Spreadsheets (giả lập)'); } for (let i = 0; i < nr; i++) { const line = sh.values[row - 1 + i]; if (!line) continue; for (let j = 0; j < nc; j++) line[col - 1 + j] = ''; } return R; },
         getRow: () => row, getColumn: () => col, getNumRows: () => nr, getNumColumns: () => nc,
         getSheet: () => S
@@ -113,7 +116,7 @@ function createGasEnv(opts) {
       insertColumnsAfter: (after, n) => { sh.maxCols = maxCols() + n; return S; },
       setConditionalFormatRules: (rules) => { sh.cfRules = rules; return S; }, getConditionalFormatRules: () => sh.cfRules || [],
       setFrozenRows: (n) => { sh.frozenRows = n; return S; }, setColumnWidth: (c, w) => { (sh.widths || (sh.widths = {}))[c] = w; return S; },
-      getFilter: () => sh.filter ? { remove: () => { delete sh.filter; } } : null, setTabColor: () => S, hideSheet: () => { sh.hidden = true; return S; }, autoResizeColumns: () => S,
+      getFilter: () => sh.filter ? filterOf(sh) : null, setTabColor: () => S, hideSheet: () => { sh.hidden = true; return S; }, autoResizeColumns: () => S,
       // Google thật: đổi tên tab, trùng tên tab khác thì báo lỗi.
       setName: (nn) => { if (nn !== name && ss.sheets[nn]) throw new Error('Exception: A sheet with the name "' + nn + '" already exists.'); delete ss.sheets[name]; ss.sheets[nn] = sh; name = nn; return S; },
       clear: () => { sh.values = []; sh.formats = {}; delete sh.backgrounds; delete sh.fontColors; delete sh.fontWeights; delete sh.numberFormats; return S; },
