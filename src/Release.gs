@@ -91,6 +91,31 @@ function menuReleaseBackup(e) { requireOperator_(e);
 }
 
 /**
+ * Chữ mới của trang quản trị 8.1.11: một mục ghi chú và một dòng số đo cho cả nhóm (148 dòng giống nhau làm bản tóm tắt vượt
+ * RELEASE_LOG_MAX_ROWS_ và đẩy bớt việc menu 1 đã làm ra khỏi RELEASE_LOG). Test I148, I149 kiểm từng khoá.
+ */
+var ADMIN_PAGE_KEYS_8111_ = [
+  'ad.tab_overview', 'ad.tab_report', 'ad.overview_title', 'ad.updated_at', 'ad.todo_title', 'ad.todo_none', 'ad.todo_more', 'ad.unread_other',
+  'ad.task.REGISTRATION', 'ad.task.TUTOR_CANCEL', 'ad.task.STUCK', 'ad.task.TECH', 'ad.task.WAITING', 'ad.task.NOT_COMPLETED', 'ad.do.REGISTRATION', 'ad.do.TUTOR_CANCEL',
+  'ad.do.STUCK', 'ad.do.TECH', 'ad.do.WAITING', 'ad.do.NOT_COMPLETED', 'ad.urg.overdue', 'ad.urg.today', 'ad.due.auto_reject', 'ad.due.lesson',
+  'ad.due.result', 'ad.due.tech', 'ad.since', 'ad.details_short', 'ad.sheet_short', 'ad.today_none', 'ad.phase.upcoming', 'ad.phase.live',
+  'ad.phase.waiting', 'ad.chart_title', 'ad.chart_range', 'ad.days_n', 'ad.chart_open', 'ad.chart_table', 'ad.k_date', 'ad.grp.done',
+  'ad.grp.booked', 'ad.grp.waiting', 'ad.grp.issue', 'ad.grp.cancelled', 'ad.lessons_day', 'ad.month_title', 'ad.open_report', 'ad.m_total',
+  'ad.m_done', 'ad.m_upcoming', 'ad.m_payable', 'ad.m_unusual', 'ad.m_waiting', 'ad.act_btn', 'ad.act_this', 'ad.act_title',
+  'ad.act_cancel_title', 'ad.act_tutor', 'ad.auto_any', 'ad.act_busy', 'ad.act_done', 'ad.act_resulted', 'ad.no_student', 'ad.confirm_q',
+  'ad.confirm_yes', 'ad.confirm_again', 'ad.confirm_again_yes', 'ad.ch.COMPLETE', 'ad.ch.ABSENT_STUDENT', 'ad.ch.TECH', 'ad.ch.ABSENT_TUTOR', 'ad.ch.REASSIGN',
+  'ad.ch.MARK_DONE', 'ad.ch.FAULT_TUTOR', 'ad.ch.FAULT_STUDENT', 'ad.ch.FAULT_OBJECTIVE', 'ad.ch.AUTO', 'ad.ch.ASSIGN', 'ad.ch.CANCEL', 'ad.ch.REJECT',
+  'ad.ch.SLOT', 'ad.ch_current', 'ad.cq.title', 'ad.cq.pay_yes', 'ad.cq.pay_no', 'ad.cq.pay_lost', 'ad.cq.deduct_yes', 'ad.cq.deduct_no',
+  'ad.cq.comp_yes', 'ad.cq.comp_no', 'ad.cq.comp_back', 'ad.cq.reassign_pay', 'ad.cq.lesson_cancelled', 'ad.cq.slot_blocked', 'ad.cq.slot_only', 'ad.cq.reject',
+  'ad.cq.tech_next', 'ad.cq.mark_done', 'ad.cq.mail.none', 'ad.cq.mail.comp', 'ad.cq.mail.reassign', 'ad.cq.mail.cancel_lesson', 'ad.cq.mail.tutor', 'ad.r.STALE',
+  'ad.r.NEED_CONFIRM', 'ad.r.NOT_FOUND', 'ad.r.INVALID_INPUT', 'ad.mark_one', 'ad.read_day', 'ad.read_day_q', 'ad.notif_search', 'ad.more_filters',
+  'ad.f_type', 'ad.f_person', 'ad.f_from', 'ad.f_to', 'ad.f_level', 'ad.f_search', 'ad.f_any', 'ad.f_clear',
+  'ad.no_match', 'ad.feed_count', 'ad.all_notifs', 'ad.report_title', 'ad.rp_month', 'ad.rp_open_payroll', 'ad.rp_open_month', 'ad.rp_no_sheet',
+  'ad.rp_sheet_note', 'ad.rp_archived', 'ad.rp_warn', 'ad.rp_total_lessons', 'ad.rp_total_amount', 'ad.rp_total_special', 'ad.rp_chart', 'ad.rp_rate',
+  'ad.rp_lessons', 'ad.rp_special_n', 'ad.rp_counts', 'ad.rp_no_special', 'ad.rp_paid', 'ad.rp_unpaid', 'ad.rp_former', 'ad.rp_by',
+  'ad.rp_note', 'ad.rp_prior', 'ad.rp_prior_note', 'ad.rp_log_from',
+];
+/**
  * Ghi chú phát hành do code giữ (chunk 5R). Mỗi phần tử một bản, thứ tự tăng dần. Nhóm:
  *   users      thay đổi người dùng thấy (học viên, tutor, admin)
  *   config     khoá CONFIG: { key, kind: 'ADDED' | 'CHANGED' | 'REMOVED' | 'RENAMED', value (mặc định), vi, en }
@@ -271,6 +296,8 @@ var RELEASE_NOTES_ = [
   },
   { version: '8.1.11', date: '24/12/2026',
     users: [
+      { vi: 'Trang quản trị mới: trang đầu Tổng quan (việc cần xử lý theo độ gấp kèm hạn chót, buổi hôm nay theo giờ, biểu đồ buổi 7 hoặc 14 ngày, số liệu tháng); tab Thông báo giữ mọi thông báo kể cả đã đọc (lọc mức, loại, ngày, người, tìm theo tên và mã BK, tải thêm tới hết, đánh dấu đã đọc từng dòng hay cả ngày); tab Báo cáo bảng lương theo tutor kèm buổi đặc biệt.', en: 'New admin page: an Overview first page (to do list by urgency with deadlines, today timeline, 7 or 14 day lesson chart, month figures); Notifications keeps every notice including read ones (filter by level, type, date, person, search by name and BK code, load more to the end, mark read per row or per day); a Reports tab with payroll by tutor and special lessons.' },
+      { vi: 'Admin xử lý ngay trên web: yêu cầu xin huỷ của tutor, lỗi buổi kỹ thuật, kết quả buổi, đổi tutor. Mỗi thao tác có hộp xác nhận nói rõ hậu quả và chạy đúng như chọn trong Sheets; dòng đã đổi giữa chừng thì báo, không ghi đè. Duyệt đăng ký vẫn làm trong Sheets.', en: 'Admins can act on the web: tutor cancel requests, technical issue faults, lesson results, tutor changes. Each action has a confirmation that states what happens and runs exactly like the Sheets choice; a row changed meanwhile is reported, never overwritten. Sign ups are still approved in Sheets.' },
       { vi: 'Email tổng hợp cho admin gửi hai lượt, khoảng 12:00 và 21:00, gồm MỌI sự kiện của kỳ (mỗi sự kiện đúng một lần), việc đang chờ xử lý kèm cách làm, số liệu, link tới đúng dòng Sheets, và một dòng gộp cho giờ tutor tự mở, đóng và ô sửa tay. Không có gì mới và không có việc chờ thật thì không gửi (thông báo chưa đọc không tính); dài quá thì chia phần.', en: 'The admin summary email now goes twice a day, around 12:00 and 21:00, with every event of the period (each exactly once), pending work with how to handle it, figures, a link to the exact Sheets row, and grouped lines for slots tutors changed themselves and hand edits. No new events and no real pending work means no email (unread notices do not count); long ones are split into parts.' },
       { vi: 'Thêm thông báo (không gửi email rời) cho việc trước đây chỉ có trong nhật ký: admin chọn kết quả, vắng tutor, chọn lỗi, duyệt hoặc từ chối đăng ký, quyết định xin huỷ, huỷ vì tutor, đổi giờ dạy, gói đổi trạng thái, rút ngày bù, khoá tài khoản, bảo trì.', en: 'New notifications (no separate email) for actions that were only in the log: admin results, tutor absence, fault choice, registration decisions, cancel request decisions, tutor side cancellations, slot changes, package status, removed compensation, account locks, maintenance.' },
       { vi: 'Báo cáo tháng thêm mục "Buổi đặc biệt" theo từng tutor (mã BK, loại lỗi, có tính lương không, số tiền, lý do, ai quyết), hai cột dạy thay và mất do xin huỷ, và tab mới REPORT_PAYROLL liệt kê mọi buổi, tự kiểm KHỚP với bảng tổng. Luật tính lương không đổi.', en: 'The monthly report adds a "special lessons" section per tutor (booking ID, fault type, paid or not, amount, reason, who decided), two columns (substitute, lost to cancel requests) and a new REPORT_PAYROLL tab with every lesson, self checked against the summary. Pay rules are unchanged.' }
@@ -291,7 +318,8 @@ var RELEASE_NOTES_ = [
       { key: 'ad.ev.COMP_RETRACTED', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
       { key: 'ad.ev.STUDENT_SUSPENSION', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
       { key: 'ad.ev.USER_ACCOUNT', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
-      { key: 'ad.ev.MAINTENANCE_CHANGED', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' }
+      { key: 'ad.ev.MAINTENANCE_CHANGED', kind: 'ADDED', vi: 'Tên sự kiện thông báo mới trên trang quản trị.', en: 'New notification name on the admin page.' },
+      { keys: ADMIN_PAGE_KEYS_8111_, label: 'ad.* trang quản trị', kind: 'ADDED', vi: 'Chữ mới của trang quản trị (Tổng quan, thao tác, bộ lọc thông báo, Báo cáo): các dòng ad.* mới ở tab CONTENT, sửa được như mọi dòng chữ.', en: 'New admin page text (overview, actions, notification filters, reports): new ad.* rows in the CONTENT tab, editable like any other text.' }
     ],
     templates: [
       { key: 'ADMIN_DIGEST', kind: 'CHANGED', vi: 'Tiêu đề và đầu đề ghi lượt trưa hay tối, số sự kiện và số việc cần xử lý. Ô còn chữ gốc cũ được nâng lên; ô admin đã sửa được giữ và vẫn chạy đúng.', en: 'Subject and title show noon or evening, event and to do counts. Cells still holding the old default are upgraded; edited cells are kept and still work.' }
@@ -321,6 +349,13 @@ var RELEASE_NOTES_ = [
 ];
 
 var RELEASE_LOG_MAX_ROWS_ = 400;
+/** Khoá chữ được ghi chú theo nhóm (mục có keys): số đo của menu 1 gộp thành một dòng. */
+function releaseGroupedKeys_() {
+  var out = {};
+  RELEASE_NOTES_.forEach(function (n) { (n.content || []).forEach(function (x) { (x.keys || []).forEach(function (k) { out[k] = x.label; }); }); });
+  return out;
+}
+
 /** Nhóm trong RELEASE_NOTES_: [tên nhóm, mã kind trong RELEASE_LOG, nhãn tiếng Việt, nhãn tiếng Anh]. */
 var RELEASE_GROUPS_ = [
   ['users', 'NOTE_USERS', 'Người dùng thấy', 'What users see'], ['config', 'NOTE_CONFIG', 'Khoá CONFIG', 'CONFIG keys'], ['content', 'NOTE_CONTENT', 'Chữ web (CONTENT)', 'Web text (CONTENT)'],
@@ -358,7 +393,7 @@ function releaseNoteItems_(list) {
         var def = x.kind === 'ADDED' && g[0] === 'config';
         var tag = x.kind ? ' [' + (RELEASE_KIND_VI_[x.kind] || x.kind) + (def ? ', mặc định ' + (x.value === '' ? 'trống' : '"' + x.value + '"') : '') + ']' : '';
         var tagEn = x.kind ? ' [' + (RELEASE_KIND_EN_[x.kind] || x.kind) + (def ? ', default ' + (x.value === '' ? 'empty' : '"' + x.value + '"') : '') + ']' : '';
-        out.push({ kind: g[1], item: n.version + (x.key ? ' · ' + x.key : ''), vi: x.vi + tag, en: x.en + tagEn });
+        out.push({ kind: g[1], item: n.version + (x.keys ? ' · ' + x.label + ' (' + x.keys.length + ')' : x.key ? ' · ' + x.key : ''), vi: x.vi + tag, en: x.en + tagEn });
       });
     });
   });

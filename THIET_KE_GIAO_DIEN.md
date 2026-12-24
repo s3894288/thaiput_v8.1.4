@@ -56,3 +56,18 @@ Nét mảnh 1,75, đầu nét tròn, khung 20px, cùng màu chữ. Trang quản 
 ## Điểm nhận diện
 
 Ô logo vàng thương hiệu chữ Thái đen; thẻ gói học màu vàng bơ có chữ Thái พูด (nói) chìm phía sau.
+
+## Trang quản trị (bản 8.1.11)
+
+Giữ nguyên thương hiệu ở trên; mọi quy tắc mới gắn `.admin` hoặc `body[data-page=admin]`, trang học viên và tutor không đổi.
+
+* **Bố cục:** 6 tab (Tổng quan, Thông báo, Báo cáo, Tutor, Học viên, Nhật ký). Từ 900px: cột trái, khung rộng tối đa 1180px, Tổng quan chia hai cột (việc cần xử lý, buổi hôm nay); biểu đồ và số tháng trọn bề ngang.
+* **Vùng chạm** tối thiểu 44px (nút nhỏ, nút lọc, VI | EN, ô giờ admin).
+* **Thẻ việc:** thẻ trắng, vạch trái đỏ (quá hạn), vàng đậm `#b07800` (trong 24 giờ), xám (còn lại); luôn kèm nhãn chữ.
+* **Dòng thời gian:** giờ bên trái, vạch màu theo giai đoạn, luôn kèm nhãn chữ.
+* **Biểu đồ:** tự vẽ bằng HTML và CSS. Màu: đã xong `#2e8b57`, đã đặt `#5b4ed6`, chưa có kết quả `#c98500`, vắng và lỗi `#c2362b` (bốn màu đã kiểm mù màu và tương phản 3:1), đã huỷ xám `#8c8c85`. Đoạn chồng cách 2px, đầu cột bo 4px, số tổng trên cột, chú thích, dòng đọc số khi rê hoặc chọn bằng bàn phím, bảng số. Mỗi cột là một nút có nhãn đọc đủ số.
+* **Thông báo:** chưa đọc có vạch đen trái, chữ đậm, nút ✓ riêng; mức ghi bằng chữ cạnh chấm màu.
+* **Trạng thái tải, trống, lỗi:** khung xương khi tải; `.panel.empty` khi trống (nói lý do); lỗi là `.alert.bad` kèm nút Thử lại tại chỗ.
+* **Hộp xác nhận thao tác:** tiêu đề là việc đã chọn, đối tượng, danh sách Hậu quả, nút Xác nhận (viền đỏ khi huỷ buổi).
+* Tôn trọng `prefers-reduced-motion`.
+

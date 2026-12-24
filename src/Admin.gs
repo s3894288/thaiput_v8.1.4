@@ -267,7 +267,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
       if (!value || value === TUTOR_CANCEL_DECISION.PENDING) return null;
       var d = decideTutorCancel_(id, value, actor);
       var txt = { REASSIGNED: 'Đã duyệt, đã đổi sang tutor khác.', CANCELLED_TUTOR: 'Đã duyệt, buổi đã huỷ và báo học viên (không trừ buổi).', SLOT_CANCELLED: 'Đã duyệt huỷ slot.', REJECTED: 'Đã từ chối, tutor vẫn dạy.' };
-      return { ok: d.ok, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) + ' Xem cột outcome.' };
+      return { ok: d.ok, reason: d.reason, outcome: d.outcome, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) + ' Xem cột outcome.' };
     }
     // Khoá tài khoản (status DISABLED) trong tab USERS: thoát mọi thiết bị ngay, không chờ job mỗi giờ.
     if (sheetName === 'USERS' && header === 'status') {
@@ -308,7 +308,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
             var f2 = table_('BOOKINGS').byId(id);
             table_('BOOKINGS').update(f2, { admin_action: '', admin_note: 'Chờ xác nhận: buổi đang ' + (BOOKING_STATUS_VI[out.status] || out.status) + ', ghi Vắng tutor thì tutor mất lương buổi này. Chọn lại "Vắng tutor" trong ' + TUTOR_ABSENT_CONFIRM_MIN_ + ' phút để xác nhận. · ' + fmtDateTime_(getNow_()) + ' · ' + actor });
           });
-          return { ok: false, message: 'Buổi đã có kết quả (' + (BOOKING_STATUS_VI[out.status] || out.status) + '). Chọn lại "Vắng tutor" trong ' + TUTOR_ABSENT_CONFIRM_MIN_ + ' phút để xác nhận.' };
+          return { ok: false, reason: 'NEED_CONFIRM', status: out.status, message: 'Buổi đã có kết quả (' + (BOOKING_STATUS_VI[out.status] || out.status) + '). Chọn lại "Vắng tutor" trong ' + TUTOR_ABSENT_CONFIRM_MIN_ + ' phút để xác nhận.' };
         }
         if (out.ok) props_().deleteProperty(ck);
       } else if (value === ADMIN_MARK_DONE_ACTION_) {
@@ -323,7 +323,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
         if (out.ok && 'admin_done_at' in table_('BOOKINGS').colIndex) patch.admin_done_at = getNow_();
         table_('BOOKINGS').update(fresh, patch);
       });
-      return { ok: out.ok, message: (out.ok ? 'Đã xử lý: ' : 'Không xử lý được: ') + value + note };
+      return { ok: out.ok, reason: out.reason, message: (out.ok ? 'Đã xử lý: ' : 'Không xử lý được: ') + value + note };
     }
     return null;
   } catch (err) {

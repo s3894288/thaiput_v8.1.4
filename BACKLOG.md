@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-*24/12/2026 (bản 8.1.11). Thêm BL200, BL202, BL203 (email tổng hợp, báo cáo lương). BL201 đã chốt: thông báo chưa đọc một mình không làm gửi email; Khẩn và Cần xử lý chưa đọc quá 7 ngày chỉ đếm theo loại kèm link. **Còn 98 câu chờ anh (mục A 95, mục B 3).***
+*24/12/2026 (bản 8.1.11). Trang quản trị: thêm BL204 đến BL206. Thêm BL200, BL202, BL203 (email tổng hợp, báo cáo lương). BL201 đã chốt: thông báo chưa đọc một mình không làm gửi email; Khẩn và Cần xử lý chưa đọc quá 7 ngày chỉ đếm theo loại kèm link. **Còn 98 câu chờ anh (mục A 95, mục B 3).***
 
 *24/12/2026 (bản 8.1.10). BL101, BL169, BL96 chuyển sang "Đã chốt". Thêm BL182 đến BL198 (BL189 đến BL197 là giới hạn của Resend). Tên chunk email SES đổi từ 5S thành 5T (5S nay là chunk gói học và lịch tutor). **Còn 95 câu chờ anh (mục A 92, mục B 3).** Câu mới bắt đầu từ BL199.*
 
@@ -242,6 +242,9 @@
 | BL200 | Email tổng hợp gửi trong khi đang giữ khoá (như bản cũ) để không bao giờ gửi đôi khi hai lượt job chạy cùng lúc; thư dài nhiều phần thì người dùng có thể chờ thêm vài giây. (a) giữ; (b) chuyển gửi ra ngoài khoá, chấp nhận thêm một cửa sổ gửi đôi | (a) | Không chặn |
 | BL202 | Chính sách tutor: hạn để tutor khiếu nại bảng lương theo mã buổi. (a) một kỳ lương; (b) 7 ngày; (c) không ghi | (a) | Trước khi công bố chính sách |
 | BL203 | Sửa tay thẳng ô `status` ở BOOKINGS không sinh thông báo riêng (email tổng hợp chỉ đếm số ô sửa theo tab và người sửa; báo cáo lương gắn cờ từng buổi). (a) giữ; (b) thêm thông báo khi sửa tay cột ảnh hưởng lương | (a) | Không chặn |
+| BL204 | Biểu đồ Tổng quan: khoảng ngày. Đang chọn 7 ngày = 3 ngày trước, hôm nay, 3 ngày sau; 14 ngày = 10 trước, hôm nay, 3 sau | (a) giữ; (b) chỉ ngày đã qua; (c) cân giữa | (a) | Khi anh xem STAGING |
+| BL205 | Báo cáo tiếng Anh: cột "ai quyết" vẫn ghi "không còn nhật ký", "không ghi", "Hệ thống" bằng tiếng Việt (chữ từ `payrollLines_`) | (a) thêm bản tiếng Anh; (b) giữ | (a) | Bản sau |
+| BL206 | Tab Báo cáo đọc cả ACTIVITY_LOG mỗi lần mở (như khi tạo báo cáo): chậm khi nhật ký lớn | (a) giữ; (b) nhớ đệm vài phút | (a), đo trên STAGING | Sau khi thử thật |
 
 ## B. Câu hỏi cũ chưa thấy trả lời
 

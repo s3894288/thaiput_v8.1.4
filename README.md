@@ -2,6 +2,8 @@
 
 ## Thay đổi so với bản trước
 
+24/12/2026 (bản 8.1.11, chưa gộp, chưa thử trên Google thật): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới (Tổng quan, Thông báo giữ đủ, xử lý việc ngay trên web, Báo cáo; `HUONG_DAN_VAN_HANH.md` Phần I, O, P).
+
 24/12/2026: bản 8.1.10 (chunk 5S và Resend) đã vào main (PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
 
 Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.10** (24/12/2026, đã vào main bằng PR 6; **chưa thử trên Google thật**). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).

@@ -654,30 +654,49 @@ Học viên hoặc tutor nhắn Zalo xin ngừng nhận: tab USERS, dòng của 
 | Mỗi tháng | Menu **Lưu trữ → Lưu trữ: xem tình trạng**: không có lô dở, không có lỗi |
 | Trước mỗi lần cập nhật code | `HUONG_DAN_PHAT_HANH.md` mục 2: Lưu → menu 1 → menu 3 (khi bản mới yêu cầu) → menu 2 → Triển khai phiên bản mới |
 
-## Phần I. Trang quản trị trên web: ô số liệu, thông báo, nhật ký
+## Phần I. Trang quản trị trên web: tổng quan, thông báo, xử lý việc, báo cáo, nhật ký
 
-Mở link trang web, đăng nhập bằng email admin. Lần đầu đăng nhập (bằng link hoặc bằng Google) được hỏi ngôn ngữ; đổi lại bằng nút **VI | EN**.
+Mở link trang web, đăng nhập bằng email admin. Lần đầu đăng nhập (bằng link hoặc bằng Google) được hỏi ngôn ngữ; đổi lại bằng nút **VI | EN** (đổi ngôn ngữ giữ nguyên tab, bộ lọc, chữ đang gõ). Sáu tab: **Tổng quan, Thông báo, Báo cáo, Tutor, Học viên, Nhật ký** (điện thoại: thanh ở đáy; máy tính: cột trái).
 
-### I1. Sáu ô số liệu (đều bấm được)
+### I1. Tổng quan (trang đầu, từ 8.1.11)
+
+**Sáu ô số liệu (đều bấm được):**
 
 | Ô | Bấm vào |
 |---|---|
-| Khẩn chưa đọc | Danh sách thông báo lọc sẵn: Chưa đọc, mức Khẩn |
-| Cần xử lý | Danh sách thông báo lọc sẵn: Chưa đọc, mức Cần xử lý |
+| Khẩn chưa đọc | Tab Thông báo lọc sẵn: Chưa đọc, mức Khẩn |
+| Cần xử lý | Tab Thông báo lọc sẵn: Chưa đọc, mức Cần xử lý |
 | Đăng ký chờ duyệt ↗ | Mở tab REGISTRATIONS trong Sheets (duyệt ở cột `admin_action`) |
-| Tutor xin huỷ ↗ | Mở tab AVAILABILITY trong Sheets (quyết định ở cột `admin_decision`) |
-| Buổi hôm nay | Danh sách buổi hôm nay theo giờ, mỗi buổi có nút Chi tiết, buổi chưa bắt đầu có nút Huỷ |
-| Chờ tutor xác nhận | Buổi đã diễn ra mà tutor chưa chọn kết quả, mới nhất trước, cộng buổi Không hoàn thành trong 60 ngày gần nhất. Từ 8.1.1: quá `RESULT_NOTICE_AFTER_HOURS` (24) giờ thì nhãn đỏ "Quá hạn xác nhận" kèm giờ sẽ thành Không hoàn thành; quá `RESULT_EXPIRE_AFTER_HOURS` (48) giờ và đã báo đỏ đủ `RESULT_EXPIRE_AFTER_NOTICE_HOURS` (24) giờ thì thành **Không hoàn thành**, không tính lương. Không còn tự Hoàn thành |
+| Tutor xin huỷ ↗ | Mở tab AVAILABILITY trong Sheets (cũng quyết định được ngay ở danh sách việc) |
+| Buổi hôm nay | Danh sách buổi hôm nay theo giờ; buổi chưa bắt đầu có nút Huỷ |
+| Chờ tutor xác nhận | Buổi đã diễn ra mà tutor chưa chọn kết quả, cộng buổi Không hoàn thành trong 60 ngày gần nhất |
 
-Huỷ một buổi ngay trong danh sách: danh sách và số trên ô cập nhật lại ngay. Lỗi mạng khi mở danh sách: trang báo lỗi kèm nút **Quay lại**. Cả trang quản trị không tải được: trang báo lỗi theo ngôn ngữ đang chọn kèm nút **Thử lại**.
+**Việc cần xử lý:** xếp theo độ gấp: **Quá hạn**, rồi **Trong 24 giờ**, rồi còn lại. Mỗi thẻ ghi người, giờ, mã, hạn chót và nút xử lý:
 
-Dấu ↗ là mở tab Sheets ở thẻ mới; dấu › là mở ngay trên trang.
+| Thẻ | Hạn chót ghi trên thẻ | Nút chính |
+|---|---|---|
+| Tutor xin huỷ | Giờ học trừ `TUTOR_CANCEL_DECIDE_BEFORE_HOURS` (quá giờ này job tự từ chối) | Quyết định |
+| Buổi chưa có tutor (Chờ đổi tutor) | Giờ học | Đổi tutor |
+| Buổi xong chưa có kết quả | Lúc thành Không hoàn thành. Quá `RESULT_NOTICE_AFTER_HOURS` giờ là "Quá hạn" | Chọn kết quả |
+| Buổi kỹ thuật chưa chọn lỗi | Lúc kết quả cộng `TECH_DECIDE_HOURS` (sau đó tạm chốt lỗi tutor) | Chọn lỗi |
+| Buổi Không hoàn thành chưa xử lý | Không có | Xử lý |
+| Đăng ký chờ duyệt | Không có (ghi chờ từ lúc nào) | Duyệt trong Sheets |
+
+Thẻ cuối đếm thông báo Khẩn, Cần xử lý chưa đọc khác; bấm để xem. Danh sách hiện 6 việc đầu, bấm **Xem thêm**.
+
+**Buổi hôm nay:** dòng thời gian: Sắp tới, Đang học, đã có kết quả, Chờ kết quả (có nút Chọn kết quả). Bấm một buổi mở chi tiết.
+
+**Buổi học theo ngày:** biểu đồ cột 7 ngày (3 ngày trước, hôm nay, 3 ngày sau) hoặc 14 ngày (10 ngày trước, hôm nay, 3 ngày sau), chia Đã xong, Đã đặt, Chưa có kết quả, Vắng và lỗi, Đã huỷ. Bấm một cột mở danh sách buổi ngày đó. **Xem dạng bảng** cho số của từng ngày.
+
+**Tháng này:** buổi trong tháng, hoàn thành, đã đặt chưa học, buổi tính lương và số tiền, buổi bất thường, chưa có kết quả. **Mở báo cáo** sang tab Báo cáo.
 
 ### I2. Thông báo
 
-* Mỗi thông báo một dòng: chấm màu theo mức, nội dung, tên sự kiện, giờ; gom theo ngày "Hôm nay", "Hôm qua". Nút **Tải lại** lấy thông báo mới nhất và số mới trên các ô; bấm sang tab khác rồi quay lại tab Thông báo cũng tự lấy mới.
-* Bấm một dòng: hộp chi tiết, thông báo thành đã đọc ngay. Các nút trong hộp: **Xem buổi học**, **Xem học viên**, **Xem tutor** (khi thông báo có mã tương ứng), **Mở đúng dòng trong Sheets**, **Đóng**. Đóng hộp: dòng đó rời danh sách Chưa đọc, số trên ô giảm ngay.
-* **Đã đọc hết**: đánh dấu mọi thông báo chưa đọc, có hỏi lại kèm số lượng.
+* Tab này giữ **mọi thông báo còn trong hệ thống**, kể cả đã đọc (mặc định **Tất cả**). Dòng chưa đọc có vạch đen bên trái, chữ đậm và nút **✓**. Dòng quá `LOG_KEEP_DAYS` ngày đã đọc hoặc mức Thông tin nằm trong file lưu trữ (Phần B13).
+* Lọc: Tất cả / Chưa đọc; mức; **loại, người, từ ngày, đến ngày** (điện thoại bấm "Lọc theo loại, người, ngày"); ô tìm theo tên (gõ không dấu cũng được), mã BK, chữ trong thông báo. Không có kết quả thì trang nói rõ đang lọc bằng gì, kèm nút **Bỏ lọc**.
+* Mỗi lần hiện 50 dòng, bấm **Xem thêm** tới hết; dòng trên cùng ghi "Đang hiện n/tổng".
+* Bấm một dòng: hộp chi tiết, thông báo thành đã đọc. Nút: **Xem buổi học**, **Xem học viên**, **Xem tutor**, **Quyết định** (yêu cầu xin huỷ), **Mở đúng dòng trong Sheets**.
+* Đánh dấu đã đọc: nút **✓** (một dòng), **Đã đọc cả ngày** (đúng các dòng khớp bộ lọc đang xem của ngày đó), **Đã đọc hết** (mọi thông báo). Đã đọc không làm thông báo biến mất.
 * Nội dung thông báo hiện theo ngôn ngữ đang chọn (thông báo trước bản 8.0.10 chỉ có tiếng Việt).
 
 ### I3. Nhật ký
@@ -689,6 +708,24 @@ Dấu ↗ là mở tab Sheets ở thẻ mới; dấu › là mở ngay trên tra
 * Chỉ hiện `LOG_KEEP_DAYS` ngày gần nhất (mặc định 60). Dòng cũ hơn được chuyển mỗi đêm (từ `ARCHIVE_HOUR`, 03:00) sang file lưu trữ theo năm, không xoá hẳn. Menu **Lưu trữ: chạy ngay** chuyển luôn. Muốn đọc dòng cũ: menu **Lưu trữ → Lưu trữ: mở file**, tab ACTIVITY_LOG.
 * Không ghi: đổi ngôn ngữ, mở từng thông báo (bớt dòng thừa, từ 8.1.3).
 * Nhật ký sửa tay ghi ngay sau mỗi lần sửa, không chặn việc gõ. Đúng lúc job đêm hoặc lưu trữ đang giữ khoá quá 10 giây thì dòng nhật ký vào hàng chờ, lần ghi kế tiếp hoặc job mỗi giờ ghi bù (giờ ghi vẫn là giờ sửa thật).
+
+### I4. Xử lý việc ngay trên web (từ 8.1.11)
+
+Bấm nút trên thẻ việc, nút **Xử lý** trên dòng buổi, hoặc **Xử lý buổi này** trong hộp chi tiết. Chọn việc, đọc **Hậu quả** (lương, lượt, ngày bù, ai nhận email), bấm **Xác nhận**. Trang làm đúng như khi chọn trong dropdown của Sheets (cùng ô, cùng email, cùng thông báo, nhật ký ghi email của bạn). Vẫn làm trong Sheets được như cũ.
+
+| Buổi hoặc yêu cầu | Lựa chọn | Tương đương trong Sheets |
+|---|---|---|
+| Buổi đã bắt đầu, chưa có kết quả hoặc Không hoàn thành | Hoàn thành; Vắng học viên; Vấn đề kỹ thuật; Vắng tutor | `admin_action` |
+| Buổi Vấn đề kỹ thuật | Lỗi tutor; Lỗi học viên; Lỗi khách quan; Vắng tutor | `admin_action` |
+| Buổi đã có kết quả | Vắng tutor (hỏi xác nhận hai lần); Đã xử lý (giữ nguyên) khi còn chờ xem | `admin_action` |
+| Buổi chưa bắt đầu | Đổi tutor: để hệ thống chọn, hoặc chọn trong danh sách tutor đang trống. Không còn ai trống thì buổi bị huỷ (hộp xác nhận nói rõ) | `admin_action` = Đổi tutor |
+| Yêu cầu xin huỷ của tutor | Duyệt tự chọn tutor thay; Duyệt chỉ định tutor thay; Duyệt huỷ buổi; Từ chối (giờ chưa có học viên: huỷ giờ hoặc Từ chối) | `admin_decision` (mã tutor ở `admin_note`) |
+
+Nếu dòng đã đổi từ lúc bạn mở hộp (bạn hay người khác vừa sửa trong Sheets), trang báo **Dòng này đã thay đổi**, không ghi gì và tải lại. Mất mạng giữa chừng: trang báo chưa chắc đã lưu và tải lại, xem rồi mới làm tiếp. Duyệt đăng ký, nhập tiền: vẫn làm trong Sheets.
+
+### I5. Báo cáo (từ 8.1.11)
+
+Chọn tháng. Trang tính ngay từ dữ liệu hiện tại: tổng buổi tính lương, tổng tiền, số buổi đặc biệt; biểu đồ buổi tính lương theo tutor; bấm một tutor để xem số từng loại và từng buổi đặc biệt (mã BK, lý do, có tính lương không, ai quyết, ghi chú). Cảnh báo vàng "Chưa nên chốt lương" khi còn buổi chưa có kết quả hoặc chưa chọn lỗi. **Mở REPORT_PAYROLL** mở tab trong Sheets (bản chụp lúc tạo báo cáo, có thể khác trang web nếu dữ liệu đổi sau đó). Cách dùng để làm payslip: Phần P.
 
 ## Phần J. Luật thông báo cho admin (tab NOTIFY_RULES)
 

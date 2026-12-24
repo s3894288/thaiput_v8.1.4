@@ -455,6 +455,152 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
   .kpi b { font-size: 1.25rem; }
 }
 .pkg-contact { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; cursor: default; }
+
+/* ── Trang quản trị 8.1.11: Tổng quan, biểu đồ, việc cần xử lý, thông báo, báo cáo.
+   Mọi quy tắc đều gắn .admin hoặc body[data-page=admin]: trang học viên, tutor không đổi. ── */
+/* Vùng chạm tối thiểu 44px trên trang quản trị (kể cả hộp thoại và thanh trên). */
+body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button, .admin .chip[data-tskey], .admin .chip[data-date] { min-height: 44px; }
+body[data-page=admin] .brand { min-height: 44px; }
+.admin .seg button { min-width: 44px; justify-content: center; }
+.admin .legend .chip { min-height: 30px; }
+/* Chữ trạng thái đạt AA trên nền phấn. */
+.admin .pill.gold { color: #5c4400; }
+body[data-page=admin] .sheet .consequences { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; }
+body[data-page=admin] .sheet .btn-danger { border-width: 1.5px; }
+body[data-page=admin] .tab:focus-visible, .admin .col:focus-visible, .admin .nmark:focus-visible, .admin .tl-open:focus-visible, .admin .bk:focus-visible, .admin summary:focus-visible, .admin .notice-card:focus-visible, .admin .kpi:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.admin .empty { text-align: center; color: var(--muted); padding: 22px 16px; }
+.admin h4 { margin: 0; font-size: .95rem; font-weight: 700; letter-spacing: -.005em; }
+.admin input[type=date] { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: 400 1rem/1.3 var(--font-body); background: var(--surface); color: var(--ink); }
+.admin .section-head h2 { font-size: 1.32rem; }
+
+/* Việc cần xử lý */
+.admin .tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.admin .task { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; border-left: 5px solid var(--line-strong); overflow-wrap: anywhere; }
+.admin .task.bad { border-left-color: var(--bad); }
+.admin .task.warn { border-left-color: #b07800; }
+.admin .task .row { margin-top: 4px; }
+.admin .notice-card { appearance: none; border: 0; border-radius: var(--radius); background: var(--butter); color: var(--ink); font: 600 .9rem/1.4 var(--font-body); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; text-align: left; min-height: 48px; }
+.admin .notice-card.bad { background: var(--blush); }
+
+/* Buổi hôm nay: dòng thời gian */
+.admin .timeline { list-style: none; margin: 0; padding: 6px 12px 6px 8px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
+.admin .timeline li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; position: relative; padding: 8px 0; }
+.admin .timeline .t { font-weight: 700; font-size: .95rem; padding-top: 11px; text-align: right; }
+.admin .timeline .what { border-left: 3px solid var(--line-strong); padding-left: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.admin .timeline li.p-live .what { border-left-color: var(--lavender-strong); }
+.admin .timeline li.p-done .what { border-left-color: var(--ok); }
+.admin .timeline li.p-waiting .what { border-left-color: #b07800; }
+.admin .timeline li.p-overdue .what { border-left-color: var(--bad); }
+.admin .tl-open { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 6px 0; min-height: 44px; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+.admin .tl-open small { display: block; }
+
+/* Ô số liệu tháng và tổng báo cáo */
+.admin .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.admin .fig { background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.admin .fig b { font: 700 1.35rem/1.15 var(--font-display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.admin .fig span { font-size: .78rem; color: var(--ink-2); line-height: 1.3; }
+.admin .fig.warn { background: var(--butter); }
+
+/* Biểu đồ cột chồng theo ngày: mỗi cột là một nút; đoạn chồng cách nhau 2px; số tổng ở trên cột. */
+.admin .g-done { background: #2e8b57; }
+.admin .g-booked { background: #5b4ed6; }
+.admin .g-waiting { background: #c98500; }
+.admin .g-issue { background: #c2362b; }
+.admin .g-cancelled { background: #8c8c85; }
+.admin .chart-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--ink-2); }
+.admin .chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.admin .chart-legend i { width: 10px; height: 10px; border-radius: 3px; }
+.admin .chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; align-items: stretch; }
+.admin .chart.d14 { overflow-x: auto; grid-auto-columns: minmax(44px, 1fr); padding-bottom: 4px; }
+.admin .col { appearance: none; border: 0; background: transparent; color: var(--ink); padding: 6px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; border-radius: var(--radius-xs); min-width: 0; font: 500 .72rem/1.25 var(--font-body); }
+.admin .col:hover { background: var(--surface-2); }
+.admin .col.today { background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.admin .col .n { font-weight: 700; font-size: .82rem; }
+.admin .col .bar { height: 140px; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; border-bottom: 1px solid var(--line-strong); }
+.admin .col .bar i { display: block; width: min(24px, 70%); flex: 0 1 auto; min-height: 3px; }
+.admin .col .bar i:first-child { border-radius: 4px 4px 0 0; }
+.admin .col .x { text-align: center; color: var(--muted); }
+.admin .col.today .x { color: var(--ink); font-weight: 700; }
+.admin .chart-read { font-size: .88rem; color: var(--ink-2); background: var(--surface-2); border-radius: var(--radius-xs); padding: 10px 12px; }
+.admin .chart-table summary, .admin .more-filters > summary { cursor: pointer; font-weight: 600; font-size: .86rem; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.admin .chart-table summary::before, .admin .more-filters > summary::before { content: '▸'; }
+.admin .chart-table[open] summary::before, .admin .more-filters[open] > summary::before { content: '▾'; }
+.admin .table-wrap { overflow-x: auto; }
+.admin table { border-collapse: collapse; width: 100%; font-size: .8rem; }
+.admin th, .admin td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: right; }
+.admin th:first-child { text-align: left; white-space: nowrap; }
+.admin thead th { color: var(--muted); font-weight: 600; vertical-align: bottom; }
+
+/* Thông báo: ô tìm, bộ lọc, nút đã đọc từng dòng và cả ngày */
+.admin #nf-q { max-width: none; }
+.admin .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; padding-top: 6px; }
+.admin .filters select { width: 100%; min-width: 0; }
+.admin .filters label { min-width: 0; }
+.admin .filters .btn { grid-column: 1 / -1; justify-self: start; }
+.admin .fgroup { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 4px 2px 8px; }
+.admin .nwrap { display: flex; align-items: stretch; gap: 6px; }
+.admin .nwrap .nrow { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+.admin .nrow.unread { box-shadow: inset 4px 0 0 var(--brand); }
+.admin .nrow.unread:hover { box-shadow: inset 4px 0 0 var(--brand), inset 0 0 0 1.5px var(--line-strong); }
+.admin .nrow.read { background: transparent; }
+.admin .nrow.read .nmsg { color: var(--ink-2); font-weight: 400; }
+.admin .nrow .nmeta { color: #55554f; }
+.admin .nrow time, .admin .fgroup { color: #55554f; }
+.admin .nrow .lvl { font-weight: 600; }
+.admin .nrow.lv-bad .lvl { color: var(--bad); }
+.admin .nrow.lv-warn .lvl { color: #7a5200; }
+.admin .nmark { appearance: none; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: var(--radius-sm); min-width: 44px; font: 700 1rem/1 var(--font-body); cursor: pointer; flex: none; }
+.admin .nmark:hover { background: var(--brand); color: var(--brand-ink); }
+
+/* Bảng lương */
+.admin label.field.inline { flex-direction: row; align-items: center; gap: 10px; }
+.admin label.field.inline select { min-width: 130px; }
+.admin .hbars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.admin .hbars li { display: grid; grid-template-columns: minmax(70px, 30%) minmax(0, 1fr) 36px; gap: 10px; align-items: center; font-size: .86rem; }
+.admin .hbars .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin .hbars .track { height: 14px; display: block; border-left: 1px solid var(--line-strong); }
+.admin .hbars .track i { display: block; height: 100%; background: #5b4ed6; border-radius: 0 4px 4px 0; }
+.admin .hbars b { text-align: right; }
+.admin .tutor-pay { padding: 0; }
+.admin .tutor-pay > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; border-radius: var(--radius-xl); }
+.admin .tutor-pay > summary::-webkit-details-marker { display: none; }
+.admin .tutor-pay > summary::after { content: '▸'; color: var(--muted); }
+.admin .tutor-pay[open] > summary::after { content: '▾'; }
+.admin .tutor-pay .who-pay { flex: 1 1 140px; display: flex; flex-direction: column; min-width: 0; }
+.admin .tutor-pay .sum { display: flex; flex-direction: column; align-items: flex-end; }
+.admin .tutor-pay > .counts, .admin .tutor-pay > .empty, .admin .tutor-pay > .plines { margin: 0 18px 16px; }
+.admin .tutor-pay .counts { font-size: .84rem; color: var(--ink-2); }
+.admin .plines { list-style: none; padding: 0; display: flex; flex-direction: column; }
+.admin ul.plines.card { padding: 6px 18px; margin: 0; }
+.admin .pline { border-top: 1px solid var(--line); padding: 10px 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.admin .pline:first-child { border-top: 0; }
+.admin .pline .why { font-size: .88rem; color: var(--ink-2); }
+.admin .bk { appearance: none; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 0 14px; min-height: 44px; font: 700 .86rem/1 var(--font-body); cursor: pointer; }
+
+.admin .ov-grid { display: flex; flex-direction: column; gap: 20px; }
+@media (min-width: 600px) {
+  .admin .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  body[data-page=admin] #app { max-width: 1180px; }
+  .admin .ov-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .admin .filters { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .admin .filters .btn { grid-column: auto; }
+  .admin .more-filters > summary { display: none; }
+  .admin .nrow .nmsg { -webkit-line-clamp: 2; }
+  .admin .nrow .ntext { flex-direction: column; gap: 2px; }
+  .admin .nrow .nmeta { text-align: left; flex: none; }
+  .admin .col .bar { height: 180px; }
+  .admin .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  body[data-page=admin] .tabbar { left: 6px; right: 6px; }
+  body[data-page=admin] .tabbar .inner { padding: 5px 3px; gap: 1px; }
+  body[data-page=admin] .tab { padding-inline: 0; font-size: .64rem; letter-spacing: -.02em; min-width: 0; }
+  body[data-page=admin] .tab .ic ~ span .count { left: calc(50% + 6px); }
+  .admin .chart { gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { body[data-page=admin] * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 
 </head>
@@ -610,9 +756,10 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
   //   Lượt ghi khác: chỉ thử lại khi máy chủ báo bận (máy chủ báo bận nghĩa là chưa ghi gì).
   //   Chờ tăng dần cộng ngẫu nhiên, để nhiều người cùng thử lại không dồn vào cùng một giây.
   var READ_APIS = { apiPublicInfo: 1, apiBankQr: 1, apiStudentHome: 1, apiStudentSlots: 1, apiTutorHome: 1, apiTutorAvailability: 1, apiTutorStats: 1,
-    apiAdminHome: 1, apiAdminNotifications: 1, apiAdminPeople: 1, apiAdminPerson: 1, apiAdminBooking: 1, apiAdminSlots: 1, apiAdminLog: 1, apiAdminLessons: 1, apiAdminLogEntry: 1, apiAdminTutorSlots: 1 };
+    apiAdminHome: 1, apiAdminNotifications: 1, apiAdminPeople: 1, apiAdminPerson: 1, apiAdminBooking: 1, apiAdminSlots: 1, apiAdminLog: 1, apiAdminLessons: 1, apiAdminLogEntry: 1, apiAdminTutorSlots: 1,
+    apiAdminStats: 1, apiAdminActionInfo: 1, apiAdminReport: 1 };
   var RID_APIS = { apiStudentBook: 1, apiStudentCancel: 1, apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1,
-    apiAdminBook: 1, apiAdminCancel: 1, apiAdminSetTutorSlots: 1, apiExchangeToken: 1, apiGoogleExchange: 1 };
+    apiAdminBook: 1, apiAdminCancel: 1, apiAdminSetTutorSlots: 1, apiAdminAct: 1, apiExchangeToken: 1, apiGoogleExchange: 1 };
   T.retryDelays = window.__TP_RETRY_DELAYS || [600, 1200, 2400, 4800, 8000, 10000, 10000, 12000];   // test đặt 0 để khỏi chờ thật
   T.retryJitter = window.__TP_RETRY_DELAYS ? 0 : 400;
   T.rid = function () { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 8); };
@@ -1844,20 +1991,23 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
 
   <script>
 /**
- * Admin.html · Giao diện admin (chunk 5E): thông báo, tutor, học viên, đặt thay, huỷ, nhật ký.
+ * Admin.html · Giao diện admin (chunk 5E): tổng quan, thông báo, báo cáo, tutor, học viên, đặt thay, huỷ, nhật ký.
  * Chunk 5H: thông báo gọn, mỗi thông báo một dòng (chấm màu theo mức, nội dung, giờ), gom theo ngày; bộ lọc là nút phân đoạn.
- * Chunk 5I: song ngữ (chữ ad.* trong tab CONTENT, nút VI | EN như cổng học viên, tutor); 6 ô số liệu đều bấm được;
- *   nhật ký mỗi dòng một dòng xem trước, bấm mở đọc đủ; đổi ngôn ngữ vẽ lại bằng dữ liệu đã có (không gọi lại máy chủ).
- *   Mở trang lần đầu dùng luôn danh sách thông báo apiAdminHome gửi kèm (bớt một lượt gọi máy chủ).
+ * Chunk 5I: song ngữ (chữ ad.* trong tab CONTENT, nút VI | EN như cổng học viên, tutor); nhật ký mỗi dòng một dòng xem trước, bấm mở
+ *   đọc đủ; đổi ngôn ngữ vẽ lại bằng dữ liệu đã có (không gọi lại máy chủ).
+ * 8.1.11: trang đầu Tổng quan (việc cần xử lý theo độ gấp, buổi hôm nay, biểu đồ, số tháng); tab Thông báo giữ mọi thông báo (lọc,
+ *   tìm, tải thêm tới hết, đánh dấu đã đọc theo dòng, theo ngày); xử lý việc ngay trên trang qua hộp xác nhận (AdminWeb.gs chạy đúng
+ *   đường của dropdown Sheets); tab Báo cáo (bảng lương theo tutor). Lần mở trang chỉ gọi apiAdminHome; biểu đồ tải sau khung.
  */
 (function () {
   var T = window.T;
   var L = function (k, v) { return T.t('ad.' + k, v); };
   var has = function (k) { var c = T.boot.content || {}; return c[k] !== undefined && c[k] !== null; };
   var LEVEL_CLS = { CRITICAL: 'bad', WARNING: 'warn', INFO: 'info' };
+  function noFilter() { return { unread: false, level: '', event: '', from: '', to: '', personId: '', text: '' }; }
   // view: trang con đang mở trong khung (người, danh sách buổi, đặt thay), giữ dữ liệu để đổi ngôn ngữ không gọi lại máy chủ.
-  var st = { tab: 'feed', home: null, people: null, filter: { unread: true, level: '' }, search: '', feed: null, log: null, logQ: { text: '', who: '' }, view: null,
-    feedSeq: 0, feedLoading: false, logSeq: 0, logLoading: false };
+  var st = { tab: 'overview', home: null, people: null, filter: noFilter(), search: '', feed: null, log: null, logQ: { text: '', who: '' }, view: null,
+    feedSeq: 0, feedLoading: false, logSeq: 0, logLoading: false, range: 7, stats: {}, taskAll: false, report: null, month: '', open: {}, acting: false };
 
   /** Trang không tải được: câu báo theo ngôn ngữ đang chọn (máy chủ gửi cả hai thứ tiếng) và nút Thử lại (soát 5I B7). */
   function drawErr(root) {
@@ -1866,25 +2016,32 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     root.innerHTML = T.topbar() + '<main class="stack-lg admin">' + alertBad(msg) + '<button class="btn btn-primary" type="button" id="retry">' + T.esc(T.t('a.retry')) + '</button></main>';
     T.$('#retry', root).onclick = function () { T.views.admin.render(root, {}); };
   }
-  function sameQ(a, b) { return !!a && !!b && !!a.unread === !!b.unread && String(a.level || '') === String(b.level || ''); }
-  function alertBad(msg) { return '<div class="alert bad">' + T.esc(msg) + '</div>'; }
+  function sameQ(a, b) { return !!a && !!b && ['unread', 'level', 'event', 'from', 'to', 'personId', 'text'].every(function (k) { return String(a[k] || '') === String(b[k] || ''); }); }
+  function alertBad(msg) { return '<div class="alert bad" role="alert">' + T.esc(msg) + '</div>'; }
+  function empty(msg) { return '<div class="panel empty">' + T.esc(msg) + '</div>'; }
+  /** Lỗi khi tải một phần của trang: câu báo và nút Thử lại ngay tại chỗ. */
+  function retryBox(box, msg, again) {
+    box.innerHTML = '<div class="stack">' + alertBad(msg) + '<button class="btn btn-ghost btn-sm" type="button" data-retry>' + T.esc(T.t('a.retry')) + '</button></div>';
+    T.$('[data-retry]', box).onclick = again;
+  }
+  function extLink(url, label, cls) { var u = T.safeUrl(url); return u ? '<a class="btn ' + (cls || 'btn-ghost') + ' btn-sm" href="' + T.esc(u) + '" target="_blank" rel="noopener">' + T.esc(label) + ' ↗</a>' : ''; }
 
   T.views.admin = {
     render: function (root, opts) {
       opts = opts || {};
       if (opts.tab) st.tab = opts.tab;
-      if (opts.filter) st.filter = { unread: !!opts.filter.unread, level: opts.filter.level || '' };
+      if (opts.filter) { st.filter = noFilter(); st.filter.unread = !!opts.filter.unread; st.filter.level = opts.filter.level || ''; }
       st.view = null;
       root.innerHTML = T.topbar() + T.skeleton(3);
       st.err = null;
       T.authed('apiAdminHome').then(function (r) {
         if (!r.ok) { st.err = r; drawErr(root); return; }
-        st.home = r.data;
         // Chữ của trang admin (ad.*) đến cùng dữ liệu, không nằm trong trang chung của học viên, tutor.
         var c = T.boot.content = T.boot.content || {}; Object.keys(r.data.content || {}).forEach(function (k) { c[k] = r.data.content[k]; });
+        takeHome(r.data);
         T.adoptLang(r.data.me && r.data.me.lang);
-        st.feed = sameQ(st.filter, r.data.feedQuery) ? { q: { unread: st.filter.unread, level: st.filter.level }, data: r.data.feed } : null;
-        st.people = null; st.log = null;
+        st.feed = sameQ(st.filter, r.data.feedQuery) ? { q: copy(st.filter), data: r.data.feed } : null;
+        st.people = null; st.log = null; st.report = null;
         frame(root);
         if (opts.person) openPerson(root, opts.person);
       }).catch(function () { });
@@ -1892,12 +2049,15 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     /** Đổi VI | EN: vẽ lại bằng dữ liệu đã có, giữ tab, trang con, bộ lọc, chữ đang gõ, giờ đã chọn khi đặt thay. */
     relabel: function (root) {
       if (!st.home) { if (st.err) drawErr(root); else root.innerHTML = T.topbar() + T.skeleton(3); return; }
-      var q = T.$('#q', root), lq = T.$('#log-q', root);
+      var q = T.$('#q', root), lq = T.$('#log-q', root), nq = T.$('#nf-q', root);
       if (q) st.search = q.value;
       if (lq) st.logQ.text = lq.value;
+      if (nq) st.filter.text = nq.value;
       frame(root, true);
     }
   };
+  function takeHome(d) { st.home = d; st.stats = {}; }
+  function copy(o) { var x = {}; Object.keys(o).forEach(function (k) { x[k] = o[k]; }); return x; }
 
   // ── Nhãn theo ngôn ngữ ──
   function levelLabel(lv) { return has('ad.lv.' + lv) ? L('lv.' + lv) : lv; }
@@ -1929,21 +2089,21 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     return key === yk ? L('yesterday') : T.day(key);
   }
   function todayKey() { return (st.home && st.home.today) || splitTime(st.home && st.home.now).day || new Date().toISOString().slice(0, 10); }
-  /** Gom danh sách (mới nhất trước) theo ngày: rowFn vẽ một dòng. */
-  function grouped(items, rowFn, withGroups) {
+  /** Gom danh sách (mới nhất trước) theo ngày: rowFn vẽ một dòng, headFn (không bắt buộc) vẽ thêm nút ở dòng ngày. */
+  function grouped(items, rowFn, withGroups, headFn) {
     var today = todayKey(), last = null, out = '';
     items.forEach(function (n) {
       var d = splitTime(n.time).day;
-      if (withGroups && d !== last) { out += '<div class="fgroup">' + T.esc(dayTitle(d, today)) + '</div>'; last = d; }
+      if (withGroups && d !== last) { out += '<div class="fgroup"><span>' + T.esc(dayTitle(d, today)) + '</span>' + (headFn ? headFn(d) : '') + '</div>'; last = d; }
       out += rowFn(n);
     });
     return out;
   }
 
-  // ── Khung trang: ô số liệu, thanh tab ──
+  // ── Khung trang: thanh tab và thân ──
   /**
-   * Ô số liệu. Mọi ô bấm được: ô có link mở đúng tab Sheets (đăng ký chờ duyệt, tutor xin huỷ); ô khác lọc thông báo
-   * hoặc mở danh sách buổi ngay trên trang. Link Sheets chưa có (hiếm): bấm hiện câu hướng dẫn.
+   * Ô số liệu (đầu tab Tổng quan). Mọi ô bấm được: ô có link mở đúng tab Sheets (đăng ký chờ duyệt, tutor xin huỷ); ô khác
+   * lọc thông báo hoặc mở danh sách buổi ngay trên trang. Link Sheets chưa có (hiếm): bấm hiện câu hướng dẫn.
    */
   function kpi(id, n, kind, act, href) {
     var cls = 'kpi' + (n && kind ? ' ' + kind : ''), url = href ? T.safeUrl(href) : '';
@@ -1956,128 +2116,453 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
       kpi('regs', c.pendingRegistrations, 'warn', '', l.registrations || '-') + kpi('tutor_cancels', c.pendingTutorCancels, 'warn', '', l.availability || '-') +
       kpi('today', c.lessonsToday, '', 'lessons:today') + kpi('waiting', c.waitingResult, '', 'lessons:waiting');
   }
+  function goFeed(root, patch) {
+    st.tab = 'feed'; st.view = null; st.filter = noFilter();
+    Object.keys(patch || {}).forEach(function (k) { st.filter[k] = patch[k]; });
+    st.feed = null; frame(root); refreshHome(root); window.scrollTo(0, 0);
+  }
   function bindKpis(root) {
     T.$$('[data-kpi]', root).forEach(function (b) {
       b.onclick = function () {
         var a = b.getAttribute('data-kpi').split(':');
-        if (a[0] === 'feed') { st.tab = 'feed'; st.view = null; st.filter = { unread: true, level: a[1] }; st.feed = null; frame(root); refreshCounts(root); window.scrollTo(0, 0); focusOn(root, '[data-kpi="' + b.getAttribute('data-kpi') + '"]'); }
+        if (a[0] === 'feed') { goFeed(root, { unread: true, level: a[1] }); focusOn(root, '[data-fl="' + a[1] + '"]'); }
         else if (a[0] === 'lessons') openLessons(root, a[1]);
         else T.toast(L('no_sheet_link'));
       };
     });
   }
   function frame(root, keep) {
-    var h = st.home, u = h.unread, c = h.counts, l = h.links || {};
+    var h = st.home, u = h.unread;
     root.innerHTML = T.topbar('<span class="who">' + T.esc(h.me.name) + '</span><button class="btn btn-ghost btn-sm" type="button" id="logout">' + T.esc(L('logout')) + '</button>') +
-      '<main class="stack-lg admin">' +
-      '<div class="kpis">' + kpis(u, c, l) + '</div>' +
-      '<section id="tab-body"></section></main>' +
+      '<main class="stack-lg admin"><section id="tab-body"></section></main>' +
       '<nav class="tabbar" aria-label="' + T.esc(L('nav_aria')) + '"><div class="inner">' +
-      tabBtn('feed', L('tab_feed'), u.CRITICAL + u.WARNING) + tabBtn('tutors', L('tab_tutors')) + tabBtn('students', L('tab_students')) + tabBtn('log', L('tab_log')) + '</div></nav>';
+      tabBtn('overview', L('tab_overview')) + tabBtn('feed', L('tab_feed'), u.CRITICAL + u.WARNING) + tabBtn('report', L('tab_report')) +
+      tabBtn('tutors', L('tab_tutors')) + tabBtn('students', L('tab_students')) + tabBtn('log', L('tab_log')) + '</div></nav>';
     T.$('#logout', root).onclick = T.logout;
-    // Vòng 2 N2: bấm tab luôn lấy dữ liệu mới (thông báo, nhật ký, người) và số trên ô; dữ liệu đã có chỉ dùng khi đổi ngôn ngữ.
+    // Vòng 2 N2: bấm tab luôn lấy dữ liệu mới (thông báo, nhật ký, người, báo cáo) và số liệu; dữ liệu đã có chỉ dùng khi đổi ngôn ngữ.
     T.$$('.tab', root).forEach(function (b) { b.onclick = function () {
       var t = b.getAttribute('data-tab'); st.tab = t; st.view = null;
-      if (t === 'feed') st.feed = null; else if (t === 'log') st.log = null; else st.people = null;
-      frame(root); refreshCounts(root); focusOn(root, '.tab[data-tab="' + t + '"]');
+      if (t === 'feed') st.feed = null; else if (t === 'log') st.log = null; else if (t === 'report') st.report = null; else if (t !== 'overview') st.people = null;
+      if (t === 'overview') st.stats = {};
+      frame(root); refreshHome(root); focusOn(root, '.tab[data-tab="' + t + '"]'); window.scrollTo(0, 0);
     }; });
-    bindKpis(root);
     var body = T.$('#tab-body', root);
     if (keep && st.view) { st.view.draw(body, root); return; }
     st.view = null;
-    if (st.tab === 'feed') drawFeed(body, root);
+    drawTab(body, root);
+  }
+  function drawTab(body, root) {
+    if (st.tab === 'overview') drawOverview(body, root);
+    else if (st.tab === 'feed') drawFeed(body, root);
+    else if (st.tab === 'report') drawReport(body, root);
     else if (st.tab === 'tutors' || st.tab === 'students') drawPeople(body, root);
     else drawLog(body, root);
   }
   /** Vòng 2 N6: sau khi vẽ lại khung, trả chỗ đứng bàn phím về đúng nút vừa bấm (nút cũ đã bị thay). */
-  function focusOn(root, sel) { try { var el = T.$(sel, root); if (el && el.focus) el.focus(); } catch (e) { } }
+  function focusOn(root, sel) { try { var el = T.$(sel, root); if (el && el.focus) el.focus({ preventScroll: true }); } catch (e) { } }
   // Biểu tượng nét mảnh cho từng tab, cùng kiểu với cổng học viên, tutor (thiết kế 19/10). Chỉ trang trí: aria-hidden.
+  function icon(d) { return '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' + d + '</svg>'; }
   var TAB_ICONS = {
-    feed: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
-    tutors: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4 1.3 4.5 4"/></svg>',
-    students: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/></svg>',
-    log: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
+    overview: icon('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'),
+    feed: icon('<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+    report: icon('<path d="M4 20V4"/><path d="M4 20h16"/><path d="M9 16v-5M13.5 16V7M18 16v-7"/>'),
+    tutors: icon('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4 1.3 4.5 4"/>'),
+    students: icon('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>'),
+    log: icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')
   };
-  function tabBtn(id, label, count) { return '<button class="tab' + (st.tab === id && !st.view ? ' on' : '') + '" type="button" data-tab="' + id + '"' + (st.tab === id && !st.view ? ' aria-current="page"' : '') + '>' + (TAB_ICONS[id] || '') + '<span>' + T.esc(label) + (count ? '<span class="count">' + count + '</span>' : '') + '</span></button>'; }
+  function countBadge(n) { return n ? '<span class="count">' + (n > 99 ? '99+' : n) + '</span>' : ''; }
+  function tabBtn(id, label, count) { return '<button class="tab' + (st.tab === id && !st.view ? ' on' : '') + '" type="button" data-tab="' + id + '"' + (st.tab === id && !st.view ? ' aria-current="page"' : '') + '>' + (TAB_ICONS[id] || '') + '<span>' + T.esc(label) + countBadge(count) + '</span></button>'; }
   function backBtn(label) { return '<button class="btn btn-ghost btn-sm" type="button" id="back">← ' + T.esc(label || L('back')) + '</button>'; }
   /** Quay về danh sách: tải lại số liệu (sau khi huỷ, đặt thay, đánh dấu đã đọc thì số đã đổi). */
   function backToList(root) { T.views.admin.render(root, { tab: st.tab }); }
 
+  /** Vẽ lại số trên các ô và trên tab Thông báo từ dữ liệu đang có, không vẽ lại phần thân. */
+  function paintCounts(root) {
+    var h = st.home, u = h.unread, c = h.counts, l = h.links || {}, box = T.$('.kpis', root);
+    if (box) { box.innerHTML = kpis(u, c, l); bindKpis(root); }
+    var tb = T.$('.tab[data-tab="feed"] > span', root); if (tb) tb.innerHTML = T.esc(L('tab_feed')) + countBadge(u.CRITICAL + u.WARNING);
+    // Số trên các nút lọc của tab Thông báo (sau khi đọc một dòng hay cả ngày).
+    var badge = function (sel, n) { var el = T.$(sel, root); if (!el) return; var b = el.querySelector('b'); if (!n) { if (b) el.removeChild(b); return; } if (!b) { b = document.createElement('b'); el.appendChild(b); } b.textContent = n; };
+    badge('[data-fu="1"]', u.CRITICAL + u.WARNING + u.INFO); badge('[data-fl="CRITICAL"]', u.CRITICAL); badge('[data-fl="WARNING"]', u.WARNING);
+  }
+  /**
+   * Đọc lại apiAdminHome (một lượt) sau khi huỷ, đặt thay, xử lý việc, bấm tab: cập nhật số, việc cần xử lý, buổi hôm nay.
+   * Chỉ vẽ lại phần Tổng quan đang mở (soát 5I B2: không đụng trang con đang xem).
+   */
+  function refreshHome(root) {
+    T.authed('apiAdminHome').then(function (r) {
+      if (!r.ok || !st.home) return;
+      // Việc, buổi hôm nay hay số đã đổi (vừa huỷ, vừa xử lý) thì biểu đồ và số tháng cũng tải lại.
+      var sig = function (d) { return JSON.stringify([d.counts, d.tasks, d.timeline, d.today]); };
+      if (sig(st.home) !== sig(r.data)) st.stats = {};
+      ['counts', 'unread', 'tasks', 'taskTotal', 'unreadOther', 'timeline', 'now', 'today'].forEach(function (k) { st.home[k] = r.data[k]; });
+      paintCounts(root);
+      if (st.tab === 'overview' && !st.view) paintOverview(root);
+    }).catch(function () { });
+  }
+
+  // ── Tổng quan ──
+  var TASK_URGENCY = { overdue: 'bad', today: 'warn', normal: '' };
+  function taskWho(t) {
+    if (t.kind === 'REGISTRATION') return t.name + ' · ' + t.pkg + ' · ' + t.id;
+    return T.day(t.date) + ' ' + t.slot + ' · ' + t.tutor + (t.student ? ' · ' + t.student : '') + ' · ' + (t.bookingId || t.id);
+  }
+  function taskTime(t) {
+    var out = [];
+    if (t.deadline) out.push(L('due.' + t.deadlineKind, { t: t.deadline.slice(0, 5) + ' ' + t.deadline.slice(-5) }));
+    if (t.since) out.push(L('since', { t: t.since.slice(0, 5) + ' ' + t.since.slice(-5) }));
+    return out.join(' · ');
+  }
+  function taskCard(t) {
+    var cls = TASK_URGENCY[t.urgency] || '', btns = '';
+    if (t.kind === 'REGISTRATION') btns = extLink(t.link, L('do.REGISTRATION'), 'btn-primary');
+    else {
+      btns = '<button class="btn btn-primary btn-sm" type="button" data-act="' + (t.kind === 'TUTOR_CANCEL' ? 'cancel:' + T.esc(t.id) : 'booking:' + T.esc(t.id)) + '">' + T.esc(L('do.' + t.kind)) + '</button>' +
+        (t.bookingId ? '<button class="btn btn-ghost btn-sm" type="button" data-booking="' + T.esc(t.bookingId) + '">' + T.esc(L('details_short')) + '</button>' : '') + extLink(t.link, L('sheet_short'));
+    }
+    return '<li class="task' + (cls ? ' ' + cls : '') + '" data-task="' + T.esc(t.kind + ':' + t.id) + '"><div class="spread wrap"><h4>' + T.esc(L('task.' + t.kind)) + '</h4>' +
+      (t.urgency !== 'normal' ? '<span class="pill ' + cls + '">' + T.esc(L('urg.' + t.urgency)) + '</span>' : '') + '</div>' +
+      '<p>' + T.esc(taskWho(t)) + '</p>' + (taskTime(t) ? '<small class="muted">' + T.esc(taskTime(t)) + '</small>' : '') + '<div class="row">' + btns + '</div></li>';
+  }
+  function tasksHtml() {
+    var h = st.home, list = h.tasks || [], o = h.unreadOther || {}, shown = st.taskAll ? list : list.slice(0, 6);
+    var notices = o.CRITICAL || o.WARNING ? '<button type="button" class="notice-card' + (o.CRITICAL ? ' bad' : ' warn') + '" data-go-unread="' + (o.CRITICAL ? 'CRITICAL' : 'WARNING') + '"><span>' +
+      T.esc(L('unread_other', { c: o.CRITICAL || 0, w: o.WARNING || 0 })) + '</span><b aria-hidden="true">›</b></button>' : '';
+    return '<h3 id="h-todo">' + T.esc(L('todo_title', { n: h.taskTotal || 0 })) + '</h3>' +
+      (list.length ? '<ul class="tasks">' + shown.map(taskCard).join('') + '</ul>' : empty(L('todo_none'))) +
+      (list.length > shown.length ? '<button class="btn btn-ghost btn-sm" type="button" id="task-more">' + T.esc(L('todo_more', { n: list.length - shown.length })) + '</button>' : '') +
+      (h.taskTotal > list.length && st.taskAll ? '<small class="muted">' + T.esc(L('shown_of', { n: list.length, total: h.taskTotal })) + '</small>' : '') + notices;
+  }
+  var PHASE_CLS = { upcoming: '', live: ' info', done: ' ok', waiting: ' gold' };
+  function timelineHtml() {
+    var items = st.home.timeline || [];
+    return '<h3 id="h-today">' + T.esc(L('lessons_today', { n: items.length })) + '</h3>' + (items.length ? '<ol class="timeline">' + items.map(function (b) {
+      var label = b.phase === 'done' ? statusLabel(b) : b.overdue ? L('st.overdue') : L('phase.' + b.phase);
+      var cls = b.phase === 'done' ? statusCls(b) : b.overdue ? ' bad' : PHASE_CLS[b.phase];
+      return '<li class="p-' + b.phase + (b.overdue ? ' p-overdue' : '') + '"><span class="t mono">' + T.esc(b.slot) + '</span><div class="what"><button type="button" class="tl-open" data-booking="' + T.esc(b.id) + '"><b>' +
+        T.esc(b.student.name) + '</b> · ' + T.esc(b.tutor.name) + '<small class="muted">' + T.esc(b.id) + '</small></button><span class="pill' + cls + '">' + T.esc(label) + '</span>' +
+        (b.phase === 'waiting' && b.actions ? '<button class="btn btn-ghost btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('do.WAITING')) + '</button>' : '') + '</div></li>';
+    }).join('') + '</ol>' : empty(L('today_none')));
+  }
+  function paintOverview(root) {
+    var todo = T.$('#ov-todo', root), day = T.$('#ov-today', root), up = T.$('#ov-now', root);
+    if (!todo || !day) return;
+    todo.innerHTML = tasksHtml(); day.innerHTML = timelineHtml();
+    if (up) up.textContent = L('updated_at', { t: st.home.now });
+    bindOverview(root);
+    loadStats(root);
+  }
+  function bindOverview(root) {
+    var box = T.$('#overview', root);
+    if (!box) return;
+    var again = function () { refreshHome(root); };
+    bindBookingButtons(box, root, again);
+    bindActButtons(box, root, again);
+    var more = T.$('#task-more', box);
+    if (more) more.onclick = function () { st.taskAll = true; T.$('#ov-todo', root).innerHTML = tasksHtml(); bindOverview(root); };
+    T.$$('[data-go-unread]', box).forEach(function (b) { b.onclick = function () { goFeed(root, { unread: true, level: b.getAttribute('data-go-unread') }); }; });
+  }
+  function drawOverview(body, root) {
+    var h = st.home;
+    body.innerHTML = '<div class="stack-lg" id="overview"><div class="section-head"><h2>' + T.esc(L('overview_title')) + '</h2><div class="row"><small class="muted" id="ov-now">' + T.esc(L('updated_at', { t: h.now })) + '</small>' +
+      '<button class="btn btn-ghost btn-sm" type="button" id="ov-reload">' + T.esc(L('reload')) + '</button></div></div>' +
+      '<div class="kpis">' + kpis(h.unread, h.counts, h.links || {}) + '</div>' +
+      '<div class="ov-grid"><section class="stack" id="ov-todo" aria-labelledby="h-todo">' + tasksHtml() + '</section><section class="stack" id="ov-today" aria-labelledby="h-today">' + timelineHtml() + '</section></div>' +
+      '<section class="card stack" id="ov-chart" aria-live="polite"></section><section class="stack" id="ov-month"></section></div>';
+    bindKpis(root);
+    bindOverview(root);
+    T.$('#ov-reload', body).onclick = function () { st.stats = {}; loadStats(root); refreshHome(root); };
+    loadStats(root);
+  }
+
+  // ── Biểu đồ buổi theo ngày và số liệu tháng (tải sau khung) ──
+  var GROUPS = ['done', 'booked', 'waiting', 'issue', 'cancelled'];
+  function loadStats(root) {
+    var range = st.range, box = T.$('#ov-chart', root);
+    if (!box) return;
+    if (st.stats[range] && st.stats[range].data) { drawChart(root, st.stats[range].data); return; }
+    if (!box.firstChild) box.innerHTML = T.skeleton(2);
+    if (st.stats[range]) return;   // đang tải
+    var mine = st.stats[range] = {};
+    T.authed('apiAdminStats', range).then(function (r) {
+      if (st.stats[range] !== mine) return;
+      var b = T.$('#ov-chart', root);
+      if (!r.ok) { delete st.stats[range]; if (b) retryBox(b, r.message, function () { b.innerHTML = ''; loadStats(root); }); return; }
+      mine.data = r.data;
+      if (b && st.range === range) drawChart(root, r.data);
+    }).catch(function () { });
+  }
+  function daySummary(d) {
+    var parts = GROUPS.filter(function (g) { return d[g]; }).map(function (g) { return L('grp.' + g) + ': ' + d[g]; });
+    return T.day(d.date) + (d.date === todayKey() ? ' (' + L('today') + ')' : '') + ' · ' + (parts.length ? parts.join(', ') : L('none'));
+  }
+  function total(d) { return GROUPS.reduce(function (n, g) { return n + d[g]; }, 0); }
+  function drawChart(root, data) {
+    var box = T.$('#ov-chart', root), mbox = T.$('#ov-month', root);
+    if (!box || !mbox) return;
+    var max = Math.max.apply(null, data.days.map(total).concat(1)), today = data.today, now = data.days.filter(function (d) { return d.date === today; })[0] || data.days[0];
+    box.innerHTML = '<div class="section-head"><h3>' + T.esc(L('chart_title')) + '</h3>' + seg('data-range', st.range, [[7, L('days_n', { n: 7 })], [14, L('days_n', { n: 14 })]], L('chart_range')) + '</div>' +
+      '<ul class="chart-legend">' + GROUPS.map(function (g) { return '<li><i class="g-' + g + '" aria-hidden="true"></i>' + T.esc(L('grp.' + g)) + '</li>'; }).join('') + '</ul>' +
+      '<div class="chart d' + data.days.length + '" role="group" aria-label="' + T.esc(L('chart_title')) + '">' + data.days.map(function (d) {
+        var n = total(d);
+        return '<button type="button" class="col' + (d.date === today ? ' today' : '') + '" data-day="' + T.esc(d.date) + '" data-n="' + n + '" aria-label="' + T.esc(daySummary(d) + '. ' + L('chart_open')) + '">' +
+          '<span class="n mono">' + n + '</span><span class="bar" aria-hidden="true">' + GROUPS.slice().reverse().filter(function (g) { return d[g]; }).map(function (g) {
+            return '<i class="g-' + g + '" style="height:' + (d[g] / max * 100).toFixed(2) + '%" data-g="' + g + '" data-v="' + d[g] + '"></i>';
+          }).join('') + '</span><span class="x" aria-hidden="true">' + T.esc(T.dow(d.date, true)) + '<br>' + T.esc(st.range === 14 ? d.date.slice(8) : T.ddmm(d.date)) + '</span></button>';
+      }).join('') + '</div><p class="chart-read" id="chart-read">' + T.esc(daySummary(now)) + '</p>' +
+      '<details class="chart-table"><summary>' + T.esc(L('chart_table')) + '</summary><div class="table-wrap"><table><thead><tr><th scope="col">' + T.esc(L('k_date')) + '</th>' +
+      GROUPS.map(function (g) { return '<th scope="col">' + T.esc(L('grp.' + g)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      data.days.map(function (d) { return '<tr><th scope="row">' + T.esc(T.day(d.date, true)) + '</th>' + GROUPS.map(function (g) { return '<td class="mono">' + d[g] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details>';
+    // Điện thoại, 14 ngày: khung cuộn ngang, đưa cột hôm nay vào tầm nhìn.
+    var ch = T.$('.chart', box), td = ch && T.$('.col.today', ch); if (td && ch.scrollWidth > ch.clientWidth) ch.scrollLeft = td.offsetLeft - ch.offsetLeft - ch.clientWidth / 2;
+    T.$$('[data-range]', box).forEach(function (b) { b.onclick = function () { st.range = Number(b.getAttribute('data-range')); markSeg(box, 'data-range', String(st.range)); loadStats(root); focusOn(root, '[data-range="' + st.range + '"]'); }; });
+    T.$$('[data-day]', box).forEach(function (b) {
+      var d = data.days.filter(function (x) { return x.date === b.getAttribute('data-day'); })[0];
+      var read = function () { T.$('#chart-read', box).textContent = daySummary(d); };
+      b.onmouseenter = read; b.onfocus = read;
+      b.onclick = function () { openLessons(root, d.date); };
+    });
+    var m = data.month, fig = function (n, label, cls) { return '<div class="fig' + (cls ? ' ' + cls : '') + '"><b class="mono">' + T.esc(n) + '</b><span>' + T.esc(label) + '</span></div>'; };
+    var mm = m.key.slice(5) + '/' + m.key.slice(0, 4);
+    mbox.innerHTML = '<div class="section-head"><h3>' + T.esc(L('month_title', { m: mm })) + '</h3><button class="btn btn-ghost btn-sm" type="button" id="go-report">' + T.esc(L('open_report')) + ' ›</button></div>' +
+      '<div class="figs">' + fig(m.total, L('m_total', { c: m.cancelled })) + fig(m.done, L('m_done')) + fig(m.upcoming, L('m_upcoming')) + fig(m.payable, L('m_payable', { a: T.money(m.amount) })) +
+      fig(m.unusual, L('m_unusual'), m.unusual ? 'warn' : '') + fig(m.waiting, L('m_waiting'), m.waiting ? 'warn' : '') + '</div>';
+    T.$('#go-report', mbox).onclick = function () { st.tab = 'report'; st.month = m.key; st.report = null; frame(root); window.scrollTo(0, 0); };
+  }
+
+  // ── Xử lý việc ngay trên trang ──
+  function bindActButtons(scope, root, after) {
+    T.$$('[data-act]', scope).forEach(function (b) {
+      b.onclick = function () { var a = b.getAttribute('data-act').split(':'); openAction(root, a[0], a[1], after); };
+    });
+  }
+  /** Câu hậu quả của một lựa chọn (máy chủ tính bằng chính các hàm luật lương, trừ lượt, bù ngày). */
+  function consequences(info, c) {
+    var out = [], o = c.out;
+    if (info.kind === 'cancel' && c.key === 'REJECT') out.push(L('cq.reject'));
+    if (c.slotOnly) out.push(L('cq.slot_only'));
+    if (c.mail === 'cancel_lesson') out.push(L('cq.lesson_cancelled'));
+    if (c.mail === 'reassign') out.push(info.tutors.length ? L('cq.reassign_pay') : L('cq.lesson_cancelled'));
+    if (info.kind === 'cancel' && c.key !== 'REJECT' && !c.slotOnly) out.push(L('cq.slot_blocked'));
+    if (o) {
+      out.push(o.paid ? L('cq.pay_yes', { a: T.money(o.amount) }) : L('cq.pay_no'));
+      if (o.wasPaid && !o.paid) out.push(L('cq.pay_lost'));
+      out.push(o.deducts ? L('cq.deduct_yes') : L('cq.deduct_no'));
+      out.push(o.comp ? L('cq.comp_yes') : L('cq.comp_no'));
+      if (o.wasComp && !o.comp) out.push(L('cq.comp_back'));
+    }
+    if (c.key === 'TECH') out.push(L('cq.tech_next'));
+    if (c.key === 'MARK_DONE') out.push(L('cq.mark_done'));
+    out.push(c.mail ? L('cq.mail.' + c.mail) : (o && o.comp && !o.wasComp ? L('cq.mail.comp') : L('cq.mail.none')));
+    return out;
+  }
+  function choiceLabel(info, c) {
+    if (info.kind === 'cancel' && c.slotOnly) return L('ch.SLOT');
+    return L('ch.' + c.key) + (c.current ? ' (' + L('ch_current') + ')' : '');
+  }
+  function actionHead(info) {
+    var who = T.day(info.date) + ' ' + info.slot + ' · ' + info.tutor.name + (info.student ? ' · ' + info.student.name : ' · ' + L('no_student'));
+    return '<p><b>' + T.esc(who) + '</b></p><p class="muted mono">' + T.esc(info.kind === 'cancel' ? info.id + (info.bookingId ? ' · ' + info.bookingId : '') : info.id) + '</p>' +
+      (info.booking ? '<p><span class="pill' + statusCls(info.booking) + '">' + T.esc(statusLabel(info.booking)) + '</span></p>' : '') +
+      (info.reason ? '<p class="note">' + T.esc(L('cancel_reason_x', { r: info.reason })) + '</p>' : '') +
+      (info.resulted ? '<p class="alert warn">' + T.esc(L('act_resulted', { id: info.resulted })) + '</p>' : '');
+  }
+  /** Mở hộp chọn việc cho một buổi ('booking') hoặc một yêu cầu xin huỷ ('cancel'). after(): tải lại trang đang xem. */
+  function openAction(root, kind, id, after) {
+    if (st.acting) return;
+    T.authed('apiAdminActionInfo', kind, id).then(function (r) {
+      if (!r.ok) { T.toast(T.m(r) || r.message); if (after) after(); return; }
+      var info = r.data;
+      var btns = info.choices.map(function (c, i) { return { label: choiceLabel(info, c), kind: c.key === 'REJECT' || c.key === 'MARK_DONE' ? 'ghost' : (i ? 'ghost' : 'primary'), value: c.key }; });
+      btns.push({ label: L('close'), value: null });
+      T.sheet('<h2>' + T.esc(L(kind === 'cancel' ? 'act_cancel_title' : 'act_title')) + '</h2>' + actionHead(info) + extLink(info.sheetLink, L('open_row'), 'btn-ghost btn-block'), btns).then(function (key) {
+        var c = info.choices.filter(function (x) { return x.key === key; })[0];
+        if (c) confirmAction(root, info, c, after);
+      });
+    }).catch(function () { });
+  }
+  /** Hộp xác nhận: nói rõ hậu quả; đổi tutor, chỉ định tutor thay thì chọn từ danh sách tutor đang trống. */
+  function confirmAction(root, info, c, after) {
+    var pick = c.key === 'ASSIGN' || (c.key === 'REASSIGN' && info.tutors.length), tutor = c.key === 'ASSIGN' ? info.tutors[0].id : '';
+    var select = pick ? '<label class="field" for="act-tutor">' + T.esc(L('act_tutor')) + '<select id="act-tutor">' +
+      (c.key === 'REASSIGN' ? '<option value="">' + T.esc(L('auto_any')) + '</option>' : '') +
+      info.tutors.map(function (t) { return '<option value="' + T.esc(t.id) + '">' + T.esc(L('tutor_load', { name: t.name, n: t.load }) + ' · ' + t.id) + '</option>'; }).join('') + '</select></label>' : '';
+    var dlg = T.sheet('<h2>' + T.esc(L('confirm_q', { x: choiceLabel(info, c) })) + '</h2>' + actionHead(info) + select +
+      '<p><b>' + T.esc(L('cq.title')) + '</b></p><ul class="consequences">' + consequences(info, c).map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul>',
+      [{ label: L('confirm_yes'), kind: c.mail === 'cancel_lesson' ? 'danger' : 'primary', value: true }, { label: L('cancel'), value: false }]);
+    var el = document.getElementById('act-tutor');
+    if (el) el.addEventListener('change', function () { tutor = el.value; });   // hộp bị gỡ khi bấm nút: nhớ lựa chọn lúc đổi
+    dlg.then(function (yes) { if (yes) runAction(root, info, c, tutor, after); });
+  }
+  function runAction(root, info, c, tutor, after) {
+    if (st.acting) return;
+    st.acting = true;
+    T.$$('[data-act]', root).forEach(function (b) { b.disabled = true; });
+    T.toast(L('act_busy', { id: info.id }));
+    var done = function () { st.acting = false; T.$$('[data-act]', root).forEach(function (b) { b.disabled = false; }); };
+    T.authed('apiAdminAct', info.kind, info.id, c.key, tutor, info.state).then(function (r) {
+      done();
+      if (!r.ok && r.reason === 'NEED_CONFIRM') {
+        T.sheet('<h2>' + T.esc(L('confirm_again')) + '</h2>' + actionHead(info) + '<p class="alert warn">' + T.esc(T.m(r) || r.message) + '</p>',
+          [{ label: L('confirm_again_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false }]).then(function (yes) { if (yes) runAction(root, info, c, tutor, after); else if (after) after(); });
+        return;
+      }
+      T.toast(r.ok ? L('act_done', { id: info.id }) : (T.m(r) || r.message));
+      if (after) after();   // kể cả khi lỗi, đã đổi hoặc chưa chắc: tải lại để hiện đúng sự thật
+    }).catch(done);
+  }
+
   // ── Thông báo ──
   function notifRow(n) {
     var cls = LEVEL_CLS[n.level] || '', meta = evLabel(n.event) + (n.actor && n.actor !== 'SYSTEM' ? ' · ' + n.actor : '');
-    return '<button type="button" class="nrow lv-' + cls + (n.read ? ' read' : ' unread') + '" data-notif="' + T.esc(n.id) + '" title="' + T.esc(levelLabel(n.level) + ' · ' + n.time) + '">' +
+    return '<div class="nwrap"><button type="button" class="nrow lv-' + cls + (n.read ? ' read' : ' unread') + '" data-notif="' + T.esc(n.id) + '" title="' + T.esc(levelLabel(n.level) + ' · ' + n.time) + '">' +
       '<span class="dot" aria-label="' + T.esc(levelLabel(n.level)) + '"></span><span class="ntext"><span class="nmsg">' + T.esc(msgOf(n)) + '</span>' +
-      '<span class="nmeta">' + T.esc(meta) + '</span></span><time>' + T.esc(splitTime(n.time).hm) + '</time></button>';
+      '<span class="nmeta"><span class="lvl">' + T.esc(levelLabel(n.level)) + '</span> · ' + T.esc(meta) + '</span></span><time>' + T.esc(splitTime(n.time).hm) + '</time></button>' +
+      (n.read ? '' : '<button type="button" class="nmark" data-mark="' + T.esc(n.id) + '" aria-label="' + T.esc(L('mark_one', { id: n.id })) + '" title="' + T.esc(L('mark_one', { id: n.id })) + '">✓</button>') + '</div>';
   }
   /** Danh sách thông báo gom theo ngày (danh sách đã xếp mới nhất trước). withGroups false: không có tiêu đề ngày. */
-  function notifList(items, withGroups) { return '<div class="card flush feed">' + grouped(items, notifRow, withGroups) + '</div>'; }
+  function notifList(items, withGroups, headFn) { return '<div class="card flush feed">' + grouped(items, notifRow, withGroups, headFn) + '</div>'; }
   function seg(attr, cur, opts, aria) {
     return '<div class="seg" role="group"' + (aria ? ' aria-label="' + T.esc(aria) + '"' : '') + '>' + opts.map(function (o) {
       return '<button type="button" ' + attr + '="' + o[0] + '"' + (String(cur) === String(o[0]) ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '>' + T.esc(o[1]) + (o[2] ? '<b>' + o[2] + '</b>' : '') + '</button>';
     }).join('') + '</div>';
   }
+  function markSeg(scope, attr, val) { T.$$('[' + attr + ']', scope).forEach(function (x) { var on = x.getAttribute(attr) === val; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
+  /** Bộ lọc gửi lên máy chủ: bỏ ô trống. */
+  function feedQ(extra) {
+    var q = { unread: st.filter.unread, level: st.filter.level, limit: 50, meta: true };
+    ['event', 'from', 'to', 'personId', 'text'].forEach(function (k) { if (st.filter[k]) q[k] = st.filter[k]; });
+    Object.keys(extra || {}).forEach(function (k) { q[k] = extra[k]; });
+    return q;
+  }
+  /** Các bộ lọc đang bật, để nói rõ vì sao danh sách trống. */
+  function filterWords(data) {
+    var f = st.filter, out = [];
+    if (f.unread) out.push(L('f_unread'));
+    if (f.level) out.push(L('f_level') + ': ' + levelLabel(f.level));
+    if (f.event) out.push(L('f_type') + ': ' + evLabel(f.event));
+    if (f.personId) { var p = (data.people || []).filter(function (x) { return x.id === f.personId; })[0]; out.push(L('f_person') + ': ' + (p ? p.name : f.personId)); }
+    if (f.from) out.push(L('f_from') + ': ' + T.ddmmyyyy(f.from));
+    if (f.to) out.push(L('f_to') + ': ' + T.ddmmyyyy(f.to));
+    if (f.text) out.push(L('f_search') + ': "' + f.text + '"');
+    return out;
+  }
   function drawFeed(body, root) {
-    var f = st.filter, un = st.home.unread;
-    body.innerHTML = '<div class="stack"><div class="section-head"><h2>' + T.esc(L('feed_title')) + '</h2>' +
-      (st.home.sheetUrl ? '<a class="btn btn-ghost btn-sm" href="' + T.esc(st.home.sheetUrl) + '" target="_blank" rel="noopener">' + T.esc(L('open_notif_tab')) + ' ↗</a>' : '') + '</div>' +
-      '<div class="feedbar" id="feedbar">' + seg('data-fu', f.unread ? 1 : 0, [[1, L('f_unread'), un.CRITICAL + un.WARNING + un.INFO], [0, L('f_all')]], L('aria_read')) +
+    var f = st.filter, un = st.home.unread, meta = (st.feed && st.feed.data) || (st.home.feed || {});
+    var opt = function (v, label, cur) { return '<option value="' + T.esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + T.esc(label) + '</option>'; };
+    var active = !!(f.event || f.personId || f.from || f.to);
+    body.innerHTML = '<div class="stack"><div class="section-head"><h2>' + T.esc(L('feed_title')) + '</h2>' + extLink(st.home.sheetUrl, L('open_notif_tab')) + '</div>' +
+      '<div class="feedbar" id="feedbar">' + seg('data-fu', f.unread ? 1 : 0, [[0, L('f_all')], [1, L('f_unread'), un.CRITICAL + un.WARNING + un.INFO]], L('aria_read')) +
       seg('data-fl', f.level, [['', L('f_all_levels')], ['CRITICAL', levelLabel('CRITICAL'), un.CRITICAL], ['WARNING', levelLabel('WARNING'), un.WARNING], ['INFO', levelLabel('INFO')]], L('aria_level')) +
       '<span class="grow"></span><button class="btn btn-ghost btn-sm" type="button" id="feed-reload">' + T.esc(L('reload')) + '</button>' +
       '<button class="btn btn-ghost btn-sm" type="button" id="read-all">' + T.esc(L('read_all')) + '</button></div>' +
-      '<div id="feed">' + T.skeleton(3) + '</div></div>';
+      '<input type="search" id="nf-q" placeholder="' + T.esc(L('notif_search')) + '" aria-label="' + T.esc(L('notif_search')) + '" value="' + T.esc(f.text) + '">' +
+      '<details class="more-filters"' + (active || T.wide() ? ' open' : '') + '><summary>' + T.esc(L('more_filters')) + '</summary><div class="filters">' +
+      '<label class="field">' + T.esc(L('f_type')) + '<select id="nf-event">' + opt('', L('f_any'), f.event) + (meta.events || []).map(function (e) { return opt(e.event, evLabel(e.event) + ' (' + e.n + ')', f.event); }).join('') + '</select></label>' +
+      '<label class="field">' + T.esc(L('f_person')) + '<select id="nf-person">' + opt('', L('f_any'), f.personId) + (meta.people || []).map(function (p) { return opt(p.id, p.name + ' · ' + p.id, f.personId); }).join('') + '</select></label>' +
+      '<label class="field">' + T.esc(L('f_from')) + '<input type="date" id="nf-from" value="' + T.esc(f.from) + '"></label>' +
+      '<label class="field">' + T.esc(L('f_to')) + '<input type="date" id="nf-to" value="' + T.esc(f.to) + '"></label>' +
+      '<button class="btn btn-ghost btn-sm" type="button" id="nf-clear">' + T.esc(L('f_clear')) + '</button></div></details>' +
+      '<small class="muted" id="feed-count" role="status"></small><div id="feed">' + T.skeleton(3) + '</div></div>';
+    var timer = null;
     // Kết quả về muộn vẽ vào khung đang hiện (tìm lại theo root): đổi ngôn ngữ lúc đang tải không gọi máy chủ lần hai (vòng 2 N4).
     var show = function () {
       var box = T.$('#feed', root), data = st.feed && st.feed.data;
       if (!box || !data || st.tab !== 'feed' || st.view) return;
-      box.innerHTML = data.items.length ? notifList(data.items, true) +
-        (data.total > data.items.length ? '<small class="muted">' + T.esc(L('shown_of', { n: data.items.length, total: data.total })) + '</small>' : '')
-        : '<div class="panel">' + T.esc(L(st.filter.unread ? 'no_unread_notifs' : 'no_notifs')) + '</div>';
-      // Đóng chi tiết của thông báo vừa đọc: vẽ lại danh sách tại chỗ (dòng đó đã rời "Chưa đọc"), không tải lại cả trang.
+      var count = T.$('#feed-count', root);
+      if (count) count.textContent = L('feed_count', { n: data.items.length, total: data.total });
+      if (!data.items.length) {
+        var words = filterWords(data);
+        box.innerHTML = '<div class="stack">' + empty(words.length ? L('no_match', { f: words.join(', ') }) : L('no_notifs')) +
+          (words.length ? '<button class="btn btn-ghost btn-sm" type="button" id="nf-reset">' + T.esc(L('f_clear')) + '</button>' : '') + '</div>';
+        var rs = T.$('#nf-reset', box); if (rs) rs.onclick = clear;
+        return;
+      }
+      var days = data.unreadDays || {};
+      box.innerHTML = '<div class="stack">' + notifList(data.items, true, function (d) {
+        return days[d] ? '<button type="button" class="btn btn-ghost btn-sm" data-day-read="' + T.esc(d) + '">' + T.esc(L('read_day', { n: days[d] })) + '</button>' : '';
+      }) + (data.next ? '<button class="btn btn-ghost btn-sm" type="button" id="feed-more">' + T.esc(L('load_more')) + '</button>' : '') + '</div>';
+      // Đóng chi tiết của thông báo vừa đọc: vẽ lại danh sách tại chỗ, không tải lại cả trang.
       bindNotifs(box, root, data.items, function (n) {
         if (st.view || st.tab !== 'feed') return;
-        frame(root, false);
-        focusOn(root, n && T.$('[data-notif="' + n.id + '"]', root) ? '[data-notif="' + n.id + '"]' : '#feed .nrow, #feed-reload');
+        show(); focusOn(root, n && T.$('[data-notif="' + n.id + '"]', root) ? '[data-notif="' + n.id + '"]' : '#feed .nrow, #feed-reload');
       });
+      T.$$('[data-mark]', box).forEach(function (b) {
+        b.onclick = function () {
+          var n = data.items.filter(function (x) { return x.id === b.getAttribute('data-mark'); })[0];
+          if (!n || n.read) return;
+          markOne(n).then(show); paintCounts(root); show();
+          focusOn(root, '[data-notif="' + n.id + '"], #feed .nrow');
+        };
+      });
+      T.$$('[data-day-read]', box).forEach(function (b) {
+        b.onclick = function () {
+          var d = b.getAttribute('data-day-read');
+          T.sheet('<h2>' + T.esc(L('read_day_q', { n: days[d], d: T.ddmm(d) })) + '</h2>', [{ label: L('read_day', { n: days[d] }), kind: 'primary', value: true }, { label: L('cancel'), value: false }]).then(function (yes) {
+            if (!yes) return;
+            var q = feedQ({ day: d }); delete q.limit; delete q.meta;
+            T.authed('apiAdminMarkRead', q).then(function (r) { T.toast(r.ok ? L('read_n', { n: r.data.count }) : r.message); st.feed = null; load(); refreshHome(root); }).catch(function () { });
+          });
+        };
+      });
+      var more = T.$('#feed-more', box);
+      if (more) more.onclick = function () {
+        more.disabled = true; more.textContent = L('loading');
+        var my = st.feedSeq, have = st.feed;
+        T.authed('apiAdminNotifications', feedQ({ cursor: have.data.next, meta: false })).then(function (r) {
+          var m2 = T.$('#feed-more', root);
+          if (my !== st.feedSeq || st.feed !== have || !r.ok) { if (!r.ok) T.toast(r.message); if (m2) { m2.disabled = false; m2.textContent = L('load_more'); } return; }
+          var seen = {}; have.data.items.forEach(function (x) { seen[x.id] = 1; });
+          have.data.items = have.data.items.concat(r.data.items.filter(function (x) { return !seen[x.id]; }));
+          have.data.next = r.data.next; have.data.total = Math.max(r.data.total, have.data.items.length);
+          show();
+        }).catch(function () { });
+      };
     };
     var load = function () {
       var my = ++st.feedSeq;   // bấm lọc liên tiếp: chỉ nhận kết quả của lần bấm cuối
-      var q = { unread: f.unread, level: f.level };
+      var want = copy(st.filter);
       st.feedLoading = true;
-      T.authed('apiAdminNotifications', { unread: q.unread, level: q.level, limit: 100 }).then(function (r) {
+      var box = T.$('#feed', root); if (box) box.setAttribute('aria-busy', 'true');
+      T.authed('apiAdminNotifications', feedQ()).then(function (r) {
         if (my !== st.feedSeq) return;
         st.feedLoading = false;
-        if (!r.ok) { var bx = T.$('#feed', root); if (bx && st.tab === 'feed' && !st.view) bx.innerHTML = alertBad(r.message); return; }
-        st.feed = { q: q, data: r.data };
+        var bx = T.$('#feed', root); if (bx) bx.removeAttribute('aria-busy');
+        if (!r.ok) { if (bx && st.tab === 'feed' && !st.view) retryBox(bx, r.message, load); return; }
+        st.feed = { q: want, data: r.data };
         show();
       }).catch(function () { st.feedLoading = false; });
     };
-    T.$('#feed-reload', body).onclick = function () { st.feed = null; load(); refreshCounts(root); };
+    var clear = function () { st.filter = noFilter(); st.feed = null; drawFeed(body, root); };
+    T.$('#feed-reload', body).onclick = function () { st.feed = null; load(); refreshHome(root); };
+    T.$('#nf-clear', body).onclick = clear;
     // Bấm nút lọc: đổi trạng thái nút ngay, tải lại danh sách (không vẽ lại cả trang).
     T.$$('[data-fu]', body).forEach(function (b) { b.onclick = function () { f.unread = b.getAttribute('data-fu') === '1'; markSeg(body, 'data-fu', f.unread ? '1' : '0'); load(); }; });
     T.$$('[data-fl]', body).forEach(function (b) { b.onclick = function () { f.level = b.getAttribute('data-fl'); markSeg(body, 'data-fl', f.level); load(); }; });
+    [['#nf-event', 'event'], ['#nf-person', 'personId'], ['#nf-from', 'from'], ['#nf-to', 'to']].forEach(function (x) {
+      var el = T.$(x[0], body); el.onchange = function () { f[x[1]] = el.value; load(); };
+    });
+    var qi = T.$('#nf-q', body);
+    qi.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { if (f.text === qi.value.trim()) return; f.text = qi.value.trim(); load(); }, 350); };
     T.$('#read-all', body).onclick = function () {
-      var u2 = st.home.unread, total = u2.CRITICAL + u2.WARNING + u2.INFO;
-      T.sheet('<h2>' + T.esc(L('read_all_q', { n: total })) + '</h2><p class="muted">' + T.esc(L('read_all_note', { c: u2.CRITICAL, w: u2.WARNING })) + '</p>',
+      var u2 = st.home.unread, all = u2.CRITICAL + u2.WARNING + u2.INFO;
+      T.sheet('<h2>' + T.esc(L('read_all_q', { n: all })) + '</h2><p class="muted">' + T.esc(L('read_all_note', { c: u2.CRITICAL, w: u2.WARNING })) + '</p>',
         [{ label: L('read_all'), kind: 'primary', value: true }, { label: L('cancel'), value: false }]).then(function (yes) {
         if (yes) T.authed('apiAdminMarkRead', 'ALL').then(function (r) { T.toast(r.ok ? L('read_n', { n: r.data.count }) : r.message); T.views.admin.render(root, { tab: 'feed' }); }).catch(function () { });
       });
     };
     if (st.feed && sameQ(st.feed.q, f)) show(); else if (!st.feedLoading) load();
   }
-  /** Bỏ thông báo vừa đọc khỏi danh sách "Chưa đọc" đã tải (không gọi máy chủ). */
-  function dropFromFeed(n) { if (st.feed && st.feed.q.unread) { var before = st.feed.data.items.length; st.feed.data.items = st.feed.data.items.filter(function (x) { return x.id !== n.id; }); if (st.feed.data.items.length < before) st.feed.data.total = Math.max(0, st.feed.data.total - 1); } }
-  /** Vẽ lại số trên 6 ô và số trên tab Thông báo từ dữ liệu đang có, không vẽ lại phần thân. */
-  function paintCounts(root) {
-    var h = st.home, u = h.unread, c = h.counts, l = h.links || {}, box = T.$('.kpis', root);
-    if (box) { box.innerHTML = kpis(u, c, l); bindKpis(root); }
-    var tb = T.$('.tab[data-tab="feed"] > span', root); if (tb) tb.innerHTML = T.esc(L('tab_feed')) + (u.CRITICAL + u.WARNING ? '<span class="count">' + (u.CRITICAL + u.WARNING) + '</span>' : '');
+  /** Đánh dấu một thông báo đã đọc trên trang (và các số đếm) rồi ghi lên máy chủ; lọc Chưa đọc thì dòng rời danh sách. */
+  function markOne(n) {
+    var day = splitTime(n.time).day;
+    n.read = true;
+    if (st.home && st.home.unread && st.home.unread[n.level] > 0) st.home.unread[n.level]--;
+    var d = st.feed && st.feed.data;
+    if (d && d.unreadDays && d.unreadDays[day] > 0) d.unreadDays[day]--;
+    if (st.feed && st.feed.q.unread && d) { var before = d.items.length; d.items = d.items.filter(function (x) { return x.id !== n.id; }); if (d.items.length < before) d.total = Math.max(0, d.total - 1); }
+    return T.authed('apiAdminMarkRead', [n.id]).catch(function () { });
   }
-  /** Sau khi huỷ, đặt thay: đọc lại số liệu (một lượt) rồi vẽ lại các ô, không đụng trang đang xem (soát 5I B2). */
-  function refreshCounts(root) {
-    T.authed('apiAdminHome').then(function (r) { if (!r.ok || !st.home) return; st.home.counts = r.data.counts; st.home.unread = r.data.unread; paintCounts(root); }).catch(function () { });
-  }
-  function markSeg(scope, attr, val) { T.$$('[' + attr + ']', scope).forEach(function (x) { var on = x.getAttribute(attr) === val; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); }
   /** Bấm một thông báo: mở chi tiết (đánh dấu đã đọc như email). afterRead(n): gọi khi đóng chi tiết của thông báo vừa đọc. */
   function bindNotifs(box, root, items, afterRead) {
     T.$$('[data-notif]', box).forEach(function (el) {
@@ -2085,6 +2570,8 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
         var n = items.filter(function (x) { return x.id === el.getAttribute('data-notif'); })[0];
         if (!n) return;
         var ids = String(n.entityId || '').split(',').filter(Boolean), btns = [], people = {};
+        // 8.1.11: yêu cầu xin huỷ của tutor quyết định được ngay từ thông báo (đã quyết thì máy chủ báo dòng đã đổi).
+        if (n.event === 'TUTOR_CANCEL_REQUEST' && n.entity === 'AVAILABILITY' && ids.length === 1) btns.push({ label: L('do.TUTOR_CANCEL'), kind: 'primary', value: 'c:' + ids[0] });
         // Soát 5I B17: thông báo nhiều buổi có tối đa 3 nút; thông báo về tài khoản (USER) có nút xem từng người.
         if (n.entity === 'BOOKING') ids.slice(0, 3).forEach(function (id, i) { btns.push({ label: L('view_booking', { id: id }), kind: i ? 'ghost' : 'primary', value: 'b:' + id }); });
         String(n.studentId || '').split(',').filter(Boolean).slice(0, 1).forEach(function (id) { people[id] = 1; btns.push({ label: L('view_student_id', { id: id }), value: 'p:' + id }); });
@@ -2092,28 +2579,85 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
         if (n.entity === 'USER') ids.filter(function (id) { return /^[ST]\d+$/.test(id) && !people[id]; }).slice(0, 3).forEach(function (id) { btns.push({ label: L('view_person', { id: id }), value: 'p:' + id }); });
         btns.push({ label: L('close'), value: null });
         var wasUnread = !n.read, markP = null;
-        if (wasUnread) {
-          n.read = true; el.classList.remove('unread'); el.classList.add('read');
-          if (st.home && st.home.unread && st.home.unread[n.level] > 0) st.home.unread[n.level]--;
-          markP = T.authed('apiAdminMarkRead', [n.id]).catch(function () { });
-        }
+        if (wasUnread) { el.classList.remove('unread'); el.classList.add('read'); markP = markOne(n); }
         var link = T.safeUrl(n.link);
         T.sheet('<span class="pill ' + (LEVEL_CLS[n.level] || '') + '">' + T.esc(levelLabel(n.level)) + '</span><h2>' + T.esc(L('notif_title')) + '</h2><p>' + T.esc(msgOf(n)) + '</p>' +
-          '<p class="muted mono">' + T.esc(n.time) + (n.actor ? ' · ' + T.esc(n.actor === 'SYSTEM' ? L('system') : n.actor) : '') + ' · ' + T.esc(evLabel(n.event)) + (has('ad.ev.' + n.event) ? ' (' + T.esc(n.event) + ')' : '') + '</p>' +
+          '<p class="muted mono">' + T.esc(n.id) + ' · ' + T.esc(n.time) + (n.actor ? ' · ' + T.esc(n.actor === 'SYSTEM' ? L('system') : n.actor) : '') + ' · ' + T.esc(evLabel(n.event)) + (has('ad.ev.' + n.event) ? ' (' + T.esc(n.event) + ')' : '') + '</p>' +
           (link ? '<p><a class="btn btn-ghost btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_row')) + ' ↗</a></p>' : ''), btns).then(function (v) {
           if (wasUnread) {
-            // Soát 5I B6: đã đọc là bỏ khỏi danh sách Chưa đọc và cập nhật số trên ô, cả khi đi tiếp sang buổi học hay người.
-            dropFromFeed(n); paintCounts(root);
+            // Soát 5I B6: đã đọc là cập nhật số trên ô và tab, cả khi đi tiếp sang buổi học hay người.
+            paintCounts(root);
             if (!v && afterRead) (markP || Promise.resolve()).then(function () { afterRead(n); });   // đóng: chờ ghi "đã đọc" xong (soát 5H C6)
           }
           if (v && v.indexOf('b:') === 0) openBooking(root, v.substring(2));
           else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
+          else if (v && v.indexOf('c:') === 0) openAction(root, 'cancel', v.substring(2), function () { refreshHome(root); });
         });
       };
     });
   }
 
-  // ── Danh sách buổi (ô "Buổi hôm nay", "Chờ tutor xác nhận") ──
+  // ── Báo cáo lương theo tháng ──
+  function monthLabel(k) { return String(k).slice(5) + '/' + String(k).slice(0, 4); }
+  function drawReport(body, root) {
+    body.innerHTML = '<div class="stack" id="report"><h2>' + T.esc(L('report_title')) + '</h2><div id="rp">' + T.skeleton(4) + '</div></div>';
+    var load = function () {
+      if (st.report && st.report.loading && st.report.month === st.month) return;
+      var mine = st.report = { loading: true, month: st.month };
+      var box = T.$('#rp', root); if (box) box.innerHTML = T.skeleton(4);
+      T.authed('apiAdminReport', st.month).then(function (r) {
+        if (st.report !== mine) return;
+        mine.loading = false;
+        var b = T.$('#rp', root);
+        if (!r.ok) { st.report = null; if (b) retryBox(b, r.message, load); return; }
+        mine.data = r.data; st.month = mine.month = r.data.month;
+        if (b && st.tab === 'report' && !st.view) paintReport(b, root, r.data, load);
+      }).catch(function () { });
+    };
+    if (st.report && st.report.data && st.report.month === st.month) paintReport(T.$('#rp', body), root, st.report.data, load);
+    else load();
+  }
+  function payLine(l) {
+    var reason = T.lang === 'en' ? l.reasonEn : l.reasonVi, fault = T.lang === 'en' ? l.faultEn : l.faultVi;
+    return '<li class="pline"><div class="spread wrap"><button type="button" class="bk" data-booking="' + T.esc(l.bookingId) + '">' + T.esc(l.bookingId) + '</button><span class="pill ' + (l.paid ? 'ok' : 'bad') + '">' +
+      T.esc(l.paid ? L('rp_paid', { a: T.money(l.amount) }) : L('rp_unpaid')) + '</span></div>' +
+      '<p>' + T.esc(T.day(l.date) + ' ' + l.slot + ' · ' + l.studentName + ' · ' + (has('ad.st.' + l.status) ? L('st.' + l.status) : l.status) + (l.former ? ' · ' + L('rp_former') : '') + (fault ? ' · ' + fault : '')) + '</p>' +
+      '<p class="why">' + T.esc(reason) + '</p>' +
+      (l.decidedBy || l.decidedAt ? '<small class="muted">' + T.esc(L('rp_by', { who: l.decidedBy || '?', at: l.decidedAt || '?' })) + '</small>' : '') +
+      (l.adminNote ? '<small class="muted">' + T.esc(L('rp_note', { x: l.adminNote })) + '</small>' : '') + '</li>';
+  }
+  function paintReport(box, root, d, load) {
+    var max = Math.max.apply(null, d.tutors.map(function (t) { return t.payable; }).concat(1));
+    var fig = function (n, label, cls) { return '<div class="fig' + (cls ? ' ' + cls : '') + '"><b class="mono">' + T.esc(n) + '</b><span>' + T.esc(label) + '</span></div>'; };
+    var counts = function (t) {
+      return L('rp_counts', { done: t.completed, sa: t.studentAbsent, tp: t.techPaid, tu: t.techUnpaid, ta: t.tutorAbsent, cl: t.cancelledLate, nc: t.notCompleted, w: t.waiting, sub: t.substitute, lost: t.lost });
+    };
+    box.innerHTML = '<div class="stack-lg"><div class="row wrap"><label class="field inline" for="rp-month">' + T.esc(L('rp_month')) + '<select id="rp-month">' + d.months.map(function (m) { return '<option value="' + T.esc(m) + '"' + (m === d.month ? ' selected' : '') + '>' + T.esc(monthLabel(m)) + '</option>'; }).join('') + '</select></label>' +
+      '<button class="btn btn-ghost btn-sm" type="button" id="rp-reload">' + T.esc(L('reload')) + '</button>' + extLink(d.payrollLink, L('rp_open_payroll'), 'btn-primary') + extLink(d.monthLink, L('rp_open_month')) + '</div>' +
+      (d.payrollLink ? '<small class="muted">' + T.esc(L('rp_sheet_note')) + '</small>' : '<p class="note">' + T.esc(L('rp_no_sheet')) + '</p>') +
+      (d.archived ? alertBad(L('rp_archived')) : '') +
+      (d.totals.waiting || d.totals.undecided ? '<div class="alert warn" role="alert">' + T.esc(L('rp_warn', { w: d.totals.waiting, u: d.totals.undecided })) + '</div>' : '') +
+      '<div class="figs">' + fig(d.totals.payable, L('rp_total_lessons')) + fig(T.money(d.totals.amount), L('rp_total_amount')) + fig(d.totals.unusual, L('rp_total_special'), d.totals.unusual ? 'warn' : '') + '</div>' +
+      (d.tutors.length ? '<section class="card stack"><h3>' + T.esc(L('rp_chart')) + '</h3><ul class="hbars">' + d.tutors.map(function (t) {
+        return '<li><span class="name">' + T.esc(t.name) + '</span><span class="track" aria-hidden="true"><i style="width:' + (t.payable / max * 100).toFixed(1) + '%"></i></span><b class="mono">' + t.payable + '</b></li>';
+      }).join('') + '</ul></section>' : '') +
+      '<section class="stack">' + (d.tutors.length ? d.tutors.map(function (t) {
+        return '<details class="card tutor-pay" data-tutor="' + T.esc(t.id) + '"' + (st.open[t.id] ? ' open' : '') + '><summary><span class="who-pay"><b>' + T.esc(t.name) + '</b><small class="muted">' + T.esc(t.id + ' · ' + L('rp_rate', { a: T.money(t.rate) })) + '</small></span>' +
+          '<span class="sum"><b class="mono">' + T.esc(T.money(t.amount)) + '</b><small class="muted">' + T.esc(L('rp_lessons', { n: t.payable })) + '</small></span>' +
+          (t.special.length ? '<span class="pill warn">' + T.esc(L('rp_special_n', { n: t.special.length })) + '</span>' : '') + '</summary>' +
+          '<p class="counts">' + T.esc(counts(t)) + '</p>' + (t.special.length ? '<ul class="plines">' + t.special.map(payLine).join('') + '</ul>' : empty(L('rp_no_special'))) + '</details>';
+      }).join('') : empty(L('nobody'))) + '</section>' +
+      (d.prior.length ? '<section class="stack"><h3>' + T.esc(L('rp_prior', { n: d.prior.length })) + '</h3><p class="note">' + T.esc(L('rp_prior_note')) + '</p><ul class="plines card">' +
+        d.prior.map(function (l) { var x = copy(l); x.studentName = l.tutorName + ' · ' + l.studentName; return payLine(x); }).join('') + '</ul></section>' : '') +
+      (d.logFrom ? '<small class="muted">' + T.esc(L('rp_log_from', { d: d.logFrom })) + '</small>' : '') + '</div>';
+    var sel = T.$('#rp-month', box);
+    sel.onchange = function () { st.month = sel.value; st.report = null; load(); };
+    T.$('#rp-reload', box).onclick = function () { st.report = null; load(); };
+    T.$$('details.tutor-pay', box).forEach(function (x) { x.ontoggle = function () { st.open[x.getAttribute('data-tutor')] = x.open; }; });
+    bindBookingButtons(box, root, function () { st.report = null; if (st.tab === 'report' && !st.view) load(); });
+  }
+
+  // ── Danh sách buổi (ô "Buổi hôm nay", "Chờ tutor xác nhận", cột của biểu đồ) ──
   /*
    * Trang con (danh sách buổi, một người, đặt thay) giữ đối tượng view riêng. Kết quả máy chủ về muộn chỉ vẽ khi view đó vẫn đang
    * mở (soát 5I B1, B2); đổi ngôn ngữ lúc đang tải chỉ vẽ khung chờ, lượt đang chạy tự vẽ khi về (B8).
@@ -2140,17 +2684,18 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     }).catch(function () { });
   }
   function drawLessons(body, root, v) {
-    var data = v.data, kind = v.kind2;
-    var title = L(kind === 'waiting' ? 'lessons_waiting' : 'lessons_today', { n: data.total });
-    body.innerHTML = '<div class="stack">' + backBtn() + '<div class="section-head"><h2>' + T.esc(title) + '</h2>' +
-      (T.safeUrl(data.sheetLink) ? '<a class="btn btn-ghost btn-sm" href="' + T.esc(T.safeUrl(data.sheetLink)) + '" target="_blank" rel="noopener">' + T.esc(L('open_bookings_tab')) + ' ↗</a>' : '') + '</div>' +
+    var data = v.data, kind = v.kind2, isDay = /^\d{4}-/.test(kind);
+    var title = isDay ? L('lessons_day', { d: T.day(kind), n: data.total }) : L(kind === 'waiting' ? 'lessons_waiting' : 'lessons_today', { n: data.total });
+    body.innerHTML = '<div class="stack">' + backBtn() + '<div class="section-head"><h2>' + T.esc(title) + '</h2>' + extLink(data.sheetLink, L('open_bookings_tab')) + '</div>' +
       (kind === 'waiting' ? '<p class="note">' + T.esc(L('waiting_note', { hours: data.hours !== undefined && data.hours !== null && data.hours !== '' ? data.hours : '24', expire: data.expireHours || '48' })) + '</p>' : '') +
-      (data.items.length ? '<div class="card stack">' + data.items.map(function (b) { return bookingRow(b, true); }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.esc(L('none')) + '</div>') +
+      (data.items.length ? '<div class="card stack">' + data.items.map(function (b) { return bookingRow(b, true); }).join('<hr class="list-divider">') + '</div>' : empty(L('none'))) +
       (data.total > data.items.length ? '<small class="muted">' + T.esc(L('shown_of', { n: data.items.length, total: data.total })) + '</small>' : '') + '</div>';
     T.$('#back', body).onclick = function () { st.view = null; frame(root); };
-    bindBookingButtons(body, root, function () { refreshCounts(root); if (current(v)) loadLessons(root, v, kind); });
+    var again = function () { refreshHome(root); if (current(v)) loadLessons(root, v, kind); };
+    bindBookingButtons(body, root, again);
+    bindActButtons(body, root, again);
   }
-  function markTabs(root) { T.$$('.tab', root).forEach(function (b) { b.classList.remove('on'); }); }
+  function markTabs(root) { T.$$('.tab', root).forEach(function (b) { b.classList.remove('on'); b.removeAttribute('aria-current'); }); }
 
   // ── Tutor và học viên ──
   function drawPeople(body, root) {
@@ -2181,7 +2726,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     if (st.people) { shell(); return; }
     body.innerHTML = '<h2>' + T.esc(title) + '</h2>' + T.skeleton(4);
     T.authed('apiAdminPeople').then(function (r) {
-      if (!r.ok) { body.innerHTML = alertBad(r.message); return; }
+      if (!r.ok) { retryBox(body, r.message, function () { drawPeople(body, root); }); return; }
       st.people = r.data; shell();
     }).catch(function () { });
   }
@@ -2191,6 +2736,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     return '<div class="lesson"><div class="when"><span class="d">' + T.esc(T.dow(b.date, true)) + '</span><b>' + T.ddmm(b.date) + '</b>' + T.esc(b.slot) + '</div><div class="body"><div class="spread"><span>' +
       T.esc(b.student.name) + ' · ' + T.esc(b.tutor.name) + '</span><span class="pill' + statusCls(b) + '">' + T.esc(statusLabel(b)) + '</span></div><div class="row">' +
       '<button class="btn btn-ghost btn-sm" type="button" data-booking="' + T.esc(b.id) + '">' + T.esc(L('details_btn', { id: b.id })) + '</button>' +
+      (b.needs ? '<button class="btn btn-primary btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('act_btn')) + '</button>' : '') +
       (withCancel && b.canCancel ? '<button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(b.id) + '" data-what="' + T.esc(what) + '">' + T.esc(L('cancel_btn')) + '</button>' : '') + '</div></div></div>';
   }
 
@@ -2236,7 +2782,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     }
     html += '<section class="stack"><h3>' + T.esc(L('upcoming_title')) + '</h3>' + (p.upcoming.length ? '<div class="card stack">' + p.upcoming.map(function (b) { return bookingRow(b, true); }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.esc(L('no_upcoming')) + '</div>') + '</section>' +
       '<section class="stack"><h3>' + T.esc(L('history_title')) + '</h3>' + (p.history.length ? '<div class="card stack">' + p.history.map(function (b) { return bookingRow(b, false); }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.esc(L('none')) + '</div>') + '</section>' +
-      '<section class="stack"><h3>' + T.esc(L('related_notifs')) + '</h3>' + (p.notifications.length ? '<div id="p-notifs">' + notifList(p.notifications, true) + '</div>' : '<div class="panel">' + T.esc(L('none')) + '</div>') + '</section>' +
+      '<section class="stack"><div class="section-head"><h3>' + T.esc(L('related_notifs')) + '</h3><button class="btn btn-ghost btn-sm" type="button" id="all-notifs">' + T.esc(L('all_notifs')) + ' ›</button></div>' + (p.notifications.length ? '<div id="p-notifs">' + notifList(p.notifications, true) + '</div>' : '<div class="panel">' + T.esc(L('none')) + '</div>') + '</section>' +
       '<section class="stack"><h3>' + T.esc(L('devices_title')) + '</h3>' + (p.sessions.length ? '<div class="card stack">' + p.sessions.map(function (x) { return '<div class="spread"><span>' + T.esc(x.device) + '</span><small class="mono muted">' + T.esc(x.created) + '</small></div>'; }).join('') + '</div>' +
         '<button class="btn btn-danger btn-sm" type="button" id="kick">' + T.esc(L('kick_btn', { name: p.name })) + '</button><small class="muted">' + T.esc(L('kick_note')) + '</small>' : '<div class="panel">' + T.esc(L('none')) + '</div>') + '</section></div>';
     body.innerHTML = html;
@@ -2249,9 +2795,16 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
         if (yes) T.authed('apiAdminLogoutUser', p.id).then(function (r) { T.toast(r.ok ? L('kicked_n', { n: r.data.count }) : r.message); if (current(v)) openPerson(root, p.id); }).catch(function () { });
       });
     };
-    var again = function () { refreshCounts(root); if (current(v)) openPerson(root, p.id); };
+    var again = function () { refreshHome(root); if (current(v)) openPerson(root, p.id); };
     bindBookingButtons(body, root, again);
-    var pn = T.$('#p-notifs', body); if (pn) bindNotifs(pn, root, p.notifications, function () { if (current(v)) openPerson(root, p.id); });
+    bindActButtons(body, root, again);
+    T.$('#all-notifs', body).onclick = function () { goFeed(root, { personId: p.id }); };
+    var pn = T.$('#p-notifs', body);
+    if (pn) {
+      var reopen = function () { if (current(v)) openPerson(root, p.id); };
+      bindNotifs(pn, root, p.notifications, reopen);
+      T.$$('[data-mark]', pn).forEach(function (b) { b.onclick = function () { var n = p.notifications.filter(function (x) { return x.id === b.getAttribute('data-mark'); })[0]; if (n) markOne(n).then(function () { paintCounts(root); reopen(); }); }; });
+    }
   }
 
   // ── Lịch dạy của một tutor (chunk 5S): admin mở, đóng giờ theo tuần, chọn nhiều ô rồi Lưu một lần ──
@@ -2387,6 +2940,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     T.authed('apiAdminBooking', id).then(function (r) {
       if (!r.ok) { T.toast(r.message); return; }
       var b = r.data, btns = [], link = T.safeUrl(b.sheetLink), meet = T.safeUrl(b.meetLink);
+      if (b.actions) btns.push({ label: L('act_this'), kind: 'primary', value: 'act' });
       if (b.canCancel) btns.push({ label: L('cancel_this'), kind: 'danger', value: 'cancel' });
       btns.push({ label: L('view_student'), value: 'p:' + b.student.id }, { label: L('view_tutor'), value: 'p:' + b.tutor.id }, { label: L('close'), value: null });
       T.sheet('<h2>' + T.esc(b.id) + ' · ' + T.esc(T.day(b.date)) + ' ' + T.esc(b.slot) + '</h2><p><span class="pill' + statusCls(b) + '">' + T.esc(statusLabel(b)) + '</span></p>' +
@@ -2396,7 +2950,8 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
         (link ? '<p><a class="btn btn-ghost btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_bookings_row')) + ' ↗</a></p>' : '') +
         (b.log.length ? '<h3>' + T.esc(L('tab_log')) + '</h3><div class="log">' + b.log.map(function (l) { return '<div><small class="mono">' + T.esc(l.time) + '</small> ' + T.esc(actorShort(l.actor)) + ' · ' + T.esc(actLabel(l.action)) + (l.detail ? ' · <small>' + T.esc(l.detail) + '</small>' : '') + '</div>'; }).join('') + '</div>' : ''),
         btns).then(function (v) {
-        if (v === 'cancel') cancelFlow(b.id, reload || function () { openBooking(root, b.id); }, T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name);
+        if (v === 'act') openAction(root, 'booking', b.id, reload || function () { openBooking(root, b.id); });
+        else if (v === 'cancel') cancelFlow(b.id, reload || function () { openBooking(root, b.id); }, T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name);
         else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
       });
     }).catch(function () { });
@@ -2449,7 +3004,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
           var ok = x.data.filter(function (y) { return y.ok; }).length;
           T.sheet('<h2>' + T.esc(ok ? L('booked_n', { n: ok }) : L('booked_none')) + '</h2>' + x.data.map(function (y) {
             return '<div class="spread"><span>' + T.esc(T.day(y.date)) + ' ' + T.esc(y.slot) + '</span>' + (y.ok ? '<span class="pill ok">' + T.esc(y.tutorName) + '</span>' : '<small>' + T.esc(pairOf(y.msg, y.message)) + '</small>') + '</div>';
-          }).join('')).then(function () { refreshCounts(root); if (current(v)) openPerson(root, p.id); });
+          }).join('')).then(function () { refreshHome(root); if (current(v)) openPerson(root, p.id); });
         }).catch(function () { v.busy = false; });
       };
     };
@@ -2545,7 +3100,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
         show();
       }).catch(function () { st.logLoading = false; });
     };
-    T.$('#log-refresh', body).onclick = function () { st.log = null; load(); refreshCounts(root); };
+    T.$('#log-refresh', body).onclick = function () { st.log = null; load(); refreshHome(root); };
     T.$('#log-q', body).oninput = function () { q.text = T.$('#log-q', body).value; clearTimeout(timer); timer = setTimeout(load, 400); };
     T.$$('[data-who]', body).forEach(function (b) { b.onclick = function () { q.who = b.getAttribute('data-who'); markSeg(body, 'data-who', q.who); load(); }; });
     if (st.log && st.log.q.text === q.text && st.log.q.who === q.who) show(); else if (!st.logLoading) load();

@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, báo cáo lương theo buổi. Chưa gộp, chưa thử trên Google thật.
+Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới. Chưa gộp, chưa thử trên Google thật.
 
 Trước đó:
 
@@ -18,6 +18,14 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 * Báo cáo: mục Buổi đặc biệt, 2 cột mới, tab `REPORT_PAYROLL` tự kiểm KHỚP (`src/Payroll.gs`). Luật lương không đổi (đã so 12 cột cũ với code 8.1.10 trên cùng dữ liệu).
 * Sửa thêm: bản ghi giao tóm tắt cập nhật nay có thể 3 phần, xoá từ phần cuối để không sót phần mồ côi.
 
+### Trang quản trị (đợt 2 của 8.1.11)
+
+* Trang đầu **Tổng quan** (việc theo độ gấp có hạn chót, buổi hôm nay, biểu đồ 7 hoặc 14 ngày, số tháng); tab **Thông báo** giữ mọi thông báo (lọc, tìm, phân trang tới hết, đã đọc theo dòng, theo ngày); tab **Báo cáo** (bảng lương theo tutor, buổi đặc biệt).
+* Xử lý ngay trên web: yêu cầu xin huỷ, lỗi kỹ thuật, kết quả buổi, đổi tutor. Chạy đúng đường của dropdown Sheets (`src/AdminWeb.gs`, test I330 so hai đường trên cùng dữ liệu); dòng đã đổi thì báo, không ghi đè.
+* Không đổi luật lương, lượt, bù; không thêm cột hay tab dữ liệu. Trang học viên, tutor không đổi.
+* Ghi chú nâng cấp: 148 chữ mới `ad.*` gộp thành một dòng trong RELEASE_LOG và số đo menu 1.
+* Test mới I330 đến I337, U80 đến U84; 18 đột biến, sống 0 (`.orch/U2/mutations.md`). Ảnh 390, 768, 1280px ở `.orch/U2/shots/` (dựng bằng Chromium với máy chủ giả). **Chưa thử trên Google thật, chưa thử trên điện thoại thật.**
+
 ### Kết quả test
 
 `.orch/gate.sh`: 5 bộ test và build, xem `.orch/U1/HANDOFF.md`. Thử phá 24 đột biến, sống sót 0 (`.orch/U1/mutations.md`). **Chưa chạy trên Google thật.**
@@ -32,7 +40,7 @@ Email tổng hợp gửi trong khoá (BL200). Nhật ký đã lưu trữ thì đ
 
 ### Số câu BACKLOG còn chờ
 
-**98** (mục A 95, mục B 3), thêm BL200, BL202, BL203; BL201 đã chốt (D9).
+**101** (mục A 98, mục B 3), thêm BL200, BL202, BL203, BL204, BL205, BL206; BL201 đã chốt (D9).
 
 ## Chunk 5S: gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi qua Resend (bản 8.1.10, 24/12/2026)
 
