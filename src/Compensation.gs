@@ -225,7 +225,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
  * Giá trị cũ Google gửi trong onEdit là chữ; ô ngày gửi số ngày kiểu Sheets (ví dụ "46300.5" = ngày 46300 tính từ 30/12/1899, 12:00).
  * Đổi lại thành Date theo giờ của file để ghi trả đúng kiểu.
  */
-var PKG_DATE_COLS_ = ['start_date', 'end_date', 'start_date_locked', 'start_locked_at', 'purchased_at', 'suspend_started_at', 'expiry_notice_at'];
+var PKG_DATE_COLS_ = ['start_date', 'end_date', 'start_date_locked', 'start_locked_at', 'purchased_at', 'suspend_started_at', 'expiry_notice_at', 'low_notice_at'];
 function sheetOldValue_(header, old) {
   if (PKG_DATE_COLS_.indexOf(header) === -1 || old === '' || isNaN(Number(old))) return old;
   var n = Number(old), days = Math.floor(n), ms = Math.round((n - days) * 86400000);

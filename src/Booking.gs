@@ -10,7 +10,7 @@
 function pkgDefs_() {
   var out = {};
   table_('PACKAGES').all().forEach(function (p) {
-    out[p.code] = { code: p.code, name: p.name, name_en: String(p.name_en || '').trim() || p.name, type: String(p.type || 'DAYS').toUpperCase(), days: Number(p.days || 0), sessions: Number(p.sessions || 0), price_vnd: Number(p.price_vnd || 0), active: coerceCfg_(p.active, true) };
+    out[p.code] = { code: p.code, name: p.name, name_en: String(p.name_en || '').trim() || p.name, type: String(p.type || 'DAYS').toUpperCase(), days: Number(p.days || 0), sessions: Number(p.sessions || 0), price_vnd: parsePrice_(p.price_vnd) || 0, priceBad: isNaN(parsePrice_(p.price_vnd)), active: coerceCfg_(p.active, true) };
   });
   return out;
 }

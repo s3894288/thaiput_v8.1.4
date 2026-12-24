@@ -1,8 +1,17 @@
-# Hướng dẫn vận hành thaiput v8 (bản 8.1.11)
+# Hướng dẫn vận hành thaiput v8 (bản 8.1.12)
 
-*Cập nhật 24/12/2026 (bản 8.1.11). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị, không cần sửa code.*
+*Cập nhật 24/12/2026 (bản 8.1.12). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị, không cần sửa code.*
 
 ## Thay đổi so với bản trước
+
+Bản 8.1.12 (24/12/2026), so với bản 8.1.11:
+
+* **Email tổng hợp:** mỗi mốc đúng MỘT email; khoảng cắt đúng ở 12:00 và 21:00; chỉ liệt kê việc quan trọng và việc cần xử lý; việc thường gộp một dòng đếm và một mình không gửi thư (Phần O, viết lại).
+* **Menu 1 dựng lại báo cáo tháng;** `REPORT_PAYROLL` có khối tóm tắt từng tutor, định dạng, tô màu, bộ lọc (Phần P).
+* **Giá gói** gõ `1.500.000` hay `1500000đ` đều được; ghi sai dạng thì gói tạm ẩn và được báo (K3).
+* **Nhắc học viên** khi sắp hết lượt hoặc sắp hết hạn, **nhắc tutor** ghi kết quả sau 24 giờ và báo khi buổi thành không lương (Phần Q, mới).
+* **Sửa lỗi có từ trước:** chữ `**đậm**` bao quanh biến trong mẫu email (ví dụ `**{{package}}**`) nay in đậm đúng; trước đây thư hiện dấu sao và đậm nhầm chỗ.
+* CONFIG mới `DIGEST_ROUTINE_EVENTS`, `LOW_SESSIONS_NOTICE`; mẫu email mới `LESSONS_LOW`, `LESSONS_LOW_EXPIRY`, `TUTOR_RESULT_DUE`, `TUTOR_RESULT_EXPIRED`, `TUTOR_RESULT_BOTH`; 3 cột dấu đã gửi (không sửa tay).
 
 Bản 8.1.11 (24/12/2026), so với bản 8.1.10:
 
@@ -57,7 +66,7 @@ Cách đọc: chữ **đậm** là tên nút hoặc mục menu. `Chữ đơn cá
 Nội dung:
 
 * Phần A. Luật chung khi sửa CONFIG
-* Phần B. 107 ô CONFIG
+* Phần B. 110 ô CONFIG
 * Phần C. Menu thaiput
 * Phần D. Chữ trên trang web (tab CONTENT), hai thứ tiếng
 * Phần E. Ngôn ngữ của từng người dùng
@@ -70,6 +79,9 @@ Nội dung:
 * Phần L. Xử lý tình huống
 * Phần M. Đăng nhập Google cho admin
 * Phần N. Việc mới ở 8.1.10: thứ tự nâng cấp, gói mới, giờ dạy của tutor, xin huỷ, Resend
+* Phần O. Email tổng hợp trưa và tối
+* Phần P. Đọc báo cáo tháng và làm payslip
+* Phần Q. Nhắc học viên và nhắc tutor
 
 ## Phần A. Luật chung khi sửa CONFIG
 
@@ -81,7 +93,7 @@ Nội dung:
 6. Sửa nhiều ô một lúc: chạy menu 2 sau khi sửa.
 
 
-## Phần B. 108 ô CONFIG
+## Phần B. 110 ô CONFIG
 
 Mặc định là giá trị code dùng khi ô trống hoặc không có dòng. Menu 1 thêm dòng còn thiếu với giá trị mặc định, không ghi đè ô đã sửa.
 
@@ -188,7 +200,9 @@ Không còn tự Hoàn thành. Tutor phải chọn kết quả trên trang tutor
 |---|---|---|
 | `REMINDER_BEFORE_MINUTES` | 60 | Email nhắc trước giờ học chừng này phút |
 | `REMINDER_WINDOW_MINUTES` | 15 | Độ rộng cửa sổ nhắc (bằng nhịp chạy của việc nhắc) |
-| `EXPIRY_NOTICE_DAYS` | 3 | Báo học viên trước khi gói hết hạn chừng này ngày |
+| `EXPIRY_NOTICE_DAYS` | 3 | Báo học viên (email và khung trên trang) khi gói còn từ chừng này ngày trở xuống. -1 = tắt. Phần Q |
+| `LOW_SESSIONS_NOTICE` | 2 | (8.1.12) Gói có số buổi còn từ chừng này lượt chưa đặt thì nhắc học viên; gói Trial: còn 1 lượt. -1 = tắt. Phần Q |
+| `DIGEST_ROUTINE_EVENTS` | `BOOKED,RESULT_COMPLETED,AUTO_COMPLETED,PACKAGE_STATUS,CALENDAR_NIGHTLY,RELEASE_NOTES` | (8.1.12) Loại thông báo là việc thường: email tổng hợp chỉ đếm gộp. Mã lấy ở cột `event` của tab NOTIFY_RULES. Mức Khẩn, Cần xử lý luôn được liệt kê dù có ghi ở đây. Ghi `-` = không có việc thường; ô trống = dùng mặc định. Tên gõ sai thì menu 2 báo, email vẫn gửi |
 | `MAIL_FROM_NAME` | thaiput | Tên người gửi hiện trong hộp thư |
 | `MAIL_TRANSPORT` | GMAILAPP | Đường gửi email. `GMAILAPP` (mặc định, giống MailFix cũ). `MAILAPP` chỉ dùng khi GMAILAPP hỏng. `RESEND` (8.1.10): gửi qua dịch vụ Resend, xem mục N4. Gõ sai hoặc trống: dùng GMAILAPP |
 | `MAIL_FROM_ADDRESS` | trống | (8.1.10) Chỉ dùng với Resend: địa chỉ gửi thuộc tên miền đã xác minh ở Resend. Trống mà bật `RESEND`: menu 2 báo LỖI, thư đi đường Google. Trả lời vẫn về `ADMIN_EMAIL` |
@@ -730,7 +744,7 @@ Nếu dòng đã đổi từ lúc bạn mở hộp (bạn hay người khác v�
 
 ### I5. Báo cáo (từ 8.1.11)
 
-Chọn tháng. Trang tính ngay từ dữ liệu hiện tại: tổng buổi tính lương, tổng tiền, số buổi đặc biệt; biểu đồ buổi tính lương theo tutor; bấm một tutor để xem số từng loại và từng buổi đặc biệt (mã BK, lý do, có tính lương không, ai quyết, ghi chú). Cảnh báo vàng "Chưa nên chốt lương" khi còn buổi chưa có kết quả hoặc chưa chọn lỗi. **Mở REPORT_PAYROLL** mở tab trong Sheets: bản chụp lúc chọn menu **Báo cáo**, không tự cập nhật (không có job nào ghi lại), có thể khác trang web nếu dữ liệu đổi sau đó. Cách dùng để làm payslip: Phần P.
+Chọn tháng. Trang tính ngay từ dữ liệu hiện tại: tổng buổi tính lương, tổng tiền, số buổi đặc biệt; biểu đồ buổi tính lương theo tutor; bấm một tutor để xem số từng loại và từng buổi đặc biệt (mã BK, lý do, có tính lương không, ai quyết, ghi chú). Cảnh báo vàng "Chưa nên chốt lương" khi còn buổi chưa có kết quả hoặc chưa chọn lỗi. **Mở REPORT_PAYROLL** mở tab trong Sheets: bản chụp lúc chạy **menu 1** hoặc menu **Báo cáo**, không tự cập nhật (không có job nào ghi lại), có thể khác trang web nếu dữ liệu đổi sau đó. Cách dùng để làm payslip: Phần P.
 
 ## Phần J. Luật thông báo cho admin (tab NOTIFY_RULES)
 
@@ -932,7 +946,7 @@ Học viên mới không thêm tay ở USERS: học viên gửi form đăng ký,
 | `type` | `DAYS` (theo ngày, có thể giới hạn số buổi như Trial) hoặc `SESSIONS` (theo buổi) |
 | `days` | Số ngày (gói `DAYS`, số nguyên lớn hơn 0) |
 | `sessions` | Số buổi tối đa (Trial 2; gói `SESSIONS` bắt buộc; trống = không giới hạn) |
-| `price_vnd` | Giá. **0 = gói chỉ đăng ký qua Zalo**: trang hiện thẻ Zalo thay cho form; menu 2 báo LƯU Ý |
+| `price_vnd` | Giá (đồng). Gõ `1500000`, `1.500.000`, `1,500,000` hay `1500000đ` đều được. **0 hoặc trống = gói chỉ đăng ký qua Zalo**: trang hiện thẻ Zalo thay cho form; menu 2 báo LƯU Ý |
 | `active` | `TRUE` = đang bán (hiện trên form). `FALSE` = ngừng bán; học viên đã mua vẫn học bình thường |
 | `note` | Ghi chú |
 
@@ -945,6 +959,8 @@ Gói mặc định từ 8.1.10:
 | `PASS_20` | 20 buổi trong 30 ngày | 30 | 20 | 20B |
 | `PASS_2W` | 2 tuần, không giới hạn (không bán mới) | 14 | trống | 2W |
 | `PASS_1M` | 30 ngày, không giới hạn (không bán mới) | 30 | trống | 1M |
+
+**Đổi giá:** sửa ô `price_vnd` bất cứ lúc nào; trang đăng ký, form gia hạn (mở lại trang) và email theo ngay, không cần chạy menu. Ghi sai dạng (chữ, số âm, số lẻ như `1.5`): có thông báo nổi trong Sheets ngay khi gõ, gói **tạm ẩn** khỏi trang, không nhận đăng ký, không duyệt được đơn của gói đó (không ghi khoản thu 0 đồng), menu 2 báo LỖI. **Đơn đã gửi trước khi đổi giá:** khoản thu ở PAYMENTS ghi theo giá **lúc duyệt** (như các bản trước), không theo giá lúc học viên gửi; duyệt hết đơn đang chờ trước khi đổi giá, hoặc sửa `amount_vnd` sau khi duyệt. Khoản thu đã ghi không đổi.
 
 Thêm gói: menu **Gói học → Thêm gói** (kiểm lỗi trước khi ghi). Thêm tay cũng được, sau đó chạy menu 2. Dòng sai (mã trùng, thiếu tên, kiểu sai, khoảng trắng thừa ở mã) bị menu 2 báo LỖI, bị ẩn khỏi trang và không đăng ký được (`PACKAGE_BROKEN`) tới khi sửa. Trước khi mở bán: kiểm `price_vnd` của TRIAL, `PASS_10`, `PASS_20` khác 0 (mục N1).
 
@@ -1333,33 +1349,37 @@ Chuyển sang hệ thống mới (menu **Chuyển hệ thống**) không chép `
 
 ## Phần O. Email tổng hợp trưa và tối (từ 8.1.11)
 
-**Khi nào gửi.** Khoảng 12:00 (`DIGEST_NOON_HOUR`) và 21:00 (`DIGEST_HOUR`), tới `ADMIN_EMAIL`. Job chạy mỗi giờ nên thư đi trong khoảng một giờ sau mốc. Email trưa gồm mọi việc từ sau email trước; email tối gồm phần còn lại trong ngày; việc sau 21:00 vào email trưa hôm sau. Mỗi sự kiện nằm ở đúng một email.
+**Gửi cho ai, mấy email.** Chỉ `ADMIN_EMAIL`; học viên và tutor không nhận. Mỗi mốc **đúng một email**, tối đa hai email một ngày, dù có bao nhiêu sự kiện.
 
-**Khi nào không gửi.** Không có sự kiện mới và không có việc chờ thật (đăng ký, tutor xin huỷ, buổi chờ hay quá hạn kết quả, kể cả Không hoàn thành chưa xử lý, buổi kỹ thuật chưa chọn lỗi, buổi kẹt). **Thông báo chưa đọc không làm email được gửi**; giờ tutor tự đổi và ô sửa tay cũng vậy. Sự kiện thuần kỹ thuật (tổng kết Calendar đêm không lỗi, tóm tắt cập nhật) một mình không đủ để gửi, nhưng được liệt kê khi có thư. Việc chờ cũ mà không có gì mới chỉ nhắc ở email tối.
+**Khoảng thời gian cắt ở giờ, không theo lúc job chạy.** Email trưa (`DIGEST_NOON_HOUR`, 12:00) gồm việc **sau 21:00 hôm trước đến 12:00 hôm nay**. Email tối (`DIGEST_HOUR`, 21:00) gồm việc **sau 12:00 đến 21:00 hôm nay**. Job chạy mỗi giờ nên thư tới trong khoảng một giờ sau mốc; việc xảy ra lúc 12:30 vẫn thuộc email tối dù thư trưa gửi lúc 12:47. Việc sau 21:00 vào email trưa hôm sau. Đầu thư ghi rõ khoảng. Lỡ cả một lượt (job không chạy) thì lượt sau gồm cả phần lỡ và ghi "kèm N sự kiện sớm hơn". Đổi giờ hay tắt một lượt bằng -1 không làm mất hay lặp việc nào.
 
-**Việc không có thông báo riêng** được gộp ở mục **Hoạt động khác**, lấy từ ACTIVITY_LOG. Những việc sau một mình đã đủ để gửi email: thư bị bỏ vì gần hết hạn mức, thêm hoặc bỏ gói, gửi marketing, "Đã xử lý (giữ nguyên)", xoá dữ liệu test. Các việc còn lại (giờ tutor tự đổi, sửa tay, đổi cấu trúc tab, lưu trữ, lỗi tạo lịch từng lần, sửa hồ sơ, nạp chữ, cài đặt, chuyển hệ thống, bị từ chối quyền) đi kèm email kế tiếp; chưa có email thì dồn tới email sau, không mất.
+**Việc quan trọng (được liệt kê, một mình đủ để gửi):** mọi thông báo mức Khẩn, Cần xử lý; đăng ký, duyệt, từ chối; huỷ, đổi tutor, xin huỷ và quyết định; kết quả bất thường, admin chọn hay đổi kết quả, lỗi kỹ thuật, vắng; cộng và rút ngày bù; admin mở đóng giờ, khoá mở tài khoản, bảo trì; thư nhắc bị bỏ vì gần hết hạn mức; thêm hoặc bỏ gói, gửi marketing, "Đã xử lý (giữ nguyên)", xoá dữ liệu test; **sửa tay ô ảnh hưởng tiền, lương**: cột `status`, `tutor_id`, `date`, `slot`, `tech_fault`, `tech_decided_at`, `payroll_override`, `result_at`, `result_by`, `rate_vnd`, `price_vnd`, `amount_vnd`, `comp_days`, `comp_days_admin`, `end_date`, `sessions_total`, `days`, `sessions`, mọi ô của PAYMENTS, và các ô CONFIG về tiền (`PAYROLL_STATUSES`, thông tin ngân hàng, ảnh QR, `ADMIN_EMAIL`).
+
+**Việc thường (chỉ đếm):** đặt buổi, tutor xác nhận Hoàn thành, gói tự kích hoạt hay hết hạn đúng luật, tutor tự mở đóng giờ, sửa tay ô khác, việc kỹ thuật (tổng kết lịch đêm, tóm tắt cập nhật, lưu trữ, lỗi tạo lịch từng lần, sửa hồ sơ, nạp chữ, cài đặt). Cả nhóm gộp **một dòng đếm** kèm loại, khoảng thời gian và link. Chỉ có việc thường thì **không gửi**; chúng được đếm ở email kế tiếp. Danh sách loại thông báo thường chỉnh ở `DIGEST_ROUTINE_EVENTS`.
+
+**Khi nào không gửi.** Không có việc quan trọng và không có việc chờ thật (đăng ký, tutor xin huỷ, buổi quá hạn chọn kết quả, Không hoàn thành chưa xử lý, buổi kỹ thuật chưa chọn lỗi, buổi kẹt). Thông báo chưa đọc và buổi vừa xong chưa quá hạn không làm email được gửi. Việc chờ cũ mà không có gì mới chỉ nhắc ở email tối.
 
 **Cố ý không đưa vào email** (vẫn có trong ACTIVITY_LOG): đăng nhập, thoát, link đăng nhập (`LOGIN`, `LOGOUT`, `LOGOUT_ALL`, `LOGIN_LINK_SENT`, `LOGIN_LINK_RESENT`, `SESSIONS_REVOKED_DISABLED`); thao tác chỉ đọc hay gửi thử (`NOTIF_READ`, `REPORT_REFRESHED`, `COMP_DRY_RUN`, `MAIL_PREVIEW`, `MAIL_TEST`, `MARKETING_TEST`); việc nền và số đo (`CALENDAR_QUEUE`, `JOB_SLOW`, `SPEED_TEST`, `BACKUP_DONE`: sao lưu đêm hỏng thì có thông báo lỗi riêng); việc đã được dòng khác nói (`PACKAGE_RECOMPUTED`, `TEMPLATE_DEDUPE_TEXT`).
 
 **Đọc từ trên xuống.**
 
-1. **Việc cần xử lý:** thông báo Khẩn chưa đọc, buổi kẹt chờ đổi tutor, tutor xin huỷ, đăng ký chờ duyệt, buổi kỹ thuật chưa chọn lỗi, buổi chờ kết quả hoặc quá hạn, buổi Không hoàn thành chưa xử lý, thông báo Cần xử lý chưa đọc. Mỗi nhóm ghi cách xử lý; mỗi dòng có link mã (BK, S, T, R, SP, AV) tới đúng dòng Sheets. Thông báo Khẩn và Cần xử lý chưa đọc cũ hơn 7 ngày chỉ đếm theo loại, kèm link tab NOTIFICATIONS. Xử lý xong thì bấm **Đã đọc hết** trên trang quản trị để email gọn lại.
-2. **Số liệu:** buổi học hôm nay, số sự kiện theo loại. Ngay dưới là **Hoạt động khác** (khi có): đầu tiên là **thư bị bỏ vì gần hết hạn mức** (số thư, loại, địa chỉ: người nhận KHÔNG nhận được, cần thì nhắn tay); mỗi tutor một dòng số giờ tự mở, đóng trước hạn (tính theo lần đổi cuối của mỗi giờ) kèm link; mỗi tab và người sửa một dòng số ô sửa tay trong Sheets; mỗi loại việc khác một dòng (số lần, người làm, mã), kèm link ACTIVITY_LOG.
-3. **Toàn bộ sự kiện** theo nhóm, mỗi dòng: giờ, mức, nội dung tiếng Việt, câu tiếng Anh, link, mã thông báo.
+1. **Việc cần xử lý** (luôn đủ): thông báo Khẩn chưa đọc, buổi kẹt chờ đổi tutor, tutor xin huỷ, đăng ký chờ duyệt, buổi kỹ thuật chưa chọn lỗi, buổi chờ kết quả hoặc quá hạn, buổi Không hoàn thành chưa xử lý, thông báo Cần xử lý chưa đọc. Mỗi nhóm ghi cách xử lý; mỗi dòng có link mã (BK, S, T, R, SP, AV) tới đúng dòng Sheets. Thông báo chưa đọc cũ hơn 7 ngày chỉ đếm theo loại, kèm link. Xử lý xong thì bấm **Đã đọc hết** trên trang quản trị để email gọn lại.
+2. **Số liệu:** buổi học hôm nay, số sự kiện quan trọng theo loại. **Hoạt động khác** (khi có): thư bị bỏ vì gần hết hạn mức (người nhận KHÔNG nhận được), ô tiền, lương bị sửa tay (theo tab và người sửa), các việc quan trọng chỉ có trong nhật ký. Sau đó là dòng **Việc thường, không cần xử lý**.
+3. **Sự kiện quan trọng** theo nhóm, mỗi dòng: giờ, mức, nội dung tiếng Việt, câu tiếng Anh, link, mã thông báo.
 
-**Email dài.** Câu tiếng Anh rút còn tên sự kiện; vẫn dài thì chia phần ("phần 1/3"). Không bỏ sự kiện nào. Link lấy lại lúc gửi theo mã, nên sắp xếp tab trước đó không làm sai; sắp xếp tab **sau** khi thư đã đi thì link trong thư cũ có thể lệch dòng (tìm theo mã). Dòng đã lưu trữ ghi "không còn trong bảng".
+**Email dài.** Gmail giấu phần sau của thư quá khoảng 102 KB, nên thư được giữ dưới 100.000 byte: trước hết rút gọn mỗi dòng; vẫn dài thì xếp việc cần xử lý (khi quá nhiều chỉ còn mã, gộp theo loại) và mức nặng trước, phần còn lại ghi **"Còn N sự kiện"** theo từng loại kèm link tab NOTIFICATIONS. Không chia nhiều email. Link lấy lại lúc gửi theo mã; sắp xếp tab **sau** khi thư đã đi thì link trong thư cũ có thể lệch dòng (tìm theo mã). Dòng đã lưu trữ ghi "không còn trong bảng".
 
-**Gửi hỏng** (hết hạn mức, địa chỉ lỗi): sự kiện giữ nguyên và gửi lại ở lượt job sau. **Tắt một lượt** bằng -1 thì lượt còn lại gồm cả ngày. Tắt mẫu `ADMIN_DIGEST` (cột `active`) là tắt cả hai. Mẫu đã sửa vẫn chạy (biến cũ `date, count, summary_html, table_html, sheet_link`; biến mới `todo_count, period`).
+**Gửi hỏng** (hết hạn mức, địa chỉ lỗi): sự kiện giữ nguyên, giờ sau gửi lại, vẫn một email. Hỏng tới hết ngày thì email trưa hôm sau gồm luôn phần đó. Tắt mẫu `ADMIN_DIGEST` (cột `active`) là tắt cả hai lượt. Mẫu đã sửa vẫn chạy (biến `date, count, todo_count, period, summary_html, table_html, sheet_link`).
 
 ## Phần P. Đọc báo cáo tháng và làm payslip (từ 8.1.11)
 
 ### P1. Từng bước
 
-1. Ngày 2 hoặc 3 hằng tháng (sau khi buổi cuối tháng đã quá hạn xác nhận 48 giờ): menu **thaiput → Báo cáo → Báo cáo tháng trước**. Sửa gì sau đó thì chạy lại menu này: tab không tự cập nhật.
+1. Ngày 2 hoặc 3 hằng tháng (sau khi buổi cuối tháng đã quá hạn xác nhận 48 giờ): menu **thaiput → Báo cáo → Báo cáo tháng trước**. Sửa gì sau đó thì chạy lại menu này: tab không tự cập nhật. **Menu 1** cũng dựng lại hai tab, giữ đúng tháng đang hiện trên tab (không đọc được thì tháng này). Mỗi lần dựng lại là **ghi đè cả tab**: đừng gõ ghi chú vào hai tab này, ghi ở cột `admin_note` của buổi.
 2. Mở `REPORT_MONTH`. Nếu có dòng **CHƯA NÊN CHỐT LƯƠNG**: xử lý hết (chọn kết quả, chọn lỗi buổi kỹ thuật, đổi tutor hoặc huỷ buổi kẹt) rồi chạy lại báo cáo.
 3. Đọc mục **Buổi đặc biệt** theo từng tutor. Mỗi dòng có mã BK (bấm mở đúng dòng BOOKINGS), có hay không tính lương, số tiền, lý do, ai quyết, lúc nào, ghi chú admin.
 4. Đọc mục **Buổi tháng trước được ghi hoặc đổi kết quả trong tháng này**: so với payslip tháng trước; chênh lệch thì bù hoặc trừ vào kỳ này. Các buổi này không nằm trong tổng tháng này.
-5. Mở `REPORT_PAYROLL`: mọi buổi theo tutor. Dòng **TỔNG** của từng tutor phải ghi **KHỚP REPORT_MONTH**. Lọc theo `Mã tutor` để gửi tutor đối chiếu theo mã buổi.
+5. Mở `REPORT_PAYROLL`: theo từng tutor, trên cùng là khối **TÓM TẮT** (số buổi có lương theo loại, đơn giá, thành tiền; số buổi **cần đối chiếu**; số buổi **còn chờ kết quả**), dưới là mọi buổi. Màu dòng: xanh = có lương, xám = không lương, **vàng = cần đối chiếu** (chưa rõ lỗi, chưa có kết quả, Không hoàn thành, kết quả bị đổi, sửa tay; cột cuối ghi CẦN ĐỐI CHIẾU). Dòng **TỔNG** phải ghi **KHỚP REPORT_MONTH**. Dùng bộ lọc ở dòng tiêu đề (cột `Mã tutor`, `Cần đối chiếu`, `Tính lương`) để gửi tutor đối chiếu theo mã buổi.
 6. Payslip của tutor = **Thành tiền** ở bảng tổng; chi tiết đính kèm lấy từ `REPORT_PAYROLL`.
 
 Cột của bảng tổng giữ như bản cũ, thêm **Dạy thay (có lương)** (buổi nhận thay tutor khác) và **Mất do xin huỷ** (buổi tutor xin huỷ được duyệt). Đơn giá là giá **hiện tại** ở USERS: đổi giá giữa tháng thì chạy báo cáo trước khi đổi. Báo cáo chỉ đọc dữ liệu; luật tính lương không đổi.
@@ -1394,3 +1414,33 @@ Ghi chú thêm có thể đi kèm: dạy thay; kết quả do admin chọn hoặ
 Cột **Ghi chú admin** hiện chữ người viết ở `admin_note` (hoặc ghi chú gõ trên web); chưa ai viết gì thì hiện dòng hệ thống ghi việc admin đã làm.
 
 "**Không còn nhật ký**": nhật ký giai đoạn đó đã chuyển sang file lưu trữ (Phần B13), hệ thống không đoán. Đổi tutor do admin hoặc khoá tài khoản trước mốc đó có thể không hiện dòng của tutor cũ.
+
+## Phần Q. Nhắc học viên và nhắc tutor (từ 8.1.12)
+
+### Q1. Học viên: sắp hết lượt, sắp hết hạn
+
+| Lý do | Khi nào | Email |
+|---|---|---|
+| Sắp hết lượt (gói có số buổi) | Còn từ `LOW_SESSIONS_NOTICE` (2) lượt chưa đặt trở xuống; Trial: còn 1 | `LESSONS_LOW` |
+| Sắp hết hạn | Còn từ `EXPIRY_NOTICE_DAYS` (3) ngày trở xuống | `EXPIRY_SOON` |
+| Cả hai cùng lúc | | `LESSONS_LOW_EXPIRY` (một thư) |
+
+* Email gửi buổi sáng (việc hằng ngày lúc khoảng 06:00), **mỗi gói mỗi lý do một lần**. Huỷ rồi đặt lại, được trả lượt rồi lại hết: không gửi lần hai. Hạn gói được đẩy ra (bù ngày, sửa tay) tới còn từ `EXPIRY_NOTICE_DAYS` ngày trở lên thì tới mốc sẽ nhắc hạn lại theo ngày mới; đổi hạn mà vẫn trong khoảng đã nhắc thì không gửi thêm.
+* **Không gửi** khi: đã mua sẵn gói tiếp theo, đang có đơn gia hạn chờ duyệt, tài khoản đang tạm khoá hoặc đã khoá, mẫu bị tắt.
+* Trang học viên hiện khung vàng ở đầu trang (còn mấy lượt, hết hạn ngày nào, nút **Gia hạn**) ngay khi đúng điều kiện và tự mất khi không còn đúng.
+* Dấu đã gửi: cột `low_notice_at`, `expiry_notice_at` của STUDENT_PACKAGES. Muốn gửi lại thì xoá ô đó.
+* Gửi hỏng hoặc gần hết hạn mức thư trong ngày: sáng hôm sau gửi lại.
+
+### Q2. Tutor: ghi kết quả buổi
+
+| Mốc | Trang tutor | Email |
+|---|---|---|
+| Buổi vừa xong | Số đếm ở tab **Cần xác nhận**, khung vàng đầu tab Lịch dạy | Không |
+| Sau `RESULT_NOTICE_AFTER_HOURS` (24) giờ chưa chọn | Khung đỏ, ghi giờ sẽ thành Không hoàn thành | `TUTOR_RESULT_DUE`: từng buổi kèm mã và **giờ thật** sẽ chuyển |
+| Sau `RESULT_EXPIRE_AFTER_HOURS` (48) giờ | Danh sách "Không tính lương trong 7 ngày qua" kèm nút Zalo | `TUTOR_RESULT_EXPIRED`: buổi đó không tính lương, cần sửa thì nhắn admin |
+
+* Mỗi tutor **một thư mỗi lượt**, gộp các buổi (có cả hai loại thì dùng `TUTOR_RESULT_BOTH`). Mỗi buổi mỗi mốc một lần (cột `result_mail_at`, `unpaid_mail_at` của BOOKINGS).
+* Đang **bảo trì** thì không nhắc; mở lại xong mốc được lùi và thư ghi giờ mới. Bật bảo trì sau khi đã gửi thư thì giờ thật muộn hơn giờ trong thư (không gửi lại; trang tutor luôn đúng).
+* **Không nhắc** khi tutor đã chọn, admin đã chọn thay, buổi còn yêu cầu xin huỷ chờ quyết định, tutor bị khoá, hoặc `PAYROLL_STATUSES` có `NOT_COMPLETED`.
+* Buổi đã không lương thì tutor không tự sửa được. Nếu tutor dạy thật: trang quản trị hoặc BOOKINGS cột `admin_action` → **Hoàn thành (admin chọn)**.
+* Thư nhắc là thư ưu tiên thấp: gần hết hạn mức ngày thì bị bỏ (email tổng hợp báo "Thư BỊ BỎ") và giờ sau thử lại. Luật lương và mốc 48 giờ không đổi.

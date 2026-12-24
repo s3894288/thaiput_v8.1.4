@@ -73,6 +73,17 @@
       '<div class="row"><button class="btn btn-primary btn-sm" type="button" id="wb-book">' + T.t('s.week_banner_btn') + '</button><button class="btn btn-ghost btn-sm" type="button" id="wb-seen">' + T.t('s.week_banner_seen') + '</button></div></div>';
   }
 
+  // 8.1.12 (D19): khung nhắc gói sắp hết lượt, sắp hết hạn (máy chủ quyết định khi nào hiện).
+  function packageNotices(h) {
+    return (h.notices || []).map(function (n) {
+      var lines = [];
+      if (n.left !== null) lines.push(n.left ? T.t('s.notice_left', { left: n.left, total: n.total }) : T.t('s.notice_used', { total: n.total }));
+      if (n.daysLeft !== null) lines.push(T.t(n.daysLeft ? 's.notice_expiry' : 's.notice_today', { date: T.ddmmyyyy(n.end), days: n.daysLeft }));
+      return '<div class="alert warn pkg-notice"><b>' + T.t('s.notice_title', { package: T.esc(T.pkgName(n)) }) + '</b><div>' + lines.join(' ') + '</div>' +
+        '<div class="row"><button class="btn btn-primary btn-sm" type="button" data-renew>' + T.t('s.notice_btn') + '</button></div></div>';
+    }).join('');
+  }
+
   function frame(root, opts) {
     var h = st.home, pkgs = h.packages.slice().sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ });
     var main = pkgs.length ? passCard(pkgs[0]) : '<div class="alert warn">' + T.t('s.no_package') + '</div>';
@@ -81,6 +92,7 @@
       '<main class="stack-lg">' +
       (h.profile.status === 'SUSPENDED' ? '<div class="alert warn">' + T.t('s.suspended') + '</div>' : '') +
       (h.profile.needsPhone ? '<div class="alert warn">' + T.t('s.needs_phone') + '</div>' : '') +
+      packageNotices(h) +
       weekBanner(h) +
       '<div class="stack side">' + main + (others ? '<div class="panel stack">' + others + '</div>' : '') + '</div>' +
       '<section id="tab-body"></section></main>' +
@@ -90,6 +102,7 @@
     T.$('#logout', root).onclick = T.logout;
     T.$$('.tab', root).forEach(function (b) { b.onclick = function () { st.tab = b.getAttribute('data-tab'); st.sel = {}; frame(root, {}); }; });
     T.$('#ab-go', root).onclick = function () { submitBooking(root); };
+    T.$$('[data-renew]', root).forEach(function (b) { b.onclick = function () { st.tab = 'account'; st.sel = {}; frame(root, { renew: true }); }; });
     var wb = T.$('#wb-book', root), ws = T.$('#wb-seen', root);
     if (wb) wb.onclick = function () { st.tab = 'book'; st.sel = {}; frame(root, {}); };
     if (ws) ws.onclick = function () { try { T.store.shared.set(WB_KEY, h.weekBanner.week); } catch (e) { } var x = T.$('#week-banner', root); if (x) x.hidden = true; };

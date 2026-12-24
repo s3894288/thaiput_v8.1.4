@@ -1,5 +1,5 @@
 {
- "version": "8.1.11",
+ "version": "8.1.12",
  "config": {
   "ADMIN_EMAIL": "admin@thaiput.vn",
   "ADMIN_JOIN_MEET": true,
@@ -43,6 +43,7 @@
   "COMP_TRIAL_MAX_DAYS": 3,
   "DIGEST_HOUR": 21,
   "DIGEST_NOON_HOUR": 12,
+  "DIGEST_ROUTINE_EVENTS": "BOOKED,RESULT_COMPLETED,AUTO_COMPLETED,PACKAGE_STATUS,CALENDAR_NIGHTLY,RELEASE_NOTES",
   "EXPIRY_NOTICE_DAYS": 3,
   "EXPORT_FOLDER_ID": "",
   "GOOGLE_LOGIN_ROLES": "ADMIN",
@@ -51,6 +52,7 @@
   "LESSON_CALENDAR_ID": "",
   "LOGIN_LINK_COOLDOWN_MINUTES": 60,
   "LOG_KEEP_DAYS": 60,
+  "LOW_SESSIONS_NOTICE": 2,
   "MAIL_DAILY_CAP": 100,
   "MAIL_FROM_ADDRESS": "",
   "MAIL_FROM_NAME": "thaiput",
@@ -745,6 +747,7 @@
   "r.OUT_OF_RANGE": "2a7688aef2",
   "r.PACKAGE_BROKEN": "7ab24dac7a",
   "r.PACKAGE_CONTACT": "a873573936",
+  "r.PACKAGE_PRICE_BAD": "1b64317749",
   "r.RATE_LIMITED": "bff2191435",
   "r.REG_RATE_LIMITED": "f24cdb40a5",
   "r.SERVER_ERROR": "32e594b7dd",
@@ -798,6 +801,12 @@
   "s.nav_aria": "10b4e3bf0a",
   "s.needs_phone": "6b6675ab53",
   "s.no_package": "90cc64a140",
+  "s.notice_btn": "261077f2fe",
+  "s.notice_expiry": "b79c14e872",
+  "s.notice_left": "9bdd21a91a",
+  "s.notice_title": "369f99c7a5",
+  "s.notice_today": "ae674060c5",
+  "s.notice_used": "9576b8602c",
   "s.pass_daily": "46606532b3",
   "s.pass_from": "f809eb0769",
   "s.pass_inactive": "365658f3d8",
@@ -882,10 +891,13 @@
   "t.meet_pending_at": "14ef64416f",
   "t.nav_aria": "10b4e3bf0a",
   "t.next_week": "7c95a5d918",
+  "t.not_done_note": "2eab967699",
+  "t.not_done_title": "4fccb96941",
   "t.open_meet": "e611e50779",
   "t.overdue": "a297996616",
   "t.overdue_go": "e4b20bf999",
   "t.overdue_top": "fc86651e13",
+  "t.pending_cancel_note": "fca89f21df",
   "t.res_absent": "f1cf6fef49",
   "t.res_completed": "566b5a4bd4",
   "t.res_saved": "98109d1f4b",
@@ -918,6 +930,7 @@
   "t.tab_confirm": "87cda59455",
   "t.tab_schedule": "bcd387ea71",
   "t.this_week": "b613d24d71",
+  "t.todo_top": "2597cd87a1",
   "t.upcoming": "72e76ddcd5",
   "t.upcoming_empty": "4586e0aea4"
  },
@@ -934,6 +947,8 @@
   "CANCEL_TUTOR": "9643cdc3cc",
   "COMP_EXTENDED": "5a660f8827",
   "EXPIRY_SOON": "91817cfc47",
+  "LESSONS_LOW": "00ed28a5ef",
+  "LESSONS_LOW_EXPIRY": "75560f7dd8",
   "LOGIN_LINK": "65f748bc1f",
   "MAIL_TEST": "9416d96721",
   "MARKETING_FOOTER": "9973364413",
@@ -951,6 +966,9 @@
   "TUTOR_DECISION_REJECTED": "19fe0d714b",
   "TUTOR_NEW": "bfbc7db2e5",
   "TUTOR_REMIND": "3cef632eda",
+  "TUTOR_RESULT_BOTH": "968e02c2f7",
+  "TUTOR_RESULT_DUE": "3a2277f84a",
+  "TUTOR_RESULT_EXPIRED": "25a51ea70c",
   "TUTOR_SLOTS_CHANGED": "05d5e0309e",
   "WELCOME": "61dd76fbfb"
  },
@@ -1070,7 +1088,9 @@
    "comp_days",
    "comp_gap",
    "result_notice_at",
-   "admin_done_at"
+   "admin_done_at",
+   "result_mail_at",
+   "unpaid_mail_at"
   ],
   "CONFIG": [
    "key",
@@ -1227,7 +1247,8 @@
    "start_locked_at",
    "start_booking_id",
    "comp_days",
-   "comp_days_admin"
+   "comp_days_admin",
+   "low_notice_at"
   ],
   "USERS": [
    "user_id",

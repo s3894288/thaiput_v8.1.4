@@ -2284,6 +2284,69 @@ t('U85', '8.1.11 F6, F8, V2, V3: hộp thao tác có ô ghi chú gửi vào admi
   p.clean();
 });
 
+t('U86', '8.1.12 D3: khung nhắc gói đầu cổng học viên (còn mấy lượt, hết hạn ngày nào, nút gia hạn) ở điện thoại và máy tính, vi và en; mất khi đã mua gói tiếp', async () => {
+  for (const wide of [false, true]) {
+    const c = mk();
+    c.api.withLock_(() => c.api.table_('STUDENT_PACKAGES').update(c.api.table_('STUDENT_PACKAGES').byId('SP00001'), { status: 'ACTIVE', start_date: new Date(2026, 9, 8), end_date: new Date(2026, 9, 14), start_source: 'FIXED' }));
+    c.api.clearDbCache_();
+    c.book('S001', [['2026-10-13', '19:00']]);
+    const { session } = await uiLogin(c, 'S001');
+    const p = open(c, { page: 'student' }, { session, wide });
+    await p.flush(80);
+    assert.strictEqual(p.$$('.pkg-notice').length, 1);
+    assert.ok(/Còn 1 trên 2 lượt chưa đặt\./.test(p.text('.pkg-notice')) && /Hết hạn ngày 14\/10\/2026, còn 2 ngày\./.test(p.text('.pkg-notice')), p.text('.pkg-notice'));
+    p.click('[data-langsw]'); await p.flush(40);
+    assert.ok(/Lessons left to book: 1 of 2\./.test(p.text('.pkg-notice')) && /Ends on 14\/10\/2026\. Days left: 2\./.test(p.text('.pkg-notice')), p.text('.pkg-notice'));
+    p.click('.pkg-notice [data-renew]'); await p.flush(60);
+    assert.ok(p.$('#renew') && p.$('.tab[data-tab="account"].on'), 'nút gia hạn mở form gia hạn');
+    c.putRows('STUDENT_PACKAGES', [{ sp_id: 'SP70001', student_id: 'S001', package_code: 'PASS_1M', status: 'INACTIVE', start_source: 'NEXT', purchased_at: new Date(2026, 9, 12, 11) }]);
+    const q = open(c, { page: 'student' }, { session, wide });
+    await q.flush(80);
+    assert.strictEqual(q.$$('.pkg-notice').length, 0);
+    p.clean(); q.clean();
+  }
+});
+
+t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm trên tab), đỏ sau 24 giờ kèm mốc giờ, đang xin huỷ thì không doạ mất lương, và danh sách buổi vừa không lương kèm Zalo; vi, en, hai cỡ màn hình', async () => {
+  for (const wide of [false, true]) {
+    const c = mk();
+    c.onlyOpen('2026-10-13', '19:00', ['T001']); c.onlyOpen('2026-10-13', '20:00', ['T001']);
+    const [a] = c.book('S003', [['2026-10-13', '19:00']]), [b] = c.book('S005', [['2026-10-13', '20:00']]);
+    const { session } = await uiLogin(c, 'T001');
+    const see = async () => { const p = open(c, { page: 'tutor' }, { session, wide }); await p.flush(80); return p; };
+    c.at('2026-10-13 21:00');
+    let p = await see();
+    assert.ok(/Lessons finished without a result: 2\..*within 24 hours/.test(p.text('#todo-top')) && !p.$('#overdue-top') && !p.$('#not-done'), p.text('#todo-top'));
+    assert.strictEqual(p.text('.tab[data-tab="confirm"] .count'), '2');
+    p.click('#go-todo'); await p.flush(30);
+    assert.ok(p.$('[data-res]'), 'nút mở tab Cần xác nhận');
+    p.clean();
+    c.at('2026-10-14 21:00'); c.api.hourlyJob(); c.api.clearDbCache_();
+    p = await see();
+    assert.ok(p.$('#overdue-top') && !p.$('#todo-top'));
+    p.click('#go-confirm'); await p.flush(30);
+    assert.ok(/15\/10\/2026 21:00/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
+    p.click('[data-langsw]'); await p.flush(40);
+    assert.ok(/15\/10\/2026 21:00.*không tính lương/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
+    p.clean();
+    c.setSlot('T001', '2026-10-13', '19:00', 'CANCEL_PENDING'); c.api.clearDbCache_();
+    p = await see();
+    p.click('.tab[data-tab="confirm"]'); await p.flush(40);
+    assert.strictEqual(p.$$('.alert.bad.overdue').length, 1);
+    assert.ok(/đang xin huỷ|asked to cancel/.test(p.text('#tab-body')));
+    p.clean();
+    c.setSlot('T001', '2026-10-13', '19:00', 'OPEN'); c.api.clearDbCache_();
+    c.at('2026-10-15 22:00'); c.api.hourlyJob(); c.api.clearDbCache_();
+    p = await see();
+    assert.ok(p.$('#not-done') && p.text('#not-done').indexOf(a.bookingId) !== -1 && p.text('#not-done').indexOf(b.bookingId) !== -1, p.text('#tab-body').substring(0, 300));
+    assert.ok(p.$('#not-done a[href*="zalo.me"]'), 'cách liên hệ admin');
+    assert.ok(/Not paid in the last 7 days|Không tính lương trong 7 ngày qua/.test(p.text('#not-done h3')));
+    p.click('.tab[data-tab="confirm"]'); await p.flush(40);
+    assert.ok(p.$('#not-done'), 'cũng ở tab Cần xác nhận');
+    p.clean();
+  }
+});
+
 module.exports = { run };
 if (require.main === module) {
   run().then(r => { r.forEach(x => console.log((x.ok ? 'ĐẠT  ' : 'TRƯỢT ') + x.id + ' ' + x.title + (x.ok ? '' : '\n      ' + x.err))); process.exit(r.every(x => x.ok) ? 0 : 1); });

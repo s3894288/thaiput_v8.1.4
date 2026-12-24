@@ -82,6 +82,64 @@ function resultOverdueInLock_(now, allowExpire) {
   return done.length;
 }
 
+/** Thư "không tính lương" chỉ cho buổi vừa chuyển trong khoảng này (nâng cấp không dồn thư cho buổi cũ). */
+var UNPAID_MAIL_MAX_HOURS_ = 48;
+/**
+ * 8.1.12 (D20): sau resultOverdueInLock_. Buổi quá RESULT_NOTICE_AFTER_HOURS chưa có kết quả: nhắc tutor kèm giờ thật sẽ chuyển
+ * (resultDeadlineInfo_). Buổi SYSTEM vừa chuyển Không hoàn thành: báo không tính lương. Mỗi tutor một thư mỗi lượt. Không nhắc khi
+ * đang bảo trì (tutor không chọn được, mốc còn dời), khi còn yêu cầu huỷ treo (tutor không chọn được), tutor đã khoá, hay khi
+ * PAYROLL_STATUSES vẫn tính lương buổi Không hoàn thành (câu trong thư sẽ sai). Đánh dấu trong khoá, gửi sau khi nhả khoá; gửi hỏng
+ * thì bỏ dấu để giờ sau gửi lại. Trả số buổi đưa vào thư.
+ */
+function tutorResultMailInLock_(now) {
+  var t = table_('BOOKINGS');
+  if (!('result_mail_at' in t.colIndex) || !('unpaid_mail_at' in t.colIndex)) return 0;   // chưa chạy menu 1: không chống trùng được
+  var active = {};
+  ['TUTOR_RESULT_DUE', 'TUTOR_RESULT_EXPIRED', 'TUTOR_RESULT_BOTH'].forEach(function (k) { var tpl = emailTemplate_(k); active[k] = !!tpl && tpl.active; });
+  var unpaid = cfgList_('PAYROLL_STATUSES').indexOf(BOOKING_STATUS.NOT_COMPLETED) === -1, open = maintMode_() === 'OFF', per = {}, n = 0;
+  var of = function (b) { return per[b.tutor_id] || (per[b.tutor_id] = { due: [], expired: [] }); };
+  t.all().forEach(function (b) {
+    if (!(b.date instanceof Date) || !unpaid) return;
+    if (b.status === BOOKING_STATUS.CONFIRMED && !b.result_mail_at && open) {
+      var info = resultDeadlineInfo_(b, now);
+      if (!info.overdue || !(info.expireAt > now)) return;
+      var av = availRow_(b.tutor_id, b.date, b.slot);
+      if (!av || av.status !== AVAIL_STATUS.CANCEL_PENDING) of(b).due.push({ booking: b, expireAt: info.expireAt });
+    } else if (b.status === BOOKING_STATUS.NOT_COMPLETED && b.result_by === 'SYSTEM' && !b.unpaid_mail_at && b.result_at &&
+      now.getTime() - new Date(b.result_at).getTime() < UNPAID_MAIL_MAX_HOURS_ * 3600000) {
+      of(b).expired.push({ booking: b });
+    }
+  });
+  var jobs = [];
+  Object.keys(per).forEach(function (tid) {
+    var tutor = userById_(tid), x = per[tid];
+    if (!tutor || tutor.status === USER_STATUS.DISABLED || !tutor.email) return;
+    var key = x.due.length && x.expired.length ? 'TUTOR_RESULT_BOTH' : x.due.length ? 'TUTOR_RESULT_DUE' : 'TUTOR_RESULT_EXPIRED';
+    if (!active[key]) return;   // admin tắt mẫu: thôi nhắc, không thử lại mỗi giờ
+    x.due.concat(x.expired).forEach(function (it) { var s = userById_(it.booking.student_id); it.student = s ? s.name : it.booking.student_id; });
+    x.due.forEach(function (it) { t.update(it.booking, { result_mail_at: now }); });
+    x.expired.forEach(function (it) { t.update(it.booking, { unpaid_mail_at: now }); });
+    n += x.due.length + x.expired.length;
+    jobs.push({ tutor: tutor, due: x.due, expired: x.expired });
+  });
+  if (jobs.length) afterLock_(function () {
+    var failed = [];
+    jobs.forEach(function (j) {
+      var ok = false;
+      try { ok = mailTutorResults_(j.tutor, j.due, j.expired); } catch (e) { afterLockError_(e); }
+      if (!ok) failed.push(j);
+    });
+    if (failed.length) deferWrite_(function () {
+      var tb = table_('BOOKINGS');
+      failed.forEach(function (j) {
+        j.due.forEach(function (it) { var r = tb.byId(it.booking.booking_id); if (r) tb.update(r, { result_mail_at: '' }); });
+        j.expired.forEach(function (it) { var r = tb.byId(it.booking.booking_id); if (r) tb.update(r, { unpaid_mail_at: '' }); });
+      });
+    });
+  });
+  return n;
+}
+
 /** Hạn xác nhận của một buổi chưa có kết quả: { overdue, expireAt } để trang tutor, admin hiện (chunk 5J). */
 function resultDeadlineInfo_(b, now) {
   var H = 3600000, end = slotEnd_(b.date, b.slot).getTime(), notice = Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) * H;
@@ -116,14 +174,20 @@ function adminSetResult_(bookingId, actor, result) {
 
 /** Lịch dạy của chính tutor: sắp tới và chờ xác nhận. Chỉ tên, level, ghi chú học viên (câu 35). */
 function tutorScheduleFor_(tutorId) {
-  var now = getNow_(), out = { upcoming: [], toConfirm: [] };
-  table_('BOOKINGS').filter(function (b) { return b.tutor_id === tutorId && b.status === BOOKING_STATUS.CONFIRMED; })
+  var now = getNow_(), out = { upcoming: [], toConfirm: [], notDone: [] }, pay = cfgList_('PAYROLL_STATUSES'), week = now.getTime() - 7 * 86400000;
+  var mine = table_('BOOKINGS').filter(function (b) { return b.tutor_id === tutorId; });
+  // 8.1.12 (D20): buổi vừa thành Không hoàn thành trong 7 ngày (không lương), để tutor kịp báo admin.
+  mine.filter(function (b) { return b.status === BOOKING_STATUS.NOT_COMPLETED && b.result_at && new Date(b.result_at).getTime() >= week && !payUnits_(b, pay); })
+    .sort(function (a, b) { return slotStart_(b.date, b.slot) - slotStart_(a.date, a.slot); })
+    .forEach(function (b) { var s = userById_(b.student_id) || {}; out.notDone.push({ bookingId: b.booking_id, date: dateKey_(b.date), slot: b.slot, student: s.name || '' }); });
+  mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED; })
     .sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); })
     .forEach(function (b) {
       var s = userById_(b.student_id) || {};
       // Chunk 5J: quá hạn xác nhận thì tô đỏ, kèm giờ sẽ thành Không hoàn thành (chuỗi, không gửi Date ra trình duyệt).
       var dlInfo = slotStart_(b.date, b.slot) <= now ? resultDeadlineInfo_(b, now) : null;
-      var item = { bookingId: b.booking_id, date: dateKey_(b.date), label: fmtDayEn_(b.date), slot: b.slot, meetLink: b.meet_link, inviteWhen: calendarInviteWhen_(b, now),
+      var av = dlInfo ? availRow_(tutorId, b.date, b.slot) : null;
+      var item = { ended: !!dlInfo && slotEnd_(b.date, b.slot) <= now, pendingCancel: !!av && av.status === AVAIL_STATUS.CANCEL_PENDING, bookingId: b.booking_id, date: dateKey_(b.date), label: fmtDayEn_(b.date), slot: b.slot, meetLink: b.meet_link, inviteWhen: calendarInviteWhen_(b, now),
         overdue: !!(dlInfo && dlInfo.overdue), expireAt: dlInfo ? fmtDateTime_(dlInfo.expireAt) : '',
         student: { name: s.name || '', level: s.level || '', note: s.note || '' } };
       if (slotStart_(b.date, b.slot) <= now) out.toConfirm.push(item); else out.upcoming.push(item);

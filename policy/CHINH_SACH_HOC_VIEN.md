@@ -1,8 +1,10 @@
-# Chính sách học viên thaiput (BẢN NHÁP 24/12/2026, theo code 8.1.10)
+# Chính sách học viên thaiput (BẢN NHÁP 24/12/2026, theo code 8.1.12)
 
 *Trạng thái: nháp, chưa công bố. Mục đánh dấu **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md`. Số ngày, số giờ lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG hoặc tab PACKAGES; khi đổi phải cập nhật lại bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
 
 ## Thay đổi so với bản trước
+
+Bản theo code 8.1.12: mục 1 thêm phần **Nhắc khi gói sắp hết**. Quyền lợi và luật trừ buổi không đổi.
 
 Bản nháp 24/12 (code 8.1.10), so với bản nháp 02/11 lần 5 (code 8.1.4):
 * mục 1: thêm **Gói 10 buổi** và **Gói 20 buổi**, mỗi gói học trong 30 ngày; gói 2 tuần và gói 30 ngày không giới hạn buổi **không bán mới**, người đã mua giữ nguyên quyền lợi;
@@ -44,6 +46,12 @@ Gói **không bán mới**: Gói 2 tuần (14 ngày) và Gói 30 ngày, đều k
   * Ví dụ: gói 10 buổi hạn tới 02/02/2027, ngày 20/01/2027 đã dùng đủ 10 lượt. Buổi đầu đặt bằng gói 20 buổi là 22/01/2027 thì gói 20 buổi chạy từ **22/01/2027** đến **20/02/2027**.
   * Gói mới đang chờ thì chưa tính hạn. Luật tự kích hoạt sau 30 ngày chỉ đếm từ lúc gói mới thật sự dùng được: ngày buổi cuối của gói trước, hoặc ngày sau hạn của gói trước.
 * Nếu gói cũ được trả lại lượt (huỷ đúng hạn, được bù) khi gói mới **chưa** có buổi nào: gói mới quay về nối đuôi. Nếu gói mới **đã** có buổi: gói mới giữ nguyên ngày bắt đầu; lượt trả lại của gói cũ vẫn dùng được trong hạn gói cũ.
+
+### Nhắc khi gói sắp hết
+
+* Gói có số buổi còn **2 lượt chưa đặt** (Học thử: còn **1 lượt**), hoặc gói còn **3 ngày** trở xuống: trường gửi email và hiện khung nhắc trên trang học viên, kèm nút gia hạn. Mỗi lý do nhắc bằng email một lần cho mỗi gói; hạn gói được đẩy ra xa hơn 3 ngày (cộng ngày bù) thì tới mốc trường nhắc hạn lại theo ngày mới.
+* Đã mua sẵn gói tiếp theo, hoặc đang có đơn gia hạn chờ duyệt, thì không nhắc.
+* Email nhắc có thể không tới (thư rác, hết hạn mức gửi); hạn và số lượt trên trang học viên là căn cứ.
 
 ## 2. Đặt lịch
 

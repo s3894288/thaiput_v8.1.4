@@ -98,6 +98,8 @@ function approveRegistration_(regId, actor, loginUrlFn) {
     if (reg.processed_at) return { ok: true, already: true };
     var defs = pkgDefs_(), def = defs[reg.package_code], now = getNow_();
     if (!def) throw new Error('Gói không tồn tại: ' + reg.package_code);
+    // 8.1.12: giá ghi sai dạng thì không ghi khoản thu 0 đồng; admin sửa price_vnd rồi duyệt lại.
+    if (def.priceBad) return { ok: false, reason: REASONS.PACKAGE_PRICE_BAD };
     var users = table_('USERS'), user = userByEmail_(reg.email);
     if (!user) {
       user = users.insert({

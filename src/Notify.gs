@@ -231,9 +231,24 @@ function mailMorningReminder_(person, bookings, isTutor) {
     lessons_html_vi: lessonsHtml_(items, 'vi'), lessons_html_en: lessonsHtml_(items, 'en') }, { enFirst: isTutor, kind: isTutor ? 'MORNING_TUTOR' : 'MORNING_STUDENT', priority: 'low' });
 }
 
-function mailExpirySoon_(student, sp, def) {
-  return sendTpl_('EXPIRY_SOON', student.email, { name: student.name, package: def.name || def.code, package_en: def.name_en || def.name || def.code, end_date: fmtDate_(sp.end_date), renew_url: portalUrl_('renew') },
-    { kind: 'EXPIRY_SOON', priority: 'low' });
+/** 8.1.12 (D19): thư nhắc học viên. key: LESSONS_LOW, LESSONS_LOW_EXPIRY, hoặc EXPIRY_SOON (chỉ hạn, như cũ); n từ pkgNotice_. */
+function mailPackageNotice_(key, student, sp, def, n) {
+  return sendTpl_(key, student.email, { name: student.name, package: def.name || def.code, package_en: def.name_en || def.name || def.code, end_date: sp.end_date ? fmtDate_(sp.end_date) : '',
+    left: n.left, total: n.total, renew_url: portalUrl_('renew') }, { kind: key, priority: 'low' });
+}
+/** 8.1.12 (D20): một thư cho một tutor: due = [{ booking, student, expireAt }] cần ghi kết quả, expired = [{ booking, student }] vừa không lương. */
+function mailTutorResults_(tutor, due, expired) {
+  var key = due.length && expired.length ? 'TUTOR_RESULT_BOTH' : due.length ? 'TUTOR_RESULT_DUE' : 'TUTOR_RESULT_EXPIRED';
+  var items = function (list) {
+    return list.map(function (x) {
+      var head = esc_(x.student) + ' · ' + esc_(x.booking.booking_id), at = x.expireAt ? esc_(fmtDateTime_(x.expireAt)) : '';
+      return { booking: x.booking, vi: head + (at ? ' · <b>hạn ' + at + '</b>' : ''), en: head + (at ? ' · <b>deadline ' + at + '</b>' : '') };
+    });
+  };
+  var d = items(due), e = items(expired);
+  return sendTpl_(key, tutor.email, { name: tutor.name, count: due.length + expired.length, notice: cfg_('RESULT_NOTICE_AFTER_HOURS'),
+    lessons_html_vi: lessonsHtml_(d, 'vi'), lessons_html_en: lessonsHtml_(d, 'en'), expired_html_vi: lessonsHtml_(e, 'vi'), expired_html_en: lessonsHtml_(e, 'en'),
+    portal_url: portalUrl_('tutor'), zalo_url: cfg_('ADMIN_ZALO_URL') }, { enFirst: true, kind: key, priority: 'low' });
 }
 function mailTutorRemindAvailability_(tutor, weekStart, deadline) {
   var dl = deadline || tutorWeekDeadline_(weekStart);

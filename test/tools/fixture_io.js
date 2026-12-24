@@ -102,7 +102,7 @@ function restore(env, data) {
  * Các Script Property khác không giữ mốc dạng số (JSON, '1', mã file, ISO của SIM_NOW) nên không cần phân loại. Thêm khoá ghi mốc thời gian mới ở src/ thì thêm vào MỘT trong hai danh sách này.
  */
 const REAL_CLOCK_PROPS = [/^HB_[A-Za-z0-9_]+$/, /^BACKUP_OK_AT$/, /^MET_LAST$/, /^CAL_PAUSED_UNTIL$/, /^LOADTEST_UNTIL$/, /^MKT_RUN_.+$/];
-const SIM_CLOCK_PROPS = [/^TA_CONFIRM_.+$/, /^ARCH_CUTOFF_MAIN$/, /^ARCH_CUTOFF_MAIL$/, /^STUCK_.+$/, /^PKGMISS_.+$/, /^COMPBLK_.+$/, /^PKGOUT_.+$/, /^TRIALOVER_.+$/, /^TRIALLEFT_.+$/];
+const SIM_CLOCK_PROPS = [/^TA_CONFIRM_.+$/, /^ARCH_CUTOFF_MAIN$/, /^ARCH_CUTOFF_MAIL$/, /^STUCK_.+$/, /^PKGMISS_.+$/, /^COMPBLK_.+$/, /^PKGOUT_.+$/, /^TRIALOVER_.+$/, /^TRIALLEFT_.+$/, /^DIGEST_FLOOR$/, /^DIGEST_LOG_AT$/];
 const RC_MS_ = /^(1[5-9]\d{11})(?::.*)?$/;   // giá trị dạng mốc: mili giây Unix 13 chữ số (2017 đến 2033), có thể kèm ":chuỗi"
 const isReal_ = (k) => REAL_CLOCK_PROPS.some(r => r.test(k));
 const isSim_ = (k) => SIM_CLOCK_PROPS.some(r => r.test(k));

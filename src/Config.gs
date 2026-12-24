@@ -14,7 +14,7 @@
  */
 
 var APP = {
-  VERSION: '8.1.11',
+  VERSION: '8.1.12',
   VERSION_DATE: '24/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
@@ -123,6 +123,9 @@ var DEFAULTS_ = {
   REMINDER_BEFORE_MINUTES: 60,
   REMINDER_WINDOW_MINUTES: 15,
   EXPIRY_NOTICE_DAYS: 3,
+  // 8.1.12 (D19): gói có số buổi còn từ ngần này lượt trở xuống thì nhắc học viên (email và trang), mỗi gói một lần; gói Trial: còn 1 lượt.
+  // -1 = không nhắc theo số lượt.
+  LOW_SESSIONS_NOTICE: 2,
   MAIL_FROM_NAME: 'thaiput',
   // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ), MAILAPP (dự phòng, dễ bị trả về) hoặc RESEND (chunk 5S, khoá ở
   // Script Property RESEND_API_KEY). Xem MailTransport.gs.
@@ -143,6 +146,9 @@ var DEFAULTS_ = {
   // email. Job chạy mỗi giờ nên thư đi trong khoảng một giờ sau mốc. Ghi -1 để tắt lượt đó; lượt còn lại gồm cả ngày.
   DIGEST_HOUR: 21,
   DIGEST_NOON_HOUR: 12,
+  // 8.1.12 (D16): loại thông báo là việc thường, email tổng hợp chỉ đếm gộp và một mình không gửi (mức Khẩn, Cần xử lý luôn được liệt kê).
+  // Ghi - để không có việc thường nào. Phải khớp DIGEST_ROUTINE_DEFAULT_ (Digest.gs).
+  DIGEST_ROUTINE_EVENTS: 'BOOKED,RESULT_COMPLETED,AUTO_COMPLETED,PACKAGE_STATUS,CALENDAR_NIGHTLY,RELEASE_NOTES',
   // TRUE: thêm email admin (ADMIN_EMAIL) làm khách của mọi buổi học, không gửi thư mời, để admin vào được mọi phòng Meet.
   ADMIN_JOIN_MEET: true,
 
@@ -248,6 +254,7 @@ var REASONS = {
   TRIAL_USED: 'TRIAL_USED',
   PACKAGE_CONTACT: 'PACKAGE_CONTACT',
   PACKAGE_BROKEN: 'PACKAGE_BROKEN',
+  PACKAGE_PRICE_BAD: 'PACKAGE_PRICE_BAD',
   MISSING_SCREENSHOT: 'MISSING_SCREENSHOT',
   MISSING_CONSENT: 'MISSING_CONSENT',
   INVALID_INPUT: 'INVALID_INPUT',
@@ -298,6 +305,7 @@ var REASON_TEXT_VI = {
   TRIAL_USED: 'Mỗi email chỉ dùng Trial 1 lần.',
   PACKAGE_CONTACT: 'Gói này đăng ký qua Zalo admin, không đăng ký trên web.',
   PACKAGE_BROKEN: 'Gói này đang được cập nhật, tạm chưa đăng ký được. Nhắn Zalo admin hoặc chọn gói khác.',
+  PACKAGE_PRICE_BAD: 'Giá gói ở tab PACKAGES (cột price_vnd) đang ghi sai dạng: sửa ô đó rồi duyệt lại.',
   MISSING_SCREENSHOT: 'Vui lòng tải ảnh chụp chuyển khoản.',
   MISSING_CONSENT: 'Vui lòng đồng ý chính sách xử lý dữ liệu cá nhân.',
   INVALID_INPUT: 'Thông tin chưa hợp lệ, vui lòng kiểm tra lại.',
