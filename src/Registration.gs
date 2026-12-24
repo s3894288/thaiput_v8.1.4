@@ -6,7 +6,7 @@
  * Thanh toán hoàn toàn bên ngoài; hệ thống chỉ lưu ảnh và số tiền theo bảng giá.
  */
 
-var PKG_SHORT_ = { TRIAL: 'TR', PASS_2W: '2W', PASS_1M: '1M' };
+var PKG_SHORT_ = { TRIAL: 'TR', PASS_2W: '2W', PASS_1M: '1M', PASS_10: '10B', PASS_20: '20B' };
 var MAX_UPLOAD_BYTES_ = 6 * 1024 * 1024;
 
 function isEmail_(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || '').trim()); }
@@ -121,7 +121,9 @@ function approveRegistration_(regId, actor, loginUrlFn) {
       amount_vnd: def.price_vnd, screenshot_url: reg.screenshot_url, reg_id: regId, recorded_by: actor
     });
     table_('REGISTRATIONS').update(reg, { admin_action: ADMIN_DECISION.APPROVE, processed_at: now, processed_by: actor });
-    logActivity_(actor, 'REG_APPROVED', 'REGISTRATION', regId, { user: user.user_id, sp: sp.sp_id, status: plan.status });
+    // Chunk 5S: gói trước đã hết lượt thì gói mới dùng được ngay, không nằm chờ.
+    pkgChainSync_(user.user_id, actor);
+    logActivity_(actor, 'REG_APPROVED', 'REGISTRATION', regId, { user: user.user_id, sp: sp.sp_id, status: sp.status });
     // Mặc định dùng link đăng nhập thật (Auth.gs); test có thể truyền hàm khác.
     var url = typeof loginUrlFn === 'function' ? loginUrlFn(user) : createLoginLinkInLock_(user);
     mailWelcome_(user, def, url);

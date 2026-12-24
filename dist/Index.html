@@ -223,6 +223,7 @@ input.invalid, select.invalid { border-color: var(--bad); background: color-mix(
 .chip.blocked, .chip.blocked:disabled { background: var(--blush); border-color: transparent; color: var(--bad); opacity: 1; text-decoration: line-through; }
 .chip.booked { background: var(--mint); border-color: transparent; color: var(--ok); box-shadow: inset 0 -3px 0 var(--ok); }
 .chip.dirty { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--lavender-strong); }
+.chip.failed { outline: 3px solid var(--bad); outline-offset: 1px; }
 .chip:disabled { opacity: 1; color: var(--muted); cursor: not-allowed; }
 .chip.on:disabled { background: #4b4b48; border-color: #4b4b48; color: #ffffff; }
 .chip.booked:disabled { background: var(--mint); color: var(--ok); }
@@ -609,9 +610,9 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
   //   Lượt ghi khác: chỉ thử lại khi máy chủ báo bận (máy chủ báo bận nghĩa là chưa ghi gì).
   //   Chờ tăng dần cộng ngẫu nhiên, để nhiều người cùng thử lại không dồn vào cùng một giây.
   var READ_APIS = { apiPublicInfo: 1, apiBankQr: 1, apiStudentHome: 1, apiStudentSlots: 1, apiTutorHome: 1, apiTutorAvailability: 1, apiTutorStats: 1,
-    apiAdminHome: 1, apiAdminNotifications: 1, apiAdminPeople: 1, apiAdminPerson: 1, apiAdminBooking: 1, apiAdminSlots: 1, apiAdminLog: 1, apiAdminLessons: 1, apiAdminLogEntry: 1 };
+    apiAdminHome: 1, apiAdminNotifications: 1, apiAdminPeople: 1, apiAdminPerson: 1, apiAdminBooking: 1, apiAdminSlots: 1, apiAdminLog: 1, apiAdminLessons: 1, apiAdminLogEntry: 1, apiAdminTutorSlots: 1 };
   var RID_APIS = { apiStudentBook: 1, apiStudentCancel: 1, apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1,
-    apiAdminBook: 1, apiAdminCancel: 1, apiExchangeToken: 1, apiGoogleExchange: 1 };
+    apiAdminBook: 1, apiAdminCancel: 1, apiAdminSetTutorSlots: 1, apiExchangeToken: 1, apiGoogleExchange: 1 };
   T.retryDelays = window.__TP_RETRY_DELAYS || [600, 1200, 2400, 4800, 8000, 10000, 10000, 12000];   // test đặt 0 để khỏi chờ thật
   T.retryJitter = window.__TP_RETRY_DELAYS ? 0 : 400;
   T.rid = function () { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 8); };
@@ -980,7 +981,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
 
   function pkgMeta(p) {
     if (p.code === 'TRIAL') return T.t('h.pkg_trial', { n: p.sessions, d: p.days });
-    if (p.type === 'DAYS') return T.t('h.pkg_days', { d: p.days });
+    if (p.type === 'DAYS') return p.sessions ? T.t('h.pkg_days_count', { n: p.sessions, d: p.days }) : T.t('h.pkg_days', { d: p.days });
     return p.sessions ? T.t('h.pkg_sessions', { n: p.sessions }) : '';
   }
 
@@ -1303,7 +1304,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
   function passCard(p) {
     var pill = statusPill(p.status);
     var dates = p.start ? '<div class="dates"><span>' + T.t('s.pass_from') + ' <b>' + T.ddmmyyyy(p.start) + '</b></span><span>' + T.t('s.pass_to') + ' <b>' + T.ddmmyyyy(p.end) + '</b></span></div>'
-      : (p.status === 'INACTIVE' ? '<small>' + T.t('s.pass_inactive') + '</small>' : '');
+      : (p.status === 'INACTIVE' ? '<small>' + T.t(p.waitsFirst ? 's.pass_next' : 's.pass_inactive') + '</small>' : '');
     // Chunk 5M: ngày bắt đầu còn tạm tính; ngày bù đã cộng.
     if (p.start && p.startPending) dates += '<small class="pass-note">' + T.t('s.start_pending') + '</small>';
     if (p.end && p.compDays > 0) dates += '<small class="pass-note">' + T.t('s.comp_note', { days: p.compDays, end: T.ddmmyyyy(p.end) }) + '</small>';
@@ -1326,7 +1327,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
   function frame(root, opts) {
     var h = st.home, pkgs = h.packages.slice().sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ });
     var main = pkgs.length ? passCard(pkgs[0]) : '<div class="alert warn">' + T.t('s.no_package') + '</div>';
-    var others = pkgs.slice(1).map(function (p) { var pill = statusPill(p.status); return '<div class="spread"><span>' + T.esc(T.pkgName(p)) + (p.start ? ' · <span class="mono">' + T.t('s.range', { from: T.ddmm(p.start), to: T.ddmm(p.end) }) + '</span>' : '') + '</span><span class="pill ' + pill[1] + '">' + pill[0] + '</span></div>'; }).join('');
+    var others = pkgs.slice(1).map(function (p) { var pill = statusPill(p.status); return '<div class="spread"><span>' + T.esc(T.pkgName(p)) + (p.start ? ' · <span class="mono">' + T.t('s.range', { from: T.ddmm(p.start), to: T.ddmm(p.end) }) + '</span>' : '') + (p.waitsFirst ? '<br><small>' + T.t('s.pass_next') + '</small>' : '') + '</span><span class="pill ' + pill[1] + '">' + pill[0] + '</span></div>'; }).join('');
     root.innerHTML = T.topbar('<span class="who">' + T.esc(h.profile.name) + '</span><button class="btn btn-ghost btn-sm" type="button" id="logout">' + T.t('s.logout') + '</button>') +
       '<main class="stack-lg">' +
       (h.profile.status === 'SUSPENDED' ? '<div class="alert warn">' + T.t('s.suspended') + '</div>' : '') +
@@ -1681,18 +1682,19 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     av.map = {}; av.items.forEach(function (it) { av.map[it.date + '|' + it.slot] = it; });
     var w = av.weeks[st.week] || av.weeks[0];
     var days = []; for (var i = 0; i < 7; i++) days.push(addDaysKey(w.monday, i));
+    st.locked = !!w.deadlinePassed;   // chunk 5S: tuần đã chốt: không thêm giờ, bỏ giờ là gửi yêu cầu cho admin
     body.innerHTML = '<div class="stack"><div class="spread"><h2>' + T.t('t.avail_title') + '</h2><div class="row">' +
       av.weeks.map(function (wk, i) { return '<button type="button" class="btn btn-sm ' + (i === st.week ? 'btn-primary' : 'btn-ghost') + '" data-week="' + i + '">' + T.t(i === 0 ? 't.this_week' : 't.next_week') + '</button>'; }).join('') + '</div></div>' +
-      '<p class="note">' + T.t('t.deadline', { week: T.ddmm(w.monday), deadline: T.esc(w.deadline) }) + T.t(w.deadlinePassed ? 't.deadline_passed' : 't.deadline_open') + '</p>' +
+      '<p class="' + (st.locked ? 'alert warn' : 'note') + '" id="deadline-note">' + T.t('t.deadline', { week: T.ddmm(w.monday), deadline: T.esc(w.deadline) }) + T.t(st.locked ? 't.deadline_locked' : 't.deadline_open') + '</p>' +
       legend() + '<div class="week-grid">' +
       days.map(function (k, i) {
         var past = k < now.key;
         return '<details class="day"' + (i < 2 && !past ? ' open' : '') + '><summary><b>' + dowOf(k) + ' ' + T.ddmm(k) + '</b><span class="muted" style="font-size:.82rem" data-count="' + k + '"></span></summary>' +
           '<div class="slots">' + av.slots.map(function (s) {
-            var key = k + '|' + s, dis = past || (k === now.key && s <= now.hm);
+            var key = k + '|' + s, dis = past || (k === now.key && s <= now.hm) || (st.locked && !av.map[key]);
             return '<button type="button" class="chip" data-key="' + key + '"' + (dis ? ' disabled' : '') + '>' + s + '</button>';
           }).join('') + '</div>' +
-          (past ? '' : '<div class="copy" style="padding:0 14px 14px"><button type="button" class="btn btn-ghost btn-sm" data-copy="' + k + '">' + T.t('t.copy_day') + '</button></div>') + '</details>';
+          (past || st.locked ? '' : '<div class="copy" style="padding:0 14px 14px"><button type="button" class="btn btn-ghost btn-sm" data-copy="' + k + '">' + T.t('t.copy_day') + '</button></div>') + '</details>';
       }).join('') + '</div></div>';
     if (T.wide()) T.$$('details.day', body).forEach(function (d) { d.open = true; });
     paint(body);
@@ -1723,8 +1725,9 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
   function tap(key, body, root) {
     var cur = stateOf(key);
     if (cur === 'blocked') { T.toast(T.t('t.blocked')); return; }
-    if (cur === 'booked' && !(key in st.dirty)) {
-      T.sheet('<h2>' + T.t('t.cancel_q', { slot: T.esc(key.replace('|', ' ')) }) + '</h2><p class="muted">' + T.t('t.cancel_note') + '</p>',
+    // Bỏ giờ thành yêu cầu chờ duyệt (đã có học viên, hoặc tuần đã chốt): hỏi lại trước, nhắc luật lương.
+    if ((cur === 'booked' || (cur === 'on' && st.locked)) && !(key in st.dirty)) {
+      T.sheet('<h2>' + T.t('t.cancel_q', { slot: T.esc(key.replace('|', ' ')) }) + '</h2><p class="muted">' + T.t(cur === 'booked' ? 't.cancel_note' : 't.cancel_note_locked') + '</p><p class="alert warn">' + T.t('t.cancel_note_pay') + '</p>',
         [{ label: T.t('t.cancel_yes'), kind: 'danger', value: true }, { label: T.t('t.cancel_no'), value: false }]).then(function (yes) {
         if (yes) { st.dirty[key] = false; paint(body); updateBar(root); }
       });
@@ -1740,7 +1743,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     T.$$('.chip[data-key]', body).forEach(function (c) {
       var key = c.getAttribute('data-key'), s = stateOf(key), orig = st.av.map[key];
       c.className = 'chip' + (s === 'on' ? ' on' : s === 'booked' ? ' booked' : s === 'pending' ? ' pending' : s === 'blocked' ? ' blocked' : '') + (key in st.dirty ? ' dirty' : '');
-      if (orig && orig.booked && s === 'off') c.className = 'chip pending dirty';
+      if (orig && (orig.booked || st.locked) && s === 'off') c.className = 'chip pending dirty';
       c.setAttribute('aria-pressed', s === 'off' ? 'false' : 'true');
       var d = key.split('|')[0];
       if (s !== 'off' && s !== 'blocked') counts[d] = (counts[d] || 0) + 1;
@@ -1769,11 +1772,11 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
         if (r.uncertain) { st.dirty = {}; updateBar(root); drawAvail(T.$('#tab-body', root), root); }   // tải lại để thấy đúng đã lưu chưa
         return;
       }
-      var c = { OPEN: 0, CANCELLED: 0, CANCEL_PENDING: 0, bad: 0 };
-      r.data.forEach(function (x) { if (!x.ok) c.bad++; else if (c[x.state] !== undefined) c[x.state]++; });
+      var c = { OPEN: 0, CANCELLED: 0, CANCEL_PENDING: 0, locked: 0, bad: 0 };
+      r.data.forEach(function (x) { if (!x.ok) c[x.reason === 'TUTOR_WEEK_LOCKED' ? 'locked' : 'bad']++; else if (c[x.state] !== undefined) c[x.state]++; });
       T.sheet('<h2>' + T.t('t.saved') + '</h2><ul style="margin:0;padding-left:18px">' +
         (c.OPEN ? '<li>' + T.t('t.saved_open', { n: c.OPEN }) + '</li>' : '') + (c.CANCELLED ? '<li>' + T.t('t.saved_removed', { n: c.CANCELLED }) + '</li>' : '') +
-        (c.CANCEL_PENDING ? '<li>' + T.t('t.saved_pending', { n: c.CANCEL_PENDING }) + '</li>' : '') + (c.bad ? '<li>' + T.t('t.saved_bad', { n: c.bad }) + '</li>' : '') + '</ul>')
+        (c.CANCEL_PENDING ? '<li>' + T.t('t.saved_pending', { n: c.CANCEL_PENDING }) + '</li>' : '') + (c.locked ? '<li>' + T.t('t.saved_locked', { n: c.locked }) + '</li>' : '') + (c.bad ? '<li>' + T.t('t.saved_bad', { n: c.bad }) + '</li>' : '') + '</ul>')
         .then(function () { st.pre = null; st.dirty = {}; updateBar(root); drawAvail(T.$('#tab-body', root), root); });
     }).catch(function () { });
   }
@@ -2224,10 +2227,10 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
       html += '<section class="stack"><h3>' + T.esc(L('stats_title')) + '</h3>' + p.stats.map(function (m) {
         return '<div class="card spread wrap"><b class="mono">' + T.esc(m.month) + '</b><span>' + T.esc(L('stats_line', { done: m.completed, sa: m.studentAbsent, tp: m.techPaid, tu: m.techUnpaid, ta: m.tutorAbsent, confirm: m.toConfirm })) +
           ' · <b>' + T.esc(L('payable', { n: m.payable })) + '</b></span></div>';
-      }).join('') + '</section>';
+      }).join('') + '</section><section class="stack" id="tslots"></section>';
     } else {
       html += '<section class="stack"><h3>' + T.esc(L('packages_title')) + '</h3>' + (p.packages.length ? '<div class="card stack">' + p.packages.map(function (k) {
-        return '<div class="spread"><span>' + T.esc(pkgName(k)) + ' <small class="muted">' + T.esc(k.sp_id) + '</small></span><span class="mono">' + T.esc(pkgStatus(k.status)) +
+        return '<div class="spread"><span>' + T.esc(pkgName(k)) + ' <small class="muted">' + T.esc(k.sp_id) + '</small>' + (k.waitsFirst ? '<br><small class="muted">' + T.esc(L('pkg_next')) + '</small>' : '') + '</span><span class="mono">' + T.esc(pkgStatus(k.status)) +
           (k.start ? ' · ' + T.esc(L('range', { from: T.ddmm(k.start), to: T.ddmm(k.end) })) : '') + (k.sessionLimit ? ' · ' + T.esc(L('left_of', { n: k.sessionsLeft, total: k.sessionLimit })) : '') + '</span></div>';
       }).join('') + '</div>' : '<div class="panel">' + T.esc(L('no_pkg')) + '</div>') + '</section>';
     }
@@ -2238,6 +2241,7 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
         '<button class="btn btn-danger btn-sm" type="button" id="kick">' + T.esc(L('kick_btn', { name: p.name })) + '</button><small class="muted">' + T.esc(L('kick_note')) + '</small>' : '<div class="panel">' + T.esc(L('none')) + '</div>') + '</section></div>';
     body.innerHTML = html;
     T.$('#back', body).onclick = function () { backToList(root); };
+    if (tutor) drawSlots(body, p, v);
     var bf = T.$('#book-for', body); if (bf) bf.onclick = function () { openBookFor(root, p); };
     var kick = T.$('#kick', body);
     if (kick) kick.onclick = function () {
@@ -2248,6 +2252,110 @@ pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--s
     var again = function () { refreshCounts(root); if (current(v)) openPerson(root, p.id); };
     bindBookingButtons(body, root, again);
     var pn = T.$('#p-notifs', body); if (pn) bindNotifs(pn, root, p.notifications, function () { if (current(v)) openPerson(root, p.id); });
+  }
+
+  // ── Lịch dạy của một tutor (chunk 5S): admin mở, đóng giờ theo tuần, chọn nhiều ô rồi Lưu một lần ──
+  function addKey(key, n) { var p = key.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  /** Trạng thái một ô: off (trống), on (đang mở), booked (có học viên), pending (chờ duyệt huỷ), blocked (khoá). */
+  function slotState(s, key) {
+    if (key in s.dirty) return s.dirty[key] ? 'on' : 'off';
+    var it = s.map[key];
+    if (!it) return 'off';
+    return it.booked ? 'booked' : it.status === 'CANCEL_PENDING' ? 'pending' : it.status === 'BLOCKED' ? 'blocked' : 'on';
+  }
+  function slotLabel(key) { var p = key.split('|'); return T.day(p[0]) + ' ' + p[1]; }
+  function drawSlots(body, p, v) {
+    var box = T.$('#tslots', body); if (!box) return;
+    var s = v.slots || (v.slots = { res: null, loading: false, week: 0, dirty: {}, fail: [], map: {} });
+    var head = '<h3>' + T.esc(L('slots_title')) + '</h3>';
+    if (!s.res) {
+      box.innerHTML = head + T.skeleton(2);
+      if (s.loading) return;
+      s.loading = true;
+      T.authed('apiAdminTutorSlots', p.id, '', 0).then(function (r) {
+        s.loading = false; s.res = r;
+        if (current(v)) drawSlots(T.$('#tab-body') || body, p, v);
+      }).catch(function () { });
+      return;
+    }
+    if (!s.res.ok) { box.innerHTML = head + alertBad(T.m(s.res) || s.res.message); return; }
+    var d = s.res.data, m = String(d.now).match(/(\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2})/) || [], today = m[3] + '-' + m[2] + '-' + m[1], hm = m[4] || '';
+    s.map = {}; d.items.forEach(function (it) { s.map[it.date + '|' + it.slot] = it; });
+    var weeks = []; for (var mon = d.from; mon <= d.last && weeks.length * 7 < d.days; mon = addKey(mon, 7)) weeks.push(mon);
+    if (s.week >= weeks.length) s.week = 0;
+    var days = []; for (var i = 0; i < 7; i++) days.push(addKey(weeks[s.week], i));
+    var legend = ['', ' on', ' booked', ' pending', ' blocked'];
+    box.innerHTML = head + '<p class="note">' + T.esc(L('slots_note')) + '</p>' + (d.active ? '' : alertBad(L('slots_inactive'))) +
+      '<div class="row">' + weeks.map(function (w, i) { return '<button type="button" class="btn btn-sm ' + (i === s.week ? 'btn-primary' : 'btn-ghost') + '" data-tsweek="' + i + '">' + T.esc(L('range', { from: T.ddmm(w), to: T.ddmm(addKey(w, 6)) })) + '</button>'; }).join('') + '</div>' +
+      '<div class="legend">' + L('slots_legend').split('|').map(function (x, i) { return '<span class="chip' + (legend[i] || '') + '" aria-hidden="true">' + T.esc(x.trim()) + '</span>'; }).join('') + '</div>' +
+      (s.fail.length ? '<div class="alert bad" id="ts-errors"><b>' + T.esc(L('slots_failed', { n: s.fail.length })) + '</b><ul style="margin:6px 0 0;padding-left:18px">' + s.fail.map(function (x) { return '<li>' + T.esc(slotLabel(x.date + '|' + x.slot)) + ': ' + T.esc(T.m(x) || x.reason) + (T.safeUrl(x.link) ? ' <a href="' + T.esc(T.safeUrl(x.link)) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
+      '<div class="week-grid">' + days.map(function (k, i) {
+        var past = k < today, far = k > d.last;
+        return '<details class="day"' + (!past && !far && (T.wide() || k === today || i === 0) ? ' open' : '') + '><summary><b>' + T.esc(T.dow(k, true)) + ' ' + T.ddmm(k) + '</b><span class="muted" style="font-size:.82rem" data-tscount="' + k + '"></span></summary><div class="slots">' +
+          d.slots.map(function (sl) {
+            var dis = past || far || (k === today && sl <= hm) || !d.active;
+            return '<button type="button" class="chip" data-tskey="' + k + '|' + sl + '"' + (dis ? ' disabled' : '') + '>' + sl + '</button>';
+          }).join('') + '</div></details>';
+      }).join('') + '</div>' +
+      '<div class="actionbar" id="actionbar" hidden><div class="inner"><span id="ts-n"></span><button class="btn btn-primary btn-sm" type="button" id="ts-go">' + T.esc(L('slots_save')) + '</button></div></div>';
+    if (T.wide()) T.$$('details.day', box).forEach(function (x) { x.open = true; });
+    paintSlots(box, s);
+    T.$$('[data-tsweek]', box).forEach(function (b) { b.onclick = function () { s.week = Number(b.getAttribute('data-tsweek')); drawSlots(body, p, v); }; });
+    T.$$('[data-tskey]', box).forEach(function (c) { c.onclick = function () { tapSlot(box, s, c.getAttribute('data-tskey')); }; });
+    T.$('#ts-go', box).onclick = function () { saveSlots(body, p, v); };
+  }
+  function paintSlots(box, s) {
+    var counts = {}, bad = {};
+    s.fail.forEach(function (x) { bad[x.date + '|' + x.slot] = true; });
+    T.$$('[data-tskey]', box).forEach(function (c) {
+      var key = c.getAttribute('data-tskey'), st0 = slotState(s, key);
+      c.className = 'chip' + (st0 === 'off' ? '' : ' ' + st0) + (key in s.dirty ? ' dirty' : '') + (bad[key] ? ' failed' : '');
+      c.setAttribute('aria-pressed', st0 === 'off' || st0 === 'blocked' ? 'false' : 'true');
+      var day = key.split('|')[0];
+      if (st0 !== 'off' && st0 !== 'blocked') counts[day] = (counts[day] || 0) + 1;
+    });
+    T.$$('[data-tscount]', box).forEach(function (el) { var n = counts[el.getAttribute('data-tscount')] || 0; el.textContent = n ? L('slots_count', { n: n }) : ''; });
+    var n = Object.keys(s.dirty).length;
+    T.$('#actionbar', box).hidden = !n;
+    T.$('#ts-n', box).textContent = L('slots_changes', { n: n });
+  }
+  function tapSlot(box, s, key) {
+    var it = s.map[key];
+    if (it && it.booked) { T.toast(L('slots_booked_hint')); return; }
+    if (it && it.status === 'CANCEL_PENDING') {
+      var link = T.safeUrl(it.link);
+      T.sheet('<h2>' + T.esc(slotLabel(key)) + '</h2><p>' + T.esc(L('slots_pending_hint')) + '</p>' + (link ? '<p><a class="btn btn-ghost btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a></p>' : ''), [{ label: L('close'), value: null }]);
+      return;
+    }
+    if (key in s.dirty) delete s.dirty[key];
+    else s.dirty[key] = !(it && it.status === 'OPEN');
+    paintSlots(box, s);
+  }
+  function saveSlots(body, p, v) {
+    var s = v.slots, keys = Object.keys(s.dirty).sort();
+    if (!keys.length) return;
+    var list = function (open, label) {
+      var ks = keys.filter(function (k) { return s.dirty[k] === open; });
+      return ks.length ? '<p><b>' + T.esc(L(label, { n: ks.length })) + '</b></p><ul style="margin:0;padding-left:18px">' + ks.map(function (k) { return '<li>' + T.esc(slotLabel(k)) + '</li>'; }).join('') + '</ul>' : '';
+    };
+    T.sheet('<h2>' + T.esc(L('slots_confirm', { name: p.name })) + '</h2>' + list(true, 'slots_open_n') + list(false, 'slots_close_n') + '<p class="muted">' + T.esc(L('slots_confirm_note')) + '</p>',
+      [{ label: L('slots_confirm_yes'), kind: 'primary', value: true }, { label: L('cancel'), value: false }]).then(function (yes) {
+      if (!yes || !current(v)) return;
+      var btn = T.$('#ts-go'); if (btn) btn.disabled = true;
+      var changes = keys.map(function (k) { var x = k.split('|'); return { date: x[0], slot: x[1], open: s.dirty[k] }; });
+      T.authed('apiAdminSetTutorSlots', p.id, changes).then(function (r) {
+        if (btn) btn.disabled = false;
+        if (!r.ok) {
+          T.toast(T.m(r) || r.message);
+          if (!r.uncertain) return;
+        } else {
+          s.fail = r.data.filter(function (x) { return !x.ok; });
+          T.toast(L('slots_saved', { n: r.data.length - s.fail.length }));
+        }
+        s.dirty = {}; s.res = null;   // đọc lại để hiện đúng tình trạng
+        if (current(v)) drawSlots(T.$('#tab-body') || body, p, v);
+      }).catch(function () { });
+    });
   }
 
   function bindBookingButtons(scope, root, reload) {

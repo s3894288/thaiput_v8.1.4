@@ -191,6 +191,83 @@ var RELEASE_NOTES_ = [
       { vi: 'Nếu đã sửa h.bank_note trong tab CONTENT thì chữ của bạn được giữ; muốn dùng chữ gốc mới thì xoá ô vi, en đó (hoặc dán chữ ở cột default_vi, default_en).', en: 'If you edited h.bank_note in the CONTENT tab your text is kept; to use the new default clear its vi and en cells (or paste the text from default_vi, default_en).' },
       { vi: 'Đọc tab RELEASE_LOG và email "Tóm tắt cập nhật" để xem mọi thay đổi từ bản bạn đang chạy; menu "Phát hành: xem thay đổi của bản này" hiện ghi chú của bản đang cài. Nếu hộp thoại menu 1 có dòng "CHÚ Ý QUAN TRỌNG" hoặc "CẢNH BÁO", hoặc dòng báo việc giao tóm tắt còn dở, thì đọc và làm theo dòng đó (giao dở: chạy lại menu 1 để giao nốt).', en: 'Read the RELEASE_LOG tab and the "update summary" email to see every change since the version you were running; the menu "Phát hành: xem thay đổi của bản này" shows the notes of the installed version. If the menu 1 dialog has a line starting "CHÚ Ý QUAN TRỌNG", "CẢNH BÁO" or "CÒN DỞ", read it and do what it says (CÒN DỞ: run menu 1 again to finish delivery).' }
     ]
+  },
+  { version: '8.1.10', date: '24/12/2026',
+    users: [
+      { vi: 'Hai gói mới: PASS_10 (10 buổi trong 30 ngày) và PASS_20 (20 buổi trong 30 ngày): đếm số buổi, chặn ngày bắt đầu và ngày hết hạn, mỗi ngày tối đa 1 buổi; huỷ đúng hạn được trả lượt, vắng và huỷ muộn trừ lượt. Gói 2 tuần, 1 tháng đã bán giữ nguyên luật cũ.', en: 'Two new packages: PASS_10 (10 lessons in 30 days) and PASS_20 (20 lessons in 30 days): lessons are counted, start and end dates are enforced, at most 1 lesson per day; an on time cancel returns the lesson, absence and late cancel use it. 2 week and 1 month passes already sold keep the old rules.' },
+      { vi: 'Gói 10, 20 buổi: mỗi buổi bù hợp lệ trả 1 lượt và cộng 3 ngày hạn, không giới hạn số lần (chỉ sau khi ngày bắt đầu đã khoá); gói đã hết hạn được bù thì mở lại chính gói đó (trong COMP_REOPEN_DAYS), kể cả khi gói sau đã chạy. Trial vẫn cộng 3 ngày một lần; gói không giới hạn buổi vẫn cộng 1 ngày.', en: 'Packages of 10 and 20: every valid compensation returns 1 lesson and adds 3 days, with no limit (only after the start date is locked); an expired package that is compensated reopens itself (within COMP_REOPEN_DAYS), even if the next package is already running. Trial still adds 3 days once; unlimited passes still add 1 day.' },
+      { vi: 'Gói mua thêm chạy ngay khi gói trước (Trial hoặc gói có số buổi) đã hết lượt, tính cả buổi đang giữ chỗ: ngày bắt đầu là ngày buổi đầu tiên đặt bằng gói mới. Gói trước còn lượt và còn hạn thì gói mới không chạy, kể cả khi gói trước chưa bắt đầu lúc mua: gói mới chờ, rồi nối sau ngày cuối gói trước; không tự kích hoạt theo lịch khi chưa tới lượt, 30 ngày đếm từ lúc thật sự dùng được. Gói trước được trả lượt khi gói mới chưa có buổi thì gói mới về chờ hoặc nối đuôi; đã có buổi thì gói mới giữ ngày, lượt trả lại của gói trước được dùng trước. Gói đang chờ từ trước được áp luật này ở lần đặt, huỷ hay job chạy tiếp theo (menu 1 không tự đổi).', en: 'A newly bought package starts as soon as the previous one (Trial or a counted package) has no lessons left, held bookings included: it starts on the date of the first lesson booked with it. While the previous package still has lessons and days the new one does not run, even if the previous one had not started at purchase: the new one waits, then queues after the last day of the previous one; it never auto activates before its turn, and the 30 days count from when it can really be used. If the previous package gets a lesson back while the new one has no booking, the new one goes back to waiting or queued; if it has a booking it keeps its dates and the returned lesson of the previous package is used first. Packages already waiting follow this rule at the next booking, cancellation or job run (menu 1 does not change them).' },
+      { vi: 'Buổi lỗi phía trường ghi sau khi gói đã hết hạn mà ngày bắt đầu chưa chốt (ví dụ buổi duy nhất của gói): hệ thống không tự mở lại, báo admin một lần cho buổi đó để cộng tay ở comp_days_admin.', en: 'A school fault lesson recorded after the package expired before its start date was fixed (for example the only lesson of the package): the package is not reopened automatically; admin is told once for that lesson and can add days in comp_days_admin.' },
+      { vi: 'Hạn chốt lịch tutor là 15:00 thứ Bảy trước tuần dạy. Sau hạn tutor không tự thêm giờ được; bỏ giờ thành yêu cầu chờ admin duyệt (rút lại được). Khi yêu cầu huỷ còn chờ, tutor chưa chọn được kết quả buổi đó; buổi đã có kết quả được tính lương thì không duyệt huỷ được.', en: 'The tutor availability deadline is Saturday 15:00 before the teaching week. After it tutors cannot add slots; removing one becomes a request for admin approval (it can be withdrawn). While a cancel request is pending the tutor cannot confirm that lesson; a lesson that already has a paid result cannot be approved for cancellation.' },
+      { vi: 'Trang quản trị, trang một tutor có mục Lịch dạy: admin mở, đóng giờ theo tuần, kể cả sau hạn, chỉ giờ chưa bắt đầu; giờ có học viên không đóng thẳng được; tutor nhận một email mỗi lần lưu.', en: 'Admin page, tutor view, new Teaching slots section: admin opens and closes slots week by week, also after the deadline, only slots not yet started; a slot with a student cannot be closed directly; the tutor gets one email per save.' },
+      { vi: 'Có thể gửi email qua Resend (MAIL_TRANSPORT = RESEND), mặc định tắt: chưa bật thì thư gửi y như trước. Resend hỏng thì thư tự gửi lại bằng đường Google. Bản này thêm quyền kết nối dịch vụ bên ngoài (script.external_request): Google hỏi cấp quyền lại, kể cả khi không bật Resend.', en: 'Email can now be sent through Resend (MAIL_TRANSPORT = RESEND), off by default: until enabled, mail is sent as before. If Resend fails the mail is resent through Google. This version adds the external service permission (script.external_request): Google asks you to authorize again, even if Resend is not enabled.' }
+    ],
+    config: [
+      { key: 'PKG_10_DAYS', kind: 'ADDED', value: '30', vi: 'Số ngày của gói PASS_10 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Days of package PASS_10 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
+      { key: 'PKG_10_SESSIONS', kind: 'ADDED', value: '10', vi: 'Số buổi của gói PASS_10 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Lessons of package PASS_10 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
+      { key: 'PKG_20_DAYS', kind: 'ADDED', value: '30', vi: 'Số ngày của gói PASS_20 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Days of package PASS_20 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
+      { key: 'PKG_20_SESSIONS', kind: 'ADDED', value: '20', vi: 'Số buổi của gói PASS_20 khi menu 1 gieo dòng gói (đã có dòng thì sửa ở tab PACKAGES).', en: 'Lessons of package PASS_20 when menu 1 seeds the row (edit the PACKAGES tab once the row exists).' },
+      { key: 'COMP_DAYS_COUNTED', kind: 'ADDED', value: '3', vi: 'Số ngày cộng cho mỗi buổi bù của gói có số buổi khác Trial (10, 20 buổi), không trần.', en: 'Days added for each compensated lesson of a counted package other than Trial (10, 20 lessons), with no cap.' },
+      { key: 'MAIL_FROM_ADDRESS', kind: 'ADDED', value: '', vi: 'Địa chỉ gửi khi MAIL_TRANSPORT = RESEND, thuộc tên miền đã xác minh ở Resend. Trống: menu 2 báo LỖI và thư đi đường Google. MAIL_TRANSPORT nay nhận thêm giá trị RESEND.', en: 'Sender address when MAIL_TRANSPORT = RESEND, on a domain verified at Resend. Empty: menu 2 reports an error and mail goes through Google. MAIL_TRANSPORT now also accepts RESEND.' },
+      { key: 'MAIL_DAILY_CAP', kind: 'ADDED', value: '100', vi: 'Số người nhận tối đa mỗi ngày qua Resend (100 theo gói miễn phí), 0 = không giới hạn. Không dùng cho đường Google.', en: 'Maximum recipients per day through Resend (100 for the free plan), 0 = no limit. Not used for the Google routes.' },
+      { key: 'TUTOR_DEADLINE_AT', kind: 'CHANGED', vi: 'Mặc định đổi từ SAT 22 sang SAT 15. Menu 1 đổi ô đúng một lần, chỉ khi ô còn đúng SAT 22; giá trị admin tự đặt được giữ.', en: 'Default changed from SAT 22 to SAT 15. Menu 1 changes the cell once, only if it still holds SAT 22; a value the admin chose is kept.' }
+    ],
+    content: [
+      { key: 'ad.act.AVAIL_ADMIN_OPEN', kind: 'ADDED', vi: 'Tên hành động nhật ký mới trên trang quản trị.', en: 'New log action name on the admin page.' },
+      { key: 'ad.act.AVAIL_ADMIN_CLOSE', kind: 'ADDED', vi: 'Tên hành động nhật ký mới trên trang quản trị.', en: 'New log action name on the admin page.' },
+      { key: 'ad.act.TUTOR_DEADLINE_MOVED', kind: 'ADDED', vi: 'Tên hành động nhật ký mới trên trang quản trị.', en: 'New log action name on the admin page.' },
+      { key: 'ad.slots_title', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_note', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_legend', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_inactive', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_count', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_changes', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_save', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_confirm', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_open_n', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_close_n', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_confirm_note', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_confirm_yes', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_saved', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_failed', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_booked_hint', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_pending_hint', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.slots_row', kind: 'ADDED', vi: 'Chữ của mục Lịch dạy ở trang một tutor (trang quản trị).', en: 'Text of the Teaching slots section of the tutor view (admin page).' },
+      { key: 'ad.pkg_next', kind: 'ADDED', vi: 'Dòng báo gói mua thêm bắt đầu từ buổi đầu tiên đặt bằng gói đó.', en: 'Line saying a newly bought package starts from the first lesson booked with it.' },
+      { key: 's.pass_next', kind: 'ADDED', vi: 'Dòng báo gói mua thêm bắt đầu từ buổi đầu tiên đặt bằng gói đó.', en: 'Line saying a newly bought package starts from the first lesson booked with it.' },
+      { key: 'h.pkg_days_count', kind: 'ADDED', vi: 'Mô tả gói theo ngày có số buổi ở form đăng ký.', en: 'Description of a counted package on the registration form.' },
+      { key: 't.deadline_locked', kind: 'ADDED', vi: 'Chữ trang tutor cho tuần đã chốt và cảnh báo lương.', en: 'Tutor page text for a locked week and the pay warning.' },
+      { key: 't.cancel_note_locked', kind: 'ADDED', vi: 'Chữ trang tutor cho tuần đã chốt và cảnh báo lương.', en: 'Tutor page text for a locked week and the pay warning.' },
+      { key: 't.cancel_note_pay', kind: 'ADDED', vi: 'Chữ trang tutor cho tuần đã chốt và cảnh báo lương.', en: 'Tutor page text for a locked week and the pay warning.' },
+      { key: 't.saved_locked', kind: 'ADDED', vi: 'Chữ trang tutor cho tuần đã chốt và cảnh báo lương.', en: 'Tutor page text for a locked week and the pay warning.' },
+      { key: 'r.TUTOR_WEEK_LOCKED', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 'r.CANCEL_UNDECIDED', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 'r.SLOT_HAS_STUDENT', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 'r.SLOT_CANCEL_PENDING', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 'r.TUTOR_INACTIVE', kind: 'ADDED', vi: 'Câu báo lỗi mới.', en: 'New error message.' },
+      { key: 't.deadline_passed', kind: 'REMOVED', vi: 'Không dùng nữa (thay bằng t.deadline_locked); dòng cũ trong tab CONTENT giữ nguyên, không có tác dụng.', en: 'No longer used (replaced by t.deadline_locked); the old row stays in the CONTENT tab and has no effect.' },
+      { key: 'ad.ev.TRIAL_OVER_LIMIT', kind: 'CHANGED', vi: 'Tên sự kiện không còn ghi riêng Trial (nay áp cả gói 10, 20 buổi). Ô chưa sửa được làm mới; ô admin đã sửa được giữ.', en: 'Event name no longer says Trial (it now covers the 10 and 20 lesson packages). Unedited cells are refreshed; edited cells are kept.' },
+      { key: 'ad.ev.TRIAL_LEFT_UNUSED', kind: 'CHANGED', vi: 'Tên sự kiện không còn ghi riêng Trial (nay áp cả gói 10, 20 buổi). Ô chưa sửa được làm mới; ô admin đã sửa được giữ.', en: 'Event name no longer says Trial (it now covers the 10 and 20 lesson packages). Unedited cells are refreshed; edited cells are kept.' }
+    ],
+    templates: [
+      { key: 'TUTOR_SLOTS_CHANGED', kind: 'ADDED', vi: 'Mẫu email mới gửi tutor một lần mỗi khi admin lưu thay đổi lịch dạy: liệt kê giờ mở và giờ đóng.', en: 'New email sent to a tutor once each time admin saves slot changes: lists opened and closed slots.' },
+      { key: 'TUTOR_REMIND', kind: 'CHANGED', vi: 'Câu về sau hạn đổi thành: không thêm giờ được nữa (chỉ admin mở thêm). Ô body còn chữ gốc cũ được nâng lên; ô admin đã sửa được giữ (kiểm lại để không còn câu "vẫn thêm giờ được").', en: 'The after deadline sentence now says slots can no longer be added (only admin can). Body cells still holding the old default are upgraded; edited cells are kept (check they no longer say you can still add).' }
+    ],
+    notify: [
+      { key: 'COMP_ON_EXPIRED', kind: 'CHANGED', vi: 'Ghi chú của luật nói cả buổi ghi sau khi gói hết hạn trước khi chốt ngày bắt đầu (chỉ dòng mới của file mới).', en: 'Rule note also covers a lesson recorded after a package expired before its start date was fixed (new files only).' },
+      { key: 'TRIAL_OVER_LIMIT', kind: 'CHANGED', vi: 'Ghi chú của luật nói cả gói 10, 20 buổi (chỉ dòng mới của file mới; dòng đã có không đổi).', en: 'Rule note now mentions the 10 and 20 lesson packages (new files only; existing rows unchanged).' },
+      { key: 'TRIAL_LEFT_UNUSED', kind: 'CHANGED', vi: 'Ghi chú của luật nói cả gói 10, 20 buổi (chỉ dòng mới của file mới; dòng đã có không đổi).', en: 'Rule note now mentions the 10 and 20 lesson packages (new files only; existing rows unchanged).' }
+    ],
+    data: [
+      { vi: 'PACKAGES: menu 1 chỉ thêm 2 dòng PASS_10, PASS_20 (giá 0, đang bán); không đổi dòng gói nào đã có. Không thêm tab hay cột.', en: 'PACKAGES: menu 1 only adds 2 rows PASS_10, PASS_20 (price 0, on sale); no existing package row changes. No new tab or column.' },
+      { vi: 'STUDENT_PACKAGES: cột start_source có thêm giá trị NEXT (gói mua sau đang chờ gói trước, hoặc được dùng sớm vì gói trước hết lượt). Không sửa tay.', en: 'STUDENT_PACKAGES: column start_source has a new value NEXT (a later package waiting for the earlier one, or usable early because the earlier one ran out). Do not edit by hand.' }
+    ],
+    admin: [
+      { vi: 'Ngay sau khi dán code: chạy menu 1 bằng tài khoản chủ hệ thống và chấp nhận quyền mới Google hỏi (kết nối dịch vụ bên ngoài), rồi mới Triển khai phiên bản web mới. Chưa cấp quyền thì trang web và job có thể ngừng chạy.', en: 'Right after pasting the code: run menu 1 with the owner account and accept the new permission Google asks for (connect to an external service), then deploy the new web version. Without it the web app and jobs may stop.' },
+      { vi: 'Sau menu 1: ghi giá price_vnd cho PASS_10, PASS_20 ở tab PACKAGES (giá 0 thì web chỉ hiện nút Zalo), rồi ghi FALSE ở cột active của PASS_2W, PASS_1M nếu không bán nữa.', en: 'After menu 1: enter price_vnd for PASS_10 and PASS_20 in the PACKAGES tab (price 0 shows only the Zalo button), then set active to FALSE for PASS_2W and PASS_1M if no longer sold.' },
+      { vi: 'Báo tutor hạn chốt mới 15:00 thứ Bảy và luật lương khi huỷ giờ có học viên. Triển khai phiên bản web mới sau menu 1.', en: 'Tell tutors the new Saturday 15:00 deadline and the pay rule for cancelling a booked slot. Deploy a new web version after menu 1.' },
+      { vi: 'Muốn bật Resend (không bắt buộc): xác minh tên miền ở resend.com, đặt Script Property RESEND_API_KEY, ghi MAIL_FROM_ADDRESS, đổi MAIL_TRANSPORT thành RESEND, chạy menu 2 và menu Email → Kiểm tra gửi email.', en: 'To enable Resend (optional): verify the domain at resend.com, set the script property RESEND_API_KEY, fill MAIL_FROM_ADDRESS, set MAIL_TRANSPORT to RESEND, run menu 2 and the mail test menu.' }
+    ]
   }
 ];
 
@@ -488,7 +565,12 @@ function releasePendingWrite_(rec, extra) {
 /** Đọc bản ghi (ghép lại mọi phần). Không có hoặc hỏng: null. Bản ghi dạng cũ { target, items } đọc như chưa niêm phong. */
 function releasePendingRead_() {
   var props = props_(), raw = props.getProperty('RELEASE_PENDING'), o = null;
-  if (!raw) { RELEASE_PARTS_SEEN_ = 0; return null; }
+  if (!raw) {
+    RELEASE_PARTS_SEEN_ = 0;
+    // Chunk 5S: bản ghi nhiều phần bị cắt giữa lúc xoá (khoá chính đã xoá, còn phần 2) thì dọn nốt phần mồ côi.
+    if (props.getProperty('RELEASE_PENDING_1') !== null) releasePendingClear_(true);
+    return null;
+  }
   try { o = JSON.parse(raw); } catch (e) { o = null; }
   if (!o || typeof o !== 'object' || !o.target) { RELEASE_PARTS_SEEN_ = 1; releasePendingClear_(true); return null; }
   var rec = releaseEmptyRecord_(), isItem = function (x) { return x && typeof x === 'object' && typeof x.kind === 'string'; };

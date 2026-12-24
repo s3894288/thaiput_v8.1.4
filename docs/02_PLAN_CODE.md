@@ -66,7 +66,7 @@ Hai file Sheets: **THAIPUT_DB** (dữ liệu thật) và **THAIPUT_DB_STAGING** 
 | Tab | Mỗi dòng là | Cột chính |
 |---|---|---|
 | `CONFIG` | một tham số | `key`, `value`, `note` (toàn bộ khoá ở file 01) |
-| `PACKAGES` | một loại gói | `code` (TRIAL, PASS_2W, PASS_1M, LEGACY), `name`, `type` (SESSIONS hoặc DAYS), `days`, `sessions`, `price_vnd`, `active` |
+| `PACKAGES` | một loại gói | `code` (TRIAL, PASS_2W, PASS_1M, PASS_10, PASS_20), `name`, `type` (SESSIONS hoặc DAYS), `days`, `sessions`, `price_vnd`, `active` |
 | `USERS` | một người dùng | `user_id` (S0001, T001, A01), `role` (STUDENT, TUTOR, ADMIN), `email` (khoá chính, viết thường), `name`, `phone` (chữ, dạng `+84912345678`), `contact_link` (công thức tạo link Zalo và gọi, chỉ admin thấy), `level`, `status` (ACTIVE, SUSPENDED, DISABLED), `note`, `created_at`, `last_login_at` |
 | `REGISTRATIONS` | một lần đăng ký hoặc gia hạn | `reg_id`, `created_at`, `email`, `name`, `phone`, `level_self`, `package_code`, `transfer_code`, `screenshot_url`, `consent`, `kind` (NEW, RENEW), `admin_action` (dropdown: Chờ duyệt, Duyệt, Từ chối), `processed_at`, `processed_by` |
 | `STUDENT_PACKAGES` | một gói của một học viên | `sp_id`, `student_id`, `package_code`, `status` (INACTIVE, ACTIVE, QUEUED, EXPIRED, SUSPENDED), `start_date`, `end_date`, `sessions_total`, `suspended_days`, `suspend_started_at`, `purchased_at`, `reg_id` |
@@ -93,16 +93,18 @@ Hai file Sheets: **THAIPUT_DB** (dữ liệu thật) và **THAIPUT_DB_STAGING** 
 
 ## 4. Luật nghiệp vụ viết thành hàm
 
+**Nếu mục này khác `docs/01_QUYET_DINH_50_CAU.md` (kể cả nhật ký thay đổi) thì file 01 thắng.** Phần lớn mục 4 viết ở giai đoạn v7; các dòng gói học và lịch tutor đã sửa theo bản 8.1.10.
+
 Toàn bộ luật nằm trong các hàm thuần (không đọc Sheets trực tiếp), nhận dữ liệu và trả kết quả. Nhờ vậy test được trên máy mà không cần Google.
 
 ### 4.1 Gói học (`Packages.gs`)
 1. `resolveActivePackage_(student, bookingDate, allPackages, allBookings)` trả gói dùng cho ngày đó, hoặc lý do từ chối: `NO_PACKAGE`, `SUSPENDED`, `EXPIRED`, `OUT_OF_RANGE`, `NO_SESSIONS`.
 2. Gói INACTIVE: buổi đặt đầu tiên quyết định `start_date` = ngày học của buổi **sớm nhất** đang còn hiệu lực. `end_date` = `start_date` cộng (số ngày gói trừ 1).
 3. Nếu buổi kích hoạt bị huỷ trước hạn: tính lại `start_date` theo buổi sớm nhất còn lại; không còn buổi nào thì gói trở về INACTIVE.
-4. Gói QUEUED (mua khi gói cũ còn hạn): `start_date` = ngày sau `end_date` của gói trước, cố định ngay lúc kích hoạt.
-5. Gói TRIAL: thêm điều kiện số buổi đang trừ < 2. Gói LEGACY: không có hạn, chỉ xét số buổi.
+4. Gói mua thêm: gói trước còn lượt và còn hạn thì gói sau chờ (chưa có ngày nếu gói trước chưa bắt đầu; QUEUED từ ngày sau `end_date` gói trước khi gói trước đã có ngày). Gói trước đã hết lượt thì gói sau chạy từ buổi đầu đặt bằng nó (`pkgChainPlan_`).
+5. Gói có số buổi (TRIAL, PASS_10, PASS_20): thêm điều kiện số buổi đang trừ nhỏ hơn số buổi của gói; gói theo ngày có hạn như mọi gói.
 6. Tạm khoá: khi mở khoá, cộng số ngày bị khoá vào `end_date`.
-7. Job hằng ngày: INACTIVE quá 30 ngày từ ngày mua thì Active từ hôm đó; gói qua `end_date` thì EXPIRED; gói QUEUED đến ngày thì ACTIVE.
+7. Job hằng ngày: INACTIVE quá 30 ngày (tính từ lúc thật sự dùng được, gói mua sau chưa tới lượt thì không tính) thì Active từ hôm đó; gói qua `end_date` thì EXPIRED; gói QUEUED đến ngày thì ACTIVE.
 
 ### 4.2 Đặt lịch (`Booking.gs`)
 Hàm `bookSessions(sessionToken, requests[])`, với `requests` là danh sách `{date, slot}`. Xử lý từng yêu cầu theo thứ tự ngày tăng dần, trong một lần giữ khoá:
@@ -128,11 +130,11 @@ Hàm `bookSessions(sessionToken, requests[])`, với `requests` là danh sách `
 3. Chuyển CANCELLED_STUDENT, huỷ sự kiện Calendar (khách mời nhận thư huỷ), tính lại gói (4.1 bước 3), email học viên và tutor, ghi log.
 
 ### 4.5 Lịch rảnh của tutor (`Availability.gs`)
-1. Hạn của tuần bắt đầu thứ Hai W là **Chủ nhật trước đó lúc 15:00**.
-2. Thêm slot: luôn được, kể cả sau hạn (câu 22). Không cho thêm slot của ngày đã qua.
+1. Hạn của tuần bắt đầu thứ Hai W là **thứ Bảy trước đó lúc 15:00** (CONFIG `TUTOR_DEADLINE_AT`).
+2. Thêm slot: chỉ trước hạn. Sau hạn tutor không thêm được (`TUTOR_WEEK_LOCKED`); chỉ admin mở thêm trên trang quản trị. Không cho thêm slot của ngày đã qua.
 3. Bớt slot trước hạn và chưa có booking: xoá ngay (chuyển CANCELLED).
-4. Bớt slot sau hạn **hoặc** đã có booking: chuyển CANCEL_PENDING, email admin.
-5. Admin chọn "Duyệt": slot CANCELLED; nếu có booking thì đổi booking sang PENDING_REASSIGN, chạy 4.3 (loại tutor này). Có người thay: booking CONFIRMED với tutor mới, đổi khách mời trên sự kiện Calendar (tutor cũ bị gỡ, tutor mới được mời), email học viên, tutor cũ, tutor mới. Không có người thay: CANCELLED_TUTOR, huỷ sự kiện, hoàn buổi nếu Trial/LEGACY, email học viên mời đặt lại.
+4. Bớt slot sau hạn **hoặc** đã có booking: chuyển CANCEL_PENDING, email admin. Tutor rút yêu cầu được.
+5. Admin chọn "Duyệt": slot CANCELLED; nếu có booking thì đổi booking sang PENDING_REASSIGN, chạy 4.3 (loại tutor này). Có người thay: booking CONFIRMED với tutor mới, đổi khách mời trên sự kiện Calendar (tutor cũ bị gỡ, tutor mới được mời), email học viên, tutor cũ, tutor mới. Không có người thay: CANCELLED_TUTOR, huỷ sự kiện, hoàn lượt nếu là gói có số buổi, email học viên mời đặt lại.
 6. Admin chọn "Từ chối", hoặc job tự từ chối khi còn dưới 3 giờ trước buổi: slot trở về OPEN, email tutor "bạn vẫn dạy buổi này".
 
 ### 4.6 Sau buổi học (`Sessions.gs`)

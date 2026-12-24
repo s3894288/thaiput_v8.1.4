@@ -112,10 +112,15 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
     'Hi {{name}},\n\nThe end date of your **{{package}}** changed from **{{old_end}}** to **{{end_date}}**.\n\n{{button:portal_url|View my package}}',
     'name, package, old_end, end_date, portal_url'],
   TUTOR_REMIND: ['TUTOR', 'Vui lòng mở lịch tuần {{week}}', 'Mở lịch rảnh tuần sau',
-    'Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn mở lịch: **{{deadline}}**. Sau hạn vẫn thêm giờ được; bớt giờ thì phải chờ admin duyệt.\n\n{{button:portal_url|Mở lịch rảnh}}',
+    'Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn chốt lịch: **{{deadline}}**. Sau hạn bạn không thêm giờ được nữa (chỉ admin mở thêm); bớt giờ thì phải chờ admin duyệt.\n\n{{button:portal_url|Mở lịch rảnh}}',
     'Please submit your availability for the week of {{week}}', 'Submit next week\'s availability',
-    'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **{{deadline}}**. After the deadline you can still add slots; removing a slot needs admin approval.\n\n{{button:portal_url|Open availability}}',
+    'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **{{deadline}}**. After the deadline you can no longer add slots (only admin can); removing a slot needs admin approval.\n\n{{button:portal_url|Open availability}}',
     'name, week, deadline, portal_url'],
+  TUTOR_SLOTS_CHANGED: ['TUTOR', 'Lịch dạy của bạn vừa được cập nhật', 'Admin cập nhật giờ dạy',
+    'Chào {{name}},\n\nAdmin vừa cập nhật giờ dạy của bạn.\n\n**Giờ mở thêm ({{opened_count}}):**\n\n{{opened_html}}\n\n**Giờ đóng ({{closed_count}}):**\n\n{{closed_html}}\n\n{{button:portal_url|Xem giờ rảnh}}',
+    'Your teaching slots were updated', 'Admin updated your slots',
+    'Hi {{name}},\n\nAdmin has just updated your teaching slots.\n\n**Opened ({{opened_count}}):**\n\n{{opened_html}}\n\n**Closed ({{closed_count}}):**\n\n{{closed_html}}\n\n{{button:portal_url|Open availability}}',
+    'name, opened_count, opened_html, closed_count, closed_html, portal_url'],
   STAFF_NEW_LOGIN: ['ALL', 'Có đăng nhập mới vào tài khoản thaiput của bạn', 'Có đăng nhập mới',
     'Chào {{name}},\n\nTài khoản của bạn vừa đăng nhập lúc **{{time}}** trên **{{device}}** (bằng {{via}}).\n\nNếu đó là bạn hoặc người cùng quản trị, không cần làm gì. Nếu không phải: hộp thư admin có thể đã bị lộ. Đổi mật khẩu tài khoản Google ngay, kiểm tra xác minh 2 bước, rồi trong Sheets đặt status DISABLED cho dòng admin này ở tab USERS (mọi phiên bị thoát ngay), xong đặt lại ACTIVE.\n\n{{button:portal_url|Mở trang}}',
     'New sign in to your thaiput account', 'New sign in',
@@ -167,12 +172,20 @@ DEFAULT_EMAIL_TEMPLATES_.MARKETING_FOOTER = ['MARKETING', 'Chân email marketing
  * Chunk 5I: mẫu gốc đã đổi mà tab EMAIL_TEMPLATES còn đúng chữ gốc cũ (admin chưa sửa): menu 1 thay bằng chữ gốc mới.
  * Ô admin đã sửa (khác chữ gốc cũ) giữ nguyên. key → { cột: chữ gốc cũ }.
  */
+// key → cột → các chữ gốc cũ (một chữ hoặc danh sách).
 var TEMPLATE_UPGRADES_ = {
   ADMIN_NOTICE: { subject_en: '[{{tag}}] {{event}}', body_en: 'Event {{event}} at {{time}}. Details are in Vietnamese above and in the NOTIFICATIONS tab.' },
-  // Chunk 5J: nhắc thứ Sáu nên không còn "hôm nay".
-  TUTOR_REMIND: { body_vi: 'Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn: **hôm nay {{deadline}}**.\n\n{{button:portal_url|Mở lịch rảnh}}',
-    body_en: 'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **today {{deadline}}**.\n\n{{button:portal_url|Open availability}}' }
+  // Chunk 5J: nhắc thứ Sáu nên không còn "hôm nay". Chunk 5S: sau hạn chốt không còn thêm giờ được.
+  TUTOR_REMIND: { body_vi: ['Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn: **hôm nay {{deadline}}**.\n\n{{button:portal_url|Mở lịch rảnh}}',
+      'Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn mở lịch: **{{deadline}}**. Sau hạn vẫn thêm giờ được; bớt giờ thì phải chờ admin duyệt.\n\n{{button:portal_url|Mở lịch rảnh}}'],
+    body_en: ['Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **today {{deadline}}**.\n\n{{button:portal_url|Open availability}}',
+      'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **{{deadline}}**. After the deadline you can still add slots; removing a slot needs admin approval.\n\n{{button:portal_url|Open availability}}'] }
 };
+/** Chữ v có đúng là một chữ gốc cũ của ô (mẫu key, cột col) không. Admin đã sửa thì không khớp. */
+function isOldTemplateText_(key, col, v) {
+  var olds = TEMPLATE_UPGRADES_[key] && TEMPLATE_UPGRADES_[key][col];
+  return olds !== undefined && [].concat(olds).indexOf(String(v)) !== -1;
+}
 var TEMPLATE_COLS_ = ['audience', 'subject_vi', 'title_vi', 'body_vi', 'subject_en', 'title_en', 'body_en', 'variables'];
 
 /** Mẫu đang dùng: dòng trong EMAIL_TEMPLATES ghi đè từng ô của mẫu gốc (ô trống thì dùng gốc). */
@@ -187,7 +200,7 @@ function emailTemplate_(key) {
   TEMPLATE_COLS_.forEach(function (c, i) {
     var v = row[c] === undefined || row[c] === null ? '' : String(row[c]);
     // Soát 5J: ô còn đúng chữ gốc cũ (TEMPLATE_UPGRADES_) thì dùng chữ gốc mới ngay, không chờ menu 1 (luật 38).
-    if (v !== '' && d && TEMPLATE_UPGRADES_[key] && TEMPLATE_UPGRADES_[key][c] === v) v = '';
+    if (v !== '' && d && isOldTemplateText_(key, c, v)) v = '';
     t[c] = v.trim() === '-' ? '' : (v !== '' ? v : (d ? d[i] : ''));   // ô trống = mẫu gốc; dấu - = cố ý để trống
   });
   if (!emailActiveOn_(row.active)) t.active = false;
@@ -288,7 +301,7 @@ function sampleTplVars_(key) {
   return {
     name: 'Minh Anh', package: 'Gói 1 tháng', package_en: '1 month pass', transfer_code: 'TP R00012 1M', login_url: url, link_note: linkUseText_(false), link_note_en: linkUseText_(true),
     rule: 'đặt buổi cho ngày mai trước 15:00 hôm nay; huỷ cũng phải trước 15:00 hôm trước.', rule_en: 'book tomorrow\'s lessons before 15:00 today; cancel before 15:00 the day before.',
-    note: '', count: 2, s: 's', lessons_html: lesson, lesson_html: lesson, failed_html: '', cancel_rule: 'Huỷ buổi trước 15:00 hôm trước trong mục "Lịch của tôi".',
+    note: '', count: 2, s: 's', opened_count: 2, opened_html: '<ul><li><b>Thứ 4 14/10</b> · 19:00, 19:30</li></ul>', closed_count: 1, closed_html: '<ul><li><b>Thứ 5 15/10</b> · 20:00</li></ul>', lessons_html: lesson, lesson_html: lesson, failed_html: '', cancel_rule: 'Huỷ buổi trước 15:00 hôm trước trong mục "Lịch của tôi".',
     cancel_rule_en: 'Cancel before 15:00 the day before in "My lessons".', portal_url: url, renew_url: url, meet_url: 'https://meet.google.com/', date: '14/10', slot: '19:00',
     lesson: 'Thứ 4 14/10 19:00', reason: 'bạn đã huỷ', reason_en: 'you cancelled', rebook_html: '', new_tutor: 'Ánh', end_date: '03/11/2026', week: '19/10/2026', deadline: '22:00 Thứ 7 17/10', deadline_en: '22:00 Sat 17/10',
     kind: 'Đăng ký mới', email: 'minhanh@example.com', phone: '0912 345 678', price: '1.790.000đ', screenshot_url: url, sheet_link: url,

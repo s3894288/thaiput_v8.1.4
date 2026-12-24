@@ -2,7 +2,11 @@
 
 *Cập nhật 15/11/2026. Dùng khi anh mở một chat mới (claude.ai Project) hoặc một phiên Claude Code mới và muốn trợ lý nắm đúng trạng thái dự án ngay từ tin nhắn đầu. File này thay bản prompt riêng cho chat của 14/11/2026 (file đó đã xoá khỏi repo).*
 
-## Thay đổi so với bản trước (prompt cho chat, 14/11/2026)
+## Thay đổi so với bản trước (bản 15/11/2026)
+
+**24/12/2026:** file này là ảnh chụp trạng thái 8.1.9 ngày 15/11, **đã cũ ở các điểm sau**: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp); bản 8.1.10 ra ngày 24/12/2026 (PR 6). Trạng thái hiện tại: `PROJECT_MEMORY.md` mục 3 và `PROGRESS.md`. Các mục bên dưới giữ nguyên làm lịch sử; không dán prompt cũ để làm việc mới.
+
+Thay đổi của bản 15/11 so với prompt cho chat (14/11/2026):
 
 * Dùng được cho CẢ chat claude.ai Project lẫn Claude Code (bản trước chỉ cho chat).
 * Trạng thái đã cập nhật sau soát chéo 5R (14 đến 15/11): các số test mới (tích hợp 211, giao diện 67; lượt rà lần 2 thêm I213 đến I229 và U68 đến U71, nên nay tích hợp 228, giao diện 71), các lỗi đã sửa, những gì còn chưa kiểm, và câu nói rút lại "13 đột biến bắt cả 13" và "156/156 xanh".

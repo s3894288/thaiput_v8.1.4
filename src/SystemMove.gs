@@ -81,7 +81,8 @@ function cmpVersion_(a, b) {
 var MIGRATION_STEPS_ = [
   { id: 'MIG_MORNING_OFF', label: 'Tắt email nhắc buổi sáng (bản 8.0.x)' },
   { id: 'MIG_1610', label: 'Calendar QUEUE, phiên tutor 30 ngày (16/10)' },
-  { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' }
+  { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
+  { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' }
 ];
 function migrationStatus_() {
   var props = props_();

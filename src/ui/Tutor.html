@@ -151,18 +151,19 @@
     av.map = {}; av.items.forEach(function (it) { av.map[it.date + '|' + it.slot] = it; });
     var w = av.weeks[st.week] || av.weeks[0];
     var days = []; for (var i = 0; i < 7; i++) days.push(addDaysKey(w.monday, i));
+    st.locked = !!w.deadlinePassed;   // chunk 5S: tuần đã chốt: không thêm giờ, bỏ giờ là gửi yêu cầu cho admin
     body.innerHTML = '<div class="stack"><div class="spread"><h2>' + T.t('t.avail_title') + '</h2><div class="row">' +
       av.weeks.map(function (wk, i) { return '<button type="button" class="btn btn-sm ' + (i === st.week ? 'btn-primary' : 'btn-ghost') + '" data-week="' + i + '">' + T.t(i === 0 ? 't.this_week' : 't.next_week') + '</button>'; }).join('') + '</div></div>' +
-      '<p class="note">' + T.t('t.deadline', { week: T.ddmm(w.monday), deadline: T.esc(w.deadline) }) + T.t(w.deadlinePassed ? 't.deadline_passed' : 't.deadline_open') + '</p>' +
+      '<p class="' + (st.locked ? 'alert warn' : 'note') + '" id="deadline-note">' + T.t('t.deadline', { week: T.ddmm(w.monday), deadline: T.esc(w.deadline) }) + T.t(st.locked ? 't.deadline_locked' : 't.deadline_open') + '</p>' +
       legend() + '<div class="week-grid">' +
       days.map(function (k, i) {
         var past = k < now.key;
         return '<details class="day"' + (i < 2 && !past ? ' open' : '') + '><summary><b>' + dowOf(k) + ' ' + T.ddmm(k) + '</b><span class="muted" style="font-size:.82rem" data-count="' + k + '"></span></summary>' +
           '<div class="slots">' + av.slots.map(function (s) {
-            var key = k + '|' + s, dis = past || (k === now.key && s <= now.hm);
+            var key = k + '|' + s, dis = past || (k === now.key && s <= now.hm) || (st.locked && !av.map[key]);
             return '<button type="button" class="chip" data-key="' + key + '"' + (dis ? ' disabled' : '') + '>' + s + '</button>';
           }).join('') + '</div>' +
-          (past ? '' : '<div class="copy" style="padding:0 14px 14px"><button type="button" class="btn btn-ghost btn-sm" data-copy="' + k + '">' + T.t('t.copy_day') + '</button></div>') + '</details>';
+          (past || st.locked ? '' : '<div class="copy" style="padding:0 14px 14px"><button type="button" class="btn btn-ghost btn-sm" data-copy="' + k + '">' + T.t('t.copy_day') + '</button></div>') + '</details>';
       }).join('') + '</div></div>';
     if (T.wide()) T.$$('details.day', body).forEach(function (d) { d.open = true; });
     paint(body);
@@ -193,8 +194,9 @@
   function tap(key, body, root) {
     var cur = stateOf(key);
     if (cur === 'blocked') { T.toast(T.t('t.blocked')); return; }
-    if (cur === 'booked' && !(key in st.dirty)) {
-      T.sheet('<h2>' + T.t('t.cancel_q', { slot: T.esc(key.replace('|', ' ')) }) + '</h2><p class="muted">' + T.t('t.cancel_note') + '</p>',
+    // Bỏ giờ thành yêu cầu chờ duyệt (đã có học viên, hoặc tuần đã chốt): hỏi lại trước, nhắc luật lương.
+    if ((cur === 'booked' || (cur === 'on' && st.locked)) && !(key in st.dirty)) {
+      T.sheet('<h2>' + T.t('t.cancel_q', { slot: T.esc(key.replace('|', ' ')) }) + '</h2><p class="muted">' + T.t(cur === 'booked' ? 't.cancel_note' : 't.cancel_note_locked') + '</p><p class="alert warn">' + T.t('t.cancel_note_pay') + '</p>',
         [{ label: T.t('t.cancel_yes'), kind: 'danger', value: true }, { label: T.t('t.cancel_no'), value: false }]).then(function (yes) {
         if (yes) { st.dirty[key] = false; paint(body); updateBar(root); }
       });
@@ -210,7 +212,7 @@
     T.$$('.chip[data-key]', body).forEach(function (c) {
       var key = c.getAttribute('data-key'), s = stateOf(key), orig = st.av.map[key];
       c.className = 'chip' + (s === 'on' ? ' on' : s === 'booked' ? ' booked' : s === 'pending' ? ' pending' : s === 'blocked' ? ' blocked' : '') + (key in st.dirty ? ' dirty' : '');
-      if (orig && orig.booked && s === 'off') c.className = 'chip pending dirty';
+      if (orig && (orig.booked || st.locked) && s === 'off') c.className = 'chip pending dirty';
       c.setAttribute('aria-pressed', s === 'off' ? 'false' : 'true');
       var d = key.split('|')[0];
       if (s !== 'off' && s !== 'blocked') counts[d] = (counts[d] || 0) + 1;
@@ -239,11 +241,11 @@
         if (r.uncertain) { st.dirty = {}; updateBar(root); drawAvail(T.$('#tab-body', root), root); }   // tải lại để thấy đúng đã lưu chưa
         return;
       }
-      var c = { OPEN: 0, CANCELLED: 0, CANCEL_PENDING: 0, bad: 0 };
-      r.data.forEach(function (x) { if (!x.ok) c.bad++; else if (c[x.state] !== undefined) c[x.state]++; });
+      var c = { OPEN: 0, CANCELLED: 0, CANCEL_PENDING: 0, locked: 0, bad: 0 };
+      r.data.forEach(function (x) { if (!x.ok) c[x.reason === 'TUTOR_WEEK_LOCKED' ? 'locked' : 'bad']++; else if (c[x.state] !== undefined) c[x.state]++; });
       T.sheet('<h2>' + T.t('t.saved') + '</h2><ul style="margin:0;padding-left:18px">' +
         (c.OPEN ? '<li>' + T.t('t.saved_open', { n: c.OPEN }) + '</li>' : '') + (c.CANCELLED ? '<li>' + T.t('t.saved_removed', { n: c.CANCELLED }) + '</li>' : '') +
-        (c.CANCEL_PENDING ? '<li>' + T.t('t.saved_pending', { n: c.CANCEL_PENDING }) + '</li>' : '') + (c.bad ? '<li>' + T.t('t.saved_bad', { n: c.bad }) + '</li>' : '') + '</ul>')
+        (c.CANCEL_PENDING ? '<li>' + T.t('t.saved_pending', { n: c.CANCEL_PENDING }) + '</li>' : '') + (c.locked ? '<li>' + T.t('t.saved_locked', { n: c.locked }) + '</li>' : '') + (c.bad ? '<li>' + T.t('t.saved_bad', { n: c.bad }) + '</li>' : '') + '</ul>')
         .then(function () { st.pre = null; st.dirty = {}; updateBar(root); drawAvail(T.$('#tab-body', root), root); });
     }).catch(function () { });
   }

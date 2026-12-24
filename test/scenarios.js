@@ -523,7 +523,7 @@ sc('D30', 'Không huỷ được booking của người khác', 3, () => {
 
 // ═══ E. Tutor và lịch rảnh ═══
 
-sc('E31', 'Tutor mở và tắt slot trước hạn (5J: hạn 22:00 thứ Bảy)', 2, () => {
+sc('E31', 'Tutor mở và tắt slot trước hạn (5S: hạn 15:00 thứ Bảy)', 2, () => {
   const c = mk('2026-10-10 14:00', { noAvailability: true }), { api } = c;
   const opens = [];
   for (let i = 0; i < 7; i++) ['19:00', '20:00'].forEach(s => opens.push({ date: K(12 + i, 10), slot: s, open: true }));
@@ -535,8 +535,8 @@ sc('E31', 'Tutor mở và tắt slot trước hạn (5J: hạn 22:00 thứ Bảy
   assert.strictEqual(c.mailsTo(EMAIL.ADMIN).length, 0, 'trước hạn, chưa có học viên thì không cần admin duyệt');
 });
 
-sc('E32', 'Tắt slot sau hạn cần admin duyệt (5J: hạn 22:00 thứ Bảy)', 2, () => {
-  const c = mk('2026-10-10 21:00', { noAvailability: true }), { api } = c;
+sc('E32', 'Tắt slot sau hạn cần admin duyệt (5S: hạn 15:00 thứ Bảy)', 2, () => {
+  const c = mk('2026-10-10 14:00', { noAvailability: true }), { api } = c;
   api.setAvailabilityFor_('T001', [{ date: K(18, 10), slot: '19:00', open: true }], EMAIL.T001);
   c.at('2026-10-10 22:01');
   const r = api.setAvailabilityFor_('T001', [{ date: K(18, 10), slot: '19:00', open: false }], EMAIL.T001);
@@ -605,9 +605,11 @@ sc('E35', 'Admin không duyệt kịp: tự từ chối, tutor vẫn dạy', 2, 
   assert.strictEqual(b.status + '|' + b.tutor_id, 'CONFIRMED|' + tid);
 });
 
-sc('E36', 'Tutor thêm slot sau hạn, học viên đặt được', 2, () => {
+sc('E36', 'Sau hạn tutor không tự thêm slot; admin mở thì học viên đặt được (5S, D5, D6)', 2, () => {
   const c = mk('2026-10-13 18:00'), { api } = c;
-  assert.strictEqual(api.setAvailabilityFor_('T003', [{ date: K(15, 10), slot: '22:00', open: true }], EMAIL.T003)[0].state, 'OPEN');
+  const no = api.setAvailabilityFor_('T003', [{ date: K(15, 10), slot: '22:00', open: true }], EMAIL.T003)[0];
+  assert.strictEqual(no.ok + ' ' + no.reason, 'false TUTOR_WEEK_LOCKED');
+  assert.strictEqual(api.setSlotsByAdmin_('T003', [{ date: K(15, 10), slot: '22:00', open: true }], EMAIL.ADMIN).data[0].state, 'OPEN');
   c.at('2026-10-13 18:05');
   const r = c.book('S003', [[K(15, 10), '22:00']]);
   assert.deepStrictEqual(c.reasons(r), ['OK']); assert.strictEqual(r[0].tutorName, 'Lan');

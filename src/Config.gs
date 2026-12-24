@@ -14,8 +14,8 @@
  */
 
 var APP = {
-  VERSION: '8.1.9',
-  VERSION_DATE: '14/11/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
+  VERSION: '8.1.10',
+  VERSION_DATE: '24/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
 };
@@ -25,14 +25,21 @@ var DEFAULTS_ = {
   PKG_TRIAL_DAYS: 7,
   PKG_2W_DAYS: 14,
   PKG_1M_DAYS: 30,
+  // Chunk 5S: gói tính số buổi trong hạn ngày (mỗi ngày 1 buổi). Chỉ dùng khi menu 1 gieo dòng PACKAGES; sau đó sửa ở tab PACKAGES.
+  PKG_10_DAYS: 30,
+  PKG_10_SESSIONS: 10,
+  PKG_20_DAYS: 30,
+  PKG_20_SESSIONS: 20,
   TRIAL_SESSIONS: 2,
   INACTIVE_AUTO_ACTIVATE_DAYS: 30,
   MAX_BOOKINGS_PER_DAY: 1,
   // Bù buổi (chunk 5M, plan/TU_VAN_BU_BUOI.md). Ngày cộng thêm cho mỗi buổi lỗi phía trường sau khi ngày bắt đầu đã khoá.
   COMP_DAYS_PER_SESSION: 1,
-  // Gói có giới hạn số buổi (Trial): số ngày cộng cho lần bù, và trần tổng (không tính phần thêm để học viên còn kịp đặt).
+  // Gói Trial: số ngày cộng cho lần bù, và trần tổng (không tính phần thêm để học viên còn kịp đặt).
   COMP_DAYS_TRIAL: 3,
   COMP_TRIAL_MAX_DAYS: 3,
+  // Chunk 5S: gói có số buổi khác Trial (10, 20 buổi): mỗi buổi bù hợp lệ cộng số ngày này, không trần.
+  COMP_DAYS_COUNTED: 3,
   // Gói đã hết hạn chưa quá số ngày này mà có buổi trong hạn được bù: tự cộng ngày và mở lại gói (BL47).
   COMP_REOPEN_DAYS: 7,
   // Buổi Vấn đề kỹ thuật mà admin chưa chọn lỗi: sau số giờ này coi như lỗi tutor (đã có kết quả cuối, dùng để khoá ngày bắt đầu).
@@ -69,7 +76,7 @@ var DEFAULTS_ = {
   // Nhắc tutor chưa mở giờ nào (nhiều mốc cách dấu phẩy), hạn mở lịch (sau hạn bớt giờ phải xin duyệt), lúc bắt đầu hiện thông báo
   // "đã có giờ tuần sau" trên trang học viên. Hạn phải trước hạn đặt buổi thứ Hai (BOOKING_CUTOFF_HOUR Chủ nhật); sai thì dùng mặc định.
   TUTOR_REMIND_AT: 'FRI 15',
-  TUTOR_DEADLINE_AT: 'SAT 22',
+  TUTOR_DEADLINE_AT: 'SAT 15',
   STUDENT_WEEK_BANNER_FROM: 'SAT 00',
   PAYROLL_STATUSES: 'COMPLETED,STUDENT_ABSENT',
 
@@ -117,8 +124,13 @@ var DEFAULTS_ = {
   REMINDER_WINDOW_MINUTES: 15,
   EXPIRY_NOTICE_DAYS: 3,
   MAIL_FROM_NAME: 'thaiput',
-  // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ) hoặc MAILAPP (dự phòng, dễ bị trả về). Xem MailTransport.gs.
+  // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ), MAILAPP (dự phòng, dễ bị trả về) hoặc RESEND (chunk 5S, khoá ở
+  // Script Property RESEND_API_KEY). Xem MailTransport.gs.
   MAIL_TRANSPORT: 'GMAILAPP',
+  // Chunk 5S: chỉ dùng khi MAIL_TRANSPORT = RESEND. Địa chỉ gửi thuộc tên miền đã xác minh ở Resend; số người nhận tối đa mỗi ngày
+  // qua Resend (100 = gói miễn phí; 0 = không giới hạn).
+  MAIL_FROM_ADDRESS: '',
+  MAIL_DAILY_CAP: 100,
   ADMIN_EMAIL: 'admin@thaiput.vn',
   // Workspace (mặc định từ 15/10): 1.500 người nhận mỗi ngày cho tài khoản chạy hệ thống. Khi hạn mức còn lại
   // nhỏ hơn hoặc bằng số này, email ưu tiên thấp (nhắc buổi, sắp hết hạn) bị tạm bỏ.
@@ -255,7 +267,13 @@ var REASONS = {
   MAINT_READONLY: 'MAINT_READONLY',
   MAINT_CLOSED: 'MAINT_CLOSED',
   SLOT_STARTED: 'SLOT_STARTED',
-  LINK_COOLDOWN: 'LINK_COOLDOWN'
+  LINK_COOLDOWN: 'LINK_COOLDOWN',
+  // Chunk 5S: hạn chốt lịch tutor, admin mở và đóng giờ.
+  TUTOR_WEEK_LOCKED: 'TUTOR_WEEK_LOCKED',
+  CANCEL_UNDECIDED: 'CANCEL_UNDECIDED',
+  SLOT_HAS_STUDENT: 'SLOT_HAS_STUDENT',
+  SLOT_CANCEL_PENDING: 'SLOT_CANCEL_PENDING',
+  TUTOR_INACTIVE: 'TUTOR_INACTIVE'
 };
 
 /** Câu hiển thị cho học viên (tiếng Việt). Trang tutor có bản tiếng Anh riêng trong UI. */
@@ -295,7 +313,12 @@ var REASON_TEXT_VI = {
   MAINT_READONLY: 'Hệ thống đang bảo trì{until}. Bạn vẫn xem được lịch; đặt, huỷ và lưu thay đổi tạm dừng.',
   MAINT_CLOSED: 'Hệ thống đang bảo trì{until}. Vui lòng quay lại sau hoặc nhắn Zalo admin.',
   SLOT_STARTED: 'Buổi học đã bắt đầu, không đổi tutor được nữa. Dùng "Vắng tutor" nếu tutor không dạy.',
-  LINK_COOLDOWN: 'Nếu email có trong hệ thống, link đã được gửi lúc {sent}. Kiểm cả mục Spam. Xin link mới được sau {next}.'
+  LINK_COOLDOWN: 'Nếu email có trong hệ thống, link đã được gửi lúc {sent}. Kiểm cả mục Spam. Xin link mới được sau {next}.',
+  TUTOR_WEEK_LOCKED: 'Tuần này đã chốt lịch: bạn không thêm giờ được nữa, chỉ admin mở thêm.',
+  CANCEL_UNDECIDED: 'Yêu cầu huỷ giờ này còn chờ admin duyệt. Chọn kết quả sau khi admin quyết định.',
+  SLOT_HAS_STUDENT: 'Giờ này đang có học viên nên không đóng thẳng được. Dùng Đổi tutor hoặc Huỷ buổi.',
+  SLOT_CANCEL_PENDING: 'Giờ này có yêu cầu huỷ của tutor đang chờ. Duyệt hoặc từ chối yêu cầu đó trước.',
+  TUTOR_INACTIVE: 'Tài khoản tutor này không còn hoạt động.'
 };
 
 // ── Script Properties ──
@@ -481,7 +504,7 @@ function cfgTwinText_(w, en) {
 function cfgKeyWarnings_() { return cfgKeyPlan_(table_('CONFIG').all()).twins.map(function (w) { return 'CONFIG: ' + cfgTwinText_(w, false); }); }
 
 /** Bỏ bộ đệm CONFIG dùng chung (CacheService); lần đọc sau mở lại tab. Không đụng bộ nhớ của lần chạy hiện tại. */
-function dropConfigCache_() { try { var c = CacheService.getScriptCache(); c.put('cfg_ver', String(Date.now()) + Math.floor(Math.random() * 1000), 21600); c.remove(cfgCacheKey_()); } catch (e) { } }
+function dropConfigCache_() { try { var c = CacheService.getScriptCache(); c.put('cfg_ver', Utilities.getUuid(), 21600); c.remove(cfgCacheKey_()); } catch (e) { } }
 
 /** Quên CONFIG đã đọc trong lần chạy này (lần đọc sau lấy từ bộ đệm dùng chung nếu còn). */
 function clearConfigMemory_() { CFG_CACHE_ = null; NOTIFY_RULES_CACHE_ = null; }

@@ -383,10 +383,10 @@
       html += '<section class="stack"><h3>' + T.esc(L('stats_title')) + '</h3>' + p.stats.map(function (m) {
         return '<div class="card spread wrap"><b class="mono">' + T.esc(m.month) + '</b><span>' + T.esc(L('stats_line', { done: m.completed, sa: m.studentAbsent, tp: m.techPaid, tu: m.techUnpaid, ta: m.tutorAbsent, confirm: m.toConfirm })) +
           ' · <b>' + T.esc(L('payable', { n: m.payable })) + '</b></span></div>';
-      }).join('') + '</section>';
+      }).join('') + '</section><section class="stack" id="tslots"></section>';
     } else {
       html += '<section class="stack"><h3>' + T.esc(L('packages_title')) + '</h3>' + (p.packages.length ? '<div class="card stack">' + p.packages.map(function (k) {
-        return '<div class="spread"><span>' + T.esc(pkgName(k)) + ' <small class="muted">' + T.esc(k.sp_id) + '</small></span><span class="mono">' + T.esc(pkgStatus(k.status)) +
+        return '<div class="spread"><span>' + T.esc(pkgName(k)) + ' <small class="muted">' + T.esc(k.sp_id) + '</small>' + (k.waitsFirst ? '<br><small class="muted">' + T.esc(L('pkg_next')) + '</small>' : '') + '</span><span class="mono">' + T.esc(pkgStatus(k.status)) +
           (k.start ? ' · ' + T.esc(L('range', { from: T.ddmm(k.start), to: T.ddmm(k.end) })) : '') + (k.sessionLimit ? ' · ' + T.esc(L('left_of', { n: k.sessionsLeft, total: k.sessionLimit })) : '') + '</span></div>';
       }).join('') + '</div>' : '<div class="panel">' + T.esc(L('no_pkg')) + '</div>') + '</section>';
     }
@@ -397,6 +397,7 @@
         '<button class="btn btn-danger btn-sm" type="button" id="kick">' + T.esc(L('kick_btn', { name: p.name })) + '</button><small class="muted">' + T.esc(L('kick_note')) + '</small>' : '<div class="panel">' + T.esc(L('none')) + '</div>') + '</section></div>';
     body.innerHTML = html;
     T.$('#back', body).onclick = function () { backToList(root); };
+    if (tutor) drawSlots(body, p, v);
     var bf = T.$('#book-for', body); if (bf) bf.onclick = function () { openBookFor(root, p); };
     var kick = T.$('#kick', body);
     if (kick) kick.onclick = function () {
@@ -407,6 +408,110 @@
     var again = function () { refreshCounts(root); if (current(v)) openPerson(root, p.id); };
     bindBookingButtons(body, root, again);
     var pn = T.$('#p-notifs', body); if (pn) bindNotifs(pn, root, p.notifications, function () { if (current(v)) openPerson(root, p.id); });
+  }
+
+  // ── Lịch dạy của một tutor (chunk 5S): admin mở, đóng giờ theo tuần, chọn nhiều ô rồi Lưu một lần ──
+  function addKey(key, n) { var p = key.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  /** Trạng thái một ô: off (trống), on (đang mở), booked (có học viên), pending (chờ duyệt huỷ), blocked (khoá). */
+  function slotState(s, key) {
+    if (key in s.dirty) return s.dirty[key] ? 'on' : 'off';
+    var it = s.map[key];
+    if (!it) return 'off';
+    return it.booked ? 'booked' : it.status === 'CANCEL_PENDING' ? 'pending' : it.status === 'BLOCKED' ? 'blocked' : 'on';
+  }
+  function slotLabel(key) { var p = key.split('|'); return T.day(p[0]) + ' ' + p[1]; }
+  function drawSlots(body, p, v) {
+    var box = T.$('#tslots', body); if (!box) return;
+    var s = v.slots || (v.slots = { res: null, loading: false, week: 0, dirty: {}, fail: [], map: {} });
+    var head = '<h3>' + T.esc(L('slots_title')) + '</h3>';
+    if (!s.res) {
+      box.innerHTML = head + T.skeleton(2);
+      if (s.loading) return;
+      s.loading = true;
+      T.authed('apiAdminTutorSlots', p.id, '', 0).then(function (r) {
+        s.loading = false; s.res = r;
+        if (current(v)) drawSlots(T.$('#tab-body') || body, p, v);
+      }).catch(function () { });
+      return;
+    }
+    if (!s.res.ok) { box.innerHTML = head + alertBad(T.m(s.res) || s.res.message); return; }
+    var d = s.res.data, m = String(d.now).match(/(\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2})/) || [], today = m[3] + '-' + m[2] + '-' + m[1], hm = m[4] || '';
+    s.map = {}; d.items.forEach(function (it) { s.map[it.date + '|' + it.slot] = it; });
+    var weeks = []; for (var mon = d.from; mon <= d.last && weeks.length * 7 < d.days; mon = addKey(mon, 7)) weeks.push(mon);
+    if (s.week >= weeks.length) s.week = 0;
+    var days = []; for (var i = 0; i < 7; i++) days.push(addKey(weeks[s.week], i));
+    var legend = ['', ' on', ' booked', ' pending', ' blocked'];
+    box.innerHTML = head + '<p class="note">' + T.esc(L('slots_note')) + '</p>' + (d.active ? '' : alertBad(L('slots_inactive'))) +
+      '<div class="row">' + weeks.map(function (w, i) { return '<button type="button" class="btn btn-sm ' + (i === s.week ? 'btn-primary' : 'btn-ghost') + '" data-tsweek="' + i + '">' + T.esc(L('range', { from: T.ddmm(w), to: T.ddmm(addKey(w, 6)) })) + '</button>'; }).join('') + '</div>' +
+      '<div class="legend">' + L('slots_legend').split('|').map(function (x, i) { return '<span class="chip' + (legend[i] || '') + '" aria-hidden="true">' + T.esc(x.trim()) + '</span>'; }).join('') + '</div>' +
+      (s.fail.length ? '<div class="alert bad" id="ts-errors"><b>' + T.esc(L('slots_failed', { n: s.fail.length })) + '</b><ul style="margin:6px 0 0;padding-left:18px">' + s.fail.map(function (x) { return '<li>' + T.esc(slotLabel(x.date + '|' + x.slot)) + ': ' + T.esc(T.m(x) || x.reason) + (T.safeUrl(x.link) ? ' <a href="' + T.esc(T.safeUrl(x.link)) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
+      '<div class="week-grid">' + days.map(function (k, i) {
+        var past = k < today, far = k > d.last;
+        return '<details class="day"' + (!past && !far && (T.wide() || k === today || i === 0) ? ' open' : '') + '><summary><b>' + T.esc(T.dow(k, true)) + ' ' + T.ddmm(k) + '</b><span class="muted" style="font-size:.82rem" data-tscount="' + k + '"></span></summary><div class="slots">' +
+          d.slots.map(function (sl) {
+            var dis = past || far || (k === today && sl <= hm) || !d.active;
+            return '<button type="button" class="chip" data-tskey="' + k + '|' + sl + '"' + (dis ? ' disabled' : '') + '>' + sl + '</button>';
+          }).join('') + '</div></details>';
+      }).join('') + '</div>' +
+      '<div class="actionbar" id="actionbar" hidden><div class="inner"><span id="ts-n"></span><button class="btn btn-primary btn-sm" type="button" id="ts-go">' + T.esc(L('slots_save')) + '</button></div></div>';
+    if (T.wide()) T.$$('details.day', box).forEach(function (x) { x.open = true; });
+    paintSlots(box, s);
+    T.$$('[data-tsweek]', box).forEach(function (b) { b.onclick = function () { s.week = Number(b.getAttribute('data-tsweek')); drawSlots(body, p, v); }; });
+    T.$$('[data-tskey]', box).forEach(function (c) { c.onclick = function () { tapSlot(box, s, c.getAttribute('data-tskey')); }; });
+    T.$('#ts-go', box).onclick = function () { saveSlots(body, p, v); };
+  }
+  function paintSlots(box, s) {
+    var counts = {}, bad = {};
+    s.fail.forEach(function (x) { bad[x.date + '|' + x.slot] = true; });
+    T.$$('[data-tskey]', box).forEach(function (c) {
+      var key = c.getAttribute('data-tskey'), st0 = slotState(s, key);
+      c.className = 'chip' + (st0 === 'off' ? '' : ' ' + st0) + (key in s.dirty ? ' dirty' : '') + (bad[key] ? ' failed' : '');
+      c.setAttribute('aria-pressed', st0 === 'off' || st0 === 'blocked' ? 'false' : 'true');
+      var day = key.split('|')[0];
+      if (st0 !== 'off' && st0 !== 'blocked') counts[day] = (counts[day] || 0) + 1;
+    });
+    T.$$('[data-tscount]', box).forEach(function (el) { var n = counts[el.getAttribute('data-tscount')] || 0; el.textContent = n ? L('slots_count', { n: n }) : ''; });
+    var n = Object.keys(s.dirty).length;
+    T.$('#actionbar', box).hidden = !n;
+    T.$('#ts-n', box).textContent = L('slots_changes', { n: n });
+  }
+  function tapSlot(box, s, key) {
+    var it = s.map[key];
+    if (it && it.booked) { T.toast(L('slots_booked_hint')); return; }
+    if (it && it.status === 'CANCEL_PENDING') {
+      var link = T.safeUrl(it.link);
+      T.sheet('<h2>' + T.esc(slotLabel(key)) + '</h2><p>' + T.esc(L('slots_pending_hint')) + '</p>' + (link ? '<p><a class="btn btn-ghost btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a></p>' : ''), [{ label: L('close'), value: null }]);
+      return;
+    }
+    if (key in s.dirty) delete s.dirty[key];
+    else s.dirty[key] = !(it && it.status === 'OPEN');
+    paintSlots(box, s);
+  }
+  function saveSlots(body, p, v) {
+    var s = v.slots, keys = Object.keys(s.dirty).sort();
+    if (!keys.length) return;
+    var list = function (open, label) {
+      var ks = keys.filter(function (k) { return s.dirty[k] === open; });
+      return ks.length ? '<p><b>' + T.esc(L(label, { n: ks.length })) + '</b></p><ul style="margin:0;padding-left:18px">' + ks.map(function (k) { return '<li>' + T.esc(slotLabel(k)) + '</li>'; }).join('') + '</ul>' : '';
+    };
+    T.sheet('<h2>' + T.esc(L('slots_confirm', { name: p.name })) + '</h2>' + list(true, 'slots_open_n') + list(false, 'slots_close_n') + '<p class="muted">' + T.esc(L('slots_confirm_note')) + '</p>',
+      [{ label: L('slots_confirm_yes'), kind: 'primary', value: true }, { label: L('cancel'), value: false }]).then(function (yes) {
+      if (!yes || !current(v)) return;
+      var btn = T.$('#ts-go'); if (btn) btn.disabled = true;
+      var changes = keys.map(function (k) { var x = k.split('|'); return { date: x[0], slot: x[1], open: s.dirty[k] }; });
+      T.authed('apiAdminSetTutorSlots', p.id, changes).then(function (r) {
+        if (btn) btn.disabled = false;
+        if (!r.ok) {
+          T.toast(T.m(r) || r.message);
+          if (!r.uncertain) return;
+        } else {
+          s.fail = r.data.filter(function (x) { return !x.ok; });
+          T.toast(L('slots_saved', { n: r.data.length - s.fail.length }));
+        }
+        s.dirty = {}; s.res = null;   // đọc lại để hiện đúng tình trạng
+        if (current(v)) drawSlots(T.$('#tab-body') || body, p, v);
+      }).catch(function () { });
+    });
   }
 
   function bindBookingButtons(scope, root, reload) {

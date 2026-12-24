@@ -53,7 +53,7 @@
   function passCard(p) {
     var pill = statusPill(p.status);
     var dates = p.start ? '<div class="dates"><span>' + T.t('s.pass_from') + ' <b>' + T.ddmmyyyy(p.start) + '</b></span><span>' + T.t('s.pass_to') + ' <b>' + T.ddmmyyyy(p.end) + '</b></span></div>'
-      : (p.status === 'INACTIVE' ? '<small>' + T.t('s.pass_inactive') + '</small>' : '');
+      : (p.status === 'INACTIVE' ? '<small>' + T.t(p.waitsFirst ? 's.pass_next' : 's.pass_inactive') + '</small>' : '');
     // Chunk 5M: ngày bắt đầu còn tạm tính; ngày bù đã cộng.
     if (p.start && p.startPending) dates += '<small class="pass-note">' + T.t('s.start_pending') + '</small>';
     if (p.end && p.compDays > 0) dates += '<small class="pass-note">' + T.t('s.comp_note', { days: p.compDays, end: T.ddmmyyyy(p.end) }) + '</small>';
@@ -76,7 +76,7 @@
   function frame(root, opts) {
     var h = st.home, pkgs = h.packages.slice().sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ });
     var main = pkgs.length ? passCard(pkgs[0]) : '<div class="alert warn">' + T.t('s.no_package') + '</div>';
-    var others = pkgs.slice(1).map(function (p) { var pill = statusPill(p.status); return '<div class="spread"><span>' + T.esc(T.pkgName(p)) + (p.start ? ' · <span class="mono">' + T.t('s.range', { from: T.ddmm(p.start), to: T.ddmm(p.end) }) + '</span>' : '') + '</span><span class="pill ' + pill[1] + '">' + pill[0] + '</span></div>'; }).join('');
+    var others = pkgs.slice(1).map(function (p) { var pill = statusPill(p.status); return '<div class="spread"><span>' + T.esc(T.pkgName(p)) + (p.start ? ' · <span class="mono">' + T.t('s.range', { from: T.ddmm(p.start), to: T.ddmm(p.end) }) + '</span>' : '') + (p.waitsFirst ? '<br><small>' + T.t('s.pass_next') + '</small>' : '') + '</span><span class="pill ' + pill[1] + '">' + pill[0] + '</span></div>'; }).join('');
     root.innerHTML = T.topbar('<span class="who">' + T.esc(h.profile.name) + '</span><button class="btn btn-ghost btn-sm" type="button" id="logout">' + T.t('s.logout') + '</button>') +
       '<main class="stack-lg">' +
       (h.profile.status === 'SUSPENDED' ? '<div class="alert warn">' + T.t('s.suspended') + '</div>' : '') +

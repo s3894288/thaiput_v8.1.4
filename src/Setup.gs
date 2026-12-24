@@ -10,8 +10,11 @@
 // Gói mặc định: [code, tên tiếng Việt, loại, số ngày, số buổi, giá, đang bán, tên tiếng Anh]. Giá để 0: admin điền giá thật.
 function defaultPackages_() { return [
   ['TRIAL', 'Trial 2 buổi', 'DAYS', DEFAULTS_.PKG_TRIAL_DAYS, DEFAULTS_.TRIAL_SESSIONS, 0, true, 'Trial, 2 lessons'],
-  ['PASS_2W', 'Gói 2 tuần', 'DAYS', DEFAULTS_.PKG_2W_DAYS, '', 0, true, '2 week pass'],
-  ['PASS_1M', 'Gói 1 tháng', 'DAYS', DEFAULTS_.PKG_1M_DAYS, '', 0, true, '1 month pass']]; }   // 5L: bỏ hẳn LEGACY (gói chuyển từ v6)
+  // Chunk 5S: hai gói cũ không giới hạn buổi không còn bán trên file mới; file đã có dữ liệu giữ nguyên dòng (admin tự tắt).
+  ['PASS_2W', 'Gói 2 tuần', 'DAYS', DEFAULTS_.PKG_2W_DAYS, '', 0, false, '2 week pass'],
+  ['PASS_1M', 'Gói 1 tháng', 'DAYS', DEFAULTS_.PKG_1M_DAYS, '', 0, false, '1 month pass'],
+  ['PASS_10', 'Gói 10 buổi trong 30 ngày', 'DAYS', DEFAULTS_.PKG_10_DAYS, DEFAULTS_.PKG_10_SESSIONS, 0, true, '10 lessons in 30 days'],
+  ['PASS_20', 'Gói 20 buổi trong 30 ngày', 'DAYS', DEFAULTS_.PKG_20_DAYS, DEFAULTS_.PKG_20_SESSIONS, 0, true, '20 lessons in 30 days']]; }   // 5L: bỏ hẳn LEGACY (gói chuyển từ v6)
 
 var TRIGGER_HANDLERS_ = ['reminderJob', 'hourlyJob', 'dailyJob', 'sundayRemind', 'nightlyBackup', 'weeklyExport', 'onEditInstallable', 'calendarJob', 'onChangeInstallable'];
 // Số trigger hệ thống tạo: 8 từ chunk 5J (bỏ 2 trigger sundayRemind Chủ nhật; nhắc tutor chạy trong hourlyJob). Tên sundayRemind vẫn
@@ -198,6 +201,19 @@ function setupCore_(ss) {
     lines.slice(n1610).forEach(function (l) { upgradeAdd_('MIGRATION', 'MIG_1610', l, l); });   // 5R: đo đúng những gì bước này làm
   }
 
+  // Chunk 5S: hạn chốt lịch tutor từ 22:00 sang 15:00 thứ Bảy. Đổi đúng 1 lần, chỉ khi ô còn đúng giá trị mặc định cũ
+  // (chuẩn hoá khoảng trắng, hoa thường); admin tự đặt giá trị khác, hoặc đặt lại SAT 22 sau bước này, thì giữ.
+  if (!props_().getProperty('MIG_TUTOR_SAT15')) {
+    var dlRow = have.TUTOR_DEADLINE_AT;
+    if (dlRow && String(dlRow.value).trim().replace(/\s+/g, ' ').toUpperCase() === 'SAT 22') {
+      var dlFrom = String(dlRow.value);
+      cfgT.update(dlRow, { value: DEFAULTS_.TUTOR_DEADLINE_AT }); clearConfigCache_();
+      lines.push('Đổi hạn chốt lịch tutor TUTOR_DEADLINE_AT từ SAT 22 sang ' + DEFAULTS_.TUTOR_DEADLINE_AT + ' (15:00 thứ Bảy)');
+      logActivity_(adminActor_(), 'TUTOR_DEADLINE_MOVED', 'CONFIG', 'TUTOR_DEADLINE_AT', { from: dlFrom, to: DEFAULTS_.TUTOR_DEADLINE_AT });
+    }
+    props_().setProperty('MIG_TUTOR_SAT15', '1');
+  }
+
   releasePersist_();
   // 3b. Luật thông báo cho admin (chunk 5B): thêm sự kiện còn thiếu, không ghi đè dòng admin đã sửa.
   // Soát X2 (FIX B): lập kế hoạch và ghi bền số đo (luật thông báo, chữ web, mẫu email) TRƯỚC khi ghi (seedContent_ chạy khô trước, không ghi gì).
@@ -205,6 +221,11 @@ function setupCore_(ss) {
   var dry = seedContent_({ dry: true });
   rulePlan.forEach(function (ev) { var d = DEFAULT_NOTIFY_RULES_[ev]; upgradeAdd_('NOTIFY_RULE_ADDED', ev, 'Luật thông báo mới ' + ev + ' (' + d[0] + ', ' + d[1] + ')', 'New notification rule ' + ev + ' (' + d[0] + ', ' + d[1] + ')'); });
   seedContentItems_(dry);
+  // Gói mặc định còn thiếu (thêm ở bước 4): số đo cũng ghi trước khi làm.
+  var havePk = table_('PACKAGES').all().map(function (r) { return String(r.code).trim(); });
+  defaultPackages_().filter(function (p) { return havePk.indexOf(p[0]) === -1; }).forEach(function (p) {
+    upgradeAdd_('DATA_FILLED', 'PACKAGES.' + p[0], 'Thêm gói ' + p[0] + ' (' + p[1] + '), giá 0: điền giá ở tab PACKAGES', 'Added package ' + p[0] + ' (' + p[7] + '), price 0: enter the price in the PACKAGES tab');
+  });
   releasePersist_();
   rulePlan.forEach(function (ev) { var d = DEFAULT_NOTIFY_RULES_[ev]; nr.insert({ event: ev, level: d[0], channel: d[1], note: d[2] }); nAdded++; });
   if (nAdded) lines.push('Thêm ' + nAdded + ' luật thông báo vào NOTIFY_RULES');
@@ -228,7 +249,7 @@ function setupCore_(ss) {
   // 4. Gói mặc định (giá để 0: admin điền giá thật trong tab PACKAGES)
   var pk = table_('PACKAGES');
   defaultPackages_().forEach(function (p) {
-    var cur = pk.byId(p[0]);
+    var cur = pk.find(function (r) { return String(r.code).trim() === p[0]; });   // mã có khoảng trắng thừa vẫn là gói đó: không thêm dòng trùng
     if (!cur) { pk.insert({ code: p[0], name: p[1], name_en: p[7], type: p[2], days: p[3], sessions: p[4], price_vnd: p[5], active: p[6] }); lines.push('Thêm gói ' + p[0]); return; }
     // Chunk 5I: cột name_en mới. Gói mặc định chưa đổi tên tiếng Việt thì điền sẵn tên tiếng Anh; gói đã đổi tên thì để admin tự điền.
     if ('name_en' in pk.colIndex && !String(cur.name_en || '').trim() && String(cur.name) === p[1]) { pk.update(cur, { name_en: p[7] }); lines.push('Điền tên tiếng Anh cho gói ' + p[0]); upgradeAdd_('DATA_FILLED', 'PACKAGES.' + p[0], 'Điền tên tiếng Anh cho gói ' + p[0] + ' (ô name_en trống, tên tiếng Việt còn là tên gốc)', 'Filled the English name of package ' + p[0] + ' (name_en was empty and the Vietnamese name was still the default)'); }
@@ -430,7 +451,7 @@ function seedContent_(opts) {
     var cur = etBy[k] || null;
     if (cur && TEMPLATE_UPGRADES_[k]) {
       var up = {}, olds = TEMPLATE_UPGRADES_[k], dd = DEFAULT_EMAIL_TEMPLATES_[k];
-      Object.keys(olds).forEach(function (c) { if (String(cur[c]) === olds[c]) up[c] = dd[TEMPLATE_COLS_.indexOf(c)]; });
+      Object.keys(olds).forEach(function (c) { if (isOldTemplateText_(k, c, cur[c])) up[c] = dd[TEMPLATE_COLS_.indexOf(c)]; });
       if (Object.keys(up).length) { if (!dry) et.update(cur, up); nu++; templatesUpgraded.push({ key: k, cols: Object.keys(up) }); }
     }
     if (cur) return;
@@ -526,7 +547,7 @@ function dupSpec_(tab) {
     isDefault: function (c, v, row) {
       var key = String(row.key).trim();
       var s = String(v).trim(), d = DEFAULT_EMAIL_TEMPLATES_[key], i = TEMPLATE_COLS_.indexOf(c), old = TEMPLATE_UPGRADES_[key] && TEMPLATE_UPGRADES_[key][c];
-      return (d && i !== -1 && s === String(d[i]).trim()) || (old !== undefined && s === String(old).trim());
+      return (d && i !== -1 && s === String(d[i]).trim()) || (old !== undefined && [].concat(old).some(function (o) { return s === String(o).trim(); }));
     }
   };
   var defs = contentDefaults_();
@@ -882,7 +903,19 @@ function testSystem(e) { requireOperator_(e);
     if (snd && adm && snd.toLowerCase() !== adm) warn('Menu đang chạy bằng ' + snd + ', khác ADMIN_EMAIL (' + adm + '). Trigger gửi thư từ tài khoản đã chạy menu 3, trang web từ tài khoản đã Triển khai: hai việc này phải làm bằng cùng một tài khoản chủ hệ thống. Cố ý để ADMIN_EMAIL là hộp thư khác thì bỏ qua dòng này.');
     // 5Q: file MailFix.gs cũ còn trong dự án thì testMailFix là hàm công khai không kiểm quyền (trang web mở cho mọi người, luật 24).
     if (typeof testMailFix === 'function' || typeof sendEmailFix_ === 'function') err('Dự án Apps Script còn file MailFix.gs cũ: xoá file đó ngay (từ 8.1.4 gửi email cố định, không cần MailFix, không tìm và thay).');
-    if (mb < 0) warn('Không đọc được hạn mức email (Google chưa cấp quyền gửi thư): chạy menu Email → Kiểm tra gửi email để cấp quyền.');
+    // Chunk 5S: RESEND đủ cấu hình thì hạn mức là MAIL_DAILY_CAP; thiếu thì thư đang đi đường Google (mb là hạn mức Google).
+    var resend = mailTransport_() === 'RESEND', rsProblem = resend ? resendProblem_() : '';
+    if (rsProblem) err('MAIL_TRANSPORT = RESEND nhưng ' + rsProblem + ': mọi thư đang gửi bằng đường Google. Bổ sung rồi chạy menu Email → Kiểm tra gửi email, hoặc đổi MAIL_TRANSPORT về GMAILAPP.');
+    if (resend) {
+      var lastRow = table_('MAIL_LOG').all().filter(function (m) { return m.transport; }).pop();
+      if (lastRow) lines.push('Thư gửi gần nhất đã đi đường: ' + lastRow.transport + (lastRow.transport === 'RESEND' ? '' : ' (nếu vừa đổi sang RESEND thì gửi thử; còn lại xem ACTIVITY_LOG, MAIL_FALLBACK)'));
+    }
+    if (resend && !rsProblem) {
+      var cap = Number(cfg_('MAIL_DAILY_CAP')) || 0;
+      lines.push('Email còn gửi được hôm nay qua Resend: ' + mailBudgetText_(mb) + (cap > 0 ? ' người nhận (MAIL_DAILY_CAP ' + cap + ', đã gửi ' + resendSentToday_(0) + ')' : ' (MAIL_DAILY_CAP = 0)'));
+      mailReserveWarnings_(cap).forEach(warn);
+    }
+    else if (mb < 0) warn('Không đọc được hạn mức email (Google chưa cấp quyền gửi thư): chạy menu Email → Kiểm tra gửi email để cấp quyền.');
     else { var qi = mailQuotaInfo_(mb, mailSentToday_(), snd); qi.lines.forEach(function (l) { lines.push(l); }); qi.warnings.forEach(warn); }
   } catch (e) { }
   return { errors: errors, warnings: warnings, lines: lines };

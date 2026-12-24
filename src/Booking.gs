@@ -29,7 +29,26 @@ function activeTutors_() { return table_('USERS').filter(function (u) { return u
  * Trả danh sách thay đổi (chỉ khi dùng luật mới).
  */
 function recomputeStudentPackages_(sid, actor, opts) {
-  if (pkgCompReady_()) return recomputeCompFor_(sid, actor, opts);
+  var out = pkgCompReady_() ? recomputeCompFor_(sid, actor, opts) : recomputeLegacy_(sid, actor);
+  // Chunk 5S: gói nối đuôi chạy ngay khi gói trước hết lượt. Menu 1 (chuyển đổi 8.1.0) không tự đổi dòng gói nào theo luật này.
+  if (!MIG5M_RUNNING_) pkgChainSync_(sid, actor, opts && opts.byStudent ? (opts.byStudent[sid] || []) : null);
+  return out;
+}
+
+/** Ghi các thay đổi của pkgChainPlan_ cho một học viên. Gọi trong withLock_. */
+function pkgChainSync_(sid, actor, bks) {
+  var t = table_('STUDENT_PACKAGES');
+  pkgChainPlan_(studentPackages_(sid), pkgDefs_(), bks || studentBookings_(sid), getNow_()).forEach(function (x) {
+    var before = { status: x.sp.status, start: x.sp.start_date instanceof Date ? dateKey_(x.sp.start_date) : '', source: x.sp.start_source };
+    t.update(x.sp, x.patch);
+    logActivity_(actor, 'PACKAGE_RECOMPUTED', 'STUDENT_PACKAGE', x.sp.sp_id, Object.assign({ rule: 'NEXT' }, before));
+  });
+}
+
+/** Gói của học viên như đang có hiệu lực lúc này (đã áp luật nối đuôi), cho đặt buổi và hiển thị. Không ghi gì. */
+function studentPackagesNow_(sid, defs, bks) { return pkgChainApply_(studentPackages_(sid), defs, bks || studentBookings_(sid), getNow_()); }
+
+function recomputeLegacy_(sid, actor) {
   var defs = pkgDefs_(), bks = studentBookings_(sid), t = table_('STUDENT_PACKAGES');
   studentPackages_(sid).forEach(function (sp) {
     var def = defs[sp.package_code];
@@ -83,7 +102,7 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
       .sort(function (a, b) { return (a.date + a.slot) < (b.date + b.slot) ? -1 : 1; });
     if (accountReason) return reqs.map(function (r) { return { date: r.date, slot: r.slot, ok: false, reason: accountReason }; }); // mảng: không có pha sau khoá
 
-    var now = getNow_(), defs = pkgDefs_(), sps = studentPackages_(studentId);
+    var now = getNow_(), defs = pkgDefs_();
     var tutors = activeTutors_(), usersById = {};
     table_('USERS').all().forEach(function (u) { usersById[u.user_id] = u; });
     var avail = table_('AVAILABILITY').all();
@@ -109,7 +128,9 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
       var mine = tb.filter(function (b) { return b.student_id === studentId && bookingDeducts_(b) && sameDate_(b.date, date); }).length;
       if (mine >= maxPerDay) { res.reason = REASONS.ONE_PER_DAY; results.push(res); return; }
 
-      var pk = resolvePackageForDate_(sps, defs, studentBookings_(studentId), date, {});
+      // Tính lại gói cho từng ngày: buổi vừa nhận trong lần gửi này có thể làm gói trước hết lượt, phần dư sang gói sau.
+      var bksNow = studentBookings_(studentId);
+      var pk = resolvePackageForDate_(studentPackagesNow_(studentId, defs, bksNow), defs, bksNow, date, {});
       if (!pk.ok) { res.reason = pk.reason; results.push(res); return; }
 
       var cands = buildTutorCandidates_(date, r.slot, tutors, avail, tb.all(), []);
@@ -132,6 +153,8 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
     });
     if (!accepted.length) return { results: results };
 
+    // Gói mua sau vừa nhận buổi sau hạn gói trước (cùng lần gửi): ghi nối đuôi TRƯỚC khi tính lại, không thành gói chạy sớm.
+    pkgChainSync_(studentId, actor);
     recomputeStudentPackages_(studentId, actor);
     // Một thông báo cho cả lần đặt (không mỗi buổi một dòng), ghi ngay trong khoá này (không lấy khoá thêm).
     notify_('BOOKED', { actor: actor, student_id: studentId, tutor_id: accepted.map(function (r) { return r._booking.tutor_id; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(','),
@@ -247,7 +270,7 @@ function slotGrid_(start, days) {
 }
 function slotsVersion_() { try { return CacheService.getScriptCache().get('slots_v') || '0'; } catch (e) { return '0'; } }
 /** Đổi phiên bản slot: mọi bản đệm cũ hết hiệu lực. Db.gs gọi khi ghi BOOKINGS hoặc AVAILABILITY; onEdit gọi khi admin sửa tay. */
-function bumpSlotsVersion_() { try { CacheService.getScriptCache().put('slots_v', String(Date.now()) + Math.floor(Math.random() * 1000), 21600); } catch (e) { } }
+function bumpSlotsVersion_() { try { CacheService.getScriptCache().put('slots_v', Utilities.getUuid(), 21600); } catch (e) { } }
 
 function availableSlotsFor_(studentId, fromKey, days) {
   var now = getNow_(), start = parseDateKey_(fromKey) || toMidnight_(now);

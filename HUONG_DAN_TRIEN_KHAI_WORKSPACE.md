@@ -1,8 +1,15 @@
-# Hướng dẫn triển khai thaiput v8 trên Google Workspace (bản 8.1.4)
+# Hướng dẫn triển khai thaiput v8 trên Google Workspace (bản 8.1.10)
 
-*Cập nhật 02/11/2026. Dùng cho cả thử nghiệm (STAGING) lẫn chạy thật (PRODUCTION); cả hai đều chạy trên tài khoản Google Workspace, không dùng Gmail thường. Không cần biết code. Làm lần lượt từ trên xuống; mỗi mục ghi thời gian dự kiến.*
+*Cập nhật 24/12/2026. Dùng cho cả thử nghiệm (STAGING) lẫn chạy thật (PRODUCTION); cả hai đều chạy trên tài khoản Google Workspace, không dùng Gmail thường. Không cần biết code. Làm lần lượt từ trên xuống; mỗi mục ghi thời gian dự kiến.*
 
-## Thay đổi so với bản trước (8.0.10, 17/10)
+## Thay đổi so với bản trước (8.1.4, 02/11/2026)
+
+* Số bản và bộ file là 8.1.10 (mục 2, 3). `appsscript.json` 8.1.10 có thêm quyền `script.external_request` cho Resend (mặc định tắt; cách bật: `HUONG_DAN_VAN_HANH.md` mục N4). Hệ thống đang có: cấp quyền lại trước mọi bước khác.
+* Tab PACKAGES có 5 gói; mở bán `PASS_10`, `PASS_20`, gói 2 tuần và 30 ngày không bán mới (mục 3.4).
+* Nâng hệ thống đang có: `HUONG_DAN_PHAT_HANH.md` mục 3B, 3C.
+* Các phần khác giữ như bản 8.1.4, chưa thử lại trên Google thật với 8.1.10.
+
+Thay đổi của bản 8.1.4 so với 8.0.10:
 
 * **Không còn MailFix:** từ 8.1.4 email gửi cố định qua GmailApp trong code. Không tạo file MailFix, không tìm và thay. Mục 1.5, 12.
 * Bộ file (mục 2) thêm 2 file của dự án phụ đăng nhập Google; cài theo `HUONG_DAN_VAN_HANH.md` Phần M.
@@ -92,15 +99,15 @@ Hai co-founder dùng chung `admin@`: không cần tài khoản admin thứ hai, 
    * (b) chuyển sang cách cùng tổ chức: tạo `admintest@` trong tổ chức trả phí của `admin@` (thêm 1 suất người dùng), dựng lại STAGING theo mục 3;
    * (c) bỏ STAGING sau go live, sửa thẳng trên PRODUCTION (không nên: mất nơi thử an toàn).
 
-## 2. Bộ file cần có (bản 8.1.4)
+## 2. Bộ file cần có (bản 8.1.10)
 
 Coder gửi 3 file cho dự án chính và 2 file cho dự án phụ đăng nhập Google:
 
 | File | Dán vào |
 |---|---|
-| `Code.gs` (khoảng 10.000 dòng, dòng đầu ghi `THAIPUT v8.1.4`) | File `Code.gs` của dự án Apps Script |
+| `Code.gs` (khoảng 10.000 dòng, dòng đầu ghi `THAIPUT v8.1.10`) | File `Code.gs` của dự án Apps Script |
 | `Index.html` (đã gộp sẵn 7 phần giao diện) | File HTML tên `Index` |
-| `appsscript.json` | Tệp kê khai của dự án chính |
+| `appsscript.json` | Tệp kê khai của dự án chính (bản 8.1.10 thêm quyền `script.external_request`) |
 | `GoogleLogin.gs`, `appsscript.json` (dự án phụ, file nhỏ có `USER_ACCESSING`) | Dự án phụ "thaiput Google login" (`HUONG_DAN_VAN_HANH.md` Phần M). Không dán vào dự án chính |
 
 Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PRODUCTION"; chạy giống hệt bản một file.
@@ -124,7 +131,7 @@ Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PR
 ### 3.2 Cài đặt lần đầu và cấp quyền (10 phút)
 
 1. Ô chọn hàm cạnh nút **Chạy**: chọn `setupFirstRun`, bấm **Chạy**.
-2. **Xem lại quyền** → chọn đúng admintest@ → **Cho phép**. Hiện "Google chưa xác minh ứng dụng này": **Nâng cao → Đi tới thaiput v8 STAGING**. Quyền xin: Sheets, Drive, Calendar, gửi email (Apps Script và Gmail), trigger, giao diện Sheets, email người dùng. Học viên và tutor không bao giờ thấy màn hình này.
+2. **Xem lại quyền** → chọn đúng admintest@ → **Cho phép**. Hiện "Google chưa xác minh ứng dụng này": **Nâng cao → Đi tới thaiput v8 STAGING**. Quyền xin: Sheets, Drive, Calendar, gửi email (Apps Script và Gmail), kết nối dịch vụ bên ngoài (Resend), trigger, giao diện Sheets, email người dùng. Học viên và tutor không bao giờ thấy màn hình này.
 3. Chờ "Execution completed" (30 đến 90 giây).
 4. Quay lại tab Sheets, **tải lại trang (F5)**. Có menu **thaiput**; file có 19 tab: CONFIG, PACKAGES, USERS, REGISTRATIONS, STUDENT_PACKAGES, PAYMENTS, AVAILABILITY, BOOKINGS, ACTIVITY_LOG, AUTH, MAIL_LOG, METRICS, NOTIFICATIONS, META, NOTIFY_RULES, CONTENT, EMAIL_TEMPLATES, MARKETING_EMAILS, REPORT_MONTH.
 5. Drive có thư mục `THAIPUT_V8_STAGING` (Uploads, Backup, Export). Calendar có lịch "Thaiput · Lịch học (STAGING)". 8 trigger đã được tạo.
@@ -132,7 +139,7 @@ Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PR
 ### 3.3 Đưa trang web lên (10 phút)
 
 1. **Triển khai → Tùy chọn triển khai mới**, bánh răng cạnh "Chọn loại" → **Ứng dụng web**:
-   * Mô tả: `8.1.4`;
+   * Mô tả: `8.1.10`;
    * **Thực thi với tư cách: Tôi**;
    * **Ai có quyền truy cập: Bất kỳ ai**. Không có lựa chọn này: làm mục 1.4 bước 1, chờ 10 phút, thử lại.
 2. Bấm **Triển khai**, chép **URL ứng dụng web** (kết thúc bằng `/exec`).
@@ -154,7 +161,7 @@ Tab CONFIG, chỉ sửa cột `value`. Ô nào không nói dưới đây thì đ
 | `MEET_MODE` | `AUTO` (mỗi buổi một link Meet) | `AUTO` |
 | `CALENDAR_MODE` | `QUEUE` (thư mời tạo trong vài phút sau khi đặt) | `QUEUE` |
 
-* Tab **PACKAGES**: điền giá thật ở cột `price_vnd`. Giá 0: gói không đăng ký được trên web, trang hiện thẻ Zalo thay cho form (menu 2 báo LƯU Ý). Tên gói tiếng Việt ở cột `name`, tên tiếng Anh ở cột `name_en` (trang và email tiếng Anh dùng `name_en`; ô `name_en` trống thì hiện tên tiếng Việt).
+* Tab **PACKAGES** (file mới có 5 dòng: `TRIAL`, `PASS_10`, `PASS_20` đang bán; `PASS_2W`, `PASS_1M` tắt bán, không cần bật): điền giá thật ở cột `price_vnd`. Giá 0: gói không đăng ký được trên web, trang hiện thẻ Zalo thay cho form (menu 2 báo LƯU Ý). Tên gói tiếng Việt ở cột `name`, tên tiếng Anh ở cột `name_en` (trang và email tiếng Anh dùng `name_en`; ô `name_en` trống thì hiện tên tiếng Việt).
 * **Tài khoản admin cho trang quản trị trên web:** menu **thaiput → Người dùng → Thêm admin**, nhập tên và chính email chạy hệ thống (admintest@ trên STAGING, admin@ trên PRODUCTION). Thiếu bước này thì trang quản trị báo không có quyền. Email hệ thống vẫn chỉ gửi tới `ADMIN_EMAIL`.
 * **Đăng nhập Google cho admin:** cài dự án phụ theo `HUONG_DAN_VAN_HANH.md` Phần M (15 phút).
 * **Thêm tutor:** menu **thaiput → Người dùng → Thêm tutor** (tên, email, số). Chọn dòng tutor ở USERS → menu **Người dùng → Gửi link đăng nhập (các dòng đang chọn ở USERS)**. Tutor mở tab **Giờ rảnh** (tiếng Anh: Availability) và mở giờ tuần này, tuần sau; chưa có giờ rảnh thì học viên không có giờ để đặt.
@@ -165,7 +172,7 @@ Menu 2: phải **KHÔNG CÓ LỖI** và "Đủ 8 trigger". Dòng "LƯU Ý" chỉ
 
 ## 4. Cập nhật STAGING đã có lên bản mới
 
-Làm theo `HUONG_DAN_PHAT_HANH.md`: mục 3 khi nâng từ 8.0.10 lên 8.1.4, mục 2 cho mọi lần cập nhật sau. Thứ tự luôn là: dán code, **Lưu**, F5 Sheets, menu 1, menu 2, **Triển khai phiên bản mới** (sửa bản triển khai cũ, không tạo bản mới).
+Làm theo `HUONG_DAN_PHAT_HANH.md`: mục 3 khi nâng từ 8.0.10 lên 8.1.4, mục 3B hoặc 3C khi nâng lên 8.1.10, mục 2 cho mọi lần cập nhật sau. Thứ tự luôn là: dán code, **Lưu**, F5 Sheets, menu 1, menu 2, **Triển khai phiên bản mới** (sửa bản triển khai cũ, không tạo bản mới).
 
 ## 5. Chạy thử đầu cuối trên STAGING (khoảng 60 phút, trên điện thoại)
 
@@ -221,7 +228,7 @@ node run.js --url "LINK" --secret "KHOÁ" --users 50 --ramp 0 --start 41
 
 Hướng dẫn go live bản 8.0.10 cũ **không dùng nữa**: menu "Chuyển dữ liệu từ v6" đã bỏ ở 8.1.3, cách chuyển dữ liệu đổi sang menu **Chuyển hệ thống** 4 bước (`HUONG_DAN_VAN_HANH.md` C6). Đã chốt cho chunk 6: cách đơn giản nhất, không mất dữ liệu, 2 bản có chức năng tương đương chạy song song một thời gian, và hướng dẫn tắt hết trigger của STAGING (menu **Công cụ kỹ thuật → Tắt hết trigger tự động**) khi PRODUCTION chạy chính thức. Hướng dẫn từng bước viết ở chunk 6.
 
-Những phần vẫn đúng và sẽ dùng lại: chọn giờ vắng (sau 23:30 hoặc trước 08:00; tránh 13:00 đến 15:00 và tối thứ Bảy, lúc tutor mở lịch), Chrome hồ sơ riêng chỉ đăng nhập admin@, mục 1.4 cho tổ chức của admin@, hàm `switchToProduction` thay cho `setupFirstRun` trên file PRODUCTION, mục 8 (Sites, tên miền), mục 9 (giám sát).
+Những phần vẫn đúng và sẽ dùng lại: chọn giờ vắng (sau 23:30 hoặc trước 08:00; tránh 13:00 đến 15:00 và trước 15:00 thứ Bảy, lúc tutor chốt lịch tuần sau), Chrome hồ sơ riêng chỉ đăng nhập admin@, mục 1.4 cho tổ chức của admin@, hàm `switchToProduction` thay cho `setupFirstRun` trên file PRODUCTION, mục 8 (Sites, tên miền), mục 9 (giám sát).
 
 ## 8. Nhúng Google Sites và gắn tên miền (khoảng 20 phút, tuỳ chọn)
 

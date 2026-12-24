@@ -92,12 +92,12 @@
 
 | # | Thời điểm | Thao tác | Mong đợi | Câu |
 |---|---|---|---|---|
-| E31 **[đổi 01/11, 5J]** | 10/10 14:00 | Bắt đầu từ lịch rảnh trống. T001 mở 19:00 và 20:00 cho cả 7 ngày tuần A, rồi tắt slot 18/10 20:00 | 14 slot OPEN; slot 18/10 20:00 CANCELLED ngay (trước hạn 22:00 thứ Bảy, chưa có học viên) | 21 |
-| E32 **[đổi 01/11, 5J: tắt lúc 10/10 22:01, sau hạn 22:00 thứ Bảy]** | 10/10 22:01 | T001 tắt slot 18/10 19:00 (chưa có học viên); admin chọn Duyệt | Slot thành CANCEL_PENDING, nhóm admin nhận email; sau khi duyệt thì CANCELLED | brief 9 |
+| E31 **[đổi 01/11, 5J; hạn đổi 24/12/2026, 5S]** | 10/10 14:00 | Bắt đầu từ lịch rảnh trống. T001 mở 19:00 và 20:00 cho cả 7 ngày tuần A, rồi tắt slot 18/10 20:00 | 14 slot OPEN; slot 18/10 20:00 CANCELLED ngay (trước hạn 15:00 thứ Bảy, chưa có học viên) | 21 |
+| E32 **[đổi 01/11, 5J; đổi 24/12/2026, 5S: hạn 15:00 thứ Bảy, slot được mở trước hạn]** | 10/10 22:01 | T001 tắt slot 18/10 19:00 (chưa có học viên); admin chọn Duyệt | Slot thành CANCEL_PENDING, nhóm admin nhận email; sau khi duyệt thì CANCELLED | brief 9 |
 | E33 **(thật)** | 12/10 10:00 | S003 có buổi 16/10 20:00 với T001; T001 xin huỷ slot đó; T002 rảnh 16/10 20:00; admin Duyệt | Booking qua PENDING_REASSIGN rồi CONFIRMED với T002, giữ nguyên mã booking; sự kiện Calendar giữ nguyên link Meet, khách mời đổi từ T001 sang T002 (T001 nhận thư huỷ, T002 nhận thư mời); email cho S003, T001, T002; log REASSIGNED | 30, 41 |
 | E34 | 12/10 10:00 | Như E33 nhưng không tutor nào khác rảnh, và học viên là S001 (Trial) | Booking CANCELLED_TUTOR; sự kiện bị huỷ; S001 được hoàn 1 buổi; email mời đặt lại | 19 |
 | E35 | 15/10 16:00 | Lúc 15/10 10:00, T002 xin huỷ slot 15/10 19:00 đã có học viên; admin không làm gì; hourlyJob chạy lúc 16:00 | Yêu cầu tự bị từ chối; slot về OPEN; T002 nhận email "bạn vẫn dạy buổi này"; booking không đổi | 20 |
-| E36 | 13/10 18:00 | T003 thêm slot 15/10 22:00 (đã qua hạn tuần); lúc 13/10 18:05, S003 đặt slot đó | Slot OPEN ngay; S003 đặt thành công (hạn của học viên cho ngày 15/10 là 14/10 15:00) | 22 |
+| E36 **[đổi 24/12/2026, 5S, anh Chris quyết: sau hạn chỉ admin thêm slot]** | 13/10 18:00 | T003 thêm slot 15/10 22:00 (đã qua hạn tuần); admin mở slot đó cho T003; lúc 13/10 18:05, S003 đặt slot đó | Tutor bị từ chối (TUTOR_WEEK_LOCKED); admin mở thì slot OPEN ngay; S003 đặt thành công (hạn của học viên cho ngày 15/10 là 14/10 15:00) | 22 |
 | E37 | 12/10 10:00 | Phiên của T001 gọi API xem lịch của T002; xem chi tiết học viên của buổi mình dạy | Xem lịch T002 bị từ chối FORBIDDEN; chi tiết học viên chỉ có tên, level, ghi chú, không có email và số điện thoại | 35 |
 
 ## F. Sau buổi học và vận hành

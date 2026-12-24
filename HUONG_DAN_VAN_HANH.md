@@ -1,10 +1,19 @@
-# Hướng dẫn vận hành thaiput v8 (bản 8.1.9)
+# Hướng dẫn vận hành thaiput v8 (bản 8.1.10)
 
-*Cập nhật 15/11/2026 (sau soát chéo 5R), gồm Phần L4 bổ sung ngày 12/11/2026. Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị, không cần sửa code.*
+*Cập nhật 24/12/2026 (bản 8.1.10). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị, không cần sửa code.*
 
 ## Thay đổi so với bản trước
 
-Bản trước: 8.1.4 (02/11/2026, đã xuất). Những điểm mới của 8.1.5 tới 8.1.9:
+Bản 8.1.10 (24/12/2026), so với bản 8.1.9:
+
+* **Gói 10 và 20 buổi trong 30 ngày** (`PASS_10`, `PASS_20`): đặt giá, mở bán, tắt bán gói cũ (mục N1, K3). Gói mua thêm chạy ngay khi gói trước hết lượt (K5).
+* **Bù buổi:** gói có số buổi (không phải Trial) +3 ngày mỗi buổi, không trần (B2).
+* **Hạn chốt lịch tutor 15:00 thứ Bảy**; sau hạn tutor không thêm giờ (B5, K7).
+* **Trang quản trị có mục Lịch dạy:** admin mở, đóng giờ của tutor (mục N2).
+* **Xử lý xin huỷ sau hạn** (mục N3, K7).
+* **Gửi email qua Resend**, mặc định tắt (B8, mục N4). Bản này thêm quyền mới: **cấp quyền lại là việc đầu tiên khi nâng** (mục N0), kể cả khi không bật Resend.
+
+Các điểm dưới đây là của những bản trước. Bản trước nữa: 8.1.4 (02/11/2026, đã xuất). Những điểm mới của 8.1.5 tới 8.1.9:
 
 * **Mỗi key đúng một dòng ở EMAIL_TEMPLATES và CONTENT (8.1.9, chunk 5R).** Trước đây có key bị 2 dòng (anh từng thấy LOGIN_LINK, REG_RECEIVED). Từ 8.1.9 menu 1 tự gộp thành một dòng; dòng đó chính là chữ được gửi hoặc hiện. Ô trống = chữ mặc định trong code; ô chỉ ghi `-` = cố ý để trống. Xem Phần F. Chú ý: nếu dòng đầu có chữ anh sửa mà dòng cuối là chữ mặc định, sau khi gộp chữ anh sửa mới là chữ thật sự được gửi. Chữ anh bị bỏ khi hai dòng cùng có chữ khác nhau được lưu ĐỦ ở ACTIVITY_LOG, hành động `TEMPLATE_DEDUPE_TEXT` (cách lấy lại từng bước: Phần F). Ô `active` của mẫu email theo dòng CUỐI, đúng như hệ thống đang gửi.
 * **Ô CONFIG mới `BANK_QR_IMAGE` (8.1.9):** ảnh mã QR chuyển khoản (link Drive). Thông số ảnh, cách đưa lên và cách làm mới ngay khi thay file: B11 (menu mới **Email → Làm mới ảnh QR chuyển khoản**, C4). Trang đăng ký và trang gia hạn có khung chuyển khoản mới, dòng lưu ý (key `h.bank_note`) đậm và nổi; chữ mặc định mới "Nội dung chuyển khoản: vui lòng chỉ ghi số điện thoại của bạn." (chữ anh đã sửa được giữ). Phần D7.
@@ -24,7 +33,7 @@ Bản trước: 8.1.4 (02/11/2026, đã xuất). Những điểm mới của 8.1
 * **Email gửi cố định qua GmailApp (8.1.4):** không còn file MailFix, không còn bước tìm và thay sau mỗi lần dán code. Ô mới `MAIL_TRANSPORT` (B8). Tab MAIL_LOG thêm cột `transport`. Tình huống thư không tới: Phần L3.
 * **Phần B viết lại đủ 98 ô CONFIG** theo bản 8.1.4. Ô mới: bù buổi (8.1.0), link đăng nhập theo vai trò, lịch tutor kiểu `THỨ GIỜ`, 3 ô kết quả buổi (8.1.1), `LOG_KEEP_DAYS`, 4 ô `SHORT_URL_*`, `MOVED_TO_URL` (8.1.3), `MAIL_TRANSPORT` (8.1.4). Ô cũ đã bỏ: B15.
 * **Phần C viết lại theo menu gom nhóm** (8.1.3): menu con Người dùng, Gói học, Báo cáo, Email, Cập nhật phiên bản, Chuyển hệ thống, Lưu trữ, Công cụ kỹ thuật, Test. Menu mới: Khoá tutor, Mở khoá tutor, Thêm gói, Lưu trữ mở file, Các bước chuyển dữ liệu, Chuyển hệ thống 4 bước, Tắt hết trigger. Menu 3 tạo **8** trigger (không còn 10). Menu chuyển dữ liệu v6 đã bỏ.
-* **Phần H viết lại:** mốc tuần của tutor là thứ Sáu 15:00 (nhắc) và thứ Bảy 22:00 (hạn), không còn Chủ nhật.
+* **Phần H viết lại:** mốc tuần của tutor là thứ Sáu 15:00 (nhắc) và thứ Bảy 22:00 (hạn của bản đó; từ 8.1.10 là 15:00 thứ Bảy), không còn Chủ nhật.
 * **Phần K mới:** thao tác trên từng tab Sheets (cột nào sửa được, cột nào không, lựa chọn ở ô dropdown, màu dòng).
 * **Phần L mới:** bảng xử lý tình huống (học viên, tutor, gói, buổi học, email, đăng nhập, Calendar, dữ liệu, hệ thống).
 * **Phần M mới:** đăng nhập Google cho admin (cài 1 lần, khoảng 15 phút).
@@ -38,7 +47,7 @@ Cách đọc: chữ **đậm** là tên nút hoặc mục menu. `Chữ đơn cá
 Nội dung:
 
 * Phần A. Luật chung khi sửa CONFIG
-* Phần B. 100 ô CONFIG
+* Phần B. 107 ô CONFIG
 * Phần C. Menu thaiput
 * Phần D. Chữ trên trang web (tab CONTENT), hai thứ tiếng
 * Phần E. Ngôn ngữ của từng người dùng
@@ -50,6 +59,7 @@ Nội dung:
 * Phần K. Thao tác trên từng tab Sheets
 * Phần L. Xử lý tình huống
 * Phần M. Đăng nhập Google cho admin
+* Phần N. Việc mới ở 8.1.10: thứ tự nâng cấp, gói mới, giờ dạy của tutor, xin huỷ, Resend
 
 ## Phần A. Luật chung khi sửa CONFIG
 
@@ -61,7 +71,7 @@ Nội dung:
 6. Sửa nhiều ô một lúc: chạy menu 2 sau khi sửa.
 
 
-## Phần B. 100 ô CONFIG
+## Phần B. 107 ô CONFIG
 
 Mặc định là giá trị code dùng khi ô trống hoặc không có dòng. Menu 1 thêm dòng còn thiếu với giá trị mặc định, không ghi đè ô đã sửa.
 
@@ -72,6 +82,10 @@ Mặc định là giá trị code dùng khi ô trống hoặc không có dòng. 
 | `PKG_TRIAL_DAYS` | 7 | Số ngày của gói Trial khi menu 1 tạo gói mặc định. Đổi số ngày gói đang bán: sửa cột `days` ở tab PACKAGES (K3) |
 | `PKG_2W_DAYS` | 14 | Như trên, gói 2 tuần |
 | `PKG_1M_DAYS` | 30 | Như trên, gói 1 tháng |
+| `PKG_10_DAYS` | 30 | (8.1.10) Số ngày của gói 10 buổi, chỉ dùng lúc menu 1 tạo dòng `PASS_10`; sau đó sửa ở tab PACKAGES |
+| `PKG_10_SESSIONS` | 10 | (8.1.10) Số buổi của `PASS_10` lúc tạo dòng |
+| `PKG_20_DAYS` | 30 | (8.1.10) Số ngày của `PASS_20` lúc tạo dòng |
+| `PKG_20_SESSIONS` | 20 | (8.1.10) Số buổi của `PASS_20` lúc tạo dòng |
 | `TRIAL_SESSIONS` | 2 | Số buổi của Trial khi tạo gói mặc định |
 | `INACTIVE_AUTO_ACTIVATE_DAYS` | 30 | Gói đã mua mà học viên chưa đặt buổi nào: quá chừng này ngày thì tự bắt đầu tính hạn |
 | `MAX_BOOKINGS_PER_DAY` | 1 | Mỗi học viên tối đa mấy buổi mỗi ngày |
@@ -84,8 +98,9 @@ Buổi lỗi phía trường (Vắng tutor, tutor huỷ, lỗi kỹ thuật do t
 
 | Ô | Mặc định | Ý nghĩa |
 |---|---|---|
-| `COMP_DAYS_PER_SESSION` | 1 | Số ngày cộng cho mỗi buổi lỗi phía trường (gói theo ngày) |
-| `COMP_DAYS_TRIAL` | 3 | Gói có giới hạn số buổi (Trial): trả lại lượt và cộng chừng này ngày để còn kịp đặt |
+| `COMP_DAYS_PER_SESSION` | 1 | Số ngày cộng cho mỗi buổi lỗi phía trường (gói không giới hạn buổi) |
+| `COMP_DAYS_COUNTED` | 3 | (8.1.10) Gói có số buổi khác Trial (10, 20 buổi): mỗi buổi bù hợp lệ trả 1 lượt và cộng chừng này ngày, không giới hạn số lần |
+| `COMP_DAYS_TRIAL` | 3 | Gói Trial: trả lại lượt và cộng chừng này ngày để còn kịp đặt |
 | `COMP_TRIAL_MAX_DAYS` | 3 | Trần tổng số ngày cộng thêm cho một gói Trial |
 | `COMP_REOPEN_DAYS` | 7 | Gói đã hết hạn chưa quá chừng này ngày mà có buổi được bù: tự cộng ngày và mở lại gói. Quá hạn này: chỉ báo admin (`COMP_ON_EXPIRED`) |
 | `TECH_DECIDE_HOURS` | 48 | Buổi Vấn đề kỹ thuật mà admin chưa chọn lỗi: sau chừng này giờ coi như lỗi tutor (không lương, học viên được bù) |
@@ -119,7 +134,7 @@ Mốc tuần viết dạng `THỨ GIỜ`: thứ là `MON TUE WED THU FRI SAT SUN
 | `ASSIGN_STRATEGY` | ROUND_ROBIN_LEAST_LOADED | Chỉ để ghi nhớ; hệ thống luôn chia xoay vòng trong nhóm tutor ít buổi nhất tuần |
 | `TUTOR_CANCEL_DECIDE_BEFORE_HOURS` | 3 | Tutor xin huỷ giờ đã có học viên: admin không quyết trước giờ học chừng này tiếng thì hệ thống tự Từ chối |
 | `TUTOR_REMIND_AT` | FRI 15 | Lúc nhắc tutor chưa mở giờ nào cho tuần sau. Nhiều mốc cách dấu phẩy, ví dụ `FRI 15,SAT 10` |
-| `TUTOR_DEADLINE_AT` | SAT 22 | Hạn mở lịch tuần sau. Sau hạn: bớt giờ phải xin admin duyệt; admin nhận thông báo `TUTOR_NO_AVAILABILITY` cho tutor chưa mở giờ nào. Phải trước hạn đặt buổi thứ Hai (15:00 Chủ nhật) |
+| `TUTOR_DEADLINE_AT` | SAT 15 | Hạn chốt lịch tuần sau (từ 8.1.10 mặc định 15:00 thứ Bảy). Sau hạn: tutor không thêm giờ, bỏ giờ phải xin admin duyệt; admin nhận thông báo `TUTOR_NO_AVAILABILITY` cho tutor chưa mở giờ nào. Phải trước hạn đặt buổi thứ Hai (15:00 Chủ nhật). Menu 1 của 8.1.10 đổi giá trị mặc định cũ sang `SAT 15` một lần; giá trị admin tự đặt khác được giữ |
 | `STUDENT_WEEK_BANNER_FROM` | SAT 00 | Từ lúc này trang học viên hiện khung "Tuần sau đã có giờ trống" |
 | `PAYROLL_STATUSES` | COMPLETED,STUDENT_ABSENT | Trạng thái buổi được tính lương. Buổi kỹ thuật tính lương theo lỗi admin chọn (K6). Muốn trả lương buổi huỷ muộn: thêm `CANCELLED_LATE` |
 
@@ -165,10 +180,12 @@ Không còn tự Hoàn thành. Tutor phải chọn kết quả trên trang tutor
 | `REMINDER_WINDOW_MINUTES` | 15 | Độ rộng cửa sổ nhắc (bằng nhịp chạy của việc nhắc) |
 | `EXPIRY_NOTICE_DAYS` | 3 | Báo học viên trước khi gói hết hạn chừng này ngày |
 | `MAIL_FROM_NAME` | thaiput | Tên người gửi hiện trong hộp thư |
-| `MAIL_TRANSPORT` | GMAILAPP | Đường gửi email. `GMAILAPP` (mặc định từ 8.1.4, giống MailFix cũ). `MAILAPP` chỉ dùng khi GMAILAPP hỏng (thư dễ bị trả về trên tên miền của trường). Gõ sai: dùng GMAILAPP |
+| `MAIL_TRANSPORT` | GMAILAPP | Đường gửi email. `GMAILAPP` (mặc định, giống MailFix cũ). `MAILAPP` chỉ dùng khi GMAILAPP hỏng. `RESEND` (8.1.10): gửi qua dịch vụ Resend, xem mục N4. Gõ sai hoặc trống: dùng GMAILAPP |
+| `MAIL_FROM_ADDRESS` | trống | (8.1.10) Chỉ dùng với Resend: địa chỉ gửi thuộc tên miền đã xác minh ở Resend. Trống mà bật `RESEND`: menu 2 báo LỖI, thư đi đường Google. Trả lời vẫn về `ADMIN_EMAIL` |
+| `MAIL_DAILY_CAP` | 100 | (8.1.10) Chỉ dùng với Resend: số người nhận tối đa mỗi ngày (100 lấy theo gói miễn phí ghi trong kế hoạch, chưa kiểm lại ở Resend). 0 = không giới hạn. Không dùng cho đường Google |
 | `ADMIN_EMAIL` | admin@thaiput.vn | Địa chỉ duy nhất nhận email hệ thống; địa chỉ "trả lời tới" của mọi email. Phải trùng tài khoản chạy hệ thống |
 | `MAIL_LOW_QUOTA_RESERVE` | 15 | Hạn mức email còn lại trong ngày nhỏ hơn hoặc bằng số này thì tạm bỏ email ưu tiên thấp (nhắc buổi, sắp hết hạn) |
-| `MARKETING_QUOTA_RESERVE` | 100 | Email marketing dừng khi hạn mức còn lại chỉ còn chừng này (Phần G) |
+| `MARKETING_QUOTA_RESERVE` | 100 | Email marketing dừng khi hạn mức còn lại chỉ còn chừng này (Phần G). **Khi bật Resend:** mặc định 100 bằng `MAIL_DAILY_CAP` 100 nên marketing không gửi được; xem mục N4 |
 | `MORNING_REMINDER_HOUR` | -1 | Email nhắc buổi học buổi sáng. -1 = tắt. Bật: ghi giờ, ví dụ 8 |
 | `DIGEST_HOUR` | 21 | Email tổng hợp cuối ngày cho admin. -1 = tắt |
 | `ADMIN_JOIN_MEET` | TRUE | Thêm admin làm khách mọi buổi (không gửi thư) để vào được mọi phòng Meet |
@@ -324,7 +341,7 @@ Menu nằm trên thanh công cụ của file Sheets (tải lại trang nếu ch�
 | Cập nhật nội dung web và email | Xoá bộ đệm chữ, kiểm lỗi chữ web, mẫu email, chiến dịch marketing đang chờ gửi (Phần D, F, G) | Sau mỗi lần sửa chữ |
 | **Làm mới ảnh QR chuyển khoản** (sau khi thay file ảnh) | Làm khách thấy ảnh QR hiện tại của link ngay, bỏ bản web đang nhớ (tới 6 giờ). Đọc thử ảnh một lần và báo ảnh có dùng được không. Ghi nhật ký `BANK_QR_REFRESH` | Sau khi thay NỘI DUNG file ảnh mà giữ nguyên link |
 | Gửi thử một mẫu email cho tôi | Nhập key mẫu (ví dụ `WELCOME`); thư với dữ liệu minh hoạ tới chính người bấm | Sau khi sửa mẫu |
-| **Kiểm tra gửi email** | Nhập một địa chỉ (trống = tài khoản gửi), gửi thư nhỏ có mã `MT...`. Hộp thoại báo tài khoản gửi, đường gửi (GMAILAPP hoặc MAILAPP), hạn mức trước và sau, 4 bước tìm thư bị mất. Lần đầu sau khi dán `appsscript.json` mới: Google hỏi cấp quyền, bấm cho phép | Ai đó báo không nhận được email (L3); sau mỗi lần dán `appsscript.json` |
+| **Kiểm tra gửi email** | Nhập một địa chỉ (trống = tài khoản gửi), gửi thư nhỏ có mã `MT...`. Hộp thoại báo tài khoản gửi, đường gửi (GMAILAPP, MAILAPP hoặc RESEND), hạn mức trước và sau, 4 bước tìm thư bị mất. Lần đầu sau khi dán `appsscript.json` mới: Google hỏi cấp quyền, bấm cho phép | Ai đó báo không nhận được email (L3); sau mỗi lần dán `appsscript.json` |
 | Email marketing: gửi thử một chiến dịch cho tôi | Gửi bản thử của chiến dịch tới chính người bấm | Phần G |
 | Email marketing: gửi chiến dịch | Hiện số người nhận, hạn mức; bấm Có mới gửi | Phần G |
 
@@ -484,6 +501,8 @@ Dòng lưu ý dưới thông tin ngân hàng (8.1.9) là khung nổi: chữ kho�
 
 Mỗi dòng là một loại email hệ thống tự gửi (link đăng nhập, chào mừng, xác nhận đặt, huỷ, nhắc buổi, sắp hết hạn, thông báo cho admin, tóm tắt cập nhật...). Mỗi email có nửa tiếng Việt và nửa tiếng Anh.
 
+**Mẫu mới ở 8.1.10:** `TUTOR_SLOTS_CHANGED` (gửi tutor khi admin mở, đóng giờ; biến `name`, `opened_count`, `opened_html`, `closed_count`, `closed_html`, `portal_url`). Mẫu `TUTOR_REMIND` đổi câu nói về sau hạn; ô admin đã sửa được giữ.
+
 **Mỗi key đúng một dòng (từ 8.1.9).** Trả lời câu "dòng nào được dùng": sau 8.1.9 mỗi `key` chỉ có đúng MỘT dòng, và dòng đó chính là thư được gửi. Ô để trống = dùng chữ mặc định trong code; ô chỉ ghi `-` = cố ý để trống. Nếu tab từng có 2 dòng cùng key, menu 1 gộp thành một dòng ở vị trí đầu: chữ anh đã sửa thắng chữ mặc định hoặc ô trống; hai dòng cùng có chữ anh khác nhau thì dòng CUỐI thắng (dòng thư thật sự dùng trước đây). Ô `active` cũng theo dòng CUỐI (đúng như hệ thống đang gửi); nếu các dòng nói khác nhau về `active`, hộp thoại có dòng **"CHÚ Ý QUAN TRỌNG: mẫu email ... có nhiều dòng nói KHÁC NHAU về ô active"**: đọc, kiểm lại ô `active` của mẫu đó. Chữ anh bị bỏ được lưu ĐỦ (không cắt) ở tab ACTIVITY_LOG, hành động `TEMPLATE_DEDUPE_TEXT`, ghi xuống Sheets trước khi dòng nào bị ghi đè; hộp thoại menu 1 chỉ hiện 300 ký tự đầu và ghi chỗ lấy bản đủ. Nguyên nhân sinh dòng trùng (key có khoảng trắng thừa làm menu 1 thêm dòng nữa) đã sửa; nguồn gốc các cặp trùng trên file thật mới giải thích được một phần. Thấy key lại hiện 2 dòng: menu 2 và menu **Cập nhật nội dung web và email** báo, chạy menu 1 để gộp. Tab CONTENT theo cùng luật. Key có ký tự vô hình (dán từ web) ở hai tab này chỉ được cắt khoảng trắng hai đầu, chưa chuẩn hoá hơn (BL172). Email mới `ADMIN_RELEASE_NOTES` (tóm tắt cập nhật cho admin) nằm ở đây, sửa được như mọi mẫu khác.
 
 **Hai dòng cảnh báo khác về gộp key:** "CẢNH BÁO: KHÔNG gộp key trùng ..." nghĩa là sao lưu trước cập nhật hỏng nên menu 1 để nguyên các dòng trùng (vì gộp sẽ bỏ chữ anh): chạy **Cập nhật phiên bản → Phát hành: sao lưu ngay**, thành công rồi chạy lại menu 1. "CẢNH BÁO: gộp dở ..." nghĩa là lượt gộp bị ngắt giữa chừng (khoá bận, hết giờ): dòng đầu có thể đã bị ghi đè, chữ bị bỏ đã nằm ở ACTIVITY_LOG; chạy lại menu 1 để gộp nốt.
@@ -597,6 +616,7 @@ Mỗi người chỉ nhận một lần cho mỗi mã chiến dịch: chạy l�
 ### G5. Hạn mức và giới hạn
 
 * Mỗi email tính 1 vào hạn mức người nhận mỗi ngày của tài khoản chạy hệ thống: 1.500 với Workspace đã qua giai đoạn dùng thử; tài khoản Workspace dùng thử thực tế chỉ khoảng 100 (tự tăng khi tổ chức đã trả tổng cộng 100 USD và qua 60 ngày). Menu 2 cho biết con số đang có. Với hạn mức khoảng 100 và `MARKETING_QUOTA_RESERVE` mặc định 100, email marketing không gửi được (menu 2 báo trước); muốn gửi thì giảm ô này, nhưng nên chờ hạn mức tăng. Hệ thống dừng khi hạn mức còn lại chỉ còn `MARKETING_QUOTA_RESERVE` (mặc định 100), để email xác nhận, huỷ, link đăng nhập trong ngày vẫn gửi được.
+* Đang dùng Resend: hạn mức là `MAIL_DAILY_CAP`, không phải hạn mức Google. Mặc định marketing không gửi được (mục N4).
 * Một lượt gửi dừng khoảng 4,5 phút sau khi bấm menu, tính cả thời gian đọc hộp thoại (Google cho mỗi lượt chạy tối đa 6 phút); thường được vài trăm email. Chạy lại menu để gửi tiếp. Hạn mức được đọc lại sau mỗi 10 email.
 * Hệ thống nhớ người đã nhận theo tab MAIL_LOG (dòng có `kind` là `MKT:<mã>`). Từ 8.1.3 các dòng này không bao giờ bị chuyển sang file lưu trữ, nên mỗi người chỉ nhận một lần mỗi mã, kể cả sau nhiều tháng. Không xoá tay các dòng này.
 * Mất kết nối giữa chừng: tối đa 10 người của lô đang gửi có thể chưa được ghi nhận; lần chạy sau có thể gửi lại cho đúng những người đó.
@@ -620,7 +640,7 @@ Học viên hoặc tutor nhắn Zalo xin ngừng nhận: tab USERS, dòng của 
 | Mỗi ngày | Trang quản trị: bấm ô Khẩn, Cần xử lý, Chờ tutor xác nhận. Duyệt đăng ký ở REGISTRATIONS (cột `admin_action`). Quyết yêu cầu huỷ của tutor ở AVAILABILITY (cột `admin_decision`). Chọn lỗi cho buổi kỹ thuật (dòng đỏ ở BOOKINGS) |
 | Mỗi ngày, 21:00 | Đọc email tổng hợp cuối ngày |
 | Thứ Sáu 15:00 | Hệ thống tự nhắc tutor chưa mở giờ tuần sau (`TUTOR_REMIND_AT`). Không cần làm gì |
-| Thứ Bảy sau 22:00 | Thông báo `TUTOR_NO_AVAILABILITY` liệt kê tutor chưa mở giờ nào: nhắn Zalo tutor đó |
+| Thứ Bảy sau 15:00 | Thông báo `TUTOR_NO_AVAILABILITY` liệt kê tutor chưa mở giờ nào: nhắn Zalo tutor đó; cần thì mở giờ hộ (mục N2) |
 | Mỗi tuần | Đọc dòng `MAIL_FAILED` trong thông báo; admin.google.com → Báo cáo → Tìm kiếm nhật ký email: xem thư Bounced (L3) |
 | Cuối tháng | Menu **Báo cáo → Báo cáo tháng trước**: tab REPORT_MONTH có số buổi, lương từng tutor, doanh thu, số email. Xử lý hết buổi Không hoàn thành trước khi trả lương |
 | Mỗi tháng | Menu **Lưu trữ → Lưu trữ: xem tình trạng**: không có lô dở, không có lỗi |
@@ -756,10 +776,10 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 
 | Mã | Tên trên web | Mức | Kênh | Khi nào | Admin làm gì |
 |---|---|---|---|---|---|
-| `TUTOR_CANCEL_REQUEST` | Tutor xin huỷ | Cần xử lý | EMAIL | Tutor bớt giờ sau hạn mở lịch hoặc giờ đã có học viên | Quyết ở AVAILABILITY cột `admin_decision`, trước giờ học ít nhất `TUTOR_CANCEL_DECIDE_BEFORE_HOURS` (3) giờ |
+| `TUTOR_CANCEL_REQUEST` | Tutor xin huỷ | Cần xử lý | EMAIL | Tutor bỏ giờ sau hạn chốt hoặc giờ đã có học viên | Quyết ở AVAILABILITY cột `admin_decision` (mục N3), trước giờ học ít nhất `TUTOR_CANCEL_DECIDE_BEFORE_HOURS` (3) giờ |
 | `TUTOR_CANCEL_AUTO_REJECTED` | Tự từ chối yêu cầu huỷ | Thông tin | DIGEST | Admin không quyết kịp nên yêu cầu tự bị từ chối, tutor vẫn phải dạy | Nhắn tutor nếu cần |
 | `REASSIGNED` | Đổi tutor | Thông tin | DIGEST | Buổi chuyển sang tutor khác | Không |
-| `TUTOR_NO_AVAILABILITY` | Tutor chưa mở lịch | Cần xử lý | EMAIL | Sau hạn `TUTOR_DEADLINE_AT` (22:00 thứ Bảy) mà tutor chưa mở giờ nào cho tuần sau | Nhắn Zalo tutor đó |
+| `TUTOR_NO_AVAILABILITY` | Tutor chưa mở lịch | Cần xử lý | EMAIL | Sau hạn `TUTOR_DEADLINE_AT` (15:00 thứ Bảy) mà tutor chưa mở giờ nào cho tuần sau | Nhắn Zalo tutor đó; cần thì mở giờ hộ (mục N2) |
 
 **Kết quả buổi học**
 
@@ -778,11 +798,11 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 | Mã | Tên trên web | Mức | Kênh | Khi nào | Admin làm gì |
 |---|---|---|---|---|---|
 | `COMP_EXTENDED` | Cộng ngày bù | Thông tin | DIGEST | Gói được cộng ngày vì buổi lỗi phía trường; học viên đã nhận email | Không |
-| `COMP_ON_EXPIRED` | Bù cho gói đã hết hạn | Cần xử lý | EMAIL | Buổi được bù thuộc gói đã hết hạn quá `COMP_REOPEN_DAYS` (7) ngày, hoặc gói sau đã chạy | Cộng tay ở `comp_days_admin` của STUDENT_PACKAGES nếu đồng ý |
+| `COMP_ON_EXPIRED` | Bù cho gói đã hết hạn | Cần xử lý | EMAIL | Buổi được bù thuộc gói đã hết hạn quá `COMP_REOPEN_DAYS` (7) ngày, hoặc gói sau đã chạy, hoặc gói hết hạn trước khi chốt ngày bắt đầu (báo một lần cho mỗi buổi) | Cộng tay ở `comp_days_admin` của STUDENT_PACKAGES nếu đồng ý |
 | `COMP_RETRACT_BLOCKED` | Chưa rút được ngày bù | Cần xử lý | EMAIL | Đổi lỗi sang học viên nhưng học viên đã đặt buổi trong những ngày bù | Huỷ các buổi đó, hoặc giữ ngày bằng `comp_days_admin` |
 | `COMP_QUEUE_CONFLICT` | Gói nối đuôi lệch buổi | Cần xử lý | EMAIL | Gói nối đuôi dời ngày nhưng có buổi không chuyển sang gói trước được (gói trước hết lượt) | Xem buổi trong thông báo, huỷ hoặc cộng ngày |
-| `TRIAL_LEFT_UNUSED` | Trial còn lượt mà hết ngày | Cần xử lý | EMAIL | Trial còn lượt nhưng không còn ngày đặt được (đã dùng lần cộng 3 ngày) | Cộng tay nếu muốn |
-| `TRIAL_OVER_LIMIT` | Trial quá số lượt | Cần xử lý | EMAIL | Đổi lỗi buổi kỹ thuật sang học viên làm Trial dùng quá số lượt | Quyết giữ hay huỷ buổi thừa; hệ thống không tự huỷ |
+| `TRIAL_LEFT_UNUSED` | Còn lượt mà hết ngày | Cần xử lý | EMAIL | Gói có số buổi (Trial, 10, 20 buổi) còn lượt nhưng không còn ngày đặt được | Cộng tay nếu muốn |
+| `TRIAL_OVER_LIMIT` | Gói quá số lượt | Cần xử lý | EMAIL | Đổi lỗi buổi kỹ thuật sang học viên làm gói có số buổi dùng quá số lượt | Quyết giữ hay huỷ buổi thừa; hệ thống không tự huỷ |
 | `BOOKING_OUT_OF_RANGE` | Buổi nằm ngoài hạn gói | Cần xử lý | EMAIL | Ngày bắt đầu khoá sớm hơn làm buổi đã đặt rơi ra ngoài hạn gói | Huỷ buổi hoặc cộng ngày ở `comp_days_admin` |
 | `PACKAGE_EDIT_DENIED` | Sửa ô gói bị trả lại | Cần xử lý | DIGEST | Có người sửa ô hệ thống của STUDENT_PACKAGES; đã trả lại giá trị cũ | Hỏi người sửa; sửa hạn qua `end_date` hoặc `comp_days_admin` |
 | `PACKAGE_HEALED` | Tự sửa ngày gói | Cần xử lý | EMAIL | Đối soát mỗi giờ thấy ngày gói lệch luật (dán đè, sắp xếp) và đã ghi lại đúng | Kiểm dòng; tìm ai đã dán đè |
@@ -852,14 +872,24 @@ Học viên mới không thêm tay ở USERS: học viên gửi form đăng ký,
 | `active` | `TRUE` = đang bán (hiện trên form). `FALSE` = ngừng bán; học viên đã mua vẫn học bình thường |
 | `note` | Ghi chú |
 
-Thêm gói: menu **Gói học → Thêm gói** (kiểm lỗi trước khi ghi). Thêm tay cũng được, sau đó chạy menu 2. Dòng sai (mã trùng, thiếu tên, kiểu sai, khoảng trắng thừa ở mã) bị menu 2 báo LỖI, bị ẩn khỏi trang và không đăng ký được (`PACKAGE_BROKEN`) tới khi sửa. Trước khi mở bán: kiểm `price_vnd` của TRIAL, PASS_2W, PASS_1M khác 0.
+Gói mặc định từ 8.1.10:
+
+| `code` | Gói | `days` | `sessions` | Mã chuyển khoản |
+|---|---|---|---|---|
+| `TRIAL` | Học thử | 7 | 2 | TR |
+| `PASS_10` | 10 buổi trong 30 ngày | 30 | 10 | 10B |
+| `PASS_20` | 20 buổi trong 30 ngày | 30 | 20 | 20B |
+| `PASS_2W` | 2 tuần, không giới hạn (không bán mới) | 14 | trống | 2W |
+| `PASS_1M` | 30 ngày, không giới hạn (không bán mới) | 30 | trống | 1M |
+
+Thêm gói: menu **Gói học → Thêm gói** (kiểm lỗi trước khi ghi). Thêm tay cũng được, sau đó chạy menu 2. Dòng sai (mã trùng, thiếu tên, kiểu sai, khoảng trắng thừa ở mã) bị menu 2 báo LỖI, bị ẩn khỏi trang và không đăng ký được (`PACKAGE_BROKEN`) tới khi sửa. Trước khi mở bán: kiểm `price_vnd` của TRIAL, `PASS_10`, `PASS_20` khác 0 (mục N1).
 
 ### K4. REGISTRATIONS (đăng ký, gia hạn)
 
 Mỗi lần học viên gửi form là một dòng, `admin_action = Chờ duyệt` (dòng vàng). `kind`: `NEW` (người mới) hoặc `RENEW` (học viên có tài khoản gia hạn).
 
 1. Mở ảnh ở `screenshot_url`, đối chiếu tiền về tài khoản với giá gói và `transfer_code` (nội dung chuyển khoản).
-2. Đúng: chọn `Duyệt`. Hệ thống tạo tài khoản (nếu mới), gói (gói mới nối đuôi gói đang chạy thì trạng thái `QUEUED`), dòng PAYMENTS, gửi email chào mừng kèm link đăng nhập.
+2. Đúng: chọn `Duyệt`. Hệ thống tạo tài khoản (nếu mới), gói (gói mua thêm chờ gói trước: `QUEUED` nếu gói trước đã có ngày và còn lượt, `INACTIVE` nếu gói trước chưa bắt đầu hoặc đã hết lượt; xem K5), dòng PAYMENTS, gửi email chào mừng kèm link đăng nhập.
 3. Sai (thiếu tiền, ảnh không rõ, không thấy tiền): **ghi lý do ở cột `note` trước**, rồi chọn `Từ chối`. Học viên nhận email kèm lý do đó.
 4. Đăng ký đã xử lý thì chọn lại không đổi gì: ô tự trả về kết quả thật (Duyệt hoặc Từ chối) và thông báo nhỏ ghi "đã ... trước đó, KHÔNG đổi được". Duyệt nhầm: xử lý ở L2.
 
@@ -873,7 +903,7 @@ Hệ thống tính hầu hết các ô. **Ô hệ thống sửa tay bị trả l
 |---|---|---|
 | `sp_id`, `student_id`, `package_code`, `purchased_at`, `reg_id` | Không | Mã, học viên, gói, ngày mua, đăng ký gốc |
 | `status` | Không | `INACTIVE` (đã mua, chưa đặt buổi), `ACTIVE`, `QUEUED` (chờ gói trước hết), `EXPIRED` |
-| `start_date`, `start_source` | Không | Ngày bắt đầu tính hạn, nguồn (buổi đầu, tự kích hoạt...) |
+| `start_date`, `start_source` | Không | Ngày bắt đầu tính hạn, nguồn (buổi đầu, tự kích hoạt...). `start_source` = `NEXT` (8.1.10): gói mua thêm đang chờ gói trước, hoặc dùng được vì gói trước đã hết lượt. Gói đang chờ có thể chưa có ngày |
 | `start_date_locked`, `start_locked_at`, `start_booking_id` | Không | Ngày bắt đầu đã khoá theo buổi đầu có kết quả cuối |
 | `end_date` | Có, chỉ người trong `PKG_EDITORS` | Sửa hạn: phần chênh tự ghi vào `comp_days_admin`, học viên nhận email đổi hạn |
 | `comp_days` | Không | Tổng ngày bù tự động từ buổi lỗi phía trường |
@@ -883,6 +913,8 @@ Hệ thống tính hầu hết các ô. **Ô hệ thống sửa tay bị trả l
 | `expiry_notice_at` | Không | Lúc đã gửi email sắp hết hạn |
 
 Hạn gói = ngày bắt đầu + số ngày + ngày tạm khoá + `comp_days` + `comp_days_admin` − 1.
+
+**Mua nhiều gói (8.1.10).** Gói sau không bắt đầu, không mất ngày khi gói mua trước còn lượt và còn hạn. Gói trước chưa bắt đầu: gói sau `INACTIVE`, `start_source` = `NEXT`, chưa có ngày. Gói trước đã có ngày, còn lượt: gói sau `QUEUED` từ ngày sau hạn gói trước. Gói trước đã hết lượt (tính cả buổi giữ chỗ): gói sau `INACTIVE`, `NEXT`, bắt đầu từ buổi đầu đặt bằng nó. Gói trước được trả lượt khi gói sau chưa có buổi thì gói sau về chờ; đã có buổi thì giữ ngày. Ba gói trở lên theo đúng thứ tự mua. Luật tự kích hoạt `INACTIVE_AUTO_ACTIVATE_DAYS` đếm từ lúc gói thật sự dùng được. Menu 1 không sửa dòng gói nào; luật áp khi có thao tác hay job tính lại (dòng đã tự chạy từ trước thì giữ nguyên, cần sửa thì sửa hạn ở `end_date`).
 
 **Màu dòng (bản 8.1.7).** Một dòng chỉ mang MỘT màu: màu nào đứng trên trong bảng thì thắng.
 
@@ -938,18 +970,22 @@ Cột hệ thống (không sửa): `meet_link`, `event_id`, `cal_state`, `cal_at
 
 ### K7. AVAILABILITY (giờ rảnh của tutor)
 
-Tutor mở và đóng giờ trên trang tutor. Trạng thái: `OPEN`, `CANCEL_PENDING` (tutor xin huỷ, dòng đỏ), `CANCELLED`, `BLOCKED` (đã duyệt cho tutor huỷ giờ có học viên, dòng xám, không ai đặt được).
+Tutor mở và đóng giờ trên trang tutor tới hạn chốt `TUTOR_DEADLINE_AT` (15:00 thứ Bảy) của tuần đó. Sau hạn chỉ admin mở thêm (mục N2). Trạng thái: `OPEN`, `CANCEL_PENDING` (tutor xin huỷ, dòng đỏ), `CANCELLED`, `BLOCKED` (đã duyệt cho tutor huỷ giờ có học viên, dòng xám, học viên không đặt được).
 
-Tutor xin huỷ (sau hạn mở lịch, hoặc giờ đã có học viên): chọn ở cột `admin_decision`:
+Tutor xin huỷ (sau hạn chốt, hoặc giờ đã có học viên): chọn ở cột `admin_decision`:
 
-| Lựa chọn | Kết quả |
-|---|---|
-| Duyệt, tự chọn tutor thay | Buổi của giờ đó chuyển sang tutor khác đang rảnh; không ai rảnh thì huỷ kiểu tutor huỷ, học viên được bù |
-| Duyệt, chỉ định tutor thay | Ghi mã tutor (ví dụ `T002`) ở `admin_note` trước, rồi chọn |
-| Duyệt, huỷ buổi | Huỷ buổi kiểu tutor huỷ, học viên không bị trừ, được bù |
-| Từ chối | Giờ giữ nguyên, tutor vẫn phải dạy |
+| Lựa chọn | Giờ có học viên | Giờ chưa có học viên | Lương tutor xin huỷ |
+|---|---|---|---|
+| Duyệt, tự chọn tutor thay | Chuyển sang tutor khác đang rảnh; không ai rảnh thì huỷ kiểu tutor huỷ, học viên được bù | Huỷ giờ | Không |
+| Duyệt, chỉ định tutor thay | Ghi mã tutor (ví dụ `T002`) ở `admin_note` trước, rồi chọn. Tutor đó không rảnh thì dòng giữ Chờ duyệt, cột `outcome` nói lý do | Huỷ giờ | Không |
+| Duyệt, huỷ buổi | Huỷ kiểu tutor huỷ, học viên không bị trừ, được bù | Huỷ giờ | Không |
+| Từ chối | Giờ về `OPEN`, tutor vẫn phải dạy | Giờ về `OPEN` | Có, nếu dạy và Hoàn thành |
 
-Không quyết trước giờ học `TUTOR_CANCEL_DECIDE_BEFORE_HOURS` (3) giờ: tự Từ chối, thông báo `TUTOR_CANCEL_AUTO_REJECTED`.
+* Không quyết trước giờ học `TUTOR_CANCEL_DECIDE_BEFORE_HOURS` (3) giờ: tự Từ chối, thông báo `TUTOR_CANCEL_AUTO_REJECTED`, tutor vẫn phải dạy.
+* Bị từ chối mà tutor không dạy: ở BOOKINGS chọn `admin_action = Vắng tutor`. Không lương, học viên được bù.
+* Còn yêu cầu chờ duyệt thì tutor chưa ghi được kết quả buổi đó. Buổi đã có kết quả được lương hoặc Vấn đề kỹ thuật thì không duyệt huỷ được (dòng giữ Chờ duyệt, `outcome` nói lý do): chọn Từ chối, hoặc ghi Vắng tutor rồi duyệt lại.
+* Tutor được rút yêu cầu đang chờ (bật lại giờ), kể cả sau hạn.
+* Chế tài theo hợp đồng và quyết định của admin.
 
 ### K8. PAYMENTS
 
@@ -964,7 +1000,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Tab | Nội dung | Ghi chú |
 |---|---|---|
 | ACTIVITY_LOG | Nhật ký mọi hoạt động | Không sửa, không xoá. Xem trên trang quản trị dễ hơn |
-| MAIL_LOG | Mọi email đã gửi: giờ, người nhận, tiêu đề, loại, đường gửi (`transport`: GMAILAPP hoặc MAILAPP; trống = địa chỉ thử tải không gửi thật). Có dòng ở đây = Google đã nhận thư, chưa chắc thư đã tới | Không xoá dòng `kind` bắt đầu `MKT:` (sổ chống gửi trùng marketing) |
+| MAIL_LOG | Mọi email đã gửi: giờ, người nhận, tiêu đề, loại, đường gửi (`transport`: GMAILAPP, MAILAPP hoặc RESEND; trống = địa chỉ thử tải không gửi thật). Có dòng ở đây = Google đã nhận thư, chưa chắc thư đã tới | Không xoá dòng `kind` bắt đầu `MKT:` (sổ chống gửi trùng marketing) |
 | AUTH | Link và phiên đăng nhập (mã băm) | **Không sửa, không xoá dòng**. Muốn cho ai thoát: trang quản trị, trang một người, **Thoát mọi thiết bị** |
 | METRICS | Số đo tốc độ mỗi giờ | |
 | META | Phiên bản, mốc mã tự sinh, bước chuyển dữ liệu đã chạy, giờ chuẩn bị chuyển | Code ghi ở menu 1 và Chuyển hệ thống Bước 1 |
@@ -983,7 +1019,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Người mới muốn học | Gửi link trang chủ (menu **Xem link trang web**). Học viên chọn gói, chuyển khoản, gửi form kèm ảnh. Admin duyệt ở REGISTRATIONS (K4) |
 | Học viên không thấy gói muốn mua | PACKAGES: `active` phải TRUE, `price_vnd` khác 0, dòng không có lỗi (menu 2). Gói giá 0 chỉ có nút Zalo |
 | Học viên muốn mua gói qua Zalo (gói giá 0, ưu đãi riêng) | Học viên vẫn cần tài khoản: nhờ học viên gửi form một gói đang bán, hoặc admin thêm gói riêng có giá thật (menu **Thêm gói**, `active` TRUE), học viên đăng ký, admin duyệt, rồi đặt `active` FALSE |
-| Gia hạn | Học viên mở cổng học viên, tab **Tài khoản**, phần gia hạn. Admin duyệt dòng `kind = RENEW`. Gói mới nối đuôi (`QUEUED`), tự chạy khi gói cũ hết |
+| Gia hạn | Học viên mở cổng học viên, tab **Tài khoản**, phần gia hạn. Admin duyệt dòng `kind = RENEW`. Gói trước còn lượt: gói mới chờ, chạy sau ngày cuối gói cũ. Gói trước đã hết lượt: gói mới chạy từ buổi đầu đặt bằng nó (K5) |
 | Học viên báo không nhận được link đăng nhập | L3. Gửi hộ: chọn dòng ở USERS → menu **Người dùng → Gửi link đăng nhập** (không bị giới hạn 1 lần mỗi giờ) |
 | Học viên bấm "Gửi link" báo "link đã được gửi lúc ..." | Đúng luật `LOGIN_LINK_COOLDOWN_MINUTES` (60 phút). Bảo học viên tìm thư cũ (cả Thư rác), hoặc admin gửi hộ bằng menu |
 | Link báo hết hạn | Link học viên, tutor sống 15 phút. Xin link mới, hoặc admin gửi hộ |
@@ -1005,7 +1041,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Duyệt nhầm (chưa nhận tiền) | Chọn `Từ chối` không huỷ được (ô tự trả về Duyệt). Tạm khoá học viên ngay, huỷ buổi đã đặt, báo coder để sửa dòng gói và khoản thu. Không xoá dòng PAYMENTS, STUDENT_PACKAGES |
 | Học viên gửi 2 form giống nhau | Duyệt một dòng, `Từ chối` dòng kia với `note` "Gửi trùng" |
 | Email trong form gõ sai | Trước khi duyệt: sửa ô `email` của REGISTRATIONS rồi duyệt. Đã duyệt: sửa ô `email` ở USERS, gửi link đăng nhập bằng menu |
-| Trial: học viên đã dùng Trial muốn mua lại | Form báo không mua được (`TRIAL_ONCE_PER_EMAIL`). Gợi ý gói khác |
+| Trial: học viên đã dùng Trial muốn mua lại | Form báo không mua được (`TRIAL_ONCE_PER_EMAIL`). Gợi ý gói 10 hoặc 20 buổi |
 | Đổi giá gói | PACKAGES `price_vnd`. Áp cho đăng ký mới; khoản thu đã ghi giữ giá cũ |
 | Ngừng bán một gói | PACKAGES `active = FALSE`. Học viên đang dùng không ảnh hưởng |
 | Menu 2 báo LỖI gói (mã trùng, khoảng trắng, thiếu số ngày) | Sửa dòng PACKAGES theo câu báo, chạy lại menu 2. Tới khi sửa xong, gói đó bị ẩn và không đăng ký được |
@@ -1021,7 +1057,9 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Hộp thoại kiểm tra báo "Google TỪ CHỐI thư" | Xem ACTIVITY_LOG dòng `MAIL_FAILED` (lý do). Thường là hết hạn mức ngày hoặc địa chỉ sai |
 | Hộp thoại báo đường gửi MAILAPP mà ô `MAIL_TRANSPORT` là GMAILAPP | GmailApp thiếu quyền, thư đã tự gửi lại bằng MailApp (dễ bị trả về). Mở `appsscript.json` trong trình soạn: phải có dòng `"https://www.googleapis.com/auth/gmail.send",`. Lưu, chạy lại menu Kiểm tra gửi email, bấm cho phép khi Google hỏi. Vẫn báo thiếu quyền và lỗi nhắc `https://mail.google.com/`: thêm dòng `"https://mail.google.com/",` vào `oauthScopes`, Lưu, chạy lại |
 | Thông báo "GmailApp thiếu quyền" (`MAIL_FAILED`, ACTIVITY_LOG `MAIL_FALLBACK`) | Như dòng trên. Hệ thống báo tối đa 1 lần mỗi giờ |
-| MAIL_LOG cột `transport` | GMAILAPP là bình thường. MAILAPP: đang dự phòng hoặc thiếu quyền (dòng trên). Trống: địa chỉ thử tải, không gửi thật |
+| MAIL_LOG cột `transport` | GMAILAPP là bình thường; RESEND khi đã bật Resend. MAILAPP: đang dự phòng hoặc thiếu quyền (dòng trên). Trống: địa chỉ thử tải, không gửi thật |
+| Thông báo "Resend không gửi được" (ACTIVITY_LOG `MAIL_FALLBACK`) | Thư đã tự đi bằng Google. Kiểm `RESEND_API_KEY`, `MAIL_FROM_ADDRESS`, tên miền và hạn mức trên resend.com, rồi **Email → Kiểm tra gửi email**. Chưa sửa được: CONFIG `MAIL_TRANSPORT` = `GMAILAPP` |
+| Người nhận được 2 thư giống nhau khi đang dùng Resend | Có thể xảy ra khi cả hai lần gọi Resend đều hết giờ chờ mà Resend thật ra đã nhận, rồi thư đi thêm bằng Google (mục N4). Xảy ra nhiều: tắt Resend và báo coder |
 | Hết hạn mức email trong ngày | Email nhắc buổi, sắp hết hạn tự bỏ trước; email quan trọng gửi tới khi hết hẳn. Chờ hôm sau. Menu 2 cho biết hạn mức ước tính. Tài khoản Workspace dùng thử bị giới hạn khoảng 100 người nhận mỗi ngày; chỉ tăng khi đã trả phí đủ điều kiện của Google |
 | Email bị vào Thư rác | Kiểm DKIM, SPF, DMARC (`HUONG_DAN_TRIEN_KHAI_WORKSPACE.md` mục 8). Bảo người nhận bấm "Không phải thư rác". Bớt email marketing |
 | Muốn đổi chữ của một email | Tab EMAIL_TEMPLATES (Phần F), rồi **Gửi thử một mẫu email cho tôi** |
@@ -1035,7 +1073,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Học viên muốn huỷ sau hạn (sau 15:00 hôm trước) | Trang quản trị: ô Buổi hôm nay hoặc trang của học viên → buổi đó → **Huỷ**, hoặc BOOKINGS `admin_action = Huỷ bởi admin`. Từ mốc 15:00 hôm trước: thành Huỷ muộn, trừ lượt, không bù. Muốn bù (lý do chính đáng): huỷ rồi cộng `comp_days_admin`; cách này chỉ cộng ngày, **không trả lại lượt Trial** |
 | Học viên muốn đổi giờ | Trước hạn: học viên tự huỷ trên web rồi đặt lại. Admin huỷ hộ trước hạn thì tính là lỗi phía trường (có thể cộng ngày bù): chỉ làm khi đúng là lỗi phía trường. Sau hạn: dòng dưới |
 | Tutor ốm, báo trước | Buổi chưa diễn ra: BOOKINGS `admin_action = Đổi tutor` (ghi mã tutor thay ở `admin_note`, hoặc để trống cho hệ thống tự chọn). Không ai rảnh: hệ thống huỷ kiểu tutor huỷ, học viên không bị trừ, được bù. **Không chọn "Huỷ bởi admin"** cho lỗi phía trường (học viên bị trừ nếu đã qua 15:00 hôm trước) |
-| Tutor xin huỷ trên trang | Dòng đỏ ở AVAILABILITY, chọn `admin_decision` (K7) trước giờ học 3 giờ |
+| Tutor xin huỷ trên trang | Dòng đỏ ở AVAILABILITY, chọn `admin_decision` (mục N3, K7) trước giờ học 3 giờ |
 | Tutor không vào lớp | Sau giờ học: `admin_action = Vắng tutor`. Tutor không lương, học viên được bù |
 | Học viên không vào lớp | Tutor chọn Vắng học viên trên trang. Tutor quên: admin chọn `Vắng học viên (admin chọn)` |
 | Lỗi kỹ thuật (mất mạng, Meet lỗi) | Tutor chọn Vấn đề kỹ thuật. Admin hỏi hai bên rồi chọn 1 trong 3 lỗi ở `admin_action` (K6) trong 48 giờ |
@@ -1044,16 +1082,16 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Chọn nhầm kết quả | Chọn lại lựa chọn đúng ở `admin_action`. Ghi đè kết quả đã có bằng "Vắng tutor": chọn 2 lần trong 10 phút |
 | Hai học viên cùng một tutor cùng giờ (`DATA_INVARIANT`) | Mở dòng theo link trong thông báo, Đổi tutor hoặc huỷ một buổi |
 | Admin đặt thay cho học viên | Trang quản trị → tab **Học viên** → chọn học viên → **Đặt thay** |
-| Học viên nhắn riêng xin học vào giờ mà tutor chưa mở (ví dụ Tutor A, thứ Tư 11:00) | **Đặt thay chỉ chọn được giờ tutor đã mở và chưa có buổi.** Trang quản trị không có nút mở giờ hộ tutor. Làm theo thứ tự: 1. Nhắn tutor mở đúng giờ đó trên trang tutor (mở thêm giờ luôn được, kể cả sau thứ Bảy 22:00, miễn giờ chưa bắt đầu và nằm trong `BOOKING_HORIZON_DAYS` ngày; mỗi slot 30 phút, buổi học 25 phút). 2. Trang quản trị → tab **Học viên** → chọn học viên → **Đặt thay** → chọn ngày, giờ, đúng tutor đó. Bỏ qua hạn 15:00 hôm trước; vẫn giữ 1 buổi mỗi ngày, hạn và số buổi của gói. Học viên và tutor nhận email như khi học viên tự đặt. Báo `NO_TUTOR` nghĩa là: tutor chưa mở giờ đó, đã có buổi giờ đó, giờ bị khoá (BLOCKED) hoặc tutor đang bị khoá. Học viên chưa có gói dùng được thì trang báo ngay khi mở Đặt thay. **Cách phụ, chưa thử trên Google thật:** admin gõ tay một dòng ở AVAILABILITY với `avail_id` mới (`AV` và 6 số, lớn hơn mã cuối), `tutor_id`, `date` là ngày thật, `slot` dạng chữ `11:00`, `status = OPEN`. Gõ sai ngày hoặc giờ thì không ai thấy giờ đó và menu 2 không báo lỗi |
+| Học viên nhắn riêng xin học vào giờ mà tutor chưa mở (ví dụ Tutor A, thứ Tư 11:00) | Hỏi tutor có dạy được không. Được: mở giờ cho tutor ở mục **Lịch dạy** (mục N2), rồi tab **Học viên** → chọn học viên → **Đặt thay** → chọn ngày, giờ, đúng tutor đó. Đặt thay bỏ qua hạn 15:00 hôm trước; vẫn giữ 1 buổi mỗi ngày, hạn và số buổi của gói. Báo `NO_TUTOR`: giờ chưa mở, đã có buổi, giờ BLOCKED hoặc tutor bị khoá |
 
 ### L5. Tutor
 
 | Tình huống | Làm |
 |---|---|
 | Thêm tutor mới | Menu **Người dùng → Thêm tutor**, rồi **Gửi link đăng nhập**. Điền `rate_vnd`, `color_id` ở USERS |
-| Tutor chưa mở lịch tuần sau | Thứ Sáu 15:00 hệ thống tự nhắc. Thứ Bảy 22:00: thông báo `TUTOR_NO_AVAILABILITY`, nhắn Zalo tutor |
+| Tutor chưa mở lịch tuần sau | Thứ Sáu 15:00 hệ thống tự nhắc. Thứ Bảy 15:00: thông báo `TUTOR_NO_AVAILABILITY`, nhắn Zalo tutor; cần thì mở giờ hộ (mục N2) |
 | Tutor nghỉ hẳn | Trước khi khoá: nhắc tutor chọn kết quả các buổi đã dạy. Chọn dòng tutor ở USERS → menu **Người dùng → Khoá tutor**. Đọc bản xem trước, đồng ý 2 lần. Buổi sắp tới đổi tutor hoặc huỷ và bù; học viên nhận email. Buổi đã qua chưa có kết quả: admin chọn ở `admin_action` của BOOKINGS (tutor bị khoá không đăng nhập được) |
-| Tutor quay lại | **Mở khoá tutor**, gửi link đăng nhập; tutor mở lại giờ rảnh |
+| Tutor quay lại | **Mở khoá tutor**, gửi link đăng nhập; tutor mở lại giờ rảnh (tuần đã chốt thì admin mở, mục N2) |
 | Tutor báo không vào được trang | Gửi link đăng nhập bằng menu. Link tutor sống 15 phút |
 | Tính lương | Menu **Báo cáo → Báo cáo tháng trước**. Trước đó xử lý hết buổi Không hoàn thành và buổi kỹ thuật chưa chọn lỗi |
 
@@ -1162,3 +1200,68 @@ Admin đăng nhập bằng tài khoản Google, không cần link email. Cần m
 * Mỗi lần Tiếp tục chỉ dùng được 1 lần, hạn 2 phút. Chữ ký sai không ghi Sheets, không chặn admin thật.
 * Email Google phải trùng một dòng USERS vai trò ADMIN, `status = ACTIVE`. Không trùng: từ chối, ghi nhật ký `GOOGLE_LOGIN_DENIED`.
 * Đăng nhập bằng Google cũng gửi email "Có đăng nhập mới" cho admin.
+
+## Phần N. Việc mới ở 8.1.10
+
+### N0. Thứ tự nâng cấp lên 8.1.10: cấp quyền lại trước mọi việc khác
+
+Bản 8.1.10 thêm quyền kết nối dịch vụ bên ngoài (`script.external_request`). Google hỏi cấp quyền lại **kể cả khi không bật Resend**. Trigger chạy code vừa Lưu ngay, và khi chưa cấp quyền thì trang web và job có thể ngừng chạy (chưa kiểm trên Google thật).
+
+1. Dán `appsscript.json`, `Code.gs`, `Index.html`, **Lưu**.
+2. **Cấp quyền ngay:** F5 Sheets, chạy **menu 1** bằng tài khoản chủ hệ thống; Google hỏi thì **Cho phép**, rồi chạy lại menu 1.
+3. Sau đó mới tới menu 2, **Triển khai phiên bản mới** và các bước khác.
+
+Các bước đầy đủ: `HUONG_DAN_PHAT_HANH.md` mục 3B, 3C.
+
+### N1. Đặt giá, mở bán gói mới, tắt bán gói cũ
+
+1. Mở tab **PACKAGES**. Có dòng `PASS_10`, `PASS_20` (menu 1 thêm, `price_vnd` 0, `active` TRUE).
+2. Điền giá thật vào ô `price_vnd` của hai dòng. Giá 0 thì web chỉ hiện nút Zalo, không đăng ký được.
+3. Kiểm `active` là `TRUE` (đang bán).
+4. Ngừng bán gói cũ: ghi `FALSE` ở ô `active` của `PASS_2W`, `PASS_1M`. Học viên đã mua giữ nguyên quyền lợi (không giới hạn buổi, giữ hạn, bù +1 ngày); đăng ký đang chờ vẫn duyệt được.
+5. Chạy **menu 2**: không có dòng LỖI gói.
+6. Mở trang đăng ký: hai gói mới hiện giá và dòng mô tả số buổi trong số ngày.
+
+### N2. Mở và đóng giờ cho tutor trên web
+
+1. Mở trang web, đăng nhập bằng email admin.
+2. Tab **Tutor** → bấm tên tutor → mục **Lịch dạy** (từ tuần hiện tại tới hết `BOOKING_HORIZON_DAYS` ngày).
+3. Màu ô theo chú thích: Trống, Đang mở, Có học viên, Chờ duyệt huỷ, Khoá.
+4. Chạm ô **Trống** để mở, ô **Đang mở** để đóng. Chọn nhiều ô được.
+5. Bấm **Lưu** → đọc hộp xác nhận → **Lưu thay đổi**.
+6. Ô nào bị từ chối hiện trong khung đỏ trên lưới, kèm lý do.
+
+Luật: chỉ giờ chưa bắt đầu; mở được cả sau hạn chốt và giờ `BLOCKED` không còn buổi giữ; chỉ đóng được giờ đang mở không có học viên (giờ có học viên: dùng **Đổi tutor** hoặc **Huỷ buổi**); giờ chờ duyệt huỷ phải quyết ở AVAILABILITY trước; tutor đã DISABLED không mở đóng được. Nhật ký ghi `AVAIL_ADMIN_OPEN`, `AVAIL_ADMIN_CLOSE` kèm email admin. Tutor nhận một email cho mỗi lần lưu có thay đổi. Tutor không tự làm được việc này sau hạn.
+
+### N3. Xử lý xin huỷ sau hạn
+
+1. Nhận thông báo `TUTOR_CANCEL_REQUEST` (email), hoặc trang quản trị bấm ô **Tutor xin huỷ**.
+2. Hỏi tutor lý do. Xem giờ đó có học viên không (tin nhắn thông báo ghi rõ).
+3. Ở tab **AVAILABILITY**, dòng đỏ, chọn ở cột `admin_decision`: `Duyệt, tự chọn tutor thay`, `Duyệt, chỉ định tutor thay` (ghi mã tutor ở `admin_note` trước), `Duyệt, huỷ buổi`, hoặc `Từ chối`. Bảng kết quả và lương: K7.
+4. Đọc cột `outcome` để chắc việc đã xong.
+5. Quyết trước giờ học ít nhất 3 giờ, không thì hệ thống tự Từ chối.
+6. Sau giờ học, nếu đã từ chối mà tutor không dạy: BOOKINGS `admin_action = Vắng tutor`.
+
+### N4. Bật và tắt Resend
+
+Mặc định tắt: khi chưa bật, thư gửi như 8.1.9 và không gọi ra ngoài. Bật trên STAGING trước.
+
+**Chưa kiểm:** hệ thống CHƯA TỪNG gửi thư thật qua Resend. Hạn mức của gói Resend (kể cả con số 100 thư mỗi ngày của gói miễn phí), cách Resend đếm ngày, việc tính cc, bcc, giới hạn số lượt gọi mỗi giây, chữ tiếng Việt, tiếng Thái ở tên người gửi đều chưa kiểm. Xem gói thật trên resend.com trước khi điền hạn mức.
+
+**Bật:**
+
+1. Làm xong việc cấp quyền (mục N0) và đã Triển khai 8.1.10.
+2. resend.com: thêm tên miền gửi, đặt các bản ghi DNS Resend đưa, chờ trạng thái Verified; tạo API key chỉ có quyền gửi (Sending access).
+3. Trình soạn Apps Script → **Cài đặt dự án** → **Thuộc tính tập lệnh** → thêm `RESEND_API_KEY`, giá trị là khoá. Không ghi khoá vào tab CONFIG, email hay tin nhắn.
+4. CONFIG: `MAIL_FROM_ADDRESS` (địa chỉ thuộc tên miền đã xác minh), `MAIL_DAILY_CAP` theo gói thật.
+5. **Xem lại `MARKETING_QUOTA_RESERVE`.** Mặc định 100 bằng `MAIL_DAILY_CAP` 100, nên **bật Resend thì email marketing không gửi được** (menu 2 cảnh báo). Muốn gửi: hạ `MARKETING_QUOTA_RESERVE` (ví dụ 20, phần giữ lại cho thư hệ thống), hoặc nâng `MAIL_DAILY_CAP` theo gói đã mua.
+6. CONFIG `MAIL_TRANSPORT` = `RESEND`.
+7. Chạy **menu 2**: 0 LỖI. Rồi **Email → Kiểm tra gửi email**: hộp thoại phải báo đường gửi RESEND. Thử cả thư tiếng Việt và tiếng Thái, mở hộp thư nhận để kiểm.
+
+**Tắt:** ghi `GMAILAPP` vào `MAIL_TRANSPORT`. Không cần dán lại code.
+
+**Khi Resend lỗi** (thiếu khoá hoặc địa chỉ, thiếu quyền, mất mạng, bị từ chối, gửi dồn quá nhanh, hết hạn mức): thư tự đi bằng Google (tính vào hạn mức Google), ghi `MAIL_FALLBACK`, admin được báo tối đa 1 lần mỗi giờ; mọi đường hỏng thì ghi `MAIL_FAILED`.
+
+**Có thể bị hai thư:** khi Resend hết giờ chờ, hệ thống gọi lại một lần với cùng mã chống trùng. Nếu cả hai lần đều hết giờ chờ mà Resend thật ra đã nhận thư, thư đi thêm bằng Google và người nhận có thể được 2 thư. Chọn cách này để không mất link đăng nhập và thư đặt lịch. Lúc Resend chậm, thao tác trên web cũng chờ lâu hơn.
+
+Chuyển sang hệ thống mới (menu **Chuyển hệ thống**) không chép `RESEND_API_KEY`: đặt lại khoá ở hệ thống mới.

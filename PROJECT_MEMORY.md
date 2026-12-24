@@ -1,8 +1,10 @@
 # PROJECT_MEMORY · Bàn giao dự án thaiput v8 (đọc đầu tiên ở mọi chat mới)
 
-*Bản 12/12/2026 (lần 4). Dành cho Claude ở chat mới trong project "Thai Class". Lưu tại `v8/PROJECT_MEMORY.md`.*
+*Bản 24/12/2026 (lần 5). Dành cho Claude ở chat mới trong project "Thai Class". Lưu tại `v8/PROJECT_MEMORY.md`.*
 
 ## Thay đổi so với bản trước
+
+**Lần 5 (24/12):** 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; BL101, BL169 đóng). Chunk 5S và Resend làm bản 8.1.10, vào main bằng PR 6 (chưa thử trên Google thật). Chunk email SES đổi tên thành 5T. Thêm mục 3 mới, sửa mục 5.
 
 **Lần 4 (12/12):** anh chốt lộ trình 3 bước (mục 5): thử 8.1.9 trên STAGING, xanh thì gộp PR 1 vào main; rồi kế hoạch v9; rồi Claude Code chạy trên máy anh. BL99 đã quyết. Nhánh: anh tự xoá `dong-bo-27-11`, `gop-814-28-11`; lỡ xoá `Merge-814-at-28Nov` ngày 05/12, Alex tạo lại đúng commit cũ; `backup_pr1` là bản sao PR 1 do anh tạo; `claude/hopeful-galileo-xa1dv9` giữ tới khi anh ra lệnh. Chạy lại test PR 1 (xanh) và thử gộp trên giấy: xung đột chỉ ở 8 file tài liệu và CI. Sửa mục 3, 4, 5, 6, 9.
 
@@ -37,7 +39,14 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 5. Chỉ khi sửa code: `v8/CLAUDE.md` (các luật đánh số và mục "Quy ước làm việc") và `v8/repo/BOOTSTRAP.md`.
 6. Chỉ khi cần tra: `v8/docs/01_QUYET_DINH_50_CAU.md` (quyết định nghiệp vụ), `v8/docs/03_KICH_BAN_TEST_40.md` (không tự sửa kết quả mong đợi để test qua; chỉ đổi khi anh duyệt, luật 15 trong `CLAUDE.md`), `v8/HUONG_DAN_VAN_HANH.md`. Không đọc `v8/dist/` và hai bundle trừ khi cần tra (rất lớn).
 
-## 3. Trạng thái tại 12/12/2026
+## 3. Trạng thái tại 24/12/2026
+
+* **Main: 8.1.10** (PR 6). Trước đó 8.1.9 là commit `1034ee4` (PR 5, gộp ngày 24/12, giờ Việt Nam), PR 1 đóng ở trạng thái đã gộp. `Merge-814-at-28Nov` là bản dự phòng 8.1.4.
+* **STAGING:** anh Chris thử trên STAGING; bản cần thử là 8.1.10. **8.1.10 chưa thử trên Google thật.**
+* **8.1.10:** đã ở main (PR 6, làm trên nhánh `claude/v8.1.10`), **chưa thử trên Google thật**. Gồm chunk 5S (gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gói mua sau chờ gói trước) và gửi qua Resend (mặc định tắt, chưa gửi thật; thêm quyền nên phải cấp lại). Test: 34/34, 46/46, 268/268, 77/77, 2/2.
+* **BACKLOG:** 95 câu chờ (mục A 92, mục B 3); câu mới từ BL199.
+
+### 3 cũ. Trạng thái tại 12/12/2026 (lịch sử)
 
 *Mục này và mục 5 phải được cập nhật ở cuối mỗi việc (xem mục 7).*
 
@@ -49,7 +58,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
   * `Merge-814-at-28Nov` = bản chụp main tại commit `6bb14bc`. Anh lỡ xoá 05/12 lúc 10:16, Alex tạo lại đúng commit đó cùng ngày. Không làm việc trên nhánh này.
   * `claude/wizardly-gates-8xzfbn` (PR 1) = 8.1.9, commit `1090a22`.
   * `backup_pr1` = bản sao PR 1 do anh tạo (cùng commit `1090a22`), giữ để an toàn trước khi thử và gộp. Không xoá.
-  * `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng, SES, đợt tên **5S**): tài liệu đã gộp vào main 28/11; code SES còn trong nhánh và `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch`. **Giữ tới khi anh ra lệnh xoá.**
+  * `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng, SES, đợt tên **5T**): tài liệu đã gộp vào main 28/11; code SES còn trong nhánh và `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch`. **Giữ tới khi anh ra lệnh xoá.**
   * `dong-bo-27-11`, `gop-814-28-11`: anh đã tự xoá (05/12).
   * Repo vẫn **Public** (BL98, anh tự chuyển).
 * **Giới hạn quyền GitHub của phiên Claude trên đám mây:** tạo nhánh, đẩy commit, mở, gộp, đóng PR thì được; xoá nhánh và đổi cài đặt repo (Private) bị proxy chặn (lỗi 403), thử lại vô ích. Claude Code chạy trên máy anh không qua proxy này. Lỡ xoá nhánh: bấm Restore ngay trên trang Branches, hoặc nhờ Alex tạo lại theo lịch sử nhánh (API `repos/.../activity?ref=refs/heads/<nhánh>` cho commit cuối).
@@ -67,11 +76,13 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **27/11:** anh yêu cầu sửa memory cho khớp, rà đồng bộ, tóm tắt cả chuỗi hội thoại thành tài liệu bàn giao, gộp vào KHOI_DONG_CHAT_MOI rồi đổi tên thành PROJECT_MEMORY, tạo md hướng dẫn đọc file project, đối chiếu repo GitHub, tối ưu dung lượng. Anh duyệt xoá 7 file `v8/archive/` khỏi project (bản gốc còn trên GitHub, đã so trùng; không nằm trong bundle). Việc sửa GitHub ghi vào BACKLOG (BL97, BL98), chưa làm. Memory (`overview.md`, `ways-of-working.md` của project) đã sửa cho khớp 8.1.4. CLAUDE.md sửa quy ước 6 (rà BACKLOG sau 5N, 5O) và 7 (bundle giữ làm dự phòng). Không đổi code; test chạy lại xanh hết.
 * **27/11 tối:** anh lệnh làm các việc bị chặn. Đồng bộ main qua PR 3 (đã gộp). Phát hiện 2 PR cũ từ phiên Claude Code mà tài liệu project chưa biết: PR 1 (8.1.9) và PR 2 (8.1.5 SES). Anh chốt: giữ main 8.1.4, không đụng nhánh khác, đóng PR 2 giữ nhánh. Chuyển Private bị chặn. Đánh số lại BL96, BL97, BL98; thêm BL99.
 
-* **28/11:** anh lệnh gộp nhánh PR 2 vào main thành bản 8.1.4 cập nhật. Alex phát hiện PR 2 có đổi code (8.1.5 SES, quyền `script.external_request`, `test/unit.js` viết lại); anh chốt chỉ lấy tài liệu, giữ code 8.1.4. Trong lúc làm, 2 nhánh PR có commit mới cùng sáng (PR 2 đổi tên chunk SES thành 5S, PR 1 đổi số BACKLOG sang BL150 đến BL175), nên giữ số gốc BL70 đến BL85 của PR 2. Gộp qua PR 4 (GitHub Actions xanh); tạo `Merge-814-at-28Nov`; đóng PR 2. Xoá 3 nhánh thừa bị proxy chặn bằng cả git lẫn API (lỗi 403), ghi BL100 cho anh tự xoá. Nhánh 8.1.9 (PR 1) không đụng.
+* **28/11:** anh lệnh gộp nhánh PR 2 vào main thành bản 8.1.4 cập nhật. Alex phát hiện PR 2 có đổi code (8.1.5 SES, quyền `script.external_request`, `test/unit.js` viết lại); anh chốt chỉ lấy tài liệu, giữ code 8.1.4. Trong lúc làm, 2 nhánh PR có commit mới cùng sáng (PR 2 đổi tên chunk SES thành 5T, PR 1 đổi số BACKLOG sang BL150 đến BL175), nên giữ số gốc BL70 đến BL85 của PR 2. Gộp qua PR 4 (GitHub Actions xanh); tạo `Merge-814-at-28Nov`; đóng PR 2. Xoá 3 nhánh thừa bị proxy chặn bằng cả git lẫn API (lỗi 403), ghi BL100 cho anh tự xoá. Nhánh 8.1.9 (PR 1) không đụng.
 * **05/12:** "Try again": xoá nhánh vẫn bị chặn (403). Đồng bộ project (40 file và 2 bundle), memory. Anh tự xoá `dong-bo-27-11`, `gop-814-28-11`; lỡ xoá `Merge-814-at-28Nov`, Alex tạo lại đúng commit `6bb14bc`.
 * **12/12:** anh xác nhận `backup_pr1` do anh tạo; `claude/hopeful-galileo-xa1dv9` chờ lệnh. Anh chốt lộ trình 3 bước (mục 5), BL99 đã quyết: thử 8.1.9 trên STAGING trước, xanh hết thì gộp vào main. Alex chạy lại test PR 1 (xanh) và thử gộp trên giấy (mục 3). Chưa làm bước nào của lộ trình, chờ lệnh.
 
 ## 5. Việc còn tồn, xếp theo thứ tự làm
+
+**24/12 (sau khi gộp 8.1.10):** (1) thử trên STAGING: nâng lên 8.1.10 theo `HUONG_DAN_PHAT_HANH.md` mục 3B hoặc 3C; (2) điền giá 2 gói mới (BL183). Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
 
 Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nhắc.
 
@@ -84,7 +95,7 @@ Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nh
    * Phải kiểm trên Google thật vì bộ mô phỏng không kiểm được: Drive đọc ảnh QR bằng tài khoản web app; giới hạn CacheService; `setProperties` ghi nhiều khoá một lần; khoá thật và giới hạn 6 phút; ô bắt đầu bằng `= + - @` sau khi gộp key; sắp xếp hay xoá dòng CONFIG có kích hoạt trigger sửa tay; email tóm tắt hiển thị ở Gmail web, Gmail điện thoại, Outlook. Đo tốc độ bằng menu Đo tốc độ trước và sau.
    * Câu nên quyết trước khi gộp: BL156 của nhánh PR 1 (chữ chuyển khoản tự mâu thuẫn: dòng đậm bảo ghi số điện thoại, web và email vẫn đưa mã chuyển khoản), BL174 (cuộc đua bấm menu 1 hai lần), BL169 (PR 1 và PR 2 SES cùng dùng số 8.1.5).
    * Gộp: qua pull request, giải 8 file xung đột như mục 3, test xanh, GitHub Actions xanh. Sau gộp: cập nhật project (dist 8.1.9, hướng dẫn 8.1.9, 2 bundle), memory, PROJECT_MEMORY; số kế tiếp 8.1.10.
-2. **Kế hoạch v9: nâng hệ thống sang nền tảng cao cấp hơn** (BL70 đến BL85 chưa duyệt; `plan/KE_HOACH_V9.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`, `plan/P0_BUOC_TUNG_BUOC.md`). Bộ kế hoạch gộp 12/12 đã rà số phiên bản (gốc 8.1.4 hoặc 8.1.9, chunk SES 5S, BL176), BL80 email SES, BL85 `test/unit.js`; câu mới BL176 đến BL181.
+2. **Kế hoạch v9: nâng hệ thống sang nền tảng cao cấp hơn** (BL70 đến BL85 chưa duyệt; `plan/KE_HOACH_V9.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`, `plan/P0_BUOC_TUNG_BUOC.md`). Bộ kế hoạch gộp 12/12 đã rà số phiên bản (gốc 8.1.4 hoặc 8.1.9, chunk SES 5T, BL176), BL80 email SES, BL85 `test/unit.js`; câu mới BL176 đến BL181.
 3. **Claude Code chạy trên máy anh (CLI) với repo GitHub, làm theo kế hoạch v9.** Nền: `HUONG_DAN_GITHUB_CLAUDE_CODE.md`, `AGENTS.md`, `CLAUDE.md` mục "Làm việc bằng Claude Code". Trên máy anh không có proxy chặn xoá nhánh. Cần: Node 22, git, đăng nhập GitHub, `.clasp.json` trỏ dự án STAGING (không commit).
 
 **Việc khác còn tồn:**
@@ -95,7 +106,7 @@ Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nh
 7. **Hướng dẫn go live chunk 6** (chưa viết). Đọc `plan/KE_HOACH_5J_5P.md` mục 5, `plan/LO_TRINH_V8_TOI_CUOI.md`, BL52. Còn 5P (soát tổng, thử tải lại) chưa làm.
 8. **GitHub:** anh chuyển repo sang Private (BL98: Settings, Danger Zone, Change visibility); lệnh xoá `claude/hopeful-galileo-xa1dv9` khi anh muốn (BL100). Đề xuất bật Settings, General, "Automatically delete head branches" và luật Restrict deletions cho `main`, `Merge-814-at-28Nov`, `backup_pr1` (chưa duyệt).
 9. **Đề xuất chờ anh duyệt từ 13/11:** sửa code trong chat bằng bundle (không qua GitHub) thì cuối việc báo anh "GitHub chưa có bản này" và gửi file đổi.
-10. **Số phiên bản:** gộp PR 1 thì main là 8.1.9, làm tiếp từ 8.1.10. Không dùng lại 8.1.5 đến 8.1.9 (PR 1 đã dùng; đợt SES 5S cũng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
+10. **Số phiên bản:** gộp PR 1 thì main là 8.1.9, làm tiếp từ 8.1.10. Không dùng lại 8.1.5 đến 8.1.9 (PR 1 đã dùng; đợt SES 5T cũng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
 
 ## 6. Khi cần sửa code
 
@@ -145,7 +156,7 @@ Hỏi anh một câu ngắn, kèm 2 đến 3 phương án để anh chọn. Khô
 
 Ba câu đầu tiên mẫu:
 
-* "Đọc v8/PROJECT_MEMORY.md rồi hướng dẫn anh thử 8.1.9 trên STAGING (lộ trình bước 1)."
+* "Đọc v8/PROJECT_MEMORY.md rồi hướng dẫn anh thử 8.1.10 trên STAGING."
 * "Đọc v8/PROJECT_MEMORY.md rồi cho anh biết tình hình, chưa làm gì."
 * "Đọc v8/PROJECT_MEMORY.md rồi rà BACKLOG với anh."
 

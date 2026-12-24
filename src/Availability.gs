@@ -9,51 +9,82 @@ function bookingAtSlot_(tutorId, date, slot) {
       (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN);
   });
 }
+/** Buổi của tutor ở slot này đã có kết quả được tính lương (PAYROLL_STATUSES, hoặc Vấn đề kỹ thuật), hoặc null. */
+function resultAtSlot_(tutorId, date, slot) {
+  var pay = cfgList_('PAYROLL_STATUSES').concat(BOOKING_STATUS.TECH_ISSUE);
+  return table_('BOOKINGS').find(function (b) { return b.tutor_id === tutorId && sameDate_(b.date, date) && b.slot === slot && pay.indexOf(b.status) !== -1; });
+}
 function availRow_(tutorId, date, slot) {
   return table_('AVAILABILITY').find(function (a) { return a.tutor_id === tutorId && sameDate_(a.date, date) && a.slot === slot; });
+}
+
+/** Một lần gửi thay đổi giờ rảnh (tutor hay admin): phải là mảng, có giới hạn. */
+function checkAvailChanges_(changes) {
+  if (!Array.isArray(changes) || !changes.length) throw new Error('Không có thay đổi lịch rảnh.');
+  if (changes.length > 7 * 32 * 2) throw new Error('Quá nhiều thay đổi trong một lần gửi.');
+}
+
+/**
+ * Kiểm một thay đổi giờ rảnh, dùng chung cho tutor và admin: đúng dạng, giờ chưa bắt đầu, trong BOOKING_HORIZON_DAYS.
+ * Trả { res, date, slot, row }; bị từ chối thì res.reason có mã và không có row.
+ */
+function availTarget_(tutorId, c, now) {
+  var date = parseDateKey_(c && c.date), slot = String((c && c.slot) || ''), today = toMidnight_(now);
+  var out = { date: date, slot: slot, res: { date: c && c.date, slot: slot, ok: false }, row: null };
+  if (!date || !isValidSlot_(slot)) out.res.reason = REASONS.INVALID_INPUT;
+  else if (slotStart_(date, slot) <= now || date < today) out.res.reason = REASONS.DEADLINE;
+  else if (date > addDays_(today, cfg_('BOOKING_HORIZON_DAYS'))) out.res.reason = REASONS.TOO_FAR;
+  else out.row = availRow_(tutorId, date, slot);
+  return out;
+}
+
+/** Mở slot: dùng lại dòng cũ (xoá dấu yêu cầu huỷ) hoặc thêm dòng mới. Trả dòng. */
+function openAvail_(tutorId, x, now) {
+  var t = table_('AVAILABILITY');
+  if (!x.row) return t.insert({ avail_id: nextId_('AVAILABILITY'), tutor_id: tutorId, date: x.date, slot: x.slot, status: AVAIL_STATUS.OPEN, created_at: now });
+  t.update(x.row, { status: AVAIL_STATUS.OPEN, admin_decision: '', cancel_requested_at: '' });
+  return x.row;
 }
 
 /**
  * Tutor bật hoặc tắt slot.
  * changes: [{ date: 'yyyy-MM-dd', slot: 'HH:mm', open: true | false }]
  * Trả từng dòng { date, slot, ok, state, reason } với state: OPEN, CANCELLED, CANCEL_PENDING, UNCHANGED.
+ * Chunk 5S: từ hạn tuần (tutorWeekDeadline_) tutor không thêm giờ (TUTOR_WEEK_LOCKED, chỉ admin mở thêm); bỏ giờ thành yêu cầu
+ * chờ duyệt; rút yêu cầu đang chờ (về OPEN) vẫn được.
  */
 function setAvailabilityFor_(tutorId, changes, actor) {
-  if (!Array.isArray(changes) || !changes.length) throw new Error('Không có thay đổi lịch rảnh.');
-  if (changes.length > 7 * 32 * 2) throw new Error('Quá nhiều thay đổi trong một lần gửi.');
+  checkAvailChanges_(changes);
   return withLock_(function () {
     var tutor = userById_(tutorId);
     if (!tutor || tutor.role !== 'TUTOR' || tutor.status !== USER_STATUS.ACTIVE) throw new Error('Tài khoản tutor không hợp lệ: ' + tutorId);
-    var now = getNow_(), today = toMidnight_(now), t = table_('AVAILABILITY'), out = [], pendingMails = [];
+    var now = getNow_(), t = table_('AVAILABILITY'), out = [], pendingMails = [];
     changes.forEach(function (c) {
-      var date = parseDateKey_(c.date), slot = String(c.slot || '');
-      var res = { date: c.date, slot: slot, ok: false };
-      if (!date || !isValidSlot_(slot)) { res.reason = REASONS.INVALID_INPUT; out.push(res); return; }
-      if (slotStart_(date, slot) <= now || date < today) { res.reason = REASONS.DEADLINE; out.push(res); return; }
-      if (date > addDays_(today, cfg_('BOOKING_HORIZON_DAYS'))) { res.reason = REASONS.TOO_FAR; out.push(res); return; }
-      var row = availRow_(tutorId, date, slot);
-      if (row && row.status === AVAIL_STATUS.BLOCKED) { res.reason = REASONS.SLOT_BLOCKED; out.push(res); return; }
+      var x = availTarget_(tutorId, c, now), res = x.res, row = x.row;
+      out.push(res);
+      if (res.reason) return;
+      if (row && row.status === AVAIL_STATUS.BLOCKED) { res.reason = REASONS.SLOT_BLOCKED; return; }
+      var afterDeadline = !(now < tutorWeekDeadline_(x.date));
       if (c.open) {
-        // Thêm slot: luôn được, kể cả sau hạn (câu 22). Tutor bật lại slot đang chờ huỷ = rút yêu cầu.
-        if (row && row.status === AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; out.push(res); return; }
-        if (row) t.update(row, { status: AVAIL_STATUS.OPEN, admin_decision: '', cancel_requested_at: '' });
-        else row = t.insert({ avail_id: nextId_('AVAILABILITY'), tutor_id: tutorId, date: date, slot: slot, status: AVAIL_STATUS.OPEN, created_at: now });
-        logActivity_(actor, 'AVAIL_OPEN', 'AVAILABILITY', row.avail_id, c.date + ' ' + slot);
-        res.ok = true; res.state = AVAIL_STATUS.OPEN; out.push(res); return;
+        // Tutor bật lại slot đang chờ huỷ = rút yêu cầu: được cả sau hạn.
+        if (row && row.status === AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; return; }
+        if (afterDeadline && !(row && row.status === AVAIL_STATUS.CANCEL_PENDING)) { res.reason = REASONS.TUTOR_WEEK_LOCKED; return; }
+        row = openAvail_(tutorId, x, now);
+        logActivity_(actor, 'AVAIL_OPEN', 'AVAILABILITY', row.avail_id, c.date + ' ' + x.slot);
+        res.ok = true; res.state = AVAIL_STATUS.OPEN; return;
       }
-      if (!row || row.status !== AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; out.push(res); return; }
-      var booking = bookingAtSlot_(tutorId, date, slot);
-      var afterDeadline = !(now < tutorWeekDeadline_(date));
+      if (!row || row.status !== AVAIL_STATUS.OPEN) { res.ok = true; res.state = 'UNCHANGED'; return; }
+      var booking = bookingAtSlot_(tutorId, x.date, x.slot);
       if (!booking && !afterDeadline) {
         t.update(row, { status: AVAIL_STATUS.CANCELLED });
-        logActivity_(actor, 'AVAIL_CLOSE', 'AVAILABILITY', row.avail_id, c.date + ' ' + slot);
-        res.ok = true; res.state = AVAIL_STATUS.CANCELLED; out.push(res); return;
+        logActivity_(actor, 'AVAIL_CLOSE', 'AVAILABILITY', row.avail_id, c.date + ' ' + x.slot);
+        res.ok = true; res.state = AVAIL_STATUS.CANCELLED; return;
       }
       // Sau hạn hoặc đã có học viên: chờ admin duyệt (brief mục 9 trường hợp B).
       t.update(row, { status: AVAIL_STATUS.CANCEL_PENDING, cancel_requested_at: now, admin_decision: ADMIN_DECISION.PENDING });
-      logActivity_(actor, 'AVAIL_CANCEL_REQUEST', 'AVAILABILITY', row.avail_id, { date: c.date, slot: slot, booking: booking ? booking.booking_id : '' });
+      logActivity_(actor, 'AVAIL_CANCEL_REQUEST', 'AVAILABILITY', row.avail_id, { date: c.date, slot: x.slot, booking: booking ? booking.booking_id : '' });
       pendingMails.push({ row: row, booking: booking });
-      res.ok = true; res.state = AVAIL_STATUS.CANCEL_PENDING; out.push(res);
+      res.ok = true; res.state = AVAIL_STATUS.CANCEL_PENDING;
     });
     pendingMails.forEach(function (p) {
       var stu = p.booking ? userById_(p.booking.student_id) : null;
@@ -63,6 +94,40 @@ function setAvailabilityFor_(tutorId, changes, actor) {
         function () { return mailAdminTutorCancelRequest_(tutor, p.row, p.booking, stu); });
     });
     return out;
+  });
+}
+
+/**
+ * Admin mở hoặc đóng slot cho tutor trên trang quản trị (chunk 5S). Kể cả sau hạn tuần; chỉ slot chưa bắt đầu.
+ * changes như setAvailabilityFor_. Mở: được cả slot BLOCKED khi không còn buổi nào giữ slot. Đóng: chỉ slot OPEN không có học viên.
+ * Slot đang chờ duyệt huỷ thì không mở, không đóng ở đây (res.link trỏ tới dòng AVAILABILITY để duyệt).
+ * Trả { ok, data: [{ date, slot, ok, state, reason, link }] }. Tutor nhận một email cho mỗi lần lưu có thay đổi thật.
+ */
+function setSlotsByAdmin_(tutorId, changes, actor) {
+  checkAvailChanges_(changes);
+  return withLock_(function () {
+    var tutor = userById_(tutorId);
+    if (!tutor || tutor.role !== 'TUTOR') return { ok: false, reason: REASONS.NOT_FOUND };
+    if (tutor.status !== USER_STATUS.ACTIVE) return { ok: false, reason: REASONS.TUTOR_INACTIVE };
+    var now = getNow_(), t = table_('AVAILABILITY'), out = [], opened = [], closed = [];
+    changes.forEach(function (c) {
+      var x = availTarget_(tutorId, c, now), res = x.res, row = x.row;
+      out.push(res);
+      if (res.reason) return;
+      if (row && row.status === AVAIL_STATUS.CANCEL_PENDING) { res.reason = REASONS.SLOT_CANCEL_PENDING; res.link = rowLink_('AVAILABILITY', row._row); return; }
+      var isOpen = !!row && row.status === AVAIL_STATUS.OPEN;
+      if (!!c.open === isOpen) { res.ok = true; res.state = 'UNCHANGED'; return; }
+      // Mở lại slot BLOCKED, hay đóng slot OPEN, đều chỉ khi không còn buổi nào giữ slot.
+      if (bookingAtSlot_(tutorId, x.date, x.slot)) { res.reason = REASONS.SLOT_HAS_STUDENT; return; }
+      var from = row ? row.status : '';
+      if (c.open) row = openAvail_(tutorId, x, now);
+      else t.update(row, { status: AVAIL_STATUS.CANCELLED });
+      (c.open ? opened : closed).push({ date: x.date, slot: x.slot });
+      logActivity_(actor, c.open ? 'AVAIL_ADMIN_OPEN' : 'AVAIL_ADMIN_CLOSE', 'AVAILABILITY', row.avail_id, { tutor: tutorId, date: c.date, slot: x.slot, from: from });
+      res.ok = true; res.state = row.status;
+    });
+    if (opened.length || closed.length) afterLock_(function () { mailTutorSlotsChanged_(tutor, opened, closed); });
+    return { ok: true, data: out };
   });
 }
 
@@ -94,6 +159,12 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     t.update(row, { status: status, admin_decision: decision, decided_at: now, decided_by: actor, outcome: outcome + ' · ' + fmtDateTime_(now) });
   };
 
+  // Chunk 5S: buổi ở slot này đã có kết quả được trả lương thì không duyệt huỷ được (duyệt sẽ coi là slot trống và tutor vẫn được lương).
+  var paid = decision === D.REJECT ? null : resultAtSlot_(row.tutor_id, row.date, row.slot);
+  if (paid) {
+    t.update(row, { admin_decision: D.PENDING, outcome: 'Chưa duyệt được: buổi ' + paid.booking_id + ' đã có kết quả ' + (BOOKING_STATUS_VI[paid.status] || paid.status) + '. Chọn Từ chối, hoặc ghi Vắng tutor ở BOOKINGS rồi duyệt lại · ' + fmtDateTime_(now) });
+    return { ok: false, reason: REASONS.INVALID_INPUT };
+  }
   if (decision === D.REJECT) {
     done(AVAIL_STATUS.OPEN, 'Từ chối, tutor vẫn dạy');
     logActivity_(actor, 'AVAIL_CANCEL_REJECTED', 'AVAILABILITY', availId, '');
@@ -164,13 +235,14 @@ function reassignBookingInLock_(booking, excludeIds, actor, cause, forcedTutorId
   return { ok: true, outcome: 'REASSIGNED', tutorId: newId };
 }
 
-/** Lịch rảnh của chính tutor trong khoảng ngày (cho cổng tutor). */
-function availabilityFor_(tutorId, fromKey, days) {
+/** Lịch rảnh của một tutor trong khoảng ngày (cổng tutor và trang quản trị). */
+function availabilityFor_(tutorId, fromKey, days, opts) {
   var start = parseDateKey_(fromKey), end = addDays_(start, (days || 14) - 1), out = [];
   table_('AVAILABILITY').filter(function (a) { return a.tutor_id === tutorId && a.date >= start && a.date <= end && a.status !== AVAIL_STATUS.CANCELLED; })
     .forEach(function (a) {
-      var b = bookingAtSlot_(tutorId, a.date, a.slot);
-      out.push({ date: dateKey_(a.date), slot: a.slot, status: a.status, booked: !!b });
+      var b = bookingAtSlot_(tutorId, a.date, a.slot), item = { date: dateKey_(a.date), slot: a.slot, status: a.status, booked: !!b };
+      if (opts && opts.links && a.status === AVAIL_STATUS.CANCEL_PENDING) item.link = rowLink_('AVAILABILITY', a._row);
+      out.push(item);
     });
   return out;
 }

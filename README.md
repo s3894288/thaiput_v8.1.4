@@ -1,17 +1,21 @@
 # thaiput v8
 
-Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.9** (14/11/2026, đã soát chéo 15/11; tài liệu cập nhật 12/12/2026; hệ thống đang chạy thật vẫn là 8.1.4). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
+## Thay đổi so với bản trước
+
+24/12/2026: bản 8.1.10 (chunk 5S và Resend) đã vào main (PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
+
+Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.10** (24/12/2026, đã vào main bằng PR 6; **chưa thử trên Google thật**). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
 
 Repo này là bản đầy đủ của dự án: mã nguồn, bộ test chạy bằng Node (giả lập Google), bản dán tay, tài liệu, kế hoạch, lịch sử. Từ 05/11/2026 repo GitHub là nguồn chính; 2 file bundle trong claude.ai project (`v8/repo/`) giữ làm bản dự phòng. Bàn giao giữa các chat: `PROJECT_MEMORY.md` (đọc đầu tiên); bản đồ file: `HUONG_DAN_DOC_PROJECT.md`.
 
-Nhánh (12/12): `main` (nguồn chuẩn; mã 8.1.9 từ khi gộp PR 1), `Merge-814-at-28Nov` (bản chụp main 28/11), `claude/wizardly-gates-8xzfbn` (PR 1, bản 8.1.9, đã đưa vào `main`; lộ trình: BACKLOG BL101), `backup_pr1` (bản sao PR 1 anh tạo), `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng, SES; giữ tới khi anh ra lệnh, BL100).
+Nhánh (24/12): `main` (nguồn chuẩn, 8.1.10, gộp bằng PR 6; trước đó 8.1.9 bằng PR 5, PR 1 đóng ở trạng thái đã gộp), `Merge-814-at-28Nov` (bản dự phòng 8.1.4), `claude/v8.1.10` (nhánh làm bản 8.1.10, đã gộp), `claude/wizardly-gates-8xzfbn` (PR 1), `backup_pr1` (bản sao PR 1 anh tạo), `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng, SES; giữ tới khi anh ra lệnh, BL100).
 
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |
 |---|---|
 | `src/` | Mã nguồn thật: 38 file `.gs`, `appsscript.json`, `ui/` (8 file `.html`). **Chỉ sửa ở đây** |
-| `test/` | Bộ giả lập Google (`gas_mock.js`, `load.js`), test hàm, 46 kịch bản, 228 test tích hợp, 71 test giao diện, test công cụ thử tải; `build_dist.js` dựng bản dán tay; `tools/bundle.js` đóng gói cho chat (không cần khi dùng GitHub) |
+| `test/` | Bộ giả lập Google (`gas_mock.js`, `load.js`), test hàm, 46 kịch bản, 262 test tích hợp, 77 test giao diện, test công cụ thử tải; `build_dist.js` dựng bản dán tay; `tools/bundle.js` đóng gói cho chat (không cần khi dùng GitHub) |
 | `dist/` | Bản dán tay sinh từ `src/`: `Code.gs` (gộp 38 file), `Index.html` (gộp giao diện), `appsscript.json`. Không sửa tay |
 | `companion/`, `dist_google_login/` | Dự án phụ đăng nhập Google cho admin (nguồn và bản dán tay) |
 | `loadtest/` | Công cụ thử tải STAGING (`run.js`, `browser.js`) |
@@ -24,7 +28,7 @@ Nhánh (12/12): `main` (nguồn chuẩn; mã 8.1.9 từ khi gộp PR 1), `Merge-
 | `policy/` | Chính sách học viên, tutor (bản nháp) |
 | `docs/` | Đặc tả đã chốt: 50 quyết định, plan code, 40 kịch bản test, checklist, tên miền và Workspace |
 | `plan/` | Kế hoạch 5J đến 5Q, lộ trình, kế hoạch sau go live, luật bù buổi, trả lời 29/10 và 01/11; kế hoạch v9 chưa duyệt (`KE_HOACH_V9.md`: Next.js, Supabase, Cloudflare, SES, điều phối Claude, Codex, Gemini; `V9_CLAUDE_CLOUD.md` và `V9_CLAUDE_LOCAL_MAC.md`: Claude Code trên cloud và trên MacBook) và `P0_BUOC_TUNG_BUOC.md` (cài SES từng bước) |
-| `handoff/EMAIL_SES_RESEND/` | Bàn giao gửi email qua Amazon SES: bản vá code 8.1.5 (chunk 5S) chưa áp vào main, cách áp, thiết kế. Áp khi anh quyết BACKLOG BL80 |
+| `handoff/EMAIL_SES_RESEND/` | Bàn giao gửi email qua Amazon SES: bản vá code 8.1.5 (chunk 5T) chưa áp vào main, cách áp, thiết kế. Áp khi anh quyết BACKLOG BL80. Đường Resend đã có trong code 8.1.10 |
 | `archive/` | Lịch sử đã gộp (giải thích chunk, báo cáo, soát, tư vấn, spec v7, hồ sơ v6, bảng tra `MANIFEST.md`) |
 | `THIET_KE_GIAO_DIEN.md`, `CLEANUP_REPORT.md` | Thiết kế giao diện (bản 5O, 05/11); báo cáo dọn dẹp 30/10 |
 
@@ -37,6 +41,8 @@ npm run build          dựng lại dist/ và dist_google_login/ sau khi sửa s
 npm run build:prod     dist_production/: mỗi file src/*.gs một file, kèm MANIFEST.txt
 npm run clasp:push     đẩy src/ lên dự án Apps Script ghi trong .clasp.json
 ```
+
+Kết quả bản 8.1.10 (gồm Resend): hàm thuần 34/34, kịch bản 46/46, tích hợp 269/269, giao diện 77/77, thử tải 2/2. Chưa thử trên Google thật. `npm test` mất vài phút. Kết quả bản 8.1.9 và soát chéo:
 
 Kết quả bản 8.1.9 (tới commit `5292935`, rà lại ngày 26 đến 27/11, sau soát chéo): hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228 (211 tới `5292935`; I213 đến I229 thêm ở lượt rà lần 2), giao diện 71/71 (67 tới `5292935`; U68 đến U71 thêm ở lượt rà lần 2), thử tải 2/2. `npm test` mất khoảng 2,5 phút.
 
