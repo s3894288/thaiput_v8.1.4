@@ -387,6 +387,7 @@ module.exports = function (t) {
     let m = digests(c).slice(n0);
     assert.strictEqual(m.length, 1, 'chỉ riêng thư bị bỏ đã đủ để gửi');
     assert.ok(/Thư BỊ BỎ[^<]*: 2 thư/.test(m[0].htmlBody) && m[0].htmlBody.indexOf('REMINDER ×2') !== -1 && m[0].htmlBody.indexOf('s003@student.test, van@tutor.test') !== -1, m[0].htmlBody);
+    assert.ok(/\] 2 sự kiện · /.test(m[0].subject), 'tiêu đề đếm cả việc chỉ có trong nhật ký: ' + m[0].subject);
     assert.ok(/Người dùng sửa hồ sơ|hồ sơ/i.test(m[0].htmlBody), 'việc nền đi kèm thư có lý do gửi');
     assert.ok(!/LOGIN|Đăng nhập/.test(m[0].htmlBody.split('Hoạt động khác')[1]), 'đăng nhập cố ý bỏ');
     c.at('2026-10-14 15:00');

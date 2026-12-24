@@ -305,6 +305,9 @@ module.exports = function (t) {
     const line = api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === c.ids.tech);
     assert.strictEqual(line.adminNote, 'Cúp điện cả khu vực, không phải lỗi ai · Xem lại: học viên báo sai giờ');
     assert.strictEqual(api.adminReport_('2026-10').tutors.reduce((a, x) => a.concat(x.special), []).find(x => x.bookingId === c.ids.tech).adminNote, line.adminNote);
+    // Gửi lại đúng ghi chú cũ (bước xác nhận thứ hai, thử lại): không lặp.
+    assert.ok(act(c.ids.tech, 'FAULT_OBJECTIVE', '', 'Xem lại: học viên báo sai giờ', 'r_note_00000005').ok);
+    assert.ok(/‖ Ghi chú: Cúp điện cả khu vực, không phải lỗi ai · Xem lại: học viên báo sai giờ$/.test(note()), note());
     // Đổi tutor có chỉ định và ghi chú; lần đổi sau để tự chọn không lấy lại mã đã lưu trong ghi chú.
     const up = () => c.row('BOOKINGS', c.ids.up);
     api.withLock_(() => { const t = api.table_('BOOKINGS'); t.update(t.byId(c.ids.up), { admin_note: 'T001 nghỉ phép' }); });

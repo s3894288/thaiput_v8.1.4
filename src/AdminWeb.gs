@@ -257,7 +257,9 @@ function adminWebAct_(user, kind, id, choice, tutorId, state, note) {
     if (choice === 'ASSIGN' && !/^T\d+$/.test(want)) return adminFail_(REASONS.INVALID_INPUT, 'ad.r.INVALID_INPUT');
     // Mã tutor nằm ở admin_note như trong Sheets (để trống là tự chọn). Ghi chú đã có và ghi chú mới gõ được nối, không ghi đè.
     var code = choice === 'ASSIGN' || (choice === 'REASSIGN' && /^T\d{3,}$/.test(want)) ? want : '';
-    var human = [noteHuman_(row.admin_note), typed].filter(Boolean).join(' · ');
+    // Gửi lại cùng ghi chú (bước xác nhận thứ hai, thử lại sau khi tutor bận): không nối lần nữa.
+    var old = noteHuman_(row.admin_note), again = typed && (' · ' + old + ' · ').indexOf(' · ' + typed + ' · ') !== -1;
+    var human = [old, again ? '' : typed].filter(Boolean).join(' · ');
     if (code || typed || choice === 'REASSIGN') patch.admin_note = noteCompose_(code, human);
     t.update(row, patch);
     var res = handleAdminEdit_(tab, col, row[t.schema.id], value, user.email, { at: at }) || { ok: false, reason: 'STALE' };

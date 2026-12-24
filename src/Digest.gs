@@ -78,7 +78,7 @@ function digestFloor_(now) {
 }
 
 /*
- * Mỗi hành động ghi ở ACTIVITY_LOG thuộc đúng MỘT trong ba nhóm dưới đây (test I353 quét src/: hành động mới chưa khai báo là đỏ):
+ * Mỗi hành động ghi ở ACTIVITY_LOG thuộc đúng MỘT trong ba nhóm dưới đây (test I312 quét src/: hành động mới chưa khai báo là đỏ):
  *   NOTIFIED: có thông báo ở NOTIFICATIONS, email liệt kê từ đó; COUNTED: không có thông báo, email gộp một dòng từ nhật ký;
  *   SKIPPED: cố ý không đưa vào email, kèm lý do (liệt kê lại ở HUONG_DAN_VAN_HANH.md Phần O).
  */
@@ -258,14 +258,14 @@ function digestList_(items, max) { return items.slice(0, max).join(', ') + (item
 /**
  * Việc không có thông báo riêng (DIGEST_LOG_COUNTED_), gộp từ ACTIVITY_LOG trong khoảng (from, to]: thư bị bỏ trước tiên, mỗi tutor
  * một dòng giờ tự mở, đóng (tính lần cuối của mỗi giờ), mỗi tab và người sửa một dòng số ô sửa tay, mỗi hành động khác một dòng.
- * Trả { blocks: mảnh HTML (rỗng nếu không có gì), loud: có dòng đủ lý do để gửi thư }.
+ * Trả { blocks: mảnh HTML (rỗng nếu không có gì), loud: số việc đủ lý do để gửi thư }.
  */
 function digestActivityBlocks_(from, to, url) {
-  var slots = {}, edits = {}, dropped = [], acts = {}, loud = false;
+  var slots = {}, edits = {}, dropped = [], acts = {}, loud = 0;
   table_('ACTIVITY_LOG').all().forEach(function (l) {
     var at = new Date(l.time).getTime();
     if (!(at > from && at <= to) || DIGEST_LOG_COUNTED_[l.action] === undefined) return;
-    if (DIGEST_LOG_COUNTED_[l.action]) loud = true;
+    if (DIGEST_LOG_COUNTED_[l.action]) loud++;
     if (l.action === 'AVAIL_OPEN' || l.action === 'AVAIL_CLOSE') { if (!slots[l.entity_id] || at >= slots[l.entity_id].at) slots[l.entity_id] = { at: at, open: l.action === 'AVAIL_OPEN', actor: l.actor }; }
     else if (l.action === 'SHEET_EDIT') {
       var k = l.entity + '|' + l.actor, e = edits[k] || (edits[k] = { tab: l.entity, actor: l.actor, cells: 0, row: l._row }), m = String(l.detail).match(/^\S+ ×(\d+)/);
@@ -383,7 +383,7 @@ function digestInLock_(now, drained) {
   for (var i = 0; i < parts.length; i++) {
     var p = parts[i], label = parts.length > 1 ? ' · phần ' + (i + 1) + '/' + parts.length : '';
     var note = label ? '<p><b>Phần ' + (i + 1) + '/' + parts.length + '</b>: email dài được chia phần, mỗi sự kiện chỉ nằm ở một phần.</p>' : '';
-    var ok = sendTpl_('ADMIN_DIGEST', adminEmails_().join(','), { date: fmtDate_(now) + label, count: rows.length, todo_count: tasks.length, period: period.vi, period_en: period.en,
+    var ok = sendTpl_('ADMIN_DIGEST', adminEmails_().join(','), { date: fmtDate_(now) + label, count: rows.length + activity.loud, todo_count: tasks.length, period: period.vi, period_en: period.en,
       summary_html: note + p.summary, table_html: p.table, sheet_link: rowLink_('NOTIFICATIONS') }, { kind: 'ADMIN_DIGEST' });
     if (!ok) return sent;   // phần chưa gửi giữ nguyên digest_at trống; không ghi DONE: giờ sau gửi lại
     setColumnForRows_(t, 'digest_at', p.events, now);

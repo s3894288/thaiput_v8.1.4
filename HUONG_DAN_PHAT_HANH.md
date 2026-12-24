@@ -329,7 +329,7 @@ Cần: trang quản trị (đăng nhập email admin), file Sheets STAGING, 2 h�
 **A. Chuẩn bị dữ liệu**
 
 0. Menu **Test (chỉ STAGING) → Chạy hourlyJob** một lần (khi chưa bật giả lập): ghi mốc để email tổng hợp không lấy sự kiện cũ.
-1. Trang quản trị, tab **Tutor** → bấm từng tutor thử → mở ít nhất các giờ 19:00, 20:00 của ngày N+1 và N+2.
+1. Trang quản trị, tab **Tutor** → bấm từng tutor thử → mở ít nhất các giờ 19:00, 20:00 của ngày N+1, N+2 và N+3. Mỗi học viên thử cần một gói đang dùng còn ít nhất 3 lượt và còn hạn tới ngày N+3 (danh sách này đặt 3 buổi cho mỗi người; gói Trial 2 buổi không đủ).
 2. Tab **Học viên** → bấm học viên thử → **Đặt thay** → đặt: buổi **K1** ngày N+1 19:00 (học viên 1), buổi **K2** ngày N+1 20:00 (học viên 2), buổi **K3** ngày N+2 19:00 (học viên 1), buổi **K4** ngày N+2 20:00 (học viên 2). Ghi lại 4 mã BK và tutor của từng buổi.
 3. Đăng nhập cổng tutor (tab USERS, chọn dòng tutor của K2, menu **Người dùng → Gửi link đăng nhập**), bỏ giờ của K2 → thành yêu cầu xin huỷ.
 
