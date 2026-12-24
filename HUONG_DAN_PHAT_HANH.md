@@ -1,9 +1,10 @@
-# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.12)
+# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.14)
 
-*Cập nhật 24/12/2026 (bản 8.1.12). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
+*Cập nhật 24/12/2026 (bản 8.1.14). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
 
-## Thay đổi so với bản trước (8.1.12, 24/12/2026)
+## Thay đổi so với bản trước (24/12/2026)
 
+* **Mục 3E.4b, 3E.4c mới:** lên 8.1.13 và 8.1.14.
 * **Mục 3E mới:** nâng 8.1.11 lên 8.1.12 và nâng thẳng 8.1.9 lên 8.1.12 (kèm cấp quyền).
 * **Danh sách kiểm STAGING cho cả 8.1.10, 8.1.11, 8.1.12 gộp một nơi ở mục 3E.5.** Danh sách ở mục 3D.3 đã chuyển vào đó.
 * Bản 8.1.12 không thêm quyền; thêm 3 cột (dấu đã gửi thư nhắc), 3 ô CONFIG, 5 mẫu email.
