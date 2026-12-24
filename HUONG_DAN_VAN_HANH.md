@@ -6,6 +6,8 @@
 
 Bản 8.1.14 (24/12/2026), so với bản 8.1.13:
 
+* **Tab CONFIG có cột mới `huong_dan`:** ý nghĩa và cách dùng của từng khoá, kèm giá trị mặc định, đọc ngay trong Sheets (Phần A, B).
+* **Sửa kết quả của buổi quyết định ngày bắt đầu gói thì ngày bắt đầu tự dời theo** (K6).
 * **Admin đổi lại được kết quả của buổi đã có kết quả**, theo mọi chiều (trước đây chỉ đổi được thành Vắng tutor). Lương, lượt và ngày bù tính lại ngay (I4, K6).
 
 Bản 8.1.13 (24/12/2026), so với bản 8.1.12:
@@ -101,6 +103,7 @@ Nội dung:
 4. Ô thiếu trong tab: menu 1 tự thêm với giá trị mặc định. Xoá dòng một ô = quay về mặc định.
 5. Ô ghi "(Setup ghi)" là mã thư mục, lịch do menu 1 tự tạo: **không sửa** trừ khi coder hướng dẫn.
 6. Sửa nhiều ô một lúc: chạy menu 2 sau khi sửa.
+7. Cột `huong_dan` (từ 8.1.14) giải thích từng ô. Menu 1 ghi lại cột này nên đừng gõ vào đó; ghi chú riêng của bạn để ở cột `note`, hệ thống không đụng tới.
 
 
 ## Phần B. 111 ô CONFIG
@@ -997,7 +1000,7 @@ Hệ thống tính hầu hết các ô. **Ô hệ thống sửa tay bị trả l
 | `sp_id`, `student_id`, `package_code`, `purchased_at`, `reg_id` | Không | Mã, học viên, gói, ngày mua, đăng ký gốc |
 | `status` | Không | `INACTIVE` (đã mua, chưa đặt buổi), `ACTIVE`, `QUEUED` (chờ gói trước hết), `EXPIRED` |
 | `start_date`, `start_source` | Không | Ngày bắt đầu tính hạn, nguồn (buổi đầu, tự kích hoạt...). `start_source` = `NEXT` (8.1.10): gói mua thêm đang chờ gói trước, hoặc dùng được vì gói trước đã hết lượt. Gói đang chờ có thể chưa có ngày |
-| `start_date_locked`, `start_locked_at`, `start_booking_id` | Không | Ngày bắt đầu đã khoá theo buổi đầu có kết quả cuối |
+| `start_date_locked`, `start_locked_at`, `start_booking_id` | Không | Ngày bắt đầu đã khoá theo buổi đầu có kết quả cuối. Chỉ dời khi admin sửa kết quả của chính buổi quyết định ngày đó (K6) |
 | `end_date` | Có, chỉ người trong `PKG_EDITORS` | Sửa hạn: phần chênh tự ghi vào `comp_days_admin`, học viên nhận email đổi hạn |
 | `comp_days` | Không | Tổng ngày bù tự động từ buổi lỗi phía trường |
 | `comp_days_admin` | Có, chỉ người trong `PKG_EDITORS` | Ngày admin cộng thêm, số nguyên (số âm để trừ). Dùng cho thông báo `COMP_ON_EXPIRED`, `TRIAL_LEFT_UNUSED`, ưu đãi |
@@ -1052,7 +1055,8 @@ Trạng thái (`status`): `CONFIRMED` Xác nhận, `PENDING_REASSIGN` Chờ xác
 | Vấn đề kỹ thuật, lỗi khách quan | Có | Trả lại | Được bù |
 | Vấn đề kỹ thuật, lỗi học viên | Có | Bị trừ | Không |
 
-* **Buổi quyết định ngày bắt đầu gói** (thường là buổi đầu): ngày bắt đầu đã chốt thì **không dời**, dù kết quả đó ghi sai và được sửa lại. Ví dụ gói 2 tuần: buổi đầu 13/10 bị ghi nhầm Vắng học viên, sửa thành Vắng tutor, buổi kế tiếp 17/10: gói vẫn tính từ 13/10 (tới 27/10 kể cả 1 ngày bù); nếu ghi đúng ngay từ đầu thì gói chạy 17/10 đến 30/10. Hộp xác nhận báo trước. Muốn trả đủ ngày: cộng số ngày thiếu (ví dụ này là 3) ở `comp_days_admin`, tab STUDENT_PACKAGES.
+* **Buổi quyết định ngày bắt đầu gói** (thường là buổi đầu): sửa kết quả thì ngày bắt đầu và hạn gói **tự dời**, như khi ghi đúng ngay từ đầu; học viên nhận email hạn mới. Ví dụ gói 2 tuần, buổi đầu 13/10 bị ghi nhầm Vắng học viên, buổi kế tiếp 17/10: sửa thành Vắng tutor thì gói từ 13/10 đến 26/10 thành 17/10 đến 30/10. Sửa ngược lại thì gói dời về 13/10, hạn **ngắn lại**; buổi đã đặt rơi ra ngoài hạn thì admin được báo (`BOOKING_OUT_OF_RANGE`), không buổi nào tự huỷ. Gói không còn buổi nào tính thì trở về chưa bắt đầu.
+* **Không tự dời** khi gói đã hết hạn quá `COMP_REOPEN_DAYS` (7) ngày, hoặc gói sau đã chạy: hộp xác nhận báo trước, cần thì cộng tay ở `comp_days_admin`. Gói tự kích hoạt hoặc nối đuôi có ngày cố định nên không dời. Các gói đang có không bị đổi ngày khi cập nhật bản này.
 * Học viên đã đặt buổi vào những ngày bù thì hệ thống không rút ngày, và báo admin (`COMP_RETRACT_BLOCKED`). Học viên đã dùng lượt được trả để đặt buổi khác thì gói vượt số lượt: hộp xác nhận nói trước, không buổi nào tự huỷ.
 * Buổi của **tháng trước**: lương tháng trước đổi theo. Báo cáo tháng này liệt kê buổi ở mục Buổi tháng trước (Phần P) để bù hoặc trừ vào kỳ này, kèm kết quả và lương lúc đầu tháng để so với payslip cũ.
 * Tutor không nhận email khi admin đổi kết quả: hãy tự báo tutor. Buổi đã huỷ không đổi bằng cách này.

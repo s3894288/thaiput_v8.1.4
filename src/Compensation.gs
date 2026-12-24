@@ -76,7 +76,8 @@ function recomputeCompFor_(sid, actor, opts) {
       next: succ && succ.status === PKG_STATUS.QUEUED ? { end: succ.end_date, dates: bks.filter(function (b) { return String(b.sp_id) === String(succ.sp_id) && b.date instanceof Date && bookingDeducts_(b); }) } : null,
       nextStarted: !!succ && succ.status !== PKG_STATUS.QUEUED,
       prevEnd: opts.adminEdit === sp0.sp_id && opts.oldEnd ? opts.oldEnd : null,
-      adminEdit: opts.adminEdit === sp0.sp_id
+      adminEdit: opts.adminEdit === sp0.sp_id,
+      restart: opts.restart || ''
     });
     var plan = pkgPlan_(sp, def, bks, ctx), patch = plan.patch;
     if (sp !== sp0) patch = Object.assign({ start_date: sp.start_date, start_date_locked: sp.start_date_locked }, patch || {});
@@ -222,7 +223,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     }
   });
   var changedEnd = oldEnd && end && !sameDate_(oldEnd, end);
-  if (changedEnd && !extended && (retracted || opts.adminEdit === sp.sp_id)) mail('PACKAGE_DATES_CHANGED', { old_end: fmtDate_(oldEnd) });
+  if (changedEnd && !extended && (retracted || opts.restart || opts.adminEdit === sp.sp_id)) mail('PACKAGE_DATES_CHANGED', { old_end: fmtDate_(oldEnd) });
 }
 
 /**

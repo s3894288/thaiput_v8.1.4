@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-24/12/2026 (bản 8.1.14, chưa gộp, chưa thử trên Google thật): admin duyệt lại và đổi được kết quả của buổi đã có kết quả.
+24/12/2026 (bản 8.1.14, chưa gộp, chưa thử trên Google thật): admin duyệt lại và đổi được kết quả của buổi đã có kết quả; ngày bắt đầu gói tự dời theo; tab CONFIG có cột `huong_dan` giải thích từng khoá.
 
 24/12/2026 (bản 8.1.13, chưa gộp, chưa thử trên Google thật): báo cáo tháng tự làm mới khi tutor xác nhận. Bản 8.1.12: email tổng hợp một thư mỗi mốc chỉ việc quan trọng, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên sắp hết gói, nhắc tutor ghi kết quả (`HUONG_DAN_VAN_HANH.md` Phần O, P, Q).
 

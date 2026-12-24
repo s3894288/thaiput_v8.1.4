@@ -145,33 +145,40 @@ module.exports = function (t) {
   t('I374', '8.1.14: admin đổi lại kết quả đã có, mọi chiều: lương, lượt, ngày bù, hạn gói bằng đúng như ghi thẳng kết quả cuối; phải xác nhận lần hai đúng lựa chọn đó; tutor không ghi đè được; báo khi gói vượt lượt; báo cáo lương ghi kết quả trước đó', () => {
     const RES = { COMPLETE: 'COMPLETED', ABSENT_STUDENT: 'STUDENT_ABSENT', TECH: 'TECH_ISSUE', ABSENT_TUTOR: 'TUTOR_ABSENT' };
     // Hai buổi: buổi đầu Hoàn thành (khoá ngày bắt đầu gói) rồi buổi x là buổi bị đổi kết quả.
+    // first: đổi kết quả của chính buổi ĐẦU (buổi chốt ngày bắt đầu gói), buổi sau đã Hoàn thành; sid: gói Học thử (S001), gói 2 tuần (S002).
+    const variant = { sid: 'S003', first: false };
     const env = () => {
       const c = mk('2026-10-12 10:00'), api = c.api;
       api.withLock_(() => { const u = api.table_('USERS'); u.all().filter(x => x.role === 'TUTOR').forEach(x => u.update(x, { rate_vnd: 150000 })); });
-      const r = c.book('S003', [['2026-10-13', '19:00'], ['2026-10-14', '19:00']]); assert.ok(r.every(x => x.ok));
-      c.x = r[1].bookingId; c.at('2026-10-14 20:10');
-      assert.ok(api.adminSetResult_(r[0].bookingId, ADMIN, 'COMPLETED').ok); api.clearDbCache_();
+      const r = c.book(variant.sid, [['2026-10-13', '19:00'], ['2026-10-14', '19:00']]); assert.ok(r.every(x => x.ok));
+      c.x = r[variant.first ? 0 : 1].bookingId; c.at('2026-10-14 20:10');
+      assert.ok(api.adminSetResult_(r[variant.first ? 1 : 0].bookingId, ADMIN, 'COMPLETED').ok); api.clearDbCache_();
       c.admin = token(c, 'A01');
       c.info = () => { api.clearDbCache_(); return api.apiAdminActionInfo(c.admin, 'booking', c.x).data; };
       c.n = 0; c.act = (k) => { const i = c.info(); return api.apiAdminAct(c.admin, 'booking', c.x, k, '', i.state, '', 'r_re_' + String(++c.n).padStart(12, '0')); };
       c.go = (k) => { let a = c.act(k); if (a.reason === 'NEED_CONFIRM') a = c.act(k); assert.ok(a.ok, k + ' ' + JSON.stringify(a)); api.clearDbCache_(); };
       c.view = () => { api.clearDbCache_(); const b = c.row('BOOKINGS', c.x), p = c.rows('STUDENT_PACKAGES').find(s => s.sp_id === b.sp_id);
-        return JSON.stringify({ s: b.status, pay: api.payUnits_(b, api.cfgList_('PAYROLL_STATUSES')), ded: api.bookingDeducts_(b), comp: Number(b.comp_days || 0), end: api.dateKey_(p.end_date), days: Number(p.comp_days || 0), st: p.status, fault: b.status === 'TECH_ISSUE' ? api.techFault_(b) : '' }); };
+        return JSON.stringify({ s: b.status, pay: api.payUnits_(b, api.cfgList_('PAYROLL_STATUSES')), ded: api.bookingDeducts_(b), comp: Number(b.comp_days || 0), start: api.dateKey_(p.start_date), end: api.dateKey_(p.end_date), days: Number(p.comp_days || 0), st: p.status, fault: b.status === 'TECH_ISSUE' ? api.techFault_(b) : '' }); };
       return c;
     };
     const paths = { COMPLETE: ['COMPLETE'], ABSENT_STUDENT: ['ABSENT_STUDENT'], ABSENT_TUTOR: ['ABSENT_TUTOR'], TECH: ['TECH'], TECH_T: ['TECH', 'FAULT_TUTOR'], TECH_S: ['TECH', 'FAULT_STUDENT'], TECH_O: ['TECH', 'FAULT_OBJECTIVE'] };
-    const direct = {}; Object.keys(paths).forEach(k => { const c = env(); paths[k].forEach(c.go); direct[k] = c.view(); });
+    let direct;
+    [['S003', false], ['S001', true], ['S002', true]].forEach(([sid, first]) => { variant.sid = sid; variant.first = first;
+    direct = {}; Object.keys(paths).forEach(k => { const c = env(); paths[k].forEach(c.go); direct[k] = c.view(); });
     assert.ok(new Set(Object.values(direct)).size >= 5, 'các kết quả khác nhau thật');
+    if (first) assert.notStrictEqual(JSON.parse(direct.ABSENT_TUTOR).start, JSON.parse(direct.COMPLETE).start, 'buổi đầu quyết định ngày bắt đầu'); else
     assert.ok(JSON.parse(direct.ABSENT_TUTOR).days > 0 && JSON.parse(direct.COMPLETE).days === 0);
     Object.keys(paths).forEach(from => { const c = env(); paths[from].forEach(c.go);
       Object.keys(paths).filter(to => RES[paths[to][0]] !== c.row('BOOKINGS', c.x).status).forEach(to => {
         const d = env(); paths[from].forEach(d.go);
         const o = d.info().choices.find(y => y.key === paths[to][0]).out;
-        paths[to].forEach((k, i) => { d.go(k); if (!i) { const v = JSON.parse(d.view()); assert.deepStrictEqual([o.paid, o.deducts, o.comp], [v.pay > 0, v.ded, d.api.bookingCompensable_(d.row('BOOKINGS', d.x))], from + ' > ' + to + ': hộp xác nhận nói đúng'); } });
-        assert.strictEqual(d.view(), direct[to], from + ' > ' + to);
-        paths[from].forEach(k => d.go(k)); assert.strictEqual(d.view(), direct[from], from + ' > ' + to + ' > ' + from);
+        paths[to].forEach((k, i) => { d.go(k); if (!i) { const v = JSON.parse(d.view()); assert.deepStrictEqual([o.paid, o.deducts, o.comp], [v.pay > 0, v.ded, d.api.bookingCompensable_(d.row('BOOKINGS', d.x))], from + ' > ' + to + ' ' + sid + ': hộp xác nhận nói đúng'); } });
+        assert.strictEqual(d.view(), direct[to], from + ' > ' + to + ' ' + sid);
+        paths[from].forEach(k => d.go(k)); assert.strictEqual(d.view(), direct[from], from + ' > ' + to + ' ' + sid + ' > ' + from);
       });
     });
+    });
+    variant.sid = 'S003'; variant.first = false; direct = {}; direct.TECH = (() => { const d = env(); d.go('TECH'); return d.view(); })();
     // Lỗi khách quan, sang kết quả khác, rồi lại thành kỹ thuật: chờ chọn lỗi, không mang lương cũ theo. Dấu payroll_override TRUE có sẵn cũng vậy.
     ['COMPLETE', 'ABSENT_TUTOR'].forEach(mid => { const d = env(); ['TECH', 'FAULT_OBJECTIVE', mid].forEach(d.go);
       const m = d.row('BOOKINGS', d.x); assert.deepStrictEqual([m.tech_fault, m.tech_decided_at, m.payroll_override], ['', '', false], mid);
@@ -229,11 +236,33 @@ module.exports = function (t) {
     x = change(c, c.b, 'COMPLETE'); assert.deepStrictEqual([x.f.back, x.f.kept, x.f.blockers, x.now[1]], [0, 3, [bk.bookingId], last]); assert.ok(/GIỮ 3 ngày bù vì học viên đã đặt buổi BK/.test(x.note) && /VƯỢT 1 buổi/.test(x.note), x.note);
     // (3) chưa từng cộng
     c = env('S001', 'ABSENT_TUTOR'); x = change(c, c.a, 'COMPLETE'); assert.deepStrictEqual([x.f.back, x.f.kept], [0, 0]); assert.ok(/trước đó chưa cộng ngày nào/.test(x.note), x.note);
-    // (4) buổi chốt ngày bắt đầu: không dời (luật sẵn có), phải báo. Số ngày như ví dụ trong hướng dẫn K6.
+    // (4) buổi chốt ngày bắt đầu (anh Chris chốt 24/12): ngày bắt đầu dời như khi ghi đúng ngay từ đầu, cả hai chiều. Ngày như ví dụ trong hướng dẫn K6.
     const d = env('S002', 'ABSENT_TUTOR'); d.at('2026-10-17 20:10'); d.go(d.b, 'COMPLETE'); assert.deepStrictEqual(d.pkg(), ['2026-10-17', '2026-10-30']);
-    c = env('S002', 'ABSENT_STUDENT'); x = change(c, c.a, 'ABSENT_TUTOR'); assert.strictEqual(x.f.startKept, '2026-10-13'); assert.ok(/ngày bắt đầu gói 13\/10\/2026 đã chốt, KHÔNG dời/.test(x.note), x.note);
-    c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); assert.deepStrictEqual(c.pkg(), ['2026-10-13', '2026-10-27']);
-    x = change(d, d.a, 'COMPLETE'); assert.strictEqual(x.f.startKept, '2026-10-17', 'chiều ngược lại cũng báo');
+    c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); assert.deepStrictEqual(c.pkg(), ['2026-10-13', '2026-10-26']);
+    const mails = () => c.env.state.mails.filter(m => /30\/10\/2026/.test(m.body + (m.htmlBody || '') + JSON.stringify(m))).length, m0 = mails();
+    x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.f.startFrom, x.f.startTo, x.f.startKept, x.now], ['2026-10-13', '2026-10-17', '', ['2026-10-17', '2026-10-30']]);
+    assert.ok(/ngày bắt đầu gói dời từ 13\/10\/2026 sang 17\/10\/2026/.test(x.note), x.note); assert.ok(mails() > m0, 'học viên nhận thư hạn mới');
+    x = change(c, c.a, 'COMPLETE'); assert.deepStrictEqual(x.now, ['2026-10-13', '2026-10-26'], 'đổi về thì trở lại như cũ');
+    // Buổi duy nhất: gói trở về chưa bắt đầu, xoá mọi dấu đã chốt.
+    c = mk('2026-10-12 10:00'); { const one = c.book('S002', [['2026-10-13', '19:00']])[0]; c.at('2026-10-13 20:10'); const A = c.api, go = (k) => { A.clearDbCache_(); const q = A.adminSetResult_(one.bookingId, ADMIN, k, { confirm: true }); assert.ok(q.ok, q.reason); A.clearDbCache_(); return c.rows('STUDENT_PACKAGES').find(p => p.sp_id === c.row('BOOKINGS', one.bookingId).sp_id); };
+      assert.strictEqual(go('STUDENT_ABSENT').start_source, 'LOCKED'); assert.ok(A.adminMarkTutorAbsent_(one.bookingId, ADMIN, { confirm: true }).ok); A.clearDbCache_();
+      let p = c.rows('STUDENT_PACKAGES').find(q => q.sp_id === c.row('BOOKINGS', one.bookingId).sp_id); assert.deepStrictEqual([p.status, p.start_date, p.end_date, p.start_date_locked, p.start_locked_at, p.start_booking_id, p.start_source].map(v => v === null ? '' : v), ['INACTIVE', '', '', '', '', '', '']);
+      p = go('COMPLETED'); assert.deepStrictEqual([p.status, A.dateKey_(p.start_date), p.start_booking_id], ['ACTIVE', '2026-10-13', one.bookingId]);
+      // Dữ liệu có sẵn: buổi mốc đã hết làm mốc từ trước bản này. Job và tính lại thường không được dời ngày của gói đang chạy.
+      A.withLock_(() => { const b = A.table_('BOOKINGS'); b.update(b.byId(one.bookingId), { status: 'TUTOR_ABSENT' }); A.recomputeStudentPackages_('S002', 'SYSTEM'); }); A.clearDbCache_(); A.hourlyJob(); A.dailyJob(); A.clearDbCache_();
+      p = c.rows('STUDENT_PACKAGES').find(q => q.sp_id === c.row('BOOKINGS', one.bookingId).sp_id); assert.strictEqual(A.dateKey_(p.start_date), '2026-10-13', 'không tự dời gói cũ'); }
+    // Bỏ mốc khi gói đang có ngày bù và còn buổi sắp tới: ngày bắt đầu tạm tính theo buổi sắp tới, ngày bù cũ không cộng vào hạn.
+    c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'ABSENT_TUTOR'); assert.deepStrictEqual(c.pkg(), ['2026-10-13', '2026-10-27']);
+    c.setSlot('T001', '2026-10-20', '19:00', 'OPEN'); c.api.clearDbCache_(); { const q = c.book('S002', [['2026-10-20', '19:00']])[0]; assert.ok(q.ok, q.reason); }
+    x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual(x.now, ['2026-10-20', '2026-11-02'], 'đúng 14 ngày từ buổi sắp tới'); assert.ok(!Number(c.row('BOOKINGS', c.b).comp_days || 0));
+    // Gói nối sau: đang chờ thì dời theo hạn mới; đã chạy, hoặc gói trước không còn ngày nào, thì không dời (báo trước).
+    const next = (start, end, status) => { const A = c.api, own = c.row('BOOKINGS', c.a).sp_id; A.withLock_(() => { const t = A.table_('STUDENT_PACKAGES'), p = t.byId(own); t.insert(Object.assign({}, p, { sp_id: 'SP00090', status, start_source: 'FIXED', start_date: A.parseDateKey_(start), start_date_locked: A.parseDateKey_(start), end_date: A.parseDateKey_(end), start_booking_id: '', start_locked_at: '', comp_days: '' })); }); A.clearDbCache_(); };
+    const nx = () => { const p = c.rows('STUDENT_PACKAGES').find(q => q.sp_id === 'SP00090'); return [c.api.dateKey_(p.start_date), c.api.dateKey_(p.end_date)]; };
+    c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); next('2026-10-27', '2026-11-09', 'QUEUED'); x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.now, nx()], [['2026-10-17', '2026-10-30'], ['2026-10-31', '2026-11-13']]);
+    c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); next('2026-10-27', '2026-11-09', 'QUEUED'); c.at('2026-10-28 08:00'); c.api.dailyJob(); x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.f.startKept, x.now[0], nx()[0]], ['2026-10-13', '2026-10-13', '2026-10-27'], 'gói sau đã chạy');
+    c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'ABSENT_TUTOR'); next('2026-10-28', '2026-11-10', 'QUEUED'); x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.f.startKept, x.now[0]], ['2026-10-13', '2026-10-13'], 'không còn ngày nào mà gói sau đang chờ nối');
+    // Gói hết hạn đã lâu: không dời, báo trước.
+    c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); c.at('2026-11-20 10:00'); c.api.dailyJob(); c.tk = {}; x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.f.startKept, x.f.startFrom, x.now], ['2026-10-13', '', ['2026-10-13', '2026-10-26']]); assert.ok(/KHÔNG dời/.test(x.note), x.note);
     assert.strictEqual(c.out(c.b, 'ABSENT_TUTOR').facts.startKept, '', 'buổi thường không báo');
     // (5) xác nhận cũ hết hiệu lực khi buổi đổi ở giữa
     c = env('S001', 'TECH'); assert.strictEqual(c.act(c.a, 'ABSENT_TUTOR').reason, 'NEED_CONFIRM'); c.at('2026-10-13 20:12'); c.go(c.a, 'FAULT_OBJECTIVE'); assert.strictEqual(c.act(c.a, 'ABSENT_TUTOR').reason, 'NEED_CONFIRM', 'đổi lỗi ở giữa');
@@ -243,6 +272,21 @@ module.exports = function (t) {
     c.api.clearDbCache_(); let l = c.api.payrollFor_(2026, 11).detail.prior.find(y => y.bookingId === c.a); assert.ok(/Đầu tháng này buổi đang là Vắng học viên \(CÓ lương\)/.test(l.reasonVi) && !l.paid, l.reasonVi);
     c = env('S001', 'TECH'); c.go(c.a, 'FAULT_OBJECTIVE'); c.at('2026-11-02 10:00'); c.go(c.a, 'FAULT_TUTOR'); c.api.clearDbCache_(); l = c.api.payrollFor_(2026, 11).detail.prior.find(y => y.bookingId === c.a); assert.ok(/đang là Vấn đề kỹ thuật \(CÓ lương\)/.test(l.reasonVi), l.reasonVi);
     assert.ok(c.rows('NOTIFICATIONS').every(q => !/undefined/.test(q.message)));
+  });
+
+  t('I376', '8.1.14: tab CONFIG có cột huong_dan: đủ mọi khoá, có giá trị mặc định; menu 1 ghi và làm mới, không đụng key, value, note, khoá lạ; chạy lại không ghi gì', () => {
+    const c = mk('2026-10-12 10:00'), api = c.api;
+    assert.deepStrictEqual(Object.keys(api.CONFIG_GUIDE_).sort(), Object.keys(api.DEFAULTS_).sort(), 'khoá mới phải có giải thích');
+    Object.keys(api.CONFIG_GUIDE_).forEach(k => { const g = api.cfgGuideText_(k); assert.ok(g.length >= 50 && !/undefined|`|\*\*|\u2014/.test(g), k + ': ' + g); if (!/^KHÔNG SỬA/.test(g)) assert.ok(/ Mặc định: .+\.$/.test(g), k); });
+    api.withLock_(() => { const t = api.table_('CONFIG'); ['BANK_NAME', 'KHOA_LA'].forEach(k => { const o = { value: 'Giá trị ' + k, note: 'ghi chú ' + k, huong_dan: 'chữ cũ' }, row = t.byId(k); if (row) t.update(row, o); else t.insert(Object.assign({ key: k }, o)); }); });
+    api.clearDbCache_(); const strip = () => JSON.stringify(c.rows('CONFIG').map(r => [r.key, r.value, r.note])), before = strip(), ss = api.dbSpreadsheet_();
+    assert.ok(api.cfgGuideSync_(ss) > 0); api.clearDbCache_(); assert.strictEqual(strip(), before);
+    const row = (k) => c.rows('CONFIG').find(r => r.key === k);
+    assert.strictEqual(row('BANK_NAME').huong_dan, api.cfgGuideText_('BANK_NAME')); assert.strictEqual(row('KHOA_LA').huong_dan, 'chữ cũ');
+    assert.strictEqual(api.cfgGuideSync_(ss), 0, 'chạy lại không ghi'); assert.strictEqual(api.cfg_('BANK_NAME'), 'Giá trị BANK_NAME');
+    // Dán code mà chưa chạy menu 1 (chưa có cột): hệ thống vẫn chạy.
+    const v = c.env.state.spreadsheets.DB_STAGING_TEST.sheets.CONFIG.values, col = v[0].indexOf('huong_dan'); v.forEach(r => r.splice(col, 1));
+    api.clearDbCache_(); api.clearConfigCache_(); assert.strictEqual(api.cfg_('BANK_NAME'), 'Giá trị BANK_NAME'); assert.strictEqual(api.cfgGuideSync_(ss), 0);
   });
 
   t('I332', '8.1.11 U2: dòng đã đổi giữa chừng (Sheets, admin khác) thì báo STALE và không ghi; lựa chọn lạ, mã lạ bị từ chối; gửi lại cùng rid chỉ làm một lần', () => {

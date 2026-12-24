@@ -250,7 +250,6 @@
 | BL211 | Đang có đơn gia hạn chờ duyệt thì không nhắc học viên (cả email lẫn khung trang), tránh chuyển khoản hai lần. Đơn để quên không xử lý thì học viên không được nhắc. (a) giữ; (b) vẫn hiện khung trang với câu "đơn đang chờ duyệt" | (a) | Không chặn |
 | BL212 | Ngoài hai email tổng hợp, loại sự kiện kênh `EMAIL` (đăng ký, xin huỷ, việc Khẩn) vẫn gửi email rời ngay, nên một ngày đông có thể nhiều email. Câu "quá nhiều sự kiện cũng chỉ gửi 2 mốc email" được hiểu là nói về email tổng hợp. (a) giữ email rời như hiện nay (đổi từng loại ở NOTIFY_RULES được); (b) bỏ mọi email rời, chỉ còn 2 email tổng hợp | (a) | Không chặn |
 | BL213 | Thư tutor: thư 24 giờ mang lời cảnh báo, mốc 48 giờ đánh dấu rồi mới gửi thư "đã không tính lương" (hiện nay). (a) giữ; (b) thêm một thư cảnh báo ngay trước mốc 48 giờ rồi mới đánh dấu | (a) | Không chặn |
-| BL214 | Buổi đầu của gói bị ghi sai kết quả rồi admin sửa lại (8.1.14): ngày bắt đầu gói đã chốt theo kết quả sai có được dời theo kết quả đúng không? (a) giữ luật "chốt rồi không dời", admin cộng tay ở `comp_days_admin`; (b) tự dời ngày bắt đầu khi admin sửa kết quả của chính buổi đã chốt | (b) | Không chặn |
 | BL204 | Biểu đồ Tổng quan: khoảng ngày. Đang chọn 7 ngày = 3 ngày trước, hôm nay, 3 ngày sau; 14 ngày = 10 trước, hôm nay, 3 sau. (a) giữ; (b) chỉ ngày đã qua; (c) cân giữa | (a) | Khi anh xem STAGING |
 | BL205 | Báo cáo tiếng Anh: cột "ai quyết" vẫn ghi "không còn nhật ký", "không ghi", "Hệ thống" bằng tiếng Việt (chữ từ `payrollLines_`). (a) thêm bản tiếng Anh; (b) giữ | (a) | Bản sau |
 | BL206 | Tab Báo cáo đọc cả ACTIVITY_LOG mỗi lần mở (như khi tạo báo cáo): chậm khi nhật ký lớn. (a) giữ; (b) nhớ đệm vài phút | (a), đo trên STAGING. Sau khi thử thật | Không chặn |
@@ -307,6 +306,7 @@
 
 | Ngày | Mã | Kết quả |
 |---|---|---|
+| 24/12 | BL214 | Admin sửa kết quả của buổi quyết định ngày bắt đầu gói thì ngày bắt đầu TỰ DỜI như khi ghi đúng ngay từ đầu (bản 8.1.14). Không dời khi gói hết hạn đã lâu hoặc gói sau đã chạy. Test I374, I375 |
 | 24/12 | BL207 | Sửa ở 8.1.11: câu trong hộp Huỷ buổi của trang quản trị nói đúng luật (trước hạn huỷ hôm trước hoặc buổi Chờ đổi tutor không trừ lượt; từ mốc đó trở đi bị trừ). Ô CONTENT admin đã sửa được giữ. Test I340. Luật không đổi |
 | 24/12 | BL101 | Đã gộp 8.1.9 vào main: PR 5 (commit `1034ee4`), PR 1 đóng ở trạng thái đã gộp. Nhánh `Merge-814-at-28Nov` giữ làm bản dự phòng 8.1.4. Anh đang thử 8.1.9 trên STAGING |
 | 24/12 | BL169 | Đóng: nhánh 8.1.9 đã vào main, không gộp PR 2 (SES). Bản 8.1.10 chỉ thêm đường gửi Resend, không đưa SES vào. Chunk SES đổi tên thành 5T vì 5S nay là chunk gói học và lịch tutor của 8.1.10 |

@@ -454,6 +454,19 @@ function compCtx_(now) {
 }
 
 /**
+ * 8.1.14, hàm thuần: buổi ctx.restart vừa được admin đổi kết quả có làm đổi buổi mốc của gói đã khoá theo buổi (LOCKED) không: chính buổi
+ * mốc hết làm mốc, hoặc một buổi sớm hơn nay làm mốc. Không dời khi gói đã hết hạn quá COMP_REOPEN_DAYS hoặc gói sau đã chạy (hai gói sẽ
+ * chồng nhau), hay khi gói này sẽ không còn ngày nào mà gói sau đang chờ nối vào hạn của nó.
+ */
+function pkgRestart_(sp, mine, ctx) {
+  if (!ctx.restart || sp.start_source !== 'LOCKED' || !String(sp.start_booking_id || '') || !(sp.start_date_locked instanceof Date)) return false;
+  var b = mine.filter(function (x) { return String(x.booking_id) === String(ctx.restart); })[0];
+  if (!b || !(bookingAnchors_(b) ? b.date < sp.start_date_locked : String(sp.start_booking_id) === String(b.booking_id))) return false;
+  if (ctx.nextStarted || (ctx.next && !mine.some(bookingDeducts_))) return false;
+  return !(sp.status === PKG_STATUS.EXPIRED && (!(sp.end_date instanceof Date) || diffDays_(sp.end_date, ctx.today) > ctx.reopenDays));
+}
+
+/**
  * Hàm thuần: tính lại một gói theo ngày (chunk 5M). Không ghi gì; trả việc cần ghi.
  *   sp, def:   dòng STUDENT_PACKAGES và PACKAGES
  *   bookings:  BOOKINGS của học viên (lọc theo sp_id bên trong)
@@ -464,7 +477,9 @@ function compCtx_(now) {
  *
  * Luật:
  *   1. Ngày bắt đầu tạm tính = buổi trừ lượt sớm nhất (như cũ). Khoá ở buổi làm mốc (pkgLockAnchor_); FIXED (nối đuôi, tự kích hoạt)
- *      coi như đã khoá. Khoá rồi không bao giờ đổi; lấy lại từ start_date_locked (tự lành khi ô start_date bị sửa).
+ *      coi như đã khoá. Khoá rồi không tự đổi; lấy lại từ start_date_locked (tự lành khi ô start_date bị sửa).
+ *      NGOẠI LỆ DUY NHẤT (8.1.14, anh Chris chốt 24/12): admin đổi kết quả hay lỗi của buổi ctx.restart làm buổi mốc đổi (pkgRestart_)
+ *      thì chọn lại buổi mốc, để ngày bắt đầu đúng như khi ghi đúng ngay từ đầu. Job và menu 1 không bao giờ truyền ctx.restart.
  *   2. Sau khi khoá: mỗi buổi lỗi phía trường có ngày học từ ngày bắt đầu trở đi được ghi comp_days MỘT lần
  *      (Trial: COMP_DAYS_TRIAL tới trần COMP_TRIAL_MAX_DAYS; gói có số buổi khác Trial COMP_DAYS_COUNTED, không trần; gói không giới hạn
  *      buổi COMP_DAYS_PER_SESSION), cộng phần để còn kịp đặt:
@@ -488,10 +503,12 @@ function pkgPlan_(sp, def, bookings, ctx) {
     // D14: admin cộng tay cho gói hết hạn trước khi chốt ngày bắt đầu: chốt ngay ngày đang ghi để hạn mới có hiệu lực.
     locked = true; src = 'LOCKED'; want.start_locked_at = now;
   }
+  var restart = pkgRestart_(sp, mine, ctx);
+  if (restart) { locked = false; want.start_date_locked = ''; want.start_locked_at = ''; want.start_booking_id = ''; }
   if (locked) start = sp.start_date_locked instanceof Date ? sp.start_date_locked : (sp.start_date instanceof Date ? sp.start_date : null);
   if (locked && !start) locked = false;   // dữ liệu hỏng (không còn ngày nào): tính như tạm
   if (!locked) {
-    if (expired) {   // không tự mở lại; buổi lỗi phía trường chưa xét: ghi 0 ngày và báo admin MỘT lần (D14)
+    if (expired && !restart) {   // không tự mở lại; buổi lỗi phía trường chưa xét: ghi 0 ngày và báo admin MỘT lần (D14)
       mine.forEach(function (b) {
         if (hasCompValue_(b.comp_days) || !bookingCompensable_(b)) return;
         out.bookings.push({ b: b, patch: { comp_days: 0, comp_gap: 0 } });
@@ -506,9 +523,16 @@ function pkgPlan_(sp, def, bookings, ctx) {
     if (!(sp.start_date_locked instanceof Date) || !sameDate_(sp.start_date_locked, start)) want.start_date_locked = start;
   }
   if (!locked) {
+    // Trở về chưa chốt: ngày bù chỉ có sau khi chốt, nên bỏ hết; chốt lại thì tính lại từ đầu.
+    if (restart) mine.forEach(function (b) {
+      if (!hasCompValue_(b.comp_days)) return;
+      out.bookings.push({ b: b, patch: { comp_days: '', comp_gap: '' } });
+      if (intOr0_(b.comp_days) > 0) out.events.push({ type: 'COMP_RETRACTED', b: b, days: intOr0_(b.comp_days) });
+    });
     var dates = mine.filter(bookingDeducts_).map(function (b) { return b.date; });
     if (!dates.length) {
-      want = { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '', start_source: pkgTentativeSource_(sp, false) };
+      want = Object.assign(restart ? { start_date_locked: '', start_locked_at: '', start_booking_id: '', comp_days: 0 } : {},
+        { status: PKG_STATUS.INACTIVE, start_date: '', end_date: '', start_source: pkgTentativeSource_(sp, false) });
       out.patch = pkgDiff_(sp, want);
       return out;
     }
@@ -520,7 +544,7 @@ function pkgPlan_(sp, def, bookings, ctx) {
   var resum = 0, baseUsed = 0;
   mine.forEach(function (b) { if (hasCompValue_(b.comp_days)) { resum += intOr0_(b.comp_days); baseUsed += intOr0_(b.comp_days) - intOr0_(b.comp_gap); } });
   // Gói đã hết hạn: buổi cũ có thể đã chuyển sang file lưu trữ, nên giữ tổng đã ghi và chỉ cộng trừ phần đổi lần này.
-  var compSum = expired && hasCompValue_(sp.comp_days) ? intOr0_(sp.comp_days) : resum;
+  var compSum = restart && !locked ? 0 : expired && hasCompValue_(sp.comp_days) ? intOr0_(sp.comp_days) : resum;
   var endOf = function () { return addDays_(start, Number(def.days || 0) + susp + compSum + compAdmin - 1); };
   // ctx.prevEnd: hạn trước lần admin sửa tay (ô end_date đã mang giá trị mới khi tính lại).
   var oldEnd = ctx.prevEnd instanceof Date ? ctx.prevEnd : (sp.end_date instanceof Date ? sp.end_date : null);

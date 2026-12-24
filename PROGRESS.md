@@ -25,10 +25,11 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 * **Yêu cầu anh Chris:** tutor chọn kết quả xong, học viên báo ngược lại, admin phải đổi được; lương và bù buổi tính theo.
 * **Trước đó:** buổi có kết quả chỉ đổi được thành Vắng tutor; Vắng tutor không đổi ngược được.
 * **Sửa:** `adminSetResult_` nhận cả buổi đã có kết quả (`RESULT_OVERWRITE_`), bắt buộc xác nhận lần hai theo đúng buổi, kết quả cũ, kết quả mới. Rời Vấn đề kỹ thuật thì xoá lỗi đã chọn (`resultReset_`), để `payroll_override` cũ không quyết lương về sau. Web và dropdown Sheets đi chung một đường. Hộp xác nhận và `admin_note` nêu lương, lượt, bù, gói vượt lượt.
-* Báo cáo lương ghi kết quả ngay trước lần đổi cuối. Luật lương và luật bù không đổi. Test mới I374 (mọi cặp kết quả của buổi sau khi gói đã chốt ngày bắt đầu, đổi đi và đổi về, bằng đúng ghi thẳng), I375.
-* **Ngoại lệ (theo luật "ngày bắt đầu đã chốt thì không dời"):** đổi kết quả của chính buổi chốt ngày bắt đầu thì hạn gói KHÔNG bằng ghi thẳng. Hộp xác nhận báo, admin cộng tay. Câu hỏi BL214.
+* Báo cáo lương ghi kết quả ngay trước lần đổi cuối. Luật lương và luật bù không đổi. Test mới I374 (mọi cặp kết quả, kể cả của chính buổi chốt ngày bắt đầu, đổi đi và đổi về, bằng đúng ghi thẳng), I375, I376.
+* **Ngày bắt đầu gói tự dời (anh Chris chốt 24/12, BL214 chọn b):** `pkgRestart_` (`src/Packages.gs`), chỉ chạy khi admin đổi kết quả hay lỗi (opts.restart); job, menu 1, tutor ghi kết quả không bao giờ dời. Không dời khi gói hết hạn quá `COMP_REOPEN_DAYS` ngày hoặc gói sau đã chạy.
+* **CONFIG.huong_dan:** `src/ConfigGuide.gs`, đủ 111 khoá, menu 1 ghi (`cfgGuideSync_`). Thêm khoá vào DEFAULTS_ thì phải thêm giải thích (test I376).
 * **Soát độc lập vòng 1:** hộp xác nhận nói rút ngày bù cả khi không rút (nay tính thử bằng chính hàm tính gói, `adminResultFacts_`); lần xác nhận cũ còn dùng được sau khi buổi đã đổi; báo cáo tháng sau chỉ nêu kết quả liền trước. Đã sửa.
-* **Test:** 34/34, 46/46, 322/322, 86/86, 2/2.
+* **Test:** 34/34, 46/46, 323/323, 86/86, 2/2.
 
 ## Bản 8.1.13: báo cáo tháng tự làm mới (24/12/2026)
 

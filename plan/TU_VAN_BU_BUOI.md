@@ -54,7 +54,7 @@
    * `start_date_locked`: **chính ngày đã khoá**.
 
    `start_source` đổi thành `LOCKED`. Tự lành (mục 4) lấy lại từ `start_date_locked`, không suy lại từ buổi, vì buổi có thể bị sửa tay hoặc đã lưu trữ.
-5. **Sau khi khoá, ngày bắt đầu không bao giờ đổi:**
+5. **Sau khi khoá, ngày bắt đầu không bao giờ đổi** (anh Chris đổi luật 24/12/2026, bản 8.1.14: khi ADMIN sửa kết quả hay lỗi làm buổi mốc đổi thì ngày bắt đầu tự dời, như khi ghi đúng ngay từ đầu; hai ý dưới đây chỉ còn đúng khi gói hết hạn quá `COMP_REOPEN_DAYS` ngày hoặc gói sau đã chạy)**:**
    * buổi làm mốc về sau bị đổi thành Vắng tutor: buổi đó tính là buổi bù, cộng ngày;
    * một buổi Kỹ thuật **sớm hơn** bị admin đổi sang lỗi học viên sau khi đã khoá: ngày bắt đầu vẫn giữ, buổi đó chỉ bị trừ lượt Trial. Nếu vì vậy Trial vượt 2 lượt thì hệ thống báo admin, không tự huỷ buổi nào.
 6. **Gói tự kích hoạt** (câu 3) có ngày bắt đầu cố định từ lúc kích hoạt, coi như đã khoá.

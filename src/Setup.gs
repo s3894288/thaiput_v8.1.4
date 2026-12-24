@@ -159,6 +159,7 @@ function setupCore_(ss) {
   defaultPlan.forEach(function (x) { cfgT.insert({ key: x.key, value: x.value, note: upgrading ? releaseConfigNote_(x.key, APP.VERSION) : '' }); added++; });
   try { upgradeUnknownConfig_(cfgT.all()); } catch (ue) { }
   if (added) lines.push('Thêm ' + added + ' khoá cấu hình vào CONFIG');
+  try { var guided = cfgGuideSync_(ss); if (guided) lines.push('Ghi giải thích cho ' + guided + ' khoá ở cột huong_dan của CONFIG'); clearDbCache_(); } catch (ge) { lines.push('LƯU Ý: chưa ghi được cột huong_dan của CONFIG (' + ge.message + '); chạy lại menu 1.'); }
   // 15/10: bỏ email nhắc 8:00 sáng (quyết định anh Chris). Chỉ đổi 1 lần, và chỉ khi ô còn giá trị mặc định cũ 8.
   if (have.MORNING_REMINDER_HOUR && String(have.MORNING_REMINDER_HOUR.value).trim() === '8' && !props_().getProperty('MIG_MORNING_OFF')) {
     cfgT.update(have.MORNING_REMINDER_HOUR, { value: '-1' }); lines.push('Tắt email nhắc 8:00 (MORNING_REMINDER_HOUR = -1)');

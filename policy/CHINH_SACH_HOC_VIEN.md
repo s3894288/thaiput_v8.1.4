@@ -36,7 +36,7 @@ Gói **không bán mới**: Gói 2 tuần (14 ngày) và Gói 30 ngày, đều k
   * Buổi đầu không diễn ra vì lỗi phía trường (tutor vắng, tutor bận không có người thay, trường huỷ, sự cố kỹ thuật không do học viên): ngày bắt đầu lùi sang buổi kế tiếp.
   * Buổi đầu học viên vắng, sự cố kỹ thuật do phía học viên, hoặc xin huỷ muộn (từ 15:00 ngày D trừ 1): ngày bắt đầu vẫn là ngày của buổi đó.
   * Học viên tự huỷ buổi đầu đúng hạn trên web: ngày bắt đầu lùi theo buổi kế tiếp.
-* **Ngày bắt đầu đã xác định thì không thay đổi.**
+* **Ngày bắt đầu đã xác định thì không thay đổi**, trừ khi trường sửa lại kết quả ghi sai của buổi quyết định ngày đó: ngày bắt đầu và hạn gói được tính lại theo kết quả đúng, học viên nhận email hạn mới.
 * Gói đã mua mà quá 30 ngày chưa có buổi nào đang tính thì tự bắt đầu tính hạn từ ngày tự kích hoạt. Buổi bị huỷ vì lỗi phía trường làm 30 ngày được đếm lại.
 
 ### Mua thêm gói

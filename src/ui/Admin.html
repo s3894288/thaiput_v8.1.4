@@ -366,6 +366,7 @@
       var f = o.facts;
       if (o.wasComp && !o.comp) out.push(!f ? L('cq.comp_back') : f.back ? L('cq.comp_back') : f.kept ? L('cq.comp_kept', { n: f.kept, x: f.blockers.join(', ') }) : L('cq.comp_none'));
       if (f && f.endFrom && f.endTo) out.push(L('cq.end', { a: T.day(f.endFrom), b: T.day(f.endTo) }));
+      if (f && f.startFrom) out.push(f.startTo ? L('cq.start_moved', { a: T.day(f.startFrom), b: T.day(f.startTo) }) : L('cq.start_cleared', { a: T.day(f.startFrom) }));
       if (f && f.startKept) out.push(L('cq.start_kept', { d: T.day(f.startKept) }));
     }
     if (c.key === 'TECH') out.push(L('cq.tech_next'));
