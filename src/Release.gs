@@ -95,9 +95,9 @@ function menuReleaseBackup(e) { requireOperator_(e);
  * RELEASE_LOG_MAX_ROWS_ và đẩy bớt việc menu 1 đã làm ra khỏi RELEASE_LOG). Test I148, I149 kiểm từng khoá.
  */
 /** Chữ web mới của 8.1.12, ghi chú gộp một mục. */
+var NOTICE_KEYS_8112_ = ['r.PACKAGE_PRICE_BAD', 's.notice_btn', 's.notice_expiry', 's.notice_left', 's.notice_title', 's.notice_today', 's.notice_used', 't.not_done_note', 't.not_done_title', 't.pending_cancel_note', 't.todo_top'];
 /** Chữ mới của 8.1.14: hộp đổi kết quả buổi. */
 var CHANGE_KEYS_8114_ = ['ad.confirm_change_yes', 'ad.cq.comp_kept', 'ad.cq.comp_none', 'ad.cq.deduct_back', 'ad.cq.end', 'ad.cq.mail.comp_back', 'ad.cq.over', 'ad.cq.pay_gain', 'ad.cq.start_cleared', 'ad.cq.start_kept', 'ad.cq.start_moved', 'ad.r.CHANGE_CONFIRM'];
-var NOTICE_KEYS_8112_ = ['r.PACKAGE_PRICE_BAD', 's.notice_btn', 's.notice_expiry', 's.notice_left', 's.notice_title', 's.notice_today', 's.notice_used', 't.not_done_note', 't.not_done_title', 't.pending_cancel_note', 't.todo_top'];
 var ADMIN_PAGE_KEYS_8111_ = [
   'ad.tab_overview', 'ad.tab_report', 'ad.overview_title', 'ad.updated_at', 'ad.todo_title', 'ad.todo_none', 'ad.todo_more', 'ad.unread_other', 'ad.act_note', 'ad.act_cancelled',
   'ad.task.REGISTRATION', 'ad.task.TUTOR_CANCEL', 'ad.task.STUCK', 'ad.task.TECH', 'ad.task.WAITING', 'ad.task.NOT_COMPLETED', 'ad.do.REGISTRATION', 'ad.do.TUTOR_CANCEL',

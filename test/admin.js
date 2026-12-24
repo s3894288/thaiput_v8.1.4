@@ -223,7 +223,8 @@ module.exports = function (t) {
       return c;
     };
     // So lời báo trước với việc thật.
-    const change = (c, id, k) => { const f = c.out(id, k).facts, was = c.pkg(), days = Number(c.row('BOOKINGS', id).comp_days || 0); assert.strictEqual(c.act(id, k).reason, 'NEED_CONFIRM'); const note = c.note(id); assert.ok(c.act(id, k).ok); const now = c.pkg();
+    const change = (c, id, k) => { const f = c.out(id, k).facts, was = c.pkg(), days = Number(c.row('BOOKINGS', id).comp_days || 0); assert.strictEqual(c.act(id, k).reason, 'NEED_CONFIRM'); const note = c.note(id), sent = c.env.state.mails.length; assert.ok(c.act(id, k).ok); const now = c.pkg();
+      const got = c.env.state.mails.slice(sent).filter(m => !/^\[(Cần xử lý|Action needed|Khẩn|Urgent)\]/.test(m.subject)).map(m => m.subject); assert.deepStrictEqual(got.map(q => (/cộng \d+ ngày/.test(q) ? 'comp' : /điều chỉnh/.test(q) ? 'dates' : q)), f.mail ? [f.mail] : [], 'nói đúng thư học viên nhận: ' + got.join(' | '));
       assert.deepStrictEqual([f.endFrom, f.endTo], was[1] === now[1] ? ['', ''] : [was[1], now[1]], 'hạn gói đúng việc thật');
       assert.strictEqual(f.back, days - Number(c.row('BOOKINGS', id).comp_days || 0) > 0 ? days : 0, 'ngày rút đúng việc thật'); return { f, note, now }; };
     // (1) rút
@@ -261,6 +262,10 @@ module.exports = function (t) {
     c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); next('2026-10-27', '2026-11-09', 'QUEUED'); x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.now, nx()], [['2026-10-17', '2026-10-30'], ['2026-10-31', '2026-11-13']]);
     c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); next('2026-10-27', '2026-11-09', 'QUEUED'); c.at('2026-10-28 08:00'); c.api.dailyJob(); x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.f.startKept, x.now[0], nx()[0]], ['2026-10-13', '2026-10-13', '2026-10-27'], 'gói sau đã chạy');
     c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'ABSENT_TUTOR'); next('2026-10-28', '2026-11-10', 'QUEUED'); x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.f.startKept, x.now[0]], ['2026-10-13', '2026-10-13'], 'không còn ngày nào mà gói sau đang chờ nối');
+    // Gói sau không nối sát (mua sau khi gói trước hết hạn) mà đang chạy: cũng không mở lại gói trước.
+    c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); c.at('2026-10-29 08:00'); c.api.dailyJob(); next('2026-10-28', '2026-11-10', 'ACTIVE'); x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.f.startKept, x.now[0]], ['2026-10-13', '2026-10-13']);
+    // Chọn lỗi buổi kỹ thuật trong Sheets cũng nêu ngày gói đổi.
+    c = env('S002', 'TECH'); c.go(c.a, 'FAULT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); assert.ok(inSheets(c, 'BOOKINGS', c.a, 'admin_action', 'Không tính lương buổi kỹ thuật').ok); assert.ok(/ngày bắt đầu gói dời từ 13\/10\/2026 sang 17\/10\/2026/.test(c.note(c.a)), c.note(c.a));
     // Gói hết hạn đã lâu: không dời, báo trước.
     c = env('S002', 'ABSENT_STUDENT'); c.at('2026-10-17 20:10'); c.go(c.b, 'COMPLETE'); c.at('2026-11-20 10:00'); c.api.dailyJob(); c.tk = {}; x = change(c, c.a, 'ABSENT_TUTOR'); assert.deepStrictEqual([x.f.startKept, x.f.startFrom, x.now], ['2026-10-13', '', ['2026-10-13', '2026-10-26']]); assert.ok(/KHÔNG dời/.test(x.note), x.note);
     assert.strictEqual(c.out(c.b, 'ABSENT_TUTOR').facts.startKept, '', 'buổi thường không báo');

@@ -197,15 +197,19 @@ function adminOverLimit_(b) {
  * 8.1.14: việc SẼ xảy ra với gói khi buổi b đổi theo patch, tính thử bằng chính hàm tính gói (không ghi gì). null khi chưa có cột bù ngày.
  *   back: ngày bù bị rút; kept, blockers: ngày bù giữ lại vì học viên đã đặt các buổi đó; endFrom, endTo: hạn gói trước và sau;
  *   startFrom, startTo: ngày bắt đầu gói dời theo buổi mốc mới (startTo trống: gói trở về chưa bắt đầu);
+ *   mail: thư học viên nhận: 'comp' (được cộng ngày), 'dates' (hạn gói đổi), '' (không có thư); theo đúng compEvents_;
  *   startKept: đáng lẽ dời mà không dời được (gói hết hạn đã lâu, hoặc gói sau đã chạy: pkgRestart_).
  */
 function adminResultFacts_(b, patch) {
   if (!pkgCompReady_()) return null;
-  var sid = b.student_id, nb = Object.assign({}, b, patch), by = {}, id = String(b.booking_id), f = { back: 0, kept: 0, blockers: [], endFrom: '', endTo: '', startFrom: '', startTo: '', startKept: '' };
+  var sid = b.student_id, nb = Object.assign({}, b, patch), by = {}, id = String(b.booking_id), f = { back: 0, kept: 0, blockers: [], endFrom: '', endTo: '', startFrom: '', startTo: '', startKept: '', mail: '' };
   by[sid] = studentBookings_(sid).map(function (x) { return String(x.booking_id) === id ? nb : x; });
   (recomputeCompFor_(sid, 'DRYRUN', { dryRun: true, byStudent: by, restart: id }) || []).forEach(function (c) {
     if (String(c.sp_id) === String(b.sp_id) && c.before.end !== c.after.end) { f.endFrom = c.before.end; f.endTo = c.after.end; }
     if (String(c.sp_id) === String(b.sp_id) && c.before.start !== c.after.start) { f.startFrom = c.before.start; f.startTo = c.after.start; }
+    var ev = (c.raw || []).map(function (e) { return e.type; }), live = c.after.status !== PKG_STATUS.INACTIVE;
+    if (ev.indexOf('COMP_TO_NEXT') !== -1 || (live && ev.indexOf('COMP_EXTENDED') !== -1)) f.mail = 'comp';
+    else if (!f.mail && live && c.before.end && c.after.end && c.before.end !== c.after.end && (c.restarted || ev.indexOf('COMP_RETRACTED') !== -1)) f.mail = 'dates';
     (c.raw || []).forEach(function (e) {
       if (!e.b || String(e.b.booking_id) !== id) return;
       if (e.type === 'COMP_RETRACTED') f.back = e.days;
@@ -213,7 +217,7 @@ function adminResultFacts_(b, patch) {
     });
   });
   var rec = !bookingCompensable_(nb) && props_().getProperty('COMPNEXT_' + id), cn = rec ? compNextBlock_(rec, by[sid]) : null;
-  if (cn && cn.tgt && cn.days) { if (cn.block.length) { f.kept = cn.days; f.blockers = cn.block; } else f.back = cn.days; }
+  if (cn && cn.tgt && cn.days) { if (cn.block.length) { f.kept = cn.days; f.blockers = cn.block; } else { f.back = cn.days; f.mail = f.mail || 'dates'; } }
   var sp = table_('STUDENT_PACKAGES').byId(b.sp_id), st = sp && sp.start_date_locked instanceof Date ? sp.start_date_locked : null;
   if (st && !f.startFrom && String(sp.start_source) === 'LOCKED' && bookingAnchors_(b) !== bookingAnchors_(nb) &&
     (bookingAnchors_(nb) ? b.date < st : String(sp.start_booking_id) === id)) f.startKept = dateKey_(st);
@@ -221,16 +225,23 @@ function adminResultFacts_(b, patch) {
 }
 /** Các ô quyết định lương, lượt, bù khi buổi chuyển sang kết quả target. */
 function adminResultPatch_(target) { return { status: target, tech_fault: '', tech_decided_at: '', payroll_override: '' }; }
+/** Ngày của gói sẽ đổi thế nào, các mẩu câu tiếng Việt cho admin_note. */
+function resultDatesText_(f) {
+  if (!f) return [];
+  var dm = function (k) { return k.split('-').reverse().join('/'); };
+  return [].concat(f.endFrom && f.endTo ? ['hạn gói ' + dm(f.endFrom) + ' thành ' + dm(f.endTo)] : [],
+    f.startFrom ? [f.startTo ? 'ngày bắt đầu gói dời từ ' + dm(f.startFrom) + ' sang ' + dm(f.startTo) : 'gói trở về CHƯA bắt đầu (trước đó bắt đầu ' + dm(f.startFrom) + ')'] : [],
+    f.startKept ? ['ngày bắt đầu gói ' + dm(f.startKept) + ' đã chốt, KHÔNG dời (cần thì chỉnh ở comp_days_admin)'] : []);
+}
 /** Hậu quả của việc đổi kết quả, một câu tiếng Việt cho ô admin_note trong Sheets (trang web có danh sách riêng). */
 function resultChangeText_(b, target) {
   var o = adminOutcome_(b, adminResultPatch_(target), 0, cfgList_('PAYROLL_STATUSES')), f = adminResultFacts_(b, adminResultPatch_(target));
-  var dm = function (k) { return k.split('-').reverse().join('/'); };
   var lost = !f ? 'KHÔNG còn được bù' : f.back ? 'KHÔNG còn được bù, rút lại ' + f.back + ' ngày bù' : f.kept ? 'KHÔNG còn được bù nhưng GIỮ ' + f.kept + ' ngày bù vì học viên đã đặt buổi ' + f.blockers.join(', ') + ' trong những ngày đó' : 'KHÔNG còn được bù (trước đó chưa cộng ngày nào)';
   var say = function (was, now, gain, lose, yes, no) { return now === was ? (now ? yes : no) : now ? gain : lose; };
   return [say(o.wasPaid, o.paid, 'tutor ĐƯỢC tính lương', 'tutor MẤT lương buổi này', 'tutor vẫn có lương', 'tutor vẫn không lương'),
     say(o.wasDeducts, o.deducts, 'học viên BỊ trừ lượt', 'học viên được trả lại lượt', 'học viên vẫn bị trừ lượt', 'học viên vẫn không bị trừ lượt'),
     say(o.wasComp, o.comp, 'được bù', lost, 'vẫn được bù', 'không bù')]
-    .concat(f && f.endFrom && f.endTo ? ['hạn gói ' + dm(f.endFrom) + ' thành ' + dm(f.endTo)] : [], f && f.startFrom ? [f.startTo ? 'ngày bắt đầu gói dời từ ' + dm(f.startFrom) + ' sang ' + dm(f.startTo) : 'gói trở về CHƯA bắt đầu (trước đó bắt đầu ' + dm(f.startFrom) + ')'] : [], f && f.startKept ? ['ngày bắt đầu gói ' + dm(f.startKept) + ' đã chốt, KHÔNG dời (cần thì chỉnh ở comp_days_admin)'] : [])
+    .concat(resultDatesText_(f))
     .concat(o.over ? ['gói VƯỢT ' + o.over + ' buổi so với số lượt'] : [], target === 'TECH_ISSUE' ? ['sau đó chọn lỗi (tutor, học viên, khách quan)'] : []).join(', ');
 }
 

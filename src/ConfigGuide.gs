@@ -89,7 +89,7 @@ var CONFIG_GUIDE_ = {
   ADMIN_PHONE: 'Số điện thoại admin, để admin tra cứu. Trang web không có nút gọi.',
   ADMIN_ZALO_URL: 'Link Zalo của admin, dùng cho nút Zalo trên trang, nút liên hệ và chân email. Phải bắt đầu bằng https://. Trống = không có nút.',
   SCHOOL_NAME: 'Tên trường hiện trên web, email và sự kiện Calendar.',
-  SCHOOL_DOMAIN: 'Tên miền của trường, không có https://. Ví dụ thaiput.vn.',
+  SCHOOL_DOMAIN: 'Chỉ để ghi nhớ tên miền của trường, ví dụ thaiput.vn. Hệ thống không đọc ô này, sửa không có tác dụng.',
   SCHOOL_SITE_URL: 'Link trang giới thiệu của trường, dùng cho nút Website. Phải bắt đầu bằng https://.',
   WEBAPP_URL: 'BẮT BUỘC. Link /exec của lần triển khai trang web. Mọi link trong email dùng link này; sai hoặc trống thì học viên bấm link không vào được. Triển khai mới ra link khác thì phải dán lại ở đây.',
   POLICY_URL: 'Link trang chính sách, hiện ở form đăng ký. Trống = không hiện link.',

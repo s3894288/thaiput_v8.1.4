@@ -2391,7 +2391,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     }
     if (c.key === 'TECH') out.push(L('cq.tech_next'));
     if (c.key === 'MARK_DONE') out.push(L('cq.mark_done'));
-    out.push(c.mail ? L('cq.mail.' + c.mail) : (o && o.comp && !o.wasComp ? L('cq.mail.comp') : o && !o.comp && o.wasComp && (!o.facts || o.facts.back) ? L('cq.mail.comp_back') : L('cq.mail.none')));
+    out.push(c.mail ? L('cq.mail.' + c.mail) : (o && o.facts ? L(o.facts.mail === 'comp' ? 'cq.mail.comp' : o.facts.mail === 'dates' ? 'cq.mail.comp_back' : 'cq.mail.none') : o && o.comp && !o.wasComp ? L('cq.mail.comp') : L('cq.mail.none')));
     return out;
   }
   function choiceLabel(info, c) {

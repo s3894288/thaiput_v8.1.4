@@ -455,14 +455,14 @@ function compCtx_(now) {
 
 /**
  * 8.1.14, hàm thuần: buổi ctx.restart vừa được admin đổi kết quả có làm đổi buổi mốc của gói đã khoá theo buổi (LOCKED) không: chính buổi
- * mốc hết làm mốc, hoặc một buổi sớm hơn nay làm mốc. Không dời khi gói đã hết hạn quá COMP_REOPEN_DAYS hoặc gói sau đã chạy (hai gói sẽ
+ * mốc hết làm mốc, hoặc một buổi sớm hơn nay làm mốc. Không dời khi gói đã hết hạn quá COMP_REOPEN_DAYS hoặc một gói sau đã chạy, dù có nối đuôi hay không (hai gói sẽ
  * chồng nhau), hay khi gói này sẽ không còn ngày nào mà gói sau đang chờ nối vào hạn của nó.
  */
 function pkgRestart_(sp, mine, ctx) {
   if (!ctx.restart || sp.start_source !== 'LOCKED' || !String(sp.start_booking_id || '') || !(sp.start_date_locked instanceof Date)) return false;
   var b = mine.filter(function (x) { return String(x.booking_id) === String(ctx.restart); })[0];
   if (!b || !(bookingAnchors_(b) ? b.date < sp.start_date_locked : String(sp.start_booking_id) === String(b.booking_id))) return false;
-  if (ctx.nextStarted || (ctx.next && !mine.some(bookingDeducts_))) return false;
+  if (ctx.nextStarted || ctx.laterRunning || (ctx.next && !mine.some(bookingDeducts_))) return false;
   return !(sp.status === PKG_STATUS.EXPIRED && (!(sp.end_date instanceof Date) || diffDays_(sp.end_date, ctx.today) > ctx.reopenDays));
 }
 
@@ -504,7 +504,7 @@ function pkgPlan_(sp, def, bookings, ctx) {
     locked = true; src = 'LOCKED'; want.start_locked_at = now;
   }
   var restart = pkgRestart_(sp, mine, ctx);
-  if (restart) { locked = false; want.start_date_locked = ''; want.start_locked_at = ''; want.start_booking_id = ''; }
+  if (restart) { out.restarted = true; locked = false; want.start_date_locked = ''; want.start_locked_at = ''; want.start_booking_id = ''; }
   if (locked) start = sp.start_date_locked instanceof Date ? sp.start_date_locked : (sp.start_date instanceof Date ? sp.start_date : null);
   if (locked && !start) locked = false;   // dữ liệu hỏng (không còn ngày nào): tính như tạm
   if (!locked) {

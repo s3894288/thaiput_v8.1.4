@@ -2192,6 +2192,22 @@ t('U86', '8.1.14: đổi lại kết quả đã có trên trang: hộp hậu qu�
   p.clean();
 });
 
+t('U87', '8.1.14 (soát vòng 2): hộp hậu quả nói đúng thư học viên nhận khi ngày bắt đầu gói dời, cả hai chiều', async () => {
+  const c = mk('2026-10-12 10:00'), api = c.api, r = c.book('S002', [['2026-10-13', '19:00'], ['2026-10-17', '19:00']]), id = r[0].bookingId;
+  c.at('2026-10-17 20:10'); [[id, 'STUDENT_ABSENT'], [r[1].bookingId, 'COMPLETED']].forEach(x => { api.clearDbCache_(); assert.ok(api.adminSetResult_(x[0], 'admin@thaiput.vn', x[1]).ok); }); api.clearDbCache_();
+  const p = await openAdmin(c);
+  const mails = () => c.mailsTo(EMAIL.S002).filter(m => /điều chỉnh/.test(m.subject)).length;
+  for (const [label, from, to] of [['Vắng tutor', '13/10', '17/10'], ['Hoàn thành', '17/10', '13/10']]) {
+    p.click('.tab[data-tab="overview"]'); await p.flush(100); p.click('[data-range="14"]'); await p.flush(60); p.click('[data-day="2026-10-13"]'); await p.flush(60);
+    p.click('[data-booking="' + id + '"]'); await p.flush(60); p.sheetBtn('Xử lý buổi này'); await p.flush(60); p.sheetBtn(label); await p.flush();
+    const txt = confirmText(p), was = mails();
+    assert.ok(new RegExp('dời từ [^|]*' + from + '[^|]* sang [^|]*' + to).test(txt) && /Học viên nhận email báo hạn gói mới/.test(txt) && !/Không gửi email/.test(txt), txt);
+    p.sheetBtn('Xác nhận'); await p.flush(120); p.sheetBtn('Đổi kết quả'); await p.flush(150);
+    assert.strictEqual(mails(), was + 1, label + ': đúng một thư hạn mới');
+  }
+  p.clean();
+});
+
 t('U82', '8.1.11: Vắng tutor đè lên buổi đã có kết quả cần xác nhận hai lần; chữ người dùng nhập (tên, ghi chú) không chèn được HTML ở Tổng quan, Thông báo, Báo cáo, hộp thoại', async () => {
   const c = actFixture(), ids = c.ids, XSS = '<img src=x onerror="window.__xss=1">';
   c.api.withLock_(() => {

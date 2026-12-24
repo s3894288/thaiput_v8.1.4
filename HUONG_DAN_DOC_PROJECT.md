@@ -4,7 +4,7 @@
 
 ## Thay đổi so với bản trước
 
-Bản 24/12/2026: code và main là 8.1.10 (PR 6), chưa thử trên Google thật. Thêm dòng tra cho chunk 5S và Resend; chunk email SES đổi tên thành 5T; dòng "Thử 8.1.9 và gộp PR 1" đã xong (PR 5). Cỡ file và số file ở mục 3 là số đo ngày 12/12, chưa đo lại.
+Bản 24/12/2026: code và main là 8.1.14 (PR 6 đến PR 10). Anh Chris báo STAGING xanh ngày 24/12, lúc đó file mới nhất đã gửi là 8.1.13; **8.1.14 chưa chạy trên STAGING**. Thêm dòng tra cho chunk 5S và Resend; chunk email SES đổi tên thành 5T; dòng "Thử 8.1.9 và gộp PR 1" đã xong (PR 5). Cỡ file và số file ở mục 3 là số đo ngày 12/12, chưa đo lại.
 
 Bản 12/12 (lần 2): 3 file kế hoạch v9 mới (`v8/plan/KE_HOACH_V9.md`, `V9_CLAUDE_CLOUD.md`, `V9_CLAUDE_LOCAL_MAC.md`) thay 2 file kế hoạch v9 cũ; tổng 41 file; dòng tra "Kế hoạch v9 và email SES" sửa theo. Bản 12/12: thêm dòng tra "Thử 8.1.9 và gộp PR 1" (bản 8.1.9 chỉ có trên GitHub, chưa vào project); tính lại cỡ 4 file. Bản 28/11: thêm 4 file từ nhánh PR 2 (`v8/AGENTS.md`, 3 file kế hoạch v9 trong `v8/plan/`), dòng tra "Kế hoạch v9 và email SES"; tổng 40 file; tính lại cỡ file. Bản đầu tiên (27/11). Sửa tối 27/11: dòng "Làm bằng Claude Code trên GitHub" ghi trạng thái repo sau khi đồng bộ.
 

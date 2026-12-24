@@ -2,23 +2,23 @@
 
 ## Thay đổi so với bản trước
 
-Thêm mục **Bản 8.1.14** (24/12/2026): admin đổi lại kết quả đã có. Chưa gộp, chưa thử trên Google thật.
+Thêm mục **Bản 8.1.14** (24/12/2026): admin đổi lại kết quả đã có. Đã vào main 24/12 (PR 10). Chưa chạy trên STAGING.
 
 Trước đó:
 
-Thêm mục **Bản 8.1.13** (24/12/2026): báo cáo tháng tự làm mới khi tutor xác nhận. Chưa gộp, chưa thử trên Google thật.
+Thêm mục **Bản 8.1.13** (24/12/2026): báo cáo tháng tự làm mới khi tutor xác nhận. Đã vào main 24/12 (PR 9).
 
 Trước đó:
 
-Thêm mục **Bản 8.1.12** (24/12/2026): email tổng hợp một thư mỗi mốc, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên, nhắc tutor. Chưa gộp, chưa thử trên Google thật.
+Thêm mục **Bản 8.1.12** (24/12/2026): email tổng hợp một thư mỗi mốc, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên, nhắc tutor. Đã vào main 24/12 (PR 8).
 
 Trước đó:
 
-Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới. Chưa gộp, chưa thử trên Google thật.
+Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới. Đã vào main 24/12 (PR 7).
 
 Trước đó:
 
-Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6, chưa thử trên Google thật.** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
 
 ## Bản 8.1.14: admin đổi lại kết quả đã có (24/12/2026)
 
@@ -26,10 +26,11 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 * **Trước đó:** buổi có kết quả chỉ đổi được thành Vắng tutor; Vắng tutor không đổi ngược được.
 * **Sửa:** `adminSetResult_` nhận cả buổi đã có kết quả (`RESULT_OVERWRITE_`), bắt buộc xác nhận lần hai theo đúng buổi, kết quả cũ, kết quả mới. Rời Vấn đề kỹ thuật thì xoá lỗi đã chọn (`resultReset_`), để `payroll_override` cũ không quyết lương về sau. Web và dropdown Sheets đi chung một đường. Hộp xác nhận và `admin_note` nêu lương, lượt, bù, gói vượt lượt.
 * Báo cáo lương ghi kết quả ngay trước lần đổi cuối. Luật lương và luật bù không đổi. Test mới I374 (mọi cặp kết quả, kể cả của chính buổi chốt ngày bắt đầu, đổi đi và đổi về, bằng đúng ghi thẳng), I375, I376.
+* **Soát độc lập vòng 2:** hộp nói không gửi email trong khi học viên nhận thư hạn mới (nay tính thử cả thư, I375 và U87 so với thư gửi thật); gói sau mua cách ngày cũng chặn dời; chọn lỗi kỹ thuật trong Sheets nêu ngày gói đổi. Đã sửa.
 * **Ngày bắt đầu gói tự dời (anh Chris chốt 24/12, BL214 chọn b):** `pkgRestart_` (`src/Packages.gs`), chỉ chạy khi admin đổi kết quả hay lỗi (opts.restart); job, menu 1, tutor ghi kết quả không bao giờ dời. Không dời khi gói hết hạn quá `COMP_REOPEN_DAYS` ngày hoặc gói sau đã chạy.
 * **CONFIG.huong_dan:** `src/ConfigGuide.gs`, đủ 111 khoá, menu 1 ghi (`cfgGuideSync_`). Thêm khoá vào DEFAULTS_ thì phải thêm giải thích (test I376).
 * **Soát độc lập vòng 1:** hộp xác nhận nói rút ngày bù cả khi không rút (nay tính thử bằng chính hàm tính gói, `adminResultFacts_`); lần xác nhận cũ còn dùng được sau khi buổi đã đổi; báo cáo tháng sau chỉ nêu kết quả liền trước. Đã sửa.
-* **Test:** 34/34, 46/46, 323/323, 86/86, 2/2.
+* **Test:** 34/34, 46/46, 323/323, 87/87, 2/2.
 
 ## Bản 8.1.13: báo cáo tháng tự làm mới (24/12/2026)
 
@@ -133,7 +134,7 @@ Dán code, Lưu, menu 1, menu 2, triển khai phiên bản web mới, rồi làm
 
 ### Giới hạn còn lại
 
-Email tổng hợp gửi trong khoá (BL200). Nhật ký đã lưu trữ thì đổi tutor do admin không còn dấu vết. Sửa tay `status` không sinh thông báo (BL203). Đơn giá trong báo cáo là giá hiện tại. Chưa gộp vào main.
+Email tổng hợp gửi trong khoá (BL200). Nhật ký đã lưu trữ thì đổi tutor do admin không còn dấu vết. Sửa tay `status` không sinh thông báo (BL203). Đơn giá trong báo cáo là giá hiện tại.
 
 ### Số câu BACKLOG còn chờ
 
