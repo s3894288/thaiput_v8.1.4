@@ -283,6 +283,54 @@ module.exports = function (t) {
     assert.ok(fresh.length >= 1 && fresh.every(id => sent.indexOf(id) !== -1), 'sự kiện sau email cũ có trong email đầu tiên');
   });
 
+  t('I310', '8.1.11 D9: thông báo chưa đọc một mình không làm gửi email; việc chờ thật thì gửi; Khẩn và Cần xử lý chưa đọc quá 7 ngày chỉ đếm theo loại kèm link, mới hơn thì liệt kê từng dòng', () => {
+    const c = mk(), row = (id, at, level, event, msg) => ({ notif_id: id, time: at, level, event, channel: 'EMAIL', message: msg, message_en: msg, digest_at: at, read: false });
+    c.putRows('NOTIFICATIONS', [row('N0000001', D(1, 10), 'CRITICAL', 'SYSTEM_ERROR', 'lỗi rất cũ'), row('N0000002', D(1, 10), 'WARNING', 'STUDENT_CANCELLED', 'huỷ rất cũ'), row('N0000003', D(11, 10), 'CRITICAL', 'SYSTEM_ERROR', 'lỗi hôm qua')]);
+    job(c, '2026-10-12 12:05'); job(c, '2026-10-12 21:05'); job(c, '2026-10-13 21:05');
+    assert.strictEqual(digests(c).length, 0, 'chỉ có thông báo chưa đọc: không gửi');
+    c.api.submitRegistration_(c.form());
+    job(c, '2026-10-14 12:05'); job(c, '2026-10-14 21:05');
+    assert.strictEqual(digests(c).length, 2, 'sự kiện mới ở trưa, việc chờ thật ở tối');
+    const h = digests(c)[1].htmlBody;
+    assert.ok(/lỗi hôm qua/.test(h) && !/lỗi rất cũ|huỷ rất cũ/.test(h), 'quá 7 ngày không liệt kê từng dòng');
+    assert.ok(/Thêm 2 thông báo chưa đọc cũ hơn 7 ngày: Khẩn \([^)]*×1\); Cần xử lý \([^)]*×1\)/.test(h) && /#gid=NOTIFICATIONS">Mở tab NOTIFICATIONS/.test(h), h.substring(h.indexOf('Thêm '), h.indexOf('Thêm ') + 200));
+  });
+
+  t('I311', '8.1.11 D10: giờ tutor tự mở, đóng gộp một dòng mỗi tutor; ô sửa tay gộp theo tab và người sửa, kèm link; hai loại này một mình không làm gửi email; mỗi việc chỉ nhắc một lần, gửi hỏng thì còn nguyên', () => {
+    const c = mk(), { api } = c;
+    const edit = (tab, detail) => api.logMenu_({ user: { getEmail: () => ADMIN } }, 'SHEET_EDIT', tab, '', detail);
+    job(c, '2026-10-12 10:00');
+    c.at('2026-10-12 10:30');
+    api.setAvailabilityFor_('T001', [{ date: K(20, 10), slot: '10:00', open: true }, { date: K(20, 10), slot: '11:00', open: true }, { date: K(20, 10), slot: '12:00', open: true }], 'van@tutor.test'); api.clearDbCache_();
+    c.at('2026-10-12 10:40');
+    api.setAvailabilityFor_('T001', [{ date: K(20, 10), slot: '12:00', open: false }], 'van@tutor.test'); api.clearDbCache_();
+    edit('BOOKINGS', 'G5 (status): "a" → "b"'); edit('BOOKINGS', 'A1:B3 ×6: A1="x"'); edit('USERS', 'C2 (name): "a" → "b"');
+    // Dòng ghi muộn mang giờ cũ hơn (nằm sau trong nhật ký) không đè lần đổi mới hơn của cùng giờ.
+    const closed = c.rows('ACTIVITY_LOG').filter(l => l.action === 'AVAIL_CLOSE').pop().entity_id;
+    c.putRows('ACTIVITY_LOG', [{ time: new Date(2026, 9, 12, 10, 35), actor: 'van@tutor.test', action: 'AVAIL_OPEN', entity: 'AVAILABILITY', entity_id: closed, detail: '' }]);
+    api.clearDbCache_();
+    job(c, '2026-10-12 12:05'); job(c, '2026-10-12 21:05');
+    assert.strictEqual(digests(c).length, 0, 'một mình không làm gửi thư');
+    say(c, '2026-10-13 09:00', 'có việc');
+    const restore = breakMail(c, (m) => /Tổng hợp/.test(m.subject));
+    job(c, '2026-10-13 12:05'); restore();
+    job(c, '2026-10-13 13:05');
+    assert.strictEqual(digests(c).length, 1);
+    const h = digests(c)[0].htmlBody;
+    assert.ok(/Tutor Vân tự đổi giờ dạy: mở 2 giờ, đóng 1 giờ/.test(h) && /#gid=USERS&amp;range=A\d+">T001</.test(h), 'một dòng mỗi tutor');
+    assert.ok(h.indexOf('tab BOOKINGS · ' + ADMIN + ': 7 ô') !== -1 && h.indexOf('tab USERS · ' + ADMIN + ': 1 ô') !== -1, 'gộp theo tab và người sửa');
+    assert.ok(/#gid=ACTIVITY_LOG&amp;range=A\d+">Mở ACTIVITY_LOG/.test(h));
+    say(c, '2026-10-13 15:00', 'việc nữa');
+    job(c, '2026-10-13 21:05');
+    assert.ok(digests(c).length === 2 && !/tự đổi giờ dạy|Sửa tay trong Sheets/.test(digests(c)[1].htmlBody), 'không nhắc lại');
+    // Dòng nhật ký còn trong hàng chờ (khoá bận lúc ghi) mang giờ cũ: mốc không vượt qua nó.
+    c.at('2026-10-14 08:00'); c.env.state.lockBusy = true; edit('CONFIG', 'B2 (value): "1" → "2"'); c.env.state.lockBusy = false;
+    c.at('2026-10-14 12:05');
+    assert.ok(api.digestLogCutoff_(api.getNow_()) < +new Date(2026, 9, 14, 8, 0), 'chừa dòng còn trong hàng chờ');
+    say(c, '2026-10-14 09:00', 'việc ba'); job(c, '2026-10-14 12:05');
+    assert.ok(/tab CONFIG · [^:]+: 1 ô/.test(digests(c)[2].htmlBody), 'dòng từ hàng chờ có trong email');
+  });
+
   t('I309', '8.1.11: digestSlot_ chọn đúng lượt; digestPack_ không bỏ mảnh nào và lặp tiêu đề nhóm khi sang phần', () => {
     const { api } = load();
     const s = (h, n, e) => { const x = api.digestSlot_(h, n, e); return x ? x.key + (x.last ? '*' : '') : '-'; };

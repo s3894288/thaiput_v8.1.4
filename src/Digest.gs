@@ -3,7 +3,7 @@
  *
  * Hai lượt mỗi ngày: trưa (DIGEST_NOON_HOUR) và tối (DIGEST_HOUR), -1 = tắt lượt đó. Mỗi email gồm:
  *   1. Việc cần xử lý (adminPendingTasks_), kèm chỗ bấm và cách xử lý;
- *   2. Số liệu;
+ *   2. Số liệu, và một dòng gộp cho giờ tutor tự mở, đóng và cho ô sửa tay trong Sheets (từ ACTIVITY_LOG, D10);
  *   3. MỌI dòng NOTIFICATIONS chưa vào email tổng hợp nào (mọi kênh EMAIL, DIGEST, LOG), theo nhóm.
  * Cột digest_at đánh dấu dòng đã vào email, chỉ ghi SAU khi thư của phần đó gửi được: mỗi sự kiện đúng một lần, gửi hỏng thì giờ
  * sau gửi lại. Đánh dấu theo dòng (không theo mốc giờ) nên dòng ghi muộn sau lúc gửi vẫn vào lượt kế. Script Property
@@ -16,7 +16,7 @@
 var DIGEST_PART_BYTES_ = 70000;
 /** Sự kiện thuần kỹ thuật mức INFO: được liệt kê khi có thư nhưng một mình không đủ để gửi thư. */
 var DIGEST_QUIET_EVENTS_ = { CALENDAR_NIGHTLY: true, RELEASE_NOTES: true };
-/** Thông báo chưa đọc mức Cần xử lý cũ hơn số ngày này chỉ đếm theo loại (mức Khẩn luôn liệt kê từng dòng). */
+/** Thông báo Khẩn, Cần xử lý chưa đọc cũ hơn số ngày này chỉ đếm theo loại, kèm link (D9). */
 var DIGEST_UNREAD_DETAIL_DAYS_ = 7;
 
 var DIGEST_SLOTS_ = {
@@ -39,6 +39,9 @@ var DIGEST_GROUPS_ = [
 
 /** Thông báo cùng chuyện với một việc trong danh sách việc chờ: không liệt kê lần hai ở phần "chưa đọc". */
 var DIGEST_TASK_EVENTS_ = { NEW_REGISTRATION: true, TUTOR_CANCEL_REQUEST: true, RESULT_OVERDUE: true, RESULT_TECH_ISSUE: true, REASSIGN_STUCK: true, RESULT_NOT_COMPLETED: true };
+
+/** Loại "việc" chỉ là thông báo chưa đọc: một mình không đủ để gửi email (D9). Mọi loại khác là việc chờ thật. */
+var DIGEST_UNREAD_KINDS_ = { CRITICAL: true, WARNING: true };
 
 /** Loại việc chờ: [tiêu đề, cách xử lý]. Thứ tự là thứ tự trong email. */
 var DIGEST_TASKS_ = {
@@ -177,15 +180,17 @@ function digestTaskBlocks_(tasks, url, now, inMail) {
   var out = [{ head: '', html: '<h3 style="margin:8px 0 4px;font-size:16px">Việc cần xử lý (' + tasks.length + ')</h3>' }];
   var cut = now.getTime() - DIGEST_UNREAD_DETAIL_DAYS_ * 86400000, old = {}, oldCount = 0;
   tasks.forEach(function (x) {
-    if (x.kind === 'WARNING' && !inMail[x.notif] && x.time.getTime() < cut) { old[x.event] = (old[x.event] || 0) + 1; oldCount++; return; }
+    if (DIGEST_UNREAD_KINDS_[x.kind] && !inMail[x.notif] && x.time.getTime() < cut) { (old[x.kind] = old[x.kind] || {})[x.event] = (old[x.kind][x.event] || 0) + 1; oldCount++; return; }
     var def = DIGEST_TASKS_[x.kind], head = '<p style="margin:10px 0 2px"><b>' + esc_(def[0]) + '</b><br><span style="color:#63635d">' + esc_(def[1]) + '</span></p>';
     // Thông báo có đủ câu ở phần dưới của chính email này thì ở đây chỉ ghi tên sự kiện, không lặp cả câu.
     var text = x.notif ? (digestShortTime_(x.time) + ' · ' + (inMail[x.notif] ? contentText_('ad.ev.' + x.event, null, 'vi') + ' (chi tiết bên dưới)' : x.vi)) : x.vi;
     var link = x.codes.length ? digestLinks_(x.codes, url) : (url(x.notif) ? '<a href="' + esc_(url(x.notif)) + '">Mở thông báo</a>' : '');
     out.push({ head: head, group: x.kind, html: '<div style="margin:2px 0 2px 10px">• ' + esc_(text) + (link ? ' — ' + link : '') + '</div>' });
   });
-  if (oldCount) out.push({ head: '', html: '<p style="margin:8px 0">Thêm ' + oldCount + ' thông báo Cần xử lý chưa đọc cũ hơn ' + DIGEST_UNREAD_DETAIL_DAYS_ + ' ngày: ' +
-    esc_(Object.keys(old).map(function (e) { return contentText_('ad.ev.' + e, null, 'vi') + ' ×' + old[e]; }).join(', ')) +
+  if (oldCount) out.push({ head: '', html: '<p style="margin:8px 0">Thêm ' + oldCount + ' thông báo chưa đọc cũ hơn ' + DIGEST_UNREAD_DETAIL_DAYS_ + ' ngày: ' +
+    esc_([['CRITICAL', 'Khẩn'], ['WARNING', 'Cần xử lý']].filter(function (k) { return old[k[0]]; }).map(function (k) {
+      return k[1] + ' (' + Object.keys(old[k[0]]).map(function (e) { return contentText_('ad.ev.' + e, null, 'vi') + ' ×' + old[k[0]][e]; }).join(', ') + ')';
+    }).join('; ')) +
     '. <a href="' + esc_(rowLink_('NOTIFICATIONS')) + '">Mở tab NOTIFICATIONS</a>; đã xử lý hết thì bấm "Đã đọc hết" ở trang quản trị.</p>' });
   return out;
 }
@@ -202,6 +207,47 @@ function digestStatsHtml_(rows, now) {
   var list = Object.keys(count).map(function (e) { return '<li>' + esc_(contentText_('ad.ev.' + e, null, 'vi')) + ': <b>' + count[e] + '</b></li>'; }).join('');
   return '<h3 style="margin:14px 0 4px;font-size:16px">Số liệu</h3><p style="margin:2px 0">Buổi học hôm nay: <b>' + lessons + '</b> (đã có kết quả ' + done + '). Sự kiện trong email này: <b>' + rows.length + '</b>.</p>' +
     (list ? '<ul style="margin:4px 0">' + list + '</ul>' : '');
+}
+
+/**
+ * D10: mốc trên của phần gộp từ ACTIVITY_LOG. Lùi 1 phút (sửa ô đang chờ khoá để ghi) và không vượt dòng còn nằm trong hàng chờ
+ * nhật ký (ghi ở lượt sau, mang giờ cũ): không sót dòng nào. drained: khoá hàng chờ đã đưa vào lượt ghi này (còn trong Script Properties
+ * tới khi ra khỏi khoá, nhưng dòng đã đọc được).
+ */
+function digestLogCutoff_(now, drained) {
+  var cut = now.getTime() - 60000, done = drained || [];
+  Object.keys(props_().getProperties()).forEach(function (k) { if (k.indexOf(LOG_Q_PREFIX_) === 0 && done.indexOf(k) === -1) cut = Math.min(cut, Number(k.split('_')[1]) - 1); });
+  return cut;
+}
+
+/**
+ * D10: việc không có thông báo riêng, gộp từ ACTIVITY_LOG trong khoảng (from, to]: mỗi tutor một dòng giờ tự mở, đóng (tính lần cuối
+ * của mỗi giờ), mỗi tab và người sửa một dòng số ô sửa tay. Trả các mảnh HTML (rỗng nếu không có gì).
+ */
+function digestActivityBlocks_(from, to, url) {
+  var slots = {}, edits = {};
+  table_('ACTIVITY_LOG').all().forEach(function (l) {
+    var at = new Date(l.time).getTime();
+    if (!(at > from && at <= to)) return;
+    if (l.action === 'AVAIL_OPEN' || l.action === 'AVAIL_CLOSE') { if (!slots[l.entity_id] || at >= slots[l.entity_id].at) slots[l.entity_id] = { at: at, open: l.action === 'AVAIL_OPEN', actor: l.actor }; }
+    else if (l.action === 'SHEET_EDIT') {
+      var k = l.entity + '|' + l.actor, e = edits[k] || (edits[k] = { tab: l.entity, actor: l.actor, cells: 0, row: l._row }), m = String(l.detail).match(/^\S+ ×(\d+)/);
+      e.cells += m ? Number(m[1]) : 1;
+    }
+  });
+  var lines = [], per = {}, ids = Object.keys(slots), tutorOf = {};
+  if (ids.length) table_('AVAILABILITY').all().forEach(function (a) { tutorOf[a.avail_id] = a.tutor_id; });
+  ids.forEach(function (id) { var t = tutorOf[id] || slots[id].actor, p = per[t] || (per[t] = { open: 0, close: 0 }); p[slots[id].open ? 'open' : 'close']++; });
+  Object.keys(per).sort().forEach(function (t) {
+    var link = url(t);
+    lines.push(esc_('Tutor ' + userName_(t) + ' tự đổi giờ dạy: mở ' + per[t].open + ' giờ, đóng ' + per[t].close + ' giờ') + ' — ' + (link ? '<a href="' + esc_(link) + '">' + esc_(t) + '</a> · ' : '') +
+      '<a href="' + esc_(rowLink_('AVAILABILITY')) + '">Mở tab AVAILABILITY</a>');
+  });
+  Object.keys(edits).sort().forEach(function (k) {
+    var e = edits[k];
+    lines.push(esc_('Sửa tay trong Sheets · tab ' + e.tab + ' · ' + e.actor + ': ' + e.cells + ' ô') + ' — <a href="' + esc_(rowLink_('ACTIVITY_LOG', e.row)) + '">Mở ACTIVITY_LOG</a>');
+  });
+  return lines.map(function (x, i) { return { head: '<h3 style="margin:14px 0 4px;font-size:15px">Hoạt động khác</h3>', group: 'ACTIVITY', mark: i === lines.length - 1, html: '<div style="margin:2px 0 2px 10px">• ' + x + '</div>' }; });
 }
 
 /** Mảnh HTML của mọi sự kiện theo nhóm, trong nhóm theo giờ. */
@@ -239,6 +285,7 @@ function digestPack_(blocks, limit) {
       if (b.group !== open) { close(); cur.table += head + DIGEST_TABLE_OPEN_; open = b.group; }
       cur.table += b.html; cur.events.push(b.event);
     } else { close(); cur.summary += add; open = b.group || null; }
+    if (b.mark) cur.mark = true;
     size += n;
   });
   close();
@@ -246,9 +293,9 @@ function digestPack_(blocks, limit) {
 }
 
 /**
- * Gửi email tổng hợp nếu đến hạn. Gọi trong khoá (hourlyJob). Trả số sự kiện đã gửi, hoặc null nếu không có lượt nào đến hạn.
+ * Gửi email tổng hợp nếu đến hạn. Gọi trong khoá (hourlyJob). drained: khoá hàng chờ nhật ký lượt này đã ghi. Trả số sự kiện đã gửi, hoặc null nếu không có lượt nào đến hạn.
  */
-function digestInLock_(now) {
+function digestInLock_(now, drained) {
   var noon = Number(cfg_('DIGEST_NOON_HOUR')), evening = Number(cfg_('DIGEST_HOUR')), props = props_();
   // Cả hai lượt tắt, hoặc mẫu bị tắt: bỏ mốc, để lúc bật lại không dồn cả kỳ đã tắt.
   if ((noon < 0 && evening < 0) || !emailTemplate_('ADMIN_DIGEST').active) { props.deleteProperty('DIGEST_FLOOR'); return null; }
@@ -260,13 +307,16 @@ function digestInLock_(now) {
   var t = table_('NOTIFICATIONS');
   var rows = t.filter(function (n) { var at = new Date(n.time).getTime(); return n.notif_id && !n.digest_at && !(at < floor) && !(at > now.getTime()); });
   var loud = rows.some(function (n) { return !(n.level === NOTIFY_LEVEL.INFO && DIGEST_QUIET_EVENTS_[n.event]); });
-  // Việc chờ cũ mà không có sự kiện mới chỉ gửi ở lượt cuối ngày (không nhắc hai lần một ngày).
+  // Việc chờ cũ mà không có sự kiện mới chỉ gửi ở lượt cuối ngày (không nhắc hai lần một ngày); thông báo chưa đọc không phải
+  // việc chờ thật, một mình không làm gửi thư (D9).
   var tasks = loud || slot.last ? adminPendingTasks_(now) : [];
-  if (!loud && !tasks.length) { props.setProperty(doneKey, '1'); return 0; }
+  if (!loud && !tasks.some(function (x) { return !DIGEST_UNREAD_KINDS_[x.kind]; })) { props.setProperty(doneKey, '1'); return 0; }
 
   var url = codeLinker_(), inMail = {};
   rows.forEach(function (n) { inMail[n.notif_id] = true; });
-  var top = digestTaskBlocks_(tasks, url, now, inMail).concat([{ head: '', html: digestStatsHtml_(rows, now) }]);
+  var logAt = Number(props.getProperty('DIGEST_LOG_AT')), cut = digestLogCutoff_(now, drained);
+  var top = digestTaskBlocks_(tasks, url, now, inMail).concat([{ head: '', html: digestStatsHtml_(rows, now) }],
+    digestActivityBlocks_(logAt > floor && logAt <= now.getTime() ? logAt : floor, cut, url));
   var parts = digestPack_(top.concat(digestEventBlocks_(rows, url, true)), DIGEST_PART_BYTES_);
   if (parts.length > 1) parts = digestPack_(top.concat(digestEventBlocks_(rows, url, false)), DIGEST_PART_BYTES_);   // rút gọn trước khi chia
 
@@ -279,6 +329,7 @@ function digestInLock_(now) {
     if (!ok) return sent;   // phần chưa gửi giữ nguyên digest_at trống; không ghi DONE: giờ sau gửi lại
     setColumnForRows_(t, 'digest_at', p.events, now);
     sent += p.events.length;
+    if (p.mark) props.setProperty('DIGEST_LOG_AT', String(cut));   // phần gộp đã đi: không nhắc lại dù phần sau gửi hỏng
   }
   props.setProperty(doneKey, '1');
   return sent;

@@ -13,13 +13,14 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 ### Làm gì
 
 * Email tổng hợp 12:00 (`DIGEST_NOON_HOUR`) và 21:00: mọi sự kiện mọi kênh, mỗi sự kiện đúng một lần, việc cần xử lý, số liệu, link theo mã; chia phần khi dài (`src/Digest.gs`).
+* Thông báo chưa đọc một mình không làm gửi email. Giờ tutor tự mở, đóng và ô sửa tay trong Sheets gộp thành dòng trong email.
 * 13 loại thông báo mới (kênh LOG) cho việc trước đây chỉ có trong nhật ký.
 * Báo cáo: mục Buổi đặc biệt, 2 cột mới, tab `REPORT_PAYROLL` tự kiểm KHỚP (`src/Payroll.gs`). Luật lương không đổi (đã so 12 cột cũ với code 8.1.10 trên cùng dữ liệu).
 * Sửa thêm: bản ghi giao tóm tắt cập nhật nay có thể 3 phần, xoá từ phần cuối để không sót phần mồ côi.
 
 ### Kết quả test
 
-`.orch/gate.sh`: 5 bộ test và build, xem `.orch/U1/HANDOFF.md`. Thử phá 18 đột biến, sống sót 0 (`.orch/U1/mutations.md`). **Chưa chạy trên Google thật.**
+`.orch/gate.sh`: 5 bộ test và build, xem `.orch/U1/HANDOFF.md`. Thử phá 24 đột biến, sống sót 0 (`.orch/U1/mutations.md`). **Chưa chạy trên Google thật.**
 
 ### Việc của admin (theo đúng thứ tự)
 
@@ -31,7 +32,7 @@ Email tổng hợp gửi trong khoá (BL200). Nhật ký đã lưu trữ thì đ
 
 ### Số câu BACKLOG còn chờ
 
-**99** (mục A 96, mục B 3), thêm BL200 đến BL203.
+**98** (mục A 95, mục B 3), thêm BL200, BL202, BL203; BL201 đã chốt (D9).
 
 ## Chunk 5S: gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi qua Resend (bản 8.1.10, 24/12/2026)
 

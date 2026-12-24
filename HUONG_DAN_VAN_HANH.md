@@ -1293,12 +1293,12 @@ Chuyển sang hệ thống mới (menu **Chuyển hệ thống**) không chép `
 
 **Khi nào gửi.** Khoảng 12:00 (`DIGEST_NOON_HOUR`) và 21:00 (`DIGEST_HOUR`), tới `ADMIN_EMAIL`. Job chạy mỗi giờ nên thư đi trong khoảng một giờ sau mốc. Email trưa gồm mọi việc từ sau email trước; email tối gồm phần còn lại trong ngày; việc sau 21:00 vào email trưa hôm sau. Mỗi sự kiện nằm ở đúng một email.
 
-**Khi nào không gửi.** Không có sự kiện mới và không có việc chờ. Sự kiện thuần kỹ thuật (tổng kết Calendar đêm không lỗi, tóm tắt cập nhật) một mình không đủ để gửi, nhưng được liệt kê khi có thư. Việc chờ cũ mà không có gì mới chỉ nhắc ở email tối.
+**Khi nào không gửi.** Không có sự kiện mới và không có việc chờ thật (đăng ký, tutor xin huỷ, buổi chờ hay quá hạn kết quả, kể cả Không hoàn thành chưa xử lý, buổi kỹ thuật chưa chọn lỗi, buổi kẹt). **Thông báo chưa đọc không làm email được gửi**; giờ tutor tự đổi và ô sửa tay cũng vậy. Sự kiện thuần kỹ thuật (tổng kết Calendar đêm không lỗi, tóm tắt cập nhật) một mình không đủ để gửi, nhưng được liệt kê khi có thư. Việc chờ cũ mà không có gì mới chỉ nhắc ở email tối.
 
 **Đọc từ trên xuống.**
 
-1. **Việc cần xử lý:** thông báo Khẩn chưa đọc, buổi kẹt chờ đổi tutor, tutor xin huỷ, đăng ký chờ duyệt, buổi kỹ thuật chưa chọn lỗi, buổi chờ kết quả hoặc quá hạn, buổi Không hoàn thành chưa xử lý, thông báo Cần xử lý chưa đọc. Mỗi nhóm ghi cách xử lý; mỗi dòng có link mã (BK, S, T, R, SP, AV) tới đúng dòng Sheets. Thông báo Cần xử lý cũ hơn 7 ngày chỉ đếm theo loại. Xử lý xong hết thì bấm **Đã đọc hết** trên trang quản trị, không thì tối nào cũng được nhắc lại.
-2. **Số liệu:** buổi học hôm nay, số sự kiện theo loại.
+1. **Việc cần xử lý:** thông báo Khẩn chưa đọc, buổi kẹt chờ đổi tutor, tutor xin huỷ, đăng ký chờ duyệt, buổi kỹ thuật chưa chọn lỗi, buổi chờ kết quả hoặc quá hạn, buổi Không hoàn thành chưa xử lý, thông báo Cần xử lý chưa đọc. Mỗi nhóm ghi cách xử lý; mỗi dòng có link mã (BK, S, T, R, SP, AV) tới đúng dòng Sheets. Thông báo Khẩn và Cần xử lý chưa đọc cũ hơn 7 ngày chỉ đếm theo loại, kèm link tab NOTIFICATIONS. Xử lý xong thì bấm **Đã đọc hết** trên trang quản trị để email gọn lại.
+2. **Số liệu:** buổi học hôm nay, số sự kiện theo loại. Ngay dưới là **Hoạt động khác** (khi có): mỗi tutor một dòng số giờ tự mở, đóng trước hạn (tính theo lần đổi cuối của mỗi giờ) kèm link; mỗi tab và người sửa một dòng số ô sửa tay trong Sheets, kèm link ACTIVITY_LOG.
 3. **Toàn bộ sự kiện** theo nhóm, mỗi dòng: giờ, mức, nội dung tiếng Việt, câu tiếng Anh, link, mã thông báo.
 
 **Email dài.** Câu tiếng Anh rút còn tên sự kiện; vẫn dài thì chia phần ("phần 1/3"). Không bỏ sự kiện nào. Link lấy lại lúc gửi theo mã, nên sắp xếp tab trước đó không làm sai; sắp xếp tab **sau** khi thư đã đi thì link trong thư cũ có thể lệch dòng (tìm theo mã). Dòng đã lưu trữ ghi "không còn trong bảng".
