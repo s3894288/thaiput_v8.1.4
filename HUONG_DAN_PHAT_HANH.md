@@ -390,6 +390,15 @@ Bản 8.1.13 chỉ sửa báo cáo tháng (tự làm mới, nêu mã buổi còn
 
 **Kiểm thêm cho 8.1.13 (sau 3E.5):** tạo báo cáo tháng này khi có một buổi đã qua giờ mà tutor chưa xác nhận: cột "Đang chờ kết quả" là 1 và dòng đầu có mã buổi đó. Đăng nhập tutor, bấm **Hoàn thành**, chờ khoảng 5 đến 10 phút (không bấm menu): cột về 0, "Hoàn thành" tăng 1, dòng cảnh báo mất, giờ ở ô C1 đổi. Gõ một chữ vào cột **Ghi chú của admin** của một tutor, đổi `rate_vnd` của tutor đó, chờ tối đa một giờ: đơn giá mới hiện và chữ vẫn ở đúng dòng.
 
+### 3E.4c Lên 8.1.14
+
+Bản 8.1.14 chỉ thêm việc admin đổi lại kết quả của buổi đã có kết quả. Không thêm cột, không đổi dữ liệu.
+
+* **Từ 8.1.13 hoặc 8.1.12:** làm như 3E.1 với file 8.1.14. **Từ 8.1.9:** làm như 3E.3 với 3 file 8.1.14 (nhớ cấp quyền trước). Dòng 2 của `Code.gs` ghi `THAIPUT v8.1.14`.
+* Quay lại 8.1.13: dán lại code 8.1.13, triển khai. Kết quả đã đổi vẫn giữ nguyên.
+
+**Kiểm thêm cho 8.1.14 (sau 3E.5):** tutor chọn **Vắng học viên** cho một buổi. Admin mở buổi đó trên trang quản trị → Xử lý → **Vắng tutor**: đọc Hậu quả, xác nhận hai lần. Báo cáo: buổi hết lương; gói của học viên được trả lượt (và cộng ngày nếu ngày bắt đầu đã chốt). Rồi đổi buổi đó thành **Hoàn thành**: buổi có lương lại, lượt bị trừ, ngày bù được rút.
+
 ### 3E.5 Danh sách kiểm STAGING cho 8.1.10, 8.1.11, 8.1.12 (đạt hết mới báo "STAGING xanh")
 
 **Phần 1. Gói, lịch tutor, gửi thư (từ 8.1.10)**

@@ -386,6 +386,19 @@ var RELEASE_NOTES_ = [
         en: 'The monthly report tabs refresh themselves: a few minutes after a result is recorded on the web, within an hour for hand edits. A lesson confirmed after a reminder no longer counts as waiting. The warning names the lessons still waiting; tutors without a rate are listed. The new column "Ghi chú của admin" to the right of the table keeps your notes on their row when the same month is refreshed.' },
       { vi: 'Khi buổi quá hạn đã có kết quả, thông báo Khẩn "quá hạn chọn kết quả" của buổi đó tự chuyển thành đã đọc.', en: 'When an overdue lesson gets its result, its urgent "result overdue" notice is marked as read.' }
     ]
+  },
+  { version: '8.1.14', date: '24/12/2026',
+    users: [
+      { vi: 'Admin duyệt lại và đổi được kết quả của buổi đã có kết quả (tutor hay admin ghi): Hoàn thành, Vắng học viên, Vấn đề kỹ thuật, Vắng tutor, theo mọi chiều. Trước đây chỉ đổi được thành Vắng tutor. Lương, lượt và ngày bù tính lại ngay theo kết quả mới. Phải xác nhận hai lần (trong Sheets: chọn lại cùng lựa chọn trong 10 phút).',
+        en: 'Admins can review and change the result of a lesson that already has one (set by the tutor or an admin), in any direction: Completed, Student absent, Technical issue, Tutor absent. Before, only Tutor absent was possible. Pay, lesson count and compensation days are recalculated at once. Two confirmations are required (in Sheets: pick the same choice again within 10 minutes).' }
+    ],
+    content: [
+      { key: 'ad.cq.pay_gain', kind: 'ADDED', vi: 'Hộp xác nhận: tutor được tính lương lại.', en: 'Confirmation box: the tutor gets paid again.' },
+      { key: 'ad.cq.deduct_back', kind: 'ADDED', vi: 'Hộp xác nhận: lượt được trả lại học viên.', en: 'Confirmation box: the lesson is returned to the student.' },
+      { key: 'ad.cq.over', kind: 'ADDED', vi: 'Hộp xác nhận: gói vượt số lượt vì học viên đã dùng lượt được trả.', en: 'Confirmation box: the package goes over its limit.' },
+      { key: 'ad.cq.mail.comp_back', kind: 'ADDED', vi: 'Hộp xác nhận: học viên nhận email khi ngày bù bị rút.', en: 'Confirmation box: the student is emailed when days are taken back.' },
+      { key: 'ad.r.CHANGE_CONFIRM', kind: 'ADDED', vi: 'Câu hỏi lại khi đổi kết quả đã có (thay câu ad.r.NEED_CONFIRM chỉ nói về Vắng tutor; ô cũ giữ nguyên, không còn dùng).', en: 'Second question when changing an existing result (replaces ad.r.NEED_CONFIRM, which stays in the sheet unused).' }
+    ]
   }
 ];
 

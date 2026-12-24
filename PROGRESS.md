@@ -2,6 +2,10 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.1.14** (24/12/2026): admin đổi lại kết quả đã có. Chưa gộp, chưa thử trên Google thật.
+
+Trước đó:
+
 Thêm mục **Bản 8.1.13** (24/12/2026): báo cáo tháng tự làm mới khi tutor xác nhận. Chưa gộp, chưa thử trên Google thật.
 
 Trước đó:
@@ -15,6 +19,14 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6, chưa thử trên Google thật.** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.1.14: admin đổi lại kết quả đã có (24/12/2026)
+
+* **Yêu cầu anh Chris:** tutor chọn kết quả xong, học viên báo ngược lại, admin phải đổi được; lương và bù buổi tính theo.
+* **Trước đó:** buổi có kết quả chỉ đổi được thành Vắng tutor; Vắng tutor không đổi ngược được.
+* **Sửa:** `adminSetResult_` nhận cả buổi đã có kết quả (`RESULT_OVERWRITE_`), bắt buộc xác nhận lần hai theo đúng buổi, kết quả cũ, kết quả mới. Rời Vấn đề kỹ thuật thì xoá lỗi đã chọn (`resultReset_`), để `payroll_override` cũ không quyết lương về sau. Web và dropdown Sheets đi chung một đường. Hộp xác nhận và `admin_note` nêu lương, lượt, bù, gói vượt lượt.
+* Báo cáo lương ghi kết quả ngay trước lần đổi cuối. Luật lương và luật bù không đổi. Test mới I374 (mọi cặp kết quả, đổi đi và đổi về, bằng đúng ghi thẳng).
+* **Test:** 34/34, 46/46, 321/321, 85/85, 2/2.
 
 ## Bản 8.1.13: báo cáo tháng tự làm mới (24/12/2026)
 

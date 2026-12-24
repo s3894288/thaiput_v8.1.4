@@ -127,6 +127,7 @@ function apiAdminStats(token, days) {
 
 // ── Xử lý ngay trên web ──
 
+var ADMIN_CHOICE_STATUS_ = { COMPLETE: 'COMPLETED', ABSENT_STUDENT: 'STUDENT_ABSENT', TECH: 'TECH_ISSUE', ABSENT_TUTOR: 'TUTOR_ABSENT' };
 /** Hàm thuần: lựa chọn làm được với một buổi lúc now (đúng những lựa chọn mà dropdown admin_action chạy thành công). */
 function adminBookingChoices_(b, now) {
   if (!(b.date instanceof Date)) return [];
@@ -135,8 +136,9 @@ function adminBookingChoices_(b, now) {
   if (s === BOOKING_STATUS.CONFIRMED) out = started ? results : ['REASSIGN'];
   else if (s === BOOKING_STATUS.PENDING_REASSIGN) out = started ? ['ABSENT_TUTOR'] : ['REASSIGN'];
   else if (s === BOOKING_STATUS.NOT_COMPLETED) out = results.concat(adminHandled_(b) ? [] : ['MARK_DONE']);
-  else if (s === BOOKING_STATUS.TECH_ISSUE) out = ['FAULT_TUTOR', 'FAULT_STUDENT', 'FAULT_OBJECTIVE'].concat(started ? ['ABSENT_TUTOR'] : [], b.tech_decided_at && !adminHandled_(b) ? ['MARK_DONE'] : []);
-  else if (s === BOOKING_STATUS.COMPLETED || s === BOOKING_STATUS.STUDENT_ABSENT) out = (started ? ['ABSENT_TUTOR'] : []).concat(s === BOOKING_STATUS.STUDENT_ABSENT && !adminHandled_(b) ? ['MARK_DONE'] : []);
+  else if (s === BOOKING_STATUS.TECH_ISSUE) out = ['FAULT_TUTOR', 'FAULT_STUDENT', 'FAULT_OBJECTIVE'].concat(started ? ['COMPLETE', 'ABSENT_STUDENT', 'ABSENT_TUTOR'] : [], b.tech_decided_at && !adminHandled_(b) ? ['MARK_DONE'] : []);
+  // 8.1.14: buổi đã có kết quả vẫn duyệt lại được: mọi kết quả khác kết quả đang có.
+  else if (RESULT_OVERWRITE_.indexOf(s) !== -1) out = (started ? results.filter(function (k) { return ADMIN_CHOICE_STATUS_[k] !== s; }) : []).concat(s === BOOKING_STATUS.STUDENT_ABSENT && !adminHandled_(b) ? ['MARK_DONE'] : []);
   return out;
 }
 
@@ -180,8 +182,27 @@ function adminFreeTutors_(b, byId) {
 /** Hậu quả của việc đổi buổi b theo patch: lương, lượt, bù ngày, trước và sau, tính bằng chính các hàm luật. */
 function adminOutcome_(b, patch, rate, pays) {
   var nb = Object.assign({}, b, patch), u = payUnits_(nb, pays);
-  return { paid: u > 0, amount: u * rate, deducts: bookingDeducts_(nb), comp: bookingCompensable_(nb),
+  var out = { paid: u > 0, amount: u * rate, deducts: bookingDeducts_(nb), comp: bookingCompensable_(nb),
     wasPaid: payUnits_(b, pays) > 0, wasDeducts: bookingDeducts_(b), wasComp: bookingCompensable_(b) };
+  if (out.deducts && !out.wasDeducts) out.over = adminOverLimit_(b);
+  return out;
+}
+/** 8.1.14: buổi này bị trừ lượt lại mà gói đã dùng hết lượt (học viên đã đặt buổi khác bằng lượt được trả): số buổi vượt, không vượt thì 0. */
+function adminOverLimit_(b) {
+  var sp = table_('STUDENT_PACKAGES').byId(b.sp_id), def = sp && pkgDefs_()[sp.package_code];
+  var limit = def ? pkgSessionLimit_(sp, def) : 0;
+  return limit > 0 ? Math.max(0, spConsumingBookings_(sp, studentBookings_(b.student_id)).length + 1 - limit) : 0;
+}
+/** Các ô quyết định lương, lượt, bù khi buổi chuyển sang kết quả target. */
+function adminResultPatch_(target) { return { status: target, tech_fault: '', tech_decided_at: '', payroll_override: '' }; }
+/** Hậu quả của việc đổi kết quả, một câu tiếng Việt cho ô admin_note trong Sheets (trang web có danh sách riêng). */
+function resultChangeText_(b, target) {
+  var o = adminOutcome_(b, adminResultPatch_(target), 0, cfgList_('PAYROLL_STATUSES'));
+  var say = function (was, now, gain, lose, yes, no) { return now === was ? (now ? yes : no) : now ? gain : lose; };
+  return [say(o.wasPaid, o.paid, 'tutor ĐƯỢC tính lương', 'tutor MẤT lương buổi này', 'tutor vẫn có lương', 'tutor vẫn không lương'),
+    say(o.wasDeducts, o.deducts, 'học viên BỊ trừ lượt', 'học viên được trả lại lượt', 'học viên vẫn bị trừ lượt', 'học viên vẫn không bị trừ lượt'),
+    say(o.wasComp, o.comp, 'được bù', 'KHÔNG còn được bù (rút ngày bù đã cộng)', 'vẫn được bù', 'không bù')]
+    .concat(o.over ? ['gói VƯỢT ' + o.over + ' buổi so với số lượt'] : [], target === 'TECH_ISSUE' ? ['sau đó chọn lỗi (tutor, học viên, khách quan)'] : []).join(', ');
 }
 
 function adminBookingInfo_(b) {
@@ -190,8 +211,7 @@ function adminBookingInfo_(b) {
   var S = BOOKING_STATUS;
   var choices = keys.map(function (key) {
     var c = { key: key }, fault = key.indexOf('FAULT_') === 0 ? key.substring(6) : '';
-    var patch = key === 'COMPLETE' ? { status: S.COMPLETED } : key === 'ABSENT_STUDENT' ? { status: S.STUDENT_ABSENT } : key === 'ABSENT_TUTOR' ? { status: S.TUTOR_ABSENT }
-      : key === 'TECH' ? { status: S.TECH_ISSUE, tech_fault: '', tech_decided_at: '', payroll_override: '' }
+    var patch = ADMIN_CHOICE_STATUS_[key] ? adminResultPatch_(ADMIN_CHOICE_STATUS_[key])
       : fault ? { tech_fault: fault, tech_decided_at: now, payroll_override: fault !== TECH_FAULT.TUTOR } : null;
     if (patch) c.out = adminOutcome_(b, patch, rate, pays);
     if (key === 'REASSIGN') {
@@ -199,7 +219,7 @@ function adminBookingInfo_(b) {
       if (!tutors.length) c.out = adminOutcome_(b, { status: S.CANCELLED_TUTOR }, rate, pays);
     }
     if (fault) c.current = !!b.tech_decided_at && techFault_(b) === fault;
-    if (key === 'ABSENT_TUTOR') c.overwrite = TUTOR_ABSENT_OVERWRITE_.indexOf(String(b.status)) !== -1;
+    if (ADMIN_CHOICE_STATUS_[key]) c.overwrite = RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1;
     return c;
   });
   var v = adminBookingView_(b, byId);
@@ -264,7 +284,7 @@ function adminWebAct_(user, kind, id, choice, tutorId, state, note) {
     t.update(row, patch);
     var res = handleAdminEdit_(tab, col, row[t.schema.id], value, user.email, { at: at }) || { ok: false, reason: 'STALE' };
     if (res.ok) return { ok: true, data: { id: row[t.schema.id], outcome: res.outcome || '' } };
-    if (res.reason === 'NEED_CONFIRM') { var f = adminFail_('NEED_CONFIRM', 'ad.r.NEED_CONFIRM'); f.status = res.status; return f; }
+    if (res.reason === 'NEED_CONFIRM') { var f = adminFail_('NEED_CONFIRM', 'ad.r.CHANGE_CONFIRM'); f.status = res.status; return f; }
     var reason = res.reason || REASONS.INVALID_INPUT, p = adminReasonPair_(reason);
     return { ok: false, reason: reason, message: p.vi, msg: p };
   });

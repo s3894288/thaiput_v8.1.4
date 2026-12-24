@@ -77,8 +77,15 @@ function adminReassignBooking_(bookingId, actor, tutorId) {
   });
 }
 
-/** Trạng thái đã có kết quả mà "Vắng tutor" ghi đè được (sau khi admin xác nhận lần hai: tutor mất lương buổi đó). */
-var TUTOR_ABSENT_OVERWRITE_ = ['COMPLETED', 'STUDENT_ABSENT', 'TECH_ISSUE'];
+/** Buổi đã có kết quả: admin đổi được sang kết quả khác, sau khi xác nhận lần hai (8.1.14; trước đó chỉ đổi được thành Vắng tutor). */
+var RESULT_OVERWRITE_ = ['COMPLETED', 'STUDENT_ABSENT', 'TECH_ISSUE', 'TUTOR_ABSENT'];
+/** Buổi kỹ thuật đổi sang kết quả khác: xoá lỗi đã chọn, để dấu cũ không quyết lương nếu sau này lại thành buổi kỹ thuật. */
+function resultReset_(b) {
+  if (b.status !== BOOKING_STATUS.TECH_ISSUE) return {};
+  var out = { payroll_override: false };
+  if ('tech_fault' in table_('BOOKINGS').colIndex) { out.tech_fault = ''; out.tech_decided_at = ''; }
+  return out;
+}
 /**
  * Đánh dấu Vắng tutor (câu 28): không trừ buổi học viên, không tính lương, học viên được bù (5M).
  * Chỉ sau giờ bắt đầu buổi. Buổi đã có kết quả (Hoàn thành, Vắng học viên, Kỹ thuật) phải có opts.confirm, không thì trả NEED_CONFIRM.
@@ -90,9 +97,9 @@ function adminMarkTutorAbsent_(bookingId, actor, opts) {
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
     if (/^CANCELLED/.test(b.status) || b.status === BOOKING_STATUS.TUTOR_ABSENT) return { ok: false, reason: REASONS.INVALID_INPUT };
     if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
-    if (TUTOR_ABSENT_OVERWRITE_.indexOf(String(b.status)) !== -1 && !opts.confirm) return { ok: false, reason: 'NEED_CONFIRM', status: b.status };
+    if (RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1 && !opts.confirm) return { ok: false, reason: 'NEED_CONFIRM', status: b.status };
     var prev = b.status;
-    table_('BOOKINGS').update(b, { status: BOOKING_STATUS.TUTOR_ABSENT, result_at: getNow_(), result_by: actor });
+    table_('BOOKINGS').update(b, Object.assign(resultReset_(b), { status: BOOKING_STATUS.TUTOR_ABSENT, result_at: getNow_(), result_by: actor }));
     recomputeStudentPackages_(b.student_id, actor);
     overdueSettled_(bookingId);
     logActivity_(actor, 'TUTOR_ABSENT', 'BOOKING', bookingId, prev === BOOKING_STATUS.CONFIRMED ? '' : { from: prev });

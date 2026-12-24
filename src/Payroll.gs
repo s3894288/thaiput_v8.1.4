@@ -188,7 +188,8 @@ function payrollLines_(input) {
       !(emails[String(b.result_by).toLowerCase()] && emails[String(b.result_by).toLowerCase()].role === 'TUTOR');
     var chosen = lastLog(list, 'ADMIN_RESULT'), absent = s === BOOKING_STATUS.TUTOR_ABSENT ? lastLog(list, 'TUTOR_ABSENT') : null;
     if (resultAdmin || chosen || absent) {
-      var prev = (chosen && payJson_(chosen.detail).from) || (absent && payJson_(absent.detail).from) || '';
+      // Kết quả ngay trước lần đổi cuối cùng (buổi có thể bị đổi nhiều lần).
+      var last = absent || chosen, prev = (last && payJson_(last.detail).from) || '';
       var by = who((absent || chosen || {}).actor || b.result_by);
       flag(line, prev && prev !== 'CONFIRMED' ? 'CHANGED' : 'ADMIN_RESULT', 'Kết quả do admin chọn (' + by + ')' + (prev ? ', trước đó là ' + (BOOKING_STATUS_VI[prev] || prev) : '') + '.',
         'Result chosen by admin (' + by + ')' + (prev ? ', previously ' + (BOOKING_STATUS_EN_[prev] || prev) : '') + '.');
