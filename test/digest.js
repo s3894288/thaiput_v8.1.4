@@ -302,6 +302,9 @@ module.exports = function (t) {
     assert.strictEqual(digests(c).length, 1, 'đặt buổi và buổi mới xong là việc thường');
     job(c, '2026-10-14 21:05');
     assert.ok(digests(c).length === 2 && digests(c)[1].htmlBody.indexOf(b.bookingId) !== -1, 'quá hạn chọn kết quả: có trong email');
+    // Soát F10: sửa CONFIG thì email nêu tên khoá.
+    c.at('2026-10-15 09:00'); api.logMenu_({ user: { getEmail: () => ADMIN } }, 'SHEET_EDIT', 'CONFIG', 'COMP_DAYS_PER_SESSION', 'B2 (value): "1" → "2"');
+    job(c, '2026-10-15 12:05'); assert.ok(/tab CONFIG · [^:]+: 1 ô \(COMP_DAYS_PER_SESSION\)/.test(digests(c).pop().htmlBody));
   });
 
   t('I305', '8.1.11 D5: lần đầu sau nâng cấp chỉ lấy từ email tổng hợp trước hoặc 24 giờ gần nhất; không gửi lại, không ghi vào dòng cũ', () => {

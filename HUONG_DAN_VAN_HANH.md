@@ -961,7 +961,7 @@ Gói mặc định từ 8.1.10:
 | `PASS_2W` | 2 tuần, không giới hạn (không bán mới) | 14 | trống | 2W |
 | `PASS_1M` | 30 ngày, không giới hạn (không bán mới) | 30 | trống | 1M |
 
-**Vì sao gõ số liền.** Sheets đổi chữ anh gõ thành số theo ngôn ngữ của file trước khi hệ thống đọc. File kiểu Mỹ hiểu `850.000` là 850; file kiểu Việt hiểu `850,000` là 850. Hệ thống **không tự nhân 1.000**: giá lớn hơn 0 mà nhỏ hơn `PRICE_MIN_VND` (10.000) bị coi là sai dạng, có thông báo nổi ngay khi gõ, menu 2 báo LỖI, gói tạm ẩn và không duyệt được. Gõ `850000` thì đúng ở cả hai kiểu file.
+**Vì sao gõ số liền.** Sheets đổi chữ anh gõ thành số theo ngôn ngữ của file trước khi hệ thống đọc. File kiểu Mỹ hiểu `850.000` là 850; file kiểu Việt hiểu `850,000` là 850. Hệ thống **không tự nhân 1.000**: giá lớn hơn 0 mà nhỏ hơn `PRICE_MIN_VND` (10.000) bị coi là sai dạng, có thông báo nổi ngay khi gõ, menu 2 báo LỖI, gói tạm ẩn và không duyệt được. Gõ `850000` thì đúng ở cả hai kiểu file. Đổi mức `PRICE_MIN_VND` cũng gõ số liền (`20000`); mức dưới 1.000 bị coi là gõ sai và hệ thống dùng 10.000; ghi 0 để tắt kiểm.
 
 **Đổi giá:** sửa ô `price_vnd` bất cứ lúc nào; trang đăng ký, form gia hạn (mở lại trang) và email theo ngay, không cần chạy menu. Ghi sai dạng (chữ, số âm, số lẻ như `1.5`, hay số nhỏ dưới mức tối thiểu): có thông báo nổi trong Sheets ngay khi gõ, gói **tạm ẩn** khỏi trang, không nhận đăng ký, không duyệt được đơn của gói đó (không ghi khoản thu 0 đồng), menu 2 báo LỖI. **Đơn đã gửi trước khi đổi giá:** khoản thu ở PAYMENTS ghi theo giá **lúc duyệt** (như các bản trước), không theo giá lúc học viên gửi; duyệt hết đơn đang chờ trước khi đổi giá, hoặc sửa `amount_vnd` sau khi duyệt. Khoản thu đã ghi không đổi.
 

@@ -635,13 +635,15 @@ function priceNumber_(v) {
  */
 function parsePrice_(v) {
   var n = priceNumber_(v);
-  return n > 0 && n < Number(cfg_('PRICE_MIN_VND')) ? NaN : n;
+  return n > 0 && n < priceMin_() ? NaN : n;
 }
+/** Mức giá tối thiểu. Số lớn hơn 0 mà dưới 1.000 là mức bị gõ có dấu ("10.000" đọc thành 10): dùng mặc định. 0 = tắt kiểm. */
+function priceMin_() { var m = Number(cfg_('PRICE_MIN_VND')); return m > 0 && m < 1000 ? DEFAULTS_.PRICE_MIN_VND : m; }
 /** Câu nói vì sao giá ở ô sai dạng (dùng cho menu 2 và toast). */
 function priceProblem_(v) {
   var n = priceNumber_(v);
-  return n > 0 && n < Number(cfg_('PRICE_MIN_VND'))
-    ? 'đang là ' + v + ', nhỏ hơn mức tối thiểu ' + Number(cfg_('PRICE_MIN_VND')).toLocaleString('vi-VN') + 'đ (PRICE_MIN_VND): Sheets có thể đã hiểu "850.000" thành 850. Gõ số liền không dấu, ví dụ 850000'
+  return n > 0 && n < priceMin_()
+    ? 'đang là ' + v + ', nhỏ hơn mức tối thiểu ' + priceMin_().toLocaleString('vi-VN') + 'đ (PRICE_MIN_VND): Sheets có thể đã hiểu "850.000" thành 850. Gõ số liền không dấu, ví dụ 850000'
     : 'đang ghi "' + v + '": phải là số đồng từ 0 trở lên, gõ số liền không dấu, ví dụ 850000';
 }
 

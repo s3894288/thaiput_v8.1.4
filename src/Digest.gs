@@ -350,8 +350,9 @@ function digestActivity_(from, to, url) {
     if (l.action === 'SHEET_EDIT') {
       var m = String(l.detail).match(/^\S+ ×(\d+)/), cells = m ? Number(m[1]) : 1;
       if (!digestMoneyEdit_(l)) return quiet('Ô sửa tay không ảnh hưởng tiền, lương', cells, at);
-      var k = l.entity + '|' + l.actor, e = edits[k] || (edits[k] = { tab: l.entity, actor: l.actor, cells: 0, cols: [], row: l._row });
+      var k = l.entity + '|' + l.actor, e = edits[k] || (edits[k] = { tab: l.entity, actor: l.actor, cells: 0, cols: [], keys: [], row: l._row });
       e.cells += cells; loud++;
+      if (l.entity === 'CONFIG' && l.entity_id && e.keys.indexOf(String(l.entity_id)) === -1) e.keys.push(String(l.entity_id));
       sheetEditCols_(l.entity, l.detail).forEach(function (c) { if (c && e.cols.indexOf(c) === -1) e.cols.push(c); });
       return;
     }
@@ -377,7 +378,7 @@ function digestActivity_(from, to, url) {
   dropLine('Thư nhắc CHƯA gửi được vì gần hết hạn mức gửi trong ngày (hệ thống thử lại khi còn cần nhắc)', mail.waiting);
   Object.keys(edits).sort().forEach(function (k) {
     var e = edits[k];
-    lines.push(esc_('Sửa tay ảnh hưởng tiền, lương · tab ' + e.tab + ' · ' + e.actor + ': ' + e.cells + ' ô' + (e.cols.length ? ' (cột ' + digestList_(e.cols, 8) + ')' : '')) +
+    lines.push(esc_('Sửa tay ảnh hưởng tiền, lương · tab ' + e.tab + ' · ' + e.actor + ': ' + e.cells + ' ô' + (e.keys.length ? ' (' + digestList_(e.keys, 8) + ')' : e.cols.length ? ' (cột ' + digestList_(e.cols, 8) + ')' : '')) +
       ' — <a href="' + esc_(rowLink_('ACTIVITY_LOG', e.row)) + '">Mở ACTIVITY_LOG</a>');
   });
   Object.keys(acts).sort().forEach(function (k) {
@@ -399,11 +400,14 @@ var DIGEST_MAIL_MARKS_ = { R: ['BOOKINGS', 'result_mail_at'], U: ['BOOKINGS', 'u
  */
 function digestDropped_(dropped) {
   var lost = [], groups = {}, marks = {};
+  // Trạng thái buổi làm thư nhắc tutor hết ý nghĩa: đã có kết quả (R), hoặc không còn Không hoàn thành (U).
+  var need = { R: BOOKING_STATUS.CONFIRMED, U: BOOKING_STATUS.NOT_COMPLETED };
   var sentAt = function (ref) {
     var m = String(ref).split(':'), def = DIGEST_MAIL_MARKS_[m[0]];
     if (!def) return 0;
     var tab = marks[def[0]];
     if (!tab) { var t = table_(def[0]), key = t.schema.id; tab = marks[def[0]] = {}; t.all().forEach(function (r) { tab[r[key]] = r; }); }
+    if (need[m[0]] && tab[m[1]] && tab[m[1]].status !== need[m[0]]) return Infinity;
     var v = tab[m[1]] && tab[m[1]][def[1]], at = v ? new Date(v).getTime() : 0;
     return isNaN(at) ? 0 : at;
   };

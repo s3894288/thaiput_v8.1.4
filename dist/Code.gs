@@ -7745,8 +7745,9 @@ function digestActivity_(from, to, url) {
     if (l.action === 'SHEET_EDIT') {
       var m = String(l.detail).match(/^\S+ ×(\d+)/), cells = m ? Number(m[1]) : 1;
       if (!digestMoneyEdit_(l)) return quiet('Ô sửa tay không ảnh hưởng tiền, lương', cells, at);
-      var k = l.entity + '|' + l.actor, e = edits[k] || (edits[k] = { tab: l.entity, actor: l.actor, cells: 0, cols: [], row: l._row });
+      var k = l.entity + '|' + l.actor, e = edits[k] || (edits[k] = { tab: l.entity, actor: l.actor, cells: 0, cols: [], keys: [], row: l._row });
       e.cells += cells; loud++;
+      if (l.entity === 'CONFIG' && l.entity_id && e.keys.indexOf(String(l.entity_id)) === -1) e.keys.push(String(l.entity_id));
       sheetEditCols_(l.entity, l.detail).forEach(function (c) { if (c && e.cols.indexOf(c) === -1) e.cols.push(c); });
       return;
     }
@@ -7772,7 +7773,7 @@ function digestActivity_(from, to, url) {
   dropLine('Thư nhắc CHƯA gửi được vì gần hết hạn mức gửi trong ngày (hệ thống thử lại khi còn cần nhắc)', mail.waiting);
   Object.keys(edits).sort().forEach(function (k) {
     var e = edits[k];
-    lines.push(esc_('Sửa tay ảnh hưởng tiền, lương · tab ' + e.tab + ' · ' + e.actor + ': ' + e.cells + ' ô' + (e.cols.length ? ' (cột ' + digestList_(e.cols, 8) + ')' : '')) +
+    lines.push(esc_('Sửa tay ảnh hưởng tiền, lương · tab ' + e.tab + ' · ' + e.actor + ': ' + e.cells + ' ô' + (e.keys.length ? ' (' + digestList_(e.keys, 8) + ')' : e.cols.length ? ' (cột ' + digestList_(e.cols, 8) + ')' : '')) +
       ' — <a href="' + esc_(rowLink_('ACTIVITY_LOG', e.row)) + '">Mở ACTIVITY_LOG</a>');
   });
   Object.keys(acts).sort().forEach(function (k) {
@@ -7794,11 +7795,14 @@ var DIGEST_MAIL_MARKS_ = { R: ['BOOKINGS', 'result_mail_at'], U: ['BOOKINGS', 'u
  */
 function digestDropped_(dropped) {
   var lost = [], groups = {}, marks = {};
+  // Trạng thái buổi làm thư nhắc tutor hết ý nghĩa: đã có kết quả (R), hoặc không còn Không hoàn thành (U).
+  var need = { R: BOOKING_STATUS.CONFIRMED, U: BOOKING_STATUS.NOT_COMPLETED };
   var sentAt = function (ref) {
     var m = String(ref).split(':'), def = DIGEST_MAIL_MARKS_[m[0]];
     if (!def) return 0;
     var tab = marks[def[0]];
     if (!tab) { var t = table_(def[0]), key = t.schema.id; tab = marks[def[0]] = {}; t.all().forEach(function (r) { tab[r[key]] = r; }); }
+    if (need[m[0]] && tab[m[1]] && tab[m[1]].status !== need[m[0]]) return Infinity;
     var v = tab[m[1]] && tab[m[1]][def[1]], at = v ? new Date(v).getTime() : 0;
     return isNaN(at) ? 0 : at;
   };
@@ -10855,13 +10859,15 @@ function priceNumber_(v) {
  */
 function parsePrice_(v) {
   var n = priceNumber_(v);
-  return n > 0 && n < Number(cfg_('PRICE_MIN_VND')) ? NaN : n;
+  return n > 0 && n < priceMin_() ? NaN : n;
 }
+/** Mức giá tối thiểu. Số lớn hơn 0 mà dưới 1.000 là mức bị gõ có dấu ("10.000" đọc thành 10): dùng mặc định. 0 = tắt kiểm. */
+function priceMin_() { var m = Number(cfg_('PRICE_MIN_VND')); return m > 0 && m < 1000 ? DEFAULTS_.PRICE_MIN_VND : m; }
 /** Câu nói vì sao giá ở ô sai dạng (dùng cho menu 2 và toast). */
 function priceProblem_(v) {
   var n = priceNumber_(v);
-  return n > 0 && n < Number(cfg_('PRICE_MIN_VND'))
-    ? 'đang là ' + v + ', nhỏ hơn mức tối thiểu ' + Number(cfg_('PRICE_MIN_VND')).toLocaleString('vi-VN') + 'đ (PRICE_MIN_VND): Sheets có thể đã hiểu "850.000" thành 850. Gõ số liền không dấu, ví dụ 850000'
+  return n > 0 && n < priceMin_()
+    ? 'đang là ' + v + ', nhỏ hơn mức tối thiểu ' + priceMin_().toLocaleString('vi-VN') + 'đ (PRICE_MIN_VND): Sheets có thể đã hiểu "850.000" thành 850. Gõ số liền không dấu, ví dụ 850000'
     : 'đang ghi "' + v + '": phải là số đồng từ 0 trở lên, gõ số liền không dấu, ví dụ 850000';
 }
 

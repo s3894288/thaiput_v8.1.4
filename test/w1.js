@@ -109,6 +109,9 @@ module.exports = function (t) {
     const c = mk(), { api } = c;
     const reg = api.submitRegistration_(c.form({ package_code: 'PASS_1M' }));
     assert.ok(reg.ok);
+    // Mức tối thiểu gõ có dấu ("10.000" thành 10) không làm giá 850 lọt; 0 = tắt kiểm.
+    ['10.000', 10, '20.000'].forEach(v => { cfgSet(c, 'PRICE_MIN_VND', v); assert.ok(isNaN(api.parsePrice_(850)) && api.parsePrice_(10000) === 10000, 'mức ' + v); });
+    cfgSet(c, 'PRICE_MIN_VND', 0); assert.strictEqual(api.parsePrice_(850), 850); cfgSet(c, 'PRICE_MIN_VND', 10000);
     const seen = { accepted: 0, rejected: 0 };
     for (const locale of ['us', 'vi']) {
       for (const typed of ['850000', '850.000', '850,000', '1.500.000', '1,500,000', '99.000', '99,000', '1.500', '10000', '9999', '99']) {
@@ -130,7 +133,7 @@ module.exports = function (t) {
     assert.ok(api.testSystem().errors.some(e => /PASS_1M.*giá \(cột price_vnd\).*850.*10\.000/.test(e)), 'menu 2 báo, nêu mức tối thiểu');
     assert.strictEqual(c.rows('PACKAGES').find(x => x.code === 'PASS_1M').price_vnd, 850, 'ô giữ nguyên, không tự nhân');
     assert.strictEqual(api.addPackage_({ code: 'PASS_Y', name: 'Y', name_en: 'Y', type: 'DAYS', days: 5, price_vnd: '850' }, ADMIN).ok, false, 'menu Thêm gói cùng luật');
-    cfgSet(c, 'PRICE_MIN_VND', 500); assert.strictEqual(webPrice(c, 'PASS_1M'), 850, 'CONFIG đổi mức tối thiểu');
+    cfgSet(c, 'PRICE_MIN_VND', 0); assert.strictEqual(webPrice(c, 'PASS_1M'), 850, 'CONFIG tắt mức tối thiểu');
     cfgSet(c, 'PRICE_MIN_VND', 10000); editPrice(c, 'PASS_1M', 850000); api.clearDbCache_();
     assert.ok(api.approveRegistration_(reg.regId, ADMIN).ok);
     assert.strictEqual(c.rows('PAYMENTS').find(x => x.reg_id === reg.regId).amount_vnd, 850000);
@@ -398,6 +401,11 @@ module.exports = function (t) {
     cfgSet(c, 'MAIL_LOW_QUOTA_RESERVE', 15); job(c, '2026-10-14 22:05');
     event(c, '2026-10-15 09:00'); job(c, '2026-10-15 12:05');
     assert.ok(!/TUTOR_RESULT|BỊ BỎ|CHƯA gửi được/.test(digest(c).pop()));
+    // (b2) Bị hoãn rồi tutor đã tự ghi kết quả: không còn gì để nhắc, một mình không làm gửi email.
+    c = taught(); low(c); job(c, '2026-10-14 19:45'); assert.strictEqual(skips(c), 1);
+    c.api.withLock_(() => { const t = c.api.table_('BOOKINGS'); t.all().filter(b => b.status === 'CONFIRMED').forEach(b => t.update(b, { status: 'COMPLETED', result_at: c.api.getNow_(), result_by: 'T001' })); });
+    c.api.clearDbCache_(); job(c, '2026-10-14 21:05');
+    assert.ok(!digest(c).some(x => /CHƯA gửi được|BỊ BỎ/.test(x)));
     // (c) Thư không có đường thử lại: vẫn báo bị bỏ, mỗi thư một lần đếm.
     c = mk(); low(c); c.at('2026-10-14 09:00');
     c.api.sendMail_(EMAIL.S003, 'x', '<p>x</p>', 'MORNING', 'low'); c.api.clearDbCache_();
