@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-24/12/2026 (bản 8.1.14, vào main bằng PR 10, cùng 8.1.10 đến 8.1.13; anh Chris thử xong trên STAGING 25/12): admin duyệt lại và đổi được kết quả của buổi đã có kết quả; ngày bắt đầu gói tự dời theo; tab CONFIG có cột `huong_dan` giải thích từng khoá.
+25/12/2026 (bản 8.2.0): kết quả buổi học do tutor và học viên, xoá user, ẩn dòng, giao diện mới; xem PROGRESS.md. Trước đó, 24/12/2026 (bản 8.1.14, vào main bằng PR 10, cùng 8.1.10 đến 8.1.13; anh Chris thử xong trên STAGING 25/12): admin duyệt lại và đổi được kết quả của buổi đã có kết quả; ngày bắt đầu gói tự dời theo; tab CONFIG có cột `huong_dan` giải thích từng khoá.
 
 24/12/2026 (bản 8.1.13, PR 9): báo cáo tháng tự làm mới khi tutor xác nhận. Bản 8.1.12: email tổng hợp một thư mỗi mốc chỉ việc quan trọng, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên sắp hết gói, nhắc tutor ghi kết quả (`HUONG_DAN_VAN_HANH.md` Phần O, P, Q).
 
@@ -10,7 +10,7 @@
 
 24/12/2026: bản 8.1.10 (chunk 5S và Resend, PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
 
-Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.14** (24/12/2026, main; Anh Chris thử xong 8.1.14 trên STAGING ngày 25/12/2026). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
+Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.2.0** (25/12/2026, đang ở nhánh, chưa thử trên Google thật; main còn 8.1.14, đã thử trên STAGING ngày 25/12/2026). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
 
 Repo này là bản đầy đủ của dự án: mã nguồn, bộ test chạy bằng Node (giả lập Google), bản dán tay, tài liệu, kế hoạch, lịch sử. Từ 05/11/2026 repo GitHub là nguồn chính; 2 file bundle trong claude.ai project (`v8/repo/`) giữ làm bản dự phòng. Bàn giao giữa các chat: `PROJECT_MEMORY.md` (đọc đầu tiên); bản đồ file: `HUONG_DAN_DOC_PROJECT.md`.
 
@@ -29,7 +29,7 @@ Nhánh (24/12): `main` (nguồn chuẩn, 8.1.14, gộp bằng PR 6 đến PR 10 
 | `AGENTS.md` | Luật làn khi nhiều công cụ AI (Claude Code, Codex, Gemini CLI) cùng làm trên repo |
 | `PROJECT_MEMORY.md`, `HUONG_DAN_DOC_PROJECT.md` | Bàn giao trạng thái giữa các chat; bản đồ file và cách đọc |
 | `PROGRESS.md`, `BACKLOG.md` | Tiến độ từng chunk; câu hỏi chờ chốt |
-| `HUONG_DAN_ADMIN.md` | Hướng dẫn cho admin mới (8.1.14): ngắn, xếp theo việc cần làm |
+| `HUONG_DAN_ADMIN.md` | Hướng dẫn cho admin mới (8.2.0): ngắn, xếp theo việc cần làm |
 | `HUONG_DAN_TIEP_NHAN_8.1.9.md` | Bàn giao trạng thái 8.1.9 cho một chat mới (claude.ai Project hoặc Claude Code): cách dùng, danh sách file, prompt dán sẵn, câu hỏi kiểm tra |
 | `HUONG_DAN_*.md` | 4 hướng dẫn cho admin: vận hành, phát hành và nâng cấp, thử tải, triển khai Workspace; thêm `HUONG_DAN_GITHUB_CLAUDE_CODE.md` (làm việc với repo này) |
 | `policy/` | Chính sách học viên, tutor (bản nháp) |

@@ -1,5 +1,7 @@
 # Thiết kế giao diện thaiput (bản 5O, 05/11/2026, thay bản 19/10)
 
+> **Bản 8.2.0:** giao diện web đã làm lại theo lớp chung. Màu, cỡ, bo góc là biến CSS ở `src/ui/Styles.html`; thành phần dùng chung `T.*` ở `src/ui/App.html`. Nút chính màu vàng thương hiệu, mỗi màn hình một nút. Chỗ nào dưới đây khác với code thì code đúng (CLAUDE.md luật 73). Phần dưới là thiết kế của bản trước, giữ để tham khảo.
+
 ## Nguyên tắc rút từ ảnh thương hiệu
 
 Nền trắng, nét đen theo ảnh thương hiệu (nhân vật line-art đen trên nền trắng, điểm vàng). Màu chính là ĐEN TRẮNG: nút chính và mục đang chọn là viên thuốc đen chữ trắng. Vàng thương hiệu (vàng chùa Thái trong logo) chỉ dùng cho dấu nhận diện: ô chữ Thái của logo, viên chữ Thái trang chủ, thẻ gói học. Màu phụ là xanh lá, tím, vàng, xanh dương dạng phấn cho trạng thái. Khối bo góc, ĐỔ BÓNG THAY VIỀN (bóng mềm tách khối khỏi nền trắng). Tiêu đề lớn, đậm, chữ khít; chữ phụ nhỏ, xám. Bộ lọc là các viên thuốc rời. Danh sách là các dòng trắng bo tròn trên khay xám. Nhiều khoảng trống.
