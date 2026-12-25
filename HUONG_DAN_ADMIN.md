@@ -1,6 +1,6 @@
 # Hướng dẫn vận hành thaiput cho admin
 
-Phiên bản hệ thống: **8.1.14**
+Phiên bản hệ thống: **8.2.0**
 
 Tài liệu này dành cho người lần đầu làm admin. Không cần biết code. Đọc phần 1 đến phần 3 trong ngày đầu, các phần sau mở ra khi cần làm việc đó.
 
@@ -15,6 +15,8 @@ Tài liệu này dành cho người lần đầu làm admin. Không cần biết
 | Hiểu gói học, hạn gói, bù buổi | 7 |
 | Quản lý học viên | 8 |
 | Quản lý tutor và lịch dạy | 9 |
+| Xoá hẳn một người khỏi hệ thống | 9.5 |
+| Xuất dữ liệu, dòng bị ẩn | 10, 14.6 |
 | Tính lương cuối tháng | 10 |
 | Đọc thông báo và email | 11 |
 | Đổi giá, đổi chữ, gửi email marketing | 12 |
@@ -40,8 +42,8 @@ Hai nơi dùng chung một dữ liệu. Làm ở nơi này thì nơi kia thấy 
 1. Khách mở trang đăng ký, chọn gói, chuyển khoản, gửi form kèm ảnh.
 2. **Admin duyệt.** Hệ thống tạo tài khoản, gói học, và gửi email chào mừng kèm link đăng nhập.
 3. Học viên tự đặt buổi. Hệ thống tự xếp tutor đang trống, gửi email và link Google Meet.
-4. Sau buổi học, **tutor chọn kết quả** trên trang của mình.
-5. Có gì bất thường (vắng, lỗi kỹ thuật, tutor quên chọn, học viên phản ánh) thì **admin quyết**.
+4. Sau buổi học, **tutor chọn kết quả** trên trang của mình. Học viên cũng được báo vắng, lỗi kỹ thuật hoặc kháng cáo.
+5. Hai bên nói khác nhau thì buổi **Đang xem xét** và **admin quyết**.
 6. Cuối tháng, hệ thống tính số buổi và lương từng tutor. **Admin kiểm và làm payslip.**
 
 ### 1.3. Luật cần thuộc
@@ -53,9 +55,10 @@ Hai nơi dùng chung một dữ liệu. Làm ở nơi này thì nơi kia thấy 
 | Số buổi mỗi ngày | Mỗi học viên 1 buổi một ngày |
 | Đặt xa nhất | 28 ngày tới |
 | Tutor chốt lịch tuần sau | 15:00 **thứ Bảy**. Sau đó chỉ admin mở thêm giờ được |
-| Tutor chọn kết quả | Trong **48 giờ** sau buổi học. Quá hạn, buổi thành Không hoàn thành và không có lương |
+| Tutor chọn kết quả | Trong **72 giờ** (3 ngày) sau buổi học. Quá hạn, buổi tính là đã học (học viên thấy Hoàn thành, bị trừ lượt), tutor **không có lương** |
+| Học viên báo lỗi hoặc kháng cáo | Trong **72 giờ** sau buổi học, hoặc sau lúc tutor chọn kết quả (lấy mốc muộn hơn) |
 | Admin quyết yêu cầu xin huỷ của tutor | Trước giờ học ít nhất **3 giờ**. Không kịp thì hệ thống tự từ chối, tutor vẫn phải dạy |
-| Admin chọn lỗi buổi kỹ thuật | Trong **48 giờ**. Không chọn thì tính là lỗi tutor |
+| Admin chọn lỗi buổi Vấn đề kỹ thuật (chỉ admin ghi loại này) | Trong **48 giờ**. Không chọn thì tính là lỗi tutor |
 
 Các con số này là mặc định, đổi được ở tab CONFIG (phần 13).
 
@@ -89,7 +92,7 @@ Làm lần lượt, khoảng 30 phút.
 
 ### Bảy điều không làm
 
-1. **Không xoá dòng** ở BOOKINGS, PAYMENTS, STUDENT_PACKAGES, AUTH, ACTIVITY_LOG. Muốn huỷ thì chọn trong ô có danh sách.
+1. **Không tự tay xoá dòng** ở BOOKINGS, PAYMENTS, STUDENT_PACKAGES, AUTH, ACTIVITY_LOG. Muốn huỷ thì chọn trong ô có danh sách. Muốn xoá hẳn một người thì dùng menu **Admin xóa users** (mục 9.5).
 2. **Không đổi tên tab, không đổi tên cột, không xoá cột.** Hệ thống sẽ ngừng chạy đúng.
 3. **Không dán nhiều ô cùng lúc** vào cột có danh sách chọn. Chọn từng ô một.
 4. **Không tự gõ trạng thái** SUSPENDED hay DISABLED để khoá người. Dùng menu **Người dùng**.
@@ -122,7 +125,7 @@ Lỡ sửa sai: **Tệp → Nhật ký phiên bản** trong Google Sheets để 
 
 | Khi nào | Việc |
 |---|---|
-| Ngày 2 hoặc 3 | Làm lương tháng trước (phần 10) |
+| Ngày 2 hoặc 3 sau khi qua 3 ngày | Làm lương tháng trước (phần 10) |
 | Một lần bất kỳ | Menu **Lưu trữ → Lưu trữ: xem tình trạng**. Không có lỗi là được |
 
 ---
@@ -133,29 +136,32 @@ Trên điện thoại, sáu tab nằm ở thanh dưới. Trên máy tính, chún
 
 ### 4.1. Tổng quan
 
-**Sáu ô trên cùng**, bấm vào ô nào thì mở đúng danh sách đó:
+**Khung lớn trên cùng** ghi còn bao nhiêu việc cần bạn xử lý, có nút **Xử lý việc đầu tiên** và các ô:
 
 | Ô | Mở ra |
 |---|---|
-| Khẩn chưa đọc | Thông báo khẩn |
-| Cần xử lý | Thông báo cần bạn quyết |
 | Đăng ký chờ duyệt | Tab REGISTRATIONS trong Sheets |
 | Tutor xin huỷ | Tab AVAILABILITY trong Sheets. Cũng quyết được ngay ở danh sách việc bên dưới |
-| Buổi hôm nay | Các buổi trong ngày |
-| Chờ tutor xác nhận | Buổi đã học mà chưa có kết quả |
+| Buổi đang xem xét | Hộp quyết định của buổi đầu tiên |
+| Buổi cần xử lý khác | Chỉ hiện khi có. Xem trong danh sách bên dưới |
+
+Dưới khung là bốn số: buổi hôm nay, chờ tutor xác nhận, thông báo khẩn chưa đọc, buổi hoàn thành trong tháng. Bấm số nào thì mở danh sách đó.
 
 **Việc đang chờ:** mỗi thẻ ghi ai, giờ nào, hạn chót và nút xử lý.
 
 | Thẻ | Bấm nút | Xem thêm |
 |---|---|---|
+| Buổi đang xem xét | Quyết định | Mục 6.3 |
 | Tutor xin huỷ | Quyết định | Mục 9.3 |
-| Buổi chưa có tutor | Đổi tutor | Mục 6.4 |
+| Buổi chưa có tutor | Đổi tutor | Mục 6.5 |
 | Buổi xong chưa có kết quả | Chọn kết quả | Mục 6.1 |
 | Buổi kỹ thuật chưa chọn lỗi | Chọn lỗi | Mục 6.2 |
 | Buổi Không hoàn thành | Xử lý | Mục 6.1 |
 | Đăng ký chờ duyệt | Duyệt trong Sheets | Phần 5 |
 
 Bên dưới là lịch hôm nay, biểu đồ buổi học theo ngày (bấm một cột để xem ngày đó) và số liệu tháng.
+
+Mã buổi dạng `BK000123` là đường dẫn: bấm thì mở đúng dòng trong Google Sheets. Mã hiện chữ xám là lúc đó không lấy được đường dẫn, hãy tìm mã trong tab BOOKINGS.
 
 ### 4.2. Cách xử lý một việc trên trang
 
@@ -172,9 +178,9 @@ Trang báo **Dòng này đã thay đổi**: có người vừa sửa cùng buổ
 | Tab | Dùng để |
 |---|---|
 | **Thông báo** | Mọi thông báo, kể cả đã đọc. Lọc theo mức, loại, người, ngày. Bấm một dòng để xem chi tiết và mở đúng dòng trong Sheets |
-| **Báo cáo** | Số buổi và tiền lương từng tutor theo tháng, kèm các buổi đặc biệt |
-| **Tutor** | Danh sách tutor. Bấm tên để xem lịch dạy, mở và đóng giờ, thoát mọi thiết bị |
-| **Học viên** | Danh sách học viên. Bấm tên để xem gói, buổi học, đặt thay, thoát mọi thiết bị |
+| **Báo cáo** | Số buổi và tiền lương từng tutor theo tháng, các buổi đặc biệt, và nút xuất dữ liệu thô |
+| **Tutor** | Ô vuông có ảnh và tên, chia nhóm theo chữ cái. Lọc Active, Inactive, Chờ xác nhận; tìm theo tên, email, mã. Số vàng ở góc ô là buổi chờ xác nhận. Bấm một ô để xem lịch dạy, mở và đóng giờ, thoát mọi thiết bị |
+| **Học viên** | Cùng kiểu ô và bộ lọc, có lọc Sắp hết gói. Bấm một ô để xem gói, buổi học, đặt thay, thoát mọi thiết bị |
 | **Nhật ký** | Ai đã làm gì, lúc nào. Dùng khi có tranh chấp |
 
 ---
@@ -209,18 +215,28 @@ Cột `kind`: `NEW` là khách mới, `RENEW` là học viên cũ gia hạn.
 
 Các việc dưới đây làm được trên trang quản trị (bấm **Xử lý**), hoặc trong tab **BOOKINGS** bằng cột `admin_action`. Kết quả như nhau.
 
-### 6.1. Chọn kết quả khi tutor chưa chọn
+### 6.1. Kết quả do tutor và học viên ghi
 
-Bình thường tutor tự chọn. Quá 24 giờ, buổi hiện đỏ và tutor được nhắc. Quá 48 giờ, buổi thành **Không hoàn thành**.
+**Tutor** có ba lựa chọn: **Hoàn thành**; **Vắng học viên / Lỗi kỹ thuật học viên** (phải xác nhận lần hai, cần có bằng chứng); **Vắng tutor / Lỗi kỹ thuật tutor**.
 
-1. Hỏi tutor và học viên xem buổi có diễn ra không.
-2. Chọn kết quả đúng: **Hoàn thành**, **Vắng học viên**, **Vấn đề kỹ thuật** hoặc **Vắng tutor**.
+**Học viên** có trên mỗi buổi đã bắt đầu hai nút báo: **Vắng tutor / Lỗi kỹ thuật tutor** và **Vắng học viên / Lỗi kỹ thuật học viên**. Buổi tutor đã ghi vắng học viên thì học viên có nút **Kháng cáo**. Đều phải xác nhận lần hai.
 
-Buổi Không hoàn thành cũng sửa được bằng cách này. Nên xử lý hết trước khi tính lương.
+| Học viên làm | Buổi lúc đó | Kết quả |
+|---|---|---|
+| Báo lỗi tutor | Chưa có kết quả | Ghi Vắng tutor ngay. Tutor trả lời khác thì Đang xem xét. Tutor không trả lời thì giữ Vắng tutor |
+| Báo lỗi tutor | Tutor đã ghi Hoàn thành | Đang xem xét |
+| Báo lỗi của chính mình | Chưa có kết quả hoặc Hoàn thành | Ghi Vắng học viên ngay (trừ lượt, tutor có lương). Sau đó tutor chọn Vắng tutor thì Đang xem xét |
+| Kháng cáo | Tutor ghi Vắng học viên | Đang xem xét |
 
-### 6.2. Buổi có vấn đề kỹ thuật
+Buổi do admin ghi kết quả thì học viên không báo được nữa.
 
-Tutor báo Vấn đề kỹ thuật thì bạn hỏi hai bên, rồi chọn lỗi thuộc về ai trong 48 giờ:
+Tutor quên chọn: sau 24 giờ buổi hiện đỏ và tutor được email nhắc; còn 24 giờ tới hạn thì nhắc lần cuối. Hỏi hai bên, rồi bấm **Chọn kết quả** nếu cần làm thay.
+
+**Hết 72 giờ** không ai chọn: buổi tính là đã học. Học viên thấy **Hoàn thành** và bị trừ lượt. Tutor thấy **Không tính lương vì không cập nhật kết quả buổi học** (trên web và email). Trang quản trị ghi **Hoàn thành, không lương: không cập nhật kết quả**. Tutor dạy thật thì bạn vẫn đổi được thành Hoàn thành.
+
+### 6.2. Buổi Vấn đề kỹ thuật
+
+Chỉ admin ghi loại này (tutor và học viên dùng các nút ở mục 6.1). Sau khi ghi, chọn lỗi thuộc về ai trong 48 giờ:
 
 | Lỗi của ai | Trên trang quản trị | Trong Sheets |
 |---|---|---|
@@ -228,9 +244,20 @@ Tutor báo Vấn đề kỹ thuật thì bạn hỏi hai bên, rồi chọn lỗ
 | Học viên | Lỗi học viên | Tính lương buổi kỹ thuật |
 | Không ai (mất điện, Google lỗi) | Lỗi khách quan | Lỗi khách quan: tính lương và bù |
 
-### 6.3. Đổi lại kết quả đã có
+### 6.3. Buổi Đang xem xét
 
-Dùng khi học viên phản ánh khác với kết quả tutor đã chọn, hoặc bạn chọn nhầm.
+Lương của buổi này **tạm giữ**. Bạn nhận email ngay, và báo cáo lương cảnh báo chưa nên chốt.
+
+1. Mở thẻ **Buổi đang xem xét**. Hộp ghi học viên nói gì, tutor nói gì.
+2. Hỏi hai bên, yêu cầu bằng chứng (ảnh, video, tin nhắn).
+3. Chọn kết quả đúng, hoặc **Đã xử lý (giữ nguyên)**.
+4. Đọc Hậu quả, ghi lý do, xác nhận.
+
+Sau khi bạn quyết, cả học viên và tutor nhận email. Lương tính theo kết quả cuối.
+
+### 6.4. Đổi lại kết quả đã có
+
+Dùng khi học viên phản ánh ngoài web, hoặc bạn chọn nhầm.
 
 1. Hỏi cả hai bên.
 2. Mở buổi học, bấm **Xử lý buổi này**, chọn kết quả đúng.
@@ -238,35 +265,36 @@ Dùng khi học viên phản ánh khác với kết quả tutor đã chọn, ho�
 
 Trong Sheets: chọn ở cột `admin_action`, rồi chọn **lại đúng lựa chọn đó** trong 10 phút. Ô `admin_note` báo trước điều gì sẽ thay đổi.
 
-Sau khi admin đổi, tutor không tự sửa lại được. **Tutor không nhận email**, nên hãy nhắn cho tutor biết.
+Sau khi admin đổi, tutor và học viên không tự sửa lại được. **Tutor không nhận email** khi bạn đổi một buổi không ở trạng thái xem xét, nên hãy nhắn cho tutor biết.
 
 #### Bảng quan trọng nhất: kết quả nào thì ai được gì
 
 | Kết quả cuối cùng | Tutor có lương | Học viên bị trừ lượt | Học viên được bù |
 |---|---|---|---|
 | Hoàn thành | Có | Có | Không |
-| Vắng học viên | Có | Có | Không |
-| Vắng tutor | **Không** | Không | **Có** |
+| Vắng học viên / Lỗi kỹ thuật học viên | Có | Có | Không |
+| Vắng tutor / Lỗi kỹ thuật tutor | **Không** | Không | **Có** |
+| Hết 72 giờ không cập nhật | **Không** | Có | Không |
+| Đang xem xét | Tạm giữ | Theo trạng thái hiện tại | Theo trạng thái hiện tại |
 | Kỹ thuật, lỗi tutor hoặc chưa chọn lỗi | **Không** | Không | **Có** |
 | Kỹ thuật, lỗi khách quan | Có | Không | **Có** |
 | Kỹ thuật, lỗi học viên | Có | Có | Không |
-| Không hoàn thành (tutor không chọn kết quả) | **Không** | Có | Không |
 | Huỷ muộn | **Không** | Có | Không |
 | Trường huỷ trước hạn, hoặc huỷ vì không có tutor | **Không** | Không | **Có** |
 | Học viên tự huỷ đúng hạn | **Không** | Không | Không |
 
 Đổi kết quả thì lương, lượt và ngày bù được tính lại ngay theo bảng này.
 
-### 6.4. Tutor không dạy được
+### 6.5. Tutor không dạy được
 
 | Tình huống | Làm |
 |---|---|
 | Biết trước giờ học | Chọn **Đổi tutor**. Để hệ thống tự chọn, hoặc chọn tên trong danh sách tutor đang trống. Không còn ai trống thì buổi bị huỷ, học viên không mất lượt và được bù |
-| Đã qua giờ học, tutor không vào | Chọn **Vắng tutor** |
+| Đã qua giờ học, tutor không vào | Chọn **Vắng tutor / Lỗi kỹ thuật tutor** |
 
 **Không dùng "Huỷ bởi admin" khi tutor bận.** Nếu đã qua 15:00 hôm trước, học viên sẽ bị trừ lượt oan.
 
-### 6.5. Học viên muốn huỷ hoặc đổi giờ
+### 6.6. Học viên muốn huỷ hoặc đổi giờ
 
 | Tình huống | Làm |
 |---|---|
@@ -274,9 +302,9 @@ Sau khi admin đổi, tutor không tự sửa lại được. **Tutor không nh�
 | Đã qua 15:00 hôm trước | Mở buổi học, bấm **Huỷ**. Buổi thành Huỷ muộn: trừ lượt, không bù |
 | Có lý do chính đáng, muốn đền ngày | Huỷ như trên, rồi cộng ngày bằng tay (mục 7.4) |
 
-### 6.6. Đặt thay học viên
+### 6.7. Đặt thay học viên
 
-1. Tab **Học viên** → bấm tên → **Đặt thay**.
+1. Tab **Học viên** → bấm ô của học viên → **Đặt thay**.
 2. Chọn ngày, giờ, tutor.
 
 Đặt thay bỏ qua hạn 15:00. Vẫn giữ luật 1 buổi mỗi ngày, hạn gói và số lượt.
@@ -381,7 +409,7 @@ Tutor tự làm trên trang của mình tới 15:00 thứ Bảy. Sau đó admin 
 
 1. Trang quản trị, tab **Tutor**, bấm tên tutor, mục **Lịch dạy**.
 2. Bấm ô **Trống** để mở, ô **Đang mở** để đóng. Chọn nhiều ô được.
-3. Bấm **Lưu**, đọc hộp xác nhận, bấm **Lưu thay đổi**.
+3. Bấm **Xác nhận**, đọc hộp xác nhận, bấm **Xác nhận**.
 
 Tutor nhận một email cho mỗi lần lưu. Giờ đã có học viên thì không đóng được, phải đổi tutor hoặc huỷ buổi trước.
 
@@ -396,53 +424,73 @@ Quyết **trước giờ học ít nhất 3 giờ**. Hỏi lý do trước, rồ
 | Duyệt, huỷ buổi | Huỷ, học viên không mất lượt và được bù |
 | Từ chối | Tutor vẫn phải dạy |
 
-Được duyệt huỷ thì tutor không có lương buổi đó. Bị từ chối mà vẫn không dạy: sau giờ học, chọn **Vắng tutor**.
+Được duyệt huỷ thì tutor không có lương buổi đó. Bị từ chối mà vẫn không dạy: sau giờ học, chọn **Vắng tutor / Lỗi kỹ thuật tutor**.
 
 ### 9.4. Tutor không xác nhận kết quả
 
 | Mốc sau buổi học | Hệ thống tự làm | Bạn làm |
 |---|---|---|
-| 24 giờ | Báo đỏ, gửi email nhắc tutor | Nhắn Zalo tutor |
-| 48 giờ | Buổi thành Không hoàn thành, không lương, gửi email cho tutor | Nếu tutor dạy thật, chọn **Hoàn thành** (mục 6.1) |
+| 24 giờ | Báo đỏ, email nhắc tutor | Nhắn Zalo tutor |
+| 48 giờ | Email nhắc lần cuối | Nhắn lại nếu cần |
+| 72 giờ | Buổi tính là đã học, tutor không lương, email cho tutor | Tutor dạy thật thì chọn **Hoàn thành** (mục 6.1) |
+
+Đang bảo trì thì các mốc dời lại để tutor còn đủ giờ.
+
+### 9.5. Admin xóa users
+
+Dùng khi muốn **xoá hẳn** một người và mọi dữ liệu của người đó, ví dụ tài khoản bạn tạo để thử. Người thật nghỉ học hay nghỉ dạy thì **tạm khoá hoặc khoá tutor**, đừng xoá.
+
+1. Tab **USERS**, chọn một hoặc nhiều dòng.
+2. Menu **thaiput → Người dùng → Admin xóa users**.
+3. Đọc bản xem trước: tên người, số dòng sẽ mất ở từng tab, số ảnh chuyển khoản, số sự kiện lịch.
+4. Bấm Có, rồi gõ đúng câu hệ thống yêu cầu (dạng `XOA 1 USER STAGING`).
+
+Xoá gì: tài khoản, phiên đăng nhập, ảnh đại diện, giờ rảnh, buổi học, khoản thu, gói, đơn đăng ký, thông báo, email, nhật ký của người đó. Ảnh chuyển khoản vào thùng rác Drive. Sự kiện lịch sắp tới bị gỡ, **không gửi thư**.
+
+Cảnh báo:
+
+* **Không hoàn tác trên Sheets.** Hệ thống sao lưu trước; sao lưu hỏng thì không xoá gì.
+* Khoản thu bị xoá, nên doanh thu tháng cũ sẽ khác.
+* Không xoá được admin. Tutor còn buổi với học viên không được chọn cùng thì bị chặn: chọn cả học viên đó, hoặc dùng khoá tutor.
+* Xoá học viên đang có buổi sắp tới: buổi biến mất khỏi lịch của tutor mà tutor không nhận thư. Hãy nhắn tutor.
+* File lưu trữ, bản sao lưu và file xuất đã tạo vẫn còn dữ liệu của người đó.
+* Bị ngắt giữa chừng thì chạy lại menu, hệ thống làm tiếp.
+* Xong thì chạy menu Báo cáo để số liệu mới.
 
 ---
 
 ## 10. Tính lương cuối tháng
 
-Làm ngày 2 hoặc 3, khi các buổi cuối tháng đã quá 48 giờ.
+Làm ngày 2 hoặc 3 tháng sau, và sau khi mọi buổi cuối tháng đã qua 72 giờ.
 
 ### Từng bước
 
-1. **Xử lý hết việc còn treo** của tháng trước: buổi chưa có kết quả, buổi Không hoàn thành, buổi kỹ thuật chưa chọn lỗi.
+1. **Xử lý hết việc còn treo** của tháng trước: buổi chưa có kết quả, buổi Đang xem xét, buổi kỹ thuật chưa chọn lỗi.
 2. Menu **Báo cáo → Báo cáo tháng trước**.
 3. Mở tab **REPORT_MONTH**, đọc các dòng cảnh báo trên cùng:
 
 | Cảnh báo | Làm |
 |---|---|
-| CHƯA NÊN CHỐT LƯƠNG | Còn buổi treo. Dòng này ghi mã từng buổi. Xử lý xong thì tự mất |
+| CHƯA NÊN CHỐT LƯƠNG | Còn buổi treo hoặc đang xem xét. Xử lý xong, chạy lại menu |
 | CHƯA CÓ ĐƠN GIÁ | Điền `rate_vnd` của tutor đó ở USERS |
 
-4. Đọc mục **Buổi đặc biệt** của từng tutor: vắng, lỗi kỹ thuật, đổi kết quả, dạy thay. Mỗi dòng ghi lý do, có lương hay không, ai quyết.
-5. Đọc mục **Buổi tháng trước được ghi hoặc đổi kết quả trong tháng này**. Đây là buổi của kỳ lương cũ vừa bị đổi. So với payslip cũ, rồi bù hoặc trừ vào kỳ này.
-6. Mở tab **REPORT_PAYROLL** để xem từng buổi của từng tutor. Dòng **TỔNG** phải ghi **KHỚP REPORT_MONTH**.
-7. Payslip của tutor lấy số ở cột **Thành tiền**. Danh sách buổi đính kèm lấy từ REPORT_PAYROLL, dùng **bộ lọc** theo mã tutor.
-8. **Tạo bản sao hai tab** (chuột phải vào tên tab → **Tạo bản sao**) để giữ số đã chốt.
-
-### Màu trong REPORT_PAYROLL
-
-| Màu | Nghĩa |
-|---|---|
-| Xanh | Có lương |
-| Xám | Không lương |
-| Vàng | Cần đối chiếu trước khi trả |
+4. Đọc mục **Buổi đặc biệt** của từng tutor. Mỗi dòng ghi lý do, có lương hay không, ai quyết.
+5. Đọc mục **Buổi tháng trước được ghi hoặc đổi kết quả trong tháng này**. So với payslip cũ, rồi bù hoặc trừ vào kỳ này.
+6. Payslip lấy cột **Thành tiền**. Cũng xem được từng tutor ở tab **Báo cáo** của trang quản trị.
+7. **Tạo bản sao tab** REPORT_MONTH (chuột phải vào tên tab → **Tạo bản sao**) để giữ số đã chốt.
 
 ### Cần nhớ
 
-* Hai tab báo cáo **tự cập nhật** khi dữ liệu đổi, chậm nhất khoảng một giờ. Vì vậy phải tạo bản sao sau khi chốt.
+* Tab REPORT_MONTH **chỉ làm mới khi bạn bấm menu Báo cáo** (tháng này hoặc tháng trước). Kết quả đổi sau đó thì bấm lại.
+* Trang quản trị luôn tính từ dữ liệu hiện tại.
 * Lương tính theo đơn giá **hiện tại**. Muốn tăng giá từ tháng sau thì chốt tháng trước xong rồi mới đổi.
 * Chỉ gõ vào cột **Ghi chú của admin** ở bên phải bảng. Chữ gõ trong bảng bị ghi đè.
-* Dùng **bộ lọc**, đừng **sắp xếp** REPORT_PAYROLL. Sắp xếp làm ghi chú bị chuyển xuống cuối tab.
-* Chuyển sang xem tháng khác thì ghi chú trên tab mất. Bản sao vẫn giữ.
+
+### Xuất dữ liệu thô
+
+Dùng khi muốn dựng bảng tổng hợp riêng. Menu **Báo cáo → Xuất dữ liệu thô tháng này** (hoặc tháng trước), hoặc tab **Báo cáo** của trang quản trị, nút **Xuất dữ liệu tháng**.
+
+Kết quả là một file Sheets riêng trong thư mục Export, gồm bốn tab: `BUOI_HOC`, `TUTOR`, `DOANH_THU`, `GOI_HOC`. Không màu, không công thức. Xuất lại cùng tháng thì ghi đè file đó. Tổng khớp REPORT_MONTH.
 
 ---
 
@@ -460,13 +508,13 @@ Làm ngày 2 hoặc 3, khi các buổi cuối tháng đã quá 48 giờ.
 
 | Email | Khi nào |
 |---|---|
-| **Email riêng từng việc** | Ngay khi có đăng ký mới, tutor xin huỷ, học viên huỷ, lỗi kỹ thuật, việc khẩn |
+| **Email riêng từng việc** | Ngay khi có đăng ký mới, tutor xin huỷ, học viên huỷ, lỗi kỹ thuật, buổi Đang xem xét, kháng cáo, việc khẩn |
 | **Email tổng hợp trưa** | Khoảng 12:00, gồm việc từ sau 21:00 hôm trước |
 | **Email tổng hợp tối** | Khoảng 21:00, gồm việc từ sau 12:00 |
 
-Email tổng hợp chỉ gửi khi có việc quan trọng. Đọc phần **Việc cần xử lý** trước, mỗi dòng có link mở đúng chỗ. Làm xong thì bấm **Đã đọc hết** trên trang quản trị để email lần sau gọn lại.
+Email tổng hợp chỉ gửi khi có việc quan trọng. Tiêu đề nói số việc đáng chú ý nhất. Đọc phần **Việc cần xử lý** trước, mỗi sự kiện một dòng, mã BK bấm được, cuối thư có nút mở trang quản trị. Làm xong thì bấm **Đã đọc hết** trên trang quản trị để email lần sau gọn lại.
 
-Mọi email này chỉ tới địa chỉ ở ô `ADMIN_EMAIL` của CONFIG.
+Mọi email này chỉ tới địa chỉ ở ô `ADMIN_EMAIL` của CONFIG. Thư cho admin **chỉ tiếng Việt**. Thư cho tutor **chỉ tiếng Anh**. Thư cho học viên có cả hai thứ tiếng. Tiêu đề quá dài tự được cắt còn 200 ký tự.
 
 ### 11.3. Nhận nhiều hay ít email hơn
 
@@ -484,7 +532,7 @@ Ví dụ: bớt email học viên huỷ thì đổi `STUDENT_CANCELLED` thành `
 | Người nhận | Khi nào |
 |---|---|
 | Học viên | Chào mừng, link đăng nhập, xác nhận đặt, huỷ, đổi tutor, nhắc trước giờ học 60 phút, sắp hết lượt (còn 2), sắp hết hạn (còn 3 ngày), được cộng ngày |
-| Tutor | Có buổi mới, buổi huỷ, nhắc mở lịch, nhắc chọn kết quả, buổi không tính lương, admin đổi giờ dạy |
+| Tutor | Có buổi mới, buổi huỷ, nhắc mở lịch, nhắc chọn kết quả hai lần, buổi không tính lương, kết quả xem xét, admin đổi giờ dạy |
 
 ---
 
@@ -508,6 +556,8 @@ Không đổi `code` của gói đã có người mua.
 ### 12.2. Đổi thông tin chuyển khoản
 
 Ở tab CONFIG, sửa đủ bốn ô: `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER`, `BANK_QR_IMAGE`.
+
+Trang đăng ký và gia hạn hiện ngân hàng, số tài khoản, chủ tài khoản (in đậm), nút chép số tài khoản. Ghi đúng tên đầy đủ, ví dụ `Ngân hàng Tiên Phong TPBank`.
 
 Ảnh QR: ảnh vuông 600 x 600, dưới 300 KB, tải lên Google Drive của tài khoản chủ hệ thống, dán link vào `BANK_QR_IMAGE`. Rồi chạy menu 2 để kiểm, và **mở trang đăng ký, quét thử bằng ứng dụng ngân hàng**.
 
@@ -544,7 +594,7 @@ Viết `**chữ**` để in đậm. Cột `active` ghi `FALSE` là ngừng gửi
 | `ALL_STUDENTS` | Mọi học viên đang hoạt động |
 | `ACTIVE_STUDENTS` | Học viên còn gói |
 | `EXPIRED_STUDENTS` | Học viên đã hết gói, để mời gia hạn |
-| `TUTORS` | Mọi tutor |
+| `TUTORS` | Mọi tutor (điền `body_en`, nếu trống tutor nhận cả tiếng Việt) |
 | `ALL` | Học viên và tutor |
 
 * Mỗi người chỉ nhận một lần cho mỗi mã. Chạy lại menu chỉ gửi người chưa nhận.
@@ -590,6 +640,11 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 | Nhắc học viên khi còn mấy lượt | `LOW_SESSIONS_NOTICE` | 2 |
 | Nhắc học viên trước hạn mấy ngày | `EXPIRY_NOTICE_DAYS` | 3 |
 | Nhắc trước giờ học bao nhiêu phút | `REMINDER_BEFORE_MINUTES` | 60 |
+| Hạn tutor chọn kết quả | `RESULT_EXPIRE_AFTER_HOURS` | 72 |
+| Nhắc tutor lần cuối trước hạn mấy giờ | `RESULT_LAST_CALL_HOURS` | 24 |
+| Hạn học viên báo, kháng cáo | `STUDENT_REPORT_HOURS` | 72 |
+| Lịch sử trên web hiện mấy ngày | `HISTORY_SHOW_DAYS` | 60 |
+| Ẩn dòng BOOKINGS khi đủ | `HIDE_BOOKINGS_AT`, `HIDE_BOOKINGS_COUNT` | 500, 200 |
 | Giờ email tổng hợp | `DIGEST_NOON_HOUR`, `DIGEST_HOUR` | 12, 21 |
 | Ai được sửa hạn gói | `PKG_EDITORS` | Trống, nghĩa là chỉ `ADMIN_EMAIL` |
 | Link Zalo admin | `ADMIN_ZALO_URL` | Trống |
@@ -617,9 +672,9 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 | **2. Kiểm tra hệ thống** | Nghi có lỗi, hoặc vừa sửa giá, cài đặt. Chạy bao nhiêu lần cũng được |
 | **3. Tạo lại trigger tự động** | Khi menu 2 báo thiếu trigger. Chủ file mới chạy được |
 | **Xem link trang web** | Lấy link gửi học viên, tutor |
-| **Người dùng** | Tạm khoá, mở khoá, gửi link đăng nhập, thêm tutor, thêm admin, khoá tutor |
+| **Người dùng** | Tạm khoá, mở khoá, gửi link đăng nhập, thêm tutor, thêm admin, khoá tutor, mở khoá tutor, **Admin xóa users** |
 | **Gói học** | Thêm gói |
-| **Báo cáo** | Báo cáo tháng này, tháng trước |
+| **Báo cáo** | Làm mới báo cáo tháng này, báo cáo tháng trước, xuất dữ liệu thô |
 | **Email** | Cập nhật chữ sau khi sửa, làm mới ảnh QR, gửi thử, kiểm tra gửi email, marketing |
 | **Cập nhật phiên bản** | Bật, tắt bảo trì; sao lưu ngay |
 | **Lưu trữ** | Xem tình trạng, mở file dữ liệu cũ |
@@ -632,7 +687,7 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 
 | Màu | Nghĩa | Làm |
 |---|---|---|
-| Đỏ | Tutor quá hạn chọn kết quả, hoặc buổi Không hoàn thành chưa xử lý | Mục 6.1 |
+| Đỏ | Tutor quá hạn chọn kết quả, hoặc buổi Đang xem xét | Mục 6.1, 6.3 |
 | Cam đậm | Buổi **chưa có tutor dạy** | Mục 6.4, làm ngay |
 | Hồng | Buổi kỹ thuật chưa chọn lỗi | Mục 6.2 |
 | Vàng | Học viên vắng, bạn chưa xem | Xem rồi chọn **Đã xử lý (giữ nguyên)** |
@@ -658,10 +713,10 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 | `CONFIRMED` | Đã đặt, chưa có kết quả |
 | `PENDING_REASSIGN` | Đang chờ đổi tutor |
 | `COMPLETED` | Hoàn thành |
-| `STUDENT_ABSENT` | Vắng học viên |
-| `TUTOR_ABSENT` | Vắng tutor |
+| `STUDENT_ABSENT` | Vắng học viên / Lỗi kỹ thuật học viên |
+| `TUTOR_ABSENT` | Vắng tutor / Lỗi kỹ thuật tutor |
 | `TECH_ISSUE` | Vấn đề kỹ thuật |
-| `NOT_COMPLETED` | Không hoàn thành |
+| `NOT_COMPLETED` | Hết hạn không cập nhật kết quả (xem cột `auto_reason`), hoặc dòng Không hoàn thành cần admin xử lý |
 | `CANCELLED_STUDENT`, `CANCELLED_TUTOR`, `CANCELLED_ADMIN` | Huỷ bởi học viên, tutor, admin |
 | `CANCELLED_LATE` | Huỷ muộn |
 
@@ -679,7 +734,8 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 | CONTENT, EMAIL_TEMPLATES | Chữ web, mẫu email | Cột tiếng Việt, tiếng Anh |
 | MARKETING_EMAILS | Chiến dịch email | Có |
 | NOTIFY_RULES | Luật thông báo | Cột `level`, `channel` |
-| REPORT_MONTH, REPORT_PAYROLL | Báo cáo lương | Chỉ cột Ghi chú của admin |
+| REPORT_MONTH | Báo cáo lương | Chỉ cột Ghi chú của admin |
+| AVATARS | Ảnh đại diện người dùng tự tải lên | Không sửa |
 | PAYMENTS, NOTIFICATIONS, ACTIVITY_LOG, MAIL_LOG, AUTH, META, METRICS, RELEASE_LOG | Hệ thống tự ghi | Chỉ xem |
 
 ### 14.5. Mã người và mã dòng
@@ -692,6 +748,21 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 | `BK000123` | Buổi học |
 | `SP00012` | Gói của học viên |
 | `R00012` | Đơn đăng ký |
+
+---
+
+### 14.6. Dòng bị ẩn
+
+Để tab đỡ dài, hệ thống tự **ẩn** (không xoá) dòng cũ:
+
+| Tab | Ẩn gì |
+|---|---|
+| BOOKINGS | Khi đang hiện đủ 500 dòng thì ẩn 200 dòng đầu |
+| AVAILABILITY, NOTIFICATIONS, ACTIVITY_LOG, AUTH, MAIL_LOG, RELEASE_LOG | Dòng của các tháng trước |
+
+Dòng còn việc chờ không bị ẩn. **Cách xem lại:** bôi đen các số hàng quanh chỗ bị đứt (ví dụ 1 và 202), chuột phải → **Hiện hàng**. Hoặc bấm mũi tên nhỏ giữa hai số hàng. Hàng bạn tự hiện thì hệ thống để nguyên.
+
+Ngoài ra, tab **METRICS** không ẩn mà chuyển dòng tháng trước sang file lưu trữ.
 
 ---
 

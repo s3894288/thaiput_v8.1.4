@@ -1,8 +1,10 @@
-# Chính sách tutor thaiput (BẢN NHÁP 24/12/2026, theo code 8.1.12)
+# Chính sách tutor thaiput (BẢN NHÁP 25/12/2026, theo code 8.2.0)
 
 *Trạng thái: nháp, chưa công bố. Mục **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md`. Số giờ, số ngày lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG. Mức lương mỗi buổi ghi riêng trong hợp đồng, không nằm trong bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
 
 ## Thay đổi so với bản trước
+
+Bản theo code 8.2.0: mục 3 đổi ba kết quả, hạn 3 ngày, mất lương khi không cập nhật, học viên báo lỗi và kháng cáo, bằng chứng và quyết định của admin.
 
 Bản theo code 8.1.12 (24/12/2026): mục 3 thêm **email nhắc ghi kết quả** sau 24 giờ và **email báo buổi không tính lương**. Mốc giờ và luật lương không đổi.
 
@@ -72,14 +74,15 @@ Admin có quyền không duyệt. Chế tài (nếu có) **theo hợp đồng v�
 
 * Vào đúng giờ theo link Meet trong lịch Google Calendar.
 * Sau khi buổi bắt đầu, chọn **một** kết quả trên trang tutor:
-  * Hoàn thành;
-  * Vắng học viên;
-  * Vấn đề kỹ thuật.
-* Không chọn kết quả sau **24 giờ** kể từ giờ kết thúc: buổi hiện **thông báo đỏ** trên trang tutor và trang admin để admin nhắc. Hệ thống **không tự ghi Hoàn thành**.
-* **Nhắc qua email và trang tutor:** buổi vừa xong hiện ngay ở trang tutor. Quá 24 giờ chưa chọn, tutor nhận email ghi rõ **giờ** buổi sẽ thành Không hoàn thành. Khi buổi đã thành Không hoàn thành, tutor nhận email báo buổi đó không tính lương, và trang tutor liệt kê trong 7 ngày. Email là lời nhắc thêm: **không nhận được email không đổi kết quả**; tutor tự theo dõi tab Cần xác nhận.
-* Vẫn không chọn sau **48 giờ** kể từ giờ kết thúc (và ít nhất 24 giờ sau khi hiện thông báo đỏ): buổi tự chuyển **Không hoàn thành** và **không tính lương**. Job chạy mỗi giờ nên mốc có thể trễ tới khoảng 1 giờ. Hệ thống bảo trì (tutor không chọn được kết quả) thì mốc dời theo: mở lại xong tutor còn đủ 24 giờ.
-* Với học viên, buổi Không hoàn thành tính là **buổi đã dùng** (như buổi hoàn thành). Admin có thể đổi kết quả sau khi làm rõ: Hoàn thành, Vắng học viên (có lương), Vấn đề kỹ thuật (lương theo lỗi, mục 4), hoặc Vắng tutor (học viên được bù). Admin cũng chọn được 3 kết quả này thay tutor ngay khi tutor quên chọn **[chờ chốt BL55]**.
-* Buổi đã ghi kết quả vẫn được admin **duyệt lại và đổi** sang kết quả khác khi học viên phản ánh hoặc hai bên không khớp. Lương tính theo **kết quả cuối cùng** của admin (mục 4): ví dụ đổi thành Vắng tutor thì buổi không có lương, đổi từ Vắng tutor về Hoàn thành thì buổi có lương lại. Tutor không tự sửa kết quả đã ghi.
+  * **Hoàn thành**: tính lương;
+  * **Vắng học viên / Lỗi kỹ thuật học viên**: tính lương. Cần có bằng chứng cụ thể; hệ thống hỏi xác nhận;
+  * **Vắng tutor / Lỗi kỹ thuật tutor**: không lương, học viên được bù.
+* **Hạn 3 ngày (72 giờ)** sau giờ kết thúc. Trang tutor có dải nhắc và banner tới khi xác nhận xong.
+* **Email nhắc** (tiếng Anh): sau 24 giờ và lần cuối trước hạn 24 giờ. Không nhận được email không đổi hạn.
+* **Quá hạn không cập nhật: không tính lương** ("Không tính lương vì không cập nhật kết quả buổi học"), ghi ở web và email. Học viên vẫn tính là đã học. Nếu bạn đã dạy, nhắn admin kèm mã buổi để kiểm lại. Đang bảo trì thì hạn được dời.
+* **Học viên báo lỗi hoặc kháng cáo:** học viên có 3 ngày để báo vắng, lỗi kỹ thuật (của tutor hoặc của chính họ) hoặc kháng cáo kết quả bạn ghi. Buổi học viên đã báo mà bạn còn trong hạn thì bạn vẫn trả lời được.
+* **Hai bên nói khác nhau:** buổi **Đang xem xét**, lương buổi đó **tạm giữ**, admin xem bằng chứng của hai bên và quyết định. Bạn nhận email kết quả. Quyết định của admin là kết quả cuối.
+* Admin được đổi kết quả đã ghi. Lương tính theo **kết quả cuối cùng**. Tutor không tự sửa kết quả đã ghi.
 * Thông tin học viên (email, số điện thoại) không hiện cho tutor và không được xin ngoài hệ thống.
 
 ## 4. Lương theo từng loại buổi
@@ -87,14 +90,15 @@ Admin có quyền không duyệt. Chế tài (nếu có) **theo hợp đồng v�
 | Loại buổi | Tính lương |
 |---|---|
 | Hoàn thành | Có |
-| Học viên vắng | Có |
+| Học viên vắng hoặc lỗi kỹ thuật học viên | Có |
 | Học viên xin huỷ muộn (từ 15:00 hôm trước), admin huỷ hộ | Chưa quyết (BL41). Đến khi quyết: **không** |
 | Vấn đề kỹ thuật, admin xác định lỗi phía học viên | Có (admin chọn "Tính lương buổi kỹ thuật", đã có) |
 | Vấn đề kỹ thuật, admin xác định lỗi khách quan (không ai có lỗi) | Có |
 | Vấn đề kỹ thuật, lỗi phía tutor, hoặc admin chưa xác định | Không |
-| Tutor vắng | Không |
+| Tutor vắng hoặc lỗi kỹ thuật tutor | Không |
+| Đang xem xét | Tạm giữ tới khi admin quyết |
 | Giờ có học viên mà tutor xin huỷ và được admin duyệt | Không (mục 2) |
-| Không hoàn thành (tutor không chọn kết quả sau 48 giờ) | Không |
+| Không cập nhật kết quả trong 3 ngày | Không |
 | Buổi bị huỷ đúng hạn, hoặc đổi sang tutor khác trước giờ học | Không |
 
 * Khi chưa xác định, buổi vấn đề kỹ thuật **mặc định là lỗi phía tutor**.

@@ -2,6 +2,10 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.2.0** (25/12/2026). Đang ở nhánh, chưa vào main, chưa thử trên Google thật.
+
+Trước đó:
+
 Thêm mục **Bản 8.1.14** (24/12/2026): admin đổi lại kết quả đã có. Đã vào main 24/12 (PR 10). Anh Chris thử xong trên STAGING 25/12.
 
 Trước đó:
@@ -19,6 +23,59 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.2.0 (25/12/2026)
+
+### Đổi gì (14 điểm của yêu cầu)
+
+1. Giao diện web và email làm lại: lớp màu và thành phần dùng chung, giữ màu thương hiệu. HTML ghi tên phiên bản và ngày.
+2. Email gọn hơn; tiêu đề tối đa 200 ký tự, hết lỗi "Argument too large: subject".
+3. Email admin chỉ tiếng Việt.
+4. Email tổng hợp 12 giờ và 21 giờ: tiêu đề theo nội dung, mỗi sự kiện một dòng, ưu tiên mã BK, bỏ việc thường.
+5. Nút "Lưu" đổi thành "Xác nhận".
+6. Danh sách tutor, học viên: ô vuông có ảnh đại diện (tự tải, mặc định ẩn danh).
+7. Lời nhắc xác nhận tự xoá khi buổi có kết quả.
+8. Hạn tutor cập nhật 3 ngày (72 giờ), hai email nhắc, banner; hết hạn: trừ lượt, tutor không lương, học viên thấy "Hoàn thành".
+9. Ba kết quả mới của tutor; học viên thấy kết quả và lịch sử có Xem thêm, chỉ trong 60 ngày.
+10. Học viên báo vắng, lỗi kỹ thuật, kháng cáo; hai bên khác nhau thì buổi "Đang xem xét", tạm giữ lương, admin quyết.
+11. Menu "Admin xóa users".
+12. Tự ẩn dòng cũ (BOOKINGS 500 thì ẩn 200; tab nhật ký ẩn tháng trước).
+13. METRICS tháng trước chuyển sang file lưu trữ.
+14. Bỏ REPORT_PAYROLL; REPORT_MONTH chỉ làm mới khi bấm menu; xuất dữ liệu thô từng tháng.
+
+Ngoài ra: mục Thông báo cho tutor và học viên.
+
+### Yêu cầu thêm sau mẫu
+
+* Danh sách chia nhóm dải chữ cái tự cân, lọc Active và Inactive.
+* Dải đỏ nhắc ở trang tutor khi còn buổi chờ; banner tutor đổi sang số buổi sắp tới khi xác nhận xong.
+* "Sắp tới" nổi bật ở lịch tutor và học viên. Lịch sử tutor 60 buổi mỗi lần tải, là tab riêng trên máy tính, nằm trong Tài khoản trên điện thoại.
+* Mọi dòng buổi có mã BK; trang quản trị và email admin liên kết tới đúng dòng Sheets.
+* Học viên có hai nút báo (lỗi tutor, lỗi học viên). Banner điện thoại: số buổi còn đặt được và số ngày còn lại.
+* Trang đăng ký cùng phong cách; khung chuyển khoản mới.
+
+### Test
+
+{{UNIT}} hàm thuần, {{SCEN}} kịch bản, {{INT}} tích hợp, {{UI}} giao diện, {{LOAD}} thử tải.
+
+### Việc của admin (đúng thứ tự, luật 38)
+
+1. Dán `dist/Code.gs` và `dist/Index.html`. `appsscript.json` không đổi.
+2. Lưu.
+3. Chạy menu 1. Menu sao lưu trước, thêm cột và tab AVATARS, bỏ tab REPORT_PAYROLL, đổi hạn 48 thành 72.
+4. Chạy menu 2.
+5. Triển khai phiên bản web mới.
+6. Sau đó: kiểm `BANK_NAME` ghi đủ "Ngân hàng Tiên Phong TPBank"; thử theo `docs/KIEM_TRA_STAGING_8_2_0.md`.
+
+### Giới hạn còn lại
+
+* Chưa thử trên Google thật.
+* Link mã BK trong email đã gửi có thể lệch dòng khi dòng bị dời.
+* File lưu trữ, bản sao lưu, file xuất vẫn giữ dữ liệu của user đã xoá.
+* Email marketing thiếu `body_en` gửi tutor cả tiếng Việt.
+* Học viên có buổi sắp tới vào thẳng Lịch của tôi; email tổng hợp không liệt kê lại buổi chờ tutor đã nằm ở việc cần xử lý.
+
+Số câu BACKLOG còn chờ: **111** (mục A 108, mục B 3).
 
 ## Bản 8.1.14: admin đổi lại kết quả đã có (24/12/2026)
 
