@@ -300,7 +300,7 @@ module.exports = function (t) {
     c.api.clearDbCache_();
     job(c, '2026-10-13 12:05'); job(c, '2026-10-13 21:05');
     assert.strictEqual(digests(c).length, 1, 'đặt buổi và buổi mới xong là việc thường');
-    job(c, '2026-10-14 21:05');
+    job(c, '2026-10-14 20:00'); job(c, '2026-10-14 21:05');   // 8.2.0: quá mốc nhắc đi vào email bằng sự kiện RESULT_OVERDUE, không còn là việc chờ
     assert.ok(digests(c).length === 2 && digests(c)[1].htmlBody.indexOf(b.bookingId) !== -1, 'quá hạn chọn kết quả: có trong email');
     // Soát F10: sửa CONFIG thì email nêu tên khoá.
     c.at('2026-10-15 09:00'); api.logMenu_({ user: { getEmail: () => ADMIN } }, 'SHEET_EDIT', 'CONFIG', 'COMP_DAYS_PER_SESSION', 'B2 (value): "1" → "2"');
@@ -353,7 +353,8 @@ module.exports = function (t) {
     [a.bookingId, b.bookingId, d.bookingId].forEach(id => assert.ok(h.indexOf('#gid=BOOKINGS&amp;range=A' + rowOf(id) + '">' + id + '</a>') !== -1, 'link đúng dòng hiện tại của ' + id));
     assert.ok(h.indexOf('BK777777 (không còn trong bảng)') !== -1);
     assert.ok(/#gid=NOTIFICATIONS&amp;range=A\d+">N\d{7}</.test(h), 'sự kiện không có mã nào thì link tới chính thông báo');
-    ['Buổi kỹ thuật chưa xác định lỗi', 'Buổi kẹt ở Chờ đổi tutor', 'Buổi đã xong, tutor chưa chọn kết quả'].forEach(x => assert.ok(h.indexOf(x) !== -1, 'thiếu việc: ' + x));
+    ['Buổi kỹ thuật chưa xác định lỗi', 'Buổi kẹt ở Chờ đổi tutor'].forEach(x => assert.ok(h.indexOf(x) !== -1, 'thiếu việc: ' + x));
+    assert.ok(h.indexOf('Buổi đã xong, tutor chưa chọn kết quả') === -1, '8.2.0: buổi chờ tutor không phải việc của admin');
     assert.ok(h.indexOf('Việc cần xử lý') < h.indexOf('Số liệu') && h.indexOf('lỗi không mã') < h.indexOf('Số liệu'), 'thứ tự: việc, số liệu, sự kiện');
   });
 
@@ -486,7 +487,7 @@ module.exports = function (t) {
       ['-', "AM 12<21'", "AM 12<21'", 'PM* 21<12', '-', "AM* 12<12'", '-', "PM* 21<21'"]);
     const now = new Date(2026, 9, 12, 12, 5), rows = [], tasks = [];
     for (let i = 0; i < 300; i++) rows.push({ notif_id: 'N' + (1000000 + i), time: new Date(2026, 9, 12, 8), level: i === 299 ? 'CRITICAL' : 'INFO', event: 'ADMIN_CANCELLED', message: 'sự kiện ' + i + ';', entity_id: '' });
-    for (let i = 0; i < 4000; i++) tasks.push({ kind: 'WAITING', codes: ['BK' + (100000 + i), 'T001', 'S003'], vi: 'buổi ' + i });
+    for (let i = 0; i < 4000; i++) tasks.push({ kind: 'NOT_COMPLETED', codes: ['BK' + (100000 + i), 'T001', 'S003'], vi: 'buổi ' + i });
     const out = api.digestCompose_({ window: '', tasks, rows, other: '', url: () => '', now }, 60000);
     assert.ok(Buffer.byteLength(out.summary + out.table, 'utf8') <= 60000);
     assert.ok(/4000 việc: /.test(out.summary), 'vẫn đếm đủ việc');

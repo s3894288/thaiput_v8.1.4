@@ -381,8 +381,11 @@ module.exports = function (t) {
     assert.ok(kinds.indexOf('REGISTRATION:normal') !== -1 && h.tasks.some(x => x.kind === 'TECH' && x.deadlineKind === 'tech') && h.tasks.some(x => x.kind === 'NOT_COMPLETED') && h.tasks.filter(x => x.kind === 'TUTOR_CANCEL').length === 2, kinds.join());
     const rank = { overdue: 0, today: 1, normal: 2 };
     h.tasks.reduce((prev, x) => { assert.ok(rank[x.urgency] >= prev, 'xếp theo độ gấp: ' + kinds.join()); return rank[x.urgency]; }, 0);
-    const w = h.tasks.find(x => x.kind === 'WAITING' && x.id === c.ids.w);
-    assert.ok(w && w.urgency === 'overdue' && w.deadlineKind === 'result' && /^\d\d\/\d\d\/2026 \d\d:\d\d$/.test(w.deadline) && /#gid=[^&]+&range=A\d+$/.test(w.link), JSON.stringify(w));
+    // 8.2.0: buổi chờ tutor chọn kết quả không phải việc của admin (vẫn ở ô và danh sách "Chờ tutor xác nhận", còn thao tác được).
+    assert.ok(!h.tasks.some(x => x.id === c.ids.w) && h.counts.waitingResult >= 1, kinds.join());
+    const w = api.apiAdminLessons(admin, 'waiting').data.items.find(x => x.id === c.ids.w);
+    assert.ok(w && w.needs && w.overdue && w.hoursLeft >= 0 && typeof w.urgent === 'boolean' && /#gid=[^&]+&range=A\d+$/.test(w.bookingLink), JSON.stringify(w));
+    assert.strictEqual(Object.values(h.taskKinds).reduce((s, n) => s + n, 0), h.taskTotal, 'các ô cộng lại đúng số việc');
     const cancel = h.tasks.find(x => x.id === c.ids.av);
     assert.strictEqual(cancel.deadline, '16/10/2026 16:00', 'hạn = giờ học trừ TUTOR_CANCEL_DECIDE_BEFORE_HOURS');
     assert.strictEqual(api.adminUrgency_(0, 5), 'normal'); assert.strictEqual(api.adminUrgency_(5, 5), 'overdue'); assert.strictEqual(api.adminUrgency_(5 + 86400000, 5), 'today'); assert.strictEqual(api.adminUrgency_(6 + 86400000, 5), 'normal');

@@ -47,24 +47,22 @@ function adminOverviewTasks_(now, byId) {
       t.bookingId = bk ? bk.booking_id : ''; t.bookingLink = bk ? link('BOOKINGS', bk._row) : ''; t.tutor = name(r.tutor_id); t.student = bk ? name(bk.student_id) : '';
       if (k === 'TUTOR_CANCEL') { deadline = new Date(slotStart_(r.date, r.slot).getTime() - Number(cfg_('TUTOR_CANCEL_DECIDE_BEFORE_HOURS')) * 3600000); why = 'auto_reject'; }
       else if (k === 'STUCK') { deadline = slotStart_(r.date, r.slot); why = 'lesson'; }
-      else if (k === 'WAITING') { var d = resultDeadlineInfo_(r, now); deadline = d ? d.expireAt : null; why = 'result'; since = slotEnd_(r.date, r.slot); }
       else if (k === 'TECH') { var from = r.result_at ? new Date(r.result_at) : slotEnd_(r.date, r.slot); deadline = new Date(from.getTime() + Number(cfg_('TECH_DECIDE_HOURS')) * 3600000); why = 'tech'; }
     }
     var dl = deadline && !isNaN(deadline.getTime()) ? deadline.getTime() : 0;
     t.deadline = dl ? fmtDateTime_(deadline) : ''; t.deadlineKind = dl ? why : '';
     t.since = since && !isNaN(since.getTime()) ? fmtDateTime_(since) : '';
-    // Buổi đã xong mà chưa có kết quả quá RESULT_NOTICE_AFTER_HOURS cũng là quá hạn (cùng mốc "QUÁ HẠN" của email tổng hợp).
-    var late = k === 'WAITING' && since && nowMs - since.getTime() >= Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) * 3600000;
-    t.urgency = late ? 'overdue' : adminUrgency_(dl, nowMs);
+    t.urgency = adminUrgency_(dl, nowMs);
     t._dl = dl || 8.64e15; t._k = order.indexOf(k);
     tasks.push(t);
   });
   var rank = { overdue: 0, today: 1, normal: 2 };
   tasks.sort(function (a, b) { return rank[a.urgency] - rank[b.urgency] || a._dl - b._dl || a._k - b._k || String(a.id).localeCompare(String(b.id)); });
-  var total = tasks.length;
+  var total = tasks.length, kinds = {};
+  tasks.forEach(function (t) { kinds[t.kind] = (kinds[t.kind] || 0) + 1; });   // đếm trước khi cắt: các ô của khung lớn cộng lại đúng bằng total
   tasks = tasks.slice(0, ADMIN_TASK_LIMIT_);
   tasks.forEach(function (t) { delete t._dl; delete t._k; });
-  return { tasks: tasks, total: total, unreadOther: unread };
+  return { tasks: tasks, total: total, kinds: kinds, unreadOther: unread };
 }
 
 /** Buổi hôm nay theo giờ, kèm giai đoạn: upcoming (sắp tới), live (đang học), done (đã có kết quả), waiting (xong, chưa có kết quả). */

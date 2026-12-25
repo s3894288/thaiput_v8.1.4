@@ -127,6 +127,40 @@ module.exports = (t, helpers) => {
     p.clean();
   });
 
+  t('U134', 'Vòng soát T5: ô học viên ghi số buổi còn và số ngày; còn mấy giờ thay cho "Quá hạn", đỏ trong 24 giờ cuối; lưới giờ máy tính thu gọn, có nút hiện đủ', async () => {
+    const c = mk('2026-10-14 20:10');
+    c.at('2026-10-12 10:00'); c.book('S003', [['2026-10-13', '19:00']]); c.at('2026-10-14 20:10');
+    // T900 chỉ dạy 19:00 đến 20:00.
+    c.putRows('USERS', [{ user_id: 'S900', role: 'STUDENT', name: 'Ngô Thử', email: 's900@x.test', status: 'ACTIVE' }, { user_id: 'T900', role: 'TUTOR', name: 'Thử Giờ', email: 't900@x.test', status: 'ACTIVE' }]);
+    c.putRows('AVAILABILITY', [{ avail_id: 'AV900900', tutor_id: 'T900', date: new Date(2026, 9, 17), slot: '19:00', status: 'OPEN' }, { avail_id: 'AV900901', tutor_id: 'T900', date: new Date(2026, 9, 17), slot: '20:00', status: 'OPEN' }]);
+    c.putRows('STUDENT_PACKAGES', [{ sp_id: 'SP90000', student_id: 'S900', package_code: 'PASS_1M', status: 'ACTIVE', sessions_total: 20,
+      start_date: new Date(2026, 9, 10), end_date: new Date(2026, 10, 9), start_source: 'FIXED', purchased_at: new Date(2026, 9, 10) }]);
+    c.api.clearDbCache_();
+    const p = await openAdmin(c, true);
+    p.click('.tab[data-tab="students"]'); await p.flush(60);
+    assert.strictEqual(p.text('.ptile[data-person="S900"] .left'), 'Còn 20 buổi · 26 ngày');
+    const waiting = async () => {
+      p.click('.tab[data-tab="overview"]'); await p.flush(60);
+      p.click('.kpi[data-kpi="lessons:waiting"]'); await p.flush(60);
+      return p.$('#tab-body .lesson');
+    };
+    let row = await waiting();
+    assert.ok(/Còn 48 giờ/.test(row.textContent) && !/Quá hạn/.test(row.textContent) && !row.classList.contains('is-overdue') && !row.querySelector('.pill.bad'), row.textContent);
+    c.at('2026-10-15 20:10');
+    row = await waiting();
+    assert.ok(/Còn 24 giờ/.test(row.textContent) && row.classList.contains('is-overdue') && row.querySelector('.pill.bad'), row.textContent);
+    p.click('.tab[data-tab="tutors"]'); await p.flush(60);
+    p.click('[data-person="T900"]'); await p.flush(80);
+    const hidden = () => p.$$('#tslots [data-tskey][hidden]').length;
+    const open = () => p.$$('#tslots details.day[open]').length;
+    assert.ok(hidden() > 0 && open() < 7, 'thu gọn: ' + hidden() + ' ô ẩn, ' + open() + ' ngày mở');
+    p.click('#ts-all'); await p.flush();
+    assert.ok(hidden() === 0 && open() === 7 && p.$('#ts-all').getAttribute('aria-pressed') === 'true');
+    p.click('#ts-all'); await p.flush();
+    assert.ok(hidden() > 0);
+    p.clean();
+  });
+
   t('U133', 'Tab Báo cáo: xuất dữ liệu thô tháng đang chọn, hiện liên kết file; không còn REPORT_PAYROLL', async () => {
     const c = mk('2026-10-14 20:10'), p = await openAdmin(c, true);
     p.click('.tab[data-tab="report"]'); await p.flush(80);

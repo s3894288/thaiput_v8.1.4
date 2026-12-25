@@ -154,7 +154,7 @@ function apiAdminHome(token) {
     };
     var byId = usersById_(), todo = adminOverviewTasks_(now, byId);
     return { ok: true, data: { me: { id: u.user_id, avatarAt: avatarAt_(byId[u.user_id]), name: u.name, email: u.email, lang: userLang_(u) }, now: fmtDateTime_(now), today: dateKey_(now), unread: unread, counts: counts,
-      tasks: todo.tasks, taskTotal: todo.total, unreadOther: todo.unreadOther, timeline: adminTodayTimeline_(bks, now, byId),
+      tasks: todo.tasks, taskTotal: todo.total, taskKinds: todo.kinds, unreadOther: todo.unreadOther, timeline: adminTodayTimeline_(bks, now, byId),
       sheetUrl: rowLink_('NOTIFICATIONS'), links: { registrations: rowLink_('REGISTRATIONS'), availability: rowLink_('AVAILABILITY'), bookings: rowLink_('BOOKINGS') },
       feed: adminNotifications_(ADMIN_FEED_FIRST_), feedQuery: ADMIN_FEED_FIRST_, content: adminContent_(), logDays: activityKeepDays_() } };
   });
@@ -247,10 +247,12 @@ function adminBookingView_(b, usersById, link) {
   var s = usersById[b.student_id] || {}, t = usersById[b.tutor_id] || {}, now = getNow_();
   // Chunk 5J: quá hạn chọn kết quả thì trang quản trị tô đỏ (overdue) và ghi giờ sẽ thành Không hoàn thành.
   var dli = b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now ? resultDeadlineInfo_(b, now) : null;
+  // 8.2.0: trước hạn thì chưa phải quá hạn: trang ghi còn mấy giờ, tô đỏ khi vào khoảng nhắc lần cuối (mặc định 24 giờ cuối).
+  var left = dli ? Math.max(0, Math.ceil((dli.expireAt - now) / 3600000)) : null;
   return { id: b.booking_id, bookingLink: link('BOOKINGS', b._row), date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
     // 8.2.0: nhãn riêng của admin (ad.st.DISPUTED, ad.st.AUTO_DONE) và điều hai bên đã nói.
     disputed: b.dispute === DISPUTE.OPEN, autoDone: isAutoDone_(b), studentReport: b.student_report || '', tutorClaim: b.tutor_claim || '',
-    overdue: !!(dli && dli.overdue), expireAt: dli ? fmtDateTime_(dli.expireAt) : '',
+    overdue: !!(dli && dli.overdue), expireAt: dli ? fmtDateTime_(dli.expireAt) : '', hoursLeft: left, urgent: !!(dli && dli.overdue) && left <= (Number(cfg_('RESULT_LAST_CALL_HOURS')) || 24),
     student: { id: b.student_id, name: s.name || b.student_id, avatarAt: avatarAt_(s) }, tutor: { id: b.tutor_id, name: t.name || b.tutor_id, avatarAt: avatarAt_(t) },
     meetLink: b.meet_link || '', past: slotStart_(b.date, b.slot) <= now,
     // Buổi đã bắt đầu không huỷ trên web (huỷ sẽ gửi thư huỷ và mất lương tutor); xử lý ở cột admin_action của BOOKINGS.

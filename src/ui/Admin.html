@@ -17,6 +17,7 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 /* Tổng quan */
 .admin .kpis { display: flex; flex-direction: column; gap: var(--s4); }
 .admin .ov-hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; }
+.admin .ov-hero.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .admin .ov-hero .lead { grid-column: 1 / -1; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); padding: 18px 20px; background: var(--yellow); border-bottom: var(--edge); }
 .admin .lead .eyebrow { color: var(--ink); }
 .admin .lead h3 { font-size: 24px; font-weight: 800; max-width: 15ch; }
@@ -47,8 +48,7 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 .admin .timeline .item { flex-wrap: wrap; gap: var(--s2) var(--s3); padding-block: 10px; }
 .admin .timeline .t { width: 42px; font-weight: 800; }
 .admin .timeline .grow { flex: 1 1 130px; }
-.admin .timeline .pill, .admin .timeline .btn { margin-left: auto; }
-.admin .timeline .pill + .btn { margin-left: 0; }
+.admin .timeline .pill { margin-left: auto; }
 .admin .avpair { display: flex; flex: none; }
 .admin .avpair .av + .av { margin-left: -8px; }
 .admin .tl-open { display: block; min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink); font: 700 14.5px var(--font); text-align: left; cursor: pointer; }
@@ -112,10 +112,12 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 .admin .pranges section:first-child .range { margin-top: var(--s2); }
 .admin .ptile { font: inherit; color: var(--ink); cursor: pointer; }
 .admin .ptile .left { display: block; font-weight: 700; color: var(--ink-2); }
+.admin .ptile .left i { font-style: normal; }
 .admin .ptile .pill { margin-top: 2px; font-size: 11px; }
 /* Danh sách buổi, trang một người */
 .admin .lesson { flex-wrap: wrap; }
 .admin .lesson .grow { flex: 1 1 170px; }
+.admin .ts-all { align-self: flex-start; }
 .admin .lmeta { margin-top: 4px; }
 .admin .lesson.is-overdue { box-shadow: inset 4px 0 0 var(--bad); }
 .admin .phead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s4); }
@@ -156,10 +158,15 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
 .admin .pline + .pline { border-top: 1px solid var(--line); }
 @media (max-width: 599px) {
   .admin .ov-hero .go { font-size: 11.5px; }
+  .admin .ov-hero.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin .ov-hero.four .kpi.q:nth-child(4) { border-left: 0; }
+  .admin .ov-hero.four .kpi.q:nth-child(n+4) { border-top: var(--edge); }
   body[data-page=admin] .tab { padding-inline: 0; font-size: 10.5px; letter-spacing: -.02em; }
   body[data-page=admin] .tab .long { display: none; }
   .admin .task .acts { flex-basis: 100%; }
   .admin .ptile .pill { padding-inline: 6px; }
+  .admin .ptile .left span { display: block; }
+  .admin .ptile .left i { display: none; }
   .admin .ptile:not(.off) .pill .ic { display: none; }
   .admin .seg { flex-wrap: wrap; overflow: visible; border-radius: var(--r-lg); }
   .admin .figs .stat { flex-direction: row; align-items: center; }
@@ -180,6 +187,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
 }
 @media (min-width: 1100px) {
   .admin .ov-hero { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); }
+  .admin .ov-hero.four { grid-template-columns: minmax(0, 1.2fr) repeat(4, minmax(0, 1fr)); }
   .admin .ov-hero .lead { grid-column: auto; border-bottom: 0; border-right: var(--edge); }
   .admin .ov-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
   .admin .pcols { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
@@ -268,7 +276,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     TECH_ISSUE: ['bad', 'wifi'], NOT_COMPLETED: ['bad', 'warn'], DISPUTED: ['info', 'flag'], AUTO_DONE: ['warn', 'alarm'] };
   function statusPill(b) {
     var code = b.disputed ? 'DISPUTED' : b.autoDone ? 'AUTO_DONE' : b.status;
-    if (!b.disputed && b.overdue) return T.pill('bad', L('st.overdue'), 'alarm');
+    if (!b.disputed && b.overdue) return T.pill(b.urgent ? 'bad' : 'warn', L('st.hours_left', { n: b.hoursLeft }), b.urgent ? 'alarm' : 'hourglass');
     if (!b.disputed && b.awaiting) return T.pill('warn', L('st.awaiting'), 'hourglass');
     var x = TONES[code] || ['muted', 'xc'];
     return T.pill(x[0], has('ad.st.' + code) ? L('st.' + code) : code, x[1]);
@@ -325,13 +333,16 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function disputes() { return (st.home.tasks || []).filter(function (t) { return t.kind === 'DISPUTE'; }); }
   function monthDone() { var s = st.stats[st.range]; return s && s.data ? s.data.month.done : '…'; }
   function kpis(u, c, l) {
-    var h = st.home, total = h.taskTotal || 0, first = (h.tasks || [])[0], d = disputes();
+    var h = st.home, total = h.taskTotal || 0, first = (h.tasks || [])[0], d = disputes(), k = h.taskKinds || {};
+    var regs = k.REGISTRATION || 0, cancels = k.TUTOR_CANCEL || 0, under = k.DISPUTE || 0, other = total - regs - cancels - under;
     var go = !first ? '' : first.kind === 'REGISTRATION' ? extLink(first.link, L('hero_first'), 'btn-dark') :
       '<button class="btn btn-dark btn-sm" type="button" data-act="' + (first.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(first.id) + '">' + T.esc(L('hero_first')) + T.icon('arrow', 'ic-sm') + '</button>';
-    return '<section class="comic ov-hero"><div class="lead"><span class="thai" aria-hidden="true">ส</span><p class="eyebrow">' + T.esc(L('hero_eyebrow')) + '</p><h3>' + T.esc(total ? L('hero_title', { n: total }) : L('hero_none')) + '</h3>' + go + '</div>' +
-      kpi('regs', c.pendingRegistrations, { tone: '', icon: 'inbox', href: l.registrations || '-', go: L('hero_regs') }) +
-      kpi('tutor_cancels', c.pendingTutorCancels, { tone: 'warn', icon: 'cal', href: l.availability || '-', go: L('hero_cancels') }) +
-      kpi('dispute', d.length, { tone: 'info', icon: 'flag', act: d.length ? 'dispute' : 'feed:', label: L('task.DISPUTE'), go: d.length ? L('do.WAITING') : '' }) + '</section>' +
+    return '<section class="comic ov-hero' + (other ? ' four' : '') + '"><div class="lead"><span class="thai" aria-hidden="true">ส</span><p class="eyebrow">' + T.esc(L('hero_eyebrow')) + '</p><h3>' + T.esc(total ? L('hero_title', { n: total }) : L('hero_none')) + '</h3>' + go + '</div>' +
+      kpi('regs', regs, { tone: '', icon: 'inbox', href: l.registrations || '-', go: L('hero_regs') }) +
+      kpi('tutor_cancels', cancels, { tone: 'warn', icon: 'cal', href: l.availability || '-', go: L('hero_cancels') }) +
+      kpi('dispute', under, { tone: 'info', icon: 'flag', act: d.length ? 'dispute' : 'feed:', label: L('task.DISPUTE'), go: d.length ? L('do.WAITING') : '' }) +
+      // Buổi kẹt, buổi kỹ thuật chưa chọn lỗi, buổi Không hoàn thành kiểu cũ: ô thứ tư, chỉ hiện khi có, để các ô cộng lại đúng số việc.
+      (other ? kpi('other', other, { tone: 'bad', icon: 'warn', act: 'todo', go: L('hero_other') }) : '') + '</section>' +
       '<div class="ov-stats">' + kpi('today', c.lessonsToday, { stat: 1, tone: '', icon: 'cal', act: 'lessons:today' }) +
       kpi('waiting', c.waitingResult, { stat: 1, tone: 'warn', icon: 'hourglass', act: 'lessons:waiting' }) +
       kpi('critical', u.CRITICAL, { stat: 1, tone: 'bad', icon: 'warn', act: 'feed:CRITICAL' }) +
@@ -352,6 +363,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         if (a[0] === 'feed') { goFeed(root, { unread: !!a[1], level: a[1] }); focusOn(root, '[data-fl="' + a[1] + '"]'); }
         else if (a[0] === 'lessons') openLessons(root, a[1]);
         else if (a[0] === 'report') goReport(root, String(todayKey()).slice(0, 7));
+        else if (a[0] === 'todo') { var list = T.$('#ov-todo', root); if (list.scrollIntoView) list.scrollIntoView({ block: 'start' }); }
         else if (a[0] === 'dispute') openAction(root, 'booking', disputes()[0].id, function () { refreshHome(root); });
         else T.toast(L('no_sheet_link'));
       };
@@ -440,7 +452,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       // Việc, buổi hôm nay hay số đã đổi (vừa huỷ, vừa xử lý) thì biểu đồ và số tháng cũng tải lại.
       var sig = function (d) { return JSON.stringify([d.counts, d.tasks, d.timeline, d.today]); };
       if (sig(st.home) !== sig(r.data)) st.stats = {};
-      ['counts', 'unread', 'tasks', 'taskTotal', 'unreadOther', 'timeline', 'now', 'today'].forEach(function (k) { st.home[k] = r.data[k]; });
+      ['counts', 'unread', 'tasks', 'taskTotal', 'taskKinds', 'unreadOther', 'timeline', 'now', 'today'].forEach(function (k) { st.home[k] = r.data[k]; });
       paintCounts(root);
       if (st.tab === 'overview' && !st.view) paintOverview(root);
     }).catch(function () { });
@@ -460,7 +472,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     if (t.since) out.push(L('since', { t: t.since.slice(0, 5) + ' ' + t.since.slice(-5) }));
     return out.join(' · ');
   }
-  var TASK_ICONS = { DISPUTE: ['info', 'flag'], TUTOR_CANCEL: ['warn', 'cal'], REGISTRATION: ['', 'inbox'], STUCK: ['warn', 'refresh'], TECH: ['bad', 'wifi'], WAITING: ['warn', 'hourglass'], NOT_COMPLETED: ['bad', 'warn'] };
+  var TASK_ICONS = { DISPUTE: ['info', 'flag'], TUTOR_CANCEL: ['warn', 'cal'], REGISTRATION: ['', 'inbox'], STUCK: ['warn', 'refresh'], TECH: ['bad', 'wifi'], NOT_COMPLETED: ['bad', 'warn'] };
   function taskCard(t) {
     var cls = TASK_URGENCY[t.urgency] || '', x = TASK_ICONS[t.kind] || ['', 'info'], booked = t.kind !== 'REGISTRATION' && t.bookingId;
     var btns = t.kind === 'REGISTRATION' ? extLink(t.link, L('do.REGISTRATION'), 'btn-line') :
@@ -490,10 +502,9 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     return cardHead('h-today', L('lessons_today', { n: items.length }), null, items.length ? '<button class="btn btn-text btn-sm" type="button" id="today-all">' + T.esc(L('see_all')) + '</button>' : '') +
       (items.length ? '<ol class="timeline list">' + items.map(function (b) {
         var x = PHASE_PILL[b.phase];
-        var pill = b.phase === 'done' || b.disputed ? statusPill(b) : b.overdue ? T.pill('bad', L('st.overdue'), 'alarm') : T.pill(x[0], L('phase.' + b.phase), x[1]);
-        return '<li class="item p-' + b.phase + (b.overdue ? ' p-overdue' : '') + '"><b class="t">' + T.esc(b.slot) + '</b><span class="avpair">' + T.avatar(b.student, 'sm') + T.avatar(b.tutor, 'sm') + '</span>' +
-          '<div class="grow"><button type="button" class="tl-open" data-booking="' + T.esc(b.id) + '">' + T.esc(b.student.name) + '</button><small>' + T.esc(L('with_tutor', { name: b.tutor.name })) + ' · ' + T.code(b.id, b.bookingLink) + '</small></div>' + pill +
-          (b.phase === 'waiting' && b.actions ? '<button class="btn btn-line btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('do.WAITING')) + '</button>' : '') + '</li>';
+        var pill = b.phase === 'done' || b.disputed || b.overdue ? statusPill(b) : T.pill(x[0], L('phase.' + b.phase), x[1]);
+        return '<li class="item p-' + b.phase + (b.urgent ? ' p-overdue' : '') + '"><b class="t">' + T.esc(b.slot) + '</b><span class="avpair">' + T.avatar(b.student, 'sm') + T.avatar(b.tutor, 'sm') + '</span>' +
+          '<div class="grow"><button type="button" class="tl-open" data-booking="' + T.esc(b.id) + '">' + T.esc(b.student.name) + '</button><small>' + T.esc(L('with_tutor', { name: b.tutor.name })) + ' · ' + T.code(b.id, b.bookingLink) + '</small></div>' + pill + '</li>';
       }).join('') + '</ol>' : T.empty(L('today_none'), 'cal'));
   }
   function paintOverview(root) {
@@ -1039,11 +1050,14 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     if (st.tab === 'tutors') sub = off ? line('lock', 'Inactive') : p.upcoming ? line('cal', L('tile_up', { n: p.upcoming })) : line('', L('tile_none'));
     else {
       var k = p.pkg, days = p.daysLeft;
-      // Gói theo ngày: chỉ còn số ngày (tên gói đã ở dòng dưới).
-      var left = !k ? L('no_pkg') : k.status === 'EXPIRED' || k.left === 0 ? L('tile_used_up') : k.left === null || k.left === undefined ? (days === null || days === undefined ? '' : L('days_n', { n: days })) :
-        L(k.status === 'ACTIVE' ? 'tile_left' : 'tile_sessions', { n: k.left }) + (days === null || days === undefined ? '' : ' · ' + L('days_n', { n: days }));
+      // Gói có số buổi: ghi số còn lại; gói có ngày hết hạn (đang dùng): ghi số ngày còn lại.
+      var parts = [];
+      if (k && typeof k.left === 'number') parts.push(k.left === 0 ? L('tile_used_up') : L(k.status === 'ACTIVE' || k.status === 'EXPIRED' ? 'tile_left' : 'tile_sessions', { n: k.left }));
+      if (typeof days === 'number') parts.push(L('days_n', { n: days }));
+      // Mỗi phần một span: điện thoại xếp hai dòng (CSS), không ngắt giữa số và chữ.
+      var left = (k ? parts : [L('no_pkg')]).map(function (x) { return '<span>' + T.esc(x) + '</span>'; }).join('<i> · </i>');
       tag = off ? T.pill('muted', 'Inactive', 'lock') : !k ? '' : p.low ? T.pill('warn', L('f_low'), 'hourglass') : k.status !== 'ACTIVE' ? T.pill(k.status === 'EXPIRED' ? 'muted' : 'info', pkgStatus(k.status), k.status === 'EXPIRED' ? 'xc' : 'clock') : '<small>' + T.esc(pkgName(k)) + '</small>';
-      sub = (left ? '<small class="left">' + T.esc(left) + '</small>' : '') + tag;
+      sub = (left ? '<small class="left">' + left + '</small>' : '') + tag;
     }
     return '<button type="button" class="ptile' + (off ? ' off' : '') + '" data-person="' + T.esc(p.id) + '">' + (st.tab === 'tutors' && p.toConfirm ? '<span class="badge">' + p.toConfirm + '</span>' : '') +
       T.avatar(p) + '<b>' + T.esc(p.name) + '</b>' + sub + '</button>';
@@ -1096,7 +1110,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   /** Một buổi trong danh sách: ô ngày, hai người, mã BK (liên kết tới dòng), trạng thái, việc làm được. */
   function bookingRow(b, withCancel) {
     var what = T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name;
-    return '<div class="item lesson' + (b.overdue ? ' is-overdue' : '') + '">' + T.dateBlock(b.date, b.slot, b.overdue ? 'urgent' : b.past ? 'past' : '') +
+    return '<div class="item lesson' + (b.urgent ? ' is-overdue' : '') + '">' + T.dateBlock(b.date, b.slot, b.urgent ? 'urgent' : b.past ? 'past' : '') +
       '<div class="grow"><b>' + T.esc(b.student.name) + ' · ' + T.esc(b.tutor.name) + '</b><div class="row lmeta">' + T.code(b.id, b.bookingLink) + statusPill(b) + '</div></div><div class="acts">' +
       '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(b.id) + '">' + T.esc(L('details_short')) + '</button>' +
       (b.needs ? '<button class="btn btn-line btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('act_btn')) + '</button>' : '') +
@@ -1180,7 +1194,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function slotLabel(key) { var p = key.split('|'); return T.day(p[0]) + ' ' + p[1]; }
   function drawSlots(body, p, v) {
     var box = T.$('#tslots', body); if (!box) return;
-    var s = v.slots || (v.slots = { res: null, loading: false, week: 0, dirty: {}, fail: [], map: {} });
+    var s = v.slots || (v.slots = { res: null, loading: false, week: 0, dirty: {}, fail: [], map: {}, all: false });
     var head = '<div class="sec-head"><h3>' + T.esc(L('slots_title')) + '</h3></div>';
     if (!s.res) {
       box.innerHTML = head + T.skeleton(2);
@@ -1199,20 +1213,25 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     if (s.week >= weeks.length) s.week = 0;
     var days = []; for (var i = 0; i < 7; i++) days.push(addKey(weeks[s.week], i));
     var legend = ['', ' on', ' booked', ' pending', ' blocked'];
+    // Máy tính: giờ tutor thường dùng = từ giờ sớm nhất tới giờ muộn nhất có mở, đặt, chờ hoặc khoá trong mọi tuần đã tải (kể cả ô vừa chọn).
+    var used = Object.keys(s.map).concat(Object.keys(s.dirty)).map(function (k) { return k.split('|')[1]; }).sort();
+    var short = T.wide() && !s.all, lo = used[0], hi = used[used.length - 1];
+    var cut = function (sl) { return short && used.length && (sl < lo || sl > hi); };
     box.innerHTML = head + '<p class="note">' + T.esc(L('slots_note')) + '</p>' + (d.active ? '' : alertBad(L('slots_inactive'))) +
       '<div class="row">' + weeks.map(function (w, i) { return '<button type="button" class="chip' + (i === s.week ? ' on' : '') + '" data-tsweek="' + i + '">' + T.esc(L('range', { from: T.ddmm(w), to: T.ddmm(addKey(w, 6)) })) + '</button>'; }).join('') + '</div>' +
       '<div class="legend">' + L('slots_legend').split('|').map(function (x, i) { return '<span class="chip' + (legend[i] || '') + '" aria-hidden="true">' + T.esc(x.trim()) + '</span>'; }).join('') + '</div>' +
       (s.fail.length ? '<div class="alert bad" id="ts-errors"><b>' + T.esc(L('slots_failed', { n: s.fail.length })) + '</b><ul style="margin:6px 0 0;padding-left:18px">' + s.fail.map(function (x) { return '<li>' + T.esc(slotLabel(x.date + '|' + x.slot)) + ': ' + T.esc(T.m(x) || x.reason) + (T.safeUrl(x.link) ? ' <a href="' + T.esc(T.safeUrl(x.link)) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
+      (T.wide() ? '<button type="button" class="btn btn-line btn-sm ts-all" id="ts-all" aria-pressed="' + !!s.all + '">' + T.esc(s.all ? L('slots_less') : L('slots_more')) + '</button>' : '') +
       '<div class="week-grid">' + days.map(function (k, i) {
         var past = k < today, far = k > d.last;
-        return '<details class="day"' + (!past && !far && (T.wide() || k === today || i === 0) ? ' open' : '') + '><summary><b>' + T.esc(T.dow(k, true)) + ' ' + T.ddmm(k) + '</b><span class="muted" style="font-size:.82rem" data-tscount="' + k + '"></span></summary><div class="slots">' +
+        return '<details class="day"' + (s.all && T.wide() || !past && (T.wide() || !far && (k === today || i === 0)) ? ' open' : '') + '><summary><b>' + T.esc(T.dow(k, true)) + ' ' + T.ddmm(k) + '</b><span class="muted" style="font-size:.82rem" data-tscount="' + k + '"></span></summary><div class="slots">' +
           d.slots.map(function (sl) {
             var dis = past || far || (k === today && sl <= hm) || !d.active;
-            return '<button type="button" class="chip" data-tskey="' + k + '|' + sl + '"' + (dis ? ' disabled' : '') + '>' + sl + '</button>';
+            return '<button type="button" class="chip" data-tskey="' + k + '|' + sl + '"' + (dis ? ' disabled' : '') + (cut(sl) ? ' hidden' : '') + '>' + sl + '</button>';
           }).join('') + '</div></details>';
       }).join('') + '</div>' +
       '<div class="actionbar" id="actionbar" hidden><div class="inner"><span id="ts-n"></span><button class="btn btn-primary btn-sm" type="button" id="ts-go">' + T.esc(L('slots_save')) + '</button></div></div>';
-    if (T.wide()) T.$$('details.day', box).forEach(function (x) { x.open = true; });
+    var all = T.$('#ts-all', box); if (all) all.onclick = function () { s.all = !s.all; drawSlots(body, p, v); focusOn(T.root(), '#ts-all'); };
     paintSlots(box, s);
     T.$$('[data-tsweek]', box).forEach(function (b) { b.onclick = function () { s.week = Number(b.getAttribute('data-tsweek')); drawSlots(body, p, v); }; });
     T.$$('[data-tskey]', box).forEach(function (c) { c.onclick = function () { tapSlot(box, s, c.getAttribute('data-tskey')); }; });

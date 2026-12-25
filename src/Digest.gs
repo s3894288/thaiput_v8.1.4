@@ -66,7 +66,7 @@ var DIGEST_GROUPS_ = [
 var DIGEST_TASK_EVENTS_ = { NEW_REGISTRATION: true, TUTOR_CANCEL_REQUEST: true, RESULT_OVERDUE: true, RESULT_TECH_ISSUE: true, REASSIGN_STUCK: true, RESULT_NOT_COMPLETED: true, DISPUTE_OPENED: true, STUDENT_APPEAL: true };
 
 /** Tab để xử lý từng loại việc (link khi danh sách việc phải rút gọn). */
-var DIGEST_TASK_TABS_ = { STUCK: 'BOOKINGS', TUTOR_CANCEL: 'AVAILABILITY', REGISTRATION: 'REGISTRATIONS', TECH: 'BOOKINGS', WAITING: 'BOOKINGS', NOT_COMPLETED: 'BOOKINGS', DISPUTE: 'BOOKINGS' };
+var DIGEST_TASK_TABS_ = { STUCK: 'BOOKINGS', TUTOR_CANCEL: 'AVAILABILITY', REGISTRATION: 'REGISTRATIONS', TECH: 'BOOKINGS', NOT_COMPLETED: 'BOOKINGS', DISPUTE: 'BOOKINGS' };
 
 /** Loại "việc" chỉ là thông báo chưa đọc: một mình không đủ để gửi email (D9). Mọi loại khác là việc chờ thật. */
 var DIGEST_UNREAD_KINDS_ = { CRITICAL: true, WARNING: true };
@@ -79,7 +79,6 @@ var DIGEST_TASKS_ = {
   TUTOR_CANCEL: 'Tutor xin huỷ, chờ quyết định',
   REGISTRATION: 'Đăng ký chờ duyệt',
   TECH: 'Buổi kỹ thuật chưa xác định lỗi (đang tạm tính lỗi tutor: không lương)',
-  WAITING: 'Buổi đã xong, tutor chưa chọn kết quả',
   NOT_COMPLETED: 'Buổi Không hoàn thành chưa xử lý (không tính lương)',
   WARNING: 'Thông báo Cần xử lý chưa đọc'
 };
@@ -212,7 +211,7 @@ function adminPendingTasks_(now) {
   table_('USERS').all().forEach(function (u) { names[u.user_id] = u.name; });
   var who = function (id) { return names[id] || id; };
   // ref: dữ liệu có cấu trúc của việc đó (trang Tổng quan quản trị dùng, AdminWeb.gs). late: đã quá hạn (email dùng).
-  var add = function (kind, codes, vi, ref, late) { codes.forEach(function (c) { if (/^(BK|R|AV)/.test(c)) covered[c] = true; }); out.push({ kind: kind, codes: codes, vi: vi, ref: ref, late: !!late }); };
+  var add = function (kind, codes, vi, ref) { codes.forEach(function (c) { if (/^(BK|R|AV)/.test(c)) covered[c] = true; }); out.push({ kind: kind, codes: codes, vi: vi, ref: ref }); };
 
   table_('REGISTRATIONS').all().forEach(function (r) {
     if (r.processed_at || !r.reg_id) return;
@@ -223,16 +222,17 @@ function adminPendingTasks_(now) {
     var b = bookingAtSlot_(a.tutor_id, a.date, a.slot);
     add('TUTOR_CANCEL', [a.avail_id, a.tutor_id].concat(b ? [b.booking_id, b.student_id] : []), who(a.tutor_id) + ' · ' + fmtDayVi_(a.date) + ' ' + a.slot + (b ? ' · học viên ' + who(b.student_id) : ' · chưa có học viên'), { tab: 'AVAILABILITY', row: a, booking: b });
   });
-  var notice = Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) * 3600000, oldest = addDays_(toMidnight_(now), -ADMIN_NOT_COMPLETED_DAYS_);
+  var oldest = addDays_(toMidnight_(now), -ADMIN_NOT_COMPLETED_DAYS_);
   table_('BOOKINGS').all().forEach(function (b) {
     if (!(b.date instanceof Date)) return;
-    var st = b.status, kind = '', extra = '';
+    var st = b.status, kind = '';
     if (b.dispute === DISPUTE.OPEN) kind = 'DISPUTE';
     else if (st === BOOKING_STATUS.PENDING_REASSIGN) kind = 'STUCK';
     else if (st === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at) kind = 'TECH';
     else if (st === BOOKING_STATUS.NOT_COMPLETED && b.date >= oldest && !adminHandled_(b)) kind = 'NOT_COMPLETED';
-    else if (st === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) <= now) { kind = 'WAITING'; if (now.getTime() - slotEnd_(b.date, b.slot).getTime() >= notice) extra = ' · QUÁ HẠN'; }
-    if (kind) add(kind, [b.booking_id, b.tutor_id, b.student_id], fmtDayVi_(b.date) + ' ' + b.slot + ' · ' + who(b.tutor_id) + ' · ' + who(b.student_id) + extra, { tab: 'BOOKINGS', row: b }, !!extra);
+    // 8.2.0: buổi chờ tutor chọn kết quả không phải việc của admin; chỉ ghi nhận mã để thông báo quá hạn của buổi đó không bị đếm thành việc.
+    else if (st === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) <= now) covered[b.booking_id] = true;
+    if (kind) add(kind, [b.booking_id, b.tutor_id, b.student_id], fmtDayVi_(b.date) + ' ' + b.slot + ' · ' + who(b.tutor_id) + ' · ' + who(b.student_id), { tab: 'BOOKINGS', row: b });
   });
   liveNotices_().forEach(function (n) {
     if (isRead_(n) || (n.level !== NOTIFY_LEVEL.CRITICAL && n.level !== NOTIFY_LEVEL.WARNING)) return;
@@ -290,7 +290,7 @@ function digestEventHtml_(n, url, look, repeat) {
 /** Một việc chờ (không phải thông báo): một dòng, mã buổi nếu có, không thì mã đầu tiên. */
 function digestTaskLine_(x, url) {
   var code = x.codes.filter(function (c) { return /^BK/.test(c); })[0] || x.codes[0];
-  return digestLine_(x.late || x.kind === 'STUCK' ? 'CRITICAL' : 'WARNING', DIGEST_TASKS_[x.kind], [x.vi], code ? digestLinks_([code], url) : '');
+  return digestLine_(x.kind === 'STUCK' ? 'CRITICAL' : 'WARNING', DIGEST_TASKS_[x.kind], [x.vi], code ? digestLinks_([code], url) : '');
 }
 
 /**
@@ -529,9 +529,9 @@ function digestInLock_(now, drained) {
   var cut = Math.max(from, Math.min(digestLogCutoff_(now, drained), end));
   var activity = digestActivity_(from, cut);
   var loud = main.length + activity.loud;
-  // Không có gì quan trọng: chỉ lượt cuối ngày nhắc việc chờ thật (D9). Thông báo chưa đọc và buổi mới xong chưa quá hạn không tính.
+  // Không có gì quan trọng: chỉ lượt cuối ngày nhắc việc chờ thật (D9). Thông báo chưa đọc không tính.
   var tasks = loud || slot.last ? adminPendingTasks_(now) : [];
-  if (!loud && !tasks.some(function (x) { return !DIGEST_UNREAD_KINDS_[x.kind] && !(x.kind === 'WAITING' && !x.late); })) { props.setProperty(doneKey, '1'); return 0; }
+  if (!loud && !tasks.some(function (x) { return !DIGEST_UNREAD_KINDS_[x.kind]; })) { props.setProperty(doneKey, '1'); return 0; }
 
   var other = digestStatsHtml_(now) +
     (activity.lines.length ? '<h3 style="margin:14px 0 8px;font-size:15px">Cảnh báo</h3>' + activity.lines.map(function (x) { return '<div style="margin:0 0 7px">• ' + x + '</div>'; }).join('') : '');
