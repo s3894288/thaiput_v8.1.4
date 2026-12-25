@@ -414,6 +414,15 @@ var RELEASE_NOTES_ = [
       { key: 'HIDE_BOOKINGS_AT', kind: 'ADDED', value: '500', vi: 'Tab BOOKINGS đủ chừng này dòng đang hiện thì ẩn bớt dòng đầu.', en: 'When BOOKINGS shows this many rows, the oldest are hidden.' },
       { key: 'HIDE_BOOKINGS_COUNT', kind: 'ADDED', value: '200', vi: 'Số dòng đầu của BOOKINGS ẩn mỗi lần.', en: 'BOOKINGS rows hidden each time.' }
     ],
+    // >>> T2
+    templates: [
+      { key: 'ADMIN_DIGEST', kind: 'CHANGED', vi: 'Email tổng hợp: tiêu đề theo nội dung, mỗi sự kiện một dòng, một nút mở trang quản trị.', en: 'Admin summary: subject follows the content, one line per event, one button to the admin page.' },
+      { key: 'ADMIN_NOTICE', kind: 'CHANGED', vi: 'Thư sự kiện cho admin có thêm nút mở trang quản trị; mã buổi là liên kết tới dòng BOOKINGS.', en: 'Admin event mail: a button to the admin page; lesson codes link to their BOOKINGS row.' },
+      { key: 'TUTOR_RESULT_LAST', kind: 'ADDED', vi: 'Mẫu nhắc tutor lần cuối trước hạn.', en: 'Last reminder before the result deadline.' },
+      { key: 'DISPUTE_RESULT_STUDENT', kind: 'ADDED', vi: 'Mẫu báo học viên kết quả xem xét.', en: 'Review result for the student.' },
+      { key: 'DISPUTE_RESULT_TUTOR', kind: 'ADDED', vi: 'Mẫu báo tutor kết quả xem xét.', en: 'Review result for the tutor.' }
+    ],
+    // <<< T2
     content: [
       { key: 'st.STUDENT_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới: Vắng học viên / Lỗi kỹ thuật học viên.', en: 'New label: Student absent / student technical issue.' },
       { key: 'st.TUTOR_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới: Vắng tutor / Lỗi kỹ thuật tutor.', en: 'New label: Tutor absent / tutor technical issue.' },

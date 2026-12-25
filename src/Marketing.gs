@@ -102,13 +102,15 @@ function marketingCheck_(row, forTest) {
 }
 
 function marketingCell_(row, c) { var v = String(row[c] === undefined || row[c] === null ? '' : row[c]); return v.trim() === '-' ? '' : v; }
-/** Dựng tiêu đề và thân email cho một người. Ngôn ngữ người đó đã chọn ở trên; chưa chọn: tutor tiếng Anh trước. */
+/** Dựng tiêu đề và thân email cho một người. Tutor chỉ tiếng Anh (D14); học viên hai thứ tiếng, thứ đã chọn ở trên. */
 function marketingRender_(row, u, testTag) {
   var role = u && u.role, page = role === 'TUTOR' ? 'tutor' : 'student';
   var vars = { name: (u && u.name) || '', portal_url: portalUrl_(page), renew_url: portalUrl_(role === 'TUTOR' ? 'tutor' : 'renew'), home_url: portalUrl_(''),
     zalo_url: cfg_('ADMIN_ZALO_URL'), site_url: cfg_('SCHOOL_SITE_URL') };
-  var pref = userLang_(u), enFirst = pref ? pref === 'en' : role === 'TUTOR';
-  var sVi = renderPlain_(marketingCell_(row, 'subject_vi'), vars, 'vi').trim(), sEn = renderPlain_(marketingCell_(row, 'subject_en'), vars, 'en').trim();
+  // Tutor: bỏ phần tiếng Việt khi chiến dịch có chữ tiếng Anh.
+  var enOnly = role === 'TUTOR' && marketingCell_(row, 'body_en') !== '', viOf = function (c) { return enOnly ? '' : marketingCell_(row, c); };
+  var enFirst = userLang_(u) === 'en';
+  var sVi = renderPlain_(viOf('subject_vi'), vars, 'vi').trim(), sEn = renderPlain_(marketingCell_(row, 'subject_en'), vars, 'en').trim();
   var subject = sVi && sEn ? (enFirst ? sEn + ' | ' + sVi : sVi + ' | ' + sEn) : (sVi || sEn);
   // Chân từ chối nhận luôn có (luật 51): mẫu bị tắt hoặc để trống thì dùng chữ gốc.
   var foot = emailTemplate_('MARKETING_FOOTER'), fd = DEFAULT_EMAIL_TEMPLATES_.MARKETING_FOOTER, footHtml = function (lang) {
@@ -117,11 +119,11 @@ function marketingRender_(row, u, testTag) {
     if (!h.replace(/<[^>]*>/g, '').trim()) h = renderBody_(fd[lang === 'en' ? 6 : 3], vars, lang);   // chữ admin sửa ra rỗng: dùng chữ gốc (soát 5H B6)
     return h ? '<div style="margin-top:18px;font-size:12px;color:#63635d">' + h + '</div>' : '';
   };
-  var bVi = marketingCell_(row, 'body_vi'), bEn = marketingCell_(row, 'body_en');
+  var bVi = viOf('body_vi'), bEn = marketingCell_(row, 'body_en');
   var htmlVi = bVi ? renderBody_(bVi, vars, 'vi') + footHtml('vi') : '', htmlEn = bEn ? renderBody_(bEn, vars, 'en') + footHtml('en') : '';
-  var tVi = renderPlain_(marketingCell_(row, 'title_vi'), vars, 'vi'), tEn = renderPlain_(marketingCell_(row, 'title_en'), vars, 'en');
+  var tVi = renderPlain_(viOf('title_vi'), vars, 'vi'), tEn = renderPlain_(marketingCell_(row, 'title_en'), vars, 'en');
   // Một thứ tiếng: đưa thứ tiếng đó lên phần chính của khung.
-  var html = htmlVi ? emailWrapBi_(tVi, htmlVi, tEn, htmlEn, enFirst && !!htmlEn) : emailWrapBi_(tEn, htmlEn, '', '', false);
+  var html = htmlVi ? emailWrapBi_(tVi, htmlVi, tEn, htmlEn, enFirst && !!htmlEn) : enOnly ? emailWrap_(tEn, htmlEn, 'en') : emailWrapBi_(tEn, htmlEn, '', '', false);
   return { subject: (testTag ? testTag + ' ' : '') + subject, html: html };
 }
 

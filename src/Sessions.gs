@@ -287,7 +287,9 @@ function tutorResultMailInLock_(now) {
     var failed = [];
     jobs.forEach(function (j) {
       var ok = false;
-      try { ok = mailTutorResults_(j.tutor, j.due, j.expired); } catch (e) { afterLockError_(e); }
+      // >>> T2
+      try { ok = mailTutorResults_(j.tutor, j.due, [], j.expired); } catch (e) { afterLockError_(e); }
+      // <<< T2
       if (!ok) failed.push(j);
     });
     if (failed.length) deferWrite_(function () {

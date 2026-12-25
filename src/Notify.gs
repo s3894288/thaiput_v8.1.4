@@ -7,7 +7,7 @@
  *   ghi MAIL_LOG để đếm số email mỗi ngày
  *   ưu tiên: 'high' luôn gửi; 'low' (nhắc buổi, sắp hết hạn) bị tạm bỏ khi hạn mức còn lại thấp,
  *   để Gmail thường (khoảng 100 người nhận/ngày) vẫn đủ cho email quan trọng
- * Tiếng Việt cho học viên và admin, tiếng Anh cho tutor (câu 37).
+ * D14 (8.2.0): admin chỉ tiếng Việt, tutor chỉ tiếng Anh, học viên hai thứ tiếng (mailLang_, EmailTemplates.gs).
  */
 
 var MAIL_FAIL_NOTIFYING_ = false;
@@ -24,6 +24,7 @@ function sendMail_(to, subject, html, kind, priority, opts) {
   // Email gửi sau khi dữ liệu đã ghi (đặt lịch, huỷ...). Gửi lỗi (hết hạn mức, địa chỉ hỏng) thì ghi log và báo false,
   // không ném lỗi, để trang web không báo "có lỗi" cho một thao tác đã thành công.
   var transport = '';
+  subject = mailSubject_(subject);
   try {
     // Chunk 5G: địa chỉ thử tải (@loadtest.invalid, tên miền không bao giờ có thật) không gửi thật, nhưng vẫn ghi MAIL_LOG
     // như email thật để lượt thử tải đo đúng phần ghi Sheets.
@@ -63,30 +64,36 @@ function esc_(s) {
 }
 function portalUrl_(page) { var u = cfg_('WEBAPP_URL') || cfg_('SCHOOL_SITE_URL'); return u + (page ? (u.indexOf('?') === -1 ? '?' : '&') + 'page=' + page : ''); }
 
-/** Khung email dùng chung, có chân trang liên hệ Zalo và điện thoại admin (câu 42). */
+/**
+ * Khung email dùng chung (.orch/T4/DESIGN.md): đầu vàng, thân trắng, chân liên hệ Zalo và website (câu 42). Không ảnh, khung rỗng dưới 3 KB.
+ * lang: 'vi', 'en' hoặc 'bi' (chỉ đổi chữ liên kết Zalo).
+ */
 function emailWrap_(title, inner, lang) {
-  var en = lang === 'en';
-  var zalo = cfg_('ADMIN_ZALO_URL');
-  var contact = [];
-  if (zalo) contact.push('<a href="' + esc_(zalo) + '" style="color:#0068ff;text-decoration:none;font-weight:600">' + (lang === 'bi' ? 'Nhắn Zalo admin · Message admin on Zalo' : en ? 'Message admin on Zalo' : 'Nhắn Zalo admin') + '</a>');
-  // Thiết kế 5O (05/11): đen trắng, gạch vàng thương hiệu #ffc933 dưới đầu trang; ứng dụng thư không hỗ trợ CSS thì vẫn là bản phẳng đọc được.
-  return '<div style="background:#f6f6f3;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#141414">' +
-    '<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #ececea">' +
-    '<div style="background:#141414;color:#fff;padding:18px 22px;font-size:18px;font-weight:700;letter-spacing:.3px;border-bottom:3px solid #ffc933">' + esc_(cfg_('SCHOOL_NAME')) + '</div>' +
-    '<div style="padding:22px">' +
-    '<h2 style="margin:0 0 14px;font-size:19px;color:#141414">' + esc_(title) + '</h2>' + inner + '</div>' +
-    '<div style="padding:14px 22px;background:#f6f6f3;font-size:13px;color:#63635d;border-top:1px solid #ececea">' +
-    (contact.length ? contact.join(' &nbsp;·&nbsp; ') + '<br>' : '') +
-    '<a href="' + esc_(cfg_('SCHOOL_SITE_URL')) + '" style="color:#63635d">' + esc_(cfg_('SCHOOL_SITE_URL')) + '</a></div></div></div>';
+  var zalo = cfg_('ADMIN_ZALO_URL'), site = cfg_('SCHOOL_SITE_URL');
+  var zaloText = { vi: 'Nhắn Zalo admin', en: 'Message admin on Zalo', bi: 'Nhắn Zalo admin · Message admin on Zalo' }[lang] || 'Nhắn Zalo admin';
+  return '<div style="background:#F8F4EA;padding:20px 10px;font-family:\'Be Vietnam Pro\',\'Segoe UI\',Roboto,Arial,sans-serif;color:#17140F">' +
+    '<div style="max-width:520px;margin:0 auto;background:#ffffff;border:2px solid #17140F;border-radius:16px;overflow:hidden">' +
+    '<div style="background:#FFCC01;border-bottom:2px solid #17140F;padding:16px 22px">' +
+    '<div style="font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">' + esc_(cfg_('SCHOOL_NAME')) + '</div>' +
+    '<h2 style="margin:5px 0 0;font-size:22px;line-height:1.3">' + esc_(title) + '</h2></div>' +
+    '<div style="padding:18px 22px;font-size:14px;line-height:1.55">' + inner + '</div>' +
+    '<div style="padding:12px 22px;background:#F5F1E6;font-size:12px;color:#625B4F">' +
+    (zalo ? '<a href="' + esc_(zalo) + '" style="color:#0057D6;font-weight:700;text-decoration:none">' + zaloText + '</a> · ' : '') +
+    '<a href="' + esc_(site) + '" style="color:#0B6B62">' + esc_(site) + '</a></div></div></div>';
 }
 function btn_(href, label) {
-  return '<p style="margin:18px 0"><a href="' + esc_(href) + '" style="background:#141414;color:#fff;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-block">' + esc_(label) + '</a></p>';
+  return '<p style="margin:16px 0"><a href="' + esc_(href) + '" style="display:block;text-align:center;background:#17140F;color:#ffffff;padding:13px 20px;border-radius:999px;text-decoration:none;font-weight:800;font-size:15px">' + esc_(label) + '</a></p>';
 }
-function lessonLineVi_(b, extra) {
-  return '<li style="margin:6px 0"><b>' + esc_(fmtDayVi_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : '') + '</li>';
+/** Một buổi học là một thẻ. urgent (sắp hết hạn): nền và viền đỏ. */
+function lessonItem_(html, urgent) {
+  return '<li style="list-style:none;margin:0 0 8px;padding:10px 12px;border:1px solid ' + (urgent ? '#A81F17;background:#FDE2DE' : '#CFC6AE') + ';border-radius:12px">' + html + '</li>';
 }
-function lessonLineEn_(b, extra) {
-  return '<li style="margin:6px 0"><b>' + esc_(fmtDayEn_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : '') + '</li>';
+function lessonList_(items) { return '<ul style="padding:0;margin:0 0 12px">' + items.join('') + '</ul>'; }
+function lessonLineVi_(b, extra, urgent) {
+  return lessonItem_('<b>' + esc_(fmtDayVi_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : ''), urgent);
+}
+function lessonLineEn_(b, extra, urgent) {
+  return lessonItem_('<b>' + esc_(fmtDayEn_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : ''), urgent);
 }
 /** Link Meet trong email. Chưa có (sự kiện Calendar đang chờ hàng đợi, chunk 5F): nói rõ link đến cùng lời mời lịch. */
 function meetA_(link, lang, when) {
@@ -99,7 +106,7 @@ function inviteWhenSafe_(b) { try { return calendarInviteWhen_(b, getNow_()); } 
 // ── Dựng sẵn khối HTML cho mẫu email (danh sách buổi học) ──
 
 function lessonsHtml_(items, lang) {
-  return '<ul style="padding-left:18px;margin:0 0 12px">' + items.map(function (it) { return (lang === 'en' ? lessonLineEn_ : lessonLineVi_)(it.booking, it[lang] || ''); }).join('') + '</ul>';
+  return lessonList_(items.map(function (it) { return (lang === 'en' ? lessonLineEn_ : lessonLineVi_)(it.booking, it[lang] || '', it.urgent); }));
 }
 function isTutorUser_(u) { return u && u.role === 'TUTOR'; }
 function bookingRuleText_(lang) {
@@ -202,8 +209,8 @@ function mailTutorSlotsChanged_(tutor, opened, closed) {
     slots.slice().sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); }).forEach(function (s) {
       var k = (lang === 'en' ? fmtDayEn_ : fmtDayVi_)(s.date); (days[k] = days[k] || []).push(s.slot);
     });
-    var rows = Object.keys(days).map(function (k) { return '<li style="margin:6px 0"><b>' + esc_(k) + '</b> · ' + esc_(days[k].join(', ')) + '</li>'; });
-    return rows.length ? '<ul style="padding-left:18px;margin:0 0 12px">' + rows.join('') + '</ul>' : '';
+    var rows = Object.keys(days).map(function (k) { return lessonItem_('<b>' + esc_(k) + '</b> · ' + esc_(days[k].join(', '))); });
+    return rows.length ? lessonList_(rows) : '';
   };
   return sendTpl_('TUTOR_SLOTS_CHANGED', tutor.email, { name: tutor.name, opened_count: opened.length, closed_count: closed.length, portal_url: portalUrl_('tutor'),
     opened_html_vi: list(opened, 'vi'), opened_html_en: list(opened, 'en'), closed_html_vi: list(closed, 'vi'), closed_html_en: list(closed, 'en') }, { enFirst: true, kind: 'TUTOR_SLOTS_CHANGED' });
@@ -238,20 +245,41 @@ function mailPackageNotice_(key, student, sp, def, n) {
     left: n.left, total: n.total, renew_url: portalUrl_('renew') }, { kind: key, priority: 'low',
     ref: (key === 'EXPIRY_SOON' ? [] : ['L:' + sp.sp_id]).concat(key === 'LESSONS_LOW' ? [] : ['E:' + sp.sp_id]) });
 }
-/** 8.1.12 (D20): một thư cho một tutor: due = [{ booking, student, expireAt }] cần ghi kết quả, expired = [{ booking, student }] vừa không lương. */
-function mailTutorResults_(tutor, due, expired) {
-  var key = due.length && expired.length ? 'TUTOR_RESULT_BOTH' : due.length ? 'TUTOR_RESULT_DUE' : 'TUTOR_RESULT_EXPIRED';
-  var items = function (list) {
+/**
+ * 8.1.12 (D20), 8.2.0: một thư cho một tutor mỗi lượt. due, last = [{ booking, student, expireAt }] cần ghi kết quả (last: lần nhắc cuối
+ * trước hạn); expired = [{ booking, student }] vừa không lương.
+ */
+function mailTutorResults_(tutor, due, last, expired) {
+  due = due || []; last = last || []; expired = expired || [];
+  var open = last.length + due.length;
+  var key = open && expired.length ? 'TUTOR_RESULT_BOTH' : last.length ? 'TUTOR_RESULT_LAST' : due.length ? 'TUTOR_RESULT_DUE' : 'TUTOR_RESULT_EXPIRED';
+  var items = function (list, urgent) {
     return list.map(function (x) {
       var head = esc_(x.student) + ' · ' + esc_(x.booking.booking_id), at = x.expireAt ? esc_(fmtDateTime_(x.expireAt)) : '';
-      return { booking: x.booking, vi: head + (at ? ' · <b>hạn ' + at + '</b>' : ''), en: head + (at ? ' · <b>deadline ' + at + '</b>' : '') };
+      return { booking: x.booking, urgent: urgent, vi: head + (at ? ' · <b>hạn ' + at + '</b>' : ''), en: head + (at ? ' · <b>deadline ' + at + '</b>' : '') };
     });
   };
-  var d = items(due), e = items(expired);
-  return sendTpl_(key, tutor.email, { name: tutor.name, count: due.length + expired.length, notice: cfg_('RESULT_NOTICE_AFTER_HOURS'),
+  var d = items(last, true).concat(items(due)), e = items(expired);
+  var ref = function (prefix) { return function (x) { return prefix + x.booking.booking_id; }; };
+  return sendTpl_(key, tutor.email, { name: tutor.name, count: open + expired.length, notice: cfg_('RESULT_NOTICE_AFTER_HOURS'), hours: cfg_('RESULT_LAST_CALL_HOURS'),
     lessons_html_vi: lessonsHtml_(d, 'vi'), lessons_html_en: lessonsHtml_(d, 'en'), expired_html_vi: lessonsHtml_(e, 'vi'), expired_html_en: lessonsHtml_(e, 'en'),
-    portal_url: portalUrl_('tutor'), zalo_url: cfg_('ADMIN_ZALO_URL') }, { enFirst: true, kind: key, priority: 'low',
-    ref: due.map(function (x) { return 'R:' + x.booking.booking_id; }).concat(expired.map(function (x) { return 'U:' + x.booking.booking_id; })) });
+    portal_url: portalUrl_('tutor'), zalo_url: cfg_('ADMIN_ZALO_URL') }, { kind: key, priority: last.length ? 'high' : 'low',
+    ref: due.map(ref('R:')).concat(last.map(ref('F:')), expired.map(ref('U:'))) });
+}
+/** 8.2.0: admin đã giải quyết buổi Đang xem xét: báo học viên (hai thứ tiếng) và tutor (tiếng Anh). booking là dòng SAU khi giải quyết. */
+function mailDisputeResult_(booking, student, tutor) {
+  var one = [{ booking: booking }], paid = payUnits_(booking, cfgList_('PAYROLL_STATUSES')) > 0;
+  var send = function (key, person, other, label, pageName, extra) {
+    if (!person || !person.email) return false;
+    var list = [{ booking: booking, vi: label + esc_(other ? other.name : ''), en: label + esc_(other ? other.name : '') }];
+    var status = isAutoDone_(booking) ? BOOKING_STATUS.COMPLETED : booking.status;
+    return sendTpl_(key, person.email, Object.assign({ name: person.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: booking.slot,
+      lesson_html_vi: lessonsHtml_(list, 'vi'), lesson_html_en: lessonsHtml_(list, 'en'), result: contentText_('st.' + status, null, 'vi'), result_en: contentText_('st.' + status, null, 'en'),
+      portal_url: portalUrl_(pageName) }, extra), { kind: key });
+  };
+  var s = send('DISPUTE_RESULT_STUDENT', student, tutor, 'Tutor: ', 'student', {});
+  var t = send('DISPUTE_RESULT_TUTOR', tutor, student, 'Student: ', 'tutor', { pay: paid ? 'Buổi này được tính lương.' : 'Buổi này không tính lương.', pay_en: paid ? 'This lesson is paid.' : 'This lesson is not paid.' });
+  return s && t;
 }
 function mailTutorRemindAvailability_(tutor, weekStart, deadline) {
   var dl = deadline || tutorWeekDeadline_(weekStart);

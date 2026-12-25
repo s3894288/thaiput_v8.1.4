@@ -263,10 +263,13 @@ function createGasEnv(opts) {
   };
 
   // ── Mail ──
+  // Google từ chối tiêu đề quá 250 ký tự.
+  const checkSubject = (s) => { if (String(s || '').length > 250) throw new Error('Argument too large: subject'); };
   const MailApp = {
     sendEmail: (a, b, c) => {
       const m = typeof a === 'object' ? a : { to: a, subject: b, body: c };
       if (!m.to) throw new Error('Thiếu người nhận email');
+      checkSubject(m.subject);
       state.mails.push({ to: String(m.to).toLowerCase(), subject: m.subject, htmlBody: m.htmlBody || '', body: m.body || '', name: m.name, replyTo: m.replyTo, cc: m.cc || '', inLock: !!state.lockHeld, transport: 'MAILAPP' });
     },
     // Google đếm theo người nhận (mỗi địa chỉ ở To, CC, BCC), không theo số email.
@@ -278,6 +281,7 @@ function createGasEnv(opts) {
     sendEmail: (to, subject, body, o) => {
       if (state.gmailNoPermission) throw new Error('You do not have permission to call GmailApp.sendEmail. Required permissions: https://www.googleapis.com/auth/gmail.send');
       if (typeof to !== 'string' || !to) throw new Error('Thiếu người nhận email');
+      checkSubject(subject);
       if (typeof subject !== 'string' || typeof body !== 'string') throw new Error('GmailApp.sendEmail: subject và body phải là chuỗi');
       o = o || {};
       Object.keys(o).forEach(k => { if (['htmlBody', 'name', 'replyTo', 'cc', 'bcc', 'noReply', 'attachments', 'inlineImages', 'from'].indexOf(k) === -1) throw new Error('GmailApp.sendEmail: tuỳ chọn lạ ' + k); });
