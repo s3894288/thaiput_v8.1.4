@@ -1504,15 +1504,15 @@ t('U49', '5O (05/11): trang chủ có ảnh thương hiệu nhúng base64, viên
   assert.ok(/\.hero \.th-word \{[^}]*background: var\(--surface\)/.test(css), 'viên chữ Thái nền trắng');
   assert.ok(/\.hero \.th-word \{[^}]*border: 1\.5px solid var\(--yellow\)/.test(css), 'viên chữ Thái viền vàng');
   const mail = c.api.emailWrap_('Tiêu đề thử', '<p>x</p>', 'vi');
-  assert.ok(mail.indexOf('#141414') !== -1, 'đầu trang email nền đen 5O');
-  assert.ok(mail.indexOf('border-bottom:3px solid #ffc933') !== -1, 'gạch vàng thương hiệu dưới đầu trang');
+  assert.ok(mail.indexOf('background:#FFCC01') !== -1, 'đầu trang email vàng 8.2.0');
+  assert.ok(mail.indexOf('border-bottom:2px solid #17140F') !== -1, 'viền đen dưới đầu trang');
   assert.ok(mail.indexOf('#14532d') === -1, 'hết màu xanh rừng cũ trong khung');
   const btn = c.api.btn_('https://x.test', 'Mở');
-  assert.ok(btn.indexOf('background:#141414') !== -1 && btn.indexOf('border-radius:999px') !== -1, 'nút email viên thuốc đen');
+  assert.ok(btn.indexOf('background:#17140F') !== -1 && btn.indexOf('border-radius:999px') !== -1, 'nút email viên thuốc đen');
   const bi = c.api.emailWrapBi_('Tiêu đề VI', '<p>vi</p>', 'Title EN', '<p>en</p>');
-  assert.ok(bi.indexOf('border-top:1px dashed #d6d6d1') !== -1, 'gạch đứt giữa hai thứ tiếng theo tông 5O');
-  assert.ok(bi.indexOf('color:#141414">Title EN</h2>') !== -1, 'tiêu đề phần hai màu đen 5O');
-  assert.ok(bi.indexOf('color:#9ca3af') === -1 && bi.indexOf('color:#63635d') !== -1, 'nhãn ngôn ngữ hết xám cũ, đạt tương phản');
+  assert.ok(bi.indexOf('border-top:1px solid #E8E1CF') !== -1, 'đường ngăn giữa hai thứ tiếng');
+  assert.ok(bi.indexOf('>Title EN</h2>') !== -1, 'tiêu đề phần hai');
+  assert.ok(bi.indexOf('color:#9ca3af') === -1 && bi.indexOf('color:#625B4F') !== -1, 'nhãn ngôn ngữ hết xám cũ, đạt tương phản');
 });
 
 t('U50', '5O (BL22): gửi form đăng ký thiếu thì viền đỏ ĐÚNG từng ô sai (tên, email, ảnh, đồng ý, nhóm gói), ô trống không bắt buộc (điện thoại) không bị đỏ; con trỏ nhảy về ô sai đầu tiên; sửa ô nào thì ô đó hết đỏ ngay, không chờ bấm Gửi lại', async () => {

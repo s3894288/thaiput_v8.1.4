@@ -82,7 +82,7 @@ var CONFIG_GUIDE_ = {
   MORNING_REMINDER_HOUR: 'Giờ gửi email buổi sáng liệt kê buổi học trong ngày cho từng người. Điền giờ, ví dụ 8. -1 = tắt.',
   DIGEST_HOUR: 'Giờ gửi email tổng hợp buổi tối cho admin. Điền giờ từ 0 đến 23. -1 = tắt.',
   DIGEST_NOON_HOUR: 'Giờ gửi email tổng hợp buổi trưa cho admin. -1 = tắt, khi đó email tối gồm cả ngày.',
-  DIGEST_ROUTINE_EVENTS: 'Loại thông báo coi là việc thường: email tổng hợp chỉ đếm gộp, không liệt kê từng dòng. Điền mã ở cột event của tab NOTIFY_RULES, cách nhau dấu phẩy. Dấu - = không có việc thường. Mức Khẩn và Cần xử lý luôn được liệt kê.',
+  DIGEST_ROUTINE_EVENTS: 'Loại thông báo coi là việc thường: không đưa vào email tổng hợp (vẫn xem được ở tab NOTIFICATIONS). Điền mã ở cột event của tab NOTIFY_RULES, cách nhau dấu phẩy. Dấu - = không có việc thường. Mức Khẩn và Cần xử lý luôn được liệt kê.',
   ADMIN_JOIN_MEET: 'TRUE = thêm admin làm khách của mọi buổi học (không gửi thư mời) để vào được mọi phòng Meet. FALSE = không thêm.',
   CALENDAR_MODE: 'Lúc tạo sự kiện Calendar và link Meet. QUEUE = khoảng 5 phút sau khi đặt, trừ giờ yên tĩnh (nên dùng). NIGHTLY = gom tạo một lần mỗi tối. INLINE = tạo ngay lúc bấm Đặt, chậm khi đông người. Gõ sai: dùng QUEUE.',
   CALENDAR_NIGHTLY_HOUR: 'Chỉ dùng khi CALENDAR_MODE = NIGHTLY: giờ bắt đầu gom tạo sự kiện.',

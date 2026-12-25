@@ -185,8 +185,8 @@ function disputeClosePatch_(b) { return b.dispute === DISPUTE.OPEN ? { dispute: 
 function disputeClosed_(b, actor) {
   logActivity_(actor, 'DISPUTE_CLOSED', 'BOOKING', b.booking_id, { from: b.status });
   noteBookingAct_('DISPUTE_CLOSED', b, actor, 'đã quyết định (' + BOOKING_STATUS_VI[b.status] + ')', 'decided (' + BOOKING_STATUS_EN_[b.status] + ')');
-  // Thư cho hai bên: mailDisputeResult_ ở Notify.gs (T2), nhận dòng buổi SAU khi quyết. BỎ ĐIỀU KIỆN typeof KHI GHÉP T2.
-  if (typeof mailDisputeResult_ === 'function') afterLock_(function () { mailDisputeResult_(b, userById_(b.student_id), userById_(b.tutor_id)); });
+  // Thư cho hai bên (Notify.gs), nhận dòng buổi SAU khi quyết.
+  afterLock_(function () { mailDisputeResult_(b, userById_(b.student_id), userById_(b.tutor_id)); });
 }
 
 /** Học viên báo lỗi phía tutor, lỗi phía mình, hoặc kháng cáo (lessonOutcome_). */
@@ -336,10 +336,7 @@ function tutorResultMailInLock_(now) {
     var failed = [];
     jobs.forEach(function (j) {
       var ok = false;
-      try {
-        // BỎ KHI GHÉP T2: hàm cũ ở Notify.gs chưa nhận last (khi đó chưa có mẫu TUTOR_RESULT_LAST nên last rỗng).
-        ok = mailTutorResults_.length < 4 ? mailTutorResults_(j.tutor, j.due.concat(j.last), j.expired) : mailTutorResults_(j.tutor, j.due, j.last, j.expired);
-      } catch (e) { afterLockError_(e); }
+      try { ok = mailTutorResults_(j.tutor, j.due, j.last, j.expired); } catch (e) { afterLockError_(e); }
       if (!ok) failed.push(j);
     });
     if (failed.length) deferWrite_(function () {
