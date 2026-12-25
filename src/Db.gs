@@ -51,6 +51,9 @@ function ensureRows_(sheet, tableName, lastNeeded) {
   var add = Math.max(DB_GROW_ROWS_, lastNeeded - max);
   sheet.insertRowsAfter(max, add);
   applyDropdowns_(sheet, tableName, max + 1, add);
+  // Cột chữ của hàng vừa thêm cũng định dạng chữ ngay (như menu 1), để chạy lại menu 1 không đổi gì (CONTENT vượt 1.000 hàng từ 8.2.0).
+  var head = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+  SCHEMA[tableName].text && SCHEMA[tableName].text.forEach(function (c) { var i = head.indexOf(c); if (i !== -1) sheet.getRange(max + 1, i + 1, add, 1).setNumberFormat('@'); });
   // Chunk 5N: luật tô màu có vùng cố định (hàng 2 tới hết tab lúc đặt): nới vùng để phủ cả hàng vừa thêm (giữ luật admin tự thêm).
   // Lỗi tô màu không được làm hỏng lượt ghi dữ liệu (luật 39): chỉ ghi log.
   try { extendHighlightRanges_(sheet, max, max + add); } catch (e) { Logger.log('Nới vùng tô màu ' + tableName + ' lỗi: ' + e.message); }

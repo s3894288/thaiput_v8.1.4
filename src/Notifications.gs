@@ -49,7 +49,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   BOOKING_OUT_OF_RANGE: ['WARNING', 'EMAIL', 'Ngày bắt đầu khoá sớm hơn làm buổi đã đặt nằm ngoài hạn gói: huỷ buổi hoặc cộng ngày ở comp_days_admin'],
   TRIAL_OVER_LIMIT: ['WARNING', 'EMAIL', 'Gói có số buổi (Trial, 10, 20 buổi) dùng quá số lượt sau khi đổi lỗi buổi kỹ thuật sang học viên: admin quyết định, hệ thống không tự huỷ'],
   // Chunk 5J (câu 29 đổi 01/11): báo đỏ trên trang quản trị, không email (đổi kênh ở tab NOTIFY_RULES nếu muốn).
-  RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Tutor quá RESULT_NOTICE_AFTER_HOURS giờ chưa chọn kết quả buổi: nhắc tutor trước khi buổi thành Không hoàn thành'],
+  RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Sau 24 giờ (RESULT_NOTICE_AFTER_HOURS) tutor chưa chọn kết quả buổi: nhắc tutor. Hết hạn chốt: buổi tính là đã học, tutor không lương'],
   RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Bản cũ tới 8.1.14: buổi thành Không hoàn thành vì tutor không chọn kết quả. Từ 8.2.0 xem RESULT_AUTO_DONE'],
   // 8.2.0: kết quả buổi học. Mỗi buổi một dòng có student_id, tutor_id (mục Thông báo của học viên, tutor đọc từ đây).
   RESULT_AUTO_DONE: ['INFO', 'DIGEST', 'Hết hạn chọn kết quả: buổi tính là Hoàn thành, tutor không lương'],
