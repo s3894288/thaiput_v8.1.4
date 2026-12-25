@@ -2272,18 +2272,19 @@ t('U83', '8.1.11: tab Thông báo mặc định Tất cả (kể cả đã đọ
   p.clean();
 });
 
-t('U84', '8.1.11: tab Báo cáo: chọn tháng, bảng lương từng tutor, buổi đặc biệt có mã BK, lý do, có tính lương; link REPORT_PAYROLL khi đã có; số khớp máy chủ', async () => {
+t('U84', '8.1.11: tab Báo cáo: chọn tháng, bảng lương từng tutor, buổi đặc biệt có mã BK, lý do, có tính lương; link REPORT_MONTH khi đã có; số khớp máy chủ', async () => {
   const c = actFixture(), p = await openAdmin(c, true);
   p.click('.tab[data-tab="report"]'); await p.flush(80);
   const d = p.calls.filter(x => x.name === 'apiAdminReport').pop().result.data;
   assert.strictEqual(p.$$('.tutor-pay').length, d.tutors.length);
   assert.ok(p.text('#rp .figs').indexOf(c.api.adminReport_('2026-10').totals.payable + 'Buổi tính lương') !== -1, p.text('#rp .figs'));
-  assert.ok(/REPORT_PAYROLL: trong Sheets/.test(p.text('#rp')) && !/Mở REPORT_PAYROLL/.test(p.text('#rp')));
+  // 8.2.0 chỉ còn REPORT_MONTH
+  assert.ok(/REPORT_MONTH: trong Sheets/.test(p.text('#rp')) && !/REPORT_PAYROLL|Mở REPORT_MONTH/.test(p.text('#rp')));
   const lines = p.$$('.pline');
   assert.ok(lines.length === d.totals.unusual && lines.every(x => /BK\d+/.test(x.textContent) && /(Có lương|Không tính lương)/.test(x.textContent)));
   c.api.refreshReportMonth_(2026, 10);
   p.click('#rp-reload'); await p.flush(80);
-  assert.ok(p.$$('#rp a').some(a => /REPORT_PAYROLL/.test(a.getAttribute('href'))), 'có nút mở REPORT_PAYROLL');
+  assert.ok(p.$$('#rp a').some(a => /REPORT_MONTH/.test(a.getAttribute('href'))), 'có nút mở REPORT_MONTH');
   const m = p.$('#rp-month'); m.value = '2026-09'; m.onchange(); await p.flush(80);
   assert.strictEqual(p.$('#rp-month').value, '2026-09');
   assert.strictEqual(p.$$('.pline').length, 0);

@@ -147,7 +147,6 @@ function adminMarkDone_(bookingId, actor) {
     logActivity_(actor, 'ADMIN_MARK_DONE', 'BOOKING', bookingId, { status: b.status });
     if (b.dispute === DISPUTE.OPEN) {
       t.update(b, disputeClosePatch_(b));
-      reportTouch_();
       disputeClosed_(b, actor);
     }
     return { ok: true };

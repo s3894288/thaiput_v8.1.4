@@ -46,6 +46,22 @@ function adminNotifView_(n) {
     actor: n.actor, studentId: n.student_id, tutorId: n.tutor_id, entity: n.entity, entityId: String(n.entity_id || ''), message: n.message,
     messageEn: String(n.message_en || ''), link: n.link, read: n.read === true || String(n.read).toUpperCase() === 'TRUE' };
 }
+/**
+ * D19: thêm bookingId (mã BK đầu tiên dòng nhắc tới) và bookingLink (đúng dòng BOOKINGS, '' = không có mã hoặc buổi không còn) vào các
+ * dòng gửi ra trang admin. textsOf(view): các chữ có thể chứa mã. Cả lượt đọc BOOKINGS nhiều nhất một lần, chỉ khi có mã.
+ */
+function adminBookingRefs_(views, textsOf) {
+  var byId = null, link = rowLinker_();
+  return views.map(function (v) {
+    var id = (textsOf(v).join(' ').match(/\bBK\d+\b/) || [''])[0];
+    if (id && !byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { byId[b.booking_id] = b; }); }
+    v.bookingId = id;
+    v.bookingLink = id && byId[id] ? link('BOOKINGS', byId[id]._row) : '';
+    return v;
+  });
+}
+function adminNotifViews_(rows) { return adminBookingRefs_(rows.map(adminNotifView_), function (v) { return [v.entityId, v.message]; }); }
+function adminLogViews_(rows, full) { return adminBookingRefs_(rows.map(function (l) { return adminLogView_(l, full); }), function (v) { return [v.entityId, v.detail]; }); }
 function isRead_(n) { return n.read === true || String(n.read).toUpperCase() === 'TRUE'; }
 
 /** Chữ so khớp khi tìm: chữ thường, bỏ dấu tiếng Việt (gõ "van" ra "Vân"). */
@@ -93,7 +109,7 @@ function adminNotifications_(q) {
   var rest = rows, cur = q.cursor && typeof q.cursor === 'object' ? { ts: Number(q.cursor.ts) || 0, id: String(q.cursor.id || '') } : null;
   if (cur) rest = rows.filter(function (n) { var ts = adminNotifMs_(n); return ts < cur.ts || (ts === cur.ts && String(n.notif_id) < cur.id); });
   var page = rest.slice(0, limit), last = page[page.length - 1];
-  var out = { total: rows.length, items: page.map(adminNotifView_), next: rest.length > page.length ? { ts: adminNotifMs_(last), id: String(last.notif_id) } : null };
+  var out = { total: rows.length, items: adminNotifViews_(page), next: rest.length > page.length ? { ts: adminNotifMs_(last), id: String(last.notif_id) } : null };
   if (q.meta) {
     var ev = {}, days = {}, unread = 0;
     all.forEach(function (n) { ev[n.event] = (ev[n.event] || 0) + 1; });
@@ -276,7 +292,8 @@ function apiAdminBooking(token, bookingId) {
     var v = adminBookingView_(b, usersById_(), rowLinker_());
     v.sheetLink = v.bookingLink;
     v.log = table_('ACTIVITY_LOG').filter(function (l) { return String(l.entity_id).split(',').indexOf(b.booking_id) !== -1; })
-      .slice(-20).reverse().map(function (l) { return adminLogView_(l, false); });
+      .slice(-20).reverse();
+    v.log = adminLogViews_(v.log, false);
     return { ok: true, data: v };
   });
 }
@@ -450,7 +467,7 @@ function adminLogQuery_(q) {
       return true;
     });
   }
-  var page = rest.slice(0, limit), items = page.map(function (x) { return adminLogView_(x.l, false); }), next = null;
+  var page = rest.slice(0, limit), items = adminLogViews_(page.map(function (x) { return x.l; }), false), next = null;
   if (rest.length > limit && page.length) {
     var last = page[page.length - 1], n = page.filter(function (x) { return x.ts === last.ts && x.sig === last.sig; }).length;
     if (cur && cur.ts === last.ts && cur.sig === last.sig) n += cur.n;
@@ -479,7 +496,7 @@ function apiAdminLogEntry(token, row, ts, action, h) {
     var l = rows.filter(function (x) { return x._row === Number(row); })[0];
     if (!l || !match(l)) l = rows.filter(match)[0];
     if (!l) return { ok: false, reason: REASONS.NOT_FOUND };
-    var v = adminLogView_(l, true);
+    var v = adminLogViews_([l], true)[0];
     v.link = rowLink_('ACTIVITY_LOG', l._row);
     return { ok: true, data: v };
   });

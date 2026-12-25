@@ -60,6 +60,10 @@ function resetTestData_(mode, phrase, actor) {
     flushDb_();
     RESET_DATA_TABS_.filter(function (t) { return t !== 'ACTIVITY_LOG'; }).forEach(function (t) { removed[t] = purgeRows_(t, function () { return false; }); });
     removed.USERS = purgeRows_('USERS', function (u) { return u.role === 'ADMIN' || (mode === 'KEEP_TUTORS' && u.role === 'TUTOR'); });
+    // 8.2.0: ảnh đại diện đi cùng tài khoản; lần xoá users dở (USERDEL_OPEN) hết ý nghĩa.
+    var kept = {}; table_('USERS').all().forEach(function (u) { kept[u.user_id] = true; });
+    if (archiveTabExists_('AVATARS')) removed.AVATARS = purgeRows_('AVATARS', function (a) { return !!kept[a.user_id]; });
+    props_().deleteProperty(USERDEL_KEY_);
     ['REPORT_MONTH', 'REPORT_PAYROLL'].forEach(function (n) { try { var rep = dbSpreadsheet_().getSheetByName(n); if (rep) rep.clear(); } catch (e) { } });
     logActivity_(actor, 'DATA_RESET', 'DB', mode, { backup: backup, removed: removed, eventsPending: eventIds.length });
   }); } finally {
