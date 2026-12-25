@@ -23,6 +23,7 @@ Chat mới không thấy chat cũ. Mọi thứ cần biết nằm trong file c�
 |---|---|---|
 | Làm sub chunk code | `v8/plan/KE_HOACH_5J_5P.md`; `v8/BACKLOG.md`; `v8/CLAUDE.md`; `v8/repo/BOOTSTRAP.md` | Plan: mục 0 (luật mọi chunk), phần của sub chunk ở mục 2, mục 4 (bảng lỗ hổng). BACKLOG: mục A, các câu chặn sub chunk đó. CLAUDE.md: các luật đánh số và mục "Quy ước làm việc". BOOTSTRAP: cách dựng repo |
 | Dán code lên STAGING | `v8/HUONG_DAN_PHAT_HANH.md`; `v8/dist/Code.gs`, `v8/dist/Index.html`, `v8/dist/appsscript.json` | Mục 2 (mỗi lần cập nhật), mục 3 (nâng STAGING từ 8.0.10 lên 8.1.4), mục 4 (quay lui). Dựng STAGING mới: `v8/HUONG_DAN_TRIEN_KHAI_WORKSPACE.md` mục 3. Không đọc `dist/` vào chat, chỉ đưa file cho người dán |
+| Admin mới bắt đầu | `v8/HUONG_DAN_ADMIN.md` | Phần 1 đến 3 trong ngày đầu, phần khác khi cần |
 | Admin vận hành hằng ngày | `v8/HUONG_DAN_VAN_HANH.md` | Phần H (việc hằng ngày, tuần, tháng), Phần C (menu thaiput), Phần L (xử lý tình huống, L4 là "Đặt thay"), Phần B (98 ô CONFIG), Phần K (thao tác trên từng tab) |
 | Rà BACKLOG | `v8/BACKLOG.md`; `v8/plan/KE_HOACH_5J_5P.md` | BACKLOG: mục A (chờ trả lời), B (câu cũ chưa thấy trả lời), C (để sau), D (còn phải kiểm trên Google thật), "Đã chốt". Rà ở lượt cuối của chunk 5, sau 5N và 5O; coder nhắc lúc đó |
 | Go live chunk 6 | `v8/plan/KE_HOACH_5J_5P.md`; `v8/HUONG_DAN_PHAT_HANH.md`; `v8/HUONG_DAN_TRIEN_KHAI_WORKSPACE.md`; `v8/docs/04_CHECKLIST.md`; `v8/HUONG_DAN_VAN_HANH.md` | Plan: mục 5. Phát hành: mục 6. Triển khai: mục 7. Checklist: phần B, C, D. Vận hành: Phần C, nhóm "Chuyển hệ thống". Hai mục 6 và 7 chỉ là ghi chú tạm, hướng dẫn go live mới viết khi vào chunk 6 |
@@ -49,6 +50,7 @@ Tổng cộng **41 file** trong project. Cỡ tính bằng KB (1 KB = 1.024 byte
 | `v8/AGENTS.md` | Luật làn khi Claude Code, Codex, Gemini CLI cùng làm trên repo (từ nhánh PR 2) | 2 | Khi dùng nhiều công cụ AI trên GitHub | Đọc sau CLAUDE.md |
 | `v8/CLAUDE.md` | Luật kỹ thuật đánh số, quy ước làm việc, cách làm bằng Claude Code | 29 | Trước khi sửa code | Bản trên GitHub cũng là file này |
 | `v8/README.md` | Giới thiệu repo: cấu trúc thư mục, lệnh Node, cách đưa code lên Apps Script | 5 | Lần đầu làm quen với repo |  |
+| `v8/HUONG_DAN_ADMIN.md` | Hướng dẫn ngắn cho admin mới, bản 8.1.14, xếp theo việc cần làm | 53 | Khi chỉ việc cho admin mới | Mới (25/12) |
 | `v8/HUONG_DAN_VAN_HANH.md` | Hướng dẫn admin vận hành: CONFIG, menu, email, việc hằng ngày, tình huống, đăng nhập Google (Phần A đến M) | 102 | Khi cần chỉ admin cách làm hoặc xử lý tình huống | Rất lớn, chỉ tra theo Phần |
 | `v8/HUONG_DAN_PHAT_HANH.md` | Phát hành, cập nhật, quay lui; nâng STAGING lên 8.1.4 (mục 3) | 18 | Khi dán code lên STAGING hoặc quay lui | Mục 6 go live chưa viết lại |
 | `v8/HUONG_DAN_THU_TAI.md` | Thử tải trên STAGING: chuẩn bị, mỗi lượt thử, dọn, an toàn | 8 | Khi thử tải | Chỉ chạy trên STAGING |

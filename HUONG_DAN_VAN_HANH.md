@@ -2,6 +2,8 @@
 
 *Cập nhật 24/12/2026 (bản 8.1.14). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị, không cần sửa code.*
 
+**Admin mới:** đọc `HUONG_DAN_ADMIN.md` trước (ngắn, xếp theo việc cần làm). File này là bản tra cứu đầy đủ.
+
 ## Thay đổi so với bản trước
 
 Bản 8.1.14 (24/12/2026), so với bản 8.1.13:
@@ -758,7 +760,7 @@ Nếu dòng đã đổi từ lúc bạn mở hộp (bạn hay người khác v�
 
 ### I5. Báo cáo (từ 8.1.11)
 
-Chọn tháng. Trang tính ngay từ dữ liệu hiện tại: tổng buổi tính lương, tổng tiền, số buổi đặc biệt; biểu đồ buổi tính lương theo tutor; bấm một tutor để xem số từng loại và từng buổi đặc biệt (mã BK, lý do, có tính lương không, ai quyết, ghi chú). Cảnh báo vàng "Chưa nên chốt lương" khi còn buổi chưa có kết quả hoặc chưa chọn lỗi. **Mở REPORT_PAYROLL** mở tab trong Sheets: bản chụp lúc chạy **menu 1** hoặc menu **Báo cáo**, không tự cập nhật (không có job nào ghi lại), có thể khác trang web nếu dữ liệu đổi sau đó. Cách dùng để làm payslip: Phần P.
+Chọn tháng. Trang tính ngay từ dữ liệu hiện tại: tổng buổi tính lương, tổng tiền, số buổi đặc biệt; biểu đồ buổi tính lương theo tutor; bấm một tutor để xem số từng loại và từng buổi đặc biệt (mã BK, lý do, có tính lương không, ai quyết, ghi chú). Cảnh báo vàng "Chưa nên chốt lương" khi còn buổi chưa có kết quả hoặc chưa chọn lỗi. **Mở REPORT_PAYROLL** mở tab trong Sheets: tab tự làm mới vài phút sau khi ghi kết quả trên web, chậm nhất khoảng một giờ với sửa tay (Phần P1), nên có thể chậm hơn trang web một chút. Tab hiện tháng của lần chạy menu **Báo cáo** gần nhất, có thể khác tháng đang chọn trên web. Cách dùng để làm payslip: Phần P.
 
 ## Phần J. Luật thông báo cho admin (tab NOTIFY_RULES)
 
