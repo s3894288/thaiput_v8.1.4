@@ -56,7 +56,7 @@ Ngoài ra: mục Thông báo cho tutor và học viên.
 
 ### Test
 
-{{UNIT}} hàm thuần, {{SCEN}} kịch bản, {{INT}} tích hợp, {{UI}} giao diện, {{LOAD}} thử tải.
+34/34 hàm thuần, 46/46 kịch bản, 352/352 tích hợp, 97/97 giao diện, 2/2 thử tải.
 
 ### Việc của admin (đúng thứ tự, luật 38)
 
@@ -75,7 +75,7 @@ Ngoài ra: mục Thông báo cho tutor và học viên.
 * Email marketing thiếu `body_en` gửi tutor cả tiếng Việt.
 * Học viên có buổi sắp tới vào thẳng Lịch của tôi; email tổng hợp không liệt kê lại buổi chờ tutor đã nằm ở việc cần xử lý.
 
-Số câu BACKLOG còn chờ: **111** (mục A 108, mục B 3).
+Số câu BACKLOG còn chờ: **110** (mục A 107, mục B 3).
 
 ## Bản 8.1.14: admin đổi lại kết quả đã có (24/12/2026)
 

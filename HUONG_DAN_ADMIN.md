@@ -594,7 +594,7 @@ Viết `**chữ**` để in đậm. Cột `active` ghi `FALSE` là ngừng gửi
 | `ALL_STUDENTS` | Mọi học viên đang hoạt động |
 | `ACTIVE_STUDENTS` | Học viên còn gói |
 | `EXPIRED_STUDENTS` | Học viên đã hết gói, để mời gia hạn |
-| `TUTORS` | Mọi tutor (điền `body_en`, nếu trống tutor nhận cả tiếng Việt) |
+| `TUTORS` | Mọi tutor (phải điền phần tiếng Anh, thiếu thì tutor không được gửi) |
 | `ALL` | Học viên và tutor |
 
 * Mỗi người chỉ nhận một lần cho mỗi mã. Chạy lại menu chỉ gửi người chưa nhận.
