@@ -114,7 +114,7 @@ var ADMIN_PAGE_KEYS_8111_ = [
   'ad.cq.tech_next', 'ad.cq.mark_done', 'ad.cq.mail.none', 'ad.cq.mail.comp', 'ad.cq.mail.reassign', 'ad.cq.mail.cancel_lesson', 'ad.cq.mail.tutor', 'ad.r.STALE',
   'ad.r.NEED_CONFIRM', 'ad.r.NOT_FOUND', 'ad.r.INVALID_INPUT', 'ad.mark_one', 'ad.read_day', 'ad.read_day_q', 'ad.notif_search', 'ad.more_filters',
   'ad.f_type', 'ad.f_person', 'ad.f_from', 'ad.f_to', 'ad.f_level', 'ad.f_search', 'ad.f_any', 'ad.f_clear',
-  'ad.no_match', 'ad.feed_count', 'ad.all_notifs', 'ad.report_title', 'ad.rp_month', 'ad.rp_open_payroll', 'ad.rp_open_month', 'ad.rp_no_sheet',
+  'ad.no_match', 'ad.feed_count', 'ad.all_notifs', 'ad.report_title', 'ad.rp_month', 'ad.rp_open_month', 'ad.rp_no_sheet',
   'ad.rp_sheet_note', 'ad.rp_archived', 'ad.rp_warn', 'ad.rp_total_lessons', 'ad.rp_total_amount', 'ad.rp_total_special', 'ad.rp_chart', 'ad.rp_rate',
   'ad.rp_lessons', 'ad.rp_special_n', 'ad.rp_counts', 'ad.rp_no_special', 'ad.rp_paid', 'ad.rp_unpaid', 'ad.rp_former', 'ad.rp_by',
   'ad.rp_note', 'ad.rp_prior', 'ad.rp_prior_note', 'ad.rp_log_from',
@@ -404,6 +404,13 @@ var RELEASE_NOTES_ = [
   { version: '8.2.0', date: '25/12/2026',
     users: [
       { vi: 'Ba lựa chọn kết quả buổi học đổi tên: Hoàn thành; Vắng học viên / Lỗi kỹ thuật học viên; Vắng tutor / Lỗi kỹ thuật tutor. Tutor có 72 giờ sau buổi để chọn.', en: 'The three lesson results are renamed: Completed; Student absent / student technical issue; Tutor absent / tutor technical issue. The tutor has 72 hours after the lesson to choose.' }
+      // >>> T3
+      , { vi: 'Menu mới Người dùng, Admin xóa users: xoá mọi dữ liệu của user đang chọn (xem trước, sao lưu, xác nhận 2 lần). Tutor còn buổi với học viên không được chọn thì bị chặn.', en: 'New menu, Users, Admin delete users: removes all data of the selected users (preview, backup, two confirmations). A tutor with lessons of unselected students is blocked.' },
+      { vi: 'Sheets tự ẩn (không xoá) dòng cũ: BOOKINGS đang hiện đủ 500 dòng thì ẩn 200 dòng đầu; AVAILABILITY, NOTIFICATIONS, ACTIVITY_LOG, AUTH, MAIL_LOG, RELEASE_LOG ẩn dòng tháng trước. Dòng còn việc chờ không bị ẩn.', en: 'Sheets hides (never deletes) old rows: when BOOKINGS shows 500 rows the first 200 are hidden; other log tabs hide earlier months. Rows with pending work stay visible.' },
+      { vi: 'Tab REPORT_PAYROLL đã bỏ (menu 1 sao lưu rồi xoá). REPORT_MONTH chỉ làm mới khi bấm menu Báo cáo. Menu mới xuất dữ liệu thô từng tháng ra file Sheets riêng.', en: 'The REPORT_PAYROLL tab is removed (setup backs up, then deletes it). REPORT_MONTH updates only from the report menus. New menu exports monthly raw data to a separate spreadsheet.' },
+      { vi: 'METRICS: dòng của tháng trước được chuyển sang file lưu trữ. Lời nhắc xác nhận buổi tự xoá khi buổi đã có kết quả.', en: 'METRICS rows of earlier months move to the archive file. Lesson confirmation reminders are removed once the lesson has a result.' },
+      { vi: 'Học viên, tutor có mục Thông báo và ảnh đại diện tuỳ chọn.', en: 'Students and tutors have a Notifications section and an optional profile picture.' }
+      // <<< T3
     ],
     config: [
       { key: 'RESULT_EXPIRE_AFTER_HOURS', kind: 'CHANGED', value: '72', vi: 'Hạn tutor chọn kết quả buổi đổi từ 48 thành 72 giờ. Menu 1 đổi ô còn đúng 48; giá trị admin tự đặt khác được giữ.', en: 'The tutor result deadline changes from 48 to 72 hours. Menu 1 updates a cell that still says 48; other values you set are kept.' },
@@ -421,6 +428,11 @@ var RELEASE_NOTES_ = [
       { key: 'ad.st.TUTOR_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới ở trang quản trị.', en: 'New admin page label.' },
       { keys: ['st.DISPUTED', 'st.AUTO_DONE', 't.st.AUTO_DONE', 't.st.NOT_COMPLETED', 't.st.CANCELLED_STUDENT', 't.st.CANCELLED_TUTOR', 'ad.st.DISPUTED', 'ad.st.AUTO_DONE'], label: 'nhãn trạng thái buổi mới (8.2.0)', kind: 'ADDED', vi: 'Nhãn mới: Đang xem xét, và nhãn cho buổi hết hạn chọn kết quả.', en: 'New labels: Under review, and lessons whose result deadline passed.' },
       { keys: ['r.NEED_CONFIRM', 'r.RESULT_CLOSED', 'r.REPORT_CLOSED'], label: 'câu báo lỗi mới (8.2.0)', kind: 'ADDED', vi: 'Câu báo: cần xác nhận lần nữa, quá hạn chọn kết quả, quá hạn báo.', en: 'Messages: confirm again, result deadline passed, report deadline passed.' }
+      // >>> T3
+      , { keys: ['un.BOOKED', 'un.STUDENT_CANCELLED', 'un.ADMIN_CANCELLED', 'un.TUTOR_CANCELLED', 'un.REASSIGNED', 'un.RESULT_COMPLETED', 'un.RESULT_STUDENT_ABSENT', 'un.RESULT_TECH_ISSUE', 'un.TUTOR_ABSENT', 'un.ADMIN_RESULT', 'un.TECH_FAULT_SET', 'un.DISPUTED', 'un.RESULT_OVERDUE', 'un.RESULT_NOT_COMPLETED', 'un.REG_APPROVED', 'un.PACKAGE_STATUS', 'un.COMP_EXTENDED', 'un.COMP_RETRACTED', 'un.STUDENT_SUSPENSION', 'un.TUTOR_CANCEL_REQUEST', 'un.TUTOR_CANCEL_DECIDED', 'un.TUTOR_CANCEL_AUTO_REJECTED', 'un.SLOTS_ADMIN'],
+        label: 'câu mục Thông báo của học viên, tutor (8.2.0)', kind: 'ADDED', vi: 'Câu trong mục Thông báo của học viên, tutor.', en: 'Texts of the student and tutor Notifications section.' },
+      { keys: ['ad.act.USERS_DELETED', 'ad.act.MONTH_EXPORTED'], label: 'tên hành động nhật ký mới (8.2.0)', kind: 'ADDED', vi: 'Tên nhật ký: admin xoá users, xuất dữ liệu tháng.', en: 'Log names: users deleted, monthly data exported.' }
+      // <<< T3
     ],
     data: [
       { key: 'AVATARS', kind: 'ADDED', vi: 'Tab mới AVATARS: ảnh đại diện tuỳ chọn.', en: 'New AVATARS tab: optional profile pictures.' },
@@ -433,7 +445,9 @@ var RELEASE_NOTES_ = [
   }
 ];
 
-var RELEASE_LOG_MAX_ROWS_ = 420;
+// >>> T3 (D16: nâng để tóm tắt 8.2.0 không bị cắt)
+var RELEASE_LOG_MAX_ROWS_ = 450;
+// <<< T3
 /** Khoá chữ được ghi chú theo nhóm (mục có keys): số đo của menu 1 gộp thành một dòng. */
 function releaseGroupedKeys_() {
   var out = {};

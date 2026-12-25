@@ -19,7 +19,8 @@
  *     và gói của buổi đã EXPIRED với ngày hết hạn trước cutoff (hoặc buổi không có gói). Gói còn chạy giữ nguyên mọi buổi,
  *     vì số buổi còn lại tính từ BOOKINGS.
  *   AVAILABILITY: ngày trước cutoff, không còn chờ admin duyệt.
- *   ACTIVITY_LOG, METRICS: cũ hơn LOG_KEEP_DAYS ngày (mặc định 60, tối thiểu 30; chunk 5K), tính theo ngày nên mỗi đêm có việc.
+ *   ACTIVITY_LOG: cũ hơn LOG_KEEP_DAYS ngày (mặc định 60, tối thiểu 30; chunk 5K), tính theo ngày nên mỗi đêm có việc.
+ *   METRICS: mọi dòng của các tháng trước tháng hiện tại (8.2.0, D9).
  *   MAIL_LOG: cũ hơn LOG_KEEP_DAYS ngày, trừ dòng email marketing (kind MKT:, sổ chống gửi trùng, luôn giữ).
  *   NOTIFICATIONS: cũ hơn LOG_KEEP_DAYS ngày, đã đọc hoặc mức INFO (thông báo Khẩn, Cần xử lý chưa đọc thì giữ).
  *   Không bao giờ chuyển: USERS, STUDENT_PACKAGES, PAYMENTS, REGISTRATIONS, CONFIG và các tab cấu hình.
@@ -57,7 +58,7 @@ function activityKeepDays_() { return logKeepDays_(); }
 /** Mốc nửa đêm của hôm nay lùi LOG_KEEP_DAYS ngày, mỗi đêm chuyển phần vừa quá hạn. */
 function archiveCutoffs_(now) {
   var logCut = addDays_(toMidnight_(now), -logKeepDays_());
-  return { main: monthStartBack_(now, archiveKeepMonths_()), log: logCut, activity: logCut };
+  return { main: monthStartBack_(now, archiveKeepMonths_()), log: logCut, activity: logCut, metrics: monthStartBack_(now, 0) };
 }
 
 /**
@@ -65,7 +66,7 @@ function archiveCutoffs_(now) {
  * Trả mảng dòng (theo thứ tự trong tab).
  */
 function archiveEligible_(tab, rows, ctx) {
-  var col = ARCHIVE_DATE_COL_[tab], cut = (tab === 'BOOKINGS' || tab === 'AVAILABILITY') ? ctx.cut.main : tab === 'ACTIVITY_LOG' && ctx.cut.activity ? ctx.cut.activity : ctx.cut.log;
+  var col = ARCHIVE_DATE_COL_[tab], cut = (tab === 'BOOKINGS' || tab === 'AVAILABILITY') ? ctx.cut.main : tab === 'ACTIVITY_LOG' && ctx.cut.activity ? ctx.cut.activity : tab === 'METRICS' ? ctx.cut.metrics : ctx.cut.log;
   var old = function (r) { var d = r[col]; d = d instanceof Date ? d : (d ? new Date(d) : null); return !!d && !isNaN(d.getTime()) && d < cut; };
   return rows.filter(function (r) {
     if (!old(r)) return false;
@@ -396,7 +397,7 @@ function archiveStatus_() {
 
 function menuArchiveStatus(e) { requireOperator_(e);
   var s = archiveStatus_();
-  var lines = ['Bật: ' + (s.enabled ? 'có' : 'KHÔNG (ARCHIVE_ENABLED)'), 'Chuyển dòng trước ' + fmtDate_(s.cutMain) + ' (BOOKINGS, AVAILABILITY), trước ' + fmtDate_(s.cutLog) + ' (nhật ký, email, thông báo, METRICS: giữ ' + logKeepDays_() + ' ngày)', ''];
+  var lines = ['Bật: ' + (s.enabled ? 'có' : 'KHÔNG (ARCHIVE_ENABLED)'), 'Chuyển dòng trước ' + fmtDate_(s.cutMain) + ' (BOOKINGS, AVAILABILITY), trước ' + fmtDate_(s.cutLog) + ' (nhật ký, email, thông báo: giữ ' + logKeepDays_() + ' ngày); METRICS: mọi tháng trước tháng này', ''];
   s.tabs.forEach(function (x) { lines.push(x.tab + ': ' + x.rows + ' dòng, ' + x.eligible + ' sẽ chuyển' + (x.open ? ' (CÓ LÔ DỞ, lượt sau tự hoàn tất)' : '')); });
   lines.push('', s.files.length ? 'File lưu trữ: ' + s.files.map(function (f) { return f.year + ' https://docs.google.com/spreadsheets/d/' + f.id; }).join('\n') : 'Chưa có file lưu trữ.');
   alert_('Lưu trữ (' + APP.VERSION + ')\n\n' + lines.join('\n'));

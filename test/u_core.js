@@ -117,9 +117,12 @@ module.exports = (t) => {
     assert.deepStrictEqual(api.apiHistory(login(api, 'S003'), 0).data.items.map(x => x.bookingId), [b], 'quá 60 ngày không hiện');
     // API khung và trang quản trị
     const s2 = login(api, 'S003'), a2 = login(api, 'A01');
-    assert.deepStrictEqual(api.apiMyNotices(s2, 0).data, { items: [], unread: 0, more: false });
+    // >>> T3: hai API không còn là khung (chi tiết ở test/u_ops.js)
+    assert.ok(api.apiMyNotices(s2, 0).ok);
     assert.ok(api.apiMyNoticesSeen(s2, 'r0000006').ok);
-    assert.deepStrictEqual([api.apiAvatars(a2, ['S003']).data, api.apiSetAvatar(a2, '', 'r0000007').data, api.apiAdminExportMonth(a2, '2026-10', 'r0000008').data], [{}, { at: '' }, { url: '', name: '' }]);
+    assert.deepStrictEqual([api.apiAvatars(a2, ['S003']).data, api.apiSetAvatar(a2, '', 'r0000007').data], [{}, { at: '' }]);
+    assert.ok(/^https:/.test(api.apiAdminExportMonth(a2, '2026-10', 'r0000008').data.url));
+    // <<< T3
     const people = api.apiAdminPeople(a2).data, tu = people.tutors.find(x => x.id === 'T001'), stu = people.students.find(x => x.id === 'S003');
     assert.deepStrictEqual([tu.avatarAt, tu.upcoming, tu.toConfirm, stu.avatarAt], ['', 0, 0, '']);
     assert.ok('left' in stu && 'endDate' in stu && 'state' in stu);

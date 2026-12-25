@@ -174,7 +174,6 @@ function reportLessonFor_(studentId, bookingId, kind, confirm, actor, opts) {
 /** Ghi kết quả đã quyết định, tính lại gói, đóng lời nhắc. Gọi trong withLock_. */
 function writeOutcomeInLock_(b, patch, actor) {
   table_('BOOKINGS').update(b, patch);
-  reportTouch_();   // 8.1.13: báo cáo tháng đang hiện theo kịp trong vài phút
   // Chunk 5M: mọi kết quả đều tính lại gói (Hoàn thành, Vắng học viên khoá ngày bắt đầu; kỹ thuật, vắng tutor được bù).
   recomputeStudentPackages_(b.student_id, actor);
   overdueSettled_(b.booking_id);
@@ -185,6 +184,11 @@ function notifyOutcome_(event, b, actor, tutorId, verbVi, verbEn) {
     message: who + ' ' + verbVi + ': ' + name + ' · ' + fmtDayVi_(b.date) + ' ' + b.slot,
     message_en: who + ' ' + verbEn + ': ' + name + ' · ' + fmtDayEn_(b.date) + ' ' + b.slot });
 }
+
+// >>> T3
+/** 8.2.0 (D11): lời nhắc xác nhận của buổi còn hiệu lực hay không. Mọi nơi đọc lời nhắc phải bỏ qua khi false. */
+function overdueLive_(b) { return !!b && b.status === BOOKING_STATUS.CONFIRMED; }
+// <<< T3
 
 /** 8.1.13: buổi đã có kết quả thì thông báo Khẩn "quá hạn chọn kết quả" của nó đã xong việc: đánh dấu đã đọc. Gọi trong withLock_. */
 function overdueSettled_(bookingId) {

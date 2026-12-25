@@ -29,6 +29,9 @@ var LANGS_ = ['vi', 'en'];
 var CONTENT_PAGES_ = {
   a: 'Chung (mọi trang)', h: 'Trang chủ', l: 'Trang đăng nhập', s: 'Cổng học viên', st: 'Cổng học viên: nhãn trạng thái buổi',
   t: 'Cổng tutor', r: 'Câu báo lỗi (mọi trang)', ad: 'Trang quản trị', comp: 'Email học viên: lý do được bù ngày (chunk 5M)',
+  // >>> T3
+  un: 'Cổng học viên, tutor: mục Thông báo',
+  // <<< T3
   // Chunk 5I: nhóm con của trang quản trị
   'ad.kpi': 'Trang quản trị: ô số liệu', 'ad.task': 'Trang quản trị: việc cần xử lý', 'ad.ch': 'Trang quản trị: lựa chọn xử lý', 'ad.cq': 'Trang quản trị: hậu quả trong hộp xác nhận', 'ad.lv': 'Trang quản trị: mức thông báo', 'ad.ev': 'Trang quản trị: tên sự kiện thông báo',
   'ad.act': 'Trang quản trị: tên hành động trong nhật ký', 'ad.st': 'Trang quản trị: nhãn trạng thái buổi', 'ad.pkg': 'Trang quản trị: trạng thái gói',
@@ -592,9 +595,10 @@ var DEFAULT_CONTENT_ = {
   'ad.all_notifs': ['Xem tất cả trong tab Thông báo', 'See all in Notifications', 'Trang một người', 'Luôn hiện'],
   'ad.report_title': ['Bảng lương theo tháng', 'Monthly payroll', 'Tiêu đề tab Báo cáo', 'Luôn hiện'],
   'ad.rp_month': ['Tháng', 'Month', 'Ô chọn tháng', 'Tab Báo cáo'],
-  'ad.rp_open_payroll': ['Mở REPORT_PAYROLL', 'Open REPORT_PAYROLL', 'Nút mở tab Sheets', 'Tab đã có'],
   'ad.rp_open_month': ['Mở REPORT_MONTH', 'Open REPORT_MONTH', 'Nút mở tab Sheets', 'Tab đã có'],
-  'ad.rp_no_sheet': ['Chưa có tab REPORT_PAYROLL: trong Sheets chọn menu thaiput, Báo cáo, rồi tạo báo cáo tháng.', 'No REPORT_PAYROLL tab yet: in Sheets use the thaiput menu, Reports, to create it.', 'Tab Báo cáo', 'Chưa tạo báo cáo'],
+  // >>> T3 (chữ đổi; ad.rp_open_payroll đã bỏ)
+  'ad.rp_no_sheet': ['Chưa có tab REPORT_MONTH: trong Sheets chạy menu 1, rồi chọn menu thaiput, Báo cáo.', 'No REPORT_MONTH tab yet: in Sheets run menu 1, then use the thaiput menu, Reports.', 'Tab Báo cáo', 'Chưa tạo báo cáo'],
+  // <<< T3
   'ad.rp_sheet_note': ['Trang này tính ngay từ dữ liệu hiện tại. Tab Sheets là bản chụp lúc chọn mục Báo cáo trong menu thaiput, không tự cập nhật: làm payslip thì tạo lại hoặc xem trang này.', 'This page is computed from current data. The Sheets tabs are a snapshot taken when a report menu item was run; they do not update by themselves: rebuild them or use this page before payslips.', 'Tab Báo cáo', 'Luôn hiện'],
   'ad.rp_archived': ['Buổi của tháng này đã chuyển (một phần) sang file lưu trữ: số dưới đây KHÔNG đủ.', 'Lessons of this month were (partly) archived: the figures below are NOT complete.', 'Tab Báo cáo', 'Tháng đã lưu trữ'],
   'ad.rp_warn': ['Chưa nên chốt lương: {w} buổi chưa có kết quả hoặc chưa có tutor, {u} buổi kỹ thuật chưa chọn lỗi.', 'Do not close payroll yet: {w} lesson(s) without a result or tutor, {u} technical issue(s) without a fault.', 'Tab Báo cáo', 'Còn buổi chưa xong'],
@@ -804,6 +808,33 @@ var DEFAULT_CONTENT_ = {
   'ad.act.JOB_SLOW': ['Job chạy chậm', 'Slow job', 'Chữ đậm ở dòng nhật ký', 'Hành động JOB_SLOW (job chạy quá 20 giây)'],
   'ad.act.LOADTEST_SEED': ['Thử tải: tạo dữ liệu giả', 'Load test data created', 'Chữ đậm ở dòng nhật ký', 'Hành động LOADTEST_SEED (chỉ STAGING)'],
   'ad.act.LOADTEST_ON': ['Thử tải: bật cổng', 'Load test gate on', 'Chữ đậm ở dòng nhật ký', 'Hành động LOADTEST_ON (chỉ STAGING)'],
+  // >>> T3
+  'un.BOOKED': ['Đã đặt {count} buổi, buổi đầu {date} {slot} với {name}.', '{count} lesson(s) booked, the first on {date} {slot} with {name}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện BOOKED'],
+  'un.STUDENT_CANCELLED': ['Học viên đã huỷ buổi {date} {slot} ({name}).', 'The student cancelled the lesson on {date} {slot} ({name}).', 'Mục Thông báo của học viên, tutor', 'Sự kiện STUDENT_CANCELLED'],
+  'un.ADMIN_CANCELLED': ['Buổi {date} {slot} với {name} đã bị admin huỷ.', 'The lesson on {date} {slot} with {name} was cancelled by the admin.', 'Mục Thông báo của học viên, tutor', 'Sự kiện ADMIN_CANCELLED'],
+  'un.TUTOR_CANCELLED': ['Buổi {date} {slot} với {name} đã bị huỷ vì tutor không dạy được.', 'The lesson on {date} {slot} with {name} was cancelled because the tutor cannot teach.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCELLED'],
+  'un.REASSIGNED': ['Buổi {date} {slot} đã đổi tutor, nay là buổi với {name}.', 'The tutor of the lesson on {date} {slot} changed. It is now with {name}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện REASSIGNED'],
+  'un.RESULT_COMPLETED': ['Buổi {date} {slot} với {name}: Hoàn thành.', 'Lesson on {date} {slot} with {name}: completed.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_COMPLETED'],
+  'un.RESULT_STUDENT_ABSENT': ['Buổi {date} {slot} với {name}: vắng học viên hoặc lỗi kỹ thuật học viên.', 'Lesson on {date} {slot} with {name}: student absent or student technical issue.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_STUDENT_ABSENT'],
+  'un.RESULT_TECH_ISSUE': ['Buổi {date} {slot} với {name}: có vấn đề kỹ thuật.', 'Lesson on {date} {slot} with {name}: technical issue.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_TECH_ISSUE'],
+  'un.TUTOR_ABSENT': ['Buổi {date} {slot} với {name}: vắng tutor hoặc lỗi kỹ thuật tutor.', 'Lesson on {date} {slot} with {name}: tutor absent or tutor technical issue.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_ABSENT'],
+  'un.ADMIN_RESULT': ['Admin đã ghi kết quả buổi {date} {slot} với {name}. Xem ở lịch sử.', 'The admin set the result of the lesson on {date} {slot} with {name}. See your history.', 'Mục Thông báo của học viên, tutor', 'Sự kiện ADMIN_RESULT'],
+  'un.TECH_FAULT_SET': ['Admin đã cập nhật buổi có vấn đề kỹ thuật {date} {slot} với {name}.', 'The admin updated the technical issue lesson on {date} {slot} with {name}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TECH_FAULT_SET'],
+  'un.DISPUTED': ['Buổi {date} {slot} với {name} đang được xem xét.', 'The lesson on {date} {slot} with {name} is under review.', 'Mục Thông báo của học viên, tutor', 'Sự kiện DISPUTED'],
+  'un.RESULT_OVERDUE': ['Cần xác nhận kết quả buổi {date} {slot} với {name}.', 'Please confirm the result of the lesson on {date} {slot} with {name}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_OVERDUE'],
+  'un.RESULT_NOT_COMPLETED': ['Buổi {date} {slot} với {name}: Không tính lương vì không cập nhật kết quả buổi học.', 'Lesson on {date} {slot} with {name}: not paid because the lesson result was not updated.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_NOT_COMPLETED'],
+  'un.REG_APPROVED': ['Đăng ký gói {package} đã được duyệt.', 'Your registration for {package} was approved.', 'Mục Thông báo của học viên, tutor', 'Sự kiện REG_APPROVED'],
+  'un.PACKAGE_STATUS': ['Gói {package} vừa được cập nhật.', 'Your package {package} was updated.', 'Mục Thông báo của học viên, tutor', 'Sự kiện PACKAGE_STATUS'],
+  'un.COMP_EXTENDED': ['Gói {package} được cộng thêm ngày bù.', 'Days were added to your package {package}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện COMP_EXTENDED'],
+  'un.COMP_RETRACTED': ['Ngày bù của gói {package} đã được điều chỉnh.', 'The added days of your package {package} were adjusted.', 'Mục Thông báo của học viên, tutor', 'Sự kiện COMP_RETRACTED'],
+  'un.STUDENT_SUSPENSION': ['Trạng thái tạm khoá tài khoản vừa thay đổi.', 'Your account suspension status changed.', 'Mục Thông báo của học viên, tutor', 'Sự kiện STUDENT_SUSPENSION'],
+  'un.TUTOR_CANCEL_REQUEST': ['Đã gửi yêu cầu huỷ giờ {date} {slot}, chờ admin duyệt.', 'Your request to cancel {date} {slot} was sent and awaits the admin.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCEL_REQUEST'],
+  'un.TUTOR_CANCEL_DECIDED': ['Admin đã quyết định yêu cầu huỷ giờ {date} {slot}.', 'The admin decided on your cancel request for {date} {slot}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCEL_DECIDED'],
+  'un.TUTOR_CANCEL_AUTO_REJECTED': ['Yêu cầu huỷ giờ {date} {slot} chưa được duyệt kịp nên bị từ chối: bạn vẫn dạy.', 'Your cancel request for {date} {slot} was not approved in time, so it was rejected: you still teach.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCEL_AUTO_REJECTED'],
+  'un.SLOTS_ADMIN': ['Admin đã mở hoặc đóng giờ dạy của bạn. Xem lại lịch.', 'The admin opened or closed some of your teaching hours. Please check your schedule.', 'Mục Thông báo của học viên, tutor', 'Sự kiện SLOTS_ADMIN'],
+  'ad.act.USERS_DELETED': ['Admin xoá users', 'Users deleted by admin', 'Chữ đậm ở dòng nhật ký', 'Hành động USERS_DELETED'],
+  'ad.act.MONTH_EXPORTED': ['Xuất dữ liệu thô tháng', 'Monthly raw data exported', 'Chữ đậm ở dòng nhật ký', 'Hành động MONTH_EXPORTED'],
+  // <<< T3
 };
 
 // ── Câu báo lỗi từ máy chủ: r.MÃ, cột vi và en. Tiếng Việt lấy từ REASON_TEXT_VI (Config.gs) trừ khi có REASON_VI_OVERRIDE_. ──

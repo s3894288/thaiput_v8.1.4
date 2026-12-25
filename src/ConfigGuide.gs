@@ -110,7 +110,9 @@ var CONFIG_GUIDE_ = {
   BACKUP_KEEP: 'Giữ lại bao nhiêu bản sao đêm gần nhất. Bản cũ hơn tự bị bỏ. Không áp dụng cho thư mục Releases.',
   ARCHIVE_ENABLED: 'TRUE = tự chuyển dữ liệu cũ sang file lưu trữ theo năm để file chính luôn nhẹ, không mất dòng nào. FALSE = tắt.',
   ARCHIVE_KEEP_MONTHS: 'Giữ buổi học và giờ rảnh trong file chính bao nhiêu tháng gần nhất, ít nhất 3. Buổi của gói còn chạy luôn được giữ.',
-  LOG_KEEP_DAYS: 'Giữ nhật ký, email đã gửi và thông báo trong file chính bao nhiêu ngày, ít nhất 30. Muốn báo cáo lương tháng cũ còn đủ nhật ký thì không giảm.',
+  // >>> T3
+  LOG_KEEP_DAYS: 'Giữ nhật ký, email đã gửi và thông báo trong file chính bao nhiêu ngày, ít nhất 30. Muốn báo cáo lương tháng cũ còn đủ nhật ký thì không giảm. Số đo METRICS không theo khoá này: tháng trước được chuyển sang file lưu trữ.',
+  // <<< T3
   ARCHIVE_HOUR: 'Giờ chạy lưu trữ mỗi ngày, sau bản sao đêm. -1 = chỉ chạy khi bấm menu.',
   ARCHIVE_MAX_ROWS: 'Số dòng chuyển trong mỗi lô lưu trữ. Thường không cần sửa.',
   ARCHIVE_FOLDER_ID: 'KHÔNG SỬA. Mã thư mục Drive chứa file lưu trữ. Trống = hệ thống tự tạo ở lần lưu trữ đầu tiên.',
