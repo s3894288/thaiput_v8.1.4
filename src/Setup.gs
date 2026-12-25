@@ -345,7 +345,9 @@ function highlightSpecs_(ss, name) {
     var open = has('admin_done_at') ? 'OR({admin_done_at}="",{admin_done_at}<{result_at})' : 'TRUE';
     var red = [];
     if (has('result_notice_at')) red.push('AND({status}="CONFIRMED",{result_notice_at}<>"")');
-    red.push('AND({status}="NOT_COMPLETED",' + open + ')');
+    // 8.2.0: hết hạn chọn kết quả là kết quả cuối (không tô); buổi đang tranh chấp tô đỏ tới khi admin quyết.
+    if (has('dispute')) red.push('{dispute}="OPEN"');
+    red.push('AND({status}="NOT_COMPLETED",' + (has('auto_reason') ? '{auto_reason}<>"TUTOR_NO_UPDATE",' : '') + open + ')');
     return [
       ['=OR(' + red.join(',') + ')', HL_.RED],
       ['={status}="PENDING_REASSIGN"', HL_.ORANGE],

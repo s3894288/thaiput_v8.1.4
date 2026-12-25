@@ -306,7 +306,7 @@ sc('B19', 'Ngày bắt đầu là buổi học hoàn chỉnh đầu tiên: buổ
   assert.strictEqual([sp.start_source, c.keyOf(sp.start_date_locked), c.keyOf(sp.end_date), Number(sp.comp_days || 0)].join('|'), 'LOCKED|2026-10-20|2026-11-02|0');
 });
 
-sc('B20', 'Chỉ khoá khi mọi buổi sớm hơn đã có kết quả: 14/10 23:30 chưa xác nhận, 15/10 Hoàn thành (5J: 14/10 thành Không hoàn thành, admin chọn Hoàn thành mới khoá)', 5, () => {
+sc('B20', 'Chỉ khoá khi mọi buổi sớm hơn đã có kết quả: 14/10 23:30 chưa xác nhận, 15/10 Hoàn thành (8.2.0: 14/10 hết 72 giờ là kết quả cuối, khoá ngay; admin vẫn chọn lại được)', 5, () => {
   const c = mk(), { api } = c;
   c.onlyOpen(K(14, 10), '23:30', ['T001']); c.onlyOpen(K(15, 10), '19:00', ['T001']);
   const r = c.book('S002', [[K(14, 10), '23:30'], [K(15, 10), '19:00']]);
@@ -317,8 +317,8 @@ sc('B20', 'Chỉ khoá khi mọi buổi sớm hơn đã có kết quả: 14/10 2
   assert.strictEqual(c.sp('SP00002').start_source, 'BOOKING', 'chưa khoá khi buổi sớm hơn chưa có kết quả');
   c.at('2026-10-18 00:05'); api.hourlyJob();
   assert.strictEqual(c.row('BOOKINGS', r[0].bookingId).status, 'NOT_COMPLETED');
-  // Soát 5J H1: Không hoàn thành chưa là kết quả cuối, chưa khoá; admin làm rõ (chọn Hoàn thành) mới khoá
-  assert.strictEqual(c.sp('SP00002').start_source, 'BOOKING', 'Không hoàn thành: chờ admin, chưa khoá');
+  // 8.2.0: hết hạn chọn kết quả là kết quả cuối (đã học): khoá theo buổi 14/10 ngay, admin vẫn chọn lại được
+  assert.deepStrictEqual([c.row('BOOKINGS', r[0].bookingId).auto_reason, c.sp('SP00002').start_source], ['TUTOR_NO_UPDATE', 'LOCKED']);
   c.at('2026-10-18 09:00');
   api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(r[0].bookingId), { admin_action: 'Hoàn thành (admin chọn)' }));
   assert.ok(api.handleAdminEdit_('BOOKINGS', 'admin_action', r[0].bookingId, 'Hoàn thành (admin chọn)', EMAIL.ADMIN).ok);
@@ -651,7 +651,7 @@ sc('F38', 'Tutor xác nhận 3 kết quả; buổi kỹ thuật hoàn Trial, kh�
   assert.ok(api.cfgList_('PAYROLL_STATUSES').indexOf(tb.status) === -1 && tb.payroll_override !== true, 'buổi kỹ thuật không tính lương');
 });
 
-sc('F39', '5J (câu 29 đổi 01/11): quá 24 giờ chưa chọn kết quả thì báo đỏ (không tự Hoàn thành); quá 72 giờ và đã báo 24 giờ thì Không hoàn thành, không lương', 5, () => {
+sc('F39', '5J (câu 29 đổi 01/11), 8.2.0: quá 24 giờ chưa chọn kết quả thì báo đỏ (không tự Hoàn thành); quá 72 giờ và đã báo 24 giờ thì tính là đã học, tutor không lương', 5, () => {
   const c = mk(), { api } = c;
   const r = c.book('S003', [[K(14, 10), '19:00']]);
   c.at('2026-10-15 19:29'); api.hourlyJob();
@@ -672,7 +672,8 @@ sc('F39', '5J (câu 29 đổi 01/11): quá 24 giờ chưa chọn kết quả th�
   c.at('2026-10-17 19:32'); api.hourlyJob();
   b = c.row('BOOKINGS', r[0].bookingId);
   assert.strictEqual(b.status + '|' + b.result_by, 'NOT_COMPLETED|SYSTEM');
-  assert.ok(c.rows('NOTIFICATIONS').some(x => x.event === 'RESULT_NOT_COMPLETED' && x.entity_id.indexOf(r[0].bookingId) !== -1));
+  assert.strictEqual(b.auto_reason, 'TUTOR_NO_UPDATE');
+  assert.ok(c.rows('NOTIFICATIONS').some(x => x.event === 'RESULT_AUTO_DONE' && x.entity_id === r[0].bookingId && x.tutor_id === b.tutor_id && x.student_id === b.student_id));
   const rep = api.computeMonthReport_(2026, 10).tutors[b.tutor_id];
   assert.strictEqual(rep.NOT_COMPLETED + '|' + rep.COMPLETED, '1|0', 'không tính lương');
   const before = c.mailsTo(EMAIL.ADMIN).length;

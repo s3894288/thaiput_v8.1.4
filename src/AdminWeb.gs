@@ -133,6 +133,8 @@ function adminBookingChoices_(b, now) {
   if (!(b.date instanceof Date)) return [];
   var s = String(b.status), started = !(now < slotStart_(b.date, b.slot)), out = [];
   var results = ['COMPLETE', 'ABSENT_STUDENT', 'TECH', 'ABSENT_TUTOR'];
+  // 8.2.0: đang tranh chấp thì mọi kết quả (kể cả kết quả đang có) hoặc giữ nguyên đều đóng tranh chấp.
+  if (b.dispute === DISPUTE.OPEN) return results.concat('MARK_DONE');
   if (s === BOOKING_STATUS.CONFIRMED) out = started ? results : ['REASSIGN'];
   else if (s === BOOKING_STATUS.PENDING_REASSIGN) out = started ? ['ABSENT_TUTOR'] : ['REASSIGN'];
   else if (s === BOOKING_STATUS.NOT_COMPLETED) out = results.concat(adminHandled_(b) ? [] : ['MARK_DONE']);
@@ -147,7 +149,7 @@ function adminNeedsAction_(b, now) {
   var s = String(b.status);
   if (!(b.date instanceof Date)) return false;
   if (s === BOOKING_STATUS.CONFIRMED) return slotStart_(b.date, b.slot) <= now;
-  if (s === BOOKING_STATUS.PENDING_REASSIGN) return true;
+  if (s === BOOKING_STATUS.PENDING_REASSIGN || b.dispute === DISPUTE.OPEN) return true;
   if (s === BOOKING_STATUS.NOT_COMPLETED) return !adminHandled_(b);
   return s === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at;
 }
@@ -164,7 +166,8 @@ function adminSheetValue_(kind, choice) {
 function adminMs_(v) { if (!v) return ''; var t = new Date(v).getTime(); return isNaN(t) ? String(v) : String(t); }
 /** Dấu trạng thái của dòng buổi học lúc trang đọc: đổi bất kỳ ô nào quyết định kết quả thì dấu đổi. */
 function adminBookingState_(b) {
-  return [b.status, b.tutor_id, b.tech_fault || '', adminMs_(b.tech_decided_at), b.date instanceof Date ? dateKey_(b.date) : '', b.slot, adminMs_(b.result_at), adminMs_(b.admin_done_at)].join('|');
+  return [b.status, b.tutor_id, b.tech_fault || '', adminMs_(b.tech_decided_at), b.date instanceof Date ? dateKey_(b.date) : '', b.slot, adminMs_(b.result_at), adminMs_(b.admin_done_at),
+    b.student_report || '', b.tutor_claim || '', b.dispute || ''].join('|');
 }
 function adminCancelState_(a) {
   var bk = a.date instanceof Date ? bookingAtSlot_(a.tutor_id, a.date, a.slot) : null;
@@ -224,7 +227,7 @@ function adminResultFacts_(b, patch) {
   return f;
 }
 /** Các ô quyết định lương, lượt, bù khi buổi chuyển sang kết quả target. */
-function adminResultPatch_(target) { return { status: target, tech_fault: '', tech_decided_at: '', payroll_override: '' }; }
+function adminResultPatch_(target) { return { status: target, tech_fault: '', tech_decided_at: '', payroll_override: '', dispute: '' }; }
 /** Ngày của gói sẽ đổi thế nào, các mẩu câu tiếng Việt cho admin_note. */
 function resultDatesText_(f) {
   if (!f) return [];
@@ -254,6 +257,11 @@ function adminBookingInfo_(b) {
     var patch = ADMIN_CHOICE_STATUS_[key] ? adminResultPatch_(ADMIN_CHOICE_STATUS_[key])
       : fault ? { tech_fault: fault, tech_decided_at: now, payroll_override: fault !== TECH_FAULT.TUTOR } : null;
     if (patch) { c.out = adminOutcome_(b, patch, rate, pays); c.out.facts = adminResultFacts_(b, patch); }
+    if (b.dispute === DISPUTE.OPEN) {
+      c.closesDispute = true;
+      // Giữ nguyên: trạng thái không đổi, lương hết tạm giữ.
+      if (key === 'MARK_DONE') c.out = adminOutcome_(b, { dispute: DISPUTE.CLOSED }, rate, pays);
+    }
     if (key === 'REASSIGN') {
       c.mail = tutors.length ? 'reassign' : 'cancel_lesson';
       if (!tutors.length) c.out = adminOutcome_(b, { status: S.CANCELLED_TUTOR }, rate, pays);
@@ -263,7 +271,9 @@ function adminBookingInfo_(b) {
     return c;
   });
   var v = adminBookingView_(b, byId);
-  return { kind: 'booking', id: b.booking_id, state: adminBookingState_(b), booking: v, date: v.date, slot: v.slot, tutor: v.tutor, student: v.student,
+  // 8.2.0: học viên nói gì (lúc nào), tutor nói gì ('' = chưa trả lời), còn chờ quyết không.
+  var said = b.student_report ? { open: b.dispute === DISPUTE.OPEN, student: b.student_report, studentAt: b.student_report_at ? fmtDateTime_(new Date(b.student_report_at)) : '', tutor: b.tutor_claim || '' } : null;
+  return { kind: 'booking', id: b.booking_id, state: adminBookingState_(b), booking: v, date: v.date, slot: v.slot, tutor: v.tutor, student: v.student, dispute: said,
     choices: choices, tutors: tutors, sheetLink: rowLink_('BOOKINGS', b._row) };
 }
 
@@ -344,7 +354,7 @@ function apiAdminAct(token, kind, id, choice, tutorId, state, note, rid) {
 function adminPayLine_(l) {
   return { bookingId: l.bookingId, date: dateKey_(l.date), slot: l.slot, studentId: l.studentId, studentName: l.studentName, tutorId: l.tutorId, tutorName: l.tutorName,
     status: l.status, faultVi: l.faultVi, faultEn: l.faultEn, paid: l.paid, units: l.units, amount: l.amount, reasonVi: l.reasonVi, reasonEn: l.reasonEn,
-    decidedBy: l.decidedBy || '', decidedAt: l.decidedAt ? fmtDateTime_(l.decidedAt) : '', adminNote: l.adminNote, former: l.former };
+    disputed: l.reasonCode === 'DISPUTED', autoDone: l.reasonCode === 'AUTO_DONE', decidedBy: l.decidedBy || '', decidedAt: l.decidedAt ? fmtDateTime_(l.decidedAt) : '', adminNote: l.adminNote, former: l.former };
 }
 
 /** Bảng lương tháng 'yyyy-mm' (trống: tháng này). Số lấy từ rep (computeMonthReport_), đúng như tab REPORT_MONTH. */
@@ -361,7 +371,7 @@ function adminReport_(monthKey) {
       techUnpaid: t.TECH_UNPAID, tutorAbsent: t.TUTOR_ABSENT, cancelledLate: t.CANCELLED_LATE, notCompleted: t.NOT_COMPLETED, waiting: t.WAITING,
       substitute: d.substitute, lost: d.lost, special: special };
   });
-  detail.lines.forEach(function (l) { if (l.reasonCode === 'WAITING_RESULT' || l.reasonCode === 'PENDING_REASSIGN') totals.waiting++; if (l.reasonCode === 'TECH_UNDECIDED') totals.undecided++; });
+  detail.lines.forEach(function (l) { if (PAY_HOLD_CODES_.indexOf(l.reasonCode) !== -1) totals.waiting++; if (l.reasonCode === 'TECH_UNDECIDED') totals.undecided++; });
   var months = [];
   for (var i = 0; i < 12; i++) months.push(dateKey_(new Date(now.getFullYear(), now.getMonth() - i, 1)).substring(0, 7));
   var key = year + '-' + pad2_(month);

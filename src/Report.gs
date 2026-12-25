@@ -18,7 +18,8 @@ function countPayroll_(t, b, payStatuses) {
   if (b.status === 'TECH_ISSUE') { if (techFault_(b) !== TECH_FAULT.TUTOR) t.TECH_PAID++; else t.TECH_UNPAID++; }
   if (b.status === 'CANCELLED_LATE' && t.CANCELLED_LATE !== undefined) t.CANCELLED_LATE++;
   if (b.status === 'NOT_COMPLETED' && t.NOT_COMPLETED !== undefined) t.NOT_COMPLETED++;
-  if (payStatuses.indexOf(b.status) !== -1) t.payable++;
+  // 8.2.0: đang tranh chấp thì tạm giữ lương.
+  if (payStatuses.indexOf(b.status) !== -1 && b.dispute !== DISPUTE.OPEN) t.payable++;
 }
 
 function computeMonthReport_(year, month) {
@@ -337,8 +338,9 @@ function refreshReportMonth_(year, month, onlyIfChanged) {
   var title = ['BÁO CÁO THÁNG ' + pad2_(month) + '/' + year, 'Cập nhật', reportText_(fmtDateTime_(now)), REPORT_OVERWRITE_NOTE_];
   var archived = rep.archived ? ['CHÚ Ý: buổi của tháng này đã chuyển (một phần) sang file lưu trữ "' + archiveFileName_(year) + '". Số dưới đây KHÔNG đủ; xem file lưu trữ.'] : [];
   var waiting = [], undecided = 0;
-  detail.lines.forEach(function (l) { if (l.reasonCode === 'WAITING_RESULT' || l.reasonCode === 'PENDING_REASSIGN') waiting.push(l.bookingId + ' (' + l.tutorName + ')'); if (l.reasonCode === 'TECH_UNDECIDED') undecided++; });
-  var warn = waiting.length || undecided ? ['CHƯA NÊN CHỐT LƯƠNG: ' + waiting.length + ' buổi chưa có kết quả hoặc chưa có tutor' +
+  var disputed = 0;
+  detail.lines.forEach(function (l) { if (PAY_HOLD_CODES_.indexOf(l.reasonCode) !== -1) waiting.push(l.bookingId + ' (' + l.tutorName + ')'); if (l.reasonCode === 'DISPUTED') disputed++; if (l.reasonCode === 'TECH_UNDECIDED') undecided++; });
+  var warn = waiting.length || undecided ? ['CHƯA NÊN CHỐT LƯƠNG: ' + waiting.length + ' buổi chưa có kết quả hoặc chưa có tutor' + (disputed ? ' hoặc đang xem xét' : '') +
     (waiting.length ? ' [' + waiting.slice(0, 20).join(', ') + (waiting.length > 20 ? ', và ' + (waiting.length - 20) + ' buổi nữa' : '') + ']' : '') + ', ' + undecided + ' buổi kỹ thuật chưa chọn lỗi.'] : [];
   var noRate = Object.keys(rep.tutors).filter(function (k) { return rep.tutors[k].payable && !(rep.tutors[k].rate > 0); }).map(function (k) { return rep.tutors[k].name + ' (' + k + ')'; });
   var rateWarn = noRate.length ? ['CHƯA CÓ ĐƠN GIÁ nên thành tiền là 0: ' + noRate.join(', ') + '. Điền cột rate_vnd ở tab USERS.'] : [];

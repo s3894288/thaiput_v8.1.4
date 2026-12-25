@@ -4,8 +4,8 @@
 'use strict';
 const assert = require('assert');
 const fs = require('fs'), path = require('path');
-const { load } = require('./load'), fxio = require('./tools/fixture_io');
-const { mk, K } = require('./scenarios');
+const { load, attach, combinedSource } = require('./load'), fxio = require('./tools/fixture_io');
+const { mk, K, EMAIL } = require('./scenarios');
 
 module.exports = (t) => {
   t('I380', '8.2.0: lessonOutcome_ (bảng mọi trường hợp: tutor chọn, học viên báo, kháng cáo, tranh chấp, hết hạn)', () => {
@@ -51,11 +51,11 @@ module.exports = (t) => {
       ['học viên báo lỗi kỹ thuật tutor', bk(), student('TUTOR_TECH', true), NOW, 'OK', rep('TUTOR_TECH', res('TUTOR_ABSENT', 'hv@s.test'))],
       ['kháng cáo buổi chưa có kết quả', bk(), student('APPEAL', true), NOW, 'INVALID_INPUT'],
       ['học viên báo quá hạn', bk(), student('TUTOR_ABSENT', true), LATE, 'REPORT_CLOSED'],
-      ['báo buổi tutor ghi Hoàn thành', done('COMPLETED'), student('TUTOR_TECH', true), NOW, 'OK', rep('TUTOR_TECH', { dispute: 'OPEN' })],
-      ['hạn tính từ lúc tutor ghi', done('COMPLETED'), student('TUTOR_ABSENT', true), at(17, 8), 'OK', rep('TUTOR_ABSENT', { dispute: 'OPEN' })],
+      ['báo buổi tutor ghi Hoàn thành', done('COMPLETED'), student('TUTOR_TECH', true), NOW, 'OK', rep('TUTOR_TECH', { dispute: 'OPEN', tutor_claim: 'COMPLETED' })],
+      ['hạn tính từ lúc tutor ghi', done('COMPLETED'), student('TUTOR_ABSENT', true), at(17, 8), 'OK', rep('TUTOR_ABSENT', { dispute: 'OPEN', tutor_claim: 'COMPLETED' })],
       ['quá hạn từ lúc tutor ghi', done('COMPLETED'), student('TUTOR_ABSENT', true), at(17, 9), 'REPORT_CLOSED'],
       ['kháng cáo buổi Hoàn thành', done('COMPLETED'), student('APPEAL', true), NOW, 'INVALID_INPUT'],
-      ['kháng cáo vắng học viên', done('STUDENT_ABSENT'), student('APPEAL', true), NOW, 'OK', rep('APPEAL', { dispute: 'OPEN' })],
+      ['kháng cáo vắng học viên', done('STUDENT_ABSENT'), student('APPEAL', true), NOW, 'OK', rep('APPEAL', { dispute: 'OPEN', tutor_claim: 'STUDENT_FAULT' })],
       ['báo vắng tutor trên buổi vắng học viên', done('STUDENT_ABSENT'), student('TUTOR_ABSENT', true), NOW, 'INVALID_INPUT'],
       ['kết quả do admin ghi', done('COMPLETED'), student('TUTOR_ABSENT', true), NOW, 'INVALID_INPUT', null, { adminResult: true }],
       ['buổi đã Vắng tutor', done('TUTOR_ABSENT'), student('TUTOR_ABSENT', true), NOW, 'INVALID_INPUT'],
@@ -144,5 +144,192 @@ module.exports = (t) => {
     set('48');
     assert.strictEqual(menu1(), '48', 'bước chuyển chỉ chạy một lần');
   });
-};
 
+  /** Đặt các buổi cho một học viên, mỗi ngày một buổi 19:00 của tutor T001 (tutor = mã khác nếu muốn). */
+  const bookDays = (c, sid, days, tid) => {
+    days.forEach(d => c.onlyOpen(K(d, 10), '19:00', [tid || 'T001']));
+    return c.book(sid, days.map(d => [K(d, 10), '19:00'])).map(x => { assert.ok(x.ok, JSON.stringify(x)); return x.bookingId; });
+  };
+  const adminPick = (c, id, value) => {
+    const { api } = c;
+    api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(id), { admin_action: value }));
+    return api.handleAdminEdit_('BOOKINGS', 'admin_action', id, value, EMAIL.ADMIN);
+  };
+  const events = (c, id) => c.rows('NOTIFICATIONS').filter(n => n.entity_id === id && n.event !== 'BOOKED').map(n => n.event);
+  const logs = (c, id) => c.rows('ACTIVITY_LOG').filter(l => l.entity_id === id && /REPORT|APPEAL|SESSION|DISPUTE|AUTO|NOT_COMPLETED/.test(l.action)).map(l => l.action);
+  /** Tiền, lượt của T001 tháng 10 ở mọi nơi tính lương. */
+  const paid = (c) => {
+    const { api } = c, rep = api.computeMonthReport_(2026, 10).tutors.T001, web = api.adminReport_('2026-10').tutors.find(x => x.id === 'T001');
+    const units = c.rows('BOOKINGS').filter(b => b.tutor_id === 'T001').reduce((n, b) => n + api.payUnits_(b, api.cfgList_('PAYROLL_STATUSES')), 0);
+    const lines = api.payrollFor_(2026, 10).detail.tutors.T001.units, stats = api.tutorMonthStats_('T001').months[0].payable, month = api.adminStats_(7).month.payable;
+    assert.deepStrictEqual([web.payable, units, lines, stats, month], [rep.payable, rep.payable, rep.payable, rep.payable, rep.payable], 'mọi nơi cùng một số');
+    return rep.payable;
+  };
+
+  t('I383', '8.2.0: tranh chấp (tutor trước, học viên trước, kháng cáo): sự kiện và nhật ký riêng, tạm giữ lương ở mọi nơi, admin chọn kết quả hay giữ nguyên thì đóng; học viên không thấy lý do lương; sai người thì không được', () => {
+    const c = mk(), { api } = c;
+    const [a, b, d, e] = bookDays(c, 'S003', [14, 15, 16, 17]);
+    const st = login(api, 'S003'), tt = login(api, 'T001'), at = login(api, 'A01');
+    c.at('2026-10-17 19:00');
+    // Người khác, vai khác
+    assert.strictEqual(api.apiStudentReport(login(api, 'S008'), a, 'TUTOR_ABSENT', true, 'r1000001').reason, 'FORBIDDEN');
+    assert.strictEqual(api.apiTutorSubmitResult(login(api, 'T002'), a, 'COMPLETED', true, 'r1000002').reason, 'FORBIDDEN');
+    assert.strictEqual(api.apiStudentReport(tt, a, 'TUTOR_ABSENT', true, 'r1000003').reason, 'FORBIDDEN');
+    // a: học viên trước, tutor nói khác. b: tutor trước, học viên báo. d: kháng cáo. e: học viên trước, tutor đồng ý.
+    assert.ok(api.apiStudentReport(st, a, 'TUTOR_ABSENT', true, 'r1000004').ok);
+    assert.ok(api.apiTutorSubmitResult(tt, b, 'COMPLETED', false, 'r1000005').ok);
+    assert.ok(api.apiTutorSubmitResult(tt, d, 'STUDENT_FAULT', true, 'r1000006').ok);
+    assert.ok(api.apiStudentReport(st, e, 'TUTOR_TECH', true, 'r1000007').ok);
+    assert.strictEqual(paid(c), 2, 'b và d đang có lương');
+    assert.ok(api.apiTutorSubmitResult(tt, a, 'COMPLETED', false, 'r1000008').ok);
+    assert.ok(api.apiStudentReport(st, b, 'TUTOR_TECH', true, 'r1000009').ok);
+    assert.ok(api.apiStudentReport(st, d, 'APPEAL', true, 'r1000010').ok);
+    assert.ok(api.apiTutorSubmitResult(tt, e, 'TUTOR_FAULT', false, 'r1000011').ok);
+    const row = (id) => c.row('BOOKINGS', id), pick = (id) => [row(id).status, row(id).dispute, row(id).tutor_claim];
+    assert.deepStrictEqual([a, b, d, e].map(pick), [['TUTOR_ABSENT', 'OPEN', 'COMPLETED'], ['COMPLETED', 'OPEN', 'COMPLETED'], ['STUDENT_ABSENT', 'OPEN', 'STUDENT_FAULT'], ['TUTOR_ABSENT', '', 'TUTOR_FAULT']]);
+    assert.deepStrictEqual([a, b, d, e].map(id => events(c, id)), [['STUDENT_REPORT', 'DISPUTE_OPENED'], ['RESULT_COMPLETED', 'DISPUTE_OPENED'], ['RESULT_STUDENT_ABSENT', 'STUDENT_APPEAL'], ['STUDENT_REPORT', 'RESULT_TUTOR_ABSENT']]);
+    assert.deepStrictEqual([logs(c, a), logs(c, d), logs(c, e)], [['STUDENT_REPORT', 'SESSION_RESULT', 'DISPUTE_OPENED'], ['SESSION_RESULT', 'STUDENT_APPEAL', 'DISPUTE_OPENED'], ['STUDENT_REPORT', 'SESSION_RESULT']]);
+    c.rows('NOTIFICATIONS').filter(n => /DISPUTE|APPEAL|REPORT/.test(n.event)).forEach(n => assert.deepStrictEqual([n.student_id, n.tutor_id], ['S003', 'T001'], n.event));
+    assert.strictEqual(paid(c), 0, 'tạm giữ cả b, d');
+    // Cảnh báo chưa nên chốt lương, trang quản trị
+    const line = api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === b);
+    assert.deepStrictEqual([line.reasonCode, line.special, line.paid], ['DISPUTED', true, false]);
+    assert.ok(/^Đang xem xét/.test(line.reasonVi), line.reasonVi);
+    assert.strictEqual(api.adminReport_('2026-10').totals.waiting, 3);
+    let info = api.apiAdminActionInfo(at, 'booking', b).data;
+    assert.deepStrictEqual(info.choices.map(x => x.key), ['COMPLETE', 'ABSENT_STUDENT', 'TECH', 'ABSENT_TUTOR', 'MARK_DONE']);
+    assert.deepStrictEqual([info.dispute.open, info.dispute.student, info.dispute.tutor, info.booking.disputed], [true, 'TUTOR_TECH', 'COMPLETED', true]);
+    const keep = info.choices.find(x => x.key === 'MARK_DONE');
+    assert.deepStrictEqual([keep.closesDispute, keep.out.paid, keep.out.wasPaid, keep.out.deducts], [true, true, false, true]);
+    assert.deepStrictEqual([info.choices[0].out.wasPaid, info.choices[0].out.paid, info.choices[3].out.paid], [false, true, false]);
+    // Trang học viên không có lý do lương; tutor và học viên thấy Đang xem xét
+    const sh = api.apiStudentHome(st).data, th = api.apiTutorHome(tt).data;
+    assert.ok(!/lương|AUTO_DONE|TUTOR_NO_UPDATE|unpaid|not paid/i.test(JSON.stringify(sh)));
+    assert.deepStrictEqual([sh, th].map(h => h.history.find(x => x.bookingId === b).view.code), ['DISPUTED', 'DISPUTED']);
+    // Admin: giữ nguyên (b), cùng kết quả đang có (d), kết quả khác (a). Đang có kết quả thì xác nhận lần hai.
+    c.at('2026-10-18 09:00');
+    assert.ok(adminPick(c, b, 'Đã xử lý (giữ nguyên)').ok);
+    assert.deepStrictEqual(pick(b), ['COMPLETED', 'CLOSED', 'COMPLETED']);
+    assert.strictEqual(paid(c), 1);
+    assert.strictEqual(adminPick(c, d, 'Vắng học viên (admin chọn)').reason, 'NEED_CONFIRM');
+    assert.ok(adminPick(c, d, 'Vắng học viên (admin chọn)').ok);
+    info = api.apiAdminActionInfo(at, 'booking', a).data;
+    // Web: buổi đã Vắng tutor vẫn chọn Vắng tutor được vì đang tranh chấp (xác nhận lần hai).
+    assert.strictEqual(api.apiAdminAct(at, 'booking', a, 'ABSENT_TUTOR', '', info.state, '', 'r1000012').reason, 'NEED_CONFIRM');
+    assert.ok(api.apiAdminAct(at, 'booking', a, 'ABSENT_TUTOR', '', info.state, '', 'r1000014').ok);
+    assert.deepStrictEqual([a, b, d].map(id => row(id).dispute), ['CLOSED', 'CLOSED', 'CLOSED']);
+    assert.strictEqual(paid(c), 2, 'b, d theo trạng thái; a vắng tutor');
+    [a, b, d].forEach(id => {
+      assert.strictEqual(events(c, id).filter(x => x === 'DISPUTE_CLOSED').length, 1, id);
+      assert.strictEqual(logs(c, id).filter(x => x === 'DISPUTE_CLOSED').length, 1, id);
+    });
+    assert.strictEqual(api.adminReport_('2026-10').totals.waiting, 0);
+    assert.strictEqual(api.apiStudentReport(st, b, 'TUTOR_ABSENT', true, 'r1000013').reason, 'INVALID_INPUT', 'đã quyết thì không báo lại');
+  });
+
+  t('I384', '8.2.0: hết 72 giờ: TUTOR_NO_UPDATE là kết quả cuối (khoá ngày gói, không việc cho admin, admin vẫn đổi được); NOT_COMPLETED kiểu cũ giữ nghĩa cũ; bảo trì dời mốc', () => {
+    const c = mk(), { api } = c;
+    const [a] = bookDays(c, 'S002', [14]), [b] = bookDays(c, 'S003', [14], 'T002');
+    c.at('2026-10-15 20:00'); api.hourlyJob();
+    c.at('2026-10-17 19:29'); api.hourlyJob();
+    assert.strictEqual(c.row('BOOKINGS', a).status, 'CONFIRMED', 'chưa tới 72 giờ');
+    api.setMaintMode_('CLOSED', 'test'); c.at('2026-10-17 20:00'); api.hourlyJob();
+    assert.strictEqual(c.row('BOOKINGS', a).status, 'CONFIRMED', 'bảo trì không chuyển');
+    api.setMaintMode_('OFF', 'test'); c.at('2026-10-18 19:59'); api.hourlyJob();
+    assert.strictEqual(c.row('BOOKINGS', a).status, 'CONFIRMED', 'còn đủ 24 giờ sau bảo trì');
+    c.at('2026-10-18 20:01'); api.hourlyJob();
+    const row = c.row('BOOKINGS', a);
+    assert.deepStrictEqual([row.status, row.auto_reason, row.result_by], ['NOT_COMPLETED', 'TUTOR_NO_UPDATE', 'SYSTEM']);
+    assert.deepStrictEqual([c.sp('SP00002').start_source, c.keyOf(c.sp('SP00002').start_date_locked)], ['LOCKED', '2026-10-14']);
+    assert.deepStrictEqual(events(c, a), ['RESULT_OVERDUE', 'RESULT_AUTO_DONE']);
+    assert.deepStrictEqual(logs(c, a).filter(x => /AUTO|NOT_COMPLETED/.test(x)), ['RESULT_AUTO_DONE']);
+    const now = new Date(2026, 9, 18, 20, 30), kinds = () => api.adminPendingTasks_(now).filter(x => !x.notif && x.ref.row.booking_id === a).map(x => x.kind);
+    assert.deepStrictEqual([kinds(), api.adminLessonsWaiting_(c.rows('BOOKINGS'), now).length], [[], 0], 'không việc cho admin');
+    assert.ok(!api.adminNeedsAction_(c.row('BOOKINGS', a), now));
+    assert.deepStrictEqual(api.adminBookingChoices_(c.row('BOOKINGS', a), now), ['COMPLETE', 'ABSENT_STUDENT', 'TECH', 'ABSENT_TUTOR']);
+    assert.strictEqual(api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === a).reasonCode, 'AUTO_DONE');
+    // Học viên: Hoàn thành, không lý do lương; tutor: không lương.
+    const sh = api.apiStudentHome(login(api, 'S002')).data.history[0], th = api.apiTutorHome(login(api, 'T001')).data;
+    assert.deepStrictEqual([sh.view, sh.canReport], [{ code: 'AUTO_DONE', tone: 'ok', labelKey: 'st.AUTO_DONE' }, []]);
+    assert.deepStrictEqual([th.schedule.notDone[0].view.labelKey, th.history[0].view.tone, th.banners.length], ['t.st.AUTO_DONE', 'bad', 0]);
+    // Kiểu cũ (auto_reason trống): chờ admin, chưa khoá, như trước.
+    api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(b), { status: 'NOT_COMPLETED', auto_reason: '' }));
+    api.withLock_(() => api.recomputeStudentPackages_('S003', 'SYSTEM'));
+    const old = c.row('BOOKINGS', b);
+    assert.ok(!api.bookingAnchors_(old) && !api.bookingFinal_(old, now, 48) && !api.adminHandled_(old) && api.adminNeedsAction_(old, now));
+    assert.strictEqual(api.adminLessonsWaiting_(c.rows('BOOKINGS'), now).length, 1);
+    assert.strictEqual(api.payUnits_(old, api.cfgList_('PAYROLL_STATUSES')), 0);
+    // Admin đổi lại được: Vắng tutor thì ngày bắt đầu chọn lại.
+    assert.ok(adminPick(c, a, 'Vắng tutor').ok);
+    assert.deepStrictEqual([c.row('BOOKINGS', a).status, c.sp('SP00002').start_source === 'LOCKED'], ['TUTOR_ABSENT', false]);
+  });
+
+  t('I385', '8.2.0: nhắc tutor hai mốc (24 giờ sau buổi, 24 giờ trước hạn), mỗi mốc một lần, không nhắc khi đã có kết quả hay đang xin huỷ; gửi hỏng thì bỏ dấu; đổi hạn trong CONFIG vẫn đúng', () => {
+    const c = mk(), { api } = c;
+    // Hàm gửi thư giả (T2 viết hàm thật): khai báo sau cùng nên đè hàm ở Notify.gs, ghi lại đúng bốn tham số. Mỗi lượt job là một lượt chạy mới.
+    const source = combinedSource() + '\nfunction mailTutorResults_(tutor, due, last, expired) { Logger.log("STUB " + JSON.stringify([tutor.user_id].concat([due, last, expired].map(function (l) { return l.map(function (x) { return x.booking.booking_id; }); })))); return !props_().getProperty("STUB_FAIL"); }';
+    const sent = () => c.env.logs.filter(l => l.indexOf('STUB ') === 0).map(l => JSON.parse(l.substring(5)));
+    api.withLock_(() => {
+      const tb = api.table_('EMAIL_TEMPLATES');   // mẫu TUTOR_RESULT_LAST do T2 thêm; chưa có thì thêm tạm
+      if (!tb.byId('TUTOR_RESULT_LAST')) tb.insert({ key: 'TUTOR_RESULT_LAST', audience: 'TUTOR', active: true, subject: 'x', body_html: 'x' });
+    });
+    const [a, b] = bookDays(c, 'S003', [13, 14]);
+    const at = (s) => { c.at(s); const n = sent().length; attach(c.env, source).hourlyJob(); api.clearDbCache_(); return sent().slice(n); };
+    const marks = (id) => { const r = c.row('BOOKINGS', id); return [!!r.result_mail_at, !!r.result_mail2_at]; };
+    assert.deepStrictEqual(at('2026-10-14 19:00'), [], 'chưa đủ 24 giờ');
+    assert.deepStrictEqual(at('2026-10-14 20:00'), [['T001', [a], [], []]]);
+    assert.deepStrictEqual(at('2026-10-14 21:00'), [], 'mỗi mốc một lần');
+    c.env.state.props.STUB_FAIL = '1';
+    assert.deepStrictEqual(at('2026-10-15 20:00'), [['T001', [b], [a], []]], 'hạn a 16/10 19:30');
+    assert.deepStrictEqual([marks(a), marks(b)], [[true, false], [false, false]], 'gửi hỏng: bỏ dấu của lượt này');
+    delete c.env.state.props.STUB_FAIL;
+    assert.deepStrictEqual(at('2026-10-15 21:00'), [['T001', [b], [a], []]]);
+    assert.ok(api.submitSessionResultFor_('T001', b, 'COMPLETED', EMAIL.T001).ok);
+    assert.deepStrictEqual(at('2026-10-16 20:00'), [['T001', [], [], [a]]], 'b đã có kết quả: không nhắc; a hết hạn');
+    // Đổi hạn: 40 giờ, nhắc cuối 24 giờ trước: tới cả hai mốc cùng lượt thì chỉ gửi lần cuối. Xin huỷ đang chờ thì không nhắc.
+    const cfg = (key, value) => api.withLock_(() => { const tb = api.table_('CONFIG'), r = tb.byId(key); if (r) tb.update(r, { value }); else tb.insert({ key, value }); });
+    cfg('RESULT_EXPIRE_AFTER_HOURS', '40'); cfg('RESULT_EXPIRE_AFTER_NOTICE_HOURS', '1');
+    api.clearConfigCache_();
+    const [d, e] = bookDays(c, 'S002', [19, 20]);
+    api.withLock_(() => { const tb = api.table_('AVAILABILITY'); tb.update(api.availRow_('T001', api.table_('BOOKINGS').byId(e).date, '19:00'), { status: 'CANCEL_PENDING' }); });
+    assert.deepStrictEqual(at('2026-10-20 19:00'), [['T001', [], [d], []]], 'hạn d 21/10 11:30');
+    assert.deepStrictEqual(marks(d), [true, true]);
+    assert.deepStrictEqual(at('2026-10-20 20:00'), []);
+    const late = at('2026-10-21 10:00');
+    assert.ok(!JSON.stringify(late).includes(e), JSON.stringify(late));
+  });
+
+  t('I386', '8.2.0: lời nhắc xác nhận đúng một dòng mỗi buổi; buổi có kết quả (kể cả sửa tay, chưa đánh dấu đã đọc) thì trang quản trị bỏ qua ngay', () => {
+    const c = mk(), { api } = c;
+    const [a] = bookDays(c, 'S003', [13]);
+    c.at('2026-10-14 20:00'); api.hourlyJob();
+    c.at('2026-10-14 21:00'); api.hourlyJob();
+    assert.strictEqual(c.rows('NOTIFICATIONS').filter(n => n.event === 'RESULT_OVERDUE').length, 1);
+    const at = login(api, 'A01');
+    const seen = () => {
+      const home = api.apiAdminHome(at).data, people = api.apiAdminPeople(at).data, feed = api.apiAdminNotifications(at, {}).data.items;
+      return [home.unread.CRITICAL, feed.filter(n => n.event === 'RESULT_OVERDUE').length, people.tutors.find(x => x.id === 'T001').unread, api.apiAdminPerson(at, 'T001').data.notifications.filter(n => n.event === 'RESULT_OVERDUE').length];
+    };
+    const before = seen();
+    assert.deepStrictEqual(before.slice(0, 2).concat(before[3]), [1, 1, 1]);
+    assert.ok(api.overdueLive_(c.row('BOOKINGS', a)));
+    api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(a), { status: 'COMPLETED' }));
+    assert.deepStrictEqual(seen(), [0, 0, before[2] - 1, 0]);
+    assert.ok(!api.overdueLive_(c.row('BOOKINGS', a)) && !api.overdueLive_(null));
+  });
+
+  t('I387', '8.2.0: tutor đang xin huỷ buổi mà học viên đã báo thì vẫn trả lời được (không tự có lương); buổi chưa ai báo vẫn bị chặn', () => {
+    const c = mk(), { api } = c;
+    const [a, b] = bookDays(c, 'S003', [13, 14]);
+    const st = login(api, 'S003'), tt = login(api, 'T001');
+    api.withLock_(() => [a, b].forEach(id => { const bk = api.table_('BOOKINGS').byId(id); api.table_('AVAILABILITY').update(api.availRow_('T001', bk.date, bk.slot), { status: 'CANCEL_PENDING' }); }));
+    c.at('2026-10-14 19:10');
+    assert.strictEqual(api.apiTutorSubmitResult(tt, b, 'COMPLETED', false, 'r2000001').reason, 'CANCEL_UNDECIDED');
+    assert.ok(api.apiStudentReport(st, a, 'TUTOR_ABSENT', true, 'r2000002').ok);
+    const item = api.apiTutorHome(tt).data.schedule.toConfirm.find(x => x.bookingId === a);
+    assert.strictEqual(item.pendingCancel, false);
+    assert.ok(api.apiTutorSubmitResult(tt, a, 'COMPLETED', false, 'r2000003').ok);
+    const row = c.row('BOOKINGS', a);
+    assert.deepStrictEqual([row.status, row.dispute, api.payUnits_(row, api.cfgList_('PAYROLL_STATUSES'))], ['TUTOR_ABSENT', 'OPEN', 0]);
+  });
+};

@@ -383,7 +383,11 @@ function techFault_(b) {
  * (Setup.gs highlightSpecs_: chưa xử lý = admin_done_at trống hoặc < result_at) và danh sách chờ kết quả của trang quản trị.
  */
 function adminHandled_(b) {
-  if (!b || !b.admin_done_at) return false;
+  if (!b) return false;
+  // 8.2.0: đang tranh chấp thì luôn chờ admin; hết hạn chọn kết quả là kết quả cuối, không có việc cho admin.
+  if (b.dispute === DISPUTE.OPEN) return false;
+  if (isAutoDone_(b)) return true;
+  if (!b.admin_done_at) return false;
   var d = new Date(b.admin_done_at).getTime();
   if (isNaN(d)) return false;
   if (!b.result_at) return true;
@@ -397,11 +401,11 @@ function bookingDeducts_(b) {
   return b.status === BOOKING_STATUS.TECH_ISSUE && techFault_(b) === TECH_FAULT.STUDENT;
 }
 /** Buổi làm mốc khoá ngày bắt đầu: học xong, học viên vắng, huỷ muộn, kỹ thuật lỗi học viên.
- *  Không hoàn thành (5J) KHÔNG làm mốc và chưa là kết quả cuối: vẫn trừ lượt, giữ ngày tạm tính, nhưng chờ admin làm rõ mới khoá
- *  (soát 5J H1: khoá theo buổi chưa chắc đã diễn ra thì admin sửa sau sẽ làm học viên mất ngày). */
+ *  Không hoàn thành kiểu cũ (auto_reason trống) KHÔNG làm mốc và chưa là kết quả cuối: vẫn trừ lượt, giữ ngày tạm tính, nhưng chờ
+ *  admin làm rõ mới khoá (soát 5J H1). Hết hạn chọn kết quả (8.2.0, isAutoDone_) là kết quả cuối như Hoàn thành. */
 function bookingAnchors_(b) {
   var s = String(b.status);
-  return s === 'COMPLETED' || s === 'STUDENT_ABSENT' || s === 'CANCELLED_LATE' || (s === 'TECH_ISSUE' && techFault_(b) === TECH_FAULT.STUDENT);
+  return s === 'COMPLETED' || s === 'STUDENT_ABSENT' || s === 'CANCELLED_LATE' || (s === 'TECH_ISSUE' && techFault_(b) === TECH_FAULT.STUDENT) || isAutoDone_(b);
 }
 /** Buổi lỗi phía trường: không trừ lượt, được bù ngày khi ngày bắt đầu đã khoá. */
 function bookingCompensable_(b) {
@@ -410,7 +414,7 @@ function bookingCompensable_(b) {
 }
 /** Buổi đã có kết quả cuối. Kỹ thuật mà admin chưa chọn lỗi: cuối khi đã quá techHours giờ (giữ mặc định lỗi tutor). */
 function bookingFinal_(b, now, techHours) {
-  if (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN || b.status === BOOKING_STATUS.NOT_COMPLETED) return false;
+  if (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN || (b.status === BOOKING_STATUS.NOT_COMPLETED && !isAutoDone_(b))) return false;
   if (b.status === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at) {
     var from = b.result_at ? new Date(b.result_at) : null;
     if (!from || isNaN(from.getTime())) from = slotEnd_(b.date, b.slot);

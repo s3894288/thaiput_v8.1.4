@@ -95,16 +95,18 @@ function adminMarkTutorAbsent_(bookingId, actor, opts) {
   return withLock_(function () {
     var b = table_('BOOKINGS').byId(bookingId);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
-    if (/^CANCELLED/.test(b.status) || b.status === BOOKING_STATUS.TUTOR_ABSENT) return { ok: false, reason: REASONS.INVALID_INPUT };
+    var disputed = b.dispute === DISPUTE.OPEN;
+    if (/^CANCELLED/.test(b.status) || (b.status === BOOKING_STATUS.TUTOR_ABSENT && !disputed)) return { ok: false, reason: REASONS.INVALID_INPUT };
     if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
     if (RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1 && !opts.confirm) return { ok: false, reason: 'NEED_CONFIRM', status: b.status };
     var prev = b.status;
-    table_('BOOKINGS').update(b, Object.assign(resultReset_(b), { status: BOOKING_STATUS.TUTOR_ABSENT, result_at: getNow_(), result_by: actor }));
+    table_('BOOKINGS').update(b, Object.assign(resultReset_(b), disputeClosePatch_(b), { status: BOOKING_STATUS.TUTOR_ABSENT, result_at: getNow_(), result_by: actor }));
     recomputeStudentPackages_(b.student_id, actor, { restart: bookingId });
     overdueSettled_(bookingId);
     logActivity_(actor, 'TUTOR_ABSENT', 'BOOKING', bookingId, prev === BOOKING_STATUS.CONFIRMED ? '' : { from: prev });
     var redo = RESULT_OVERWRITE_.indexOf(String(prev)) !== -1;
     noteBookingAct_('TUTOR_ABSENT', b, actor, redo ? 'đổi kết quả từ ' + (BOOKING_STATUS_VI[prev] || prev) + ' sang Vắng tutor' : 'ghi Vắng tutor', redo ? 'changed the result from ' + (BOOKING_STATUS_EN_[prev] || prev) + ' to Tutor absent' : 'marked Tutor absent');
+    if (disputed) disputeClosed_(b, actor);
     return { ok: true };
   });
 }
@@ -131,7 +133,8 @@ function adminSetTechFault_(bookingId, actor, fault) {
 
 /**
  * Chunk 5N: "Đã xử lý (giữ nguyên)" ở cột admin_action của BOOKINGS. Không đổi trạng thái, lương hay gói: chỉ ghi admin_done_at
- * (dòng hết tô vàng Vắng học viên, hết đỏ Không hoàn thành). Không cho chọn khi màu chỉ hết bằng việc thật:
+ * (dòng hết tô vàng Vắng học viên, hết đỏ Không hoàn thành). 8.2.0: buổi đang tranh chấp thì giữ nguyên trạng thái, đóng tranh chấp
+ * (lương theo trạng thái). Không cho chọn khi màu chỉ hết bằng việc thật:
  *   CONFIRMED, PENDING_REASSIGN (buổi chưa có kết quả hoặc chưa có tutor), TECH_ISSUE chưa chọn lỗi (chọn 1 trong 3 lựa chọn lỗi).
  * Trả { ok } hoặc { ok: false, reason, block: 'OPEN' | 'TECH' } để phần nối (Admin.gs) báo đúng việc cần làm.
  */
@@ -142,6 +145,11 @@ function adminMarkDone_(bookingId, actor) {
     if (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) return { ok: false, reason: REASONS.INVALID_INPUT, block: 'OPEN', status: b.status };
     if (b.status === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at) return { ok: false, reason: REASONS.INVALID_INPUT, block: 'TECH', status: b.status };
     logActivity_(actor, 'ADMIN_MARK_DONE', 'BOOKING', bookingId, { status: b.status });
+    if (b.dispute === DISPUTE.OPEN) {
+      t.update(b, disputeClosePatch_(b));
+      reportTouch_();
+      disputeClosed_(b, actor);
+    }
     return { ok: true };
   });
 }

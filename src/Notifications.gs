@@ -50,7 +50,14 @@ var DEFAULT_NOTIFY_RULES_ = {
   TRIAL_OVER_LIMIT: ['WARNING', 'EMAIL', 'Gói có số buổi (Trial, 10, 20 buổi) dùng quá số lượt sau khi đổi lỗi buổi kỹ thuật sang học viên: admin quyết định, hệ thống không tự huỷ'],
   // Chunk 5J (câu 29 đổi 01/11): báo đỏ trên trang quản trị, không email (đổi kênh ở tab NOTIFY_RULES nếu muốn).
   RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Tutor quá RESULT_NOTICE_AFTER_HOURS giờ chưa chọn kết quả buổi: nhắc tutor trước khi buổi thành Không hoàn thành'],
-  RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Buổi thành Không hoàn thành vì tutor không chọn kết quả (không tính lương)'],
+  RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Bản cũ tới 8.1.14: buổi thành Không hoàn thành vì tutor không chọn kết quả. Từ 8.2.0 xem RESULT_AUTO_DONE'],
+  // 8.2.0: kết quả buổi học. Mỗi buổi một dòng có student_id, tutor_id (mục Thông báo của học viên, tutor đọc từ đây).
+  RESULT_AUTO_DONE: ['INFO', 'DIGEST', 'Hết hạn chọn kết quả: buổi tính là Hoàn thành, tutor không lương'],
+  RESULT_TUTOR_ABSENT: ['INFO', 'DIGEST', 'Tutor ghi Vắng tutor / Lỗi kỹ thuật tutor'],
+  STUDENT_REPORT: ['INFO', 'DIGEST', 'Học viên báo tutor vắng hoặc lỗi kỹ thuật tutor (buổi chưa có kết quả)'],
+  STUDENT_APPEAL: ['WARNING', 'EMAIL', 'Học viên kháng cáo buổi bị ghi vắng học viên: admin quyết định, lương tạm giữ'],
+  DISPUTE_OPENED: ['WARNING', 'EMAIL', 'Học viên và tutor ghi khác nhau: admin quyết định, lương tạm giữ'],
+  DISPUTE_CLOSED: ['INFO', 'LOG', 'Admin đã quyết định buổi đang xem xét'],
   // Chunk 5N: buổi kẹt Chờ đổi tutor (PENDING_REASSIGN) quá REASSIGN_STUCK_HOURS giờ: chưa có tutor dạy, admin phải đổi tutor hoặc huỷ.
   REASSIGN_STUCK: ['CRITICAL', 'EMAIL', 'Buổi kẹt ở Chờ đổi tutor quá REASSIGN_STUCK_HOURS giờ: chọn Đổi tutor hoặc Huỷ bởi admin ở cột admin_action'],
   // Chunk 5R: một lần sau menu 1 khi phiên bản code đổi (Release.gs): tổng hợp thay đổi và những gì lượt chạy đã làm.
@@ -83,6 +90,16 @@ function notifyRule_(event) {
   var d = DEFAULT_NOTIFY_RULES_[event] || ['INFO', 'LOG', ''], r = NOTIFY_RULES_CACHE_[event] || {};
   var level = String(r.level || '').trim().toUpperCase(), channel = String(r.channel || '').trim().toUpperCase();
   return { level: NOTIFY_LEVEL[level] ? level : d[0], channel: NOTIFY_CHANNEL[channel] ? channel : d[1] };
+}
+
+/** Mọi dòng NOTIFICATIONS còn hiệu lực: bỏ lời nhắc xác nhận của buổi đã có kết quả (8.2.0; nơi nào hiện, đếm thông báo đều đọc qua đây). */
+function liveNotices_() {
+  var byId = null;
+  return table_('NOTIFICATIONS').filter(function (n) {
+    if (n.event !== 'RESULT_OVERDUE') return true;
+    if (!byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { byId[b.booking_id] = b; }); }
+    return overdueLive_(byId[n.entity_id]);
+  });
 }
 
 /** Link mở thẳng đúng tab và đúng dòng trong file Sheets (cho email admin và cột link của NOTIFICATIONS). */

@@ -87,7 +87,7 @@ function adminNotifications_(q) {
     names[u.user_id] = u.name;
     if (u.role === 'TUTOR' || u.role === 'STUDENT') people.push({ id: u.user_id, name: u.name, role: u.role });
   });
-  var all = table_('NOTIFICATIONS').all(), match = adminNotifMatch_(q, names), rows = all.filter(match);
+  var all = liveNotices_(), match = adminNotifMatch_(q, names), rows = all.filter(match);
   var cmp = function (a, b) { return adminNotifMs_(b) - adminNotifMs_(a) || (a.notif_id < b.notif_id ? 1 : a.notif_id > b.notif_id ? -1 : 0); };
   rows.sort(cmp);
   var rest = rows, cur = q.cursor && typeof q.cursor === 'object' ? { ts: Number(q.cursor.ts) || 0, id: String(q.cursor.id || '') } : null;
@@ -125,7 +125,7 @@ var ADMIN_FEED_FIRST_ = { unread: false, level: '', limit: 50, meta: true };
 function apiAdminHome(token) {
   return apiWrap_('apiAdminHome', function () {
     var u = requireRole_(token, 'ADMIN'), now = getNow_();
-    var notif = table_('NOTIFICATIONS').all(), unread = { CRITICAL: 0, WARNING: 0, INFO: 0 };
+    var notif = liveNotices_(), unread = { CRITICAL: 0, WARNING: 0, INFO: 0 };
     notif.forEach(function (n) { if (!isRead_(n) && unread[n.level] !== undefined) unread[n.level]++; });
     var bks = table_('BOOKINGS').all(), today = toMidnight_(now);
     var counts = {
@@ -193,7 +193,7 @@ function apiAdminPeople(token) {
     var now = getNow_(), mon = mondayOf_(now), sun = addDays_(mon, 6), nextMon = addDays_(mon, 7), nextSun = addDays_(mon, 13);
     var bks = table_('BOOKINGS').all(), avail = table_('AVAILABILITY').all(), defs = pkgDefs_(), sps = table_('STUDENT_PACKAGES').all();
     var unreadBy = {};
-    table_('NOTIFICATIONS').all().forEach(function (n) {
+    liveNotices_().forEach(function (n) {
       if (isRead_(n)) return;
       String(n.student_id).split(',').concat(String(n.tutor_id).split(',')).forEach(function (id) { if (id) unreadBy[id] = (unreadBy[id] || 0) + 1; });
     });
@@ -230,6 +230,8 @@ function adminBookingView_(b, usersById) {
   // Chunk 5J: quá hạn chọn kết quả thì trang quản trị tô đỏ (overdue) và ghi giờ sẽ thành Không hoàn thành.
   var dli = b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now ? resultDeadlineInfo_(b, now) : null;
   return { id: b.booking_id, date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
+    // 8.2.0: nhãn riêng của admin (ad.st.DISPUTED, ad.st.AUTO_DONE) và điều hai bên đã nói.
+    disputed: b.dispute === DISPUTE.OPEN, autoDone: isAutoDone_(b), studentReport: b.student_report || '', tutorClaim: b.tutor_claim || '',
     overdue: !!(dli && dli.overdue), expireAt: dli ? fmtDateTime_(dli.expireAt) : '',
     student: { id: b.student_id, name: s.name || b.student_id }, tutor: { id: b.tutor_id, name: t.name || b.tutor_id },
     meetLink: b.meet_link || '', past: slotStart_(b.date, b.slot) <= now,
