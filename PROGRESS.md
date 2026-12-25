@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-Thêm mục **Bản 8.1.14** (24/12/2026): admin đổi lại kết quả đã có. Đã vào main 24/12 (PR 10). Chưa chạy trên STAGING.
+Thêm mục **Bản 8.1.14** (24/12/2026): admin đổi lại kết quả đã có. Đã vào main 24/12 (PR 10). Anh Chris thử xong trên STAGING 25/12.
 
 Trước đó:
 

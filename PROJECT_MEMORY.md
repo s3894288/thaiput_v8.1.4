@@ -4,7 +4,7 @@
 
 ## Thay đổi so với bản trước
 
-**Lần 6 (24/12):** 8.1.10 đến 8.1.14 vào main bằng PR 6 đến PR 10, theo lệnh anh Chris. Anh Chris báo STAGING xanh ngày 24/12, lúc đó file mới nhất đã gửi là 8.1.13; **8.1.14 chưa chạy trên STAGING**. Việc kế tiếp: anh dán 8.1.14 lên STAGING, kiểm `HUONG_DAN_PHAT_HANH.md` mục 3E.4c.
+**Lần 6 (24/12):** 8.1.10 đến 8.1.14 vào main bằng PR 6 đến PR 10, theo lệnh anh Chris. Anh Chris thử xong 8.1.14 trên STAGING ngày 25/12/2026. `CLAUDE.md` cập nhật luật tới 8.1.14 (PR 11).
 
 **Lần 5 (24/12):** 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; BL101, BL169 đóng). Chunk 5S và Resend làm bản 8.1.10 (PR 6). Chunk email SES đổi tên thành 5T. Thêm mục 3 mới, sửa mục 5.
 
@@ -44,7 +44,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 ## 3. Trạng thái tại 24/12/2026
 
 * **Main: 8.1.14** (PR 10; 8.1.10 đến 8.1.13 là PR 6 đến PR 9). Trước đó 8.1.9 là commit `1034ee4` (PR 5, gộp ngày 24/12, giờ Việt Nam), PR 1 đóng ở trạng thái đã gộp. `Merge-814-at-28Nov` là bản dự phòng 8.1.4.
-* **STAGING:** Anh Chris báo STAGING xanh ngày 24/12, lúc đó file mới nhất đã gửi là 8.1.13; **8.1.14 chưa chạy trên STAGING**. Resend chưa gửi thật.
+* **STAGING:** Anh Chris thử xong 8.1.14 trên STAGING ngày 25/12/2026. Resend chưa gửi thật.
 * **8.1.10:** đã ở main (PR 6). Gồm chunk 5S (gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gói mua sau chờ gói trước) và gửi qua Resend (mặc định tắt, chưa gửi thật; thêm quyền nên phải cấp lại). Test: 34/34, 46/46, 268/268, 77/77, 2/2.
 * **BACKLOG:** 107 câu chờ (mục A 104, mục B 3); câu mới từ BL215.
 
@@ -69,7 +69,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **Bản đang chạy trên STAGING:** không file nào ghi. Hỏi anh (8.0.10 hay 8.1.4) trước bước 1 mục 5.
 
 * **8.1.11 (main, PR 7):** email tổng hợp 12:00 và 21:00, báo cáo lương theo buổi (`REPORT_PAYROLL`), trang quản trị mới (`src/AdminWeb.gs`, `src/ui/Admin.html`; thao tác trên web đi đúng đường dropdown Sheets `handleAdminEdit_`, đổi một bên phải giữ test I330). Câu chờ: BL200, BL202 đến BL206.
-* **8.1.14 (main, PR 10; chưa chạy trên STAGING):** admin đổi lại kết quả của buổi đã có kết quả, mọi chiều; lương, lượt, bù tính lại; ngày bắt đầu gói tự dời theo; tab CONFIG có cột `huong_dan` giải thích từng khoá.
+* **8.1.14 (main, PR 10; thử xong trên STAGING 25/12):** admin đổi lại kết quả của buổi đã có kết quả, mọi chiều; lương, lượt, bù tính lại; ngày bắt đầu gói tự dời theo; tab CONFIG có cột `huong_dan` giải thích từng khoá.
 * **8.1.13 (main, PR 9):** báo cáo tháng tự làm mới, nêu mã buổi còn chờ.
 * **8.1.12 (main, PR 8):** email tổng hợp mỗi mốc một thư, cắt đúng ở giờ, chỉ việc quan trọng; menu 1 dựng lại báo cáo; `REPORT_PAYROLL` để làm payslip; giá gói `parsePrice_`; nhắc học viên (`pkgNotice_`); nhắc tutor (`tutorResultMailInLock_`). Kiểm STAGING: `HUONG_DAN_PHAT_HANH.md` mục 3E.5. Câu chờ: BL208 đến BL213.
 
@@ -89,7 +89,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 5. Việc còn tồn, xếp theo thứ tự làm
 
-**24/12 (sau khi gộp 8.1.14):** (1) dán 8.1.14 lên STAGING theo `HUONG_DAN_PHAT_HANH.md` mục 3E.4c, kiểm phần "Kiểm thêm cho 8.1.14"; (2) điền giá 2 gói mới (BL183). Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
+**25/12 (8.1.14 đã thử xong trên STAGING):** (1) chuyển repo sang Private (BL98, anh tự làm); (2) điền giá 2 gói mới (BL183) và `rate_vnd` của tutor nếu chưa điền; (3) go live chunk 6 (hướng dẫn chưa viết, số 7 bên dưới), chờ lệnh. Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
 
 Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nhắc.
 
@@ -163,7 +163,7 @@ Hỏi anh một câu ngắn, kèm 2 đến 3 phương án để anh chọn. Khô
 
 Ba câu đầu tiên mẫu:
 
-* "Đọc v8/PROJECT_MEMORY.md rồi hướng dẫn anh thử 8.1.14 trên STAGING (HUONG_DAN_PHAT_HANH mục 3E.4c)."
+* "Đọc v8/PROJECT_MEMORY.md rồi cho anh biết việc kế tiếp để go live (mục 5)."
 * "Đọc v8/PROJECT_MEMORY.md rồi cho anh biết tình hình, chưa làm gì."
 * "Đọc v8/PROJECT_MEMORY.md rồi rà BACKLOG với anh."
 

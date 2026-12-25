@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-24/12/2026 (bản 8.1.14, vào main bằng PR 10, cùng 8.1.10 đến 8.1.13; chưa chạy trên STAGING): admin duyệt lại và đổi được kết quả của buổi đã có kết quả; ngày bắt đầu gói tự dời theo; tab CONFIG có cột `huong_dan` giải thích từng khoá.
+24/12/2026 (bản 8.1.14, vào main bằng PR 10, cùng 8.1.10 đến 8.1.13; anh Chris thử xong trên STAGING 25/12): admin duyệt lại và đổi được kết quả của buổi đã có kết quả; ngày bắt đầu gói tự dời theo; tab CONFIG có cột `huong_dan` giải thích từng khoá.
 
 24/12/2026 (bản 8.1.13, PR 9): báo cáo tháng tự làm mới khi tutor xác nhận. Bản 8.1.12: email tổng hợp một thư mỗi mốc chỉ việc quan trọng, báo cáo payslip dựng lại ở menu 1, giá gói gõ tự do, nhắc học viên sắp hết gói, nhắc tutor ghi kết quả (`HUONG_DAN_VAN_HANH.md` Phần O, P, Q).
 
@@ -10,7 +10,7 @@
 
 24/12/2026: bản 8.1.10 (chunk 5S và Resend, PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
 
-Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.14** (24/12/2026, main; Anh Chris báo STAGING xanh ngày 24/12, lúc đó file mới nhất đã gửi là 8.1.13; **8.1.14 chưa chạy trên STAGING**). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
+Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.1.14** (24/12/2026, main; Anh Chris thử xong 8.1.14 trên STAGING ngày 25/12/2026). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
 
 Repo này là bản đầy đủ của dự án: mã nguồn, bộ test chạy bằng Node (giả lập Google), bản dán tay, tài liệu, kế hoạch, lịch sử. Từ 05/11/2026 repo GitHub là nguồn chính; 2 file bundle trong claude.ai project (`v8/repo/`) giữ làm bản dự phòng. Bàn giao giữa các chat: `PROJECT_MEMORY.md` (đọc đầu tiên); bản đồ file: `HUONG_DAN_DOC_PROJECT.md`.
 
@@ -48,7 +48,7 @@ npm run build:prod     dist_production/: mỗi file src/*.gs một file, kèm MA
 npm run clasp:push     đẩy src/ lên dự án Apps Script ghi trong .clasp.json
 ```
 
-Kết quả bản 8.1.14: hàm thuần 34/34, kịch bản 46/46, tích hợp 323/323, giao diện 87/87, thử tải 2/2. Chưa chạy trên STAGING. `npm test` mất vài phút. Kết quả bản 8.1.9 và soát chéo:
+Kết quả bản 8.1.14: hàm thuần 34/34, kịch bản 46/46, tích hợp 323/323, giao diện 87/87, thử tải 2/2. Anh Chris thử xong trên STAGING 25/12. `npm test` mất vài phút. Kết quả bản 8.1.9 và soát chéo:
 
 Kết quả bản 8.1.9 (tới commit `5292935`, rà lại ngày 26 đến 27/11, sau soát chéo): hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228 (211 tới `5292935`; I213 đến I229 thêm ở lượt rà lần 2), giao diện 71/71 (67 tới `5292935`; U68 đến U71 thêm ở lượt rà lần 2), thử tải 2/2. `npm test` mất khoảng 2,5 phút.
 
