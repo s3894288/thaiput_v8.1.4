@@ -330,7 +330,7 @@ t('U11', 'Tài khoản: số quá 40 ký tự bị chặn (5K), số đúng lưu
   p.clean();
   assert.strictEqual(c.rawCell('USERS', c.row('USERS', 'S003')._row, 'phone'), '+84987654321');
   assert.strictEqual(p.win.__xss, undefined);
-  assert.strictEqual(p.$$('.topbar img').length, 0, 'không chèn được thẻ img');
+  assert.strictEqual(p.$$('.topbar img').filter(x => !x.closest('.brand')).length, 0, 'không chèn được thẻ img');
   assert.ok(/<img/.test(p.text('.topbar')), 'tên hiện nguyên văn');
 });
 
@@ -1497,7 +1497,7 @@ t('U49', '5O (05/11): trang chủ có ảnh thương hiệu nhúng base64, viên
   p.clean();
   const img = p.$('.hero .hero-img');
   assert.ok(img, 'có ảnh thương hiệu trong hero');
-  assert.ok(/^data:image\/jpeg;base64,/.test(img.getAttribute('src')), 'ảnh nhúng base64 (Apps Script không host file ảnh)');
+  assert.ok(/^data:image\/webp;base64,/.test(img.getAttribute('src')), 'ảnh nhúng base64 (Apps Script không host file ảnh)');
   assert.strictEqual(img.getAttribute('alt'), '', 'ảnh trang trí: alt rỗng, không cần key CONTENT');
   assert.ok(p.$('.hero .th-word'), 'viên chữ Thái còn nguyên');
   const css = p.$('style').textContent;
@@ -1642,14 +1642,14 @@ t('U51', 'T2: khung chuyển khoản. Không QR: một cột, không ô trống,
   p.clean();
 });
 
-t('U52', 'T3b: font nạp không chặn (media=print + onload, noscript dự phòng, đủ 3 họ font, display=swap, 2 preconnect); khung chờ tĩnh trong #app có sẵn trước script rồi bị T.go thay (trang chủ, đăng nhập, bảo trì); ảnh banner có width, height, decoding mà CSS vẫn width 100% height auto', async () => {
+t('U52', 'T3b: font nạp không chặn (media=print + onload, noscript dự phòng, đủ 2 họ font theo mẫu 8.2.0, display=swap, 2 preconnect); khung chờ tĩnh trong #app có sẵn trước script rồi bị T.go thay (trang chủ, đăng nhập, bảo trì); ảnh banner có width, height, decoding mà CSS vẫn width 100% height auto', async () => {
   const c = mk();
   const html = c.api.doGet({ parameter: { page: 'home' } }).getContent();
   const link = html.match(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/g) || [];
   assert.strictEqual(link.length, 2, 'một link chính và một link trong noscript');
   assert.ok(/media="print" onload="this\.media='all'"/.test(link[0]), link[0]);
   assert.ok(/<noscript><link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^"]+"><\/noscript>/.test(html), 'noscript dự phòng');
-  ['Be+Vietnam+Pro:wght@400;500;600;700', 'Noto+Sans+Thai:wght@600', 'Noto+Sans+Thai+Looped:wght@600', 'display=swap'].forEach(f => assert.ok(link[0].indexOf(f) !== -1, 'thiếu ' + f));
+  ['Be+Vietnam+Pro:wght@400;600;700;800', 'Noto+Sans+Thai:wght@700', 'display=swap'].forEach(f => assert.ok(link[0].indexOf(f) !== -1, 'thiếu ' + f));
   assert.strictEqual((html.match(/rel="preconnect"/g) || []).length, 2, 'giữ 2 preconnect');
   // Khung chờ có sẵn trong HTML tĩnh (trước khi script chạy)
   const bare = new JSDOM(html);   // không chạy script
@@ -1667,7 +1667,7 @@ t('U52', 'T3b: font nạp không chặn (media=print + onload, noscript dự ph�
   // Ảnh banner
   const h = open(c, { page: 'home' }); await h.flush(40);
   const img = h.$('.hero-img');
-  assert.strictEqual(img.getAttribute('width'), '1101'); assert.strictEqual(img.getAttribute('height'), '630'); assert.strictEqual(img.getAttribute('decoding'), 'async');
+  assert.strictEqual(img.getAttribute('width'), '420'); assert.strictEqual(img.getAttribute('height'), '313'); assert.strictEqual(img.getAttribute('decoding'), 'async');
   assert.ok(/\.hero-img \{[^}]*width: 100%; height: auto/.test(h.$('style').textContent), 'CSS giữ width 100%, height auto');
 });
 
@@ -2377,6 +2377,37 @@ t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm
     assert.ok(p.$('#not-done'), 'cũng ở tab Cần xác nhận');
     p.clean();
   }
+});
+
+t('U100', '8.2.0 lớp dùng chung: icon sprite, chân trang phiên bản, ảnh đại diện ẩn danh rồi nạp một lượt apiAvatars (nhớ theo avatarAt), nhãn trạng thái từ view, mã BK, hộp xác nhận, Xem thêm', async () => {
+  const c = mk(), asked = [];
+  c.api.apiAvatars = (token, ids) => { asked.push(ids.slice()); return { ok: true, data: { A1: { at: '7', data: 'data:image/png;base64,AAAA' }, A2: { at: '7', data: 'javascript:alert(1)' } } }; };
+  const p = open(c, { page: 'home' }, { storage: { thaiput_session: JSON.stringify({ token: 'x', role: 'STUDENT' }) } });
+  await p.flush(20);
+  const T = p.win.T, root = p.win.document.getElementById('app');
+  assert.ok(p.$('symbol#i-bell') && p.$('symbol#i-anon'), 'sprite');
+  assert.ok(/v\d+\.\d+\.\d+ · \d\d\/\d\d\/\d{4}/.test(p.text('#tp-ver')), 'chân trang');
+  assert.ok(!p.$$('[data-av]').length && T.avatar({ id: 'A0', avatarAt: '' }).indexOf('#i-anon') > 0, 'chưa có ảnh: ẩn danh, không hỏi máy chủ');
+  root.innerHTML = ['A1', 'A2', 'A1'].map(id => T.avatar({ id: id, avatarAt: '7' }, 'sm')).join('');
+  await p.flush(20);
+  assert.deepStrictEqual(asked, [['A1', 'A2']], 'một lượt, không trùng');
+  assert.strictEqual(root.querySelectorAll('[data-av="A1"] img').length, 2);
+  assert.ok(!root.querySelector('[data-av="A2"] img') && root.innerHTML.indexOf('javascript:') < 0, 'dữ liệu lạ không thành ảnh');
+  root.innerHTML = T.avatar({ id: 'A1', avatarAt: '7' }) + T.avatar({ id: 'A2', avatarAt: '7' });
+  await p.flush(20);
+  assert.ok(root.querySelector('img') && asked.length === 1, 'đã nhớ theo avatarAt');
+  assert.ok(/class="pill bad"/.test(T.status({ code: 'DISPUTED', tone: 'bad', labelKey: '<b>' })) && T.status({ tone: 'ok', labelKey: '<b>' }).indexOf('<b>') < 0);
+  assert.ok(T.code('BK1', 'https://docs.google.com/spreadsheets/d/a/edit#gid=1&range=A2').indexOf('<a class="bk"') === 0);
+  assert.strictEqual(T.code('BK1', 'javascript:x'), '<span class="code">BK1</span>');
+  let answer = null;
+  T.confirm({ title: 'Hỏi', icon: 'wifi', note: 'Cần bằng chứng', danger: true }).then(v => { answer = v; });
+  assert.ok(p.$('.sheet .evidence.bad'));
+  p.click('.sheet .btn-primary'); await p.flush(5);
+  assert.strictEqual(answer, true);
+  const st = { items: [1], more: true };
+  const draw = () => { root.innerHTML = st.items.join(',') + T.moreBtn(st); T.bindMore(root, st, off => Promise.resolve({ ok: true, data: { items: [off + 1], more: false } }), draw); };
+  draw(); p.click('[data-more]'); await p.flush(5);
+  assert.ok(st.items.join() === '1,2' && !p.$('[data-more]'), 'nối trang sau, hết thì bỏ nút');
 });
 
 require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị

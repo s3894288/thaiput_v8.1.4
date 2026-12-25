@@ -42,6 +42,8 @@ fs.readdirSync(DIST).filter(f => f.endsWith('.html')).forEach(f => fs.unlinkSync
 let index = fs.readFileSync(path.join(uiDir, 'Index.html'), 'utf8');
 index = index.replace(/<\?!=\s*include_\('ui\/(\w+)'\);?\s*\?>/g, (m, n) => fs.readFileSync(path.join(uiDir, n + '.html'), 'utf8'));
 if (/include_\(/.test(index)) throw new Error('Index.html còn include_ chưa nhúng');
+// Dòng đầu bản dán tay ghi phiên bản, ngày phát hành lấy từ APP (Config.gs), không gõ tay.
+index = '<!-- THAIPUT ' + vtag + ' · Index.html -->\n' + index;
 const left = (index.match(/<\?[\s\S]*?\?>/g) || []);
 if (left.length !== 1 || left[0].indexOf('bootJson') === -1) throw new Error('Index.html gộp chỉ được còn đúng 1 scriptlet bootJson: ' + left.join(' | '));
 if ((index.split('<?').length - 1) !== 1) throw new Error('Index.html gộp có ký tự <? lạ, Apps Script sẽ hiểu nhầm là scriptlet');

@@ -146,7 +146,8 @@
     apiAdminHome: 1, apiAdminNotifications: 1, apiAdminPeople: 1, apiAdminPerson: 1, apiAdminBooking: 1, apiAdminSlots: 1, apiAdminLog: 1, apiAdminLessons: 1, apiAdminLogEntry: 1, apiAdminTutorSlots: 1,
     apiAdminStats: 1, apiAdminActionInfo: 1, apiAdminReport: 1 };
   var RID_APIS = { apiStudentBook: 1, apiStudentCancel: 1, apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1,
-    apiAdminBook: 1, apiAdminCancel: 1, apiAdminSetTutorSlots: 1, apiAdminAct: 1, apiExchangeToken: 1, apiGoogleExchange: 1 };
+    apiAdminBook: 1, apiAdminCancel: 1, apiAdminSetTutorSlots: 1, apiAdminAct: 1, apiExchangeToken: 1, apiGoogleExchange: 1,
+    apiStudentReport: 1, apiMyNoticesSeen: 1, apiSetAvatar: 1, apiAdminExportMonth: 1 };
   T.retryDelays = window.__TP_RETRY_DELAYS || [600, 1200, 2400, 4800, 8000, 10000, 10000, 12000];   // test đặt 0 để khỏi chờ thật
   T.retryJitter = window.__TP_RETRY_DELAYS ? 0 : 400;
   T.rid = function () { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 8); };
@@ -269,6 +270,150 @@
   /** Nhãn ngày "Thứ 4 14/10" hoặc "Wed 14/10". */
   T.day = function (key, short, lang) { var d = T.dow(key, short, lang); return (d ? d + ' ' : '') + T.ddmm(key); };
 
+  // ── Thành phần giao diện dùng chung (8.2.0; cách dùng: .orch/T4/COMPONENTS.md) ──
+  var ICONS = {
+    grid: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-7"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+    cap: '<path d="M12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v5"/>',
+    log: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    okc: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    xc: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    alarm: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M5 3 2 6M19 3l3 3"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    calplus: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',
+    video: '<rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 11 6-3.5v9L15 13"/>',
+    userx: '<circle cx="9" cy="8" r="4"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0"/><path d="m16.5 8 5 5M21.5 8l-5 5"/>',
+    wifi: '<path d="M3 3l18 18"/><path d="M8.5 15.5a5 5 0 0 1 7 0M5 12a10 10 0 0 1 4-2.400M14.5 9.600A10 10 0 0 1 19 12M2 8.5a15 15 0 0 1 3.5-2.300M10 4.700A15 15 0 0 1 22 8.5"/><path d="M12 19h.01"/>',
+    warn: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    megaphone: '<path d="M4 9v6h4l9 4V5L8 9z"/><path d="M20.5 10v4"/>',
+    right: '<path d="m9 6 6 6-6 6"/>',
+    down: '<path d="m6 9 6 6 6-6"/>',
+    arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.5-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.5 4L20 15M20 20v-5h-5"/>',
+    logout: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h10"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    chat: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 10h8"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    wallet: '<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h.01M6 6l11-3v3"/>',
+    gift: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M3 7h18v3H3zM12 7v14M12 7C9 7 7 6 7 4.5S9.5 2.5 12 7c2.5-4.5 5-4 5-2.5S15 7 12 7"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9s10 3 10 9"/>',
+    ext: '<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    camera: '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    inbox: '<path d="M4 13 7 5h10l3 8v6H4z"/><path d="M4 13h5l1 3h4l1-3h5"/>'
+  };
+  // Ảnh đại diện mặc định: hình ẩn danh.
+  var ANON = '<rect width="48" height="48" fill="#ECE8DE"/><g fill="#fff" stroke="#625B4F" stroke-width="2.2" stroke-linecap="round"><circle cx="24" cy="19" r="8"/><path d="M8.5 49c1-11 7.5-16 15.5-16s14.5 5 15.5 16"/></g>';
+  (function () {
+    var box = document.createElement('div');
+    box.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">' +
+      Object.keys(ICONS).map(function (k) { return '<symbol id="i-' + k + '" viewBox="0 0 24 24">' + ICONS[k] + '</symbol>'; }).join('') +
+      '<symbol id="i-anon" viewBox="0 0 48 48">' + ANON + '</symbol></svg>';
+    document.body.appendChild(box.firstChild);
+  })();
+  T.icon = function (name, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"></use></svg>'; };
+
+  // Ảnh thật tải sau khi trang đã vẽ, gom một lượt apiAvatars (tối đa 60 id), nhớ theo id và dấu avatarAt trong lần mở trang.
+  var avMem = {}, avBusy = {}, avTimer = null;
+  T.sessionEnd.push(function () { avMem = {}; avBusy = {}; });
+  function avImg(src) { return '<img src="' + src + '" alt="">'; }
+  function avFill() {
+    avTimer = null;
+    var want = {};
+    T.$$('[data-av]').forEach(function (el) {
+      var id = el.getAttribute('data-av'), key = id + ':' + el.getAttribute('data-at');
+      if (avMem[key]) { if (!el.querySelector('img')) el.innerHTML = avImg(avMem[key]); }
+      else if (!(key in avMem) && !avBusy[key]) want[id] = key;
+    });
+    var ids = Object.keys(want);
+    if (!ids.length || !T.token()) return;
+    ids.forEach(function (id) { avBusy[want[id]] = true; });
+    var ask = function (chunk) {
+      T.authed('apiAvatars', chunk).then(function (r) {
+        chunk.forEach(function (id) {
+          delete avBusy[want[id]];
+          if (!r.ok) return;   // lỗi mạng: lần vẽ sau hỏi lại
+          var got = (r.data || {})[id], src = got && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(got.data || '') ? got.data : '';
+          avMem[want[id]] = src;
+        });
+        if (r.ok) avFill();
+      }).catch(function () { });   // phiên hết hạn hoặc đang bảo trì: T.authed đã xử lý
+    };
+    for (var i = 0; i < ids.length; i += 60) ask(ids.slice(i, i + 60));
+  }
+  /** p: { id, avatarAt }. size: 'sm' | 'lg' | ''. Chưa có ảnh thì hình ẩn danh. Ảnh chỉ trang trí: tên luôn đứng cạnh. */
+  T.avatar = function (p, size) {
+    var at = String((p && p.avatarAt) || ''), id = String((p && p.id) || ''), src = at && avMem[id + ':' + at];
+    if (at && id && !src && !avTimer) avTimer = setTimeout(avFill, 0);
+    return '<span class="av' + (size ? ' av-' + size : '') + '"' + (at && id ? ' data-av="' + T.esc(id) + '" data-at="' + T.esc(at) + '"' : '') + '>' +
+      (src ? avImg(src) : '<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-anon"></use></svg>') + '</span>';
+  };
+
+  /** Nhãn trạng thái: luôn có icon và chữ. tone: ok | warn | bad | info | yellow | line | muted. */
+  T.pill = function (tone, text, icon) { return '<span class="pill ' + (tone || 'muted') + '">' + T.icon(icon || TONE_ICON[tone] || 'info') + '<span>' + T.esc(text) + '</span></span>'; };
+  var TONE_ICON = { ok: 'okc', warn: 'clock', bad: 'warn', info: 'info', muted: 'xc' };
+  var CODE_ICON = { CONFIRMED: 'cal', DISPUTED: 'flag', AWAITING: 'hourglass', PENDING_REASSIGN: 'refresh', TUTOR_ABSENT: 'wifi', TECH_ISSUE: 'wifi', STUDENT_ABSENT: 'userx', NOT_COMPLETED: 'warn' };
+  /** view: { code, tone, labelKey } do máy chủ gửi kèm mỗi buổi. */
+  T.status = function (view) { return view ? T.pill(view.tone, T.t(view.labelKey), CODE_ICON[view.code]) : ''; };
+  /** Ô ngày giờ của một buổi. state: '' | 'past' | 'urgent'. date: yyyy-mm-dd. */
+  T.dateBlock = function (date, slot, state) {
+    return '<div class="dblock' + (state ? ' ' + state : '') + '"><small>' + T.esc(T.dow(date, true)) + '</small><b>' + T.esc(T.ddmm(date)) + '</b>' + (slot ? '<span>' + T.esc(slot) + '</span>' : '') + '</div>';
+  };
+  /** Mã buổi BK. link (chỉ trang quản trị): đúng dòng trên Sheets, mở tab mới. */
+  T.code = function (id, link) {
+    var u = T.safeUrl(link);
+    return u ? '<a class="bk" href="' + T.esc(u) + '" target="_blank" rel="noopener">' + T.esc(id) + T.icon('ext') + '</a>' : '<span class="code">' + T.esc(id) + '</span>';
+  };
+  T.empty = function (text, icon) { return '<div class="empty">' + T.icon(icon || 'inbox', 'ic-lg') + '<p>' + T.esc(text) + '</p></div>'; };
+
+  /** Thanh tab: điện thoại ở đáy, máy tính là thanh trái (kèm liên kết Zalo, website). tabs: [{ id, icon, label, count }]. */
+  T.nav = function (tabs, active, aria, contact) {
+    return '<nav class="tabbar" aria-label="' + T.esc(aria || '') + '"><div class="inner">' + tabs.map(function (t) {
+      var on = t.id === active;
+      return '<button class="tab' + (on ? ' on' : '') + '" type="button" data-tab="' + T.esc(t.id) + '"' + (on ? ' aria-current="page"' : '') + '>' + T.icon(t.icon) +
+        '<span>' + T.esc(t.label) + (t.count ? '<span class="count">' + Number(t.count) + '</span>' : '') + '</span></button>';
+    }).join('') + '</div><div class="foot">' + T.help(contact) + '</div></nav>';
+  };
+  /** Liên kết hỗ trợ (chỉ https). c: { zalo, site } (home.contact); thiếu thì chỉ Zalo của trang. */
+  T.help = function (c) {
+    c = c || { zalo: T.boot.zalo };
+    var zalo = T.safeUrl(c.zalo), site = T.safeUrl(c.site);
+    var a = function (url, cls, icon, key) { return url ? '<a class="' + cls + '" href="' + T.esc(url) + '" target="_blank" rel="noopener">' + T.icon(icon) + T.t(key) + '</a>' : ''; };
+    return zalo || site ? '<div class="help">' + a(zalo, 'zalo', 'chat', 'a.zalo') + a(site, '', 'globe', 'a.website') + '</div>' : '';
+  };
+  /** Chân trang "v8.2.0 · dd/mm/yyyy" (khung #tp-ver ở Index.html, mọi trang). */
+  T.footer = function () {
+    var el = document.getElementById('tp-ver');
+    if (el) el.textContent = T.boot.version ? 'Thaiput · v' + T.boot.version + (T.boot.versionDate ? ' · ' + T.boot.versionDate : '') : '';
+  };
+
+  /**
+   * "Xem thêm": st = { items, more } do trang giữ (đổi ngôn ngữ vẽ lại không mất). T.moreBtn(st) đặt dưới danh sách;
+   * T.bindMore(root, st, load, draw) sau khi vẽ: load(offset) trả Promise { ok, data: { items, more } }, draw() vẽ lại.
+   */
+  T.moreBtn = function (st) { return st && st.more ? '<button type="button" class="btn btn-line btn-block" data-more' + (st.loading ? ' disabled' : '') + '>' + T.t(st.loading ? 'a.sending' : 'a.more') + '</button>' : ''; };
+  T.bindMore = function (root, st, load, draw) {
+    var b = T.$('[data-more]', root);
+    if (!b) return;
+    b.onclick = function () {
+      if (st.loading) return;
+      st.loading = true; b.disabled = true; b.textContent = T.t('a.sending');
+      load(st.items.length).then(function (r) {
+        st.loading = false;
+        if (r.ok) { st.items = st.items.concat(r.data.items || []); st.more = !!r.data.more; } else T.toast(r.message);
+        draw();
+      }).catch(function () { st.loading = false; });
+    };
+  };
+
   var toastTimer = null;
   T.toast = function (msg) {
     var el = document.getElementById('tp-toast');
@@ -313,6 +458,17 @@
       });
       var first = bd.querySelector('button'); if (first) first.focus();
     });
+  };
+
+  /**
+   * Hộp xác nhận. o: { title, icon, tone, body (HTML đã thoát), note (câu về bằng chứng, hệ quả), danger (khung đỏ), yes, no }.
+   * Trả Promise true chỉ khi bấm nút xác nhận.
+   */
+  T.confirm = function (o) {
+    return T.sheet((o.icon ? '<span class="tile-ic ' + (o.tone || '') + '">' + T.icon(o.icon) + '</span>' : '') + '<h2>' + T.esc(o.title) + '</h2>' + (o.body || '') +
+      (o.note ? '<div class="evidence' + (o.danger ? ' bad' : '') + '">' + T.icon(o.danger ? 'warn' : 'info') + '<div>' + T.esc(o.note) + '</div></div>' : ''),
+      [{ label: o.yes || T.t('a.confirm'), kind: 'primary', value: true }, { label: o.no || T.t('a.back'), kind: 'soft', value: false }])
+      .then(function (v) { return v === true; });
   };
 
   /** Nút liên hệ admin (Zalo, gọi). Số điện thoại luôn hiện thành chữ để chép được nếu link không mở. */
@@ -429,6 +585,7 @@
     window.scrollTo(0, 0);
     var v = T.views[page] || T.views.home;
     v.render(T.root(), opts || {});
+    T.footer();
     T.fab(page);
     T.maint(page);
   };
@@ -470,11 +627,17 @@
     el.classList.toggle('above-tabs', page === 'student' || page === 'tutor');
   };
 
-  T.topbar = function (right) {
+  /** Thanh đầu trang. right: HTML nút phụ; title, sub: tiêu đề trang (chỉ hiện từ 900px, điện thoại dùng T.greet trong main). */
+  T.topbar = function (right, title, sub) {
     // Bấm logo về trang chủ (vẫn giữ đăng nhập; trang chủ có nút "Vào lịch của tôi").
-    return '<header class="topbar"><button type="button" class="brand" onclick="T.go(\'home\')" aria-label="' + T.esc(T.t('a.home_aria')) + '"><span class="mark" aria-hidden="true">พ</span><span>thaiput</span></button>' +
+    var logo = T.img && T.img.logo;
+    return '<header class="topbar"><button type="button" class="brand" onclick="T.go(\'home\')" aria-label="' + T.esc(T.t('a.home_aria')) + '">' +
+      (logo ? '<img src="' + logo + '" alt="thaiput" width="109" height="83">' : 'thaiput') + '</button>' +
+      (title ? '<div class="title"><h1>' + T.esc(title) + '</h1>' + (sub ? '<small>' + T.esc(sub) + '</small>' : '') + '</div>' : '') +
       '<div class="row topbar-right">' + T.langSwitch() + (right || '') + '</div></header>';
   };
+  /** Lời chào, tiêu đề trang trên điện thoại (ẩn trên máy tính, khi đó T.topbar hiện). */
+  T.greet = function (title, sub) { return '<div class="greet">' + (sub ? '<small>' + T.esc(sub) + '</small>' : '') + '<h1>' + T.esc(title) + '</h1></div>'; };
 
   T.logout = function () {
     var tok = T.token();

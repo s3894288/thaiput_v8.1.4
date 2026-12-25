@@ -79,6 +79,11 @@ var DEFAULT_CONTENT_ = {
   'a.price_contact': ['Liên hệ', 'Contact us', 'Chỗ giá tiền của gói', 'Gói có giá 0 trong tab PACKAGES'],
   'a.moved': ['thaiput đã chuyển sang trang mới, vui lòng dùng link:', 'thaiput has moved to a new page, please use this link:', 'Thanh báo đầu trang và trang báo bảo trì của hệ thống cũ', 'CONFIG MOVED_TO_URL có link (sau menu Chuyển hệ thống, Bước 1, 5L)'],
   'a.pkg_contact_note': ['Đăng ký gói này qua Zalo admin.', 'Arrange this package with admin on Zalo.', 'Dòng dưới gói có giá 0 (không chọn được trên web)', 'Gói có giá 0 trong tab PACKAGES (5K, BL06)'],
+  // >>> T4
+  'a.more': ['Xem thêm', 'Load more', 'Nút dưới danh sách', 'Còn dòng cũ hơn'],
+  'a.confirm': ['Xác nhận', 'Confirm', 'Nút chính của hộp xác nhận', 'Trước khi gửi một kết quả hay báo cáo'],
+  'a.back': ['Quay lại', 'Back', 'Nút phụ của hộp xác nhận', 'Cùng lúc với hộp xác nhận'],
+  // <<< T4
   'a.pkg_contact_btn': ['Nhắn Zalo admin', 'Message admin on Zalo', 'Nút ở gói có giá 0', 'Gói có giá 0 và CONFIG ADMIN_ZALO_URL có link'],
   'a.pkg_none': ['Hiện chưa có gói đăng ký trên web. Nhắn Zalo admin để được tư vấn.', 'No package can be booked on the website right now. Message admin on Zalo.', 'Thay danh sách gói khi không còn gói có giá', 'Mọi gói đang bán đều có giá 0'],
   'a.file_label': ['Tải ảnh chụp chuyển khoản', 'Upload payment screenshot', 'Nút chọn ảnh trong form đăng ký và form gia hạn', 'Luôn hiện trong form'],
