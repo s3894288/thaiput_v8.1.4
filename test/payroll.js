@@ -311,7 +311,9 @@ module.exports = function (t) {
 
     // Đã có người ghi từ trước (tutor chọn Vắng học viên), kéo xuống đè Hoàn thành: chỉ cờ sửa tay.
     c = handEnv();
-    ['BK000004', 'BK000005'].forEach((id, i) => assert.ok(c.api.submitSessionResultFor_('T001', id, 'STUDENT_ABSENT', 'van@tutor.test').ok || i < 0));
+    c.at('2026-10-14 10:00');   // trong 72 giờ sau buổi
+    ['BK000004', 'BK000005'].forEach((id) => { const r = c.api.submitSessionResultFor_('T001', id, 'STUDENT_FAULT', 'van@tutor.test', { confirm: true }); assert.ok(r.ok, id + ' ' + r.reason); });
+    c.at('2026-10-20 10:00');
     c.paste(5, 'status', [['COMPLETED'], ['COMPLETED']]);
     line = check(c);
     ['BK000004', 'BK000005'].forEach(id => assert.deepStrictEqual([line(id).paid, line(id).flags.join()], [true, 'HAND_EDIT'], id));

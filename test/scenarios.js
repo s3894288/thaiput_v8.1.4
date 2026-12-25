@@ -359,7 +359,7 @@ sc('B23', 'Buổi kỹ thuật 3 lựa chọn: lỗi tutor (mặc định) bù, 
   const c = mk(), { api } = c;
   c.onlyOpen(K(14, 10), '19:00', ['T001']);
   const [b] = c.book('S003', [[K(14, 10), '19:00']]);
-  c.at('2026-10-14 19:40'); api.submitSessionResultFor_('T001', b.bookingId, 'TECH_ISSUE', EMAIL.T001);
+  c.at('2026-10-14 19:40'); oldTechResult(api, b.bookingId);
   const st = () => { const rep = api.computeMonthReport_(2026, 10).tutors.T001; return c.keyOf(c.sp('SP00003').end_date) + '|' + rep.TECH_PAID + '/' + rep.TECH_UNPAID; };
   assert.strictEqual(st(), '2026-11-04|0/1');
   c.at('2026-10-15 09:00');
@@ -642,8 +642,8 @@ sc('F38', 'Tutor xác nhận 3 kết quả; buổi kỹ thuật hoàn Trial, kh�
   const future = prepT001Booking(c, 'S007', K(14, 10), '21:00');
   c.at('2026-10-14 19:40');
   assert.ok(api.submitSessionResultFor_('T001', a, 'COMPLETED', EMAIL.T001).ok);
-  assert.ok(api.submitSessionResultFor_('T001', b, 'STUDENT_ABSENT', EMAIL.T001).ok);
-  assert.ok(api.submitSessionResultFor_('T001', t, 'TECH_ISSUE', EMAIL.T001).ok);
+  assert.ok(api.submitSessionResultFor_('T001', b, 'STUDENT_FAULT', EMAIL.T001, { confirm: true }).ok);
+  assert.ok(oldTechResult(api, t).ok);
   assert.strictEqual(api.submitSessionResultFor_('T001', future, 'COMPLETED', EMAIL.T001).reason, 'TOO_EARLY');
   assert.deepStrictEqual([a, b, t].map(id => c.row('BOOKINGS', id).status), ['COMPLETED', 'STUDENT_ABSENT', 'TECH_ISSUE']);
   assert.strictEqual(c.summary('S001')[0].sessionsLeft, 2, 'buổi kỹ thuật hoàn buổi Trial');
@@ -745,4 +745,16 @@ function run() {
   });
 }
 
-module.exports = { run, S, mk, K, EMAIL };
+/** Buổi Vấn đề kỹ thuật tutor ghi ở bản trước 8.2.0 (trang mới không còn mã này): dựng đúng như bản cũ đã ghi, kèm tính lại gói, nhật ký, thông báo. */
+function oldTechResult(api, bookingId, session) {
+  api.clearDbCache_();
+  api.withLock_(() => {
+    const b = api.table_('BOOKINGS').byId(bookingId), email = api.userById_(b.tutor_id).email;
+    api.writeOutcomeInLock_(b, { status: 'TECH_ISSUE', result_at: api.getNow_(), result_by: email, tech_fault: 'TUTOR', tech_decided_at: '' }, email);
+    api.logActivity_(email, 'SESSION_RESULT', 'BOOKING', bookingId, session ? { result: 'TECH_ISSUE', session: session } : 'TECH_ISSUE');
+    api.notifyOutcome_('RESULT_TECH_ISSUE', b, email, b.tutor_id, 'xác nhận Vấn đề kỹ thuật', 'confirmed Technical issue');
+  });
+  return { ok: true };
+}
+
+module.exports = { run, S, mk, K, EMAIL, oldTechResult };

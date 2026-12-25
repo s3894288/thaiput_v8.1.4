@@ -186,14 +186,14 @@ module.exports = function (t) {
     const old = env(); old.go('COMPLETE'); old.api.withLock_(() => { const b = old.api.table_('BOOKINGS'); b.update(b.byId(old.x), { payroll_override: true }); }); old.go('TECH'); assert.strictEqual(old.view(), direct.TECH, 'dấu TRUE cũ');
     // Tutor ghi Vắng học viên; admin đổi. Lần một chỉ hỏi; lựa chọn khác không được coi là lần hai; quá 10 phút phải hỏi lại.
     const c = env(), api = c.api, tid = c.row('BOOKINGS', c.x).tutor_id, mail = api.userById_(tid).email;
-    assert.ok(api.submitSessionResultFor_(tid, c.x, 'STUDENT_ABSENT', mail).ok);
+    assert.ok(api.submitSessionResultFor_(tid, c.x, 'STUDENT_FAULT', mail, { confirm: true }).ok);
     assert.strictEqual(c.act('ABSENT_TUTOR').reason, 'NEED_CONFIRM');
     assert.strictEqual(c.act('COMPLETE').reason, 'NEED_CONFIRM', 'đổi ý sang lựa chọn khác thì hỏi lại');
     assert.ok(/tutor MẤT lương|tutor vẫn có lương/.test(c.row('BOOKINGS', c.x).admin_note), c.row('BOOKINGS', c.x).admin_note);
     c.at('2026-10-14 20:25'); assert.strictEqual(c.act('ABSENT_TUTOR').reason, 'NEED_CONFIRM', 'quá 10 phút');
     assert.strictEqual(c.row('BOOKINGS', c.x).status, 'STUDENT_ABSENT');
     assert.ok(c.act('ABSENT_TUTOR').ok); c.go('COMPLETE'); api.clearDbCache_();
-    assert.strictEqual(api.submitSessionResultFor_(tid, c.x, 'STUDENT_ABSENT', mail).ok, false, 'tutor không ghi đè kết quả admin đã chọn');
+    assert.strictEqual(api.submitSessionResultFor_(tid, c.x, 'STUDENT_FAULT', mail, { confirm: true }).ok, false, 'tutor không ghi đè kết quả admin đã chọn');
     const line = api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === c.x);
     assert.ok(line.paid && line.flags.indexOf('CHANGED') !== -1 && /trước đó là Vắng tutor \/ Lỗi kỹ thuật tutor/.test(line.reasonVi), line.reasonVi);
     assert.ok(c.rows('NOTIFICATIONS').some(n => n.event === 'ADMIN_RESULT' && /đổi kết quả từ Vắng tutor \/ Lỗi kỹ thuật tutor sang Hoàn thành/.test(n.message)));

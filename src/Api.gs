@@ -446,7 +446,7 @@ function studentHomeData_(u, opts) {
     var page = historyPage_(past, 0, now, 'HISTORY_PAGE');
     var sps = studentPackagesNow_(u.user_id, defs, bks), slots = opts && opts.slots ? availableSlotsFor_(u.user_id, dateKey_(now), 14) : null;
     return {
-        profile: { name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
+        profile: { id: u.user_id, avatarAt: avatarAt_(userById_(u.user_id)), name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
         packages: sps.map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, bks); }),
         weekBanner: studentWeekBanner_(u, sps, now, slots),
         notices: studentNotices_(u, sps, defs, bks, now),
@@ -555,7 +555,7 @@ function apiTutorHome(token) {
   return apiWrap_('apiTutorHome', function () {
     var u = requireRole_(token, 'TUTOR');
     var now = getNow_(), schedule = tutorScheduleFor_(u.user_id), past = tutorHistory_(u.user_id, 0);
-    return { ok: true, data: { profile: { name: u.name, email: u.email, lang: userLang_(u) }, schedule: schedule, contact: contactInfo_(), now: fmtDateTime_(now),
+    return { ok: true, data: { profile: { id: u.user_id, avatarAt: avatarAt_(userById_(u.user_id)), name: u.name, email: u.email, lang: userLang_(u) }, schedule: schedule, contact: contactInfo_(), now: fmtDateTime_(now),
       banners: tutorBanners_(schedule.toConfirm, now), history: past.items, historyMore: past.more,
       // Chunk 5J: số giờ báo đỏ và số giờ thành Không hoàn thành (chữ trên tab Cần xác nhận).
       rules: { notice: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')), expire: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) } } };

@@ -105,8 +105,7 @@
     var page = T.state.page, v = T.views[page];
     if (document.body.getAttribute('data-page') === 'maint') T.maintScreen(T.state.maintRes);   // cổng đang đóng vì bảo trì: chỉ đổi chữ trang báo
     else if (v && v.relabel) v.relabel(T.root()); else if (v) v.render(T.root(), T.state.opts || {});
-    var eff = document.body.getAttribute('data-page') === 'maint' ? 'maint' : page;
-    T.fab(eff); T.maint(page);
+    T.maint(page);
     var rb = document.getElementById('tp-retry'); if (rb) rb.textContent = T.t('a.retrying');
     var sw = document.querySelector('[data-langsw]'); if (sw) try { sw.focus(); } catch (e) { }   // bàn phím: giữ chỗ đứng
   };
@@ -349,6 +348,8 @@
     };
     for (var i = 0; i < ids.length; i += 60) ask(ids.slice(i, i + 60));
   }
+  /** Ảnh người dùng vừa tự tải lên: nhớ ngay, không phải hỏi lại máy chủ. */
+  T.avatarCache = function (id, at, data) { avMem[id + ':' + at] = data; };
   /** p: { id, avatarAt }. size: 'sm' | 'lg' | ''. Chưa có ảnh thì hình ẩn danh. Ảnh chỉ trang trí: tên luôn đứng cạnh. */
   T.avatar = function (p, size) {
     var at = String((p && p.avatarAt) || ''), id = String((p && p.id) || ''), src = at && avMem[id + ':' + at];
@@ -482,17 +483,34 @@
       (site ? '<a class="btn btn-ghost" href="' + T.esc(site) + '" target="_blank" rel="noopener">' + T.t('a.website') + '</a>' : '') + '</div>';
   };
 
-  /** T2: khung chuyển khoản dùng chung cho trang đăng ký và gia hạn. Có dấu qr thì chừa sẵn khung vuông (không nhảy bố cục),
-   *  ảnh nạp riêng bằng T.bankQrFill sau khi khung đã vẽ. Không có QR thì một cột gọn, không ô trống. */
+  /**
+   * D25: khung chuyển khoản dùng chung cho trang đăng ký và gia hạn. Ba dòng có nhãn nhỏ (Ngân hàng, STK, Chủ tài khoản), giá trị in đậm lấy từ CONFIG,
+   * nút chép số tài khoản; câu nội dung chuyển khoản là ghi chú nhỏ dễ thấy. Có dấu qr thì chừa sẵn khung vuông, ảnh nạp riêng bằng T.bankQrFill.
+   */
   T.bankPanel = function (info) {
     var b = info && info.bank;
     if (!b || !b.account) return '';
     var qr = b.qr ? String(b.qr) : '';
+    var line = function (key, value, extra) { return value ? '<div class="bank-line"><span>' + T.t(key) + '</span><b>' + T.esc(value) + '</b>' + (extra || '') + '</div>' : ''; };
     return '<div class="panel bank' + (qr ? ' has-qr' : '') + '">' +
-      '<div class="bank-head"><span class="eyebrow">' + T.t('h.bank_title') + '</span><div class="mono">' + T.esc(b.name) + ' · ' + T.esc(b.account) + '<br>' + T.esc(b.holder) + '</div></div>' +
+      '<div class="bank-head"><span class="eyebrow">' + T.t('h.bank_title') + '</span>' + line('h.bank_name', b.name) +
+      line('h.bank_account', b.account, '<button type="button" class="btn btn-line btn-sm" data-copytext="' + T.esc(b.account) + '">' + T.t('h.copy') + '</button>') + line('h.bank_holder', b.holder) + '</div>' +
       (qr ? '<div class="bank-qr" data-qr="' + T.esc(qr) + '"><div class="skeleton" aria-hidden="true"></div></div>' : '') +
-      '<p class="bank-note">' + T.t('h.bank_note') + '</p></div>';
+      '<p class="bank-note">' + T.icon('info', 'ic-sm') + '<span>' + T.t('h.bank_note') + '</span></p></div>';
   };
+  /** Chép chữ (số tài khoản). Trang nhúng chặn clipboard thì chép qua ô tạm. */
+  T.copy = function (text) {
+    var fallback = function () {
+      var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { }
+      ta.remove(); T.toast(ok ? T.t('h.copied') : text);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { T.toast(T.t('h.copied')); }, fallback); else fallback();
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-copytext]') : null;
+    if (b) T.copy(b.getAttribute('data-copytext'));
+  });
   var bankQrMem = {}, bankQrReq = {}, bankQrAlias = {};
   /**
    * Ảnh QR theo dấu: nhớ trong trang và trong T.store (cùng dấu thì không gọi lại máy chủ, đổi ngôn ngữ cũng không gọi lại). Trả chuỗi rỗng khi không có.
@@ -581,12 +599,11 @@
   // Chunk 5I: trang quản trị song ngữ như mọi trang (bỏ việc ép tiếng Việt của 5H).
   T.go = function (page, opts) {
     T.state.page = page; T.state.opts = opts || {};
-    try { document.body.setAttribute('data-page', page); } catch (e) { }
+    try { document.body.setAttribute('data-page', page); document.body.classList.remove('has-ticker'); } catch (e) { }
     window.scrollTo(0, 0);
     var v = T.views[page] || T.views.home;
     v.render(T.root(), opts || {});
     T.footer();
-    T.fab(page);
     T.maint(page);
   };
 
@@ -606,25 +623,13 @@
     var msg = res && typeof res === 'object' ? T.m(res) : res;
     var page = T.state.page, tutor = page === 'tutor';
     // Bố cục một cột như trang chủ (không chừa chỗ thanh tab bên trái trên máy tính, nút Zalo không nâng lên trên thanh tab).
-    try { document.body.setAttribute('data-page', 'maint'); } catch (e) { }
-    T.fab('maint');
+    try { document.body.setAttribute('data-page', 'maint'); document.body.classList.remove('has-ticker'); } catch (e) { }
     T.root().innerHTML = T.topbar('<button class="btn btn-ghost btn-sm" type="button" id="logout">' + T.t(tutor ? 't.logout' : 's.logout_full') + '</button>') +
       '<main class="stack-lg" id="maint-screen"><h1>' + T.t('a.maint_title') + '</h1><div class="alert warn">' + T.esc(msg || '') + '</div>' +
       (T.safeUrl((T.boot.maint || {}).movedTo || '') ? '<div class="alert">' + T.esc(T.t('a.moved')) + ' <a id="moved-link" href="' + T.esc(T.boot.maint.movedTo) + '">' + T.esc(T.boot.maint.movedTo) + '</a></div>' : '') +
       T.contact({ zalo: T.boot.zalo }) + '</main>';
     var b = document.getElementById('logout'); if (b) b.onclick = T.logout;
     T.maint(page);
-  };
-
-  /** Nút Zalo nổi ở góc dưới phải mọi trang (khi CONFIG có ADMIN_ZALO_URL). Nằm trên thanh tab ở cổng học viên và tutor. */
-  T.fab = function (page) {
-    var el = document.getElementById('tp-fab');
-    var zalo = T.safeUrl(T.boot.zalo);
-    if (!zalo || page === 'admin') { if (el) el.hidden = true; return; }   // admin không cần nút nhắn admin
-    if (!el) { el = document.createElement('a'); el.id = 'tp-fab'; el.className = 'fab-zalo'; el.target = '_blank'; el.rel = 'noopener'; document.body.appendChild(el); }
-    el.hidden = false; el.href = zalo; el.textContent = T.t('a.zalo_fab');
-    el.setAttribute('aria-label', T.t('a.zalo'));
-    el.classList.toggle('above-tabs', page === 'student' || page === 'tutor');
   };
 
   /** Thanh đầu trang. right: HTML nút phụ; title, sub: tiêu đề trang (chỉ hiện từ 900px, điện thoại dùng T.greet trong main). */

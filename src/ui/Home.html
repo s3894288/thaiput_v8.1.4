@@ -16,10 +16,14 @@
   }
 
   function topBtn(s) {
-    return s && s.token
-      ? '<button class="btn btn-ghost btn-sm" type="button" id="go-portal">' + T.t('h.btn_portal') + '</button>'
-      : '<button class="btn btn-ghost btn-sm" type="button" id="go-login">' + T.t('h.btn_login') + '</button>';
+    var zalo = T.safeUrl(T.boot.zalo);   // liên hệ nhanh nằm trên thanh đầu, không còn nút nổi che nội dung
+    return (zalo ? '<a class="btn btn-text btn-sm zalo zalo-top" href="' + T.esc(zalo) + '" target="_blank" rel="noopener">' + T.icon('chat') + T.t('a.zalo_fab') + '</a>' : '') +
+      (s && s.token
+        ? '<button class="btn btn-line btn-sm" type="button" id="go-portal">' + T.t('h.btn_portal') + '</button>'
+        : '<button class="btn btn-line btn-sm" type="button" id="go-login">' + T.t('h.btn_login') + '</button>');
   }
+  /** Tiêu đề một bước của form đăng ký: số thứ tự và tên bước. */
+  function step(n, key) { return '<h3 class="step-title"><i>' + n + '</i>' + T.t(key) + '</h3>'; }
 
   /** Trình độ: hiện theo ngôn ngữ đang chọn, giá trị gửi lên luôn là bản tiếng Việt cùng vị trí (Sheets lưu một thứ tiếng). */
   function levelOptions() {
@@ -71,26 +75,26 @@
     }).join('') + contact.map(T.pkgContact).join('') + (paid.length ? '' : '<div class="alert warn">' + T.t('a.pkg_none') + '</div>');
     var bank = T.bankPanel(info);
     root.innerHTML = T.topbar(topBtn(s)) +
-      '<main class="stack-lg">' +
-      '<section class="hero"><img class="hero-img" alt="" width="420" height="313" decoding="async" src="' + T.img.hoc + '"><span class="th-word" lang="th">' + T.t('h.hero_th') + '</span><h1>' + T.t('h.hero_title') + '</h1>' +
+      '<main class="landing">' +
+      '<div class="intro stack-lg"><section class="hero"><img class="hero-img" alt="" width="420" height="313" decoding="async" src="' + T.img.hoc + '"><span class="th-word" lang="th">' + T.t('h.hero_th') + '</span><h1>' + T.t('h.hero_title') + '</h1>' +
       '<p class="muted">' + T.t('h.hero_sub') + '</p></section>' +
-      '<div class="facts"><div><b>' + T.t('h.fact1_big') + '</b><span>' + T.t('h.fact1') + '</span></div><div><b>' + T.t('h.fact2_big') + '</b><span>' + T.t('h.fact2') + '</span></div>' + (info.bookingLeadHours >= 0 ? '<div><b>' + (info.bookingLeadHours ? info.bookingLeadHours + 'h' : T.t('h.fact3_lead_zero')) + '</b><span>' + T.t('h.fact3_lead') + '</span></div>' : '<div><b>15:00</b><span>' + T.t('h.fact3_deadline') + '</span></div>') + '</div>' +
-      '<form id="reg" class="card stack" novalidate>' +
+      '<div class="facts"><div><b>' + T.t('h.fact1_big') + '</b><span>' + T.t('h.fact1') + '</span></div><div><b>' + T.t('h.fact2_big') + '</b><span>' + T.t('h.fact2') + '</span></div>' + (info.bookingLeadHours >= 0 ? '<div><b>' + (info.bookingLeadHours ? info.bookingLeadHours + 'h' : T.t('h.fact3_lead_zero')) + '</b><span>' + T.t('h.fact3_lead') + '</span></div>' : '<div><b>15:00</b><span>' + T.t('h.fact3_deadline') + '</span></div>') + '</div></div>' +
+      '<form id="reg" class="card stack-lg" novalidate>' +
       '<h2>' + T.t('h.form_title') + '</h2>' +
-      '<div class="pkg-list" id="f-pkg-list" role="radiogroup" aria-label="' + T.esc(T.t('h.pkg_aria')) + '">' + pk + '</div>' +
-      '<label class="field" for="f-name">' + T.t('h.f_name') + '<input type="text" id="f-name" autocomplete="name" required></label>' +
+      '<div class="stack">' + step(1, 'h.step_pkg') + '<div class="pkg-list" id="f-pkg-list" role="radiogroup" aria-label="' + T.esc(T.t('h.pkg_aria')) + '">' + pk + '</div></div>' +
+      '<div class="stack">' + step(2, 'h.step_info') + '<label class="field" for="f-name">' + T.t('h.f_name') + '<input type="text" id="f-name" autocomplete="name" required></label>' +
       '<label class="field" for="f-email">' + T.t('h.f_email') + '<input type="email" id="f-email" autocomplete="email" inputmode="email" required><span class="hint">' + T.t('h.f_email_hint') + '</span></label>' +
       '<label class="field" for="f-phone">' + T.t('h.f_phone') + '<input type="text" id="f-phone" autocomplete="tel" inputmode="text" placeholder="' + T.esc(T.t('h.f_phone_ph')) + '"><span class="hint" id="f-phone-hint">' + T.t('h.f_phone_hint') + '</span></label>' +
-      '<label class="field" for="f-level">' + T.t('h.f_level') + '<select id="f-level">' + levelOptions() + '</select></label>' +
-      bank +
-      '<label class="file" id="f-file-box" for="f-file"><input type="file" id="f-file" accept="image/*,application/pdf"><span id="f-file-label">' + T.t('a.file_label') + '</span></label>' +
+      '<label class="field" for="f-level">' + T.t('h.f_level') + '<select id="f-level">' + levelOptions() + '</select></label></div>' +
+      '<div class="stack">' + step(3, 'h.step_pay') + bank +
+      '<label class="file" id="f-file-box" for="f-file">' + T.icon('camera') + '<input type="file" id="f-file" accept="image/*,application/pdf"><span id="f-file-label">' + T.t('a.file_label') + '</span></label>' +
       '<label class="check" id="f-consent-box" for="f-consent"><input type="checkbox" id="f-consent"><span>' + T.t('h.f_consent') + '' +
       (T.safeUrl(info.policyUrl) ? ' (<a href="' + T.esc(T.safeUrl(info.policyUrl)) + '" target="_blank" rel="noopener">' + T.t('h.f_policy') + '</a>)' : '') + '.</span></label>' +
       '<div class="hp" aria-hidden="true"><label for="f-website">Website</label><input type="text" id="f-website" tabindex="-1" autocomplete="off"></div>' +
-      '<div id="reg-msg" hidden></div>' +
-      '<button type="submit" class="btn btn-primary btn-block" id="reg-submit">' + T.t('h.f_submit') + '</button>' +
+      '</div><div id="reg-msg" hidden></div>' +
+      '<button type="submit" class="btn btn-primary btn-lg btn-block" id="reg-submit">' + T.t('h.f_submit') + '</button>' +
       '</form>' +
-      '<section class="stack"><h3>' + T.t('h.help') + '</h3>' + T.contact(info.contact) + '</section>' +
+      '<section class="stack help-home"><h3>' + T.t('h.help') + '</h3>' + T.contact(info.contact) + '</section>' +
       '</main>';
     bind(root);
     T.bankQrFill(root);
@@ -168,7 +172,7 @@
     }).then(function (r) {
       btn.disabled = false; btn.textContent = T.t('h.f_submit');
       if (!r.ok) return showMsg(root, 'bad', T.esc(r.message || T.t('a.err_send')));
-      T.sheet('<h2>' + T.t('h.done_title') + '</h2><p>' + T.t('h.done_code') + '</p><p class="mono" style="font-size:1.2rem;font-weight:600">' + T.esc(r.data.transferCode) + '</p>' +
+      T.sheet('<span class="tile-ic ok">' + T.icon('okc', 'ic-lg') + '</span><h2>' + T.t('h.done_title') + '</h2><p>' + T.t('h.done_code') + '</p><p class="ref">' + T.esc(r.data.transferCode) + '</p>' +
         '<p class="muted">' + T.t('h.done_note', { email: T.esc(email) }) + '</p>');
       T.$('#reg', root).reset(); chosenFile = null;
       T.$('#f-file-label', root).textContent = T.t('a.file_label'); T.$('#f-file-box', root).classList.remove('has');

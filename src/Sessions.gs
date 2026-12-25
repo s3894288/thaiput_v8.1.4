@@ -2,9 +2,6 @@
  * Sessions.gs · Kết quả sau buổi học (v8, plan mục 4.6, câu 26, 27, 29)
  */
 
-/** BỎ KHI GHÉP T4: mã của trang tutor cũ, còn nhận trong lúc chuyển tiếp (8.2.0: trang mới gửi COMPLETED, STUDENT_FAULT, TUTOR_FAULT). */
-var LEGACY_RESULTS_ = ['STUDENT_ABSENT', 'TECH_ISSUE'];
-
 // ── 8.2.0: luật kết quả buổi học (hàm thuần) ──
 
 /** Lựa chọn của tutor ứng với một trạng thái buổi ('' nếu không phải kết quả tutor chọn được). */
@@ -131,8 +128,7 @@ function historyPage_(bookings, offset, now, sizeKey) {
 
 /** Tutor chọn kết quả cho buổi của mình, sau giờ bắt đầu. opts: { session, confirm }. */
 function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
-  var legacy = LEGACY_RESULTS_.indexOf(result) !== -1;
-  if (!legacy && !TUTOR_CHOICE_STATUS_.hasOwnProperty(result)) return { ok: false, reason: REASONS.INVALID_INPUT };
+  if (!TUTOR_CHOICE_STATUS_.hasOwnProperty(result)) return { ok: false, reason: REASONS.INVALID_INPUT };
   return withLock_(function () {
     var b = table_('BOOKINGS').byId(bookingId);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
@@ -140,23 +136,14 @@ function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
       logActivity_(actor, 'FORBIDDEN_RESULT_ATTEMPT', 'BOOKING', bookingId, { by: tutorId });
       return { ok: false, reason: REASONS.FORBIDDEN };
     }
-    var patch;
-    if (legacy) {
-      if (b.status !== BOOKING_STATUS.CONFIRMED) return { ok: false, reason: REASONS.INVALID_INPUT };
-      if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
-      patch = { status: result, result_at: getNow_(), result_by: actor };
-    } else {
-      var o = lessonOutcome_(b, { by: 'TUTOR', choice: result, confirm: !!(opts && opts.confirm), actor: actor }, getNow_(), outcomeCfg_(b));
-      if (!o.ok) return { ok: false, reason: o.reason };
-      patch = o.patch;
-    }
+    var o = lessonOutcome_(b, { by: 'TUTOR', choice: result, confirm: !!(opts && opts.confirm), actor: actor }, getNow_(), outcomeCfg_(b));
+    if (!o.ok) return { ok: false, reason: o.reason };
+    var patch = o.patch;
     // Chunk 5S: còn yêu cầu huỷ chờ duyệt thì tutor chưa tự ghi kết quả được (không thì được lương dù sau đó admin duyệt huỷ).
     // 8.2.0: trả lời báo cáo của học viên (tutor_claim) thì không chặn: câu trả lời không đổi trạng thái, không tự cho tutor lương.
     var answering = !!patch.tutor_claim, av = answering ? null : availRow_(tutorId, b.date, b.slot);
     if (av && av.status === AVAIL_STATUS.CANCEL_PENDING) return { ok: false, reason: REASONS.CANCEL_UNDECIDED };
-    // Chunk 5M: buổi kỹ thuật mặc định lỗi tutor (không trừ lượt, được bù) tới khi admin chọn lỗi khác.
-    if (result === 'TECH_ISSUE') { patch.tech_fault = TECH_FAULT.TUTOR; patch.tech_decided_at = ''; }
-    var status = legacy ? result : TUTOR_CHOICE_STATUS_[result], from = b.status, session = opts && opts.session;
+    var status = TUTOR_CHOICE_STATUS_[result], from = b.status, session = opts && opts.session;
     writeOutcomeInLock_(b, patch, actor);
     // Ghi mã phiên (thiết bị) đã bấm: bằng chứng khi có tranh chấp (chunk 5D).
     logActivity_(actor, 'SESSION_RESULT', 'BOOKING', bookingId, answering ? { result: status, from: from, session: session } : session ? { result: status, session: session } : status);

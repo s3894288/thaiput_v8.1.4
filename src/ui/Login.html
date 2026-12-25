@@ -6,14 +6,14 @@
   var sentTo = '';   // đã gửi link cho email này: đổi ngôn ngữ vẫn hiện câu "đã gửi"
   T.views.login = {
     render: function (root) {
-      root.innerHTML = T.topbar('<button class="btn btn-ghost btn-sm" type="button" id="go-home">' + T.t('l.btn_home') + '</button>') +
-        '<main class="stack-lg"><section class="hero"><h1>' + T.t('l.title') + '</h1><p class="muted">' + T.t('l.intro') + '</p></section>' +
+      root.innerHTML = T.topbar('<button class="btn btn-line btn-sm" type="button" id="go-home">' + T.t('l.btn_home') + '</button>') +
+        '<main class="stack-lg auth"><section class="hero"><img class="hero-art" src="' + T.img.hoc + '" alt="" width="420" height="313"><h1>' + T.t('l.title') + '</h1><p class="muted">' + T.t('l.intro') + '</p></section>' +
         // Chunk 5J: admin đăng nhập Google là đường chính, nút lên đầu trang.
         (T.safeUrl(T.boot.googleLoginUrl) ? '<section class="stack"><a class="btn btn-primary btn-block" id="l-google" href="' + T.esc(T.safeUrl(T.boot.googleLoginUrl)) + '" target="_blank" rel="noopener">' + T.t('l.google') + '</a><small class="muted">' + T.t('l.google_note') + '</small></section>' : '') +
         '<form id="login" class="card stack" novalidate><label class="field" for="l-email">' + T.t('h.f_email') + '<input type="email" id="l-email" autocomplete="email" inputmode="email" required></label>' +
-        '<div id="l-msg" hidden></div><button type="submit" class="btn btn-primary btn-block" id="l-submit">' + T.t('l.submit') + '</button></form>' +
+        '<div id="l-msg" hidden></div><button type="submit" class="btn btn-primary btn-lg btn-block" id="l-submit">' + T.t('l.submit') + '</button></form>' +
         (T.store.persistent ? '' : '<div class="alert warn">' + T.t('l.storage_warn') + '</div>') +
-        '</main>';
+        T.portal.help() + '</main>';
       T.$('#go-home', root).onclick = function () { T.go('home'); };
       T.$('#login', root).onsubmit = function (e) {
         e.preventDefault();
@@ -45,13 +45,13 @@
 
   T.views.auth = {
     render: function (root, opts) {
-      root.innerHTML = T.topbar() + '<main class="stack-lg"><h1 data-k="l.signing">' + T.t('l.signing') + '</h1>' + T.skeleton(1) + '</main>';
+      root.innerHTML = T.topbar() + '<main class="stack-lg auth"><h1 data-k="l.signing">' + T.t('l.signing') + '</h1>' + T.skeleton(1) + '</main>';
       T.api('apiExchangeToken', opts.linkToken || T.boot.linkToken, T.device()).then(function (r) {
         if (!r.ok) {
           // Link hết hạn nhưng tab này vẫn đang đăng nhập (ví dụ làm mới trang): vào thẳng cổng, không báo lỗi.
           var s = T.session.get();
           if (s && s.token) { T.cleanUrl(s.role); return T.go(T.portalOf(s.role)); }
-          root.innerHTML = T.topbar() + '<main class="stack-lg"><h1 data-k="l.fail">' + T.t('l.fail') + '</h1><div class="alert bad">' + T.esc(r.message) + '</div>' +
+          root.innerHTML = T.topbar() + '<main class="stack-lg auth"><h1 data-k="l.fail">' + T.t('l.fail') + '</h1><div class="alert bad">' + T.esc(r.message) + '</div>' +
             '<button class="btn btn-primary btn-block" type="button" id="again">' + T.t('l.again') + '</button></main>';
           T.$('#again', root).onclick = function () { T.go('login'); };
           return;
@@ -77,10 +77,10 @@
   // Đăng nhập bằng tài khoản Google (chunk 5D): dự án phụ chuyển sang ?page=gauth kèm email, thời điểm, chữ ký.
   T.views.gauth = {
     render: function (root) {
-      root.innerHTML = T.topbar() + '<main class="stack-lg"><h1 data-k="l.google_wait">' + T.t('l.google_wait') + '</h1>' + T.skeleton(1) + '</main>';
+      root.innerHTML = T.topbar() + '<main class="stack-lg auth"><h1 data-k="l.google_wait">' + T.t('l.google_wait') + '</h1>' + T.skeleton(1) + '</main>';
       var g = T.boot.glogin;
       var fail = function (msg) {
-        root.innerHTML = T.topbar() + '<main class="stack-lg"><h1 data-k="l.fail">' + T.t('l.fail') + '</h1><div class="alert bad">' + T.esc(msg) + '</div>' +
+        root.innerHTML = T.topbar() + '<main class="stack-lg auth"><h1 data-k="l.fail">' + T.t('l.fail') + '</h1><div class="alert bad">' + T.esc(msg) + '</div>' +
           '<button class="btn btn-primary btn-block" type="button" id="again">' + T.t('l.again') + '</button></main>';
         T.$('#again', root).onclick = function () { T.go('login'); };
       };

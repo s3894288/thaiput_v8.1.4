@@ -234,7 +234,7 @@ t('U19', 'Mỗi tab một phiên: tab học viên giữ nguyên khi tab khác đ
   // Tab mới mở: chưa có phiên riêng, dùng phiên gần nhất (tutor)
   const tabC = open(c, { page: 'tutor' }, { session: tut }); await tabC.flush(60);
   tabC.clean();
-  assert.ok(/Upcoming lessons/.test(tabC.text('main')));
+  assert.ok(/Upcoming/.test(tabC.text('main')));
   // Đăng xuất ở tab A không đăng xuất tab tutor (phiên chung là của tutor)
   tabA.click('#logout'); await tabA.flush();
   assert.strictEqual(JSON.parse(tabA.win.localStorage.getItem('thaiput_session')).role, 'TUTOR');
@@ -357,7 +357,7 @@ t('U13', 'Tutor mở slot tuần sau từ trang: ghi AVAILABILITY OPEN, hộp th
   const c = mk();
   const { session, page } = await uiLogin(c, 'T001');
   assert.strictEqual(session.role, 'TUTOR');
-  assert.ok(/Upcoming lessons/.test(page.text('main')));
+  assert.ok(/Upcoming/.test(page.text('main')));
   const p = open(c, { page: 'tutor' }, { session });
   await p.flush(60);
   p.click('.tab[data-tab="avail"]'); await p.flush(60);
@@ -401,35 +401,51 @@ t('U14', 'Tutor bấm slot đã có học viên: hỏi xác nhận, gửi yêu c
   assert.ok(/sent to admin/.test(p.text('.sheet')));
 });
 
-t('U15', 'Tutor xác nhận kết quả 2 bước (5F): chọn Completed chưa ghi gì; Save, xem lại, Save mới ghi COMPLETED; Back thì không ghi', async () => {
+t('U15', 'Tutor xác nhận kết quả (8.2.0): chọn chưa ghi gì; lỗi học viên phải qua hộp bằng chứng (Quay lại thì không ghi); chọn 2 buổi thì xem lại cả lô rồi mới gửi; xong là dải đỏ mất ngay, không tải lại trang', async () => {
   const c = mk();
-  c.onlyOpen('2026-10-13', '19:00', ['T002']);
-  c.book('S003', [['2026-10-13', '19:00']]);
-  c.at('2026-10-13 19:40');
+  c.onlyOpen('2026-10-13', '19:00', ['T002']); c.onlyOpen('2026-10-13', '20:00', ['T002']);
+  const [a] = c.book('S003', [['2026-10-13', '19:00']]), [b] = c.book('S005', [['2026-10-13', '20:00']]);
+  c.at('2026-10-13 20:40');
   const { session } = await uiLogin(c, 'T002');
   const p = open(c, { page: 'tutor' }, { session });
   await p.flush(60);
-  assert.ok(/To confirm\s*1/.test(p.text('.tabbar')), p.text('.tabbar'));
+  const status = (id) => c.rows('BOOKINGS').find(x => x.booking_id === id).status;
+  const res = (id, code) => '[data-res="' + code + '"][data-id="' + id + '"]';
+  assert.ok(/Confirm\s*2/.test(p.text('.tabbar')), p.text('.tabbar'));   // điện thoại: nhãn tab ngắn
+  assert.ok(p.$('.ticker') && /Lessons waiting for your confirmation: 2/.test(p.text('.ticker')), 'dải đỏ ở đầu trang');
+  p.click('.tab[data-tab="account"]'); await p.flush(40);
+  assert.ok(p.$('.ticker'), 'dải đỏ ở mọi tab');
   p.click('.tab[data-tab="confirm"]'); await p.flush();
-  assert.ok(/Học viên 3/.test(p.text('#tab-body')) && /B1/.test(p.text('#tab-body')), 'tên và level học viên');
-  p.click('[data-res="COMPLETED"]'); await p.flush(60);
-  assert.strictEqual(c.rows('BOOKINGS')[0].status, 'CONFIRMED', 'bước 1: chỉ chọn, chưa lưu');
-  assert.strictEqual(p.$('[data-res="COMPLETED"]').getAttribute('aria-pressed'), 'true');
-  assert.ok(!p.$('#actionbar').hidden && /Save 1 result/.test(p.text('#actionbar')), 'thanh lưu hiện số buổi đã chọn');
-  // Bỏ chọn rồi chọn lại kết quả khác, rồi đổi lại Completed: chỉ giữ một lựa chọn mỗi buổi
-  p.click('[data-res="STUDENT_ABSENT"]'); await p.flush();
-  assert.strictEqual(p.$('[data-res="COMPLETED"]').getAttribute('aria-pressed'), 'false');
-  p.click('[data-res="COMPLETED"]'); await p.flush();
-  p.click('#ab-go'); await p.flush();
-  assert.ok(/Check before saving/.test(p.text('.sheet')) && /Học viên 3/.test(p.text('.sheet')) && /Completed/.test(p.text('.sheet')), 'bước 2: xem lại');
-  // Back: không ghi
+  assert.ok(/Học viên 3/.test(p.text('#tab-body')) && /B1/.test(p.text('#tab-body')) && p.text('#tab-body').indexOf(a.bookingId) !== -1, 'tên, level, mã BK');
+  p.click('[data-send="' + a.bookingId + '"]'); await p.flush();
+  assert.ok(/Choose a result first/.test(p.text('#tp-toast')), 'chưa chọn thì không gửi');
+  p.click(res(a.bookingId, 'STUDENT_FAULT')); await p.flush();
+  assert.strictEqual(status(a.bookingId), 'CONFIRMED', 'chỉ chọn, chưa gửi');
+  assert.strictEqual(p.$(res(a.bookingId, 'STUDENT_FAULT')).getAttribute('aria-checked'), 'true');
+  assert.ok(p.$('#actionbar').hidden, 'một buổi: chỉ nút Xác nhận ở thẻ');
+  p.click('[data-send="' + a.bookingId + '"]'); await p.flush();
+  assert.ok(p.$('.sheet .evidence.bad') && /evidence/i.test(p.text('.sheet')), 'thêm bước bằng chứng');
   p.sheetBtn('Back'); await p.flush(60);
-  assert.strictEqual(c.rows('BOOKINGS')[0].status, 'CONFIRMED', 'Back không lưu');
+  assert.strictEqual(status(a.bookingId), 'CONFIRMED', 'Quay lại: không ghi');
+  assert.strictEqual(p.calls.filter(x => x.name === 'apiTutorSubmitResults').length, 0);
+  // Hai buổi đã chọn: thanh dưới, xem lại cả lô
+  p.click(res(a.bookingId, 'COMPLETED')); p.click(res(b.bookingId, 'TUTOR_FAULT')); await p.flush();
+  assert.ok(!p.$('#actionbar').hidden && /Confirm 2 lesson/.test(p.text('#actionbar')), p.text('#actionbar'));
   p.click('#ab-go'); await p.flush();
-  p.sheetBtn('Save'); await p.flush(80);
+  assert.ok(/Check before confirming/.test(p.text('.sheet')) && /Học viên 3/.test(p.text('.sheet')) && /Completed/.test(p.text('.sheet')), 'bước xem lại');
+  p.sheetBtn('Back'); await p.flush(60);
+  assert.strictEqual(status(a.bookingId), 'CONFIRMED', 'Quay lại: không ghi');
+  p.click('#ab-go'); await p.flush();
+  p.sheetBtn('Confirm'); await p.flush(120);
   p.clean();
-  assert.strictEqual(c.rows('BOOKINGS')[0].status, 'COMPLETED');
+  assert.strictEqual(status(a.bookingId), 'COMPLETED');
+  assert.strictEqual(status(b.bookingId), 'TUTOR_ABSENT');
+  const sent = p.calls.find(x => x.name === 'apiTutorSubmitResults').args[1];
+  assert.deepStrictEqual(sent.map(x => x.result + ':' + x.confirm).sort(), ['COMPLETED:true', 'TUTOR_FAULT:true']);
+  assert.ok(!p.$('.ticker') && !p.win.document.body.classList.contains('has-ticker'), 'xác nhận hết thì dải đỏ mất');
   assert.ok(/Nothing to confirm/.test(p.text('#tab-body')));
+  p.click('.tab[data-tab="schedule"]'); await p.flush();
+  assert.ok(p.$('#banner') && p.$('#banner').getAttribute('data-state') !== 'wait', 'banner đổi sang lịch sắp tới');
 });
 
 t('U16', 'Phân quyền từ trang: phiên học viên mở trang tutor thì vẫn ở cổng học viên; API tutor từ chối phiên học viên', async () => {
@@ -492,7 +508,7 @@ t('U20', 'Admin sửa chữ trong tab CONTENT, bấm cập nhật, tải lại t
   assert.strictEqual(h.text('h1'), 'Nói tiếng Thái tự tin sau 30 ngày');
   assert.deepStrictEqual(h.$$('#f-level option').map(o => o.value), ['A0', 'A1', 'A2']);
   assert.strictEqual(h.text('.hero .muted'), '', 'dấu - ẩn câu phụ');
-  assert.strictEqual(h.text('.fab-zalo'), 'Chat');
+  assert.strictEqual(h.text('.zalo-top'), 'Chat');
   const { session } = await uiLogin(c, 'S003');
   const s = open(c, { page: 'student' }, { session });
   await s.flush(60); s.clean();
@@ -686,6 +702,7 @@ t('U28', 'Cổng học viên (5F): mở trang lấy luôn slot (không gọi api
   const { session } = await uiLogin(c, 'S003');
   const p = open(c, { page: 'student' }, { session });
   await p.flush(80);
+  p.click('.tab[data-tab="book"]');   // có buổi sắp tới thì cổng mở ở Lịch của tôi (8.2.0); slot đi kèm lượt mở nên hiện ngay, không gọi thêm
   assert.ok(p.$$('.chip').length > 0, 'có slot ngay');
   assert.strictEqual(p.calls.filter(x => x.name === 'apiStudentSlots').length, 0);
   p.click('.tab[data-tab="lessons"]'); await p.flush();
@@ -861,7 +878,7 @@ t('U33', 'Lần đầu đăng nhập bằng link: hỏi chọn ngôn ngữ; ch�
   q.click('#ab-go'); await q.flush(80);
   assert.ok(/1 lesson\(s\) booked/.test(q.text('.sheet')), q.text('.sheet'));
   q.sheetBtn('See my lessons'); await q.flush(80);
-  assert.ok(/Confirmed/.test(q.text('#tab-body')) && /Upcoming/.test(q.text('#tab-body')));
+  assert.ok(/Upcoming/.test(q.text('#tab-body')) && /BK\d+/.test(q.text('#tab-body .next')), q.text('#tab-body'));
   // Câu báo lỗi của máy chủ hiện theo ngôn ngữ đang chọn
   c.api.setMaintMode_('READONLY', 'test');
   q.click('.tab[data-tab="book"]'); await q.flush(80);
@@ -909,7 +926,7 @@ t('U34', 'Tutor đổi ngôn ngữ giữa chừng: giờ rảnh chưa lưu và t
   assert.ok(/^(CN|T[2-7]) \d\d\/\d\d/.test(p.text('.week-grid .day summary b')), p.text('.week-grid .day summary b'));
   assert.strictEqual(c.row('USERS', 'T002').lang, 'vi');
   p.click('#ab-go'); await p.flush(80);
-  assert.ok(/Đã lưu/.test(p.text('.sheet')) && /Đã mở 1 giờ/.test(p.text('.sheet')), p.text('.sheet'));
+  assert.ok(/Đã xác nhận/.test(p.text('.sheet')) && /Đã mở 1 giờ/.test(p.text('.sheet')), p.text('.sheet'));
   p.clean();
   const a = await uiLoginEmail(c, 'admin.karn@gmail.com');
   const ap = open(c, { page: 'admin' }, { session: a.session });
@@ -1257,7 +1274,7 @@ t('U42', 'Tên gói song ngữ (5I): trang chủ, thẻ gói của học viên, 
   const { session } = await uiLogin(c, 'S001');
   const p = open(c, { page: 'student' }, { session: Object.assign({}, session, { lang: 'en' }), storage: { thaiput_lang: 'en' } });
   await p.flush(80);
-  const big = p.text('.pass .big');
+  const big = p.text('.pass .pill.line');
   assert.ok(big === '1 month pass' || big === c.api.pkgDefs_()[c.rows('STUDENT_PACKAGES').find(x => x.student_id === 'S001').package_code].name_en, big);
   p.clean();
 });
@@ -1286,7 +1303,7 @@ t('U45', 'Bù buổi (5M): thẻ gói học viên hiện "bắt đầu tính t�
   p.clean();
 });
 
-t('U46', '5J (câu 29): trang tutor tô đỏ buổi quá hạn chọn kết quả, hộp đỏ đầu tab Lịch dạy có nút sang tab Cần xác nhận, ghi giờ sẽ thành Không hoàn thành; chữ hạn không còn "tự tính Hoàn thành"', async () => {
+t('U46', '5J (câu 29): trang tutor tô đỏ buổi quá hạn chọn kết quả, banner đầu tab Lịch dạy có nút sang tab Cần xác nhận, ghi giờ sẽ tính là đã học không lương; chữ hạn theo 72 giờ', async () => {
   const c = mk('2026-10-12 10:00'), api = c.api;
   ['T002', 'T003', 'T004'].forEach(tid => c.setSlot(tid, '2026-10-14', '19:00', 'CANCELLED'));
   const r = api.bookSessionsFor_('S003', [{ date: '2026-10-14', slot: '19:00' }], 's003@student.test');
@@ -1294,12 +1311,12 @@ t('U46', '5J (câu 29): trang tutor tô đỏ buổi quá hạn chọn kết qu�
   api.setSimNow_('2026-10-15 20:05'); api.hourlyJob();
   const { session } = await uiLogin(c, 'T001');
   const p = open(c, { page: 'tutor' }, { session }); await p.flush(80);
-  assert.ok(/quá hạn chọn kết quả|overdue result/i.test(p.text('#overdue-top')), p.text('#tab-body'));
-  p.click('#go-confirm'); await p.flush(40);
+  assert.ok(/quá hạn chọn kết quả|overdue result/i.test(p.text('#banner')), p.text('#tab-body'));
+  p.click('#banner [data-go="confirm"]'); await p.flush(40);
   const box = p.text('.alert.overdue');
-  assert.ok(/17\/10\/2026 19:30/.test(box) && /(Not completed|Không hoàn thành)/.test(box), box);
-  assert.ok(p.$('.lesson.is-overdue'));
-  assert.ok(!/marked Completed automatically|tự tính Hoàn thành/.test(p.text('#tab-body')) && /72/.test(p.text('#tab-body .muted')), p.text('#tab-body .muted'));
+  assert.ok(/17\/10\/2026 19:30/.test(box) && /(not paid|không có lương)/.test(box), box);
+  assert.ok(p.$('.pending.is-overdue'));
+  assert.ok(!/marked Completed automatically|tự tính Hoàn thành/.test(p.text('#tab-body')) && /72/.test(p.text('#tab-body .note')), p.text('#tab-body .note'));
   p.clean();
 });
 
@@ -1583,7 +1600,7 @@ function qrSetup(c, over) {
   c.api.clearConfigCache_();
   return id;
 }
-t('U51', 'T2: khung chuyển khoản. Không QR: một cột, không ô trống, không gọi apiBankQr. Có QR: chừa khung vuông, nạp ảnh sau, đổi VI/EN không gọi lại; ảnh rỗng thì gỡ khung; lưu ý là khung nhấn (đậm, lớn); gia hạn dùng cùng bộ vẽ', async () => {
+t('U51', 'T2: khung chuyển khoản. Không QR: một cột, không ô trống, không gọi apiBankQr. Có QR: chừa khung vuông, nạp ảnh sau, đổi VI/EN không gọi lại; ảnh rỗng thì gỡ khung; D25: ba dòng có nhãn, giá trị đậm, nút chép; lưu ý là ghi chú nhỏ không đậm; gia hạn dùng cùng bộ vẽ', async () => {
   // Không cấu hình
   let c = mk(), p = open(c, { page: 'home' });
   await p.flush(); p.clean();
@@ -1591,9 +1608,10 @@ t('U51', 'T2: khung chuyển khoản. Không QR: một cột, không ô trống,
   assert.ok(p.$('.bank .bank-note') && /chỉ ghi số điện thoại/.test(p.text('.bank-note')), p.text('.bank-note'));
   assert.strictEqual(p.calls.filter(x => x.name === 'apiBankQr').length, 0, 'không có QR thì không gọi');
   assert.strictEqual(p.calls.find(x => x.name === 'apiPublicInfo').result.data.bank.qr, '', 'dấu rỗng');
-  // CSS: lưu ý đậm, lớn hơn chữ thường, nền vàng bơ, vạch vàng; khung QR 200 và 184
+  // CSS (D25): lưu ý nhỏ, không đậm, nền vàng nhạt, vạch vàng; giá trị ngân hàng đậm; khung QR 200 và 184
   const css = p.$('style').textContent;
-  assert.ok(/\.bank-note \{[^}]*font-size: 1\.05rem[^}]*font-weight: 700/.test(css) || /\.bank-note \{[^}]*font-weight: 700[^}]*font-size: 1\.05rem/.test(css), 'khung lưu ý đậm, lớn');
+  assert.ok(/\.bank-note \{[^}]*font-size: 12\.5px; font-weight: 400/.test(css), 'ghi chú nhỏ, không đậm');
+  assert.ok(/\.bank-line b \{[^}]*font-weight: 800/.test(css), 'giá trị ngân hàng in đậm');
   assert.ok(/\.bank-note \{[^}]*var\(--yellow\)/.test(css) && /\.bank-qr \{[^}]*width: 200px[^}]*aspect-ratio: 1 \/ 1/.test(css) && /@media \(min-width: 900px\) \{[^@]*\.bank-qr \{[^}]*width: 184px; height: 184px/.test(css), 'kích thước QR 200 và 184');
 
   // Có QR
@@ -1608,6 +1626,16 @@ t('U51', 'T2: khung chuyển khoản. Không QR: một cột, không ô trống,
   assert.strictEqual(p.$('.bank-qr img').getAttribute('alt'), 'Mã QR chuyển khoản ngân hàng');
   assert.ok(p.$('.bank-qr img').getAttribute('width') && p.$('.bank-qr img').getAttribute('height'), 'có width, height');
   assert.strictEqual(p.calls.filter(x => x.name === 'apiBankQr').length, 1);
+  // D25: nhãn nhỏ và giá trị lấy từ CONFIG, nút chép số tài khoản
+  c.api.withLock_(() => { const t = c.api.table_('CONFIG'); [['BANK_NAME', 'Ngân hàng Tiên Phong TPBank'], ['BANK_ACCOUNT', '0123456789'], ['BANK_HOLDER', 'TRINH THI HONG VAN']].forEach(x => t.update(t.byId(x[0]), { value: x[1] })); });
+  c.api.clearConfigCache_();
+  p = open(c, { page: 'home' }); await p.flush(40); p.clean();
+  assert.deepStrictEqual(p.$$('.bank-line span').map(x => x.textContent), ['Ngân hàng', 'STK', 'Chủ tài khoản']);
+  assert.deepStrictEqual(p.$$('.bank-line b').map(x => x.textContent), ['Ngân hàng Tiên Phong TPBank', '0123456789', 'TRINH THI HONG VAN']);
+  assert.strictEqual(p.$('.bank-line [data-copytext]').getAttribute('data-copytext'), '0123456789');
+  let copied = ''; p.win.document.execCommand = () => { copied = p.win.document.querySelector('textarea').value; return true; };
+  p.click('[data-copytext]'); await p.flush();
+  assert.ok(copied === '0123456789' && /Đã chép/.test(p.text('#tp-toast')), copied + ' ' + p.text('#tp-toast'));
   // Thứ tự trong khung: chữ ngân hàng, QR, lưu ý
   const kids = Array.from(p.$('.bank').children).map(e => e.className.split(' ')[0]);
   assert.deepStrictEqual(kids, ['bank-head', 'bank-qr', 'bank-note']);
@@ -2349,18 +2377,18 @@ t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm
     const see = async () => { const p = open(c, { page: 'tutor' }, { session, wide }); await p.flush(80); return p; };
     c.at('2026-10-13 21:00');
     let p = await see();
-    assert.ok(/Lessons finished without a result: 2\..*within 24 hours/.test(p.text('#todo-top')) && !p.$('#overdue-top') && !p.$('#not-done'), p.text('#todo-top'));
+    assert.ok(/2 lesson\(s\) waiting for you/.test(p.text('#banner')) && !p.$('.alert.overdue') && !p.$('#not-done'), p.text('#banner'));
     assert.strictEqual(p.text('.tab[data-tab="confirm"] .count'), '2');
-    p.click('#go-todo'); await p.flush(30);
+    p.click('#banner [data-go="confirm"]'); await p.flush(30);
     assert.ok(p.$('[data-res]'), 'nút mở tab Cần xác nhận');
     p.clean();
     c.at('2026-10-14 21:00'); c.api.hourlyJob(); c.api.clearDbCache_();
     p = await see();
-    assert.ok(p.$('#overdue-top') && !p.$('#todo-top'));
-    p.click('#go-confirm'); await p.flush(30);
+    assert.ok(/overdue|quá hạn/.test(p.text('#banner')), p.text('#banner'));
+    p.click('#banner [data-go="confirm"]'); await p.flush(30);
     assert.ok(/16\/10\/2026 19:30/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
     p.click('[data-langsw]'); await p.flush(40);
-    assert.ok(/16\/10\/2026 19:30.*không tính lương/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
+    assert.ok(/16\/10\/2026 19:30.*không có lương/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
     p.clean();
     c.setSlot('T001', '2026-10-13', '19:00', 'CANCEL_PENDING'); c.api.clearDbCache_();
     p = await see();
@@ -2409,6 +2437,71 @@ t('U100', '8.2.0 lớp dùng chung: icon sprite, chân trang phiên bản, ảnh
   const draw = () => { root.innerHTML = st.items.join(',') + T.moreBtn(st); T.bindMore(root, st, off => Promise.resolve({ ok: true, data: { items: [off + 1], more: false } }), draw); };
   draw(); p.click('[data-more]'); await p.flush(5);
   assert.ok(st.items.join() === '1,2' && !p.$('[data-more]'), 'nối trang sau, hết thì bỏ nút');
+});
+
+t('U101', '8.2.0 D21, D23: học viên có hai nút báo và Kháng cáo, mỗi nút một hộp xác nhận lần hai (lỗi phía mình: khung đỏ; Quay lại không gửi); banner điện thoại có số ngày, số buổi; mục Thông báo đếm chưa đọc, đánh dấu đã đọc; lúc mở trang chỉ thêm một lượt đọc thông báo ở nền', async () => {
+  const c = mk('2026-10-12 10:00');
+  const book = (day, slot) => { c.onlyOpen(day, slot, ['T001']); return c.book('S003', [[day, slot]])[0].bookingId; };
+  const a = book('2026-10-13', '19:00'), b = book('2026-10-14', '19:00');
+  c.at('2026-10-13 20:00'); c.api.clearDbCache_();
+  assert.ok(c.api.submitSessionResultFor_('T001', a, 'STUDENT_FAULT', c.api.userById_('T001').email, { confirm: true }).ok);
+  c.at('2026-10-14 20:00'); c.api.clearDbCache_();
+  const { session } = await uiLogin(c, 'S003');
+  const p = open(c, { page: 'student' }, { session }); await p.flush(80);
+  p.click('.tab[data-tab="lessons"]'); await p.flush(40);
+  assert.deepStrictEqual(p.calls.map(x => x.name), ['apiStudentHome', 'apiMyNotices'], 'một lượt trang chủ, thông báo tải sau khi đã vẽ');
+  assert.ok(/ngày còn lại của gói/.test(p.text('.mini')) && /Đặt lịch/.test(p.text('.mini')), p.text('.mini'));
+  const sel = (kind, id) => '[data-report="' + kind + '"][data-id="' + id + '"]';
+  assert.ok(p.$(sel('TUTOR_FAULT', b)) && p.$(sel('STUDENT_FAULT', b)), 'hai nút báo ở buổi chưa có kết quả');
+  assert.ok(p.$(sel('APPEAL', a)) && !p.$(sel('STUDENT_FAULT', a)), 'buổi tutor ghi vắng học viên: Kháng cáo');
+  p.click(sel('STUDENT_FAULT', b)); await p.flush();
+  assert.ok(p.$('.sheet .evidence.bad') && /trừ 1 lượt/.test(p.text('.sheet')), p.text('.sheet'));
+  p.sheetBtn('Quay lại'); await p.flush(40);
+  assert.strictEqual(p.calls.filter(x => x.name === 'apiStudentReport').length, 0, 'Quay lại: không gửi');
+  p.click(sel('TUTOR_FAULT', b)); await p.flush();
+  assert.ok(p.$('.sheet .evidence') && !p.$('.sheet .evidence.bad') && /bằng chứng/.test(p.text('.sheet')) && p.text('.sheet').indexOf(b) !== -1, p.text('.sheet'));
+  p.sheetBtn('Xác nhận'); await p.flush(100);
+  const sent = p.calls.find(x => x.name === 'apiStudentReport');
+  assert.deepStrictEqual(sent.args.slice(1, 4), [b, 'TUTOR_FAULT', true]);
+  assert.strictEqual(c.rows('BOOKINGS').find(x => x.booking_id === b).status, 'TUTOR_ABSENT');
+  // Thông báo
+  p.click('.tab[data-tab="notices"]'); await p.flush(40);
+  assert.ok(p.$$('[data-nlist] .noti').length > 0 && p.$$('[data-nlist] .prio').length > 0, p.text('[data-nlist]'));
+  assert.ok(Number(p.text('.iconbtn [data-nbadge]')) > 0, 'số chưa đọc trên chuông');
+  p.click('[data-nread]'); await p.flush(60);
+  assert.ok(p.$('.iconbtn [data-nbadge]').hidden && !p.$('[data-nread]'), 'đã đọc hết');
+  assert.ok(c.row('USERS', 'S003').notif_seen_at, 'ghi mốc đã xem');
+  p.clean();
+  // Ảnh của chính mình: hiện ở thanh đầu và thẻ hồ sơ; gỡ được
+  c.api.clearDbCache_(); c.api.setAvatar_('S003', 'data:image/png;base64,iVBORw0KGgoAAAAN'); c.api.clearDbCache_();
+  const q = open(c, { page: 'student' }, { session }); await q.flush(80);
+  q.click('.tab[data-tab="account"]'); await q.flush(60);
+  assert.ok(q.$('.prof .av img') && q.$('.topbar .av img'), 'thấy ảnh của mình');
+  q.click('[data-avremove]'); await q.flush();
+  q.sheetBtn('Xác nhận'); await q.flush(80);
+  assert.ok(!q.$('.prof .av img') && !q.$('[data-avremove]') && !c.row('USERS', 'S003').avatar_at, 'đã gỡ');
+  q.clean();
+});
+
+t('U102', '8.2.0 D18, D22: tutor máy tính có tab Lịch sử dạng bảng (mã BK, mã học viên); chọn kết quả ngay trong bảng qua hộp chọn; xác nhận xong buổi cuối thì dải đỏ mất và banner đổi ngay', async () => {
+  const c = mk('2026-10-12 10:00');
+  c.onlyOpen('2026-10-13', '19:00', ['T001']);
+  const [x] = c.book('S003', [['2026-10-13', '19:00']]);
+  c.at('2026-10-13 20:00');
+  const { session } = await uiLogin(c, 'T001');
+  const p = open(c, { page: 'tutor' }, { session, wide: true }); await p.flush(80);
+  assert.ok(p.$('.ticker') && p.$('#banner[data-state="wait"]'), 'còn buổi chờ');
+  p.click('.tab[data-tab="history"]'); await p.flush(40);
+  const row = p.text('.tbl.hist tbody tr.todo');
+  assert.ok(row.indexOf(x.bookingId) !== -1 && row.indexOf('S003') !== -1, row);
+  p.click('[data-pick="' + x.bookingId + '"]'); await p.flush();
+  p.click('.sheet [data-res="COMPLETED"]'); await p.flush();
+  p.sheetBtn('Confirm'); await p.flush(120);
+  p.clean();
+  assert.strictEqual(c.rows('BOOKINGS')[0].status, 'COMPLETED');
+  assert.ok(!p.$('.ticker') && !p.$('.tbl.hist tr.todo') && /Completed/.test(p.text('.tbl.hist tbody')), p.text('.tbl.hist'));
+  p.click('.tab[data-tab="schedule"]'); await p.flush();
+  assert.ok(p.$('#banner').getAttribute('data-state') !== 'wait');
 });
 
 require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị

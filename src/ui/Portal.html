@@ -1,0 +1,197 @@
+<script>
+/** Portal.html · Phần dùng chung của cổng học viên và cổng tutor (8.2.0): thanh đầu, mục Thông báo, hồ sơ và ảnh đại diện, giờ còn lại. */
+(function () {
+  var T = window.T, P = T.portal = {};
+
+  /** Mốc 'dd/mm/yyyy hh:mm' hoặc (yyyy-mm-dd, hh:mm) thành mili giây kiểu UTC, chỉ để trừ cho nhau (không theo múi giờ máy). */
+  P.stamp = function (s, slot) {
+    var m = slot !== undefined ? String(s + ' ' + slot).match(/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/) : String(s || '').match(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d)/);
+    if (!m) return NaN;
+    return slot !== undefined ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : Date.UTC(+m[3], m[2] - 1, +m[1], +m[4], +m[5]);
+  };
+  /** Khoảng thời gian gọn: "5 giờ 6 phút", "6 giờ", "40 phút". */
+  P.span = function (ms) {
+    var min = Math.max(0, Math.floor(ms / 60000)), h = Math.floor(min / 60), m = min % 60;
+    if (h >= 6 || (h && !m)) return T.t('a.dur_hours', { h: h });
+    return (h ? T.t('a.dur_hours', { h: h }) + ' ' : '') + T.t('a.dur_minutes', { m: m });
+  };
+  /** Nhãn của buổi sắp tới so với giờ máy chủ now: đang diễn ra, hôm nay còn bao lâu, ngày mai, còn n ngày. */
+  P.countdown = function (date, slot, now) {
+    var from = P.stamp(now), to = P.stamp(date, slot);
+    if (isNaN(from) || isNaN(to)) return '';
+    var days = Math.round((P.stamp(date, '00:00') - Math.floor(from / 86400000) * 86400000) / 86400000);
+    if (to <= from) return T.t('a.live');
+    if (days <= 0) return T.t('a.in_time', { time: P.span(to - from) });
+    return days === 1 ? T.t('a.tomorrow') : T.t('a.in_days', { n: days });
+  };
+  P.today = function (now) {
+    var m = String(now || '').match(/(\d\d)\/(\d\d)\/(\d{4})/);
+    return m ? T.dow(m[3] + '-' + m[2] + '-' + m[1]) + ', ' + m[0] : '';
+  };
+
+  /** Nút bên phải thanh đầu: chuông Thông báo, người đang đăng nhập, Thoát (điện thoại: Thoát nằm trong Tài khoản). */
+  P.topRight = function (me, role) {
+    return '<button type="button" class="iconbtn" data-go="notices" aria-label="' + T.esc(T.t('a.notices')) + '">' + T.icon('bell') + '<span class="badge" data-nbadge hidden></span></button>' +
+      '<button type="button" class="me" data-go="account">' + T.avatar(me) + '<span class="who"><b>' + T.esc(me.name) + '</b><small>' + T.esc(role) + '</small></span></button>' +
+      '<button type="button" class="iconbtn only-wide" id="logout" aria-label="' + T.esc(T.t('a.logout')) + '" title="' + T.esc(T.t('a.logout')) + '">' + T.icon('logout') + '</button>';
+  };
+  /** Khối "Cần hỗ trợ?" cuối trang. */
+  P.help = function (contact) { var h = T.help(contact); return h ? '<section class="helpline"><span>' + T.t('a.help') + '</span>' + h + '</section>' : ''; };
+  /** Danh sách cuối trang Tài khoản: ngôn ngữ, Zalo, website, Thoát. */
+  P.settings = function (contact) {
+    var row = function (url, icon, key) { return url ? '<a class="item" href="' + T.esc(url) + '" target="_blank" rel="noopener">' + T.icon(icon) + '<span class="grow">' + T.t(key) + '</span>' + T.icon('right', 'ic-sm') + '</a>' : ''; };
+    return '<div class="card flush list settings"><div class="item">' + T.icon('globe') + '<span class="grow">' + T.t('a.language') + '</span>' + T.langSwitch() + '</div>' +
+      row(T.safeUrl(contact && contact.zalo), 'chat', 'a.zalo') + row(T.safeUrl(contact && contact.site), 'ext', 'a.website') +
+      '<button type="button" class="item" id="logout2">' + T.icon('logout') + '<span class="grow">' + T.t('a.logout') + '</span>' + T.icon('right', 'ic-sm') + '</button></div>';
+  };
+  /** Tóm tắt một buổi trong hộp xác nhận. who: { id, name, avatarAt }. */
+  P.lessonBox = function (l, who) {
+    return '<div class="box">' + T.dateBlock(l.date, l.slot, 'past') + T.avatar(who) + '<div class="grow"><b>' + T.esc(who.name) + '</b><br>' + T.code(l.bookingId) + '</div></div>';
+  };
+
+  // ── Hồ sơ và ảnh đại diện ──
+  var AVATAR_MAX = 16000;   // đúng giới hạn máy chủ (Avatars.gs)
+  P.profileCard = function (me, role) {
+    return '<section class="card prof">' + T.avatar(me, 'lg') + '<div class="grow"><b>' + T.esc(me.name) + '</b><small>' + T.esc(role) + '</small></div>' +
+      '<div class="prof-btns"><label class="btn btn-line btn-sm">' + T.icon('camera') + T.t('a.avatar_change') + '<input type="file" accept="image/png,image/jpeg,image/webp" data-avfile hidden></label>' +
+      (me.avatarAt ? '<button type="button" class="btn btn-text btn-sm" data-avremove>' + T.t('a.avatar_remove') + '</button>' : '') + '</div></section>';
+  };
+  /** Cắt ô vuông giữa ảnh, thu nhỏ và nén trong trình duyệt tới khi vừa giới hạn máy chủ. Trả Promise data URL. */
+  P.squarePhoto = function (file) {
+    return new Promise(function (resolve, reject) {
+      var fail = function () { reject(new Error(T.t('a.avatar_fail'))); };
+      if (!file || !/^image\/(png|jpe?g|webp)$/i.test(file.type) || file.size > 12 * 1024 * 1024) return fail();
+      var fr = new FileReader();
+      fr.onerror = fail;
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = fail;
+        img.onload = function () {
+          try {
+            var side = Math.min(img.width, img.height), sizes = [192, 144, 96], qs = [0.86, 0.72, 0.56, 0.4], c = document.createElement('canvas'), g = c.getContext('2d');
+            for (var i = 0; i < sizes.length; i++) {
+              c.width = c.height = sizes[i];
+              g.fillStyle = '#fff'; g.fillRect(0, 0, sizes[i], sizes[i]);   // ảnh trong suốt nén JPEG không thành nền đen
+              g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, sizes[i], sizes[i]);
+              for (var k = 0; k < qs.length; k++) {
+                var out = c.toDataURL('image/webp', qs[k]);
+                if (out.indexOf('data:image/webp') !== 0) out = c.toDataURL('image/jpeg', qs[k]);   // trình duyệt không nén được webp
+                if (out.length <= AVATAR_MAX) return resolve(out);
+              }
+            }
+            fail();
+          } catch (e) { fail(); }
+        };
+        img.src = String(fr.result);
+      };
+      fr.readAsDataURL(file);
+    });
+  };
+  /** me: { id, name, avatarAt } (được cập nhật tại chỗ); redraw(): vẽ lại trang sau khi đổi ảnh. */
+  P.bindProfile = function (root, me, redraw) {
+    var send = function (data) {
+      T.authed('apiSetAvatar', data).then(function (r) {
+        if (!r.ok) return T.toast(r.message || T.t('a.err_send'));
+        me.avatarAt = r.data.at || '';
+        if (data) T.avatarCache(me.id, me.avatarAt, data);
+        T.toast(T.t('a.avatar_saved'));
+        redraw();
+      }).catch(function () { });
+    };
+    var file = T.$('[data-avfile]', root), rm = T.$('[data-avremove]', root);
+    if (file) file.onchange = function () {
+      var release = T.hold();
+      P.squarePhoto(file.files[0]).then(function (data) {
+        file.value = '';
+        return T.confirm({ title: T.t('a.avatar_preview'), body: '<img class="av-preview" src="' + data + '" alt="">' }).then(function (ok) { if (ok) send(data); });
+      }).catch(function (e) { T.toast(e.message); }).then(release, release);
+    };
+    if (rm) rm.onclick = function () { T.confirm({ title: T.t('a.avatar_remove_q') }).then(function (ok) { if (ok) send(''); }); };
+  };
+
+  // ── Thông báo ──
+  var NICON = { calendar: 'cal', cancel: 'xc', swap: 'refresh', check: 'okc', alert: 'flag', package: 'gift' };
+  var N = T.notices = {};
+  function reset() { N.tok = ''; N.items = []; N.unread = 0; N.more = false; N.loaded = false; N.busy = false; N.filter = 'all'; }
+  reset();
+  T.sessionEnd.push(reset);
+  /**
+   * Vẽ số chưa đọc và các khung thông báo vào trang đang hiện; lần đầu của phiên thì tải ở nền SAU khi trang đã vẽ (không làm chậm trang).
+   * go(tab): hành động của một thông báo (confirm, book, notices). Lỗi tải nền không báo, không đăng xuất: lượt sau hỏi lại.
+   */
+  N.sync = function (root, go) {
+    N.go = go; N.root = root;
+    var tok = T.token();
+    if (N.tok !== tok) { reset(); N.tok = tok; }
+    paint();
+    if (N.loaded || N.busy || !tok) return;
+    N.busy = true;
+    setTimeout(function () {
+      T.api('apiMyNotices', tok, 0).then(function (r) {
+        N.busy = false;
+        if (N.tok !== tok || !r || !r.ok || !r.data || !r.data.items) return;
+        N.items = r.data.items; N.unread = r.data.unread || 0; N.more = !!r.data.more; N.loaded = true;
+        paint();
+      }, function () { N.busy = false; });
+    }, 0);
+  };
+  function when(ms) {
+    var d = new Date(ms), now = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+    var diff = Math.round((day(now) - day(d)) / 86400000);
+    return diff === 0 ? p(d.getHours()) + ':' + p(d.getMinutes()) : diff === 1 ? T.t('a.yesterday') : p(d.getDate()) + '/' + p(d.getMonth() + 1);
+  }
+  function text(n) {
+    var v = Object.assign({}, n.vars);
+    if (v.date) v.date = T.day(v.date);
+    if (v.package_en && T.lang === 'en') v.package = v.package_en;
+    return T.t(n.key, v);
+  }
+  function unreadIds() {
+    var ids = {};
+    N.items.slice().sort(function (a, b) { return b.time - a.time; }).slice(0, N.unread).forEach(function (n) { ids[n.id] = true; });
+    return ids;
+  }
+  function item(n, fresh) {
+    var high = n.level === 'high', act = n.action === 'CONFIRM_RESULT' ? ['confirm', 'a.confirm'] : n.action === 'BOOK' ? ['book', 's.tab_book'] : null;
+    var level = high ? 'high' : n.level === 'normal' ? 'normal' : 'low';
+    return '<div class="noti' + (fresh ? ' unread' : '') + (high ? ' high' : '') + '"><span class="tile-ic ' + (high ? 'bad' : level === 'normal' ? 'jade' : '') + '">' + T.icon(NICON[n.icon] || 'info') + '</span>' +
+      '<div class="grow"><b>' + T.esc(text(n)) + '</b><div class="meta"><span class="prio ' + level + '">' + T.icon(high ? 'warn' : level === 'normal' ? 'info' : 'check') + T.t('a.prio_' + level) + '</span><small>' + when(n.time) + '</small>' +
+      (act ? '<button type="button" class="btn btn-text btn-sm" data-nact="' + act[0] + '">' + T.t(act[1]) + T.icon('right', 'ic-sm') + '</button>' : '') + '</div></div></div>';
+  }
+  function paint() {
+    var root = N.root;
+    if (!root) return;
+    T.$$('[data-nbadge]', root).forEach(function (b) { b.textContent = N.unread; b.hidden = !N.unread; });
+    var fresh = unreadIds();
+    var prev = T.$('[data-nprev]', root);
+    if (prev) {
+      prev.hidden = !N.items.length;
+      prev.innerHTML = N.items.length ? '<div class="sec-head"><h2>' + T.t('a.notices') + (N.unread ? ' <span class="count">' + N.unread + '</span>' : '') + '</h2><button type="button" class="btn btn-text btn-sm" data-nact="notices">' + T.t('a.notices_see_all') + T.icon('right', 'ic-sm') + '</button></div>' +
+        '<div class="card flush list">' + N.items.slice(0, 3).map(function (n) { return item(n, fresh[n.id]); }).join('') + '</div>' : '';
+    }
+    var box = T.$('[data-nlist]', root);
+    if (box) {
+      var high = N.items.filter(function (n) { return n.level === 'high'; });
+      var shown = N.filter === 'high' ? high : N.filter === 'new' ? N.items.filter(function (n) { return fresh[n.id]; }) : N.items;
+      var chip = function (id, key, n) { return '<button type="button" class="chip' + (N.filter === id ? ' on' : '') + '" data-nfilter="' + id + '" aria-pressed="' + (N.filter === id) + '">' + T.t(key) + ' <em>' + n + '</em></button>'; };
+      box.innerHTML = !N.loaded ? T.skeleton(3) :
+        '<div class="row">' + chip('all', 'a.notices_all', N.items.length) + chip('high', 'a.notices_high', high.length) + chip('new', 'a.notices_new', N.unread) +
+        (N.unread ? '<button type="button" class="btn btn-text btn-sm push" data-nread>' + T.icon('check', 'ic-sm') + T.t('a.notices_read') + '</button>' : '') + '</div>' +
+        (shown.length ? '<div class="card flush list">' + shown.map(function (n) { return item(n, fresh[n.id]); }).join('') + '</div>' : T.empty(T.t('a.notices_empty'), 'bell')) +
+        T.moreBtn(N);
+      T.bindMore(box, N, function (offset) { return T.authed('apiMyNotices', offset).then(function (r) { if (r.ok) r.data.items = r.data.items || []; return r; }); }, paint);
+    }
+    [prev, box].forEach(function (el) {
+      if (!el) return;
+      T.$$('[data-nact]', el).forEach(function (b) { b.onclick = function () { if (N.go) N.go(b.getAttribute('data-nact')); }; });
+      T.$$('[data-nfilter]', el).forEach(function (b) { b.onclick = function () { N.filter = b.getAttribute('data-nfilter'); paint(); }; });
+    });
+    var read = box && T.$('[data-nread]', box);
+    if (read) read.onclick = function () {
+      read.disabled = true;
+      T.authed('apiMyNoticesSeen').then(function (r) { if (r.ok) N.unread = 0; else T.toast(r.message || T.t('a.err_send')); paint(); }).catch(function () { });
+    };
+  }
+})();
+</script>

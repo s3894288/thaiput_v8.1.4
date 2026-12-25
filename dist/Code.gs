@@ -3115,7 +3115,7 @@ function studentHomeData_(u, opts) {
     var page = historyPage_(past, 0, now, 'HISTORY_PAGE');
     var sps = studentPackagesNow_(u.user_id, defs, bks), slots = opts && opts.slots ? availableSlotsFor_(u.user_id, dateKey_(now), 14) : null;
     return {
-        profile: { name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
+        profile: { id: u.user_id, avatarAt: avatarAt_(userById_(u.user_id)), name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
         packages: sps.map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, bks); }),
         weekBanner: studentWeekBanner_(u, sps, now, slots),
         notices: studentNotices_(u, sps, defs, bks, now),
@@ -3224,7 +3224,7 @@ function apiTutorHome(token) {
   return apiWrap_('apiTutorHome', function () {
     var u = requireRole_(token, 'TUTOR');
     var now = getNow_(), schedule = tutorScheduleFor_(u.user_id), past = tutorHistory_(u.user_id, 0);
-    return { ok: true, data: { profile: { name: u.name, email: u.email, lang: userLang_(u) }, schedule: schedule, contact: contactInfo_(), now: fmtDateTime_(now),
+    return { ok: true, data: { profile: { id: u.user_id, avatarAt: avatarAt_(userById_(u.user_id)), name: u.name, email: u.email, lang: userLang_(u) }, schedule: schedule, contact: contactInfo_(), now: fmtDateTime_(now),
       banners: tutorBanners_(schedule.toConfirm, now), history: past.items, historyMore: past.more,
       // Chunk 5J: số giờ báo đỏ và số giờ thành Không hoàn thành (chữ trên tab Cần xác nhận).
       rules: { notice: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')), expire: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) } } };
@@ -6318,8 +6318,104 @@ var DEFAULT_CONTENT_ = {
   'a.pkg_contact_note': ['Đăng ký gói này qua Zalo admin.', 'Arrange this package with admin on Zalo.', 'Dòng dưới gói có giá 0 (không chọn được trên web)', 'Gói có giá 0 trong tab PACKAGES (5K, BL06)'],
   // >>> T4
   'a.more': ['Xem thêm', 'Load more', 'Nút dưới danh sách', 'Còn dòng cũ hơn'],
-  'a.confirm': ['Xác nhận', 'Confirm', 'Nút chính của hộp xác nhận', 'Trước khi gửi một kết quả hay báo cáo'],
+  'a.confirm': ['Xác nhận', 'Confirm', 'Nút chính của hộp xác nhận, kết quả buổi', 'Trước khi gửi một kết quả hay báo cáo'],
   'a.back': ['Quay lại', 'Back', 'Nút phụ của hộp xác nhận', 'Cùng lúc với hộp xác nhận'],
+  'a.hi': ['Chào {name}', 'Hello {name}', 'Tiêu đề trang đầu của cổng. {name}: tên người dùng', 'Cổng học viên, tutor'],
+  'a.role_student': ['Học viên', 'Student', 'Dòng dưới tên ở thanh đầu và thẻ hồ sơ', 'Cổng học viên'],
+  'a.role_tutor': ['Tutor', 'Tutor', 'Dòng dưới tên ở thanh đầu và thẻ hồ sơ', 'Cổng tutor'],
+  'a.logout': ['Thoát', 'Log out', 'Nút thoát ở thanh đầu và Tài khoản', 'Cổng học viên, tutor'],
+  'a.language': ['Ngôn ngữ', 'Language', 'Dòng trong danh sách cuối Tài khoản', 'Cổng học viên, tutor'],
+  'a.help': ['Cần hỗ trợ?', 'Need help?', 'Chữ trước liên kết Zalo, website', 'CONFIG có ADMIN_ZALO_URL hoặc SCHOOL_SITE_URL'],
+  'a.notices': ['Thông báo', 'Notifications', 'Tab và tiêu đề mục Thông báo', 'Cổng học viên, tutor'],
+  'a.notices_all': ['Tất cả', 'All', 'Nút lọc thông báo', 'Tab Thông báo'],
+  'a.notices_high': ['Ưu tiên cao', 'High priority', 'Nút lọc thông báo', 'Tab Thông báo'],
+  'a.notices_new': ['Chưa đọc', 'Unread', 'Nút lọc thông báo', 'Tab Thông báo'],
+  'a.notices_read': ['Đánh dấu đã đọc', 'Mark as read', 'Nút trên danh sách thông báo', 'Còn thông báo chưa đọc'],
+  'a.notices_see_all': ['Xem tất cả', 'See all', 'Nút ở khung Thông báo trên trang đầu', 'Có thông báo'],
+  'a.notices_empty': ['Chưa có thông báo nào.', 'No notifications.', 'Dòng thay danh sách', 'Không có thông báo'],
+  'a.prio_high': ['Ưu tiên cao', 'High priority', 'Nhãn mức của thông báo', 'Thông báo cần làm ngay'],
+  'a.prio_normal': ['Bình thường', 'Normal', 'Nhãn mức của thông báo', 'Thông báo thường'],
+  'a.prio_low': ['Thấp', 'Low', 'Nhãn mức của thông báo', 'Thông báo để biết'],
+  'a.yesterday': ['Hôm qua', 'Yesterday', 'Giờ của thông báo', 'Thông báo của hôm qua'],
+  'a.live': ['Đang diễn ra', 'In progress', 'Nhãn ở buổi sắp tới', 'Buổi đã tới giờ'],
+  'a.in_time': ['Hôm nay · còn {time}', 'Today · in {time}', 'Nhãn ở buổi sắp tới. {time}: ví dụ 5 giờ 6 phút', 'Buổi trong hôm nay'],
+  'a.tomorrow': ['Ngày mai', 'Tomorrow', 'Nhãn ở buổi sắp tới', 'Buổi ngày mai'],
+  'a.in_days': ['Còn {n} ngày', 'In {n} days', 'Nhãn ở buổi sắp tới', 'Buổi từ ngày kia'],
+  'a.avatar_change': ['Đổi ảnh', 'Change photo', 'Nút ở thẻ hồ sơ', 'Tab Tài khoản'],
+  'a.avatar_remove': ['Gỡ ảnh', 'Remove photo', 'Nút ở thẻ hồ sơ', 'Đã có ảnh đại diện'],
+  'a.avatar_remove_q': ['Gỡ ảnh đại diện?', 'Remove your photo?', 'Tiêu đề hộp xác nhận', 'Bấm Gỡ ảnh'],
+  'a.avatar_preview': ['Dùng ảnh này làm ảnh đại diện?', 'Use this as your photo?', 'Tiêu đề hộp xem trước ảnh đã cắt vuông', 'Sau khi chọn ảnh'],
+  'a.avatar_saved': ['Đã cập nhật ảnh.', 'Photo updated.', 'Thông báo nhỏ', 'Sau khi đổi hay gỡ ảnh'],
+  'a.avatar_fail': ['Không dùng được ảnh này. Chọn ảnh PNG, JPG hoặc WEBP khác.', 'This image cannot be used. Choose another PNG, JPG or WEBP.', 'Thông báo nhỏ', 'Ảnh sai dạng, hỏng hoặc quá lớn'],
+  'h.step_pkg': ['Chọn gói', 'Choose a package', 'Tiêu đề bước 1 của form đăng ký', 'Luôn hiện'],
+  'h.step_info': ['Thông tin của bạn', 'Your details', 'Tiêu đề bước 2 của form đăng ký', 'Luôn hiện'],
+  'h.step_pay': ['Chuyển khoản', 'Payment', 'Tiêu đề bước 3 của form đăng ký', 'Luôn hiện'],
+  'h.bank_name': ['Ngân hàng', 'Bank', 'Nhãn nhỏ trong khung chuyển khoản', 'CONFIG có BANK_NAME'],
+  'h.bank_account': ['STK', 'Account number', 'Nhãn nhỏ trong khung chuyển khoản', 'CONFIG có BANK_ACCOUNT'],
+  'h.bank_holder': ['Chủ tài khoản', 'Account holder', 'Nhãn nhỏ trong khung chuyển khoản', 'CONFIG có BANK_HOLDER'],
+  'h.copy': ['Chép', 'Copy', 'Nút cạnh số tài khoản', 'Khung chuyển khoản'],
+  'h.copied': ['Đã chép số tài khoản.', 'Account number copied.', 'Thông báo nhỏ', 'Bấm Chép'],
+  's.my_package': ['Gói học của tôi', 'My package', 'Tiêu đề trên thẻ gói ở Tài khoản', 'Có gói'],
+  's.left_unit': ['buổi còn đặt được', 'lessons left to book', 'Chữ dưới số lớn ở thẻ gói và banner điện thoại', 'Gói có số buổi'],
+  's.days_unit': ['ngày còn lại của gói', 'days left in your package', 'Chữ dưới số lớn ở thẻ gói và banner điện thoại', 'Gói theo ngày'],
+  's.left_word': ['Còn', 'Left', 'Chữ nhỏ trên số ngày ở banner điện thoại', 'Gói có số buổi và có hạn'],
+  's.days_n': ['{n} ngày', '{n} days', 'Số ngày còn lại ở banner điện thoại', 'Gói có số buổi và có hạn'],
+  's.days_left': ['Còn {n} ngày', '{n} days left', 'Dòng ở thẻ gói', 'Gói có số buổi và có hạn'],
+  's.book_next': ['Đặt buổi tiếp theo', 'Book your next lesson', 'Nút ở thẻ gói', 'Luôn hiện'],
+  's.learned': ['Đã học {n}', 'Done {n}', 'Chú giải thanh tiến độ gói', 'Gói có số buổi'],
+  's.booked_n': ['Đã đặt {n}', 'Booked {n}', 'Chú giải thanh tiến độ gói', 'Gói có số buổi'],
+  's.free_n': ['Chưa đặt {n}', 'Left {n}', 'Chú giải thanh tiến độ gói', 'Gói có số buổi'],
+  's.history_recent': ['{n} buổi gần nhất', 'Latest {n} lessons', 'Dòng nhỏ cạnh tiêu đề lịch sử (học viên, tutor)', 'Có lịch sử'],
+  's.meet_ready': ['Meet sẵn sàng', 'Meet is ready', 'Dòng ở buổi sắp tới', 'Buổi đã có link Meet'],
+  's.cancel_until': ['Huỷ được trước {deadline}', 'You can cancel before {deadline}', 'Dòng cạnh nút huỷ', 'Còn huỷ được'],
+  's.report_q': ['Có vấn đề? Báo đến {time}', 'Something wrong? Report until {time}', 'Dòng trên hai nút báo', 'Buổi còn báo được'],
+  's.report_tutor': ['Vắng tutor / Lỗi kỹ thuật tutor', 'Tutor absent / tutor technical issue', 'Nút báo ở lịch sử học viên', 'Buổi còn báo được'],
+  's.report_student': ['Vắng học viên / Lỗi kỹ thuật học viên', 'Student absent / student technical issue', 'Nút báo ở lịch sử học viên', 'Buổi còn báo được'],
+  's.report_title': ['Báo “{label}” cho buổi này?', 'Report “{label}” for this lesson?', 'Tiêu đề hộp xác nhận lần hai', 'Bấm một trong hai nút báo'],
+  's.report_tutor_note': ['Bạn cần có bằng chứng cụ thể (ảnh chụp màn hình, tin nhắn). Báo cáo ảnh hưởng đến kết quả ghi nhận buổi học.', 'You need clear evidence (screenshot, messages). The report affects how this lesson is recorded.', 'Ghi chú trong hộp xác nhận', 'Báo lỗi phía tutor'],
+  's.report_student_note': ['Buổi học này bị trừ 1 lượt và không được bù. Sau khi xác nhận, bạn không thể kháng cáo buổi này.', 'This lesson uses 1 session and is not made up. After confirming, you cannot appeal it.', 'Khung đỏ trong hộp xác nhận', 'Báo lỗi phía học viên'],
+  's.appeal': ['Kháng cáo', 'Appeal', 'Nút ở lịch sử học viên', 'Tutor ghi vắng học viên, còn hạn kháng cáo'],
+  's.appeal_q': ['Không đúng? Kháng cáo đến {time}', 'Not right? Appeal until {time}', 'Dòng cạnh nút Kháng cáo', 'Còn hạn kháng cáo'],
+  's.appeal_title': ['Kháng cáo kết quả buổi này?', 'Appeal the result of this lesson?', 'Tiêu đề hộp xác nhận', 'Bấm Kháng cáo'],
+  's.appeal_note': ['Admin sẽ xem xét. Bạn nên chuẩn bị bằng chứng (ảnh chụp màn hình, tin nhắn).', 'The admin will review it. Keep your evidence (screenshot, messages).', 'Ghi chú trong hộp xác nhận', 'Bấm Kháng cáo'],
+  's.report_done': ['Đã ghi báo cáo của bạn.', 'Your report was recorded.', 'Thông báo nhỏ', 'Sau khi báo'],
+  's.disputed_note': ['Admin đang kiểm tra báo cáo của bạn.', 'The admin is checking your report.', 'Dòng ở buổi đang xem xét', 'Buổi đang xem xét'],
+  's.no_deduct': ['Buổi này không bị trừ lượt.', 'This lesson does not use a session.', 'Dòng ở buổi lỗi phía tutor', 'Kết quả vắng tutor hoặc lỗi kỹ thuật tutor'],
+  't.tab_history': ['Lịch sử', 'History', 'Tab lịch sử (máy tính)', 'Cổng tutor từ 900px'],
+  't.hist_title': ['Lịch sử buổi học', 'Lesson history', 'Tiêu đề trang, mục lịch sử tutor', 'Luôn hiện'],
+  't.hist_sub': ['{n} buổi gần nhất · {w} buổi chưa có kết quả', 'Latest {n} lessons · {w} without a result', 'Dòng dưới tiêu đề lịch sử', 'Tab Lịch sử'],
+  't.hist_empty': ['Chưa có buổi nào.', 'No lessons yet.', 'Dòng thay bảng', 'Chưa có lịch sử'],
+  't.col_time': ['Ngày giờ', 'Date and time', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.col_code': ['Mã buổi', 'Lesson ID', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.col_student': ['Học viên', 'Student', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.col_sid': ['Mã học viên', 'Student ID', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.col_result': ['Kết quả', 'Result', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.month': ['Tháng {m}', 'Month {m}', 'Dòng chia tháng trong bảng lịch sử', 'Tab Lịch sử'],
+  't.month_n': ['{n} buổi', '{n} lessons', 'Số buổi của tháng trong bảng lịch sử', 'Tab Lịch sử'],
+  't.choose': ['Chọn kết quả', 'Choose result', 'Nút ở buổi chờ kết quả', 'Còn chọn được'],
+  't.due': ['Hạn {due}', 'Due {due}', 'Nhãn hạn ở buổi chờ kết quả', 'Còn hơn 24 giờ'],
+  't.due_left': ['Còn {time} · hạn {due}', '{time} left · due {due}', 'Nhãn hạn ở buổi chờ kết quả', 'Còn không quá 24 giờ'],
+  't.pick_first': ['Chọn một kết quả trước.', 'Choose a result first.', 'Thông báo nhỏ', 'Bấm Xác nhận khi chưa chọn'],
+  't.res_completed_note': ['Có lương · trừ 1 buổi', 'Paid · uses 1 session', 'Dòng dưới lựa chọn Hoàn thành', 'Chọn kết quả'],
+  't.res_sf_note': ['Có lương · trừ 1 buổi · cần bằng chứng', 'Paid · uses 1 session · evidence needed', 'Dòng dưới lựa chọn lỗi phía học viên', 'Chọn kết quả'],
+  't.res_tf_note': ['Không lương · học viên được bù', 'Not paid · the student gets a make up', 'Dòng dưới lựa chọn lỗi phía tutor', 'Chọn kết quả'],
+  't.sf_confirm_title': ['Xác nhận lỗi phía học viên?', 'Confirm a student side issue?', 'Tiêu đề hộp xác nhận bằng chứng', 'Tutor chọn vắng học viên'],
+  't.sf_evidence': ['Bạn cần có bằng chứng cụ thể (ảnh chụp màn hình, tin nhắn). Học viên có thể kháng cáo.', 'You need clear evidence (screenshot, messages). The student can appeal.', 'Khung đỏ trong hộp xác nhận', 'Tutor chọn vắng học viên'],
+  't.student_says': ['Học viên báo: {label}.', 'The student reported: {label}.', 'Khung ở buổi chờ kết quả', 'Học viên đã báo'],
+  't.student_says_note': ['Nếu kết quả của bạn khác, admin sẽ xem xét buổi này.', 'If your result differs, the admin will review this lesson.', 'Khung ở buổi chờ kết quả', 'Học viên đã báo'],
+  't.level_label': ['Trình độ {level}', 'Level {level}', 'Dòng dưới tên học viên', 'Học viên có trình độ'],
+  't.need_now': ['Cần làm ngay', 'Do this now', 'Chữ nhỏ trên banner tutor', 'Còn buổi chờ xác nhận'],
+  't.banner_wait': ['{n} buổi chờ bạn xác nhận', '{n} lesson(s) waiting for you', 'Tiêu đề banner tutor', 'Còn buổi chờ xác nhận'],
+  't.banner_wait_sub': ['Buổi gấp nhất còn {time}. Quá hạn, buổi không được tính lương.', 'The most urgent one has {time} left. After the deadline it is not paid.', 'Dòng trên banner tutor', 'Còn buổi chờ xác nhận'],
+  't.banner_go': ['Xác nhận ngay', 'Confirm now', 'Nút banner và dải đỏ', 'Còn buổi chờ xác nhận'],
+  't.banner_next_eyebrow': ['Lịch sắp tới', 'Coming up', 'Chữ nhỏ trên banner tutor', 'Không còn buổi chờ'],
+  't.banner_next': ['Bạn có {n} buổi sắp tới', 'You have {n} upcoming lesson(s)', 'Tiêu đề banner tutor', 'Không còn buổi chờ, có buổi sắp tới'],
+  't.banner_next_sub': ['Buổi gần nhất: {when} với {name}. Các buổi đã dạy đều đã xác nhận.', 'Next: {when} with {name}. All taught lessons are confirmed.', 'Dòng trên banner tutor', 'Không còn buổi chờ, có buổi sắp tới'],
+  't.banner_none': ['Chưa có buổi sắp tới', 'No upcoming lessons', 'Tiêu đề banner tutor', 'Không còn buổi chờ, chưa có buổi'],
+  't.banner_none_sub': ['Mở thêm giờ rảnh để học viên đặt lịch. Các buổi đã dạy đều đã xác nhận.', 'Open more hours so students can book. All taught lessons are confirmed.', 'Dòng trên banner tutor', 'Không còn buổi chờ, chưa có buổi'],
+  't.banner_week': ['Lịch cả tuần', 'Whole week', 'Nút banner, đầu mục Sắp tới', 'Cổng tutor'],
+  't.banner_open': ['Mở giờ rảnh', 'Open hours', 'Nút banner tutor', 'Chưa có buổi sắp tới'],
+  't.copy_short': ['Chép tiếp', 'Copy on', 'Nút ngắn dưới mỗi ngày ở tab Giờ rảnh (tên đầy đủ ở t.copy_day)', 'Tuần còn sửa được'],
   // <<< T4
   'a.pkg_contact_btn': ['Nhắn Zalo admin', 'Message admin on Zalo', 'Nút ở gói có giá 0', 'Gói có giá 0 và CONFIG ADMIN_ZALO_URL có link'],
   'a.pkg_none': ['Hiện chưa có gói đăng ký trên web. Nhắn Zalo admin để được tư vấn.', 'No package can be booked on the website right now. Message admin on Zalo.', 'Thay danh sách gói khi không còn gói có giá', 'Mọi gói đang bán đều có giá 0'],
@@ -6431,7 +6527,7 @@ var DEFAULT_CONTENT_ = {
   's.err_cancel': ['Chưa huỷ được.', 'Could not cancel.', 'Thông báo nhỏ', 'Huỷ không thành công'],
   's.me_title': ['Thông tin của tôi', 'My details', 'Tiêu đề form hồ sơ ở tab Tài khoản', 'Luôn hiện'],
   's.me_name': ['Tên hiển thị', 'Display name', 'Nhãn ô nhập', 'Luôn hiện'], 's.me_phone': ['Số điện thoại (Zalo)', 'Phone (Zalo)', 'Nhãn ô nhập', 'Luôn hiện'], 's.me_level': ['Trình độ', 'Level', 'Nhãn ô chọn', 'Luôn hiện'],
-  's.me_save': ['Lưu thay đổi', 'Save changes', 'Nút cuối form hồ sơ', 'Luôn hiện'], 's.me_saved': ['Đã lưu thông tin', 'Saved', 'Thông báo nhỏ', 'Lưu hồ sơ thành công'], 's.err_save': ['Chưa lưu được.', 'Could not save.', 'Thông báo nhỏ', 'Lưu hồ sơ không thành công'],
+  's.me_save': ['Xác nhận thay đổi', 'Confirm changes', 'Nút cuối form hồ sơ', 'Luôn hiện'], 's.me_saved': ['Đã lưu thông tin', 'Saved', 'Thông báo nhỏ', 'Lưu hồ sơ thành công'], 's.err_save': ['Chưa lưu được.', 'Could not save.', 'Thông báo nhỏ', 'Lưu hồ sơ không thành công'],
   's.renew_title': ['Gia hạn hoặc mua thêm gói', 'Renew or buy another package', 'Tiêu đề form gia hạn', 'Luôn hiện ở tab Tài khoản'],
   's.renew_submit': ['Gửi yêu cầu gia hạn', 'Send renewal request', 'Nút cuối form gia hạn', 'Luôn hiện'],
   's.renew_note': ['Gói mới tự nối tiếp ngay sau gói hiện tại, không mất ngày nào.', 'The new package starts right after your current one, no days lost.', 'Dòng dưới tiêu đề form gia hạn', 'Luôn hiện'],
@@ -6478,10 +6574,10 @@ var DEFAULT_CONTENT_ = {
   'comp.reason.TECH_TUTOR': ['sự cố kỹ thuật phía trường', 'a technical issue on our side', 'Biến {{reason}} trong email COMP_EXTENDED', 'Buổi kỹ thuật, lỗi tutor'],
   'comp.reason.TECH_OBJECTIVE': ['sự cố kỹ thuật ngoài ý muốn', 'an unexpected technical issue', 'Biến {{reason}} trong email COMP_EXTENDED', 'Buổi kỹ thuật, lỗi khách quan'],
   // ── Cổng tutor ──
-  't.logout': ['Thoát', 'Log out', 'Nút góc trên bên phải', 'Luôn hiện'], 't.save': ['Lưu', 'Save', 'Nút lưu giờ rảnh', 'Có thay đổi chưa lưu'], 't.saving': ['Đang lưu...', 'Saving...', 'Chữ trên nút trong lúc chờ', 'Sau khi bấm Lưu'],
+  't.logout': ['Thoát', 'Log out', 'Nút góc trên bên phải', 'Luôn hiện'], 't.save': ['Xác nhận', 'Confirm', 'Nút lưu giờ rảnh', 'Có thay đổi chưa lưu'], 't.saving': ['Đang gửi...', 'Sending...', 'Chữ trên nút trong lúc chờ', 'Sau khi bấm Lưu'],
   't.nav_aria': ['Điều hướng', 'Navigation', 'Đọc cho trình đọc màn hình ở thanh tab', 'Luôn có'],
   't.tab_schedule': ['Lịch dạy', 'Schedule', 'Tab thứ nhất', 'Luôn hiện'], 't.tab_avail': ['Giờ rảnh', 'Availability', 'Tab thứ hai', 'Luôn hiện'], 't.tab_confirm': ['Cần xác nhận', 'To confirm', 'Tab thứ ba', 'Luôn hiện'],
-  't.upcoming': ['Buổi dạy sắp tới', 'Upcoming lessons', 'Tiêu đề tab Lịch dạy', 'Luôn hiện'],
+  't.upcoming': ['Sắp tới', 'Upcoming', 'Tiêu đề tab Lịch dạy', 'Luôn hiện'],
   't.open_meet': ['Mở Meet', 'Open Meet', 'Nút xanh ở mỗi buổi', 'Buổi đã có link Meet'],
   't.upcoming_empty': ['Chưa có buổi dạy sắp tới. Mở thêm giờ ở tab Giờ rảnh.', 'No upcoming lessons yet. Open more slots in Availability.', 'Dòng thay danh sách', 'Không có buổi sắp tới'],
   't.help': ['Cần hỗ trợ?', 'Need help?', 'Tiêu đề mục liên hệ', 'Luôn hiện'],
@@ -6492,7 +6588,7 @@ var DEFAULT_CONTENT_ = {
   't.deadline_open': ['. Thêm hoặc bỏ giờ tự do trước hạn chốt.', '. Add or remove slots freely before the deadline.', 'Nối sau dòng hạn chốt', 'Chưa tới hạn chốt'],
   't.legend': ['Rảnh|Có học viên|Chờ duyệt|Đã khoá|Nghỉ', 'Open|Booked|Pending|Blocked|Off', 'Chú thích màu dưới lưới, đúng 5 chữ cách nhau dấu |', 'Luôn hiện'],
   't.copy_day': ['Chép ngày này sang các ngày còn lại trong tuần', 'Copy this day to the rest of the week', 'Nút dưới mỗi ngày', 'Luôn hiện'],
-  't.copied': ['Đã chép. Xem lại rồi bấm Lưu.', 'Copied. Review, then tap Save.', 'Thông báo nhỏ', 'Sau khi chép ngày'],
+  't.copied': ['Đã chép. Xem lại rồi bấm Xác nhận.', 'Copied. Review, then tap Confirm.', 'Thông báo nhỏ', 'Sau khi chép ngày'],
   't.blocked': ['Yêu cầu huỷ đã được duyệt: giờ này bị khoá. Nhắn Zalo admin để mở lại.', 'Cancellation approved: this slot is locked. Message admin on Zalo to reopen.', 'Thông báo nhỏ', 'Chạm vào giờ đã khoá'],
   't.cancel_q': ['Xin huỷ giờ {slot}?', 'Request to cancel {slot}?', 'Tiêu đề hộp hỏi lại', 'Bỏ giờ đã có học viên'],
   't.cancel_note': ['Giờ này đã có học viên. Admin phải duyệt; nếu duyệt, tutor khác sẽ dạy thay. Trong lúc chờ, hãy chuẩn bị dạy như bình thường.', 'A student is booked in this slot. Admin must approve; if approved, another tutor takes the lesson. Until then, please plan to teach it.', 'Dòng trong hộp hỏi lại', 'Bỏ giờ đã có học viên'],
@@ -6502,14 +6598,14 @@ var DEFAULT_CONTENT_ = {
   't.count_open': ['{n} giờ rảnh', '{n} open', 'Nhãn mỗi ngày', 'Ngày có giờ rảnh'], 't.count_off': ['nghỉ', 'off', 'Nhãn mỗi ngày', 'Ngày không mở giờ nào'],
   't.changes': ['{n} thay đổi', '{n} change(s)', 'Thanh dưới cùng tab Giờ rảnh', 'Có thay đổi chưa lưu'],
   't.err_save': ['Chưa lưu được.', 'Could not save.', 'Thông báo nhỏ', 'Lưu không thành công'],
-  't.saved': ['Đã lưu', 'Saved', 'Thông báo nhỏ', 'Lưu thành công'],
+  't.saved': ['Đã xác nhận', 'Confirmed', 'Thông báo nhỏ', 'Lưu thành công'],
   't.saved_open': ['Đã mở {n} giờ', '{n} slot(s) opened', 'Dòng trong hộp kết quả', 'Sau khi lưu'], 't.saved_removed': ['Đã bỏ {n} giờ', '{n} slot(s) removed', 'Dòng trong hộp kết quả', 'Sau khi lưu'],
   't.saved_pending': ['{n} yêu cầu bỏ giờ đã gửi admin duyệt', '{n} removal(s) sent to admin for approval', 'Dòng trong hộp kết quả', 'Sau khi lưu, có giờ đã có học viên'],
   't.saved_bad': ['{n} thay đổi không được nhận (giờ đã qua, quá 4 tuần, hoặc giờ bị khoá)', '{n} change(s) not allowed (time already passed, more than 4 weeks ahead, or slot locked)', 'Dòng trong hộp kết quả', 'Sau khi lưu, có thay đổi bị từ chối'],
   't.saved_locked': ['{n} giờ không mở được vì tuần đã chốt: chỉ admin mở thêm.', '{n} slot(s) not opened because the week is locked: only admin can add them.', 'Dòng trong hộp kết quả', 'Sau khi lưu, có giờ thêm vào tuần đã chốt'],
   't.confirm_title': ['Xác nhận buổi đã dạy', 'Confirm finished lessons', 'Tiêu đề tab Cần xác nhận', 'Luôn hiện'],
-  't.confirm_note': ['Chọn kết quả cho từng buổi, kiểm tra rồi bấm Lưu. Quá {notice} giờ sau giờ học chưa chọn thì buổi bị báo đỏ cho admin; quá {expire} giờ thì thành Không hoàn thành và không tính lương.', 'Choose a result for each lesson, check, then tap Save. If no result {notice} hours after the lesson, admin is alerted in red; after {expire} hours the lesson becomes Not completed and is not paid.', 'Dòng dưới tiêu đề. {notice}, {expire}: CONFIG RESULT_NOTICE_AFTER_HOURS, RESULT_EXPIRE_AFTER_HOURS', 'Luôn hiện'],
-  't.overdue': ['Quá hạn chọn kết quả. Chọn ngay, nếu không lúc {at} buổi sẽ thành Không hoàn thành và không tính lương.', 'Result overdue. Choose now, or at {at} this lesson becomes Not completed and is not paid.', 'Hộp đỏ dưới buổi trong tab Cần xác nhận', 'Quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ học chưa chọn kết quả'],
+  't.confirm_note': ['Chọn kết quả cho từng buổi rồi bấm Xác nhận. Quá {expire} giờ sau giờ học mà chưa chọn thì buổi tính là đã học và không có lương.', 'Choose the result of each lesson, then tap Confirm. After {expire} hours without a result, the lesson counts as taken and is not paid.', 'Dòng dưới tiêu đề. {notice}, {expire}: CONFIG RESULT_NOTICE_AFTER_HOURS, RESULT_EXPIRE_AFTER_HOURS', 'Luôn hiện'],
+  't.overdue': ['Quá hạn chọn kết quả. Chọn ngay, nếu không lúc {at} buổi sẽ tính là đã học và không có lương.', 'Result overdue. Choose now, or at {at} the lesson counts as taken and is not paid.', 'Hộp đỏ dưới buổi trong tab Cần xác nhận', 'Quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ học chưa chọn kết quả'],
   't.overdue_top': ['Bạn có {n} buổi quá hạn chọn kết quả.', 'You have {n} lesson(s) with an overdue result.', 'Hộp đỏ đầu tab Lịch dạy', 'Có buổi quá hạn chọn kết quả'],
   't.overdue_go': ['Chọn kết quả', 'Choose results', 'Nút trong hộp đỏ đầu tab Lịch dạy', 'Cùng hộp đỏ'],
   // 8.1.12 (D20)
@@ -6518,12 +6614,12 @@ var DEFAULT_CONTENT_ = {
   't.not_done_title': ['Không tính lương trong 7 ngày qua', 'Not paid in the last 7 days', 'Tiêu đề khung dưới tab Lịch dạy và Cần xác nhận', 'Có buổi bị đánh dấu Không hoàn thành trong 7 ngày'],
   't.not_done_note': ['Các buổi này được đánh dấu Không hoàn thành nên không tính lương. Nếu bạn đã dạy, nhắn admin kèm mã buổi để được kiểm lại.', 'These lessons are marked Not completed, so they are not paid. If you did teach, message admin with the lesson code so it can be checked.', 'Dòng dưới tiêu đề khung. Nút Zalo nằm ngay sau', 'Cùng khung'],
   't.st_not_completed': ['Không hoàn thành (không lương)', 'Not completed (unpaid)', 'Dòng trong bảng số', 'Luôn hiện'],
-  't.save_results': ['Lưu {n} kết quả', 'Save {n} result(s)', 'Nút trên thanh dưới cùng', 'Đã chọn ít nhất 1 kết quả'],
-  't.review_title': ['Kiểm tra trước khi lưu', 'Check before saving', 'Tiêu đề hộp kiểm tra', 'Bấm Lưu kết quả'],
-  't.review_note': ['Kết quả dùng để tính lương. Lưu xong chỉ admin sửa được.', 'Results are used for payroll. After saving, only admin can change them.', 'Dòng trong hộp kiểm tra', 'Bấm Lưu kết quả'],
-  't.btn_save_confirm': ['Lưu', 'Save', 'Nút trong hộp kiểm tra', 'Bấm Lưu kết quả'], 't.btn_back': ['Quay lại', 'Back', 'Nút trong hộp kiểm tra', 'Bấm Lưu kết quả'],
-  't.saved_results': ['Đã lưu {n} kết quả.', 'Saved {n} result(s).', 'Hộp kết quả', 'Lưu thành công'],
-  't.saved_some_bad': ['{n} chưa lưu được:', '{n} not saved:', 'Hộp kết quả', 'Có buổi không lưu được'],
+  't.save_results': ['Xác nhận {n} buổi', 'Confirm {n} lesson(s)', 'Nút trên thanh dưới cùng', 'Đã chọn ít nhất 1 kết quả'],
+  't.review_title': ['Kiểm tra trước khi xác nhận', 'Check before confirming', 'Tiêu đề hộp kiểm tra', 'Bấm Lưu kết quả'],
+  't.review_note': ['Kết quả dùng để tính lương. Xác nhận xong chỉ admin sửa được.', 'Results are used for payroll. After confirming, only the admin can change them.', 'Dòng trong hộp kiểm tra', 'Bấm Lưu kết quả'],
+  't.btn_save_confirm': ['Xác nhận', 'Confirm', 'Nút trong hộp kiểm tra', 'Bấm Lưu kết quả'], 't.btn_back': ['Quay lại', 'Back', 'Nút trong hộp kiểm tra', 'Bấm Lưu kết quả'],
+  't.saved_results': ['Đã xác nhận {n} kết quả.', 'Confirmed {n} result(s).', 'Hộp kết quả', 'Lưu thành công'],
+  't.saved_some_bad': ['{n} chưa gửi được:', '{n} not sent:', 'Hộp kết quả', 'Có buổi không lưu được'],
   't.chosen': ['Đã chọn {n}', '{n} chosen', 'Thanh dưới cùng', 'Đã chọn kết quả'],
   't.meet_pending': ['Link Meet có trong thư mời Google Calendar.', 'Meet link comes with the Google Calendar invite.', 'Dòng nhỏ ở mỗi buổi', 'Buổi chưa có sự kiện Calendar'],
   't.meet_pending_at': ['Link Meet có trong thư mời Google Calendar, khoảng {when}.', 'Meet link comes with the Google Calendar invite, around {when}.', 'Dòng nhỏ ở mỗi buổi', 'Như trên, khi biết giờ dự kiến'],
@@ -7079,10 +7175,10 @@ var DEFAULT_CONTENT_ = {
   'un.DISPUTE_CLOSED': ['Admin đã xem xét xong buổi {date} {slot} với {name}. Xem kết quả ở lịch sử.', 'The admin finished reviewing the lesson on {date} {slot} with {name}. See the result in your history.', 'Mục Thông báo của học viên, tutor', 'Sự kiện DISPUTE_CLOSED'],
   'un.RESULT_OVERDUE': ['Cần xác nhận kết quả buổi {date} {slot} với {name}.', 'Please confirm the result of the lesson on {date} {slot} with {name}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_OVERDUE'],
   'un.RESULT_AUTO_DONE': ['Buổi {date} {slot} với {name}: Không tính lương vì không cập nhật kết quả buổi học.', 'Lesson on {date} {slot} with {name}: not paid because the lesson result was not updated.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_AUTO_DONE'],
-  'un.REG_APPROVED': ['Đăng ký gói {package} đã được duyệt.', 'Your registration for {package} was approved.', 'Mục Thông báo của học viên, tutor', 'Sự kiện REG_APPROVED'],
-  'un.PACKAGE_STATUS': ['Gói {package} vừa được cập nhật.', 'Your package {package} was updated.', 'Mục Thông báo của học viên, tutor', 'Sự kiện PACKAGE_STATUS'],
-  'un.COMP_EXTENDED': ['Gói {package} được cộng thêm ngày bù.', 'Days were added to your package {package}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện COMP_EXTENDED'],
-  'un.COMP_RETRACTED': ['Ngày bù của gói {package} đã được điều chỉnh.', 'The added days of your package {package} were adjusted.', 'Mục Thông báo của học viên, tutor', 'Sự kiện COMP_RETRACTED'],
+  'un.REG_APPROVED': ['Đăng ký đã được duyệt: {package}.', 'Your registration for {package} was approved.', 'Mục Thông báo của học viên, tutor', 'Sự kiện REG_APPROVED'],
+  'un.PACKAGE_STATUS': ['Cập nhật gói học: {package}.', 'Your package {package} was updated.', 'Mục Thông báo của học viên, tutor', 'Sự kiện PACKAGE_STATUS'],
+  'un.COMP_EXTENDED': ['{package}: được cộng thêm ngày bù.', 'Days were added to your package {package}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện COMP_EXTENDED'],
+  'un.COMP_RETRACTED': ['{package}: ngày bù đã được điều chỉnh.', 'The added days of your package {package} were adjusted.', 'Mục Thông báo của học viên, tutor', 'Sự kiện COMP_RETRACTED'],
   'un.STUDENT_SUSPENSION': ['Trạng thái tạm khoá tài khoản vừa thay đổi.', 'Your account suspension status changed.', 'Mục Thông báo của học viên, tutor', 'Sự kiện STUDENT_SUSPENSION'],
   'un.TUTOR_CANCEL_REQUEST': ['Đã gửi yêu cầu huỷ giờ {date} {slot}, chờ admin duyệt.', 'Your request to cancel {date} {slot} was sent and awaits the admin.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCEL_REQUEST'],
   'un.TUTOR_CANCEL_DECIDED': ['Admin đã quyết định yêu cầu huỷ giờ {date} {slot}.', 'The admin decided on your cancel request for {date} {slot}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCEL_DECIDED'],
@@ -12736,6 +12832,12 @@ var RELEASE_NOTES_ = [
       { key: 'DISPUTE_RESULT_TUTOR', kind: 'ADDED', vi: 'Mẫu báo tutor kết quả xem xét.', en: 'Review result for the tutor.' }
     ],
     content: [
+      // >>> T4
+      { keys: ['t.copy_short', 'a.more', 'a.confirm', 'a.back', 'a.hi', 'a.role_student', 'a.role_tutor', 'a.logout', 'a.language', 'a.help', 'a.notices', 'a.notices_all', 'a.notices_high', 'a.notices_new', 'a.notices_read', 'a.notices_see_all', 'a.notices_empty', 'a.prio_high', 'a.prio_normal', 'a.prio_low', 'a.yesterday', 'a.live', 'a.in_time', 'a.tomorrow', 'a.in_days', 'a.avatar_change', 'a.avatar_remove', 'a.avatar_remove_q', 'a.avatar_preview', 'a.avatar_saved', 'a.avatar_fail', 'h.step_pkg', 'h.step_info', 'h.step_pay', 'h.bank_name', 'h.bank_account', 'h.bank_holder', 'h.copy', 'h.copied', 's.my_package', 's.left_unit', 's.days_unit', 's.left_word', 's.days_n', 's.days_left', 's.book_next', 's.learned', 's.booked_n', 's.free_n', 's.history_recent', 's.meet_ready', 's.cancel_until', 's.report_q', 's.report_tutor', 's.report_student', 's.report_title', 's.report_tutor_note', 's.report_student_note', 's.appeal', 's.appeal_q', 's.appeal_title', 's.appeal_note', 's.report_done', 's.disputed_note', 's.no_deduct', 't.tab_history', 't.hist_title', 't.hist_sub', 't.hist_empty', 't.col_time', 't.col_code', 't.col_student', 't.col_sid', 't.col_result', 't.month', 't.month_n', 't.choose', 't.due', 't.due_left', 't.pick_first', 't.res_completed_note', 't.res_sf_note', 't.res_tf_note', 't.sf_confirm_title', 't.sf_evidence', 't.student_says', 't.student_says_note', 't.level_label', 't.need_now', 't.banner_wait', 't.banner_wait_sub', 't.banner_go', 't.banner_next_eyebrow', 't.banner_next', 't.banner_next_sub', 't.banner_none', 't.banner_none_sub', 't.banner_week', 't.banner_open'],
+        label: 'chữ giao diện mới của trang chủ, học viên, tutor (8.2.0)', kind: 'ADDED', vi: 'Chữ của giao diện mới: Thông báo, ảnh đại diện, báo lỗi, chọn kết quả, chuyển khoản.', en: 'Texts of the new pages: notifications, profile photo, reports, lesson results, bank transfer.' },
+      { keys: ['t.save', 't.saving', 't.saved', 't.copied', 't.save_results', 't.btn_save_confirm', 't.review_title', 't.review_note', 't.saved_results', 't.saved_some_bad', 's.me_save', 't.upcoming', 't.confirm_note', 't.overdue'],
+        label: 'chữ đổi ở trang tutor, học viên (8.2.0)', kind: 'CHANGED', vi: 'Nút Lưu đổi thành Xác nhận; câu nhắc kết quả theo hạn mới.', en: 'Save buttons are now Confirm; result reminders follow the new deadline.' },
+      // <<< T4
       { key: 'st.STUDENT_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới: Vắng học viên / Lỗi kỹ thuật học viên.', en: 'New label: Student absent / student technical issue.' },
       { key: 'st.TUTOR_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới: Vắng tutor / Lỗi kỹ thuật tutor.', en: 'New label: Tutor absent / tutor technical issue.' },
       { key: 'ad.st.STUDENT_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới ở trang quản trị.', en: 'New admin page label.' },
@@ -13886,9 +13988,6 @@ function hideOldRowsInLock_(now) {
  * Sessions.gs · Kết quả sau buổi học (v8, plan mục 4.6, câu 26, 27, 29)
  */
 
-/** BỎ KHI GHÉP T4: mã của trang tutor cũ, còn nhận trong lúc chuyển tiếp (8.2.0: trang mới gửi COMPLETED, STUDENT_FAULT, TUTOR_FAULT). */
-var LEGACY_RESULTS_ = ['STUDENT_ABSENT', 'TECH_ISSUE'];
-
 // ── 8.2.0: luật kết quả buổi học (hàm thuần) ──
 
 /** Lựa chọn của tutor ứng với một trạng thái buổi ('' nếu không phải kết quả tutor chọn được). */
@@ -14015,8 +14114,7 @@ function historyPage_(bookings, offset, now, sizeKey) {
 
 /** Tutor chọn kết quả cho buổi của mình, sau giờ bắt đầu. opts: { session, confirm }. */
 function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
-  var legacy = LEGACY_RESULTS_.indexOf(result) !== -1;
-  if (!legacy && !TUTOR_CHOICE_STATUS_.hasOwnProperty(result)) return { ok: false, reason: REASONS.INVALID_INPUT };
+  if (!TUTOR_CHOICE_STATUS_.hasOwnProperty(result)) return { ok: false, reason: REASONS.INVALID_INPUT };
   return withLock_(function () {
     var b = table_('BOOKINGS').byId(bookingId);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
@@ -14024,23 +14122,14 @@ function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
       logActivity_(actor, 'FORBIDDEN_RESULT_ATTEMPT', 'BOOKING', bookingId, { by: tutorId });
       return { ok: false, reason: REASONS.FORBIDDEN };
     }
-    var patch;
-    if (legacy) {
-      if (b.status !== BOOKING_STATUS.CONFIRMED) return { ok: false, reason: REASONS.INVALID_INPUT };
-      if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
-      patch = { status: result, result_at: getNow_(), result_by: actor };
-    } else {
-      var o = lessonOutcome_(b, { by: 'TUTOR', choice: result, confirm: !!(opts && opts.confirm), actor: actor }, getNow_(), outcomeCfg_(b));
-      if (!o.ok) return { ok: false, reason: o.reason };
-      patch = o.patch;
-    }
+    var o = lessonOutcome_(b, { by: 'TUTOR', choice: result, confirm: !!(opts && opts.confirm), actor: actor }, getNow_(), outcomeCfg_(b));
+    if (!o.ok) return { ok: false, reason: o.reason };
+    var patch = o.patch;
     // Chunk 5S: còn yêu cầu huỷ chờ duyệt thì tutor chưa tự ghi kết quả được (không thì được lương dù sau đó admin duyệt huỷ).
     // 8.2.0: trả lời báo cáo của học viên (tutor_claim) thì không chặn: câu trả lời không đổi trạng thái, không tự cho tutor lương.
     var answering = !!patch.tutor_claim, av = answering ? null : availRow_(tutorId, b.date, b.slot);
     if (av && av.status === AVAIL_STATUS.CANCEL_PENDING) return { ok: false, reason: REASONS.CANCEL_UNDECIDED };
-    // Chunk 5M: buổi kỹ thuật mặc định lỗi tutor (không trừ lượt, được bù) tới khi admin chọn lỗi khác.
-    if (result === 'TECH_ISSUE') { patch.tech_fault = TECH_FAULT.TUTOR; patch.tech_decided_at = ''; }
-    var status = legacy ? result : TUTOR_CHOICE_STATUS_[result], from = b.status, session = opts && opts.session;
+    var status = TUTOR_CHOICE_STATUS_[result], from = b.status, session = opts && opts.session;
     writeOutcomeInLock_(b, patch, actor);
     // Ghi mã phiên (thiết bị) đã bấm: bằng chứng khi có tranh chấp (chunk 5D).
     logActivity_(actor, 'SESSION_RESULT', 'BOOKING', bookingId, answering ? { result: status, from: from, session: session } : session ? { result: status, session: session } : status);
