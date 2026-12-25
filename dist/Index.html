@@ -265,6 +265,7 @@ body.has-ticker { padding-top: var(--ticker, 48px); }
 .ticker .run { display: flex; width: max-content; animation: ticker 24s linear infinite; }
 .ticker .run span { white-space: nowrap; padding-right: 56px; }
 .ticker:hover .run, .ticker:focus-within .run, .ticker:active .run { animation-play-state: paused; }
+.ticker .short { display: none; flex: 1; min-width: 0; margin: 0; line-height: 1.35; }
 .ticker .btn { min-height: 34px; padding: 0 14px; font-size: 13px; background: #fff; border: 0; color: #8E0F09; }
 body.has-ticker .topbar { top: var(--ticker, 48px); }
 @keyframes ticker { to { transform: translateX(-50%); } }
@@ -387,7 +388,7 @@ ul.review { margin: 0; padding-left: 18px; }
 .item.up .grow small { line-height: 1.45; }
 .stu-note { display: block; overflow-wrap: anywhere; }
 .pending { display: flex; flex-direction: column; gap: var(--s3); padding: 14px; }
-.pending.is-overdue { border-color: var(--bad); }
+.pending.is-urgent { border-color: var(--bad); }
 .pend-head { display: flex; align-items: flex-start; gap: var(--s3); }
 .pend-head .grow { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .pend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--s3); align-items: start; }
@@ -442,8 +443,10 @@ body[data-page] .topbar .brand { min-height: 0; }
 .c-up .item.up .av { width: 46px; height: 46px; }
 .acct { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
 .landing { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; max-width: 1080px; margin-inline: auto; padding-top: var(--s5); }
-.landing .intro { position: sticky; top: 84px; padding-top: 0; }
-.landing .help-home { grid-column: 1 / -1; max-width: 520px; width: 100%; margin-inline: auto; }
+.landing .intro { position: sticky; top: 80px; padding-top: 0; gap: var(--s4); }
+.landing .hero { padding-top: 0; }
+.landing .hero-img { max-width: 320px; }
+.landing .help-home { grid-column: 2; }
 body[data-page=home] #app { max-width: 1120px; }
 body[data-page=home] .topbar, body[data-page=login] .topbar, body[data-page=auth] .topbar, body[data-page=gauth] .topbar { background: var(--ground); border: 0; }
 }
@@ -490,6 +493,7 @@ body[data-page=student] .toast, body[data-page=tutor] .toast, body[data-page=adm
 }
 @media (min-width: 900px) and (max-width: 1180px) { .week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1180px) { .day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+@media (prefers-reduced-motion: reduce) and (max-width: 899px) { .ticker .win { display: none; } .ticker .short { display: block; } }
 @media (prefers-reduced-motion: reduce) {
 * { transition: none !important; }
 .skeleton { animation: none; }
@@ -1115,13 +1119,13 @@ return '<div class="contact">' +
 (zalo ? '<a class="btn btn-ghost zalo" href="' + T.esc(zalo) + '" target="_blank" rel="noopener">' + T.t('a.zalo') + '</a>' : '') +
 (site ? '<a class="btn btn-ghost" href="' + T.esc(site) + '" target="_blank" rel="noopener">' + T.t('a.website') + '</a>' : '') + '</div>';
 };
-T.bankPanel = function (info) {
+T.bankPanel = function (info, underHeading) {   // underHeading: đã có tiêu đề "Chuyển khoản" ngay trên, không lặp lại
 var b = info && info.bank;
 if (!b || !b.account) return '';
 var qr = b.qr ? String(b.qr) : '';
 var line = function (key, value, extra) { return value ? '<div class="bank-line"><span>' + T.t(key) + '</span><b>' + T.esc(value) + '</b>' + (extra || '') + '</div>' : ''; };
 return '<div class="panel bank' + (qr ? ' has-qr' : '') + '">' +
-'<div class="bank-head"><span class="eyebrow">' + T.t('h.bank_title') + '</span>' + line('h.bank_name', b.name) +
+'<div class="bank-head">' + (underHeading ? '' : '<span class="eyebrow">' + T.t('h.bank_title') + '</span>') + line('h.bank_name', b.name) +
 line('h.bank_account', b.account, '<button type="button" class="btn btn-line btn-sm" data-copytext="' + T.esc(b.account) + '">' + T.t('h.copy') + '</button>') + line('h.bank_holder', b.holder) + '</div>' +
 (qr ? '<div class="bank-qr" data-qr="' + T.esc(qr) + '"><div class="skeleton" aria-hidden="true"></div></div>' : '') +
 '<p class="bank-note">' + T.icon('info', 'ic-sm') + '<span>' + T.t('h.bank_note') + '</span></p></div>';
@@ -1399,15 +1403,10 @@ if (v.date) v.date = T.day(v.date);
 if (v.package_en && T.lang === 'en') v.package = v.package_en;
 return T.t(n.key, v);
 }
-function unreadIds() {
-var ids = {};
-N.items.slice().sort(function (a, b) { return b.time - a.time; }).slice(0, N.unread).forEach(function (n) { ids[n.id] = true; });
-return ids;
-}
-function item(n, fresh) {
+function item(n) {
 var high = n.level === 'high', act = n.action === 'CONFIRM_RESULT' ? ['confirm', 'a.confirm'] : n.action === 'BOOK' ? ['book', 's.tab_book'] : null;
 var level = high ? 'high' : n.level === 'normal' ? 'normal' : 'low';
-return '<div class="noti' + (fresh ? ' unread' : '') + (high ? ' high' : '') + '"><span class="tile-ic ' + (high ? 'bad' : level === 'normal' ? 'jade' : '') + '">' + T.icon(NICON[n.icon] || 'info') + '</span>' +
+return '<div class="noti' + (n.unread ? ' unread' : '') + (high ? ' high' : '') + '"><span class="tile-ic ' + (high ? 'bad' : level === 'normal' ? 'jade' : '') + '">' + T.icon(NICON[n.icon] || 'info') + '</span>' +
 '<div class="grow"><b>' + T.esc(text(n)) + '</b><div class="meta"><span class="prio ' + level + '">' + T.icon(high ? 'warn' : level === 'normal' ? 'info' : 'check') + T.t('a.prio_' + level) + '</span><small>' + when(n.time) + '</small>' +
 (act ? '<button type="button" class="btn btn-text btn-sm" data-nact="' + act[0] + '">' + T.t(act[1]) + T.icon('right', 'ic-sm') + '</button>' : '') + '</div></div></div>';
 }
@@ -1415,22 +1414,21 @@ function paint() {
 var root = N.root;
 if (!root) return;
 T.$$('[data-nbadge]', root).forEach(function (b) { b.textContent = N.unread; b.hidden = !N.unread; });
-var fresh = unreadIds();
 var prev = T.$('[data-nprev]', root);
 if (prev) {
 prev.hidden = !N.items.length;
 prev.innerHTML = N.items.length ? '<div class="sec-head"><h2>' + T.t('a.notices') + (N.unread ? ' <span class="count">' + N.unread + '</span>' : '') + '</h2><button type="button" class="btn btn-text btn-sm" data-nact="notices">' + T.t('a.notices_see_all') + T.icon('right', 'ic-sm') + '</button></div>' +
-'<div class="card flush list">' + N.items.slice(0, 3).map(function (n) { return item(n, fresh[n.id]); }).join('') + '</div>' : '';
+'<div class="card flush list">' + N.items.slice(0, 3).map(item).join('') + '</div>' : '';
 }
 var box = T.$('[data-nlist]', root);
 if (box) {
 var high = N.items.filter(function (n) { return n.level === 'high'; });
-var shown = N.filter === 'high' ? high : N.filter === 'new' ? N.items.filter(function (n) { return fresh[n.id]; }) : N.items;
+var shown = N.filter === 'high' ? high : N.filter === 'new' ? N.items.filter(function (n) { return n.unread; }) : N.items;
 var chip = function (id, key, n) { return '<button type="button" class="chip' + (N.filter === id ? ' on' : '') + '" data-nfilter="' + id + '" aria-pressed="' + (N.filter === id) + '">' + T.t(key) + ' <em>' + n + '</em></button>'; };
 box.innerHTML = !N.loaded ? T.skeleton(3) :
 '<div class="row">' + chip('all', 'a.notices_all', N.items.length) + chip('high', 'a.notices_high', high.length) + chip('new', 'a.notices_new', N.unread) +
 (N.unread ? '<button type="button" class="btn btn-text btn-sm push" data-nread>' + T.icon('check', 'ic-sm') + T.t('a.notices_read') + '</button>' : '') + '</div>' +
-(shown.length ? '<div class="card flush list">' + shown.map(function (n) { return item(n, fresh[n.id]); }).join('') + '</div>' : T.empty(T.t('a.notices_empty'), 'bell')) +
+(shown.length ? '<div class="card flush list">' + shown.map(item).join('') + '</div>' : T.empty(T.t('a.notices_empty'), 'bell')) +
 T.moreBtn(N);
 T.bindMore(box, N, function (offset) { return T.authed('apiMyNotices', offset).then(function (r) { if (r.ok) r.data.items = r.data.items || []; return r; }); }, paint);
 }
@@ -1442,7 +1440,7 @@ T.$$('[data-nfilter]', el).forEach(function (b) { b.onclick = function () { N.fi
 var read = box && T.$('[data-nread]', box);
 if (read) read.onclick = function () {
 read.disabled = true;
-T.authed('apiMyNoticesSeen').then(function (r) { if (r.ok) N.unread = 0; else T.toast(r.message || T.t('a.err_send')); paint(); }).catch(function () { });
+T.authed('apiMyNoticesSeen').then(function (r) { if (r.ok) { N.unread = 0; N.items.forEach(function (n) { n.unread = false; }); } else T.toast(r.message || T.t('a.err_send')); paint(); }).catch(function () { });
 };
 }
 })();
@@ -1510,7 +1508,7 @@ return '<label class="pkg' + (i === 0 ? ' on' : '') + '" for="pkg-' + p.code + '
 '<span><b>' + T.esc(T.pkgName(p)) + '</b><br><span class="meta">' + T.esc(pkgMeta(p)) + '</span></span></span>' +
 '<span class="price">' + T.money(p.price) + '</span></label>';
 }).join('') + contact.map(T.pkgContact).join('') + (paid.length ? '' : '<div class="alert warn">' + T.t('a.pkg_none') + '</div>');
-var bank = T.bankPanel(info);
+var bank = T.bankPanel(info, true);
 root.innerHTML = T.topbar(topBtn(s)) +
 '<main class="landing">' +
 '<div class="intro stack-lg"><section class="hero"><img class="hero-img" alt="" width="420" height="313" decoding="async" src="' + T.img.hoc + '"><span class="th-word" lang="th">' + T.t('h.hero_th') + '</span><h1>' + T.t('h.hero_title') + '</h1>' +
@@ -2084,7 +2082,6 @@ var vi = T.t('h.levels', null, 'vi').split('|').map(function (x) { return x.trim
 var cur = T.t('h.levels').split('|'); return i !== -1 && cur[i] ? cur[i].trim() : v;
 }
 function who(l) { var p = l.partner || {}; return { id: p.id, avatarAt: p.avatarAt, name: (l.student && l.student.name) || l.student || p.name || '' }; }
-function isLate(l) { return l.overdue && !l.pendingCancel; }
 function msLeft(l) { return P.stamp(l.dueAt) - P.stamp(st.home.now); }
 function isUrgent(l) { return !!l.dueAt && msLeft(l) <= 86400000; }
 function dayMonth(stamp) { return String(stamp || '').replace(/\/\d{4}/, ''); }
@@ -2098,11 +2095,13 @@ var TICKER = {
 vi: 'Còn {n} buổi chưa xác nhận · gấp nhất còn {left} ({name}, {when}) · quá hạn không tính lương',
 en: 'Lessons waiting for your confirmation: {n} · most urgent: {left} left ({name}, {when}) · no pay after the deadline'
 };
+var TICKER_SHORT = { vi: '{n} buổi chờ xác nhận · còn {left} · quá hạn không lương', en: '{n} to confirm · {left} left · no pay if late' };
 function ticker(list) {
 if (!list.length) return '';
 var x = list[0], vars = { n: list.length, left: x.dueAt ? P.span(P.stamp(x.dueAt) - P.stamp(st.home.now)) : '', name: x.student, when: lessonWhen(x) };
-var text = T.esc((TICKER[T.lang] || TICKER.en).replace(/\{(\w+)\}/g, function (m, k) { return vars[k]; }));
-return '<div class="ticker" role="status">' + T.icon('warn') + '<div class="win"><div class="run"><span>' + text + '</span><span aria-hidden="true">' + text + '</span></div></div>' +
+var fill = function (set) { return T.esc((set[T.lang] || set.en).replace(/\{(\w+)\}/g, function (m, k) { return vars[k]; })); };
+var text = fill(TICKER);
+return '<div class="ticker" role="status">' + T.icon('warn') + '<div class="win"><div class="run"><span>' + text + '</span><span aria-hidden="true">' + text + '</span></div></div><p class="short">' + fill(TICKER_SHORT) + '</p>' +
 '<button type="button" class="btn" data-go="confirm"><span class="only-wide">' + T.t('t.banner_go') + '</span><span class="only-phone">' + T.t('a.confirm') + '</span></button></div>';
 }
 function fitTicker() {
@@ -2140,9 +2139,8 @@ T.notices.sync(root, function (action) { go(root, action === 'notices' ? 'notice
 function banner(wait) {
 var h = st.home, up = h.schedule.upcoming, state, eyebrow, icon, title, text, btn;
 if (wait.length) {
-var late = h.schedule.toConfirm.filter(isLate).length;
 state = 'wait'; icon = 'alarm'; eyebrow = 't.need_now'; title = T.t('t.banner_wait', { n: wait.length });
-text = late ? T.t('t.overdue_top', { n: late }) : T.t('t.banner_wait_sub', { time: wait[0].dueAt ? P.span(P.stamp(wait[0].dueAt) - P.stamp(h.now)) : '' });
+text = T.t('t.banner_wait_sub', { time: wait[0].dueAt ? P.span(P.stamp(wait[0].dueAt) - P.stamp(h.now)) : '' });
 btn = ['confirm', 't.banner_go'];
 } else if (up.length) {
 state = 'next'; icon = 'cal'; eyebrow = 't.banner_next_eyebrow'; title = T.t('t.banner_next', { n: up.length });
@@ -2201,14 +2199,18 @@ function studentFlag(l) {
 if (l.studentReport !== 'TUTOR_FAULT' && l.studentReport !== 'STUDENT_FAULT') return '';
 return '<div class="evidence">' + T.icon('flag') + '<div><b>' + T.t('t.student_says', { label: T.t(res(l.studentReport)[3]) }) + '</b> ' + T.t('t.student_says_note') + '</div></div>';
 }
+function dueNote(l) {
+if (!l.overdue || l.pendingCancel || !l.dueAt) return '';
+return '<div class="alert due-note ' + (isUrgent(l) ? 'bad' : 'warn') + '">' + T.t('t.overdue', { time: P.span(msLeft(l)), at: T.esc(l.expireAt) }) + '</div>';
+}
 function pendingCard(l, expanded) {
 var w = who(l), open = l.bookingId in st.open ? st.open[l.bookingId] : expanded;
 var action = l.pendingCancel ? '<div class="alert warn">' + T.t('t.pending_cancel_note') + '</div>'
 : open ? choices(l, st.pick[l.bookingId]) + '<button type="button" class="btn btn-dark btn-block" data-send="' + T.esc(l.bookingId) + '"' + (st.sending ? ' disabled' : '') + '>' + T.icon('check') + T.t('a.confirm') + '</button>'
 : '<button type="button" class="btn ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + ' btn-block" data-open="' + T.esc(l.bookingId) + '">' + T.t('t.choose') + T.icon('down') + '</button>';
-return '<article class="card pending' + (isLate(l) ? ' is-overdue' : '') + '" data-card="' + T.esc(l.bookingId) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
+return '<article class="card pending' + (isUrgent(l) && !l.pendingCancel ? ' is-urgent' : '') + '" data-card="' + T.esc(l.bookingId) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
 '<div class="grow"><div class="les-head">' + T.avatar(w, 'sm') + '<b>' + T.esc(w.name) + '</b></div><small>' + [levelLine(l.student), T.code(l.bookingId)].filter(String).join(' · ') + '</small>' + duePill(l) + '</div></div>' +
-studentNote(l) + studentFlag(l) + (isLate(l) ? '<div class="alert bad overdue">' + T.t('t.overdue', { at: T.esc(l.expireAt) }) + '</div>' : '') + action + '</article>';
+studentNote(l) + studentFlag(l) + dueNote(l) + action + '</article>';
 }
 function drawConfirm(body) {
 var list = st.home.schedule.toConfirm;
@@ -2348,11 +2350,12 @@ got.then(function (r) {
 if (r.ok) st.stats = r;
 var box = T.$('#stats', body);
 if (!r.ok) { box.innerHTML = '<div class="alert bad">' + T.esc(r.message) + '</div>'; return; }
-var rows = [['t.st_completed', 'completed'], ['t.st_absent', 'studentAbsent'], ['t.st_tech_paid', 'techPaid'], ['t.st_tech_unpaid', 'techUnpaid'], ['t.st_tutor_absent', 'tutorAbsent'], ['t.st_not_completed', 'notCompleted'], ['t.st_waiting', 'toConfirm']];
+var rows = [['t.st_completed', 'completed'], ['st.STUDENT_ABSENT', 'studentAbsent'], ['st.TUTOR_ABSENT', 'tutorAbsent'], ['t.st_tech_paid', 'techPaid'], ['t.st_tech_unpaid', 'techUnpaid'], ['t.st.AUTO_DONE', 'notCompleted'], ['st.DISPUTED', 'disputed'], ['t.st_waiting', 'toConfirm']];
 if (st.tab !== 'account' || !T.$('#stats', body)) return;
 box.innerHTML = '<h2>' + T.t('t.stats_title') + '</h2>' + r.data.months.map(function (m) {
-return '<div class="card stack stats"><div class="spread"><h3>' + T.esc(m.month) + '</h3>' + T.pill('ok', T.t('t.st_payable') + ': ' + m.payable, 'wallet') + '</div>' +
-rows.map(function (x) { return '<div class="spread"><span>' + T.t(x[0]) + '</span><b>' + m[x[1]] + '</b></div>'; }).join('') + '</div>';
+if (!rows.some(function (x) { return m[x[1]]; })) return '<div class="card spread stats"><h3>' + T.esc(m.month) + '</h3><small>' + T.t('t.hist_empty') + '</small></div>';
+return '<div class="card stack stats"><div class="spread wrap"><h3>' + T.esc(m.month) + '</h3>' + T.pill('ok', T.t('t.st_payable') + ': ' + m.payable, 'wallet') + '</div>' +
+rows.filter(function (x, i) { return !i || m[x[1]]; }).map(function (x) { return '<div class="spread"><span>' + T.t(x[0]) + '</span><b>' + m[x[1]] + '</b></div>'; }).join('') + '</div>';
 }).join('') + '<small>' + T.t('t.stats_note') + '</small>';
 }).catch(function () { });
 }

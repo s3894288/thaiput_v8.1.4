@@ -6605,14 +6605,14 @@ var DEFAULT_CONTENT_ = {
   't.saved_locked': ['{n} giờ không mở được vì tuần đã chốt: chỉ admin mở thêm.', '{n} slot(s) not opened because the week is locked: only admin can add them.', 'Dòng trong hộp kết quả', 'Sau khi lưu, có giờ thêm vào tuần đã chốt'],
   't.confirm_title': ['Xác nhận buổi đã dạy', 'Confirm finished lessons', 'Tiêu đề tab Cần xác nhận', 'Luôn hiện'],
   't.confirm_note': ['Chọn kết quả cho từng buổi rồi bấm Xác nhận. Quá {expire} giờ sau giờ học mà chưa chọn thì buổi tính là đã học và không có lương.', 'Choose the result of each lesson, then tap Confirm. After {expire} hours without a result, the lesson counts as taken and is not paid.', 'Dòng dưới tiêu đề. {notice}, {expire}: CONFIG RESULT_NOTICE_AFTER_HOURS, RESULT_EXPIRE_AFTER_HOURS', 'Luôn hiện'],
-  't.overdue': ['Quá hạn chọn kết quả. Chọn ngay, nếu không lúc {at} buổi sẽ tính là đã học và không có lương.', 'Result overdue. Choose now, or at {at} the lesson counts as taken and is not paid.', 'Hộp đỏ dưới buổi trong tab Cần xác nhận', 'Quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ học chưa chọn kết quả'],
+  't.overdue': ['Còn {time} để chọn kết quả. Quá hạn, buổi không được tính lương.', 'You have {time} left to choose the result. After the deadline the lesson is not paid.', 'Hộp đỏ dưới buổi trong tab Cần xác nhận', 'Quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ học chưa chọn kết quả'],
   't.overdue_top': ['Bạn có {n} buổi quá hạn chọn kết quả.', 'You have {n} lesson(s) with an overdue result.', 'Hộp đỏ đầu tab Lịch dạy', 'Có buổi quá hạn chọn kết quả'],
   't.overdue_go': ['Chọn kết quả', 'Choose results', 'Nút trong hộp đỏ đầu tab Lịch dạy', 'Cùng hộp đỏ'],
   // 8.1.12 (D20)
   't.todo_top': ['Bạn có {n} buổi đã dạy xong chưa ghi kết quả. Hãy chọn kết quả trong {notice} giờ sau giờ học.', 'Lessons finished without a result: {n}. Please choose the result within {notice} hours after the lesson.', 'Hộp vàng đầu tab Lịch dạy. {n}: số buổi, {notice}: CONFIG RESULT_NOTICE_AFTER_HOURS', 'Có buổi đã xong chưa chọn kết quả, chưa quá hạn'],
   't.pending_cancel_note': ['Bạn đang xin huỷ giờ này nên chưa chọn kết quả được. Chờ admin quyết định.', 'You asked to cancel this slot, so a result cannot be saved yet. Please wait for the admin decision.', 'Hộp vàng dưới buổi trong tab Cần xác nhận', 'Buổi đã bắt đầu còn yêu cầu xin huỷ chưa quyết định'],
   't.not_done_title': ['Không tính lương trong 7 ngày qua', 'Not paid in the last 7 days', 'Tiêu đề khung dưới tab Lịch dạy và Cần xác nhận', 'Có buổi bị đánh dấu Không hoàn thành trong 7 ngày'],
-  't.not_done_note': ['Các buổi này được đánh dấu Không hoàn thành nên không tính lương. Nếu bạn đã dạy, nhắn admin kèm mã buổi để được kiểm lại.', 'These lessons are marked Not completed, so they are not paid. If you did teach, message admin with the lesson code so it can be checked.', 'Dòng dưới tiêu đề khung. Nút Zalo nằm ngay sau', 'Cùng khung'],
+  't.not_done_note': ['Các buổi này không được tính lương vì không cập nhật kết quả. Nếu bạn đã dạy, nhắn admin kèm mã buổi để được kiểm lại.', 'These lessons are not paid because the result was not updated. If you did teach, message admin with the lesson code so it can be checked.', 'Dòng dưới tiêu đề khung. Nút Zalo nằm ngay sau', 'Cùng khung'],
   't.st_not_completed': ['Không hoàn thành (không lương)', 'Not completed (unpaid)', 'Dòng trong bảng số', 'Luôn hiện'],
   't.save_results': ['Xác nhận {n} buổi', 'Confirm {n} lesson(s)', 'Nút trên thanh dưới cùng', 'Đã chọn ít nhất 1 kết quả'],
   't.review_title': ['Kiểm tra trước khi xác nhận', 'Check before confirming', 'Tiêu đề hộp kiểm tra', 'Bấm Lưu kết quả'],
@@ -6628,7 +6628,7 @@ var DEFAULT_CONTENT_ = {
   't.res_saved': ['Đã lưu: {label}', 'Saved: {label}', 'Dòng nhỏ ở buổi đã lưu', 'Sau khi lưu'],
   't.tab_account': ['Tài khoản', 'Account', 'Tab thứ tư', 'Luôn hiện'],
   't.stats_title': ['Số buổi của tôi', 'My lessons', 'Tiêu đề tab Tài khoản', 'Luôn hiện'],
-  't.stats_note': ['Đếm theo cùng luật tính lương. Buổi bạn chưa chọn kết quả sẽ được báo đỏ; quá hạn mà vẫn chưa chọn thì thành Không hoàn thành, không tính lương.', 'Counted with the same rules as payroll. Lessons without your result are flagged red; if still unconfirmed after the deadline they become Not completed and are not paid.', 'Dòng dưới bảng số', 'Luôn hiện'],
+  't.stats_note': ['Đếm theo cùng luật tính lương. Quá hạn mà chưa chọn kết quả thì buổi không được tính lương vì không cập nhật kết quả.', 'Counted with the same rules as payroll. Without a result by the deadline, the lesson is not paid because the result was not updated.', 'Dòng dưới bảng số', 'Luôn hiện'],
   't.st_completed': ['Hoàn thành', 'Completed', 'Dòng trong bảng số', 'Luôn hiện'], 't.st_absent': ['Học viên vắng', 'Student absent', 'Dòng trong bảng số', 'Luôn hiện'], 't.st_tech_paid': ['Lỗi kỹ thuật (có trả)', 'Technical issue (paid)', 'Dòng trong bảng số', 'Luôn hiện'],
   't.st_tech_unpaid': ['Lỗi kỹ thuật (không trả)', 'Technical issue (not paid)', 'Dòng trong bảng số', 'Luôn hiện'], 't.st_tutor_absent': ['Tutor vắng', 'Tutor absent', 'Dòng trong bảng số', 'Luôn hiện'], 't.st_payable': ['Buổi được trả', 'Paid lessons', 'Dòng tổng trong bảng số', 'Luôn hiện'],
   't.st_waiting': ['Chờ bạn xác nhận', 'Waiting for your result', 'Dòng trong bảng số', 'Luôn hiện'],
@@ -12835,7 +12835,7 @@ var RELEASE_NOTES_ = [
       // >>> T4
       { keys: ['t.copy_short', 'a.more', 'a.confirm', 'a.back', 'a.hi', 'a.role_student', 'a.role_tutor', 'a.logout', 'a.language', 'a.help', 'a.notices', 'a.notices_all', 'a.notices_high', 'a.notices_new', 'a.notices_read', 'a.notices_see_all', 'a.notices_empty', 'a.prio_high', 'a.prio_normal', 'a.prio_low', 'a.yesterday', 'a.live', 'a.in_time', 'a.tomorrow', 'a.in_days', 'a.avatar_change', 'a.avatar_remove', 'a.avatar_remove_q', 'a.avatar_preview', 'a.avatar_saved', 'a.avatar_fail', 'h.step_pkg', 'h.step_info', 'h.step_pay', 'h.bank_name', 'h.bank_account', 'h.bank_holder', 'h.copy', 'h.copied', 's.my_package', 's.left_unit', 's.days_unit', 's.left_word', 's.days_n', 's.days_left', 's.book_next', 's.learned', 's.booked_n', 's.free_n', 's.history_recent', 's.meet_ready', 's.cancel_until', 's.report_q', 's.report_tutor', 's.report_student', 's.report_title', 's.report_tutor_note', 's.report_student_note', 's.appeal', 's.appeal_q', 's.appeal_title', 's.appeal_note', 's.report_done', 's.disputed_note', 's.no_deduct', 't.tab_history', 't.hist_title', 't.hist_sub', 't.hist_empty', 't.col_time', 't.col_code', 't.col_student', 't.col_sid', 't.col_result', 't.month', 't.month_n', 't.choose', 't.due', 't.due_left', 't.pick_first', 't.res_completed_note', 't.res_sf_note', 't.res_tf_note', 't.sf_confirm_title', 't.sf_evidence', 't.student_says', 't.student_says_note', 't.level_label', 't.need_now', 't.banner_wait', 't.banner_wait_sub', 't.banner_go', 't.banner_next_eyebrow', 't.banner_next', 't.banner_next_sub', 't.banner_none', 't.banner_none_sub', 't.banner_week', 't.banner_open'],
         label: 'chữ giao diện mới của trang chủ, học viên, tutor (8.2.0)', kind: 'ADDED', vi: 'Chữ của giao diện mới: Thông báo, ảnh đại diện, báo lỗi, chọn kết quả, chuyển khoản.', en: 'Texts of the new pages: notifications, profile photo, reports, lesson results, bank transfer.' },
-      { keys: ['t.save', 't.saving', 't.saved', 't.copied', 't.save_results', 't.btn_save_confirm', 't.review_title', 't.review_note', 't.saved_results', 't.saved_some_bad', 's.me_save', 't.upcoming', 't.confirm_note', 't.overdue'],
+      { keys: ['t.save', 't.saving', 't.saved', 't.copied', 't.save_results', 't.btn_save_confirm', 't.review_title', 't.review_note', 't.saved_results', 't.saved_some_bad', 's.me_save', 't.upcoming', 't.confirm_note', 't.overdue', 't.stats_note', 't.not_done_note'],
         label: 'chữ đổi ở trang tutor, học viên (8.2.0)', kind: 'CHANGED', vi: 'Nút Lưu đổi thành Xác nhận; câu nhắc kết quả theo hạn mới.', en: 'Save buttons are now Confirm; result reminders follow the new deadline.' },
       // <<< T4
       { key: 'st.STUDENT_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới: Vắng học viên / Lỗi kỹ thuật học viên.', en: 'New label: Student absent / student technical issue.' },
@@ -14437,14 +14437,15 @@ function tutorMonthStats_(tutorId) {
     var d = new Date(now.getFullYear(), now.getMonth() - back, 1), y = d.getFullYear(), m = d.getMonth() + 1;
     // Cùng luật với báo cáo lương (countPayroll_), nhưng chỉ đọc BOOKINGS của tutor này (không đọc PAYMENTS, MAIL_LOG).
     var from = new Date(y, m - 1, 1), to = new Date(y, m, 0), pay = cfgList_('PAYROLL_STATUSES');
-    var t = { COMPLETED: 0, STUDENT_ABSENT: 0, TECH_PAID: 0, TECH_UNPAID: 0, TUTOR_ABSENT: 0, NOT_COMPLETED: 0, payable: 0 }, waiting = 0;
+    var t = { COMPLETED: 0, STUDENT_ABSENT: 0, TECH_PAID: 0, TECH_UNPAID: 0, TUTOR_ABSENT: 0, NOT_COMPLETED: 0, payable: 0 }, waiting = 0, disputed = 0;
     table_('BOOKINGS').filter(function (b) { return b.tutor_id === tutorId && b.date >= from && b.date <= to; }).forEach(function (b) {
-      countPayroll_(t, b, pay);
+      // Buổi đang xem xét đếm riêng, không nằm trong dòng kết quả nào (lương tạm giữ nên không đổi số buổi được trả).
+      if (b.dispute === DISPUTE.OPEN) disputed++; else countPayroll_(t, b, pay);
       if (b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now) waiting++;
     });
     t.payable += t.TECH_PAID;
     out.push({ month: pad2_(m) + '/' + y, completed: t.COMPLETED, studentAbsent: t.STUDENT_ABSENT, techPaid: t.TECH_PAID, techUnpaid: t.TECH_UNPAID,
-      tutorAbsent: t.TUTOR_ABSENT, notCompleted: t.NOT_COMPLETED, payable: t.payable, toConfirm: waiting });
+      tutorAbsent: t.TUTOR_ABSENT, notCompleted: t.NOT_COMPLETED, payable: t.payable, toConfirm: waiting, disputed: disputed });
   });
   return { months: out };
 }
@@ -16174,7 +16175,21 @@ function userNotices_(user, d, since) {
   return out.sort(function (a, b) { return urgent(b) - urgent(a) || b.time - a.time || String(b.id).localeCompare(String(a.id)); });
 }
 
-/** data: { items: [{ id, time, level: high|normal|low, icon, key, vars, bookingId, action }], unread, more }. */
+/** Chưa từng mở mục Thông báo (ngay sau nâng cấp): chỉ tính là chưa đọc những gì trong chừng này ngày. */
+var NOTICE_UNSEEN_DAYS_ = 3;
+/**
+ * Hàm thuần: gắn unread (true/false) cho từng thông báo, trả số chưa đọc. seenAt: mốc đã xem (mili giây), 0 = chưa từng xem.
+ * Chưa từng xem: chỉ thông báo mới trong NOTICE_UNSEEN_DAYS_ ngày, cộng lời nhắc ưu tiên cao còn mở (còn buổi chờ xác nhận).
+ */
+function markUnread_(items, seenAt, now) {
+  var from = seenAt || now - NOTICE_UNSEEN_DAYS_ * 86400000;
+  return items.filter(function (x) {
+    x.unread = x.time > from || (!seenAt && x.level === 'high' && x.action === 'CONFIRM_RESULT');
+    return x.unread;
+  }).length;
+}
+
+/** data: { items: [{ id, time, level: high|normal|low, icon, key, vars, bookingId, action, unread }], unread, more }. */
 function apiMyNotices(token, offset) {
   return apiWrap_('apiMyNotices', function () {
     var u = requireRole_(token, null);
@@ -16185,7 +16200,7 @@ function apiMyNotices(token, offset) {
       addDays_(toMidnight_(getNow_()), -Number(cfg_('HISTORY_SHOW_DAYS'))));
     var from = Math.max(0, Math.floor(Number(offset) || 0)), size = Math.max(1, Number(cfg_('HISTORY_PAGE')) || 30);
     var me = userById_(u.user_id), seenAt = me && me.notif_seen_at ? new Date(me.notif_seen_at).getTime() : 0;
-    var unread = all.filter(function (x) { return x.time > seenAt; }).length;
+    var unread = markUnread_(all, seenAt, getNow_().getTime());
     return { ok: true, data: { items: all.slice(from, from + size), unread: unread, more: all.length > from + size } };
   });
 }

@@ -73,7 +73,7 @@
         '<span><b>' + T.esc(T.pkgName(p)) + '</b><br><span class="meta">' + T.esc(pkgMeta(p)) + '</span></span></span>' +
         '<span class="price">' + T.money(p.price) + '</span></label>';
     }).join('') + contact.map(T.pkgContact).join('') + (paid.length ? '' : '<div class="alert warn">' + T.t('a.pkg_none') + '</div>');
-    var bank = T.bankPanel(info);
+    var bank = T.bankPanel(info, true);
     root.innerHTML = T.topbar(topBtn(s)) +
       '<main class="landing">' +
       '<div class="intro stack-lg"><section class="hero"><img class="hero-img" alt="" width="420" height="313" decoding="async" src="' + T.img.hoc + '"><span class="th-word" lang="th">' + T.t('h.hero_th') + '</span><h1>' + T.t('h.hero_title') + '</h1>' +

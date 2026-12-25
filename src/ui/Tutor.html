@@ -35,7 +35,6 @@
     var cur = T.t('h.levels').split('|'); return i !== -1 && cur[i] ? cur[i].trim() : v;
   }
   function who(l) { var p = l.partner || {}; return { id: p.id, avatarAt: p.avatarAt, name: (l.student && l.student.name) || l.student || p.name || '' }; }
-  function isLate(l) { return l.overdue && !l.pendingCancel; }
   function msLeft(l) { return P.stamp(l.dueAt) - P.stamp(st.home.now); }
   function isUrgent(l) { return !!l.dueAt && msLeft(l) <= 86400000; }
   function dayMonth(stamp) { return String(stamp || '').replace(/\/\d{4}/, ''); }
@@ -53,11 +52,14 @@
     vi: 'Còn {n} buổi chưa xác nhận · gấp nhất còn {left} ({name}, {when}) · quá hạn không tính lương',
     en: 'Lessons waiting for your confirmation: {n} · most urgent: {left} left ({name}, {when}) · no pay after the deadline'
   };
+  // Giảm chuyển động trên điện thoại: chữ đứng yên nên rút còn hai dòng (số buổi, giờ còn lại, không lương).
+  var TICKER_SHORT = { vi: '{n} buổi chờ xác nhận · còn {left} · quá hạn không lương', en: '{n} to confirm · {left} left · no pay if late' };
   function ticker(list) {
     if (!list.length) return '';
     var x = list[0], vars = { n: list.length, left: x.dueAt ? P.span(P.stamp(x.dueAt) - P.stamp(st.home.now)) : '', name: x.student, when: lessonWhen(x) };
-    var text = T.esc((TICKER[T.lang] || TICKER.en).replace(/\{(\w+)\}/g, function (m, k) { return vars[k]; }));
-    return '<div class="ticker" role="status">' + T.icon('warn') + '<div class="win"><div class="run"><span>' + text + '</span><span aria-hidden="true">' + text + '</span></div></div>' +
+    var fill = function (set) { return T.esc((set[T.lang] || set.en).replace(/\{(\w+)\}/g, function (m, k) { return vars[k]; })); };
+    var text = fill(TICKER);
+    return '<div class="ticker" role="status">' + T.icon('warn') + '<div class="win"><div class="run"><span>' + text + '</span><span aria-hidden="true">' + text + '</span></div></div><p class="short">' + fill(TICKER_SHORT) + '</p>' +
       '<button type="button" class="btn" data-go="confirm"><span class="only-wide">' + T.t('t.banner_go') + '</span><span class="only-phone">' + T.t('a.confirm') + '</span></button></div>';
   }
 
@@ -101,9 +103,8 @@
   function banner(wait) {
     var h = st.home, up = h.schedule.upcoming, state, eyebrow, icon, title, text, btn;
     if (wait.length) {
-      var late = h.schedule.toConfirm.filter(isLate).length;
       state = 'wait'; icon = 'alarm'; eyebrow = 't.need_now'; title = T.t('t.banner_wait', { n: wait.length });
-      text = late ? T.t('t.overdue_top', { n: late }) : T.t('t.banner_wait_sub', { time: wait[0].dueAt ? P.span(P.stamp(wait[0].dueAt) - P.stamp(h.now)) : '' });
+      text = T.t('t.banner_wait_sub', { time: wait[0].dueAt ? P.span(P.stamp(wait[0].dueAt) - P.stamp(h.now)) : '' });
       btn = ['confirm', 't.banner_go'];
     } else if (up.length) {
       state = 'next'; icon = 'cal'; eyebrow = 't.banner_next_eyebrow'; title = T.t('t.banner_next', { n: up.length });
@@ -165,14 +166,19 @@
     if (l.studentReport !== 'TUTOR_FAULT' && l.studentReport !== 'STUDENT_FAULT') return '';
     return '<div class="evidence">' + T.icon('flag') + '<div><b>' + T.t('t.student_says', { label: T.t(res(l.studentReport)[3]) }) + '</b> ' + T.t('t.student_says_note') + '</div></div>';
   }
+  /** Đã qua mốc nhắc (sau buổi RESULT_NOTICE_AFTER_HOURS giờ) mà chưa chọn: nói còn bao lâu. Đỏ chỉ khi còn không quá 24 giờ. */
+  function dueNote(l) {
+    if (!l.overdue || l.pendingCancel || !l.dueAt) return '';
+    return '<div class="alert due-note ' + (isUrgent(l) ? 'bad' : 'warn') + '">' + T.t('t.overdue', { time: P.span(msLeft(l)), at: T.esc(l.expireAt) }) + '</div>';
+  }
   function pendingCard(l, expanded) {
     var w = who(l), open = l.bookingId in st.open ? st.open[l.bookingId] : expanded;
     var action = l.pendingCancel ? '<div class="alert warn">' + T.t('t.pending_cancel_note') + '</div>'
       : open ? choices(l, st.pick[l.bookingId]) + '<button type="button" class="btn btn-dark btn-block" data-send="' + T.esc(l.bookingId) + '"' + (st.sending ? ' disabled' : '') + '>' + T.icon('check') + T.t('a.confirm') + '</button>'
         : '<button type="button" class="btn ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + ' btn-block" data-open="' + T.esc(l.bookingId) + '">' + T.t('t.choose') + T.icon('down') + '</button>';
-    return '<article class="card pending' + (isLate(l) ? ' is-overdue' : '') + '" data-card="' + T.esc(l.bookingId) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
+    return '<article class="card pending' + (isUrgent(l) && !l.pendingCancel ? ' is-urgent' : '') + '" data-card="' + T.esc(l.bookingId) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
       '<div class="grow"><div class="les-head">' + T.avatar(w, 'sm') + '<b>' + T.esc(w.name) + '</b></div><small>' + [levelLine(l.student), T.code(l.bookingId)].filter(String).join(' · ') + '</small>' + duePill(l) + '</div></div>' +
-      studentNote(l) + studentFlag(l) + (isLate(l) ? '<div class="alert bad overdue">' + T.t('t.overdue', { at: T.esc(l.expireAt) }) + '</div>' : '') + action + '</article>';
+      studentNote(l) + studentFlag(l) + dueNote(l) + action + '</article>';
   }
   function drawConfirm(body) {
     var list = st.home.schedule.toConfirm;
@@ -322,11 +328,13 @@
       if (r.ok) st.stats = r;
       var box = T.$('#stats', body);
       if (!r.ok) { box.innerHTML = '<div class="alert bad">' + T.esc(r.message) + '</div>'; return; }
-      var rows = [['t.st_completed', 'completed'], ['t.st_absent', 'studentAbsent'], ['t.st_tech_paid', 'techPaid'], ['t.st_tech_unpaid', 'techUnpaid'], ['t.st_tutor_absent', 'tutorAbsent'], ['t.st_not_completed', 'notCompleted'], ['t.st_waiting', 'toConfirm']];
+      // Tên kết quả đang dùng; hai dòng lỗi kỹ thuật chỉ còn ở dữ liệu bản cũ. Dòng bằng 0 ẩn đi, trừ Hoàn thành; tháng không có buổi gọn một dòng.
+      var rows = [['t.st_completed', 'completed'], ['st.STUDENT_ABSENT', 'studentAbsent'], ['st.TUTOR_ABSENT', 'tutorAbsent'], ['t.st_tech_paid', 'techPaid'], ['t.st_tech_unpaid', 'techUnpaid'], ['t.st.AUTO_DONE', 'notCompleted'], ['st.DISPUTED', 'disputed'], ['t.st_waiting', 'toConfirm']];
       if (st.tab !== 'account' || !T.$('#stats', body)) return;
       box.innerHTML = '<h2>' + T.t('t.stats_title') + '</h2>' + r.data.months.map(function (m) {
-        return '<div class="card stack stats"><div class="spread"><h3>' + T.esc(m.month) + '</h3>' + T.pill('ok', T.t('t.st_payable') + ': ' + m.payable, 'wallet') + '</div>' +
-          rows.map(function (x) { return '<div class="spread"><span>' + T.t(x[0]) + '</span><b>' + m[x[1]] + '</b></div>'; }).join('') + '</div>';
+        if (!rows.some(function (x) { return m[x[1]]; })) return '<div class="card spread stats"><h3>' + T.esc(m.month) + '</h3><small>' + T.t('t.hist_empty') + '</small></div>';
+        return '<div class="card stack stats"><div class="spread wrap"><h3>' + T.esc(m.month) + '</h3>' + T.pill('ok', T.t('t.st_payable') + ': ' + m.payable, 'wallet') + '</div>' +
+          rows.filter(function (x, i) { return !i || m[x[1]]; }).map(function (x) { return '<div class="spread"><span>' + T.t(x[0]) + '</span><b>' + m[x[1]] + '</b></div>'; }).join('') + '</div>';
       }).join('') + '<small>' + T.t('t.stats_note') + '</small>';
     }).catch(function () { });
   }

@@ -609,7 +609,7 @@ t('U23', 'Tutor tab Account: số buổi tháng; không còn mục thiết bị 
   const p = open(c, { page: 'tutor' }, { session });
   await p.flush(60);
   p.click('.tab[data-tab="account"]'); await p.flush(80);
-  assert.ok(/10\/2026/.test(p.text('#stats')) && /Paid lessons/.test(p.text('#stats')), p.text('#stats'));
+  assert.ok(/10\/2026/.test(p.text('#stats')) && /No lessons yet/.test(p.text('#stats')), p.text('#stats'));   // tháng chưa có buổi gọn một dòng
   assert.ok(!p.$('#devices') && !p.$('#logout-all') && !/device/i.test(p.text('#app')), 'không còn mục thiết bị: ' + (p.text('#app').match(/.{0,60}device.{0,60}/i) || [''])[0]);
   p.click('#logout2'); await p.flush(60);
   assert.ok(p.$('#login'), 'về trang đăng nhập');
@@ -1079,7 +1079,7 @@ t('U37', 'Soát 5H vòng 2: rời trang quản trị trả lại ngôn ngữ đ�
   const k = tp.calls.filter(x => x.name === 'apiTutorStats').length;
   tp.click('[data-langsw]'); await tp.flush(40);
   assert.strictEqual(tp.calls.filter(x => x.name === 'apiTutorStats').length, k, 'không gọi lại máy chủ');
-  assert.ok(/Hoàn thành/.test(tp.text('#stats')), tp.text('#stats').slice(0, 120));
+  assert.ok(/Chưa có buổi nào/.test(tp.text('#stats')), tp.text('#stats').slice(0, 120));
   tp.clean();
 });
 
@@ -1311,11 +1311,10 @@ t('U46', '5J (câu 29): trang tutor tô đỏ buổi quá hạn chọn kết qu�
   api.setSimNow_('2026-10-15 20:05'); api.hourlyJob();
   const { session } = await uiLogin(c, 'T001');
   const p = open(c, { page: 'tutor' }, { session }); await p.flush(80);
-  assert.ok(/quá hạn chọn kết quả|overdue result/i.test(p.text('#banner')), p.text('#tab-body'));
+  assert.ok(/Buổi gấp nhất còn|most urgent one has/.test(p.text('#banner')) && !/buổi quá hạn|overdue/i.test(p.text('#banner')), p.text('#banner'));
   p.click('#banner [data-go="confirm"]'); await p.flush(40);
-  const box = p.text('.alert.overdue');
-  assert.ok(/17\/10\/2026 19:30/.test(box) && /(not paid|không có lương)/.test(box), box);
-  assert.ok(p.$('.pending.is-overdue'));
+  const box = p.text('.alert.due-note');   // mới quá mốc nhắc, còn hơn 24 giờ: chưa gọi là quá hạn, chưa đỏ
+  assert.ok(/(Còn .* để chọn kết quả|You have .* left)/.test(box) && !/Quá hạn chọn|overdue/i.test(box) && !p.$('.alert.due-note.bad') && !p.$('.pending.is-urgent'), box);
   assert.ok(!/marked Completed automatically|tự tính Hoàn thành/.test(p.text('#tab-body')) && /72/.test(p.text('#tab-body .note')), p.text('#tab-body .note'));
   p.clean();
 });
@@ -2377,23 +2376,23 @@ t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm
     const see = async () => { const p = open(c, { page: 'tutor' }, { session, wide }); await p.flush(80); return p; };
     c.at('2026-10-13 21:00');
     let p = await see();
-    assert.ok(/2 lesson\(s\) waiting for you/.test(p.text('#banner')) && !p.$('.alert.overdue') && !p.$('#not-done'), p.text('#banner'));
+    assert.ok(/2 lesson\(s\) waiting for you/.test(p.text('#banner')) && !p.$('.alert.due-note') && !p.$('#not-done'), p.text('#banner'));
     assert.strictEqual(p.text('.tab[data-tab="confirm"] .count'), '2');
     p.click('#banner [data-go="confirm"]'); await p.flush(30);
     assert.ok(p.$('[data-res]'), 'nút mở tab Cần xác nhận');
     p.clean();
     c.at('2026-10-14 21:00'); c.api.hourlyJob(); c.api.clearDbCache_();
     p = await see();
-    assert.ok(/overdue|quá hạn/.test(p.text('#banner')), p.text('#banner'));
+    assert.ok(!/overdue|buổi quá hạn/i.test(p.text('#banner')), p.text('#banner'));
     p.click('#banner [data-go="confirm"]'); await p.flush(30);
-    assert.ok(/16\/10\/2026 19:30/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
+    assert.ok(/left to choose the result/.test(p.text('.alert.due-note')) && !p.$('.alert.due-note.bad'), p.text('.alert.due-note'));
     p.click('[data-langsw]'); await p.flush(40);
-    assert.ok(/16\/10\/2026 19:30.*không có lương/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
+    assert.ok(/Còn .* để chọn kết quả.*không được tính lương/.test(p.text('.alert.due-note')), p.text('.alert.due-note'));
     p.clean();
     c.setSlot('T001', '2026-10-13', '19:00', 'CANCEL_PENDING'); c.api.clearDbCache_();
     p = await see();
     p.click('.tab[data-tab="confirm"]'); await p.flush(40);
-    assert.strictEqual(p.$$('.alert.bad.overdue').length, 1);
+    assert.strictEqual(p.$$('.alert.due-note').length, 1);
     assert.ok(/đang xin huỷ|asked to cancel/.test(p.text('#tab-body')));
     p.clean();
     c.setSlot('T001', '2026-10-13', '19:00', 'OPEN'); c.api.clearDbCache_();
@@ -2502,6 +2501,35 @@ t('U102', '8.2.0 D18, D22: tutor máy tính có tab Lịch sử dạng bảng (m
   assert.ok(!p.$('.ticker') && !p.$('.tbl.hist tr.todo') && /Completed/.test(p.text('.tbl.hist tbody')), p.text('.tbl.hist'));
   p.click('.tab[data-tab="schedule"]'); await p.flush();
   assert.ok(p.$('#banner').getAttribute('data-state') !== 'wait');
+});
+
+t('U103', '8.2.0 F5: chưa từng mở mục Thông báo thì chỉ tính chưa đọc những gì trong 3 ngày, cộng lời nhắc xác nhận còn mở; đã xem rồi thì tính theo mốc đã xem', () => {
+  const { api } = mk(), day = 86400000, now = 100 * day;
+  const list = () => [{ time: now - day, level: 'low', action: '' }, { time: now - 4 * day, level: 'high', action: 'BOOK' }, { time: now - 5 * day, level: 'high', action: 'CONFIRM_RESULT' }, { time: now - 9 * day, level: 'normal', action: '' }];
+  let x = list();
+  assert.strictEqual(api.markUnread_(x, 0, now), 2);
+  assert.deepStrictEqual(x.map(n => n.unread), [true, false, true, false]);
+  x = list();
+  assert.strictEqual(api.markUnread_(x, now - 4.5 * day, now), 2);
+  assert.deepStrictEqual(x.map(n => n.unread), [true, true, false, false]);
+});
+
+t('U104', '8.2.0 F4: số buổi tháng của tutor dùng tên kết quả đang dùng, dòng bằng 0 ẩn (trừ Hoàn thành), buổi đang xem xét đếm riêng, tháng không có buổi gọn một dòng', async () => {
+  const c = mk('2026-10-12 10:00');
+  c.onlyOpen('2026-10-13', '19:00', ['T001']); c.onlyOpen('2026-10-13', '20:00', ['T001']);
+  const [a] = c.book('S003', [['2026-10-13', '19:00']]), [b] = c.book('S005', [['2026-10-13', '20:00']]);
+  c.at('2026-10-13 21:00'); c.api.clearDbCache_();
+  const email = c.api.userById_('T001').email;
+  assert.ok(c.api.submitSessionResultFor_('T001', a.bookingId, 'COMPLETED', email).ok && c.api.submitSessionResultFor_('T001', b.bookingId, 'COMPLETED', email).ok);
+  c.api.withLock_(() => { const t = c.api.table_('BOOKINGS'); t.update(t.byId(b.bookingId), { dispute: 'OPEN' }); }); c.api.clearDbCache_();
+  const { session } = await uiLogin(c, 'T001');
+  const p = open(c, { page: 'tutor' }, { session }); await p.flush(60);
+  p.click('.tab[data-tab="account"]'); await p.flush(60);
+  const cards = p.$$('#stats .card').map(x => x.textContent);
+  assert.ok(/10\/2026/.test(cards[0]) && /Completed1/.test(cards[0]) && /Under review1/.test(cards[0]), cards[0]);
+  assert.ok(!/Student absent|Tutor absent|Technical|Not paid|Waiting/.test(cards[0]), 'dòng bằng 0 ẩn: ' + cards[0]);
+  assert.ok(/09\/2026No lessons yet/.test(cards[1]), cards[1]);
+  p.clean();
 });
 
 require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị

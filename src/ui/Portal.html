@@ -147,15 +147,10 @@
     if (v.package_en && T.lang === 'en') v.package = v.package_en;
     return T.t(n.key, v);
   }
-  function unreadIds() {
-    var ids = {};
-    N.items.slice().sort(function (a, b) { return b.time - a.time; }).slice(0, N.unread).forEach(function (n) { ids[n.id] = true; });
-    return ids;
-  }
-  function item(n, fresh) {
+  function item(n) {
     var high = n.level === 'high', act = n.action === 'CONFIRM_RESULT' ? ['confirm', 'a.confirm'] : n.action === 'BOOK' ? ['book', 's.tab_book'] : null;
     var level = high ? 'high' : n.level === 'normal' ? 'normal' : 'low';
-    return '<div class="noti' + (fresh ? ' unread' : '') + (high ? ' high' : '') + '"><span class="tile-ic ' + (high ? 'bad' : level === 'normal' ? 'jade' : '') + '">' + T.icon(NICON[n.icon] || 'info') + '</span>' +
+    return '<div class="noti' + (n.unread ? ' unread' : '') + (high ? ' high' : '') + '"><span class="tile-ic ' + (high ? 'bad' : level === 'normal' ? 'jade' : '') + '">' + T.icon(NICON[n.icon] || 'info') + '</span>' +
       '<div class="grow"><b>' + T.esc(text(n)) + '</b><div class="meta"><span class="prio ' + level + '">' + T.icon(high ? 'warn' : level === 'normal' ? 'info' : 'check') + T.t('a.prio_' + level) + '</span><small>' + when(n.time) + '</small>' +
       (act ? '<button type="button" class="btn btn-text btn-sm" data-nact="' + act[0] + '">' + T.t(act[1]) + T.icon('right', 'ic-sm') + '</button>' : '') + '</div></div></div>';
   }
@@ -163,22 +158,21 @@
     var root = N.root;
     if (!root) return;
     T.$$('[data-nbadge]', root).forEach(function (b) { b.textContent = N.unread; b.hidden = !N.unread; });
-    var fresh = unreadIds();
     var prev = T.$('[data-nprev]', root);
     if (prev) {
       prev.hidden = !N.items.length;
       prev.innerHTML = N.items.length ? '<div class="sec-head"><h2>' + T.t('a.notices') + (N.unread ? ' <span class="count">' + N.unread + '</span>' : '') + '</h2><button type="button" class="btn btn-text btn-sm" data-nact="notices">' + T.t('a.notices_see_all') + T.icon('right', 'ic-sm') + '</button></div>' +
-        '<div class="card flush list">' + N.items.slice(0, 3).map(function (n) { return item(n, fresh[n.id]); }).join('') + '</div>' : '';
+        '<div class="card flush list">' + N.items.slice(0, 3).map(item).join('') + '</div>' : '';
     }
     var box = T.$('[data-nlist]', root);
     if (box) {
       var high = N.items.filter(function (n) { return n.level === 'high'; });
-      var shown = N.filter === 'high' ? high : N.filter === 'new' ? N.items.filter(function (n) { return fresh[n.id]; }) : N.items;
+      var shown = N.filter === 'high' ? high : N.filter === 'new' ? N.items.filter(function (n) { return n.unread; }) : N.items;
       var chip = function (id, key, n) { return '<button type="button" class="chip' + (N.filter === id ? ' on' : '') + '" data-nfilter="' + id + '" aria-pressed="' + (N.filter === id) + '">' + T.t(key) + ' <em>' + n + '</em></button>'; };
       box.innerHTML = !N.loaded ? T.skeleton(3) :
         '<div class="row">' + chip('all', 'a.notices_all', N.items.length) + chip('high', 'a.notices_high', high.length) + chip('new', 'a.notices_new', N.unread) +
         (N.unread ? '<button type="button" class="btn btn-text btn-sm push" data-nread>' + T.icon('check', 'ic-sm') + T.t('a.notices_read') + '</button>' : '') + '</div>' +
-        (shown.length ? '<div class="card flush list">' + shown.map(function (n) { return item(n, fresh[n.id]); }).join('') + '</div>' : T.empty(T.t('a.notices_empty'), 'bell')) +
+        (shown.length ? '<div class="card flush list">' + shown.map(item).join('') + '</div>' : T.empty(T.t('a.notices_empty'), 'bell')) +
         T.moreBtn(N);
       T.bindMore(box, N, function (offset) { return T.authed('apiMyNotices', offset).then(function (r) { if (r.ok) r.data.items = r.data.items || []; return r; }); }, paint);
     }
@@ -190,7 +184,7 @@
     var read = box && T.$('[data-nread]', box);
     if (read) read.onclick = function () {
       read.disabled = true;
-      T.authed('apiMyNoticesSeen').then(function (r) { if (r.ok) N.unread = 0; else T.toast(r.message || T.t('a.err_send')); paint(); }).catch(function () { });
+      T.authed('apiMyNoticesSeen').then(function (r) { if (r.ok) { N.unread = 0; N.items.forEach(function (n) { n.unread = false; }); } else T.toast(r.message || T.t('a.err_send')); paint(); }).catch(function () { });
     };
   }
 })();

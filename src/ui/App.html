@@ -487,13 +487,13 @@
    * D25: khung chuyển khoản dùng chung cho trang đăng ký và gia hạn. Ba dòng có nhãn nhỏ (Ngân hàng, STK, Chủ tài khoản), giá trị in đậm lấy từ CONFIG,
    * nút chép số tài khoản; câu nội dung chuyển khoản là ghi chú nhỏ dễ thấy. Có dấu qr thì chừa sẵn khung vuông, ảnh nạp riêng bằng T.bankQrFill.
    */
-  T.bankPanel = function (info) {
+  T.bankPanel = function (info, underHeading) {   // underHeading: đã có tiêu đề "Chuyển khoản" ngay trên, không lặp lại
     var b = info && info.bank;
     if (!b || !b.account) return '';
     var qr = b.qr ? String(b.qr) : '';
     var line = function (key, value, extra) { return value ? '<div class="bank-line"><span>' + T.t(key) + '</span><b>' + T.esc(value) + '</b>' + (extra || '') + '</div>' : ''; };
     return '<div class="panel bank' + (qr ? ' has-qr' : '') + '">' +
-      '<div class="bank-head"><span class="eyebrow">' + T.t('h.bank_title') + '</span>' + line('h.bank_name', b.name) +
+      '<div class="bank-head">' + (underHeading ? '' : '<span class="eyebrow">' + T.t('h.bank_title') + '</span>') + line('h.bank_name', b.name) +
       line('h.bank_account', b.account, '<button type="button" class="btn btn-line btn-sm" data-copytext="' + T.esc(b.account) + '">' + T.t('h.copy') + '</button>') + line('h.bank_holder', b.holder) + '</div>' +
       (qr ? '<div class="bank-qr" data-qr="' + T.esc(qr) + '"><div class="skeleton" aria-hidden="true"></div></div>' : '') +
       '<p class="bank-note">' + T.icon('info', 'ic-sm') + '<span>' + T.t('h.bank_note') + '</span></p></div>';

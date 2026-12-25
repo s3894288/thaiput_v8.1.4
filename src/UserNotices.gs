@@ -83,7 +83,21 @@ function userNotices_(user, d, since) {
   return out.sort(function (a, b) { return urgent(b) - urgent(a) || b.time - a.time || String(b.id).localeCompare(String(a.id)); });
 }
 
-/** data: { items: [{ id, time, level: high|normal|low, icon, key, vars, bookingId, action }], unread, more }. */
+/** Chưa từng mở mục Thông báo (ngay sau nâng cấp): chỉ tính là chưa đọc những gì trong chừng này ngày. */
+var NOTICE_UNSEEN_DAYS_ = 3;
+/**
+ * Hàm thuần: gắn unread (true/false) cho từng thông báo, trả số chưa đọc. seenAt: mốc đã xem (mili giây), 0 = chưa từng xem.
+ * Chưa từng xem: chỉ thông báo mới trong NOTICE_UNSEEN_DAYS_ ngày, cộng lời nhắc ưu tiên cao còn mở (còn buổi chờ xác nhận).
+ */
+function markUnread_(items, seenAt, now) {
+  var from = seenAt || now - NOTICE_UNSEEN_DAYS_ * 86400000;
+  return items.filter(function (x) {
+    x.unread = x.time > from || (!seenAt && x.level === 'high' && x.action === 'CONFIRM_RESULT');
+    return x.unread;
+  }).length;
+}
+
+/** data: { items: [{ id, time, level: high|normal|low, icon, key, vars, bookingId, action, unread }], unread, more }. */
 function apiMyNotices(token, offset) {
   return apiWrap_('apiMyNotices', function () {
     var u = requireRole_(token, null);
@@ -94,7 +108,7 @@ function apiMyNotices(token, offset) {
       addDays_(toMidnight_(getNow_()), -Number(cfg_('HISTORY_SHOW_DAYS'))));
     var from = Math.max(0, Math.floor(Number(offset) || 0)), size = Math.max(1, Number(cfg_('HISTORY_PAGE')) || 30);
     var me = userById_(u.user_id), seenAt = me && me.notif_seen_at ? new Date(me.notif_seen_at).getTime() : 0;
-    var unread = all.filter(function (x) { return x.time > seenAt; }).length;
+    var unread = markUnread_(all, seenAt, getNow_().getTime());
     return { ok: true, data: { items: all.slice(from, from + size), unread: unread, more: all.length > from + size } };
   });
 }
