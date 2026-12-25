@@ -415,223 +415,6 @@ body.has-ticker .topbar { top: 48px; }
 }
 /* <<< trang cũ */
 
-/* >>> admin cũ: chỉ ui/Admin.html bản cũ cần; xoá cả khối khi trang quản trị đã chuyển */
-:root { --surface-3: #ebebe7; --brand: #141414; --brand-ink: #ffffff; --gold: #8f6b00; --butter: #ffefb8; --lavender: #e6e0fa; --lavender-ink: #4c3fb0; --lavender-strong: #5b4ed6; --blush: #fbe2de; --focus: #2f6fd1; --font-display: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif; --font-body: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif; --font-mono: 'Be Vietnam Pro', 'Segoe UI', Roboto, Arial, sans-serif; --radius-xl: 24px; --radius: 18px; --radius-sm: 14px; --radius-xs: 12px; --shadow: 0 1px 2px rgba(20, 20, 20, .05), 0 10px 28px rgba(20, 20, 20, .08); }
-.nrow:focus-visible, .person:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.pill.info { background: var(--lavender); color: var(--lavender-ink); }
-.lesson .body > .pill, .sheet .lesson .pill { align-self: flex-start; }
-.lesson .body > .spread { flex-wrap: wrap; row-gap: 6px; }
-.lesson.is-overdue .when { outline: 2px solid var(--bad, #b42318); outline-offset: 2px; }
-.chip.failed { outline: 3px solid var(--bad); outline-offset: 1px; }
-.lesson { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start; }
-.lesson .when { box-sizing: content-box; font-family: var(--font-mono); font-weight: 600; text-align: center; background: var(--lavender); border-radius: var(--radius-sm); padding: 9px 10px; min-width: 74px; line-height: 1.25; color: var(--lavender-ink); font-size: .86rem; }
-.lesson .when .d { display: block; font: 600 .72rem/1.2 var(--font-body); color: var(--lavender-ink); }
-.lesson .when b { display: block; font-size: 1.12rem; color: var(--ink); letter-spacing: -.01em; }
-.lesson .body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.list-divider { border: 0; border-top: 1px solid var(--line); margin: 0; }
-.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.kpi { background: var(--surface); border: 0; border-radius: var(--radius); padding: 12px 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; box-shadow: var(--shadow); }
-.kpi b { font: 700 1.45rem/1 var(--font-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.kpi span { font-size: .76rem; color: var(--ink-2); line-height: 1.25; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
-.kpi.warn { background: var(--butter); }
-.kpi.warn b { color: var(--warn); }
-.kpi.bad { background: var(--blush); }
-.kpi.bad b { color: var(--bad); }
-a.kpi { color: inherit; text-decoration: none; }
-button.kpi { appearance: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-a.kpi:hover, button.kpi:hover { box-shadow: var(--shadow), inset 0 0 0 1.5px var(--line-strong); }
-.kpi:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-@media (max-width: 600px) {
-  body .kpis { display: flex; overflow-x: auto; scrollbar-width: none; gap: 8px; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; padding-block: 14px; margin-block: -14px; }
-  body .kpis::-webkit-scrollbar { display: none; }
-  body .kpis .kpi { flex: 0 0 38%; }
-}
-.feedbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.feedbar .grow { flex: 1 1 auto; }
-.feedbar .seg + .seg { margin-left: 4px; padding-left: 10px; border-left: 1px solid var(--line-strong); border-radius: 0; }
-.seg button b { font: 700 .7rem/1 var(--font-body); background: var(--lavender); color: var(--lavender-ink); border-radius: 999px; padding: 3px 7px; }
-.seg button.on b { background: var(--lavender-strong); color: #ffffff; }
-.feed { display: flex; flex-direction: column; gap: 6px; }
-.card.flush.feed { background: var(--surface-3); padding: 8px; border-radius: var(--radius-xl); overflow: visible; }
-.fgroup { background: transparent; color: var(--muted); font: 600 .78rem/1 var(--font-body); padding: 10px 8px 4px; border: 0; }
-.nrow { appearance: none; border: 0; background: var(--surface); color: inherit; text-align: left; width: 100%; padding: 11px 14px; border-radius: var(--radius-sm); display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: start; cursor: pointer; font: inherit; transition: box-shadow .12s; }
-.nrow:hover { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
-.nrow .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--line-strong); }
-.nrow.lv-bad .dot { background: var(--bad); }
-.nrow.lv-warn .dot { background: var(--gold); }
-.nrow.lv-info .dot { background: var(--lavender-strong); }
-.nrow .ntext { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.nrow .nmsg { font-size: .9rem; color: var(--ink-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.nrow .nmeta { font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nrow time { font: 500 .76rem/1.6 var(--font-mono); color: var(--muted); white-space: nowrap; }
-.nrow.unread .nmsg { color: var(--ink); font-weight: 600; }
-.nrow.read { background: color-mix(in srgb, var(--surface) 55%, transparent); }
-.nrow.read .nmsg { color: var(--muted); }
-.person { appearance: none; border: 0; background: transparent; color: inherit; text-align: left; width: 100%; padding: 12px 16px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; font: inherit; min-width: 0; border-top: 1px solid var(--line); }
-.person:first-child { border-top: 0; }
-.card.flush:has(> .person) { background: var(--surface-3); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-.card.flush:has(> .person) .person { background: var(--surface); border: 0; border-radius: var(--radius-sm); }
-.card.flush:has(> .person) .person:hover { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
-.person:hover { background: var(--surface-2); }
-.person small { overflow-wrap: anywhere; }
-.admin select { width: auto; }
-.log { display: flex; flex-direction: column; max-height: 62vh; overflow: auto; font-size: .84rem; overflow-wrap: anywhere; }
-.feed.log { max-height: none; overflow: visible; }
-.nrow.lrow .dot { background: var(--brand); }
-.nrow.lrow.sys .dot { background: var(--line-strong); }
-.nrow.lrow .nmsg { -webkit-line-clamp: 1; }
-.nrow.lrow .nmeta { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-dl.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: .86rem; }
-dl.kv dt { color: var(--muted); }
-dl.kv dd { margin: 0; overflow-wrap: anywhere; }
-pre.logdetail { margin: 0; max-height: 40vh; overflow: auto; background: var(--surface-2); border: 0; border-radius: var(--radius-sm); padding: 12px 14px; font: 500 .8rem/1.55 var(--font-body); font-variant-numeric: tabular-nums; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
-.logline { border-top: 1px solid var(--line); padding: 8px 14px; }
-.logline:first-child { border-top: 0; }
-.sheet .log .logline, .sheet .log > div { padding: 6px 0; }
-@media (min-width: 900px) {
-  .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
-  .kpi { padding: 14px 16px; gap: 6px; }
-  .kpi b { font-size: 1.75rem; }
-  .nrow { grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; padding: 12px 16px; }
-  .nrow .dot { margin-top: 0; }
-  .nrow .ntext { flex-direction: row; align-items: baseline; gap: 12px; }
-  .nrow .nmsg { -webkit-line-clamp: 1; flex: 1 1 auto; }
-  .nrow .nmeta { flex: 0 1 34%; text-align: right; }
-}
-@media (max-width: 420px) {
-  .feedbar { gap: 6px; }
-  .feedbar .seg { flex-wrap: wrap; overflow: visible; }
-  .feedbar .seg + .seg { margin-left: 0; padding-left: 0; border-left: 0; }
-}
-@media (max-width: 360px) {
-  .kpi b { font-size: 1.25rem; }
-}
-body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button, .admin .chip[data-tskey], .admin .chip[data-date] { min-height: 44px; }
-body[data-page=admin] .brand { min-height: 44px; }
-.admin .seg button { min-width: 44px; justify-content: center; }
-.admin .legend .chip { min-height: 30px; }
-.admin .pill.gold { color: #5c4400; }
-body[data-page=admin] .sheet .consequences { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; }
-body[data-page=admin] .sheet .btn-danger { border-width: 1.5px; }
-body[data-page=admin] .tab:focus-visible, .admin .col:focus-visible, .admin .nmark:focus-visible, .admin .tl-open:focus-visible, .admin .bk:focus-visible, .admin summary:focus-visible, .admin .notice-card:focus-visible, .admin .kpi:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.admin .empty { text-align: center; color: var(--muted); padding: 22px 16px; }
-.admin h4 { margin: 0; font-size: .95rem; font-weight: 700; letter-spacing: -.005em; }
-.admin input[type=date] { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: 400 1rem/1.3 var(--font-body); background: var(--surface); color: var(--ink); }
-.admin .section-head h2 { font-size: 1.32rem; }
-body[data-page=admin] main.admin { padding-top: 16px; }
-.admin .tasks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.admin .task { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; border-left: 5px solid var(--line-strong); overflow-wrap: anywhere; }
-.admin .task.bad { border-left-color: var(--bad); }
-.admin .task.warn { border-left-color: #b07800; }
-.admin .task .row { margin-top: 4px; }
-.admin .notice-card { appearance: none; border: 0; border-radius: var(--radius); background: var(--butter); color: var(--ink); font: 600 .9rem/1.4 var(--font-body); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; text-align: left; min-height: 48px; }
-.admin .notice-card.bad { background: var(--blush); }
-.admin .timeline { list-style: none; margin: 0; padding: 6px 12px 6px 8px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); }
-.admin .timeline li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; position: relative; padding: 8px 0; }
-.admin .timeline .t { font-weight: 700; font-size: .95rem; padding-top: 11px; text-align: right; }
-.admin .timeline .what { border-left: 3px solid var(--line-strong); padding-left: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.admin .timeline li.p-live .what { border-left-color: var(--lavender-strong); }
-.admin .timeline li.p-done .what { border-left-color: var(--ok); }
-.admin .timeline li.p-waiting .what { border-left-color: #b07800; }
-.admin .timeline li.p-overdue .what { border-left-color: var(--bad); }
-.admin .tl-open { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 6px 0; min-height: 44px; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
-.admin .tl-open small { display: block; }
-.admin .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.admin .fig { background: var(--surface-2); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.admin .fig b { font: 700 1.35rem/1.15 var(--font-display); letter-spacing: -.02em; overflow-wrap: anywhere; }
-.admin .fig span { font-size: .78rem; color: var(--ink-2); line-height: 1.3; }
-.admin .fig.warn { background: var(--butter); }
-.admin .g-done { background: #2e8b57; }
-.admin .g-booked { background: #5b4ed6; }
-.admin .g-waiting { background: #c98500; }
-.admin .g-issue { background: #c2362b; }
-.admin .g-cancelled { background: #8c8c85; }
-.admin .chart-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--ink-2); }
-.admin .chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.admin .chart-legend i { width: 10px; height: 10px; border-radius: 3px; }
-.admin .chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; align-items: stretch; }
-.admin .chart.d14 { overflow-x: auto; grid-auto-columns: minmax(44px, 1fr); padding-bottom: 4px; }
-.admin .col { appearance: none; border: 0; background: transparent; color: var(--ink); padding: 6px 0 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; border-radius: var(--radius-xs); min-width: 0; font: 500 .72rem/1.25 var(--font-body); }
-.admin .col:hover { background: var(--surface-2); }
-.admin .col.today { background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.admin .col .n { font-weight: 700; font-size: .82rem; }
-.admin .col .bar { height: 140px; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; border-bottom: 1px solid var(--line-strong); }
-.admin .col .bar i { display: block; width: min(24px, 70%); flex: 0 1 auto; min-height: 3px; }
-.admin .col .bar i:first-child { border-radius: 4px 4px 0 0; }
-.admin .col .x { text-align: center; color: var(--muted); }
-.admin .col.today .x { color: var(--ink); font-weight: 700; }
-.admin .chart-read { font-size: .88rem; color: var(--ink-2); background: var(--surface-2); border-radius: var(--radius-xs); padding: 10px 12px; }
-.admin .chart-table summary, .admin .more-filters > summary { cursor: pointer; font-weight: 600; font-size: .86rem; min-height: 44px; display: flex; align-items: center; gap: 8px; }
-.admin .chart-table summary::before, .admin .more-filters > summary::before { content: '▸'; }
-.admin .chart-table[open] summary::before, .admin .more-filters[open] > summary::before { content: '▾'; }
-.admin .table-wrap { overflow-x: auto; }
-.admin table { border-collapse: collapse; width: 100%; font-size: .8rem; }
-.admin th, .admin td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: right; }
-.admin th:first-child { text-align: left; white-space: nowrap; }
-.admin thead th { color: var(--muted); font-weight: 600; vertical-align: bottom; }
-.admin #nf-q { max-width: none; }
-.admin .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end; padding-top: 6px; }
-.admin .filters select { width: 100%; min-width: 0; }
-.admin .filters label { min-width: 0; }
-.admin .filters .btn { grid-column: 1 / -1; justify-self: start; }
-.admin .fgroup { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 4px 2px 8px; }
-.admin .nwrap { display: flex; align-items: stretch; gap: 6px; }
-.admin .nwrap .nrow { flex: 1 1 auto; min-width: 0; min-height: 44px; }
-.admin .nrow.unread { box-shadow: inset 4px 0 0 var(--brand); }
-.admin .nrow.unread:hover { box-shadow: inset 4px 0 0 var(--brand), inset 0 0 0 1.5px var(--line-strong); }
-.admin .nrow.read { background: transparent; }
-.admin .nrow.read .nmsg { color: var(--ink-2); font-weight: 400; }
-.admin .nrow .nmeta { color: #55554f; }
-.admin .nrow time, .admin .fgroup { color: #55554f; }
-.admin .nrow .lvl { font-weight: 600; }
-.admin .nrow.lv-bad .lvl { color: var(--bad); }
-.admin .nrow.lv-warn .lvl { color: #7a5200; }
-.admin .nmark { appearance: none; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: var(--radius-sm); min-width: 44px; font: 700 1rem/1 var(--font-body); cursor: pointer; flex: none; }
-.admin .nmark:hover { background: var(--brand); color: var(--brand-ink); }
-.admin label.field.inline { flex-direction: row; align-items: center; gap: 10px; }
-.admin label.field.inline select { min-width: 130px; }
-.admin .hbars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.admin .hbars li { display: grid; grid-template-columns: minmax(70px, 30%) minmax(0, 1fr) 36px; gap: 10px; align-items: center; font-size: .86rem; }
-.admin .hbars .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin .hbars .track { height: 14px; display: block; border-left: 1px solid var(--line-strong); }
-.admin .hbars .track i { display: block; height: 100%; background: #5b4ed6; border-radius: 0 4px 4px 0; }
-.admin .hbars b { text-align: right; }
-.admin .tutor-pay { padding: 0; }
-.admin .tutor-pay > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; border-radius: var(--radius-xl); }
-.admin .tutor-pay > summary::-webkit-details-marker { display: none; }
-.admin .tutor-pay > summary::after { content: '▸'; color: var(--muted); }
-.admin .tutor-pay[open] > summary::after { content: '▾'; }
-.admin .tutor-pay .who-pay { flex: 1 1 140px; display: flex; flex-direction: column; min-width: 0; }
-.admin .tutor-pay .sum { display: flex; flex-direction: column; align-items: flex-end; }
-.admin .tutor-pay > .counts, .admin .tutor-pay > .empty, .admin .tutor-pay > .plines { margin: 0 18px 16px; }
-.admin .tutor-pay .counts { font-size: .84rem; color: var(--ink-2); }
-.admin .plines { list-style: none; padding: 0; display: flex; flex-direction: column; }
-.admin ul.plines.card { padding: 6px 18px; margin: 0; }
-.admin .pline { border-top: 1px solid var(--line); padding: 10px 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
-.admin .pline:first-child { border-top: 0; }
-.admin .pline .why { font-size: .88rem; color: var(--ink-2); }
-.admin .bk { appearance: none; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 0 14px; min-height: 44px; font: 700 .86rem/1 var(--font-body); cursor: pointer; }
-.admin .ov-grid { display: flex; flex-direction: column; gap: 20px; }
-@media (min-width: 600px) {
-  .admin .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (min-width: 900px) {
-  .admin .ov-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-  .admin .filters { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
-  .admin .filters .btn { grid-column: auto; }
-  .admin .more-filters > summary { display: none; }
-  .admin .nrow .nmsg { -webkit-line-clamp: 2; }
-  .admin .nrow .ntext { flex-direction: column; gap: 2px; }
-  .admin .nrow .nmeta { text-align: left; flex: none; }
-  .admin .col .bar { height: 180px; }
-  .admin .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-}
-@media (max-width: 600px) {
-  body[data-page=admin] .tab { padding-inline: 0; font-size: .64rem; letter-spacing: -.02em; min-width: 0; }
-  body[data-page=admin] .tab .ic ~ span .count { left: calc(50% + 6px); }
-  .admin .chart { gap: 2px; }
-}
-/* <<< admin cũ */
 </style>
 
 </head>
@@ -2215,15 +1998,198 @@ body[data-page=admin] main.admin { padding-top: 16px; }
 })();
 </script>
 
-  <script>
+  <style>
+/* Riêng trang quản trị (luật 63: gắn .admin hoặc body[data-page=admin]); màu, thành phần chung ở Styles.html. */
+.admin small { display: block; font-size: 12.5px; }
+.admin .ptile small { display: flex; font-size: 11.5px; }
+.admin .pill, .admin .prio { flex: none; }
+.admin .ids, body[data-page=admin] .sheet .ids { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.admin .greet .pt, .admin h2.pt { font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+.admin .pad, .admin .flush > .empty, .admin .flush > .btn-text { padding: 10px 20px; }
+.admin .list > li { list-style: none; }
+.admin ul.list, .admin ol.list { margin: 0; padding: 0; }
+.admin .acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s2); margin-left: auto; }
+body[data-page=admin] .ov-reload { order: -1; }
+body[data-page=admin] .ov-reload span, body[data-page=admin] .topbar .who { display: none; }
+body[data-page=admin] .who .av { width: 40px; height: 40px; }
+body[data-page=admin] .who small { font-weight: 400; font-size: 11.5px; }
+body[data-page=admin] .who b { display: block; line-height: 1.2; }
+/* Tổng quan */
+.admin .kpis { display: flex; flex-direction: column; gap: var(--s4); }
+.admin .ov-hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; }
+.admin .ov-hero .lead { grid-column: 1 / -1; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); padding: 18px 20px; background: var(--yellow); border-bottom: var(--edge); }
+.admin .lead .eyebrow { color: var(--ink); }
+.admin .lead h3 { font-size: 24px; font-weight: 800; max-width: 15ch; }
+.admin .lead .thai { position: absolute; right: 14px; top: 6px; font: 700 68px/1 var(--thai); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.admin .kpi { appearance: none; min-width: 0; border: 0; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.admin .kpi .num { display: block; font-size: 34px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.admin .kpi .lb { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; }
+.admin .kpi.q { display: flex; flex-direction: column; justify-content: center; gap: var(--s2); padding: 14px 10px; background: none; }
+.admin .kpi.q + .kpi.q { border-left: var(--edge); }
+.admin .kpi .top { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
+.admin .kpi.q .tile-ic { display: none; }
+.admin .kpi .go { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--jade); }
+.admin .ov-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.admin .kpi.stat { flex-direction: row; align-items: center; padding: 14px; border: 1px solid var(--line); }
+.admin .kpi.stat .lb { font-weight: 600; color: var(--muted); }
+.admin .ov-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: stretch; }
+.admin .card-head { flex-wrap: wrap; }
+.admin .card-head .row { flex-wrap: nowrap; }
+.admin .flush > .card-head h3, .admin .card > .card-head h3 { display: flex; align-items: center; gap: var(--s2); font-size: 19px; font-weight: 800; }
+.admin .task { flex-wrap: wrap; align-items: flex-start; }
+.admin .task.bad { box-shadow: inset 4px 0 0 var(--bad); }
+.admin .task.warn { box-shadow: inset 4px 0 0 var(--c-waiting); }
+.admin .task .grow { flex: 1 1 180px; }
+.admin .task h4 { display: inline; margin: 0 var(--s2) 0 0; font-size: 15px; }
+.admin .task p { overflow-wrap: anywhere; }
+.admin .notice-card { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 48px; padding: 12px 20px; border: 0; border-top: 1px solid var(--line); background: var(--warn-soft); color: var(--warn); font: 700 13px/1.4 var(--font); text-align: left; cursor: pointer; }
+.admin .notice-card.bad { background: var(--bad-soft); color: var(--bad); }
+.admin .timeline .item { flex-wrap: wrap; gap: var(--s2) var(--s3); padding-block: 10px; }
+.admin .timeline .t { width: 42px; font-weight: 800; }
+.admin .timeline .grow { flex: 1 1 130px; }
+.admin .timeline .pill, .admin .timeline .btn { margin-left: auto; }
+.admin .timeline .pill + .btn { margin-left: 0; }
+.admin .avpair { display: flex; flex: none; }
+.admin .avpair .av + .av { margin-left: -8px; }
+.admin .tl-open { display: block; min-height: 32px; padding: 0; border: 0; background: none; color: var(--ink); font: 700 14.5px var(--font); text-align: left; cursor: pointer; }
+.admin .legend i { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; border: 1.5px solid var(--ink); }
+.admin .g-done { background: var(--c-done); }
+.admin .g-booked { background: var(--c-booked); }
+.admin .g-waiting { background: var(--c-waiting); }
+.admin .g-issue { background: var(--c-issue); }
+.admin .g-cancelled { background: var(--c-cancelled); }
+.admin .chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin-top: auto; }
+.admin .chart.d14 { overflow-x: auto; grid-auto-columns: minmax(44px, 1fr); }
+.admin .col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 8px 0; border: 2px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink); cursor: pointer; font-family: var(--font); }
+.admin .col.today { background: var(--yellow-100); border-color: var(--ink); }
+.admin .col .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; width: 100%; height: 200px; }
+.admin .col .n { font-size: 14px; font-weight: 800; }
+.admin .col .bar i { width: min(34px, 80%); flex: 0 1 auto; min-height: 6px; border: 1.5px solid var(--ink); border-radius: 6px; }
+.admin .col .x { font-size: 11.5px; font-weight: 700; line-height: 1.3; text-align: center; color: var(--muted); }
+.admin .col.today .x { color: var(--ink); }
+.admin .chart-read { padding: 10px 12px; font-size: 13px; background: var(--surface-2); border-radius: var(--r-xs); }
+.admin summary { cursor: pointer; }
+.admin .chart-table summary, .admin .more-filters summary { display: flex; align-items: center; gap: var(--s2); min-height: 44px; font-weight: 700; font-size: 13px; list-style: none; }
+.admin .chart-table th, .admin .chart-table td { padding: 6px 8px; text-align: right; }
+.admin .chart-table th:first-child { text-align: left; white-space: nowrap; }
+.admin .pay { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 14px 16px; border-radius: var(--r-sm); background: var(--ink); color: #fff; }
+.admin .pay small { color: #E9E2CF; font-weight: 600; }
+.admin .pay b { display: block; font-size: 26px; font-weight: 800; color: var(--yellow); overflow-wrap: anywhere; }
+.admin .pay .tile-ic { background: var(--yellow); }
+.admin #ov-month .fig:not(.pay) { display: grid; grid-template-columns: 24px 48px minmax(0, 1fr); align-items: center; gap: 10px; padding: 11px 14px; border-radius: var(--r-sm); background: var(--surface-2); }
+.admin #ov-month .fig b { font-size: 21px; font-weight: 800; }
+.admin #ov-month .fig span { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+/* Thông báo, nhật ký */
+.admin .feedbar, .admin .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.admin .seg button b { min-width: 20px; padding: 0 6px; border-radius: var(--r-pill); background: var(--yellow-100); color: var(--ink); font: 800 11px/20px var(--font); }
+.admin .search input { max-width: none; }
+.admin .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); align-items: end; }
+.admin .filters select, .admin .filters input { width: 100%; min-width: 0; }
+.admin .filters .btn { grid-column: 1 / -1; justify-self: start; }
+.admin .feed { display: flex; flex-direction: column; }
+.admin .fgroup { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); min-height: 40px; padding: 6px 16px; background: var(--surface-2); font-size: 12.5px; font-weight: 800; }
+.admin .nwrap { display: flex; align-items: center; }
+.admin .feed > * + * { border-top: 1px solid var(--line); }
+.admin .nrow { flex: 1 1 auto; min-width: 0; cursor: pointer; align-items: flex-start; }
+.admin .nrow.read { background: var(--surface); }
+.admin .nrow > time { flex: none; font-size: 12px; color: var(--muted); }
+.admin .nopen { display: block; max-width: 100%; min-height: 24px; padding: 0; border: 0; background: none; color: var(--ink); font: 400 13.5px/1.4 var(--font); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.admin .unread .nopen { font-weight: 700; }
+.admin .lrow .nopen b { display: inline; }
+.admin .nmeta { min-width: 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.admin .noti .meta { font-size: 12.5px; color: var(--muted); row-gap: 2px; }
+.admin .prio { font-size: 11px; font-weight: 800; padding: 1px 8px; border-radius: var(--r-pill); background: var(--off-soft); color: var(--off); }
+.admin .prio.high { background: var(--bad); color: #fff; }
+.admin .prio.normal { background: var(--info-soft); color: var(--info); }
+.admin .nmark { margin-right: 10px; }
+/* Tutor, học viên: ô và dải chữ cái ở Styles.html */
+.admin .people { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.admin .people > .search { flex: 1 1 260px; max-width: 520px; }
+.admin #people { display: contents; }
+.admin .pfilters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-left: auto; }
+.admin .seg em { margin-left: 2px; }
+.admin .jump, .admin .pranges { flex: 1 0 100%; min-width: 0; }
+.admin .pranges section:first-child .range { margin-top: var(--s2); }
+.admin .ptile { font: inherit; color: var(--ink); cursor: pointer; }
+.admin .ptile .left { display: block; font-weight: 700; color: var(--ink-2); }
+.admin .ptile .pill { margin-top: 2px; font-size: 11px; }
+/* Danh sách buổi, trang một người */
+.admin .lesson { flex-wrap: wrap; }
+.admin .lesson .grow { flex: 1 1 170px; }
+.admin .lmeta { margin-top: 4px; }
+.admin .lesson.is-overdue { box-shadow: inset 4px 0 0 var(--bad); }
+.admin .phead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s4); }
+.admin .phead .grow { display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; }
+.admin .pcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: start; }
+.admin .said, body[data-page=admin] .sheet .said { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--info-soft); color: var(--info); }
+body[data-page=admin] .sheet .said p { display: flex; gap: var(--s2); }
+body[data-page=admin] .sheet .consequences { margin: 4px 0 0; padding-left: 18px; }
+body[data-page=admin] .sheet .log { max-height: 30vh; overflow: auto; font-size: 13px; overflow-wrap: anywhere; }
+body[data-page=admin] .sheet .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 13px; }
+body[data-page=admin] .sheet .kv dt { color: var(--muted); }
+body[data-page=admin] .sheet .kv dd { margin: 0; overflow-wrap: anywhere; }
+body[data-page=admin] .sheet .logdetail { max-height: 40vh; overflow: auto; margin: 0; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface-2); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+body[data-page=admin] .sheet > p a.btn, body[data-page=admin] .sheet > .btn { flex: none; }
+body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button, .admin .chip { min-height: 44px; }
+.admin a.bk, body[data-page=admin] .sheet a.bk { padding: 9px 0; margin: -9px 0; }
+/* Báo cáo */
+.admin .field.inline { flex-direction: row; align-items: center; gap: var(--s2); }
+.admin .field.inline select { width: auto; min-width: 130px; }
+.admin .figs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+.admin .figs b { font-size: 24px; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.admin .export { align-items: flex-start; }
+.admin .hbars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.admin .hbars li { display: grid; grid-template-columns: minmax(70px, 30%) minmax(0, 1fr) 36px; gap: 10px; align-items: center; font-size: 13px; }
+.admin .hbars .name { overflow-wrap: anywhere; line-height: 1.3; }
+.admin .hbars .track i { display: block; height: 14px; background: var(--c-done); border: 1.5px solid var(--ink); border-radius: 0 6px 6px 0; }
+.admin .hbars b { text-align: right; }
+.admin .tutor-pay { padding: 0; }
+.admin .tutor-pay > summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: 14px 18px; list-style: none; }
+.admin .tutor-pay[open] > summary > .ic { transform: rotate(180deg); }
+.admin .who-pay { flex: 1 1 140px; min-width: 0; }
+.admin .why { font-size: 13px; color: var(--ink-2); }
+.admin .sum { text-align: right; }
+.admin .counts, .admin .tutor-pay > .plines { margin: 0 18px 14px; font-size: 13px; }
+.admin .plines { list-style: none; padding: 0; }
+.admin ul.plines.card { margin: 0; padding: 6px 18px; }
+.admin .pline { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; overflow-wrap: anywhere; }
+.admin .pline + .pline { border-top: 1px solid var(--line); }
+@media (max-width: 599px) {
+  .admin .ov-hero .go { font-size: 11.5px; }
+  body[data-page=admin] .tab { padding-inline: 0; font-size: 10.5px; letter-spacing: -.02em; }
+  body[data-page=admin] .tab .long { display: none; }
+  .admin .task .acts { flex-basis: 100%; }
+  .admin .ptile .pill { padding-inline: 6px; }
+  .admin .ptile:not(.off) .pill .ic { display: none; }
+  .admin .seg { flex-wrap: wrap; overflow: visible; border-radius: var(--r-lg); }
+  .admin .figs .stat { flex-direction: row; align-items: center; }
+}
+@media (min-width: 600px) {
+  body[data-page=admin] .tab .short { display: none; }
+  .admin .filters { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+  .admin .filters .btn { grid-column: auto; }
+  .admin .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin .kpi.q { padding: 18px 20px; }
+  .admin .kpi.q .tile-ic { display: inline-flex; }
+}
+@media (min-width: 900px) {
+  body[data-page=admin] .topbar .who { display: flex; max-width: 24ch; }
+  body[data-page=admin] .ov-reload span { display: inline; }
+  .admin .ov-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .admin .more-filters > summary { display: none; }
+}
+@media (min-width: 1100px) {
+  .admin .ov-hero { grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); }
+  .admin .ov-hero .lead { grid-column: auto; border-bottom: 0; border-right: var(--edge); }
+  .admin .ov-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+  .admin .pcols { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+</style>
+<script>
 /**
- * Admin.html · Giao diện admin (chunk 5E): tổng quan, thông báo, báo cáo, tutor, học viên, đặt thay, huỷ, nhật ký.
- * Chunk 5H: thông báo gọn, mỗi thông báo một dòng (chấm màu theo mức, nội dung, giờ), gom theo ngày; bộ lọc là nút phân đoạn.
- * Chunk 5I: song ngữ (chữ ad.* trong tab CONTENT, nút VI | EN như cổng học viên, tutor); nhật ký mỗi dòng một dòng xem trước, bấm mở
- *   đọc đủ; đổi ngôn ngữ vẽ lại bằng dữ liệu đã có (không gọi lại máy chủ).
- * 8.1.11: trang đầu Tổng quan (việc cần xử lý theo độ gấp, buổi hôm nay, biểu đồ, số tháng); tab Thông báo giữ mọi thông báo (lọc,
- *   tìm, tải thêm tới hết, đánh dấu đã đọc theo dòng, theo ngày); xử lý việc ngay trên trang qua hộp xác nhận (AdminWeb.gs chạy đúng
- *   đường của dropdown Sheets); tab Báo cáo (bảng lương theo tutor). Lần mở trang chỉ gọi apiAdminHome; biểu đồ tải sau khung.
+ * Admin.html · Trang quản trị: Tổng quan, Thông báo, Báo cáo, Tutor, Học viên, Nhật ký, trang một người, đặt thay. Song ngữ (chữ ad.*
+ * đến cùng apiAdminHome; đổi VI | EN vẽ lại bằng dữ liệu đã có). Việc làm trên trang đi qua đúng đường dropdown của Sheets
+ * (AdminWeb.gs). Lần mở trang chỉ gọi apiAdminHome; biểu đồ tải sau khung. 8.2.0: lớp giao diện chung, ô người theo dải chữ cái.
  */
 (function () {
   var T = window.T;
@@ -2233,26 +2199,28 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   function noFilter() { return { unread: false, level: '', event: '', from: '', to: '', personId: '', text: '' }; }
   // view: trang con đang mở trong khung (người, danh sách buổi, đặt thay), giữ dữ liệu để đổi ngôn ngữ không gọi lại máy chủ.
   var st = { tab: 'overview', home: null, people: null, filter: noFilter(), search: '', feed: null, log: null, logQ: { text: '', who: '' }, view: null,
-    feedSeq: 0, feedLoading: false, logSeq: 0, logLoading: false, range: 7, stats: {}, taskAll: false, report: null, month: '', open: {}, acting: false };
+    feedSeq: 0, feedLoading: false, logSeq: 0, logLoading: false, range: 7, stats: {}, taskAll: false, report: null, month: '', open: {}, acting: false, exports: {}, cols: 0,
+    pf: { tutors: { state: 'all', flag: false }, students: { state: 'all', flag: false } } };
 
-  /** Trang không tải được: câu báo theo ngôn ngữ đang chọn (máy chủ gửi cả hai thứ tiếng) và nút Thử lại (soát 5I B7). */
+  /** Trang không tải được: câu báo theo ngôn ngữ đang chọn (máy chủ gửi cả hai thứ tiếng) và nút Thử lại. */
   function drawErr(root) {
-    // Vòng 2 N3: chữ ad.* chưa có khi trang chưa tải được: dùng chữ chung a.* (có sẵn trong trang), dựng lại câu báo theo ngôn ngữ mỗi lần vẽ.
+    // chữ ad.* chưa có khi trang chưa tải được: dùng chữ chung a.* (có sẵn trong trang), dựng lại câu báo theo ngôn ngữ mỗi lần vẽ.
     var e = st.err, msg = e.reason === 'NETWORK' ? T.t('a.network_error') : (e.msg ? T.m(e) : e.reason === 'SERVER_ERROR' ? T.t('a.no_response') : e.message);
     root.innerHTML = T.topbar() + '<main class="stack-lg admin">' + alertBad(msg) + '<button class="btn btn-primary" type="button" id="retry">' + T.esc(T.t('a.retry')) + '</button></main>';
     T.$('#retry', root).onclick = function () { T.views.admin.render(root, {}); };
   }
   function sameQ(a, b) { return !!a && !!b && ['unread', 'level', 'event', 'from', 'to', 'personId', 'text'].every(function (k) { return String(a[k] || '') === String(b[k] || ''); }); }
   function alertBad(msg) { return '<div class="alert bad" role="alert">' + T.esc(msg) + '</div>'; }
-  function empty(msg) { return '<div class="panel empty">' + T.esc(msg) + '</div>'; }
   /** Lỗi khi tải một phần của trang: câu báo và nút Thử lại ngay tại chỗ. */
   function retryBox(box, msg, again) {
-    box.innerHTML = '<div class="stack">' + alertBad(msg) + '<button class="btn btn-ghost btn-sm" type="button" data-retry>' + T.esc(T.t('a.retry')) + '</button></div>';
+    box.innerHTML = '<div class="stack">' + alertBad(msg) + '<button class="btn btn-line btn-sm" type="button" data-retry>' + T.esc(T.t('a.retry')) + '</button></div>';
     T.$('[data-retry]', box).onclick = again;
   }
-  function extLink(url, label, cls) { var u = T.safeUrl(url); return u ? '<a class="btn ' + (cls || 'btn-ghost') + ' btn-sm" href="' + T.esc(u) + '" target="_blank" rel="noopener">' + T.esc(label) + ' ↗</a>' : ''; }
+  function extLink(url, label, cls) { var u = T.safeUrl(url); return u ? '<a class="btn ' + (cls || 'btn-line') + ' btn-sm" href="' + T.esc(u) + '" target="_blank" rel="noopener">' + T.esc(label) + ' ↗</a>' : ''; }
 
   T.views.admin = {
+    letterRanges: letterRanges,
+    sortLetter: sortLetter,
     render: function (root, opts) {
       opts = opts || {};
       if (opts.tab) st.tab = opts.tab;
@@ -2295,10 +2263,23 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     if (m && has('ad.act.' + m[1] + '_')) return L('act.' + m[1] + '_', { x: m[1] === 'PACKAGE' ? pkgStatus(m[2]) : (has('ad.maint.' + m[2]) ? L('maint.' + m[2]) : m[2]) });
     return a;
   }
-  /** Màu nhãn trạng thái buổi, cùng hệ với cổng học viên: xác nhận xanh, huỷ đỏ, chờ tutor tím (thiết kế 20/10). */
-  // Chunk 5J: buổi quá hạn chọn kết quả tô đỏ, nhãn "Quá hạn xác nhận".
-  function statusCls(b) { return b.overdue ? ' bad' : b.awaiting ? ' gold' : b.status === 'CONFIRMED' ? ' ok' : /^CANCELLED/.test(String(b.status || '')) || b.status === 'NOT_COMPLETED' ? ' bad' : ''; }
-  function statusLabel(b) { return b.overdue ? L('st.overdue') : b.awaiting ? L('st.awaiting') : has('ad.st.' + b.status) ? L('st.' + b.status) : b.status; }
+  /** Nhãn trạng thái buổi: đang xem xét, hết hạn chọn kết quả, quá hạn, chờ tutor, rồi mới tới status. */
+  var TONES = { CONFIRMED: ['info', 'clock'], COMPLETED: ['ok', 'okc'], PENDING_REASSIGN: ['warn', 'refresh'], STUDENT_ABSENT: ['bad', 'userx'], TUTOR_ABSENT: ['bad', 'wifi'],
+    TECH_ISSUE: ['bad', 'wifi'], NOT_COMPLETED: ['bad', 'warn'], DISPUTED: ['info', 'flag'], AUTO_DONE: ['warn', 'alarm'] };
+  function statusPill(b) {
+    var code = b.disputed ? 'DISPUTED' : b.autoDone ? 'AUTO_DONE' : b.status;
+    if (!b.disputed && b.overdue) return T.pill('bad', L('st.overdue'), 'alarm');
+    if (!b.disputed && b.awaiting) return T.pill('warn', L('st.awaiting'), 'hourglass');
+    var x = TONES[code] || ['muted', 'xc'];
+    return T.pill(x[0], has('ad.st.' + code) ? L('st.' + code) : code, x[1]);
+  }
+  /** Điều học viên, tutor đã ghi (buổi có học viên báo): hai dòng trong hộp chi tiết và hộp xử lý. */
+  function saidBox(student, tutor, at) {
+    if (!student) return '';
+    var say = function (c) { return has('ad.said.' + (c || 'none')) ? L('said.' + (c || 'none')) : c; };
+    return '<div class="said"><b>' + T.esc(L('said_title')) + '</b><p>' + T.icon('cap', 'ic-sm') + '<span>' + T.esc(L('said_student', { x: say(student) }) + (at ? ' · ' + at : '')) + '</span></p>' +
+      '<p>' + T.icon('users', 'ic-sm') + '<span>' + T.esc(L('said_tutor', { x: say(tutor) })) + '</span></p></div>';
+  }
   function pkgStatus(s) { return has('ad.pkg.' + s) ? L('pkg.' + s) : s; }
   function userStatus(s) { return has('ad.us.' + s) ? L('us.' + s) : s; }
   function pkgName(p) { return T.pkgName(p); }
@@ -2328,46 +2309,89 @@ body[data-page=admin] main.admin { padding-top: 16px; }
 
   // ── Khung trang: thanh tab và thân ──
   /**
-   * Ô số liệu (đầu tab Tổng quan). Mọi ô bấm được: ô có link mở đúng tab Sheets (đăng ký chờ duyệt, tutor xin huỷ); ô khác
-   * lọc thông báo hoặc mở danh sách buổi ngay trên trang. Link Sheets chưa có (hiếm): bấm hiện câu hướng dẫn.
+   * Một ô số liệu của Tổng quan (cả ba ô trong khung lớn và bốn thẻ dưới). Có href: mở đúng tab Sheets; không thì làm việc ngay
+   * trên trang (act). Link Sheets chưa có (hiếm): bấm hiện câu hướng dẫn.
    */
-  function kpi(id, n, kind, act, href) {
-    var cls = 'kpi' + (n && kind ? ' ' + kind : ''), url = href ? T.safeUrl(href) : '';
-    var inner = '<b class="mono">' + n + '</b><span>' + T.esc(L('kpi.' + id)) + (url ? '\u00a0↗' : '\u00a0›') + '</span>';
+  function kpi(id, n, o) {
+    var url = o.href ? T.safeUrl(o.href) : '';
+    var label = '<span class="lb">' + T.esc(o.label || L('kpi.' + id)) + '</span>';
+    var inner = o.stat ? '<span class="tile-ic ' + o.tone + '">' + T.icon(o.icon) + '</span><span class="grow"><b class="num">' + T.esc(n) + '</b>' + label + '</span>'
+      : '<span class="top"><b class="num">' + T.esc(n) + '</b><span class="tile-ic ' + o.tone + '">' + T.icon(o.icon) + '</span></span>' + label +
+        (o.go ? '<span class="go">' + T.esc(o.go) + T.icon(url ? 'ext' : 'right', 'ic-sm') + '</span>' : '');
+    var cls = 'kpi ' + (o.stat ? 'card stat' : 'q');
     if (url) return '<a class="' + cls + '" href="' + T.esc(url) + '" target="_blank" rel="noopener" data-kpi-link="' + id + '">' + inner + '</a>';
-    return '<button type="button" class="' + cls + '" data-kpi="' + (act || 'nolink:' + id) + '">' + inner + '</button>';
+    return '<button type="button" class="' + cls + '" data-kpi="' + (o.act || 'nolink:' + id) + '">' + inner + '</button>';
   }
+  function disputes() { return (st.home.tasks || []).filter(function (t) { return t.kind === 'DISPUTE'; }); }
+  function monthDone() { var s = st.stats[st.range]; return s && s.data ? s.data.month.done : '…'; }
   function kpis(u, c, l) {
-    return kpi('critical', u.CRITICAL, 'bad', 'feed:CRITICAL') + kpi('warning', u.WARNING, 'warn', 'feed:WARNING') +
-      kpi('regs', c.pendingRegistrations, 'warn', '', l.registrations || '-') + kpi('tutor_cancels', c.pendingTutorCancels, 'warn', '', l.availability || '-') +
-      kpi('today', c.lessonsToday, '', 'lessons:today') + kpi('waiting', c.waitingResult, '', 'lessons:waiting');
+    var h = st.home, total = h.taskTotal || 0, first = (h.tasks || [])[0], d = disputes();
+    var go = !first ? '' : first.kind === 'REGISTRATION' ? extLink(first.link, L('hero_first'), 'btn-dark') :
+      '<button class="btn btn-dark btn-sm" type="button" data-act="' + (first.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(first.id) + '">' + T.esc(L('hero_first')) + T.icon('arrow', 'ic-sm') + '</button>';
+    return '<section class="comic ov-hero"><div class="lead"><span class="thai" aria-hidden="true">ส</span><p class="eyebrow">' + T.esc(L('hero_eyebrow')) + '</p><h3>' + T.esc(total ? L('hero_title', { n: total }) : L('hero_none')) + '</h3>' + go + '</div>' +
+      kpi('regs', c.pendingRegistrations, { tone: '', icon: 'inbox', href: l.registrations || '-', go: L('hero_regs') }) +
+      kpi('tutor_cancels', c.pendingTutorCancels, { tone: 'warn', icon: 'cal', href: l.availability || '-', go: L('hero_cancels') }) +
+      kpi('dispute', d.length, { tone: 'info', icon: 'flag', act: d.length ? 'dispute' : 'feed:', label: L('task.DISPUTE'), go: d.length ? L('do.WAITING') : '' }) + '</section>' +
+      '<div class="ov-stats">' + kpi('today', c.lessonsToday, { stat: 1, tone: '', icon: 'cal', act: 'lessons:today' }) +
+      kpi('waiting', c.waitingResult, { stat: 1, tone: 'warn', icon: 'hourglass', act: 'lessons:waiting' }) +
+      kpi('critical', u.CRITICAL, { stat: 1, tone: 'bad', icon: 'warn', act: 'feed:CRITICAL' }) +
+      kpi('done', monthDone(), { stat: 1, tone: 'ok', icon: 'okc', act: 'report', label: L('kpi.done', { m: Number(String(todayKey()).slice(5, 7)) }) }) + '</div>';
   }
   function goFeed(root, patch) {
     st.tab = 'feed'; st.view = null; st.filter = noFilter();
     Object.keys(patch || {}).forEach(function (k) { st.filter[k] = patch[k]; });
     st.feed = null; frame(root); refreshHome(root); window.scrollTo(0, 0);
   }
+  function goReport(root, month) { st.tab = 'report'; st.view = null; st.month = month; st.report = null; frame(root); window.scrollTo(0, 0); }
   function bindKpis(root) {
-    T.$$('[data-kpi]', root).forEach(function (b) {
+    var box = T.$('.kpis', root);
+    if (!box) return;
+    T.$$('[data-kpi]', box).forEach(function (b) {
       b.onclick = function () {
         var a = b.getAttribute('data-kpi').split(':');
-        if (a[0] === 'feed') { goFeed(root, { unread: true, level: a[1] }); focusOn(root, '[data-fl="' + a[1] + '"]'); }
+        if (a[0] === 'feed') { goFeed(root, { unread: !!a[1], level: a[1] }); focusOn(root, '[data-fl="' + a[1] + '"]'); }
         else if (a[0] === 'lessons') openLessons(root, a[1]);
+        else if (a[0] === 'report') goReport(root, String(todayKey()).slice(0, 7));
+        else if (a[0] === 'dispute') openAction(root, 'booking', disputes()[0].id, function () { refreshHome(root); });
         else T.toast(L('no_sheet_link'));
       };
     });
+    bindActButtons(T.$('.lead', box) || box, root, function () { refreshHome(root); });
+  }
+  /** Tiêu đề và dòng phụ của trang đang mở: máy tính ở thanh trên, điện thoại ở đầu phần thân. */
+  var TITLES = { overview: 'tab_overview', feed: 'feed_title', report: 'report_title', tutors: 'tab_tutors', students: 'tab_students', log: 'log_title' };
+  function subText() {
+    if (st.view) return '';   // trang con (một người, danh sách buổi) không mang dòng phụ của tab
+    if (st.tab === 'overview') return T.dow(todayKey()) + ', ' + T.ddmmyyyy(todayKey()) + ' · ' + L('updated_at', { t: String(st.home.now).slice(-5) });
+    if (st.tab === 'tutors' || st.tab === 'students') return st.people ? L('people_sub', { n: st.people[st.tab].length }) + (st.tab === 'tutors' ? ' · ' + L('people_badge') : '') : '';
+    return '';
+  }
+  function setSub(root) { var v = subText(); T.$$('.topbar .title small, #tab-body .psub', root).forEach(function (el) { el.textContent = v; }); }
+  function headHtml() { return '<div class="greet"><small class="psub">' + T.esc(subText()) + '</small><h2 class="pt">' + T.esc(L(TITLES[st.tab])) + '</h2></div>'; }
+  /** Điện thoại 6 tab: nhãn dài dùng thêm chữ ngắn (CSS chọn một trong hai), để không bị cắt. */
+  function shortTabs(root) {
+    [['feed', L('tab_feed'), L('tab_feed_short')], ['log', L('tab_log'), L('tab_log_short')]].forEach(function (k) {
+      var el = T.$('.tab[data-tab="' + k[0] + '"] > span', root), s = k[1], x = k[2];
+      if (el && x !== s && !el.querySelector('.long')) el.innerHTML = '<span class="long">' + T.esc(s) + '</span><span class="short">' + T.esc(x) + '</span>' + el.innerHTML.slice(T.esc(s).length);
+    });
   }
   function frame(root, keep) {
-    var h = st.home, u = h.unread;
-    root.innerHTML = T.topbar('<span class="who">' + T.esc(h.me.name) + '</span><button class="btn btn-ghost btn-sm" type="button" id="logout">' + T.esc(L('logout')) + '</button>') +
-      '<main class="stack-lg admin"><section id="tab-body"></section></main>' +
-      '<nav class="tabbar" aria-label="' + T.esc(L('nav_aria')) + '"><div class="inner">' +
-      tabBtn('overview', L('tab_overview')) + tabBtn('feed', L('tab_feed'), u.CRITICAL + u.WARNING) + tabBtn('report', L('tab_report')) +
-      tabBtn('tutors', L('tab_tutors')) + tabBtn('students', L('tab_students')) + tabBtn('log', L('tab_log')) + '</div></nav>';
+    var h = st.home, u = h.unread, n = u.CRITICAL + u.WARNING;
+    var right = (st.tab === 'overview' ? '<button class="btn btn-line btn-sm ov-reload" type="button" id="ov-reload" aria-label="' + T.esc(L('reload')) + '">' + T.icon('refresh') + '<span>' + T.esc(L('reload')) + '</span></button>' : '') +
+      '<button class="iconbtn" type="button" id="bell" aria-label="' + T.esc(L('tab_feed') + (n ? ' (' + n + ')' : '')) + '">' + T.icon('bell') + (n ? '<span class="badge">' + (n > 99 ? '99+' : n) + '</span>' : '') + '</button>' +
+      '<span class="who">' + T.avatar({ id: h.me.id, avatarAt: h.me.avatarAt }) + '<span><b>' + T.esc(h.me.name) + '</b><small>' + T.esc(L('role_admin')) + '</small></span></span>' +
+      '<button class="iconbtn" type="button" id="logout" aria-label="' + T.esc(L('logout')) + '" title="' + T.esc(L('logout')) + '">' + T.icon('logout') + '</button>';
+    var tabs = [['overview', 'grid', L('tab_overview')], ['feed', 'bell', L('tab_feed'), n], ['report', 'chart', L('tab_report')], ['tutors', 'users', L('tab_tutors')], ['students', 'cap', L('tab_students')], ['log', 'log', L('tab_log')]]
+      .map(function (x) { return { id: x[0], icon: x[1], label: x[2], count: x[3] ? Math.min(99, x[3]) : 0 }; });
+    root.innerHTML = T.topbar(right, L(TITLES[st.tab]), subText() || ' ') + '<main class="stack-lg admin"><section id="tab-body" class="stack-lg"></section></main>' + T.nav(tabs, st.view ? '' : st.tab, L('nav_aria'));
+    shortTabs(root);
+    T.$('.tabbar .foot', root).innerHTML = extLink(h.sheetUrl, L('open_sheet'), 'btn-soft btn-block');
     T.$('#logout', root).onclick = T.logout;
-    // Vòng 2 N2: bấm tab luôn lấy dữ liệu mới (thông báo, nhật ký, người, báo cáo) và số liệu; dữ liệu đã có chỉ dùng khi đổi ngôn ngữ.
+    T.$('#bell', root).onclick = function () { goFeed(root, { unread: true }); };
+    var rl = T.$('#ov-reload', root); if (rl) rl.onclick = function () { st.stats = {}; loadStats(root); refreshHome(root); };
+    // bấm tab luôn lấy dữ liệu mới (thông báo, nhật ký, người, báo cáo) và số liệu; dữ liệu đã có chỉ dùng khi đổi ngôn ngữ.
     T.$$('.tab', root).forEach(function (b) { b.onclick = function () {
-      var t = b.getAttribute('data-tab'); st.tab = t; st.view = null;
+      var t = b.getAttribute('data-tab'); st.tab = t; st.view = null; st.search = '';
       if (t === 'feed') st.feed = null; else if (t === 'log') st.log = null; else if (t === 'report') st.report = null; else if (t !== 'overview') st.people = null;
       if (t === 'overview') st.stats = {};
       frame(root); refreshHome(root); focusOn(root, '.tab[data-tab="' + t + '"]'); window.scrollTo(0, 0);
@@ -2384,31 +2408,26 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     else if (st.tab === 'tutors' || st.tab === 'students') drawPeople(body, root);
     else drawLog(body, root);
   }
-  /** Vòng 2 N6: sau khi vẽ lại khung, trả chỗ đứng bàn phím về đúng nút vừa bấm (nút cũ đã bị thay). */
+  /** sau khi vẽ lại khung, trả chỗ đứng bàn phím về đúng nút vừa bấm (nút cũ đã bị thay). */
   function focusOn(root, sel) { try { var el = T.$(sel, root); if (el && el.focus) el.focus({ preventScroll: true }); } catch (e) { } }
-  // Biểu tượng nét mảnh cho từng tab, cùng kiểu với cổng học viên, tutor (thiết kế 19/10). Chỉ trang trí: aria-hidden.
-  function icon(d) { return '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' + d + '</svg>'; }
-  var TAB_ICONS = {
-    overview: icon('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'),
-    feed: icon('<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
-    report: icon('<path d="M4 20V4"/><path d="M4 20h16"/><path d="M9 16v-5M13.5 16V7M18 16v-7"/>'),
-    tutors: icon('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.5 0 4 1.3 4.5 4"/>'),
-    students: icon('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>'),
-    log: icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')
-  };
-  function countBadge(n) { return n ? '<span class="count">' + (n > 99 ? '99+' : n) + '</span>' : ''; }
-  function tabBtn(id, label, count) { return '<button class="tab' + (st.tab === id && !st.view ? ' on' : '') + '" type="button" data-tab="' + id + '"' + (st.tab === id && !st.view ? ' aria-current="page"' : '') + '>' + (TAB_ICONS[id] || '') + '<span>' + T.esc(label) + countBadge(count) + '</span></button>'; }
-  function backBtn(label) { return '<button class="btn btn-ghost btn-sm" type="button" id="back">← ' + T.esc(label || L('back')) + '</button>'; }
+  function countBadge(n) { return n ? '<span class="count">' + Math.min(99, n) + '</span>' : ''; }
+  function backBtn(label) { return '<button class="btn btn-line btn-sm" type="button" id="back">← ' + T.esc(label || L('back')) + '</button>'; }
   /** Quay về danh sách: tải lại số liệu (sau khi huỷ, đặt thay, đánh dấu đã đọc thì số đã đổi). */
   function backToList(root) { window.scrollTo(0, 0); T.views.admin.render(root, { tab: st.tab }); }
+  // Đổi bề rộng làm đổi số cột thì chia lại dải chữ cái.
+  window.addEventListener('resize', function () {
+    var body = st.people && !st.view && (st.tab === 'tutors' || st.tab === 'students') && T.$('#people') && T.$('#tab-body');
+    if (body && gridCols(body) !== st.cols) paintPeople(T.root());
+  });
 
-  /** Vẽ lại số trên các ô và trên tab Thông báo từ dữ liệu đang có, không vẽ lại phần thân. */
+  /** Vẽ lại số trên các ô, trên chuông và tab Thông báo từ dữ liệu đang có, không vẽ lại phần thân. */
   function paintCounts(root) {
-    var h = st.home, u = h.unread, c = h.counts, l = h.links || {}, box = T.$('.kpis', root);
+    var h = st.home, u = h.unread, c = h.counts, l = h.links || {}, box = T.$('.kpis', root), n = u.CRITICAL + u.WARNING;
     if (box) { box.innerHTML = kpis(u, c, l); bindKpis(root); }
-    var tb = T.$('.tab[data-tab="feed"] > span', root); if (tb) tb.innerHTML = T.esc(L('tab_feed')) + countBadge(u.CRITICAL + u.WARNING);
+    var tb = T.$('.tab[data-tab="feed"] > span', root); if (tb) { tb.innerHTML = T.esc(L('tab_feed')) + countBadge(n); shortTabs(root); }
+    var bell = T.$('#bell', root); if (bell) bell.innerHTML = T.icon('bell') + (n ? '<span class="badge">' + Math.min(99, n) + '</span>' : '');
     // Số trên các nút lọc của tab Thông báo (sau khi đọc một dòng hay cả ngày).
-    var badge = function (sel, n) { var el = T.$(sel, root); if (!el) return; var b = el.querySelector('b'); if (!n) { if (b) el.removeChild(b); return; } if (!b) { b = document.createElement('b'); el.appendChild(b); } b.textContent = n; };
+    var badge = function (sel, k) { var el = T.$(sel, root); if (!el) return; var b = el.querySelector('b'); if (!k) { if (b) el.removeChild(b); return; } if (!b) { b = document.createElement('b'); el.appendChild(b); } b.textContent = k; };
     badge('[data-fu="1"]', u.CRITICAL + u.WARNING + u.INFO); badge('[data-fl="CRITICAL"]', u.CRITICAL); badge('[data-fl="WARNING"]', u.WARNING);
   }
   /**
@@ -2429,9 +2448,11 @@ body[data-page=admin] main.admin { padding-top: 16px; }
 
   // ── Tổng quan ──
   var TASK_URGENCY = { overdue: 'bad', today: 'warn', normal: '' };
+  /** Dòng phụ của một việc: người, giờ, và mã BK là liên kết tới đúng dòng BOOKINGS. */
   function taskWho(t) {
-    if (t.kind === 'REGISTRATION') return t.name + ' · ' + pkgName({ name: t.pkg, nameEn: t.pkgEn }) + ' · ' + t.id;
-    return T.day(t.date) + ' ' + t.slot + ' · ' + t.tutor + (t.student ? ' · ' + t.student : '') + ' · ' + (t.bookingId || t.id);
+    if (t.kind === 'REGISTRATION') return T.esc(t.name + ' · ' + pkgName({ name: t.pkg, nameEn: t.pkgEn }) + ' · ' + t.id);
+    var bk = t.bookingId || (t.kind === 'TUTOR_CANCEL' ? '' : t.id);
+    return T.esc(T.day(t.date) + ' ' + t.slot + ' · ' + t.tutor + (t.student ? ' · ' + t.student : '')) + ' · ' + (bk ? T.code(bk, t.bookingLink) : T.esc(t.id));
   }
   function taskTime(t) {
     var out = [];
@@ -2439,67 +2460,65 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     if (t.since) out.push(L('since', { t: t.since.slice(0, 5) + ' ' + t.since.slice(-5) }));
     return out.join(' · ');
   }
+  var TASK_ICONS = { DISPUTE: ['info', 'flag'], TUTOR_CANCEL: ['warn', 'cal'], REGISTRATION: ['', 'inbox'], STUCK: ['warn', 'refresh'], TECH: ['bad', 'wifi'], WAITING: ['warn', 'hourglass'], NOT_COMPLETED: ['bad', 'warn'] };
   function taskCard(t) {
-    var cls = TASK_URGENCY[t.urgency] || '', btns = '';
-    if (t.kind === 'REGISTRATION') btns = extLink(t.link, L('do.REGISTRATION'), 'btn-primary');
-    else {
-      btns = '<button class="btn btn-primary btn-sm" type="button" data-act="' + (t.kind === 'TUTOR_CANCEL' ? 'cancel:' + T.esc(t.id) : 'booking:' + T.esc(t.id)) + '">' + T.esc(L('do.' + t.kind)) + '</button>' +
-        (t.bookingId ? '<button class="btn btn-ghost btn-sm" type="button" data-booking="' + T.esc(t.bookingId) + '">' + T.esc(L('details_short')) + '</button>' : '') + extLink(t.link, L('sheet_short'));
-    }
-    return '<li class="task' + (cls ? ' ' + cls : '') + '" data-task="' + T.esc(t.kind + ':' + t.id) + '"><div class="spread wrap"><h4>' + T.esc(L('task.' + t.kind)) + '</h4>' +
-      (t.urgency !== 'normal' ? '<span class="pill ' + cls + '">' + T.esc(L('urg.' + t.urgency)) + '</span>' : '') + '</div>' +
-      '<p>' + T.esc(taskWho(t)) + '</p>' + (taskTime(t) ? '<small class="muted">' + T.esc(taskTime(t)) + '</small>' : '') + '<div class="row">' + btns + '</div></li>';
+    var cls = TASK_URGENCY[t.urgency] || '', x = TASK_ICONS[t.kind] || ['', 'info'], booked = t.kind !== 'REGISTRATION' && t.bookingId;
+    var btns = t.kind === 'REGISTRATION' ? extLink(t.link, L('do.REGISTRATION'), 'btn-line') :
+      '<button class="btn btn-line btn-sm" type="button" data-act="' + (t.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(t.id) + '">' + T.esc(L('do.' + t.kind)) + '</button>' +
+      (booked ? '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(t.bookingId) + '">' + T.esc(L('details_short')) + '</button>' : '') +
+      // Buổi: mã BK đã là liên kết tới đúng dòng; dòng khác (giờ xin huỷ) thêm liên kết Sheets.
+      (t.kind === 'TUTOR_CANCEL' || !booked ? extLink(t.link, L('sheet_short'), 'btn-text') : '');
+    return '<li class="task item' + (cls ? ' ' + cls : '') + '" data-task="' + T.esc(t.kind + ':' + t.id) + '"><span class="tile-ic ' + x[0] + '">' + T.icon(x[1]) + '</span><div class="grow"><h4>' + T.esc(t.kind === 'DISPUTE' ? L('dispute_item') : L('task.' + t.kind)) + '</h4>' +
+      (t.urgency !== 'normal' ? T.pill(cls, L('urg.' + t.urgency), 'alarm') : '') +
+      '<p class="small">' + taskWho(t) + '</p>' + (taskTime(t) ? '<small>' + T.esc(taskTime(t)) + '</small>' : '') + '</div><div class="acts">' + btns + '</div></li>';
   }
+  function cardHead(id, title, n, extra) { return '<div class="card-head"><h3 id="' + id + '">' + T.esc(title) + (n !== null ? ' <span class="count">' + n + '</span>' : '') + '</h3>' + (extra || '') + '</div>'; }
   function tasksHtml() {
     var h = st.home, list = h.tasks || [], o = h.unreadOther || {}, shown = st.taskAll ? list : list.slice(0, 6);
     // Chỉ đếm thông báo không gắn với việc nào ở trên, nên nói rõ "khác": số này không phải số ở ô trên đầu trang.
     var others = ['CRITICAL', 'WARNING'].filter(function (k) { return o[k]; }).map(function (k) { return levelLabel(k) + ': ' + o[k]; }).join(', ');
-    var notices = others ? '<button type="button" class="notice-card' + (o.CRITICAL ? ' bad' : ' warn') + '" data-go-unread="' + (o.CRITICAL ? 'CRITICAL' : 'WARNING') + '"><span>' +
-      T.esc(L('unread_other', { list: others })) + '</span><b aria-hidden="true">›</b></button>' : '';
-    return '<h3 id="h-todo">' + T.esc(L('todo_title', { n: h.taskTotal || 0 })) + '</h3>' +
-      (list.length ? '<ul class="tasks">' + shown.map(taskCard).join('') + '</ul>' : empty(L('todo_none'))) +
-      (list.length > shown.length ? '<button class="btn btn-ghost btn-sm" type="button" id="task-more">' + T.esc(L('todo_more', { n: list.length - shown.length })) + '</button>' : '') +
-      (h.taskTotal > list.length && st.taskAll ? '<small class="muted">' + T.esc(L('shown_of', { n: list.length, total: h.taskTotal })) + '</small>' : '') + notices;
+    var notices = others ? '<button type="button" class="notice-card' + (o.CRITICAL ? ' bad' : '') + '" data-go-unread="' + (o.CRITICAL ? 'CRITICAL' : 'WARNING') + '"><span>' +
+      T.esc(L('unread_other', { list: others })) + '</span>' + T.icon('right') + '</button>' : '';
+    return cardHead('h-todo', L('todo_title', { n: h.taskTotal || 0 }), null) +
+      (list.length ? '<ul class="tasks list">' + shown.map(taskCard).join('') + '</ul>' : T.empty(L('todo_none'), 'okc')) +
+      (list.length > shown.length ? '<button class="btn btn-text btn-sm" type="button" id="task-more">' + T.esc(L('todo_more', { n: list.length - shown.length })) + '</button>' : '') +
+      (h.taskTotal > list.length && st.taskAll ? '<small class="pad">' + T.esc(L('shown_of', { n: list.length, total: h.taskTotal })) + '</small>' : '') + notices;
   }
-  var PHASE_CLS = { upcoming: '', live: ' info', done: ' ok', waiting: ' gold' };
+  var PHASE_PILL = { upcoming: ['info', 'clock'], live: ['yellow', 'video'], done: ['ok', 'okc'], waiting: ['warn', 'hourglass'] };
   function timelineHtml() {
     var items = st.home.timeline || [];
-    return '<h3 id="h-today">' + T.esc(L('lessons_today', { n: items.length })) + '</h3>' + (items.length ? '<ol class="timeline">' + items.map(function (b) {
-      var label = b.phase === 'done' ? statusLabel(b) : b.overdue ? L('st.overdue') : L('phase.' + b.phase);
-      var cls = b.phase === 'done' ? statusCls(b) : b.overdue ? ' bad' : PHASE_CLS[b.phase];
-      return '<li class="p-' + b.phase + (b.overdue ? ' p-overdue' : '') + '"><span class="t mono">' + T.esc(b.slot) + '</span><div class="what"><button type="button" class="tl-open" data-booking="' + T.esc(b.id) + '"><b>' +
-        T.esc(b.student.name) + '</b> · ' + T.esc(b.tutor.name) + '<small class="muted">' + T.esc(b.id) + '</small></button><span class="pill' + cls + '">' + T.esc(label) + '</span>' +
-        (b.phase === 'waiting' && b.actions ? '<button class="btn btn-ghost btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('do.WAITING')) + '</button>' : '') + '</div></li>';
-    }).join('') + '</ol>' : empty(L('today_none')));
+    return cardHead('h-today', L('lessons_today', { n: items.length }), null, items.length ? '<button class="btn btn-text btn-sm" type="button" id="today-all">' + T.esc(L('see_all')) + '</button>' : '') +
+      (items.length ? '<ol class="timeline list">' + items.map(function (b) {
+        var x = PHASE_PILL[b.phase];
+        var pill = b.phase === 'done' || b.disputed ? statusPill(b) : b.overdue ? T.pill('bad', L('st.overdue'), 'alarm') : T.pill(x[0], L('phase.' + b.phase), x[1]);
+        return '<li class="item p-' + b.phase + (b.overdue ? ' p-overdue' : '') + '"><b class="t">' + T.esc(b.slot) + '</b><span class="avpair">' + T.avatar(b.student, 'sm') + T.avatar(b.tutor, 'sm') + '</span>' +
+          '<div class="grow"><button type="button" class="tl-open" data-booking="' + T.esc(b.id) + '">' + T.esc(b.student.name) + '</button><small>' + T.esc(L('with_tutor', { name: b.tutor.name })) + ' · ' + T.code(b.id, b.bookingLink) + '</small></div>' + pill +
+          (b.phase === 'waiting' && b.actions ? '<button class="btn btn-line btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('do.WAITING')) + '</button>' : '') + '</li>';
+      }).join('') + '</ol>' : T.empty(L('today_none'), 'cal'));
   }
   function paintOverview(root) {
-    var todo = T.$('#ov-todo', root), day = T.$('#ov-today', root), up = T.$('#ov-now', root);
+    var todo = T.$('#ov-todo', root), day = T.$('#ov-today', root);
     if (!todo || !day) return;
     todo.innerHTML = tasksHtml(); day.innerHTML = timelineHtml();
-    if (up) up.textContent = L('updated_at', { t: st.home.now });
+    setSub(root);
     bindOverview(root);
     loadStats(root);
   }
   function bindOverview(root) {
-    var box = T.$('#overview', root);
-    if (!box) return;
     var again = function () { refreshHome(root); };
-    bindBookingButtons(box, root, again);
-    bindActButtons(box, root, again);
-    var more = T.$('#task-more', box);
+    ['#ov-todo', '#ov-today'].forEach(function (sel) { var box = T.$(sel, root); if (box) { bindBookingButtons(box, root, again); bindActButtons(box, root, again); } });
+    var more = T.$('#task-more', root);
     if (more) more.onclick = function () { st.taskAll = true; T.$('#ov-todo', root).innerHTML = tasksHtml(); bindOverview(root); };
-    T.$$('[data-go-unread]', box).forEach(function (b) { b.onclick = function () { goFeed(root, { unread: true, level: b.getAttribute('data-go-unread') }); }; });
+    var all = T.$('#today-all', root); if (all) all.onclick = function () { openLessons(root, 'today'); };
+    T.$$('#ov-todo [data-go-unread]', root).forEach(function (b) { b.onclick = function () { goFeed(root, { unread: true, level: b.getAttribute('data-go-unread') }); }; });
   }
   function drawOverview(body, root) {
     var h = st.home;
-    body.innerHTML = '<div class="stack-lg" id="overview"><div class="section-head"><h2>' + T.esc(L('overview_title')) + '</h2><div class="row"><small class="muted" id="ov-now">' + T.esc(L('updated_at', { t: h.now })) + '</small>' +
-      '<button class="btn btn-ghost btn-sm" type="button" id="ov-reload">' + T.esc(L('reload')) + '</button></div></div>' +
-      '<div class="kpis">' + kpis(h.unread, h.counts, h.links || {}) + '</div>' +
-      '<div class="ov-grid"><section class="stack" id="ov-todo" aria-labelledby="h-todo">' + tasksHtml() + '</section><section class="stack" id="ov-today" aria-labelledby="h-today">' + timelineHtml() + '</section></div>' +
-      '<section class="card stack" id="ov-chart" aria-live="polite"></section><section class="stack" id="ov-month"></section></div>';
+    body.innerHTML = headHtml() + '<div class="stack-lg" id="overview"><div class="kpis">' + kpis(h.unread, h.counts, h.links || {}) + '</div>' +
+      '<div class="ov-cols"><section class="card flush" id="ov-todo" aria-labelledby="h-todo">' + tasksHtml() + '</section><section class="card flush" id="ov-today" aria-labelledby="h-today">' + timelineHtml() + '</section></div>' +
+      '<div class="ov-cols"><section class="card stack" id="ov-chart" aria-live="polite"></section><section class="card stack" id="ov-month"></section></div></div>';
     bindKpis(root);
     bindOverview(root);
-    T.$('#ov-reload', body).onclick = function () { st.stats = {}; loadStats(root); refreshHome(root); };
     loadStats(root);
   }
 
@@ -2529,18 +2548,19 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     var box = T.$('#ov-chart', root), mbox = T.$('#ov-month', root);
     if (!box || !mbox) return;
     var max = Math.max.apply(null, data.days.map(total).concat(1)), today = data.today, now = data.days.filter(function (d) { return d.date === today; })[0] || data.days[0];
-    box.innerHTML = '<div class="section-head"><h3>' + T.esc(L('chart_title')) + '</h3>' + seg('data-range', st.range, [[7, L('days_n', { n: 7 })], [14, L('days_n', { n: 14 })]], L('chart_range')) + '</div>' +
-      '<ul class="chart-legend">' + GROUPS.map(function (g) { return '<li><i class="g-' + g + '" aria-hidden="true"></i>' + T.esc(L('grp.' + g)) + '</li>'; }).join('') + '</ul>' +
+    var chip = function (n) { return '<button type="button" class="chip' + (st.range === n ? ' on' : '') + '" data-range="' + n + '" aria-pressed="' + (st.range === n) + '">' + T.esc(L('days_n', { n: n })) + '</button>'; };
+    box.innerHTML = '<div class="card-head"><h3>' + T.esc(L('chart_title')) + '</h3><div class="row" role="group" aria-label="' + T.esc(L('chart_range')) + '">' + chip(7) + chip(14) + '</div></div>' +
+      '<div class="legend">' + GROUPS.map(function (g) { return '<span><i class="g-' + g + '" aria-hidden="true"></i>' + T.esc(L('grp.' + g)) + '</span>'; }).join('') + '</div>' +
       '<div class="chart d' + data.days.length + '" role="group" aria-label="' + T.esc(L('chart_title')) + '">' + data.days.map(function (d) {
         var n = total(d);
         return '<button type="button" class="col' + (d.date === today ? ' today' : '') + '" data-day="' + T.esc(d.date) + '" data-n="' + n + '" aria-label="' + T.esc(daySummary(d) + '. ' + L('chart_open')) + '">' +
-          '<span class="n mono">' + n + '</span><span class="bar" aria-hidden="true">' + GROUPS.slice().reverse().filter(function (g) { return d[g]; }).map(function (g) {
+          '<span class="bar" aria-hidden="true"><span class="n">' + n + '</span>' + GROUPS.slice().reverse().filter(function (g) { return d[g]; }).map(function (g) {
             return '<i class="g-' + g + '" style="height:' + (d[g] / max * 100).toFixed(2) + '%" data-g="' + g + '" data-v="' + d[g] + '"></i>';
           }).join('') + '</span><span class="x" aria-hidden="true">' + T.esc(T.dow(d.date, true)) + '<br>' + T.esc(st.range === 14 ? d.date.slice(8) : T.ddmm(d.date)) + '</span></button>';
       }).join('') + '</div><p class="chart-read" id="chart-read">' + T.esc(daySummary(now)) + '</p>' +
-      '<details class="chart-table"><summary>' + T.esc(L('chart_table')) + '</summary><div class="table-wrap"><table><thead><tr><th scope="col">' + T.esc(L('k_date')) + '</th>' +
+      '<details class="chart-table"><summary>' + T.icon('down', 'ic-sm') + T.esc(L('chart_table')) + '</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col">' + T.esc(L('k_date')) + '</th>' +
       GROUPS.map(function (g) { return '<th scope="col">' + T.esc(L('grp.' + g)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      data.days.map(function (d) { return '<tr><th scope="row">' + T.esc(T.day(d.date, true)) + '</th>' + GROUPS.map(function (g) { return '<td class="mono">' + d[g] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details>';
+      data.days.map(function (d) { return '<tr><th scope="row">' + T.esc(T.day(d.date, true)) + '</th>' + GROUPS.map(function (g) { return '<td>' + d[g] + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></details>';
     // Điện thoại, 14 ngày: khung cuộn ngang, đưa cột hôm nay vào tầm nhìn.
     var ch = T.$('.chart', box), td = ch && T.$('.col.today', ch); if (td && ch.scrollWidth > ch.clientWidth) ch.scrollLeft = td.offsetLeft - ch.offsetLeft - ch.clientWidth / 2;
     T.$$('[data-range]', box).forEach(function (b) { b.onclick = function () { st.range = Number(b.getAttribute('data-range')); markSeg(box, 'data-range', String(st.range)); loadStats(root); focusOn(root, '[data-range="' + st.range + '"]'); }; });
@@ -2550,12 +2570,12 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       b.onmouseenter = read; b.onfocus = read;
       b.onclick = function () { openLessons(root, d.date); };
     });
-    var m = data.month, fig = function (n, label, cls) { return '<div class="fig' + (cls ? ' ' + cls : '') + '"><b class="mono">' + T.esc(n) + '</b><span>' + T.esc(label) + '</span></div>'; };
-    var mm = m.key.slice(5) + '/' + m.key.slice(0, 4);
-    mbox.innerHTML = '<div class="section-head"><h3>' + T.esc(L('month_title', { m: mm })) + '</h3><button class="btn btn-ghost btn-sm" type="button" id="go-report">' + T.esc(L('open_report')) + ' ›</button></div>' +
-      '<div class="figs">' + fig(m.total, L('m_total', { c: m.cancelled })) + fig(m.done, L('m_done')) + fig(m.upcoming, L('m_upcoming')) + fig(m.payable, L('m_payable', { a: T.money(m.amount) })) +
-      fig(m.unusual, L('m_unusual'), m.unusual ? 'warn' : '') + fig(m.waiting, L('m_waiting'), m.waiting ? 'warn' : '') + '</div>';
-    T.$('#go-report', mbox).onclick = function () { st.tab = 'report'; st.month = m.key; st.report = null; frame(root); window.scrollTo(0, 0); };
+    var done = T.$('.kpi[data-kpi="report"] .num', root); if (done) done.textContent = data.month.done;
+    var m = data.month, fig = function (icon, n, label) { return '<div class="fig">' + T.icon(icon) + '<b>' + T.esc(n) + '</b><span>' + T.esc(label) + '</span></div>'; };
+    mbox.innerHTML = '<div class="card-head"><h3>' + T.esc(L('month_title', { m: m.key.slice(5) + '/' + m.key.slice(0, 4) })) + '</h3><button class="btn btn-text btn-sm" type="button" id="go-report">' + T.esc(L('open_report')) + T.icon('right', 'ic-sm') + '</button></div>' +
+      '<div class="pay"><div><small>' + T.esc(L('m_pay', { n: m.payable })) + '</small><b>' + T.esc(T.money(m.amount)) + '</b></div><span class="tile-ic">' + T.icon('wallet') + '</span></div>' +
+      fig('cal', m.total, L('m_total', { c: m.cancelled })) + fig('clock', m.upcoming, L('m_upcoming')) + fig('userx', m.unusual, L('m_unusual'));
+    T.$('#go-report', mbox).onclick = function () { goReport(root, m.key); };
   }
 
   // ── Xử lý việc ngay trên trang ──
@@ -2587,7 +2607,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       if (f && f.startKept) out.push(L('cq.start_kept', { d: T.day(f.startKept) }));
     }
     if (c.key === 'TECH') out.push(L('cq.tech_next'));
-    if (c.key === 'MARK_DONE') out.push(L('cq.mark_done'));
+    if (c.key === 'MARK_DONE') out.push(L(c.closesDispute ? 'cq.dispute_keep' : 'cq.mark_done'));
     out.push(c.mail ? L('cq.mail.' + c.mail) : (o && o.facts ? L(o.facts.mail === 'comp' ? 'cq.mail.comp' : o.facts.mail === 'dates' ? 'cq.mail.comp_back' : 'cq.mail.none') : o && o.comp && !o.wasComp ? L('cq.mail.comp') : L('cq.mail.none')));
     return out;
   }
@@ -2597,8 +2617,10 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   }
   function actionHead(info) {
     var who = T.day(info.date) + ' ' + info.slot + ' · ' + info.tutor.name + (info.student ? ' · ' + info.student.name : ' · ' + L('no_student'));
-    return '<p><b>' + T.esc(who) + '</b></p><p class="muted mono">' + T.esc(info.kind === 'cancel' ? info.id + (info.bookingId ? ' · ' + info.bookingId : '') : info.id) + '</p>' +
-      (info.booking ? '<p><span class="pill' + statusCls(info.booking) + '">' + T.esc(statusLabel(info.booking)) + '</span></p>' : '') +
+    var d = info.dispute;
+    return '<p><b>' + T.esc(who) + '</b></p><p class="ids">' + (info.kind === 'cancel' ? T.esc(info.id) + (info.bookingId ? ' · ' + T.code(info.bookingId, info.bookingLink) : '') : T.code(info.id, info.sheetLink)) + '</p>' +
+      (info.booking ? '<p>' + statusPill(info.booking) + '</p>' : '') +
+      (d ? saidBox(d.student, d.tutor, d.studentAt) : '') +
       (info.resulted ? '<p class="alert warn">' + T.esc(L('act_resulted', { id: info.resulted })) + '</p>' : '');
   }
   /** Mở hộp chọn việc cho một buổi ('booking') hoặc một yêu cầu xin huỷ ('cancel'). after(): tải lại trang đang xem. */
@@ -2607,9 +2629,9 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     T.authed('apiAdminActionInfo', kind, id).then(function (r) {
       if (!r.ok) { T.toast(T.m(r) || r.message); if (after) after(); return; }
       var info = r.data;
-      var btns = info.choices.map(function (c, i) { return { label: choiceLabel(info, c), kind: c.key === 'REJECT' || c.key === 'MARK_DONE' ? 'ghost' : (i ? 'ghost' : 'primary'), value: c.key }; });
-      btns.push({ label: L('close'), value: null });
-      T.sheet('<h2>' + T.esc(L(kind === 'cancel' ? 'act_cancel_title' : 'act_title')) + '</h2>' + actionHead(info) + extLink(info.sheetLink, L('open_row'), 'btn-ghost btn-block'), btns).then(function (key) {
+      var btns = info.choices.map(function (c, i) { return { label: choiceLabel(info, c), kind: c.key === 'REJECT' || c.key === 'MARK_DONE' ? 'soft' : (i ? 'line' : 'primary'), value: c.key }; });
+      btns.push({ label: L('close'), value: null, kind: 'soft' });
+      T.sheet('<h2>' + T.esc(L(kind === 'cancel' ? 'act_cancel_title' : 'act_title')) + '</h2>' + actionHead(info) + extLink(info.sheetLink, L('open_row'), 'btn-line btn-block'), btns).then(function (key) {
         var c = info.choices.filter(function (x) { return x.key === key; })[0];
         if (c) confirmAction(root, info, c, after);
       });
@@ -2623,8 +2645,8 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       info.tutors.map(function (t) { return '<option value="' + T.esc(t.id) + '">' + T.esc(L('tutor_load', { name: t.name, n: t.load }) + ' · ' + t.id) + '</option>'; }).join('') + '</select></label>' : '';
     var note = '', noteBox = '<label class="field" for="act-note">' + T.esc(L('act_note')) + '<input id="act-note" type="text" maxlength="500" autocomplete="off"></label>';
     var dlg = T.sheet('<h2>' + T.esc(L('confirm_q', { x: choiceLabel(info, c) })) + '</h2>' + actionHead(info) + select +
-      '<p><b>' + T.esc(L('cq.title')) + '</b></p><ul class="consequences">' + consequences(info, c).map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul>' + noteBox,
-      [{ label: L('confirm_yes'), kind: c.mail === 'cancel_lesson' ? 'danger' : 'primary', value: true }, { label: L('cancel'), value: false }]);
+      '<div class="evidence">' + T.icon('info') + '<div><b>' + T.esc(L('cq.title')) + '</b><ul class="consequences">' + consequences(info, c).map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul></div></div>' + noteBox,
+      [{ label: L('confirm_yes'), kind: c.mail === 'cancel_lesson' ? 'danger' : 'primary', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]);
     var el = document.getElementById('act-tutor');
     if (el) el.addEventListener('change', function () { tutor = el.value; });   // hộp bị gỡ khi bấm nút: nhớ lựa chọn lúc đổi
     var ni = document.getElementById('act-note');
@@ -2641,7 +2663,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       done();
       if (!r.ok && r.reason === 'NEED_CONFIRM') {
         T.sheet('<h2>' + T.esc(L('confirm_again')) + '</h2>' + actionHead(info) + '<p class="alert warn">' + T.esc(T.m(r) || r.message) + '</p>',
-          [{ label: L('confirm_change_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false }]).then(function (yes) { if (yes) runAction(root, info, c, tutor, note, after); else if (after) after(); });
+          [{ label: L('confirm_change_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]).then(function (yes) { if (yes) runAction(root, info, c, tutor, note, after); else if (after) after(); });
         return;
       }
       // Đổi tutor mà không còn ai trống thì buổi bị huỷ: phải nói đúng kết quả, không chỉ "Đã xử lý".
@@ -2651,12 +2673,15 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   }
 
   // ── Thông báo ──
+  var LEVEL_LOOK = { CRITICAL: ['bad', 'warn', 'high'], WARNING: ['warn', 'clock', 'normal'], INFO: ['info', 'info', 'low'] };
   function notifRow(n) {
-    var cls = LEVEL_CLS[n.level] || '', meta = evLabel(n.event) + (n.actor && n.actor !== 'SYSTEM' ? ' · ' + n.actor : '');
-    return '<div class="nwrap"><button type="button" class="nrow lv-' + cls + (n.read ? ' read' : ' unread') + '" data-notif="' + T.esc(n.id) + '" title="' + T.esc(levelLabel(n.level) + ' · ' + n.time) + '">' +
-      '<span class="dot" aria-label="' + T.esc(levelLabel(n.level)) + '"></span><span class="ntext"><span class="nmsg">' + T.esc(msgOf(n)) + '</span>' +
-      '<span class="nmeta"><span class="lvl">' + T.esc(levelLabel(n.level)) + '</span> · ' + T.esc(meta) + '</span></span><time>' + T.esc(splitTime(n.time).hm) + '</time></button>' +
-      (n.read ? '' : '<button type="button" class="nmark" data-mark="' + T.esc(n.id) + '" aria-label="' + T.esc(L('mark_one', { id: n.id })) + '" title="' + T.esc(L('mark_one', { id: n.id })) + '">✓</button>') + '</div>';
+    var cls = LEVEL_CLS[n.level] || '', x = LEVEL_LOOK[n.level] || ['', 'bell', 'low'];
+    var meta = evLabel(n.event) + (n.actor && n.actor !== 'SYSTEM' ? ' · ' + n.actor : '');
+    return '<div class="nwrap"><div class="nrow noti lv-' + cls + (n.read ? ' read' : ' unread') + (x[2] === 'high' ? ' high' : '') + '" data-notif="' + T.esc(n.id) + '" title="' + T.esc(levelLabel(n.level) + ' · ' + n.time) + '">' +
+      '<span class="tile-ic ' + x[0] + '">' + T.icon(x[1]) + '</span><div class="grow"><button type="button" class="nopen">' + T.esc(msgOf(n)) + '</button>' +
+      '<div class="meta"><span class="prio ' + x[2] + '">' + T.esc(levelLabel(n.level)) + '</span><span>' + T.esc(meta) + '</span>' + (n.bookingId ? T.code(n.bookingId, n.bookingLink) : '') + '</div></div>' +
+      '<time>' + T.esc(splitTime(n.time).hm) + '</time></div>' +
+      (n.read ? '' : '<button type="button" class="iconbtn nmark" data-mark="' + T.esc(n.id) + '" aria-label="' + T.esc(L('mark_one', { id: n.id })) + '" title="' + T.esc(L('mark_one', { id: n.id })) + '">' + T.icon('check') + '</button>') + '</div>';
   }
   /** Danh sách thông báo gom theo ngày (danh sách đã xếp mới nhất trước). withGroups false: không có tiêu đề ngày. */
   function notifList(items, withGroups, headFn) { return '<div class="card flush feed">' + grouped(items, notifRow, withGroups, headFn) + '</div>'; }
@@ -2689,21 +2714,20 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     var f = st.filter, un = st.home.unread, meta = (st.feed && st.feed.data) || (st.home.feed || {});
     var opt = function (v, label, cur) { return '<option value="' + T.esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + T.esc(label) + '</option>'; };
     var active = !!(f.event || f.personId || f.from || f.to);
-    body.innerHTML = '<div class="stack"><div class="section-head"><h2>' + T.esc(L('feed_title')) + '</h2>' + extLink(st.home.sheetUrl, L('open_notif_tab')) + '</div>' +
-      '<div class="feedbar" id="feedbar">' + seg('data-fu', f.unread ? 1 : 0, [[0, L('f_all')], [1, L('f_unread'), un.CRITICAL + un.WARNING + un.INFO]], L('aria_read')) +
+    body.innerHTML = headHtml() + '<div class="stack"><div class="feedbar" id="feedbar">' + seg('data-fu', f.unread ? 1 : 0, [[0, L('f_all')], [1, L('f_unread'), un.CRITICAL + un.WARNING + un.INFO]], L('aria_read')) +
       seg('data-fl', f.level, [['', L('f_all_levels')], ['CRITICAL', levelLabel('CRITICAL'), un.CRITICAL], ['WARNING', levelLabel('WARNING'), un.WARNING], ['INFO', levelLabel('INFO')]], L('aria_level')) +
-      '<span class="grow"></span><button class="btn btn-ghost btn-sm" type="button" id="feed-reload">' + T.esc(L('reload')) + '</button>' +
-      '<button class="btn btn-ghost btn-sm" type="button" id="read-all">' + T.esc(L('read_all')) + '</button></div>' +
-      '<input type="search" id="nf-q" placeholder="' + T.esc(L('notif_search')) + '" aria-label="' + T.esc(L('notif_search')) + '" value="' + T.esc(f.text) + '">' +
-      '<details class="more-filters"' + (active || T.wide() ? ' open' : '') + '><summary>' + T.esc(L('more_filters')) + '</summary><div class="filters">' +
+      '<span class="grow"></span><button class="btn btn-line btn-sm" type="button" id="feed-reload">' + T.icon('refresh', 'ic-sm') + T.esc(L('reload')) + '</button>' +
+      '<button class="btn btn-line btn-sm" type="button" id="read-all">' + T.icon('check', 'ic-sm') + T.esc(L('read_all')) + '</button>' + extLink(st.home.sheetUrl, L('open_notif_tab'), 'btn-text') + '</div>' +
+      '<div class="search">' + T.icon('search') + '<input type="search" id="nf-q" placeholder="' + T.esc(L('notif_search')) + '" aria-label="' + T.esc(L('notif_search')) + '" value="' + T.esc(f.text) + '"></div>' +
+      '<details class="more-filters"' + (active || T.wide() ? ' open' : '') + '><summary>' + T.icon('down', 'ic-sm') + T.esc(L('more_filters')) + '</summary><div class="filters">' +
       '<label class="field">' + T.esc(L('f_type')) + '<select id="nf-event">' + opt('', L('f_any'), f.event) + (meta.events || []).map(function (e) { return opt(e.event, evLabel(e.event) + ' (' + e.n + ')', f.event); }).join('') + '</select></label>' +
       '<label class="field">' + T.esc(L('f_person')) + '<select id="nf-person">' + opt('', L('f_any'), f.personId) + (meta.people || []).map(function (p) { return opt(p.id, p.name + ' · ' + p.id, f.personId); }).join('') + '</select></label>' +
       '<label class="field">' + T.esc(L('f_from')) + '<input type="date" id="nf-from" value="' + T.esc(f.from) + '"></label>' +
       '<label class="field">' + T.esc(L('f_to')) + '<input type="date" id="nf-to" value="' + T.esc(f.to) + '"></label>' +
-      '<button class="btn btn-ghost btn-sm" type="button" id="nf-clear">' + T.esc(L('f_clear')) + '</button></div></details>' +
+      '<button class="btn btn-soft btn-sm" type="button" id="nf-clear">' + T.esc(L('f_clear')) + '</button></div></details>' +
       '<small class="muted" id="feed-count" role="status"></small><div id="feed">' + T.skeleton(3) + '</div></div>';
     var timer = null;
-    // Kết quả về muộn vẽ vào khung đang hiện (tìm lại theo root): đổi ngôn ngữ lúc đang tải không gọi máy chủ lần hai (vòng 2 N4).
+    // Kết quả về muộn vẽ vào khung đang hiện (tìm lại theo root): đổi ngôn ngữ lúc đang tải không gọi máy chủ lần hai.
     var show = function () {
       var box = T.$('#feed', root), data = st.feed && st.feed.data;
       if (!box || !data || st.tab !== 'feed' || st.view) return;
@@ -2711,32 +2735,32 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       if (count) count.textContent = L('feed_count', { n: data.items.length, total: data.total });
       if (!data.items.length) {
         var words = filterWords(data);
-        box.innerHTML = '<div class="stack">' + empty(words.length ? L('no_match', { f: words.join(', ') }) : L('no_notifs')) +
-          (words.length ? '<button class="btn btn-ghost btn-sm" type="button" id="nf-reset">' + T.esc(L('f_clear')) + '</button>' : '') + '</div>';
+        box.innerHTML = '<div class="stack">' + T.empty(words.length ? L('no_match', { f: words.join(', ') }) : L('no_notifs'), 'bell') +
+          (words.length ? '<button class="btn btn-line btn-sm" type="button" id="nf-reset">' + T.esc(L('f_clear')) + '</button>' : '') + '</div>';
         var rs = T.$('#nf-reset', box); if (rs) rs.onclick = clear;
         return;
       }
       var days = data.unreadDays || {};
       box.innerHTML = '<div class="stack">' + notifList(data.items, true, function (d) {
-        return days[d] ? '<button type="button" class="btn btn-ghost btn-sm" data-day-read="' + T.esc(d) + '">' + T.esc(L('read_day', { n: days[d] })) + '</button>' : '';
-      }) + (data.next ? '<button class="btn btn-ghost btn-sm" type="button" id="feed-more">' + T.esc(L('load_more')) + '</button>' : '') + '</div>';
+        return days[d] ? '<button type="button" class="btn btn-text btn-sm" data-day-read="' + T.esc(d) + '">' + T.esc(L('read_day', { n: days[d] })) + '</button>' : '';
+      }) + (data.next ? '<button class="btn btn-line btn-block" type="button" id="feed-more">' + T.esc(L('load_more')) + '</button>' : '') + '</div>';
       // Đóng chi tiết của thông báo vừa đọc: vẽ lại danh sách tại chỗ, không tải lại cả trang.
       bindNotifs(box, root, data.items, function (n) {
         if (st.view || st.tab !== 'feed') return;
-        show(); focusOn(root, n && T.$('[data-notif="' + n.id + '"]', root) ? '[data-notif="' + n.id + '"]' : '#feed .nrow, #feed-reload');
+        show(); focusOn(root, n && T.$('[data-notif="' + n.id + '"]', root) ? '[data-notif="' + n.id + '"] .nopen' : '#feed .nopen, #feed-reload');
       });
       T.$$('[data-mark]', box).forEach(function (b) {
         b.onclick = function () {
           var n = data.items.filter(function (x) { return x.id === b.getAttribute('data-mark'); })[0];
           if (!n || n.read) return;
           markOne(n).then(show); paintCounts(root); show();
-          focusOn(root, '[data-notif="' + n.id + '"], #feed .nrow');
+          focusOn(root, '[data-notif="' + n.id + '"] .nopen, #feed .nopen');
         };
       });
       T.$$('[data-day-read]', box).forEach(function (b) {
         b.onclick = function () {
           var d = b.getAttribute('data-day-read');
-          T.sheet('<h2>' + T.esc(L('read_day_q', { n: days[d], d: T.ddmm(d) })) + '</h2>', [{ label: L('read_day', { n: days[d] }), kind: 'primary', value: true }, { label: L('cancel'), value: false }]).then(function (yes) {
+          T.sheet('<h2>' + T.esc(L('read_day_q', { n: days[d], d: T.ddmm(d) })) + '</h2>', [{ label: L('read_day', { n: days[d] }), kind: 'primary', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]).then(function (yes) {
             if (!yes) return;
             var q = feedQ({ day: d }); delete q.limit; delete q.meta;
             T.authed('apiAdminMarkRead', q).then(function (r) { T.toast(r.ok ? L('read_n', { n: r.data.count }) : r.message); st.feed = null; load(); refreshHome(root); }).catch(function () { });
@@ -2785,7 +2809,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     T.$('#read-all', body).onclick = function () {
       var u2 = st.home.unread, all = u2.CRITICAL + u2.WARNING + u2.INFO;
       T.sheet('<h2>' + T.esc(L('read_all_q', { n: all })) + '</h2><p class="muted">' + T.esc(L('read_all_note', { c: u2.CRITICAL, w: u2.WARNING })) + '</p>',
-        [{ label: L('read_all'), kind: 'primary', value: true }, { label: L('cancel'), value: false }]).then(function (yes) {
+        [{ label: L('read_all'), kind: 'primary', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]).then(function (yes) {
         if (yes) T.authed('apiAdminMarkRead', 'ALL').then(function (r) { T.toast(r.ok ? L('read_n', { n: r.data.count }) : r.message); T.views.admin.render(root, { tab: 'feed' }); }).catch(function () { });
       });
     };
@@ -2804,13 +2828,14 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   /** Bấm một thông báo: mở chi tiết (đánh dấu đã đọc như email). afterRead(n): gọi khi đóng chi tiết của thông báo vừa đọc. */
   function bindNotifs(box, root, items, afterRead) {
     T.$$('[data-notif]', box).forEach(function (el) {
-      el.onclick = function () {
+      el.onclick = function (e) {
+        if (e.target.closest && e.target.closest('a')) return;   // mã BK mở dòng Sheets ở tab mới
         var n = items.filter(function (x) { return x.id === el.getAttribute('data-notif'); })[0];
         if (!n) return;
         var ids = String(n.entityId || '').split(',').filter(Boolean), btns = [], people = {};
         // 8.1.11: yêu cầu xin huỷ của tutor quyết định được ngay từ thông báo (đã quyết thì máy chủ báo dòng đã đổi).
         if (n.event === 'TUTOR_CANCEL_REQUEST' && n.entity === 'AVAILABILITY' && ids.length === 1) btns.push({ label: L('do.TUTOR_CANCEL'), kind: 'primary', value: 'c:' + ids[0] });
-        // Soát 5I B17: thông báo nhiều buổi có tối đa 3 nút; thông báo về tài khoản (USER) có nút xem từng người.
+        // thông báo nhiều buổi có tối đa 3 nút; thông báo về tài khoản (USER) có nút xem từng người.
         if (n.entity === 'BOOKING') ids.slice(0, 3).forEach(function (id, i) { btns.push({ label: L('view_booking', { id: id }), kind: i ? 'ghost' : 'primary', value: 'b:' + id }); });
         String(n.studentId || '').split(',').filter(Boolean).slice(0, 1).forEach(function (id) { people[id] = 1; btns.push({ label: L('view_student_id', { id: id }), value: 'p:' + id }); });
         String(n.tutorId || '').split(',').filter(Boolean).slice(0, 2).forEach(function (id) { people[id] = 1; btns.push({ label: L('view_tutor_id', { id: id }), value: 'p:' + id }); });
@@ -2819,13 +2844,13 @@ body[data-page=admin] main.admin { padding-top: 16px; }
         var wasUnread = !n.read, markP = null;
         if (wasUnread) { el.classList.remove('unread'); el.classList.add('read'); markP = markOne(n); }
         var link = T.safeUrl(n.link);
-        T.sheet('<span class="pill ' + (LEVEL_CLS[n.level] || '') + '">' + T.esc(levelLabel(n.level)) + '</span><h2>' + T.esc(L('notif_title')) + '</h2><p>' + T.esc(msgOf(n)) + '</p>' +
-          '<p class="muted mono">' + T.esc(n.id) + ' · ' + T.esc(n.time) + (n.actor ? ' · ' + T.esc(n.actor === 'SYSTEM' ? L('system') : n.actor) : '') + ' · ' + T.esc(evLabel(n.event)) + (has('ad.ev.' + n.event) ? ' (' + T.esc(n.event) + ')' : '') + '</p>' +
-          (link ? '<p><a class="btn btn-ghost btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_row')) + ' ↗</a></p>' : ''), btns).then(function (v) {
+        T.sheet(T.pill(LEVEL_CLS[n.level] || 'muted', levelLabel(n.level)) + '<h2>' + T.esc(L('notif_title')) + '</h2><p>' + T.esc(msgOf(n)) + '</p>' +
+          (n.bookingId ? '<p>' + T.code(n.bookingId, n.bookingLink) + '</p>' : '') + '<p class="ids">' + T.esc(n.id) + ' · ' + T.esc(n.time) + (n.actor ? ' · ' + T.esc(n.actor === 'SYSTEM' ? L('system') : n.actor) : '') + ' · ' + T.esc(evLabel(n.event)) + (has('ad.ev.' + n.event) ? ' (' + T.esc(n.event) + ')' : '') + '</p>' +
+          (link ? '<p><a class="btn btn-line btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_row')) + ' ↗</a></p>' : ''), btns).then(function (v) {
           if (wasUnread) {
-            // Soát 5I B6: đã đọc là cập nhật số trên ô và tab, cả khi đi tiếp sang buổi học hay người.
+            // đã đọc là cập nhật số trên ô và tab, cả khi đi tiếp sang buổi học hay người.
             paintCounts(root);
-            if (!v && afterRead) (markP || Promise.resolve()).then(function () { afterRead(n); });   // đóng: chờ ghi "đã đọc" xong (soát 5H C6)
+            if (!v && afterRead) (markP || Promise.resolve()).then(function () { afterRead(n); });   // đóng: chờ ghi "đã đọc" xong
           }
           if (v && v.indexOf('b:') === 0) openBooking(root, v.substring(2));
           else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
@@ -2838,7 +2863,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   // ── Báo cáo lương theo tháng ──
   function monthLabel(k) { return String(k).slice(5) + '/' + String(k).slice(0, 4); }
   function drawReport(body, root) {
-    body.innerHTML = '<div class="stack" id="report"><h2>' + T.esc(L('report_title')) + '</h2><div id="rp">' + T.skeleton(4) + '</div></div>';
+    body.innerHTML = headHtml() + '<div class="stack-lg" id="report"><div id="rp">' + T.skeleton(4) + '</div></div>';
     var load = function () {
       if (st.report && st.report.loading && st.report.month === st.month) return;
       var mine = st.report = { loading: true, month: st.month };
@@ -2857,41 +2882,64 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   }
   function payLine(l) {
     var reason = T.lang === 'en' ? l.reasonEn : l.reasonVi, fault = T.lang === 'en' ? l.faultEn : l.faultVi;
-    return '<li class="pline"><div class="spread wrap"><button type="button" class="bk" data-booking="' + T.esc(l.bookingId) + '">' + T.esc(l.bookingId) + '</button><span class="pill ' + (l.paid ? 'ok' : 'bad') + '">' +
-      T.esc(l.paid ? L('rp_paid', { a: T.money(l.amount) }) : L('rp_unpaid')) + '</span></div>' +
-      '<p>' + T.esc(T.day(l.date) + ' ' + l.slot + ' · ' + l.studentName + ' · ' + (has('ad.st.' + l.status) ? L('st.' + l.status) : l.status) + (l.former ? ' · ' + L('rp_former') : '') + (fault ? ' · ' + fault : '')) + '</p>' +
+    var code = l.disputed ? 'DISPUTED' : l.autoDone ? 'AUTO_DONE' : l.status;
+    return '<li class="pline"><div class="spread wrap"><span class="row">' + T.code(l.bookingId, l.bookingLink) + '<button type="button" class="btn btn-text btn-sm" data-booking="' + T.esc(l.bookingId) + '">' + T.esc(L('details_short')) + '</button></span>' +
+      T.pill(l.paid ? 'ok' : 'bad', l.paid ? L('rp_paid', { a: T.money(l.amount) }) : L('rp_unpaid'), l.paid ? 'okc' : 'xc') + '</div>' +
+      '<p>' + T.esc(T.day(l.date) + ' ' + l.slot + ' · ' + l.studentName + ' · ' + (has('ad.st.' + code) ? L('st.' + code) : code) + (l.former ? ' · ' + L('rp_former') : '') + (fault ? ' · ' + fault : '')) + '</p>' +
       '<p class="why">' + T.esc(reason) + '</p>' +
-      (l.decidedBy || l.decidedAt ? '<small class="muted">' + T.esc(L('rp_by', { who: l.decidedBy || '?', at: l.decidedAt || '?' })) + '</small>' : '') +
-      (l.adminNote ? '<small class="muted">' + T.esc(L('rp_note', { x: l.adminNote })) + '</small>' : '') + '</li>';
+      (l.decidedBy || l.decidedAt ? '<small>' + T.esc(L('rp_by', { who: l.decidedBy || '?', at: l.decidedAt || '?' })) + '</small>' : '') +
+      (l.adminNote ? '<small>' + T.esc(L('rp_note', { x: l.adminNote })) + '</small>' : '') + '</li>';
+  }
+  /** Xuất dữ liệu thô của tháng đang chọn ra file Sheets riêng; kết quả nhớ theo tháng trong lần mở trang. */
+  function exportBox(month) {
+    var x = st.exports[month], url = x && T.safeUrl(x.url);
+    return '<section class="card stack export"><div class="row"><span class="tile-ic jade">' + T.icon('download') + '</span><div class="grow"><h3>' + T.esc(L('export_title')) + '</h3><p class="small muted">' + T.esc(L('export_note')) + '</p></div></div>' +
+      (url ? '<p class="alert ok">' + T.esc(L('export_done', { name: x.name })) + ' <a href="' + T.esc(url) + '" target="_blank" rel="noopener">' + T.esc(L('export_open')) + ' ↗</a></p>' : '') +
+      '<button class="btn btn-primary" type="button" id="rp-export"' + (x === 'busy' ? ' disabled' : '') + '>' + T.icon('download') + T.esc(x === 'busy' ? L('export_busy') : L('export_btn', { m: monthLabel(month) })) + '</button></section>';
+  }
+  function runExport(root, month) {
+    if (st.exports[month] === 'busy') return;
+    st.exports[month] = 'busy';
+    var paint = function () {
+      var box = T.$('#rp-export-box', root);
+      if (box && st.report && st.report.month === month) { box.innerHTML = exportBox(month); T.$('#rp-export', box).onclick = function () { runExport(root, month); }; }
+    };
+    paint();
+    T.authed('apiAdminExportMonth', month).then(function (r) {
+      if (r.ok) st.exports[month] = r.data; else { delete st.exports[month]; T.toast(T.m(r) || r.message); }
+      paint();
+    }).catch(function () { delete st.exports[month]; });
   }
   function paintReport(box, root, d, load) {
     var max = Math.max.apply(null, d.tutors.map(function (t) { return t.payable; }).concat(1));
-    var fig = function (n, label, cls) { return '<div class="fig' + (cls ? ' ' + cls : '') + '"><b class="mono">' + T.esc(n) + '</b><span>' + T.esc(label) + '</span></div>'; };
+    var fig = function (icon, n, label, cls) { return '<div class="fig card stat' + (cls ? ' ' + cls : '') + '"><span class="tile-ic ' + (cls || '') + '">' + T.icon(icon) + '</span><b>' + T.esc(n) + '</b><span>' + T.esc(label) + '</span></div>'; };
     var counts = function (t) {
       return L('rp_counts', { done: t.completed, sa: t.studentAbsent, tp: t.techPaid, tu: t.techUnpaid, ta: t.tutorAbsent, cl: t.cancelledLate, nc: t.notCompleted, w: t.waiting, sub: t.substitute, lost: t.lost });
     };
-    box.innerHTML = '<div class="stack-lg"><div class="row wrap"><label class="field inline" for="rp-month">' + T.esc(L('rp_month')) + '<select id="rp-month">' + d.months.map(function (m) { return '<option value="' + T.esc(m) + '"' + (m === d.month ? ' selected' : '') + '>' + T.esc(monthLabel(m)) + '</option>'; }).join('') + '</select></label>' +
-      '<button class="btn btn-ghost btn-sm" type="button" id="rp-reload">' + T.esc(L('reload')) + '</button>' +
-      extLink(d.monthLink, L('rp_open_month'), 'btn-primary') + '</div>' +
+    box.innerHTML = '<div class="stack-lg"><div class="row toolbar"><label class="field inline" for="rp-month">' + T.esc(L('rp_month')) + '<select id="rp-month">' + d.months.map(function (m) { return '<option value="' + T.esc(m) + '"' + (m === d.month ? ' selected' : '') + '>' + T.esc(monthLabel(m)) + '</option>'; }).join('') + '</select></label>' +
+      '<button class="btn btn-line btn-sm" type="button" id="rp-reload">' + T.icon('refresh', 'ic-sm') + T.esc(L('reload')) + '</button>' +
+      extLink(d.monthLink, L('rp_open_month'), 'btn-line') + '</div>' +
       (d.monthLink ? '<small class="muted">' + T.esc(L('rp_sheet_note')) + '</small>' : '<p class="note">' + T.esc(L('rp_no_sheet')) + '</p>') +
       (d.archived ? alertBad(L('rp_archived')) : '') +
       (d.totals.waiting || d.totals.undecided ? '<div class="alert warn" role="alert">' + T.esc(L('rp_warn', { w: d.totals.waiting, u: d.totals.undecided })) + '</div>' : '') +
-      '<div class="figs">' + fig(d.totals.payable, L('rp_total_lessons')) + fig(T.money(d.totals.amount), L('rp_total_amount')) + fig(d.totals.unusual, L('rp_total_special'), d.totals.unusual ? 'warn' : '') + '</div>' +
+      '<div class="figs">' + fig('okc', d.totals.payable, L('rp_total_lessons')) + fig('wallet', T.money(d.totals.amount), L('rp_total_amount')) + fig('flag', d.totals.unusual, L('rp_total_special'), d.totals.unusual ? 'warn' : '') + '</div>' +
+      '<div id="rp-export-box">' + exportBox(d.month) + '</div>' +
       (d.tutors.length ? '<section class="card stack"><h3>' + T.esc(L('rp_chart')) + '</h3><ul class="hbars">' + d.tutors.map(function (t) {
-        return '<li><span class="name">' + T.esc(t.name) + '</span><span class="track" aria-hidden="true"><i style="width:' + (t.payable / max * 100).toFixed(1) + '%"></i></span><b class="mono">' + t.payable + '</b></li>';
+        return '<li><span class="name">' + T.esc(t.name) + '</span><span class="track" aria-hidden="true"><i style="width:' + (t.payable / max * 100).toFixed(1) + '%"></i></span><b>' + t.payable + '</b></li>';
       }).join('') + '</ul></section>' : '') +
       '<section class="stack">' + (d.tutors.length ? d.tutors.map(function (t) {
-        return '<details class="card tutor-pay" data-tutor="' + T.esc(t.id) + '"' + (st.open[t.id] ? ' open' : '') + '><summary><span class="who-pay"><b>' + T.esc(t.name) + '</b><small class="muted">' + T.esc(t.id + ' · ' + L('rp_rate', { a: T.money(t.rate) })) + '</small></span>' +
-          '<span class="sum"><b class="mono">' + T.esc(T.money(t.amount)) + '</b><small class="muted">' + T.esc(L('rp_lessons', { n: t.payable })) + '</small></span>' +
-          (t.special.length ? '<span class="pill warn">' + T.esc(L('rp_special_n', { n: t.special.length })) + '</span>' : '') + '</summary>' +
-          '<p class="counts">' + T.esc(counts(t)) + '</p>' + (t.special.length ? '<ul class="plines">' + t.special.map(payLine).join('') + '</ul>' : empty(L('rp_no_special'))) + '</details>';
-      }).join('') : empty(L('nobody'))) + '</section>' +
+        return '<details class="card tutor-pay" data-tutor="' + T.esc(t.id) + '"' + (st.open[t.id] ? ' open' : '') + '><summary><span class="who-pay"><b>' + T.esc(t.name) + '</b><small>' + T.esc(t.id + ' · ' + L('rp_rate', { a: T.money(t.rate) })) + '</small></span>' +
+          '<span class="sum"><b>' + T.esc(T.money(t.amount)) + '</b><small>' + T.esc(L('rp_lessons', { n: t.payable })) + '</small></span>' +
+          (t.special.length ? T.pill('warn', L('rp_special_n', { n: t.special.length }), 'flag') : '') + T.icon('down', 'ic-sm') + '</summary>' +
+          '<p class="counts">' + T.esc(counts(t)) + '</p>' + (t.special.length ? '<ul class="plines">' + t.special.map(payLine).join('') + '</ul>' : T.empty(L('rp_no_special'), 'okc')) + '</details>';
+      }).join('') : T.empty(L('nobody'))) + '</section>' +
       (d.prior.length ? '<section class="stack"><h3>' + T.esc(L('rp_prior', { n: d.prior.length })) + '</h3><p class="note">' + T.esc(L('rp_prior_note')) + '</p><ul class="plines card">' +
         d.prior.map(function (l) { var x = copy(l); x.studentName = l.tutorName + ' · ' + l.studentName; return payLine(x); }).join('') + '</ul></section>' : '') +
       (d.logFrom ? '<small class="muted">' + T.esc(L('rp_log_from', { d: d.logFrom })) + '</small>' : '') + '</div>';
     var sel = T.$('#rp-month', box);
     sel.onchange = function () { st.month = sel.value; st.report = null; load(); };
     T.$('#rp-reload', box).onclick = function () { st.report = null; load(); };
+    T.$('#rp-export', box).onclick = function () { runExport(root, d.month); };
     T.$$('details.tutor-pay', box).forEach(function (x) { x.ontoggle = function () { st.open[x.getAttribute('data-tutor')] = x.open; }; });
     bindBookingButtons(box, root, function () { st.report = null; if (st.tab === 'report' && !st.view) load(); });
   }
@@ -2899,7 +2947,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   // ── Danh sách buổi (ô "Buổi hôm nay", "Chờ tutor xác nhận", cột của biểu đồ) ──
   /*
    * Trang con (danh sách buổi, một người, đặt thay) giữ đối tượng view riêng. Kết quả máy chủ về muộn chỉ vẽ khi view đó vẫn đang
-   * mở (soát 5I B1, B2); đổi ngôn ngữ lúc đang tải chỉ vẽ khung chờ, lượt đang chạy tự vẽ khi về (B8).
+   * mở; đổi ngôn ngữ lúc đang tải chỉ vẽ khung chờ, lượt đang chạy tự vẽ khi về (B8).
    */
   function current(v) { return st.view === v; }
   function openLessons(root, kind) {
@@ -2922,61 +2970,137 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       drawLessons(b, root, v);
     }).catch(function () { });
   }
+  function lessonList(items, withCancel) { return '<div class="card flush list">' + items.map(function (b) { return bookingRow(b, withCancel); }).join('') + '</div>'; }
   function drawLessons(body, root, v) {
     var data = v.data, kind = v.kind2, isDay = /^\d{4}-/.test(kind);
     var title = isDay ? L('lessons_day', { d: T.day(kind), n: data.total }) : L(kind === 'waiting' ? 'lessons_waiting' : 'lessons_today', { n: data.total });
-    body.innerHTML = '<div class="stack">' + backBtn() + '<div class="section-head"><h2>' + T.esc(title) + '</h2>' + extLink(data.sheetLink, L('open_bookings_tab')) + '</div>' +
+    body.innerHTML = '<div class="stack">' + backBtn() + '<div class="sec-head"><h2>' + T.esc(title) + '</h2>' + extLink(data.sheetLink, L('open_bookings_tab')) + '</div>' +
       (kind === 'waiting' ? '<p class="note">' + T.esc(L('waiting_note', { hours: data.hours !== undefined && data.hours !== null && data.hours !== '' ? data.hours : '24', expire: data.expireHours || '48' })) + '</p>' : '') +
-      (data.items.length ? '<div class="card stack">' + data.items.map(function (b) { return bookingRow(b, true); }).join('<hr class="list-divider">') + '</div>' : empty(L('none'))) +
+      (data.items.length ? lessonList(data.items, true) : T.empty(L('none'), 'cal')) +
       (data.total > data.items.length ? '<small class="muted">' + T.esc(L('shown_of', { n: data.items.length, total: data.total })) + '</small>' : '') + '</div>';
     T.$('#back', body).onclick = function () { st.view = null; frame(root); };
     var again = function () { refreshHome(root); if (current(v)) loadLessons(root, v, kind); };
     bindBookingButtons(body, root, again);
     bindActButtons(body, root, again);
   }
-  function markTabs(root) { T.$$('.tab', root).forEach(function (b) { b.classList.remove('on'); b.removeAttribute('aria-current'); }); }
+  function markTabs(root) { T.$$('.tab', root).forEach(function (b) { b.classList.remove('on'); b.removeAttribute('aria-current'); }); setSub(root); }
 
   // ── Tutor và học viên ──
-  function drawPeople(body, root) {
-    var tutorsTab = st.tab === 'tutors', title = L(tutorsTab ? 'tab_tutors' : 'tab_students');
-    var render = function () {
-      var p = st.people, q = st.search.toLowerCase(), html;
-      if (tutorsTab) {
-        html = p.tutors.map(function (t) {
-          return '<button type="button" class="person" data-person="' + T.esc(t.id) + '"><span class="spread"><b>' + T.esc(t.name) + '</b>' + (t.unread ? '<span class="pill warn">' + T.esc(L('new_n', { n: t.unread })) + '</span>' : '') + '</span>' +
-            '<small class="muted">' + T.esc(L('tutor_line', { id: t.id, status: userStatus(t.status), week: t.weekLessons, confirm: t.toConfirm, open: t.openNextWeek })) + '</small></button>';
-        }).join('');
-      } else {
-        html = p.students.filter(function (s) { return !q || (s.name + ' ' + s.email + ' ' + s.id).toLowerCase().indexOf(q) !== -1; }).map(function (s) {
-          var pk = s.pkg ? pkgName(s.pkg) + ' (' + pkgStatus(s.pkg.status) + (s.pkg.end ? ', ' + L('ends', { d: T.ddmm(s.pkg.end) }) : '') + (s.pkg.left !== null && s.pkg.left !== undefined ? ', ' + L('left_n', { n: s.pkg.left }) : '') + ')' : L('no_pkg');
-          return '<button type="button" class="person" data-person="' + T.esc(s.id) + '"><span class="spread"><b>' + T.esc(s.name) + '</b>' + (s.unread ? '<span class="pill warn">' + T.esc(L('new_n', { n: s.unread })) + '</span>' : '') + '</span>' +
-            '<small class="muted">' + T.esc(L('student_line', { id: s.id, email: s.email, pkg: pk, up: s.upcoming, week: s.weekBooked })) + '</small></button>';
-        }).join('');
+  // ── Tutor và học viên: ô vuông, nhóm theo dải chữ cái (D17) ──
+  /**
+   * Hàm thuần (chép từ mẫu đã duyệt). letters: chữ xếp nhóm của từng người, đã theo thứ tự. cols: số cột đang hiện.
+   * Trả [{ from, to, start, count }]: các dải chữ liền nhau, không cắt đôi một chữ. Số dải = tròn(người / 20), 1 đến 6, không quá số
+   * chữ có người. Chọn cách cắt có tổng phạt nhỏ nhất: (lệch cỡ trung bình)² + (ô trống hàng cuối)², cộng 4 × cỡ trung bình nếu hàng
+   * cuối trống quá nửa.
+   */
+  function letterRanges(letters, cols) {
+    var runs = [], total = letters.length;
+    if (!total) return [];
+    letters.forEach(function (c) { var last = runs[runs.length - 1]; if (last && last.c === c) last.n++; else runs.push({ c: c, n: 1 }); });
+    var m = runs.length, k = Math.max(1, Math.min(6, Math.round(total / 20), m)), ideal = total / k, sum = [0];
+    runs.forEach(function (r) { sum.push(sum[sum.length - 1] + r.n); });
+    var cost = function (n) { var gap = (cols - n % cols) % cols; return (n - ideal) * (n - ideal) + gap * gap + (gap * 2 > cols ? 4 * ideal : 0); };
+    var f = [[0]], cut = [], j, i, p, x, out = [];
+    for (i = 1; i <= m; i++) f[0][i] = Infinity;
+    for (j = 1; j <= k; j++) {
+      f[j] = []; cut[j] = [];
+      for (i = 0; i <= m; i++) {
+        f[j][i] = Infinity;
+        for (p = j - 1; p < i; p++) { x = f[j - 1][p] + cost(sum[i] - sum[p]); if (x < f[j][i]) { f[j][i] = x; cut[j][i] = p; } }
       }
-      T.$('#people', body).innerHTML = html ? '<div class="card flush">' + html + '</div>' : '<div class="panel">' + T.esc(L('nobody')) + '</div>';
-      T.$$('[data-person]', body).forEach(function (b) { b.onclick = function () { openPerson(root, b.getAttribute('data-person')); }; });
-    };
+    }
+    for (j = k, i = m; j > 0; i = p, j--) { p = cut[j][i]; out.unshift({ from: runs[p].c, to: runs[i - 1].c, start: sum[p], count: sum[i] - sum[p] }); }
+    return out;
+  }
+  /** Chữ xếp nhóm: bỏ dấu (Ân vào A, Ơn vào O), Đ là chữ riêng; không phải chữ thì "#". */
+  function sortLetter(word) {
+    var c = String(word || '').trim().charAt(0).toUpperCase();
+    if (c !== 'Đ') c = c.normalize('NFD').charAt(0);
+    return /[A-ZĐ]/.test(c) ? c : '#';
+  }
+  /** Xếp theo tên: tutor theo họ tên từ đầu; học viên theo chữ cuối (tên người Việt). Trả [{ p, letter }], chữ cái đi liền nhau. */
+  function sortPeople(list, byGiven) {
+    var cmp = function (a, b) { return String(a).localeCompare(String(b), 'vi'); };
+    return list.map(function (p) {
+      var name = String(p.name || '').trim(), key = byGiven ? name.split(/\s+/).pop() : name;
+      return { p: p, key: key, letter: sortLetter(key) };
+    }).sort(function (a, b) { return (a.letter === b.letter ? 0 : a.letter === '#' ? -1 : b.letter === '#' ? 1 : cmp(a.letter, b.letter)) || cmp(a.key, b.key) || cmp(a.p.name, b.p.name); });
+  }
+  /** Số cột theo bề rộng thật của vùng lưới: điện thoại 3, máy tính tối đa 7. Chưa đo được thì theo cỡ màn hình. */
+  function gridCols(box) {
+    var w = box ? box.clientWidth : 0;
+    return w ? Math.max(3, Math.min(7, Math.floor((w + 8) / 148))) : (T.wide() ? 7 : 3);
+  }
+  function isActive(p) { return p.status === 'ACTIVE'; }
+  function flagged(p) { return st.tab === 'tutors' ? p.toConfirm > 0 : !!p.low; }
+  function tile(p) {
+    var off = !isActive(p), sub = '', tag = '';
+    var line = function (icon, text) { return '<small>' + (icon ? T.icon(icon) : '') + T.esc(text) + '</small>'; };
+    if (st.tab === 'tutors') sub = off ? line('lock', 'Inactive') : p.upcoming ? line('cal', L('tile_up', { n: p.upcoming })) : line('', L('tile_none'));
+    else {
+      var k = p.pkg, days = p.daysLeft;
+      // Gói theo ngày: chỉ còn số ngày (tên gói đã ở dòng dưới).
+      var left = !k ? L('no_pkg') : k.status === 'EXPIRED' || k.left === 0 ? L('tile_used_up') : k.left === null || k.left === undefined ? (days === null || days === undefined ? '' : L('days_n', { n: days })) :
+        L(k.status === 'ACTIVE' ? 'tile_left' : 'tile_sessions', { n: k.left }) + (days === null || days === undefined ? '' : ' · ' + L('days_n', { n: days }));
+      tag = off ? T.pill('muted', 'Inactive', 'lock') : !k ? '' : p.low ? T.pill('warn', L('f_low'), 'hourglass') : k.status !== 'ACTIVE' ? T.pill(k.status === 'EXPIRED' ? 'muted' : 'info', pkgStatus(k.status), k.status === 'EXPIRED' ? 'xc' : 'clock') : '<small>' + T.esc(pkgName(k)) + '</small>';
+      sub = (left ? '<small class="left">' + T.esc(left) + '</small>' : '') + tag;
+    }
+    return '<button type="button" class="ptile' + (off ? ' off' : '') + '" data-person="' + T.esc(p.id) + '">' + (st.tab === 'tutors' && p.toConfirm ? '<span class="badge">' + p.toConfirm + '</span>' : '') +
+      T.avatar(p) + '<b>' + T.esc(p.name) + '</b>' + sub + '</button>';
+  }
+  function paintPeople(root) {
+    var box = T.$('#people', root);
+    if (!box || !st.people) return;
+    var all = st.people[st.tab], f = st.pf[st.tab], q = adminFold(st.search), on = all.filter(isActive).length;
+    var list = all.filter(function (p) {
+      return (f.state === 'all' || (f.state === 'on') === isActive(p)) && (!f.flag || flagged(p)) && (!q || adminFold(p.name + ' ' + p.email + ' ' + p.id).indexOf(q) !== -1);
+    });
+    var sorted = sortPeople(list, st.tab === 'students'), cols = st.cols = gridCols(T.$('#tab-body', root));
+    var ranges = letterRanges(sorted.map(function (x) { return x.letter; }), cols), name = function (r) { return r.from === r.to ? r.from : r.from + ' – ' + r.to; };
+    var states = [['all', L('f_any'), all.length], ['on', 'Active', on], ['off', 'Inactive', all.length - on]];
+    box.innerHTML = '<div class="pfilters"><div class="seg" role="group" aria-label="' + T.esc(L('aria_state')) + '">' + states.map(function (s) {
+      return '<button type="button" data-state="' + s[0] + '" class="' + (f.state === s[0] ? 'on' : '') + '" aria-pressed="' + (f.state === s[0]) + '">' + T.esc(s[1]) + ' <em>' + s[2] + '</em></button>';
+    }).join('') + '</div><button type="button" class="chip' + (f.flag ? ' on' : '') + '" id="p-flag" aria-pressed="' + f.flag + '">' + T.icon('hourglass', 'ic-sm') + T.esc(L(st.tab === 'tutors' ? 'f_waiting' : 'f_low')) + ' <em>' + all.filter(flagged).length + '</em></button></div>' +
+      (ranges.length > 1 ? '<nav class="jump" aria-label="' + T.esc(L('jump_aria')) + '">' + ranges.map(function (r, i) { return '<button type="button" data-jump="' + i + '"' + (i ? '' : ' class="on"') + '>' + T.esc(name(r)) + ' <em>' + r.count + '</em></button>'; }).join('') + '</nav>' : '') +
+      '<div class="pranges">' + (ranges.length ? ranges.map(function (r, i) {
+        return '<section><div class="range" id="r-' + i + '"><b>' + T.esc(name(r)) + '</b> ' + T.esc(L('range_n', { n: r.count })) + '</div><div class="pgrid" style="--cols:' + cols + '">' +
+          sorted.slice(r.start, r.start + r.count).map(function (x) { return tile(x.p); }).join('') + '</div></section>';
+      }).join('') : T.empty(L('nobody'), 'users')) + '</div>';
+    T.$$('[data-state]', box).forEach(function (b) { b.onclick = function () { f.state = b.getAttribute('data-state'); paintPeople(root); focusOn(root, '[data-state="' + f.state + '"]'); }; });
+    T.$('#p-flag', box).onclick = function () { f.flag = !f.flag; paintPeople(root); focusOn(root, '#p-flag'); };
+    T.$$('[data-jump]', box).forEach(function (b) { b.onclick = function () {
+      T.$$('[data-jump]', box).forEach(function (x) { x.classList.toggle('on', x === b); });
+      var to = T.$('#r-' + b.getAttribute('data-jump'), box); if (to.scrollIntoView) to.scrollIntoView({ block: 'start' });
+    }; });
+    T.$$('[data-person]', box).forEach(function (b) { b.onclick = function () { openPerson(root, b.getAttribute('data-person')); }; });
+  }
+  /** Tìm không phân biệt hoa thường, dấu (gõ "ha" ra "Hà"), như ô tìm thông báo ở máy chủ. */
+  function adminFold(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim(); }
+  function drawPeople(body, root) {
     var shell = function () {
-      body.innerHTML = '<div class="stack"><div class="spread wrap"><h2>' + T.esc(title) + '</h2>' +
-        (!tutorsTab ? '<input type="search" id="q" placeholder="' + T.esc(L('search_people')) + '" value="' + T.esc(st.search) + '" aria-label="' + T.esc(L('search_people')) + '">' : '') + '</div><div id="people"></div></div>';
-      var qi = T.$('#q', body); if (qi) qi.oninput = function () { st.search = qi.value; render(); };
-      render();
+      body.innerHTML = headHtml() + '<div class="people"><div class="search">' + T.icon('search') + '<input type="search" id="q" placeholder="' + T.esc(L('search_people')) + '" value="' + T.esc(st.search) + '" aria-label="' + T.esc(L('search_people')) + '"></div><div id="people"></div></div>';
+      T.$('#q', body).oninput = function () { st.search = T.$('#q', body).value; paintPeople(root); };
+      setSub(root);
+      paintPeople(root);
     };
     if (st.people) { shell(); return; }
-    body.innerHTML = '<h2>' + T.esc(title) + '</h2>' + T.skeleton(4);
+    body.innerHTML = headHtml() + T.skeleton(4);
+    var tab = st.tab;
     T.authed('apiAdminPeople').then(function (r) {
+      if (st.tab !== tab || st.view) return;
       if (!r.ok) { retryBox(body, r.message, function () { drawPeople(body, root); }); return; }
       st.people = r.data; shell();
     }).catch(function () { });
   }
 
+  /** Một buổi trong danh sách: ô ngày, hai người, mã BK (liên kết tới dòng), trạng thái, việc làm được. */
   function bookingRow(b, withCancel) {
     var what = T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name;
-    return '<div class="lesson"><div class="when"><span class="d">' + T.esc(T.dow(b.date, true)) + '</span><b>' + T.ddmm(b.date) + '</b>' + T.esc(b.slot) + '</div><div class="body"><div class="spread"><span>' +
-      T.esc(b.student.name) + ' · ' + T.esc(b.tutor.name) + '</span><span class="pill' + statusCls(b) + '">' + T.esc(statusLabel(b)) + '</span></div><div class="row">' +
-      '<button class="btn btn-ghost btn-sm" type="button" data-booking="' + T.esc(b.id) + '">' + T.esc(L('details_btn', { id: b.id })) + '</button>' +
-      (b.needs ? '<button class="btn btn-primary btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('act_btn')) + '</button>' : '') +
-      (withCancel && b.canCancel ? '<button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(b.id) + '" data-what="' + T.esc(what) + '">' + T.esc(L('cancel_btn')) + '</button>' : '') + '</div></div></div>';
+    return '<div class="item lesson' + (b.overdue ? ' is-overdue' : '') + '">' + T.dateBlock(b.date, b.slot, b.overdue ? 'urgent' : b.past ? 'past' : '') +
+      '<div class="grow"><b>' + T.esc(b.student.name) + ' · ' + T.esc(b.tutor.name) + '</b><div class="row lmeta">' + T.code(b.id, b.bookingLink) + statusPill(b) + '</div></div><div class="acts">' +
+      '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(b.id) + '">' + T.esc(L('details_short')) + '</button>' +
+      (b.needs ? '<button class="btn btn-line btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('act_btn')) + '</button>' : '') +
+      (withCancel && b.canCancel ? '<button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(b.id) + '" data-what="' + T.esc(what) + '">' + T.esc(L('cancel_btn')) + '</button>' : '') + '</div></div>';
   }
 
   function openPerson(root, id) {
@@ -3001,36 +3125,34 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   }
   function drawPerson(body, root, p, v) {
     var tutor = p.role === 'TUTOR', link = T.safeUrl(p.sheetLink);
-    var html = '<div class="stack-lg">' + backBtn() +
-      '<section class="card stack"><div class="spread"><h2>' + T.esc(p.name) + '</h2><span class="pill">' + T.esc(L(tutor ? 'role.TUTOR' : 'role.STUDENT')) + ' · ' + T.esc(userStatus(p.status)) + '</span></div>' +
-      '<small class="mono">' + T.esc(p.id) + ' · ' + T.esc(p.email) + (p.phone ? ' · ' + T.esc(p.phone) : '') + '</small>' +
-      '<small class="muted">' + T.esc(L('lang_x', { l: L(p.lang === 'en' ? 'lang.en' : p.lang === 'vi' ? 'lang.vi' : 'lang.none') })) + '</small>' +
-      (p.note ? '<small>' + T.esc(p.note) + '</small>' : '') +
-      '<div class="row">' + (link ? '<a class="btn btn-ghost btn-sm" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_users_row')) + ' ↗</a>' : '') +
-      (!tutor ? '<button class="btn btn-primary btn-sm" type="button" id="book-for">' + T.esc(L('book_for')) + '</button>' : '') + '</div></section>';
-    if (tutor) {
-      html += '<section class="stack"><h3>' + T.esc(L('stats_title')) + '</h3>' + p.stats.map(function (m) {
-        return '<div class="card spread wrap"><b class="mono">' + T.esc(m.month) + '</b><span>' + T.esc(L('stats_line', { done: m.completed, sa: m.studentAbsent, tp: m.techPaid, tu: m.techUnpaid, ta: m.tutorAbsent, confirm: m.toConfirm })) +
-          ' · <b>' + T.esc(L('payable', { n: m.payable })) + '</b></span></div>';
-      }).join('') + '</section><section class="stack" id="tslots"></section>';
-    } else {
-      html += '<section class="stack"><h3>' + T.esc(L('packages_title')) + '</h3>' + (p.packages.length ? '<div class="card stack">' + p.packages.map(function (k) {
-        return '<div class="spread"><span>' + T.esc(pkgName(k)) + ' <small class="muted">' + T.esc(k.sp_id) + '</small>' + (k.waitsFirst ? '<br><small class="muted">' + T.esc(L('pkg_next')) + '</small>' : '') + '</span><span class="mono">' + T.esc(pkgStatus(k.status)) +
-          (k.start ? ' · ' + T.esc(L('range', { from: T.ddmm(k.start), to: T.ddmm(k.end) })) : '') + (k.sessionLimit ? ' · ' + T.esc(L('left_of', { n: k.sessionsLeft, total: k.sessionLimit })) : '') + '</span></div>';
-      }).join('') + '</div>' : '<div class="panel">' + T.esc(L('no_pkg')) + '</div>') + '</section>';
-    }
-    html += '<section class="stack"><h3>' + T.esc(L('upcoming_title')) + '</h3>' + (p.upcoming.length ? '<div class="card stack">' + p.upcoming.map(function (b) { return bookingRow(b, true); }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.esc(L('no_upcoming')) + '</div>') + '</section>' +
-      '<section class="stack"><h3>' + T.esc(L('history_title')) + '</h3>' + (p.history.length ? '<div class="card stack">' + p.history.map(function (b) { return bookingRow(b, false); }).join('<hr class="list-divider">') + '</div>' : '<div class="panel">' + T.esc(L('none')) + '</div>') + '</section>' +
-      '<section class="stack"><div class="section-head"><h3>' + T.esc(L('related_notifs')) + '</h3><button class="btn btn-ghost btn-sm" type="button" id="all-notifs">' + T.esc(L('all_notifs')) + ' ›</button></div>' + (p.notifications.length ? '<div id="p-notifs">' + notifList(p.notifications, true) + '</div>' : '<div class="panel">' + T.esc(L('none')) + '</div>') + '</section>' +
-      '<section class="stack"><h3>' + T.esc(L('devices_title')) + '</h3>' + (p.sessions.length ? '<div class="card stack">' + p.sessions.map(function (x) { return '<div class="spread"><span>' + T.esc(x.device) + '</span><small class="mono muted">' + T.esc(x.created) + '</small></div>'; }).join('') + '</div>' +
-        '<button class="btn btn-danger btn-sm" type="button" id="kick">' + T.esc(L('kick_btn', { name: p.name })) + '</button><small class="muted">' + T.esc(L('kick_note')) + '</small>' : '<div class="panel">' + T.esc(L('none')) + '</div>') + '</section></div>';
-    body.innerHTML = html;
+    var panel = function (title, inner, extra) { return '<section class="stack"><div class="sec-head"><h3>' + T.esc(title) + '</h3>' + (extra || '') + '</div>' + inner + '</section>'; };
+    var none = function (text) { return '<div class="card">' + T.empty(text) + '</div>'; };
+    var head = '<section class="card phead">' + T.avatar({ id: p.id, avatarAt: p.avatarAt }, 'lg') + '<div class="grow"><h2>' + T.esc(p.name) + '</h2><div class="row">' +
+      T.pill('line', L(tutor ? 'role.TUTOR' : 'role.STUDENT'), tutor ? 'users' : 'cap') + T.pill(p.status === 'ACTIVE' ? 'ok' : 'muted', userStatus(p.status), p.status === 'ACTIVE' ? 'okc' : 'lock') + '</div>' +
+      '<p class="ids">' + T.esc(p.id) + ' · ' + T.esc(p.email) + (p.phone ? ' · ' + T.esc(p.phone) : '') + '</p>' +
+      '<small>' + T.esc(L('lang_x', { l: L(p.lang === 'en' ? 'lang.en' : p.lang === 'vi' ? 'lang.vi' : 'lang.none') })) + '</small>' + (p.note ? '<p class="small">' + T.esc(p.note) + '</p>' : '') + '</div>' +
+      '<div class="acts">' + (link ? '<a class="btn btn-line btn-sm" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_users_row')) + ' ↗</a>' : '') +
+      (!tutor ? '<button class="btn btn-primary" type="button" id="book-for">' + T.icon('calplus') + T.esc(L('book_for')) + '</button>' : '') + '</div></section>';
+    var main = panel(L('upcoming_title'), p.upcoming.length ? lessonList(p.upcoming, true) : none(L('no_upcoming'))) +
+      panel(L('history_title'), p.history.length ? lessonList(p.history, false) : none(L('none')));
+    var side = tutor ? panel(L('stats_title'), '<div class="card flush list">' + p.stats.map(function (m) {
+      return '<div class="item"><div class="grow"><b>' + T.esc(m.month) + ' · ' + T.esc(L('payable', { n: m.payable })) + '</b><small>' + T.esc(L('stats_line', { done: m.completed, sa: m.studentAbsent, tp: m.techPaid, tu: m.techUnpaid, ta: m.tutorAbsent, confirm: m.toConfirm })) + '</small></div></div>';
+    }).join('') + '</div>') : panel(L('packages_title'), p.packages.length ? '<div class="card flush list">' + p.packages.map(function (k) {
+      return '<div class="item"><span class="tile-ic">' + T.icon('gift') + '</span><div class="grow"><b>' + T.esc(pkgName(k)) + '</b><small>' + T.esc(k.sp_id + (k.start ? ' · ' + L('range', { from: T.ddmm(k.start), to: T.ddmm(k.end) }) : '') +
+        (k.sessionLimit ? ' · ' + L('left_of', { n: k.sessionsLeft, total: k.sessionLimit }) : '')) + '</small>' + (k.waitsFirst ? '<small>' + T.esc(L('pkg_next')) + '</small>' : '') + '</div>' +
+        T.pill(k.status === 'ACTIVE' ? 'ok' : k.status === 'EXPIRED' ? 'muted' : 'info', pkgStatus(k.status)) + '</div>';
+    }).join('') + '</div>' : none(L('no_pkg')));
+    side += panel(L('related_notifs'), p.notifications.length ? '<div id="p-notifs">' + notifList(p.notifications, true) + '</div>' : none(L('none')), '<button class="btn btn-text btn-sm" type="button" id="all-notifs">' + T.esc(L('all_notifs')) + T.icon('right', 'ic-sm') + '</button>') +
+      panel(L('devices_title'), p.sessions.length ? '<div class="card flush list">' + p.sessions.map(function (x) { return '<div class="item"><div class="grow"><b>' + T.esc(x.device) + '</b><small>' + T.esc(x.created) + '</small></div></div>'; }).join('') + '</div>' +
+        '<button class="btn btn-danger btn-sm" type="button" id="kick">' + T.esc(L('kick_btn', { name: p.name })) + '</button><small class="muted">' + T.esc(L('kick_note')) + '</small>' : none(L('none')));
+    body.innerHTML = '<div class="stack-lg">' + backBtn() + head + (tutor ? '<section class="stack" id="tslots"></section>' : '') +
+      '<div class="pcols"><div class="stack-lg">' + main + '</div><div class="stack-lg">' + side + '</div></div></div>';
     T.$('#back', body).onclick = function () { backToList(root); };
     if (tutor) drawSlots(body, p, v);
     var bf = T.$('#book-for', body); if (bf) bf.onclick = function () { openBookFor(root, p); };
     var kick = T.$('#kick', body);
     if (kick) kick.onclick = function () {
-      T.sheet('<h2>' + T.esc(L('kick_q', { name: p.name })) + '</h2><p class="muted">' + T.esc(L('kick_q_note')) + '</p>', [{ label: L('kick_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false }]).then(function (yes) {
+      T.sheet('<h2>' + T.esc(L('kick_q', { name: p.name })) + '</h2><p class="muted">' + T.esc(L('kick_q_note')) + '</p>', [{ label: L('kick_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]).then(function (yes) {
         if (yes) T.authed('apiAdminLogoutUser', p.id).then(function (r) { T.toast(r.ok ? L('kicked_n', { n: r.data.count }) : r.message); if (current(v)) openPerson(root, p.id); }).catch(function () { });
       });
     };
@@ -3059,7 +3181,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   function drawSlots(body, p, v) {
     var box = T.$('#tslots', body); if (!box) return;
     var s = v.slots || (v.slots = { res: null, loading: false, week: 0, dirty: {}, fail: [], map: {} });
-    var head = '<h3>' + T.esc(L('slots_title')) + '</h3>';
+    var head = '<div class="sec-head"><h3>' + T.esc(L('slots_title')) + '</h3></div>';
     if (!s.res) {
       box.innerHTML = head + T.skeleton(2);
       if (s.loading) return;
@@ -3078,7 +3200,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     var days = []; for (var i = 0; i < 7; i++) days.push(addKey(weeks[s.week], i));
     var legend = ['', ' on', ' booked', ' pending', ' blocked'];
     box.innerHTML = head + '<p class="note">' + T.esc(L('slots_note')) + '</p>' + (d.active ? '' : alertBad(L('slots_inactive'))) +
-      '<div class="row">' + weeks.map(function (w, i) { return '<button type="button" class="btn btn-sm ' + (i === s.week ? 'btn-primary' : 'btn-ghost') + '" data-tsweek="' + i + '">' + T.esc(L('range', { from: T.ddmm(w), to: T.ddmm(addKey(w, 6)) })) + '</button>'; }).join('') + '</div>' +
+      '<div class="row">' + weeks.map(function (w, i) { return '<button type="button" class="chip' + (i === s.week ? ' on' : '') + '" data-tsweek="' + i + '">' + T.esc(L('range', { from: T.ddmm(w), to: T.ddmm(addKey(w, 6)) })) + '</button>'; }).join('') + '</div>' +
       '<div class="legend">' + L('slots_legend').split('|').map(function (x, i) { return '<span class="chip' + (legend[i] || '') + '" aria-hidden="true">' + T.esc(x.trim()) + '</span>'; }).join('') + '</div>' +
       (s.fail.length ? '<div class="alert bad" id="ts-errors"><b>' + T.esc(L('slots_failed', { n: s.fail.length })) + '</b><ul style="margin:6px 0 0;padding-left:18px">' + s.fail.map(function (x) { return '<li>' + T.esc(slotLabel(x.date + '|' + x.slot)) + ': ' + T.esc(T.m(x) || x.reason) + (T.safeUrl(x.link) ? ' <a href="' + T.esc(T.safeUrl(x.link)) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
       '<div class="week-grid">' + days.map(function (k, i) {
@@ -3116,7 +3238,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     if (it && it.booked) { T.toast(L('slots_booked_hint')); return; }
     if (it && it.status === 'CANCEL_PENDING') {
       var link = T.safeUrl(it.link);
-      T.sheet('<h2>' + T.esc(slotLabel(key)) + '</h2><p>' + T.esc(L('slots_pending_hint')) + '</p>' + (link ? '<p><a class="btn btn-ghost btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a></p>' : ''), [{ label: L('close'), value: null }]);
+      T.sheet('<h2>' + T.esc(slotLabel(key)) + '</h2><p>' + T.esc(L('slots_pending_hint')) + '</p>' + (link ? '<p><a class="btn btn-line btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a></p>' : ''), [{ label: L('close'), value: null }]);
       return;
     }
     if (key in s.dirty) delete s.dirty[key];
@@ -3131,7 +3253,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       return ks.length ? '<p><b>' + T.esc(L(label, { n: ks.length })) + '</b></p><ul style="margin:0;padding-left:18px">' + ks.map(function (k) { return '<li>' + T.esc(slotLabel(k)) + '</li>'; }).join('') + '</ul>' : '';
     };
     T.sheet('<h2>' + T.esc(L('slots_confirm', { name: p.name })) + '</h2>' + list(true, 'slots_open_n') + list(false, 'slots_close_n') + '<p class="muted">' + T.esc(L('slots_confirm_note')) + '</p>',
-      [{ label: L('slots_confirm_yes'), kind: 'primary', value: true }, { label: L('cancel'), value: false }]).then(function (yes) {
+      [{ label: L('slots_confirm_yes'), kind: 'primary', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]).then(function (yes) {
       if (!yes || !current(v)) return;
       var btn = T.$('#ts-go'); if (btn) btn.disabled = true;
       var changes = keys.map(function (k) { var x = k.split('|'); return { date: x[0], slot: x[1], open: s.dirty[k] }; });
@@ -3160,7 +3282,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     var reason = L('cancel_reason_default');
     var dlg = T.sheet('<h2>' + T.esc(L('cancel_q', { id: id })) + '</h2>' + (what ? '<p><b>' + T.esc(what) + '</b></p>' : '') + '<p class="muted">' + T.esc(L('cancel_note')) + '</p>' +
       '<label class="field" for="c-reason">' + T.esc(L('cancel_reason_label')) + '<input type="text" id="c-reason" maxlength="200" value="' + T.esc(reason) + '"></label>',
-      [{ label: L('cancel_yes'), kind: 'danger', value: true }, { label: L('keep'), value: false }]);
+      [{ label: L('cancel_yes'), kind: 'danger', value: true }, { label: L('keep'), value: false, kind: 'soft' }]);
     var el = document.getElementById('c-reason');
     if (el) el.addEventListener('input', function () { reason = el.value; });
     dlg.then(function (yes) {
@@ -3168,7 +3290,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       // Huỷ mất vài giây (Calendar, email): báo ngay và khoá nút để không bấm lần 2.
       if (btn) { btn.disabled = true; btn.textContent = L('cancelling_btn'); }
       T.toast(L('cancelling', { id: id }));
-      // Vòng 2 N1: để nguyên chữ mặc định thì gửi rỗng (máy chủ ghi lý do mặc định ở cả hai thứ tiếng).
+      // để nguyên chữ mặc định thì gửi rỗng (máy chủ ghi lý do mặc định ở cả hai thứ tiếng).
       var c0 = (T.boot.content || {})['ad.cancel_reason_default'] || [], rs = String(reason || '').trim();
       if (rs === L('cancel_reason_default') || rs === String(c0[0] || '') || rs === String(c0[1] || '')) rs = '';
       T.authed('apiAdminCancel', id, rs).then(function (r) { T.toast(r.ok ? L('cancelled', { id: id }) : (r.message || L('cancel_fail'))); if (after) after(); /* after() tải lại dữ liệu, kể cả khi chưa chắc đã huỷ */ }).catch(function () { });
@@ -3181,13 +3303,13 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       var b = r.data, btns = [], link = T.safeUrl(b.sheetLink), meet = T.safeUrl(b.meetLink);
       if (b.actions) btns.push({ label: L('act_this'), kind: 'primary', value: 'act' });
       if (b.canCancel) btns.push({ label: L('cancel_this'), kind: 'danger', value: 'cancel' });
-      btns.push({ label: L('view_student'), value: 'p:' + b.student.id }, { label: L('view_tutor'), value: 'p:' + b.tutor.id }, { label: L('close'), value: null });
-      T.sheet('<h2>' + T.esc(b.id) + ' · ' + T.esc(T.day(b.date)) + ' ' + T.esc(b.slot) + '</h2><p><span class="pill' + statusCls(b) + '">' + T.esc(statusLabel(b)) + '</span></p>' +
-        '<p>' + T.esc(L('student')) + ' <b>' + T.esc(b.student.name) + '</b> · ' + T.esc(L('tutor')) + ' <b>' + T.esc(b.tutor.name) + '</b></p>' +
-        (meet && !/^CANCELLED/.test(b.status) ? '<p><a class="btn btn-ghost btn-block" href="' + T.esc(meet) + '" target="_blank" rel="noopener">' + T.esc(L('join_meet')) + ' ↗</a></p>' : '') +
+      btns.push({ label: L('view_student'), kind: 'line', value: 'p:' + b.student.id }, { label: L('view_tutor'), kind: 'line', value: 'p:' + b.tutor.id }, { label: L('close'), value: null, kind: 'soft' });
+      T.sheet('<h2>' + T.esc(b.id) + ' · ' + T.esc(T.day(b.date)) + ' ' + T.esc(b.slot) + '</h2><div class="row">' + statusPill(b) + T.code(b.id, b.bookingLink) + '</div>' +
+        '<p>' + T.esc(L('student')) + ' <b>' + T.esc(b.student.name) + '</b> · ' + T.esc(L('tutor')) + ' <b>' + T.esc(b.tutor.name) + '</b></p>' + saidBox(b.studentReport, b.tutorClaim) +
+        (meet && !/^CANCELLED/.test(b.status) ? '<p><a class="btn btn-line btn-block" href="' + T.esc(meet) + '" target="_blank" rel="noopener">' + T.icon('video') + T.esc(L('join_meet')) + ' ↗</a></p>' : '') +
         (b.cancelReason ? '<p class="muted">' + T.esc(L('cancel_reason_x', { r: b.cancelReasonKey && has('ad.reason.' + b.cancelReasonKey) ? L('reason.' + b.cancelReasonKey) : b.cancelReason })) + '</p>' : '') +
-        (link ? '<p><a class="btn btn-ghost btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_bookings_row')) + ' ↗</a></p>' : '') +
-        (b.log.length ? '<h3>' + T.esc(L('tab_log')) + '</h3><div class="log">' + b.log.map(function (l) { return '<div><small class="mono">' + T.esc(l.time) + '</small> ' + T.esc(actorShort(l.actor)) + ' · ' + T.esc(actLabel(l.action)) + (l.detail ? ' · <small>' + T.esc(l.detail) + '</small>' : '') + '</div>'; }).join('') + '</div>' : ''),
+        (link ? '<p><a class="btn btn-line btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_bookings_row')) + ' ↗</a></p>' : '') +
+        (b.log.length ? '<h3>' + T.esc(L('tab_log')) + '</h3><div class="log">' + b.log.map(function (l) { return '<div><small>' + T.esc(l.time) + '</small> ' + T.esc(actorShort(l.actor)) + ' · ' + T.esc(actLabel(l.action)) + (l.detail ? ' · <small>' + T.esc(l.detail) + '</small>' : '') + '</div>'; }).join('') + '</div>' : ''),
         btns).then(function (v) {
         if (v === 'act') openAction(root, 'booking', b.id, reload || function () { openBooking(root, b.id); });
         else if (v === 'cancel') cancelFlow(b.id, reload || function () { openBooking(root, b.id); }, T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name);
@@ -3203,7 +3325,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
     st.view = v;
     body.innerHTML = T.skeleton(4);
     T.authed('apiAdminSlots', p.id, '', 14).then(function (r) {
-      // Vòng 2 N8: lỗi về sau khi đổi ngôn ngữ: vẽ vào khung đang hiện, chỉ khi trang đặt thay vẫn đang mở.
+      // lỗi về sau khi đổi ngôn ngữ: vẽ vào khung đang hiện, chỉ khi trang đặt thay vẫn đang mở.
       if (!r.ok) { v.err = r; if (current(v)) drawBookErr(T.$('#tab-body', root), root, v); return; }
       v.data = r;
       if (st.view === v) drawBookFor(T.$('#tab-body', root), root, v);
@@ -3212,13 +3334,13 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   function drawBookErr(body, root, v) { if (!body) return; body.innerHTML = '<div class="stack">' + backBtn(v.p.name) + alertBad(T.m(v.err) || v.err.message) + '</div>'; T.$('#back', body).onclick = function () { openPerson(root, v.p.id); }; }
   function drawBookFor(body, root, v) {
     var p = v.p, r = v.data, days = r.data, sel = v.sel, pick = v.pick;
-    body.innerHTML = '<div class="stack">' + backBtn(p.name) + '<h2>' + T.esc(L('bookfor_title', { name: p.name })) + '</h2>' +
+    body.innerHTML = '<div class="stack">' + backBtn(p.name) + '<h2 class="pt">' + T.esc(L('bookfor_title', { name: p.name })) + '</h2>' +
       (r.blocker ? '<div class="alert warn">' + T.esc(pairOf(r.blockerMsg, r.blocker)) + ' ' + T.esc(L('bookfor_blocked')) + '</div>' : '') +
       '<p class="note">' + T.esc(L('bookfor_note')) + '</p>' +
       (days.length ? days.map(function (d) {
-        return '<details class="day" open><summary><b>' + T.esc(T.day(d.date)) + '</b>' + (d.alreadyBooked ? '<span class="pill ok">' + T.esc(L('has_lesson')) + '</span>' : '<span class="muted" style="font-size:.82rem">' + T.esc(L('free_n', { n: d.slots.length })) + '</span>') + '</summary>' +
+        return '<details class="day" open><summary><b>' + T.esc(T.day(d.date)) + '</b>' + (d.alreadyBooked ? T.pill('ok', L('has_lesson')) : '<span class="muted small">' + T.esc(L('free_n', { n: d.slots.length })) + '</span>') + '</summary>' +
           '<div class="slots">' + d.slots.map(function (s) { return '<button type="button" class="chip' + (sel[d.date] === s.slot ? ' on' : '') + '" data-date="' + T.esc(d.date) + '" data-slot="' + T.esc(s.slot) + '"' + (d.alreadyBooked ? ' disabled' : '') + '>' + T.esc(s.slot) + '</button>'; }).join('') + '</div></details>';
-      }).join('') : '<div class="panel">' + T.esc(L('no_free_slots')) + '</div>') +
+      }).join('') : T.empty(L('no_free_slots'), 'cal')) +
       '<div id="pick"></div></div>';
     T.$('#back', body).onclick = function () { openPerson(root, p.id); };
     var find = function (date, slot) { var d = days.filter(function (x) { return x.date === date; })[0]; return d && d.slots.filter(function (x) { return x.slot === slot; })[0]; };
@@ -3242,7 +3364,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
           if (!x.ok) { v.busy = false; btn.disabled = false; btn.textContent = label(); T.toast(x.message); if (x.uncertain && current(v)) openPerson(root, p.id); return; }
           var ok = x.data.filter(function (y) { return y.ok; }).length;
           T.sheet('<h2>' + T.esc(ok ? L('booked_n', { n: ok }) : L('booked_none')) + '</h2>' + x.data.map(function (y) {
-            return '<div class="spread"><span>' + T.esc(T.day(y.date)) + ' ' + T.esc(y.slot) + '</span>' + (y.ok ? '<span class="pill ok">' + T.esc(y.tutorName) + '</span>' : '<small>' + T.esc(pairOf(y.msg, y.message)) + '</small>') + '</div>';
+            return '<div class="spread"><span>' + T.esc(T.day(y.date)) + ' ' + T.esc(y.slot) + '</span>' + (y.ok ? T.pill('ok', y.tutorName) : '<small>' + T.esc(pairOf(y.msg, y.message)) + '</small>') + '</div>';
           }).join('')).then(function () { refreshHome(root); if (current(v)) openPerson(root, p.id); });
         }).catch(function () { v.busy = false; });
       };
@@ -3264,13 +3386,13 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   function logPreview(l) { var head = (l.entity || '') + (l.entityId ? ' ' + l.entityId : ''); return (head.trim() + (l.detail ? (head.trim() ? ' · ' : '') + l.detail : '') + (l.more ? '…' : '')).trim(); }
   function logRow(l) {
     var sys = !l.actor || l.actor === 'SYSTEM';
-    return '<button type="button" class="nrow lrow' + (sys ? ' sys' : '') + '" data-log="' + l.row + '" data-ts="' + l.ts + '" data-act="' + T.esc(l.action) + '" data-h="' + T.esc(l.h || '') + '" title="' + T.esc(l.time + ' · ' + l.action) + '">' +
-      '<span class="dot" aria-hidden="true"></span><span class="ntext"><span class="nmsg"><b>' + T.esc(actLabel(l.action)) + '</b> · ' + T.esc(actorShort(l.actor)) + '</span>' +
-      '<span class="nmeta">' + T.esc(logPreview(l) || l.action) + '</span></span><time>' + T.esc(splitTime(l.time).hm) + '</time></button>';
+    return '<div class="nrow noti lrow' + (sys ? ' sys' : '') + '" data-log="' + l.row + '" data-ts="' + l.ts + '" data-act="' + T.esc(l.action) + '" data-h="' + T.esc(l.h || '') + '" title="' + T.esc(l.time + ' · ' + l.action) + '">' +
+      '<span class="tile-ic' + (sys ? '' : ' jade') + '">' + T.icon(sys ? 'refresh' : 'user') + '</span><div class="grow"><button type="button" class="nopen"><b>' + T.esc(actLabel(l.action)) + '</b> · ' + T.esc(actorShort(l.actor)) + '</button>' +
+      '<div class="meta"><span class="nmeta">' + T.esc(logPreview(l) || l.action) + '</span>' + (l.bookingId ? T.code(l.bookingId, l.bookingLink) : '') + '</div></div><time>' + T.esc(splitTime(l.time).hm) + '</time></div>';
   }
   /**
    * Chữ tìm khớp nhãn đang hiện (cả hai thứ tiếng): gửi kèm mã hành động có nhãn chứa chữ đó, và cờ khi chữ đó khớp "Hệ thống",
-   * để tìm "Đặt buổi" hay "Signed in" ra đúng dòng dù cột action chỉ có mã (soát 5I B3).
+   * để tìm "Đặt buổi" hay "Signed in" ra đúng dòng dù cột action chỉ có mã.
    */
   function logQuery(q, extra) {
     var text = String(q.text || '').trim().toLowerCase(), c = T.boot.content || {}, acts = [], sys = false, admin = false;
@@ -3280,7 +3402,7 @@ body[data-page=admin] main.admin { padding-top: 16px; }
         if (k.indexOf('ad.act.') !== 0 || /_$/.test(k)) return;
         if (hit(c[k])) acts.push(k.substring(7));
       });
-      // Vòng 2 N5: họ nhãn "Gói chuyển sang {x}", "Bảo trì: {x}": ghép đủ từng trạng thái rồi so như nhãn đang hiện.
+      // họ nhãn "Gói chuyển sang {x}", "Bảo trì: {x}": ghép đủ từng trạng thái rồi so như nhãn đang hiện.
       [['PACKAGE', 'ad.pkg.'], ['MAINTENANCE', 'ad.maint.']].forEach(function (fam) {
         var tpl = c['ad.act.' + fam[0] + '_']; if (!Array.isArray(tpl)) return;
         Object.keys(c).forEach(function (k) {
@@ -3298,23 +3420,22 @@ body[data-page=admin] main.admin { padding-top: 16px; }
   }
   function drawLog(body, root) {
     var q = st.logQ;
-    body.innerHTML = '<div class="stack"><div class="section-head"><h2>' + T.esc(L('log_title')) + '</h2>' +
-      '<button class="btn btn-ghost btn-sm" type="button" id="log-refresh">' + T.esc(L('reload')) + '</button></div>' +
-      '<p class="note">' + T.esc(L('log_note', { days: (st.home && st.home.logDays) || 60 })) + '</p>' +
+    body.innerHTML = headHtml() + '<div class="stack"><p class="note">' + T.esc(L('log_note', { days: (st.home && st.home.logDays) || 60 })) + '</p>' +
       '<div class="feedbar">' + seg('data-who', q.who, [['', L('who_all')], ['people', L('who_people')], ['system', L('who_system')]], L('aria_who')) +
-      '<span class="grow"></span><input type="search" id="log-q" placeholder="' + T.esc(L('log_search')) + '" aria-label="' + T.esc(L('log_search')) + '" value="' + T.esc(q.text) + '"></div>' +
+      '<span class="grow"></span><button class="btn btn-line btn-sm" type="button" id="log-refresh">' + T.icon('refresh', 'ic-sm') + T.esc(L('reload')) + '</button></div>' +
+      '<div class="search">' + T.icon('search') + '<input type="search" id="log-q" placeholder="' + T.esc(L('log_search')) + '" aria-label="' + T.esc(L('log_search')) + '" value="' + T.esc(q.text) + '"></div>' +
       '<div id="log-list">' + T.skeleton(3) + '</div></div>';
     var timer = null;
-    // Vẽ vào khung đang hiện (tìm lại theo root): kết quả về sau khi đổi ngôn ngữ vẫn hiện, không gọi máy chủ lần hai (vòng 2 N4).
+    // Vẽ vào khung đang hiện (tìm lại theo root): kết quả về sau khi đổi ngôn ngữ vẫn hiện, không gọi máy chủ lần hai.
     var show = function () {
       var box = T.$('#log-list', root), d = st.log;
       if (!box || !d || st.tab !== 'log' || st.view) return;
       box.innerHTML = d.items.length ? '<div class="card flush feed log">' + grouped(d.items, logRow, true) + '</div>' +
         '<div class="spread wrap"><small class="muted">' + T.esc(L('log_count', { n: d.items.length, total: d.total })) + '</small>' +
-        (d.next ? '<button class="btn btn-ghost btn-sm" type="button" id="log-more">' + T.esc(L('load_more')) + '</button>'
-          : d.total > d.items.length ? '<button class="btn btn-ghost btn-sm" type="button" id="log-reload">' + T.esc(L('log_new')) + '</button>' : '') + '</div>'
-        : '<div class="panel">' + T.esc(L('no_rows')) + '</div>';
-      T.$$('[data-log]', box).forEach(function (el) { el.onclick = function () { openLogEntry(root, el.getAttribute('data-log'), el.getAttribute('data-ts'), el.getAttribute('data-act'), el.getAttribute('data-h')); }; });
+        (d.next ? '<button class="btn btn-line btn-sm" type="button" id="log-more">' + T.esc(L('load_more')) + '</button>'
+          : d.total > d.items.length ? '<button class="btn btn-line btn-sm" type="button" id="log-reload">' + T.esc(L('log_new')) + '</button>' : '') + '</div>'
+        : T.empty(L('no_rows'), 'log');
+      T.$$('[data-log]', box).forEach(function (el) { el.onclick = function (e) { if (e.target.closest && e.target.closest('a')) return; openLogEntry(root, el.getAttribute('data-log'), el.getAttribute('data-ts'), el.getAttribute('data-act'), el.getAttribute('data-h')); }; });
       var more = T.$('#log-more', box);
       if (more) more.onclick = function () {
         more.disabled = true; more.textContent = L('loading');
@@ -3353,11 +3474,11 @@ body[data-page=admin] main.admin { padding-top: 16px; }
       if (ids.length === 1 && (l.entity === 'BOOKING' || /^BK\d+$/.test(ids[0]))) btns.push({ label: L('view_booking', { id: ids[0] }), kind: 'primary', value: 'b:' + ids[0] });
       if (ids.length === 1 && /^[ST]\d+$/.test(ids[0])) btns.push({ label: L('view_person', { id: ids[0] }), value: 'p:' + ids[0] });
       btns.push({ label: L('close'), value: null });
-      T.sheet('<span class="pill">' + T.esc(actLabel(l.action)) + '</span><h2>' + T.esc(L('log_entry_title')) + '</h2>' +
+      T.sheet(T.pill('line', actLabel(l.action), 'log') + '<h2>' + T.esc(L('log_entry_title')) + '</h2>' +
         '<dl class="kv"><dt>' + T.esc(L('k_time')) + '</dt><dd class="mono">' + T.esc(l.time) + '</dd><dt>' + T.esc(L('k_actor')) + '</dt><dd>' + T.esc(!l.actor || l.actor === 'SYSTEM' ? L('system') : l.actor === 'ADMIN' ? L('admin_sheets') : l.actor) + '</dd>' +
         '<dt>' + T.esc(L('k_action')) + '</dt><dd class="mono">' + T.esc(l.action) + '</dd>' + (l.entity || l.entityId ? '<dt>' + T.esc(L('k_entity')) + '</dt><dd class="mono">' + T.esc((l.entity + ' ' + l.entityId).trim()) + '</dd>' : '') + '</dl>' +
-        (d ? '<pre class="logdetail">' + T.esc(d) + '</pre>' : '<p class="muted">' + T.esc(L('no_detail')) + '</p>') +
-        (link ? '<p><a class="btn btn-ghost btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_row')) + ' ↗</a></p>' : ''), btns).then(function (v) {
+        (l.bookingId ? '<p>' + T.code(l.bookingId, l.bookingLink) + '</p>' : '') + (d ? '<pre class="logdetail">' + T.esc(d) + '</pre>' : '<p class="muted">' + T.esc(L('no_detail')) + '</p>') +
+        (link ? '<p><a class="btn btn-line btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_row')) + ' ↗</a></p>' : ''), btns).then(function (v) {
         if (v && v.indexOf('b:') === 0) openBooking(root, v.substring(2));
         else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
       });
