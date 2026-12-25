@@ -89,11 +89,12 @@ var DEFAULTS_ = {
   RESULT_EXPIRE_AFTER_NOTICE_HOURS: 24,
   // 8.2.0: email nhắc tutor lần cuối trước hạn chừng này giờ.
   RESULT_LAST_CALL_HOURS: 24,
-  // 8.2.0: học viên báo tutor vắng, lỗi kỹ thuật tutor, hoặc kháng cáo trong chừng này giờ sau giờ kết thúc (hoặc sau lúc tutor chọn kết quả, lấy mốc muộn hơn).
+  // 8.2.0: học viên báo vắng, lỗi kỹ thuật (phía tutor hoặc phía mình), hoặc kháng cáo trong chừng này giờ sau giờ kết thúc (hoặc sau lúc tutor chọn kết quả, lấy mốc muộn hơn).
   STUDENT_REPORT_HOURS: 72,
-  // 8.2.0: lịch sử trên trang học viên, tutor: chỉ buổi trong số ngày này, mỗi lần tải chừng này buổi.
+  // 8.2.0: lịch sử trên trang học viên, tutor: chỉ buổi trong số ngày này; mỗi lần tải HISTORY_PAGE (học viên), HISTORY_PAGE_TUTOR (tutor) buổi.
   HISTORY_SHOW_DAYS: 60,
   HISTORY_PAGE: 30,
+  HISTORY_PAGE_TUTOR: 60,
   // 8.2.0: ẩn dòng cũ ở BOOKINGS: đủ HIDE_BOOKINGS_AT dòng đang hiện thì ẩn HIDE_BOOKINGS_COUNT dòng đầu (RowHide.gs). 0 = tắt.
   HIDE_BOOKINGS_AT: 500,
   HIDE_BOOKINGS_COUNT: 200,

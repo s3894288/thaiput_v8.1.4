@@ -178,11 +178,11 @@ function apiAdminMarkRead(token, ids) {
 function apiAdminLessons(token, kind) {
   return apiWrap_('apiAdminLessons', function () {
     requireRole_(token, 'ADMIN');
-    var now = getNow_(), bks = table_('BOOKINGS').all(), byId = usersById_(), day = /^\d{4}-\d{2}-\d{2}$/.test(String(kind)) ? String(kind) : '', k = day || (kind === 'waiting' ? 'waiting' : 'today');
+    var now = getNow_(), bks = table_('BOOKINGS').all(), byId = usersById_(), link = rowLinker_(), day = /^\d{4}-\d{2}-\d{2}$/.test(String(kind)) ? String(kind) : '', k = day || (kind === 'waiting' ? 'waiting' : 'today');
     var list = day ? bks.filter(function (b) { return b.date instanceof Date && dateKey_(b.date) === day; }).sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); })
       : k === 'today' ? adminLessonsToday_(bks, now).sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); })
       : adminLessonsWaiting_(bks, now).sort(function (a, b) { return slotStart_(b.date, b.slot) - slotStart_(a.date, a.slot); });
-    return { ok: true, data: { kind: k, total: list.length, items: list.slice(0, ADMIN_LIST_LIMIT_).map(function (b) { return adminBookingView_(b, byId); }), sheetLink: rowLink_('BOOKINGS'), hours: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) || 0, expireHours: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) || 0 } };
+    return { ok: true, data: { kind: k, total: list.length, items: list.slice(0, ADMIN_LIST_LIMIT_).map(function (b) { return adminBookingView_(b, byId, link); }), sheetLink: rowLink_('BOOKINGS'), hours: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) || 0, expireHours: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) || 0 } };
   });
 }
 
@@ -224,12 +224,12 @@ function apiAdminPeople(token) {
   });
 }
 
-/** Một buổi cho trang admin: mã trạng thái (nhãn dựng ở trình duyệt theo ngôn ngữ), ngày dạng yyyy-mm-dd. */
-function adminBookingView_(b, usersById) {
+/** Một buổi cho trang admin: mã trạng thái (nhãn dựng ở trình duyệt theo ngôn ngữ), ngày dạng yyyy-mm-dd. link: rowLinker_() của lượt tải. */
+function adminBookingView_(b, usersById, link) {
   var s = usersById[b.student_id] || {}, t = usersById[b.tutor_id] || {}, now = getNow_();
   // Chunk 5J: quá hạn chọn kết quả thì trang quản trị tô đỏ (overdue) và ghi giờ sẽ thành Không hoàn thành.
   var dli = b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now ? resultDeadlineInfo_(b, now) : null;
-  return { id: b.booking_id, date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
+  return { id: b.booking_id, bookingLink: link('BOOKINGS', b._row), date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
     // 8.2.0: nhãn riêng của admin (ad.st.DISPUTED, ad.st.AUTO_DONE) và điều hai bên đã nói.
     disputed: b.dispute === DISPUTE.OPEN, autoDone: isAutoDone_(b), studentReport: b.student_report || '', tutorClaim: b.tutor_claim || '',
     overdue: !!(dli && dli.overdue), expireAt: dli ? fmtDateTime_(dli.expireAt) : '',
@@ -250,14 +250,14 @@ function apiAdminPerson(token, id) {
     requireRole_(token, 'ADMIN');
     var u = userById_(String(id || ''));
     if (!u || (u.role !== 'TUTOR' && u.role !== 'STUDENT')) return { ok: false, reason: REASONS.NOT_FOUND };
-    var now = getNow_(), byId = usersById_(), key = u.role === 'TUTOR' ? 'tutor_id' : 'student_id';
+    var now = getNow_(), byId = usersById_(), link = rowLinker_(), key = u.role === 'TUTOR' ? 'tutor_id' : 'student_id';
     var bks = table_('BOOKINGS').filter(function (b) { return b[key] === u.user_id; })
       .sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); });
     var upcoming = bks.filter(function (b) { return (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) && slotStart_(b.date, b.slot) > now; });
     var past = bks.filter(function (b) { return upcoming.indexOf(b) === -1; }).reverse().slice(0, 30);
     var out = { id: u.user_id, role: u.role, name: u.name, email: u.email, phone: phoneDisplay_(u.phone), status: u.status, level: u.level || '', note: u.note || '', lang: userLang_(u),
-      sheetLink: rowLink_('USERS', u._row), upcoming: upcoming.map(function (b) { return adminBookingView_(b, byId); }),
-      history: past.map(function (b) { return adminBookingView_(b, byId); }), notifications: adminNotifications_({ personId: u.user_id, limit: 30 }).items,
+      sheetLink: rowLink_('USERS', u._row), upcoming: upcoming.map(function (b) { return adminBookingView_(b, byId, link); }),
+      history: past.map(function (b) { return adminBookingView_(b, byId, link); }), notifications: adminNotifications_({ personId: u.user_id, limit: 30 }).items,
       sessions: listSessions_(u.user_id, '') };
     if (u.role === 'TUTOR') out.stats = tutorMonthStats_(u.user_id).months;
     else {
@@ -273,8 +273,8 @@ function apiAdminBooking(token, bookingId) {
     requireRole_(token, 'ADMIN');
     var b = table_('BOOKINGS').byId(String(bookingId || ''));
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
-    var v = adminBookingView_(b, usersById_());
-    v.sheetLink = rowLink_('BOOKINGS', b._row);
+    var v = adminBookingView_(b, usersById_(), rowLinker_());
+    v.sheetLink = v.bookingLink;
     v.log = table_('ACTIVITY_LOG').filter(function (l) { return String(l.entity_id).split(',').indexOf(b.booking_id) !== -1; })
       .slice(-20).reverse().map(function (l) { return adminLogView_(l, false); });
     return { ok: true, data: v };

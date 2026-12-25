@@ -443,7 +443,7 @@ function studentHomeData_(u, opts) {
     bks.slice().sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); }).forEach(function (b) {
       if (b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) upcoming.push(bookingViewForStudent_(b, now)); else past.push(b);
     });
-    var page = historyPage_(past, 0, now);
+    var page = historyPage_(past, 0, now, 'HISTORY_PAGE');
     var sps = studentPackagesNow_(u.user_id, defs, bks), slots = opts && opts.slots ? availableSlotsFor_(u.user_id, dateKey_(now), 14) : null;
     return {
         profile: { name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
@@ -609,7 +609,7 @@ function apiTutorSubmitResults(token, items, rid) {
   });
 }
 
-/** Học viên báo một buổi. kind: TUTOR_ABSENT | TUTOR_TECH | APPEAL; confirm = true bắt buộc (không thì NEED_CONFIRM). */
+/** Học viên báo một buổi. kind: TUTOR_FAULT | STUDENT_FAULT | APPEAL; confirm = true bắt buộc (không thì NEED_CONFIRM). */
 function apiStudentReport(token, bookingId, kind, confirm, rid) {
   return apiWrap_('apiStudentReport', function () {
     var u = requireRole_(token, 'STUDENT');
@@ -624,7 +624,7 @@ function apiHistory(token, offset) {
     if (u.role === 'TUTOR') return { ok: true, data: tutorHistory_(u.user_id, offset) };
     if (u.role !== 'STUDENT') return { ok: false, reason: REASONS.FORBIDDEN };
     var now = getNow_(), past = studentBookings_(u.user_id).filter(function (b) { return !(b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now); });
-    var page = historyPage_(past, offset, now);
+    var page = historyPage_(past, offset, now, 'HISTORY_PAGE');
     return { ok: true, data: { items: page.rows.map(function (b) { return bookingViewForStudent_(b, now); }), more: page.more } };
   });
 }

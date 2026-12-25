@@ -54,7 +54,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   // 8.2.0: kết quả buổi học. Mỗi buổi một dòng có student_id, tutor_id (mục Thông báo của học viên, tutor đọc từ đây).
   RESULT_AUTO_DONE: ['INFO', 'DIGEST', 'Hết hạn chọn kết quả: buổi tính là Hoàn thành, tutor không lương'],
   RESULT_TUTOR_ABSENT: ['INFO', 'DIGEST', 'Tutor ghi Vắng tutor / Lỗi kỹ thuật tutor'],
-  STUDENT_REPORT: ['INFO', 'DIGEST', 'Học viên báo tutor vắng hoặc lỗi kỹ thuật tutor (buổi chưa có kết quả)'],
+  STUDENT_REPORT: ['INFO', 'DIGEST', 'Học viên báo vắng, lỗi kỹ thuật phía tutor hoặc phía mình (không mở tranh chấp)'],
   STUDENT_APPEAL: ['WARNING', 'EMAIL', 'Học viên kháng cáo buổi bị ghi vắng học viên: admin quyết định, lương tạm giữ'],
   DISPUTE_OPENED: ['WARNING', 'EMAIL', 'Học viên và tutor ghi khác nhau: admin quyết định, lương tạm giữ'],
   DISPUTE_CLOSED: ['INFO', 'LOG', 'Admin đã quyết định buổi đang xem xét'],
@@ -108,6 +108,15 @@ function rowLink_(tableName, row) {
     var ss = dbSpreadsheet_(), sh = ss.getSheetByName(tableName);
     return ss.getUrl() + '#gid=' + sh.getSheetId() + (row ? '&range=A' + row : '');
   } catch (e) { return ''; }
+}
+
+/** link(tab, row) cho một lượt tải nhiều dòng: mỗi tab chỉ hỏi Sheets một lần. */
+function rowLinker_() {
+  var bases = {};
+  return function (tableName, row) {
+    if (bases[tableName] === undefined) bases[tableName] = rowLink_(tableName);
+    return bases[tableName] ? bases[tableName] + '&range=A' + row : '';
+  };
 }
 
 /**

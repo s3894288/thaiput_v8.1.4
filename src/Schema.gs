@@ -54,7 +54,7 @@ var SCHEMA = {
     // trước khi admin chạy menu 1.
     // Chunk 5M: lỗi buổi kỹ thuật (tech_fault TUTOR, STUDENT, OBJECTIVE; tech_decided_at = lúc admin chọn), số ngày buổi này được bù
     // (comp_days, ghi 1 lần; trống = chưa xét) và phần trong đó để học viên còn kịp đặt (comp_gap).
-    // 8.2.0: student_report (TUTOR_ABSENT, TUTOR_TECH, APPEAL), tutor_claim (lựa chọn của tutor khi tranh chấp), dispute (OPEN, CLOSED),
+    // 8.2.0: student_report (TUTOR_FAULT, STUDENT_FAULT, APPEAL), tutor_claim (lựa chọn của tutor khi tranh chấp), dispute (OPEN, CLOSED),
     // auto_reason (TUTOR_NO_UPDATE: hết hạn chọn kết quả), result_mail2_at = đã gửi thư nhắc tutor lần cuối.
     id: 'booking_id', text: ['slot', 'cancel_reason', 'admin_note', 'cal_state', 'request_id', 'tech_fault', 'student_report', 'tutor_claim', 'dispute', 'auto_reason'], dates: ['date'],
     // Chunk 5J: result_notice_at = lúc báo đỏ "tutor quá hạn xác nhận kết quả".
@@ -135,7 +135,7 @@ var BOOKING_STATUS_VI = {
 
 /** Ba lựa chọn của tutor, và trạng thái buổi tương ứng. */
 var TUTOR_CHOICE_STATUS_ = { COMPLETED: 'COMPLETED', STUDENT_FAULT: 'STUDENT_ABSENT', TUTOR_FAULT: 'TUTOR_ABSENT' };
-var STUDENT_REPORT = { TUTOR_ABSENT: 'TUTOR_ABSENT', TUTOR_TECH: 'TUTOR_TECH', APPEAL: 'APPEAL' };
+var STUDENT_REPORT = { TUTOR_FAULT: 'TUTOR_FAULT', STUDENT_FAULT: 'STUDENT_FAULT', APPEAL: 'APPEAL' };
 var DISPUTE = { OPEN: 'OPEN', CLOSED: 'CLOSED' };
 /** NOT_COMPLETED do hết hạn chọn kết quả (8.2.0): kết quả cuối. auto_reason trống = NOT_COMPLETED kiểu cũ, chờ admin làm rõ. */
 var AUTO_REASON = { TUTOR_NO_UPDATE: 'TUTOR_NO_UPDATE' };

@@ -30,8 +30,8 @@ function adminUrgency_(deadlineMs, nowMs) {
  * chỉ đếm, xem ở tab Thông báo.
  */
 function adminOverviewTasks_(now, byId) {
-  var nowMs = now.getTime(), tasks = [], unread = { CRITICAL: 0, WARNING: 0 }, order = Object.keys(DIGEST_TASKS_), links = {}, defs = null;
-  var link = function (tab, row) { if (links[tab] === undefined) links[tab] = rowLink_(tab); return links[tab] ? links[tab] + '&range=A' + row : ''; };
+  var nowMs = now.getTime(), tasks = [], unread = { CRITICAL: 0, WARNING: 0 }, order = Object.keys(DIGEST_TASKS_), defs = null;
+  var link = rowLinker_();
   var name = function (id) { return (byId[id] || {}).name || id || ''; };
   adminPendingTasks_(now).forEach(function (x) {
     if (x.notif) { unread[x.kind]++; return; }
@@ -44,7 +44,7 @@ function adminOverviewTasks_(now, byId) {
       t.date = dateKey_(r.date); t.slot = r.slot;
       var bk = k === 'TUTOR_CANCEL' ? x.ref.booking : r;
       t.id = k === 'TUTOR_CANCEL' ? r.avail_id : r.booking_id;
-      t.bookingId = bk ? bk.booking_id : ''; t.tutor = name(r.tutor_id); t.student = bk ? name(bk.student_id) : '';
+      t.bookingId = bk ? bk.booking_id : ''; t.bookingLink = bk ? link('BOOKINGS', bk._row) : ''; t.tutor = name(r.tutor_id); t.student = bk ? name(bk.student_id) : '';
       if (k === 'TUTOR_CANCEL') { deadline = new Date(slotStart_(r.date, r.slot).getTime() - Number(cfg_('TUTOR_CANCEL_DECIDE_BEFORE_HOURS')) * 3600000); why = 'auto_reject'; }
       else if (k === 'STUCK') { deadline = slotStart_(r.date, r.slot); why = 'lesson'; }
       else if (k === 'WAITING') { var d = resultDeadlineInfo_(r, now); deadline = d ? d.expireAt : null; why = 'result'; since = slotEnd_(r.date, r.slot); }
@@ -69,8 +69,9 @@ function adminOverviewTasks_(now, byId) {
 
 /** Buổi hôm nay theo giờ, kèm giai đoạn: upcoming (sắp tới), live (đang học), done (đã có kết quả), waiting (xong, chưa có kết quả). */
 function adminTodayTimeline_(bks, now, byId) {
+  var link = rowLinker_();
   return adminLessonsToday_(bks, now).sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot) || String(a.booking_id).localeCompare(String(b.booking_id)); }).map(function (b) {
-    var v = adminBookingView_(b, byId);
+    var v = adminBookingView_(b, byId, link);
     v.phase = b.status !== BOOKING_STATUS.CONFIRMED && b.status !== BOOKING_STATUS.PENDING_REASSIGN ? 'done'
       : slotStart_(b.date, b.slot) > now ? 'upcoming' : slotEnd_(b.date, b.slot) > now ? 'live' : 'waiting';
     return v;
@@ -270,7 +271,7 @@ function adminBookingInfo_(b) {
     if (ADMIN_CHOICE_STATUS_[key]) c.overwrite = RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1;
     return c;
   });
-  var v = adminBookingView_(b, byId);
+  var v = adminBookingView_(b, byId, rowLinker_());
   // 8.2.0: học viên nói gì (lúc nào), tutor nói gì ('' = chưa trả lời), còn chờ quyết không.
   var said = b.student_report ? { open: b.dispute === DISPUTE.OPEN, student: b.student_report, studentAt: b.student_report_at ? fmtDateTime_(new Date(b.student_report_at)) : '', tutor: b.tutor_claim || '' } : null;
   return { kind: 'booking', id: b.booking_id, state: adminBookingState_(b), booking: v, date: v.date, slot: v.slot, tutor: v.tutor, student: v.student, dispute: said,
@@ -290,7 +291,7 @@ function adminCancelInfo_(a) {
   choices.push({ key: 'REJECT', mail: 'tutor' });
   return { kind: 'cancel', id: a.avail_id, state: adminCancelState_(a), date: dateKey_(a.date), slot: a.slot,
     tutor: { id: a.tutor_id, name: (byId[a.tutor_id] || {}).name || a.tutor_id }, student: bk ? { id: bk.student_id, name: (byId[bk.student_id] || {}).name || bk.student_id } : null,
-    bookingId: bk ? bk.booking_id : '', resulted: paid ? paid.booking_id : '',
+    bookingId: bk ? bk.booking_id : '', bookingLink: bk ? rowLink_('BOOKINGS', bk._row) : '', resulted: paid ? paid.booking_id : '',
     choices: choices, tutors: tutors, sheetLink: rowLink_('AVAILABILITY', a._row) };
 }
 
@@ -351,8 +352,8 @@ function apiAdminAct(token, kind, id, choice, tutorId, state, note, rid) {
 
 // ── Báo cáo ──
 
-function adminPayLine_(l) {
-  return { bookingId: l.bookingId, date: dateKey_(l.date), slot: l.slot, studentId: l.studentId, studentName: l.studentName, tutorId: l.tutorId, tutorName: l.tutorName,
+function adminPayLine_(l, link) {
+  return { bookingId: l.bookingId, bookingLink: link('BOOKINGS', l.row), date: dateKey_(l.date), slot: l.slot, studentId: l.studentId, studentName: l.studentName, tutorId: l.tutorId, tutorName: l.tutorName,
     status: l.status, faultVi: l.faultVi, faultEn: l.faultEn, paid: l.paid, units: l.units, amount: l.amount, reasonVi: l.reasonVi, reasonEn: l.reasonEn,
     disputed: l.reasonCode === 'DISPUTED', autoDone: l.reasonCode === 'AUTO_DONE', decidedBy: l.decidedBy || '', decidedAt: l.decidedAt ? fmtDateTime_(l.decidedAt) : '', adminNote: l.adminNote, former: l.former };
 }
@@ -362,10 +363,10 @@ function adminReport_(monthKey) {
   var now = getNow_(), m = String(monthKey || '').match(/^(\d{4})-(\d{2})$/);
   var year = m ? Number(m[1]) : now.getFullYear(), month = m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? Number(m[2]) : now.getMonth() + 1;
   var data = payrollFor_(year, month), rep = data.rep, detail = data.detail;
-  var totals = { payable: 0, amount: 0, unusual: 0, waiting: 0, undecided: 0 };
+  var totals = { payable: 0, amount: 0, unusual: 0, waiting: 0, undecided: 0 }, link = rowLinker_(), payLine = function (l) { return adminPayLine_(l, link); };
   var tutors = Object.keys(rep.tutors).sort().map(function (id) {
     var t = rep.tutors[id], d = detail.tutors[id] || { substitute: 0, lost: 0 };
-    var special = detail.lines.filter(function (l) { return l.tutorId === id && l.special; }).map(adminPayLine_);
+    var special = detail.lines.filter(function (l) { return l.tutorId === id && l.special; }).map(payLine);
     totals.payable += t.payable; totals.amount += t.amount; totals.unusual += special.length;
     return { id: id, name: t.name, rate: t.rate, payable: t.payable, amount: t.amount, completed: t.COMPLETED, studentAbsent: t.STUDENT_ABSENT, techPaid: t.TECH_PAID,
       techUnpaid: t.TECH_UNPAID, tutorAbsent: t.TUTOR_ABSENT, cancelledLate: t.CANCELLED_LATE, notCompleted: t.NOT_COMPLETED, waiting: t.WAITING,
@@ -376,7 +377,7 @@ function adminReport_(monthKey) {
   for (var i = 0; i < 12; i++) months.push(dateKey_(new Date(now.getFullYear(), now.getMonth() - i, 1)).substring(0, 7));
   var key = year + '-' + pad2_(month);
   if (months.indexOf(key) === -1) months.push(key);
-  return { month: key, months: months, tutors: tutors, totals: totals, prior: detail.prior.map(adminPayLine_), archived: rep.archived,
+  return { month: key, months: months, tutors: tutors, totals: totals, prior: detail.prior.map(payLine), archived: rep.archived,
     logFrom: detail.minLog ? fmtDate_(detail.minLog) : '', payrollLink: rowLink_('REPORT_PAYROLL'), monthLink: rowLink_('REPORT_MONTH') };
 }
 

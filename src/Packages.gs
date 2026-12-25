@@ -320,6 +320,12 @@ function pkgUnsuspendPatch_(sp, def, suspendedFrom, unsuspendOn) {
 }
 
 /** Thông tin gói để hiển thị trên cổng học viên. */
+/** Số ngày còn lại của gói đang dùng (0 = hết hạn hôm nay); null: chưa dùng, không có hạn, hoặc gói tính theo lượt. */
+function pkgDaysLeft_(sp, def, today) {
+  var t = toMidnight_(today), end = sp.end_date instanceof Date ? toMidnight_(sp.end_date) : null;
+  return def.type !== 'SESSIONS' && sp.status === PKG_STATUS.ACTIVE && end && !(end < t) ? diffDays_(t, end) : null;
+}
+
 function pkgSummary_(sp, def, bookings) {
   var limit = pkgSessionLimit_(sp, def);
   var used = spConsumingBookings_(sp, bookings).length;
@@ -327,7 +333,7 @@ function pkgSummary_(sp, def, bookings) {
   return {
     sp_id: sp.sp_id, code: sp.package_code, name: def.name || sp.package_code, nameEn: def.name_en || def.name || sp.package_code, status: sp.status,
     start: sp.start_date ? dateKey_(sp.start_date) : '', end: sp.end_date ? dateKey_(sp.end_date) : '',
-    sessionLimit: limit, sessionsUsed: used, sessionsLeft: limit > 0 ? Math.max(0, limit - used) : null,
+    sessionLimit: limit, sessionsUsed: used, sessionsLeft: limit > 0 ? Math.max(0, limit - used) : null, daysLeft: pkgDaysLeft_(sp, def, getNow_()),
     // Chunk 5M: ngày bắt đầu còn tạm tính (chưa có buổi hoàn chỉnh đầu tiên) và tổng ngày bù đã cộng.
     startPending: def.type !== 'SESSIONS' && (src === 'BOOKING' || src === 'NEXT'), compDays: comp > 0 ? comp : 0,
     // Chunk 5S: gói đang chờ gói trước (hoặc gói trước đã hết lượt): bắt đầu từ buổi đầu tiên đặt bằng nó.
@@ -356,7 +362,8 @@ function pkgNotice_(sp, sps, defsByCode, bookings, today, limits) {
   var out = { left: null, total: pkgSessionLimit_(sp, def), daysLeft: null }, used = spConsumingBookings_(sp, bookings).length;
   var low = sp.package_code === 'TRIAL' ? Math.min(1, limits.low) : limits.low;
   if (out.total > 0 && used > 0 && limits.low >= 0 && out.total - used <= low) out.left = Math.max(0, out.total - used);
-  if (limits.days >= 0 && def.type !== 'SESSIONS' && sp.status === PKG_STATUS.ACTIVE && end && diffDays_(t, end) <= limits.days) out.daysLeft = diffDays_(t, end);
+  var days = pkgDaysLeft_(sp, def, t);
+  if (limits.days >= 0 && days !== null && days <= limits.days) out.daysLeft = days;
   return out.left === null && out.daysLeft === null ? null : out;
 }
 function pkgNoticeLimits_() { return { low: Number(cfg_('LOW_SESSIONS_NOTICE')), days: Number(cfg_('EXPIRY_NOTICE_DAYS')) }; }

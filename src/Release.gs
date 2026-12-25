@@ -409,9 +409,10 @@ var RELEASE_NOTES_ = [
     config: [
       { key: 'RESULT_EXPIRE_AFTER_HOURS', kind: 'CHANGED', value: '72', vi: 'Hạn tutor chọn kết quả buổi đổi từ 48 thành 72 giờ. Menu 1 đổi ô còn đúng 48; giá trị admin tự đặt khác được giữ.', en: 'The tutor result deadline changes from 48 to 72 hours. Menu 1 updates a cell that still says 48; other values you set are kept.' },
       { key: 'RESULT_LAST_CALL_HOURS', kind: 'ADDED', value: '24', vi: 'Email nhắc tutor lần cuối trước hạn chừng này giờ.', en: 'Last reminder email to the tutor this many hours before the deadline.' },
-      { key: 'STUDENT_REPORT_HOURS', kind: 'ADDED', value: '72', vi: 'Số giờ học viên còn được báo tutor vắng, lỗi kỹ thuật tutor hoặc kháng cáo.', en: 'Hours a student has to report tutor absence or a tutor technical issue, or to appeal.' },
+      { key: 'STUDENT_REPORT_HOURS', kind: 'ADDED', value: '72', vi: 'Số giờ học viên còn được báo vắng, lỗi kỹ thuật (phía tutor hoặc phía mình) hoặc kháng cáo.', en: 'Hours a student has to report an absence or technical issue (tutor side or their own), or to appeal.' },
       { key: 'HISTORY_SHOW_DAYS', kind: 'ADDED', value: '60', vi: 'Lịch sử trên web chỉ hiện buổi trong chừng này ngày.', en: 'The web history only shows lessons of this many days.' },
-      { key: 'HISTORY_PAGE', kind: 'ADDED', value: '30', vi: 'Số buổi lịch sử tải mỗi lần.', en: 'History lessons loaded at a time.' },
+      { key: 'HISTORY_PAGE', kind: 'ADDED', value: '30', vi: 'Số buổi lịch sử trang học viên tải mỗi lần.', en: 'History lessons the student page loads at a time.' },
+      { key: 'HISTORY_PAGE_TUTOR', kind: 'ADDED', value: '60', vi: 'Số buổi lịch sử trang tutor tải mỗi lần.', en: 'History lessons the tutor page loads at a time.' },
       { key: 'HIDE_BOOKINGS_AT', kind: 'ADDED', value: '500', vi: 'Tab BOOKINGS đủ chừng này dòng đang hiện thì ẩn bớt dòng đầu.', en: 'When BOOKINGS shows this many rows, the oldest are hidden.' },
       { key: 'HIDE_BOOKINGS_COUNT', kind: 'ADDED', value: '200', vi: 'Số dòng đầu của BOOKINGS ẩn mỗi lần.', en: 'BOOKINGS rows hidden each time.' }
     ],
@@ -429,7 +430,7 @@ var RELEASE_NOTES_ = [
     notify: [
       { key: 'RESULT_AUTO_DONE', kind: 'ADDED', vi: 'Hết hạn chọn kết quả (một dòng mỗi buổi).', en: 'Result deadline passed (one row per lesson).' },
       { key: 'RESULT_TUTOR_ABSENT', kind: 'ADDED', vi: 'Tutor ghi Vắng tutor.', en: 'Tutor records Tutor absent.' },
-      { key: 'STUDENT_REPORT', kind: 'ADDED', vi: 'Học viên báo tutor vắng, lỗi kỹ thuật tutor.', en: 'Student reports the tutor absent or a tutor technical issue.' },
+      { key: 'STUDENT_REPORT', kind: 'ADDED', vi: 'Học viên báo vắng, lỗi kỹ thuật phía tutor hoặc phía mình.', en: 'Student reports an absence or technical issue, tutor side or their own.' },
       { key: 'STUDENT_APPEAL', kind: 'ADDED', vi: 'Học viên kháng cáo (email admin).', en: 'Student appeal (email to admin).' },
       { key: 'DISPUTE_OPENED', kind: 'ADDED', vi: 'Buổi đang xem xét (email admin).', en: 'Lesson under review (email to admin).' },
       { key: 'DISPUTE_CLOSED', kind: 'ADDED', vi: 'Admin đã quyết định buổi đang xem xét.', en: 'Admin decided a lesson under review.' },
