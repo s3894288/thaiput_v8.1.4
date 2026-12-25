@@ -408,7 +408,7 @@ module.exports = function (t) {
     assert.ok(api.apiAdminAct(admin, 'booking', c.ids.w, 'ABSENT_TUTOR', '', api.apiAdminActionInfo(admin, 'booking', c.ids.w).data.state, '', 'r_rep_000000001').ok);
     const before = JSON.stringify(snapshot(c));
     const r = api.apiAdminReport(admin, '2026-10'), d = r.data;
-    assert.ok(r.ok && d.month === '2026-10' && d.months[0] === '2026-10' && d.payrollLink === '', 'chưa có tab thì không có link');
+    assert.ok(r.ok && d.month === '2026-10' && d.months[0] === '2026-10' && d.monthLink === '', 'chưa có tab thì không có link');   // (8.2.0: không còn payrollLink)
     assert.strictEqual(JSON.stringify(snapshot(c)), before, 'chỉ đọc');
     api.refreshReportMonth_(2026, 10);
     const sheet = c.env.state.spreadsheets[api.dbSpreadsheet_().getId()].sheets.REPORT_MONTH.values;
@@ -427,7 +427,7 @@ module.exports = function (t) {
     assert.ok(l && !l.paid && l.amount === 0 && l.reasonVi && l.reasonEn && l.decidedBy && /^\d\d\/\d\d\/2026/.test(l.decidedAt), JSON.stringify(l));
     assert.ok(all.every(x => /^BK\d+$/.test(x.bookingId) && /^\d{4}-\d\d-\d\d$/.test(x.date)));
     const r2 = api.apiAdminReport(admin, '2026-10').data;
-    assert.ok(/#gid=REPORT_PAYROLL/.test(r2.payrollLink) && /#gid=REPORT_MONTH/.test(r2.monthLink));
+    assert.ok(r2.payrollLink === undefined && /#gid=REPORT_MONTH/.test(r2.monthLink));
     assert.strictEqual(api.apiAdminReport(admin, 'bậy').data.month, '2026-10');
     assert.strictEqual(api.apiAdminReport(admin, '2026-13').data.month, '2026-10');
   });

@@ -654,8 +654,9 @@
       return L('rp_counts', { done: t.completed, sa: t.studentAbsent, tp: t.techPaid, tu: t.techUnpaid, ta: t.tutorAbsent, cl: t.cancelledLate, nc: t.notCompleted, w: t.waiting, sub: t.substitute, lost: t.lost });
     };
     box.innerHTML = '<div class="stack-lg"><div class="row wrap"><label class="field inline" for="rp-month">' + T.esc(L('rp_month')) + '<select id="rp-month">' + d.months.map(function (m) { return '<option value="' + T.esc(m) + '"' + (m === d.month ? ' selected' : '') + '>' + T.esc(monthLabel(m)) + '</option>'; }).join('') + '</select></label>' +
-      '<button class="btn btn-ghost btn-sm" type="button" id="rp-reload">' + T.esc(L('reload')) + '</button>' + extLink(d.payrollLink, L('rp_open_payroll'), 'btn-primary') + extLink(d.monthLink, L('rp_open_month')) + '</div>' +
-      (d.payrollLink ? '<small class="muted">' + T.esc(L('rp_sheet_note')) + '</small>' : '<p class="note">' + T.esc(L('rp_no_sheet')) + '</p>') +
+      '<button class="btn btn-ghost btn-sm" type="button" id="rp-reload">' + T.esc(L('reload')) + '</button>' +
+      extLink(d.monthLink, L('rp_open_month'), 'btn-primary') + '</div>' +
+      (d.monthLink ? '<small class="muted">' + T.esc(L('rp_sheet_note')) + '</small>' : '<p class="note">' + T.esc(L('rp_no_sheet')) + '</p>') +
       (d.archived ? alertBad(L('rp_archived')) : '') +
       (d.totals.waiting || d.totals.undecided ? '<div class="alert warn" role="alert">' + T.esc(L('rp_warn', { w: d.totals.waiting, u: d.totals.undecided })) + '</div>' : '') +
       '<div class="figs">' + fig(d.totals.payable, L('rp_total_lessons')) + fig(T.money(d.totals.amount), L('rp_total_amount')) + fig(d.totals.unusual, L('rp_total_special'), d.totals.unusual ? 'warn' : '') + '</div>' +

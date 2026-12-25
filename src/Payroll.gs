@@ -2,7 +2,7 @@
  * Payroll.gs · Chi tiết chấm công từng buổi để làm payslip và đối chiếu (8.1.11)
  *
  * payrollLines_ là hàm thuần (luật 7): nhận dữ liệu đã đọc, trả từng buổi kèm mã lý do và câu vi, en. Dùng chung cho tab
- * REPORT_MONTH (mục "Buổi đặc biệt"), tab REPORT_PAYROLL và trang quản trị (payrollFor_).
+ * REPORT_MONTH (mục "Buổi đặc biệt"), trang quản trị và xuất dữ liệu thô (payrollFor_).
  * KHÔNG có luật lương riêng ở đây: số lượt tính lương của một buổi lấy từ countPayroll_ (payUnits_), nên tổng các dòng luôn
  * bằng bảng tổng. Thông tin tutor cũ, người quyết, thời điểm chỉ lấy từ BOOKINGS, AVAILABILITY, ACTIVITY_LOG; không có thì ghi
  * "không còn nhật ký" hoặc "không ghi", không đoán.

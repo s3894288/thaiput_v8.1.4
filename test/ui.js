@@ -1504,15 +1504,15 @@ t('U49', '5O (05/11): trang chủ có ảnh thương hiệu nhúng base64, viên
   assert.ok(/\.hero \.th-word \{[^}]*background: var\(--surface\)/.test(css), 'viên chữ Thái nền trắng');
   assert.ok(/\.hero \.th-word \{[^}]*border: 1\.5px solid var\(--yellow\)/.test(css), 'viên chữ Thái viền vàng');
   const mail = c.api.emailWrap_('Tiêu đề thử', '<p>x</p>', 'vi');
-  assert.ok(mail.indexOf('#141414') !== -1, 'đầu trang email nền đen 5O');
-  assert.ok(mail.indexOf('border-bottom:3px solid #ffc933') !== -1, 'gạch vàng thương hiệu dưới đầu trang');
+  assert.ok(mail.indexOf('background:#FFCC01') !== -1, 'đầu trang email vàng 8.2.0');
+  assert.ok(mail.indexOf('border-bottom:2px solid #17140F') !== -1, 'viền đen dưới đầu trang');
   assert.ok(mail.indexOf('#14532d') === -1, 'hết màu xanh rừng cũ trong khung');
   const btn = c.api.btn_('https://x.test', 'Mở');
-  assert.ok(btn.indexOf('background:#141414') !== -1 && btn.indexOf('border-radius:999px') !== -1, 'nút email viên thuốc đen');
+  assert.ok(btn.indexOf('background:#17140F') !== -1 && btn.indexOf('border-radius:999px') !== -1, 'nút email viên thuốc đen');
   const bi = c.api.emailWrapBi_('Tiêu đề VI', '<p>vi</p>', 'Title EN', '<p>en</p>');
-  assert.ok(bi.indexOf('border-top:1px dashed #d6d6d1') !== -1, 'gạch đứt giữa hai thứ tiếng theo tông 5O');
-  assert.ok(bi.indexOf('color:#141414">Title EN</h2>') !== -1, 'tiêu đề phần hai màu đen 5O');
-  assert.ok(bi.indexOf('color:#9ca3af') === -1 && bi.indexOf('color:#63635d') !== -1, 'nhãn ngôn ngữ hết xám cũ, đạt tương phản');
+  assert.ok(bi.indexOf('border-top:1px solid #E8E1CF') !== -1, 'đường ngăn giữa hai thứ tiếng');
+  assert.ok(bi.indexOf('>Title EN</h2>') !== -1, 'tiêu đề phần hai');
+  assert.ok(bi.indexOf('color:#9ca3af') === -1 && bi.indexOf('color:#625B4F') !== -1, 'nhãn ngôn ngữ hết xám cũ, đạt tương phản');
 });
 
 t('U50', '5O (BL22): gửi form đăng ký thiếu thì viền đỏ ĐÚNG từng ô sai (tên, email, ảnh, đồng ý, nhóm gói), ô trống không bắt buộc (điện thoại) không bị đỏ; con trỏ nhảy về ô sai đầu tiên; sửa ô nào thì ô đó hết đỏ ngay, không chờ bấm Gửi lại', async () => {
@@ -2272,18 +2272,19 @@ t('U83', '8.1.11: tab Thông báo mặc định Tất cả (kể cả đã đọ
   p.clean();
 });
 
-t('U84', '8.1.11: tab Báo cáo: chọn tháng, bảng lương từng tutor, buổi đặc biệt có mã BK, lý do, có tính lương; link REPORT_PAYROLL khi đã có; số khớp máy chủ', async () => {
+t('U84', '8.1.11: tab Báo cáo: chọn tháng, bảng lương từng tutor, buổi đặc biệt có mã BK, lý do, có tính lương; link REPORT_MONTH khi đã có; số khớp máy chủ', async () => {
   const c = actFixture(), p = await openAdmin(c, true);
   p.click('.tab[data-tab="report"]'); await p.flush(80);
   const d = p.calls.filter(x => x.name === 'apiAdminReport').pop().result.data;
   assert.strictEqual(p.$$('.tutor-pay').length, d.tutors.length);
   assert.ok(p.text('#rp .figs').indexOf(c.api.adminReport_('2026-10').totals.payable + 'Buổi tính lương') !== -1, p.text('#rp .figs'));
-  assert.ok(/REPORT_PAYROLL: trong Sheets/.test(p.text('#rp')) && !/Mở REPORT_PAYROLL/.test(p.text('#rp')));
+  // 8.2.0 chỉ còn REPORT_MONTH
+  assert.ok(/REPORT_MONTH: trong Sheets/.test(p.text('#rp')) && !/REPORT_PAYROLL|Mở REPORT_MONTH/.test(p.text('#rp')));
   const lines = p.$$('.pline');
   assert.ok(lines.length === d.totals.unusual && lines.every(x => /BK\d+/.test(x.textContent) && /(Có lương|Không tính lương)/.test(x.textContent)));
   c.api.refreshReportMonth_(2026, 10);
   p.click('#rp-reload'); await p.flush(80);
-  assert.ok(p.$$('#rp a').some(a => /REPORT_PAYROLL/.test(a.getAttribute('href'))), 'có nút mở REPORT_PAYROLL');
+  assert.ok(p.$$('#rp a').some(a => /REPORT_MONTH/.test(a.getAttribute('href'))), 'có nút mở REPORT_MONTH');
   const m = p.$('#rp-month'); m.value = '2026-09'; m.onchange(); await p.flush(80);
   assert.strictEqual(p.$('#rp-month').value, '2026-09');
   assert.strictEqual(p.$$('.pline').length, 0);

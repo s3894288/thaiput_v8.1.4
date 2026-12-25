@@ -378,7 +378,7 @@ function adminReport_(monthKey) {
   var key = year + '-' + pad2_(month);
   if (months.indexOf(key) === -1) months.push(key);
   return { month: key, months: months, tutors: tutors, totals: totals, prior: detail.prior.map(payLine), archived: rep.archived,
-    logFrom: detail.minLog ? fmtDate_(detail.minLog) : '', payrollLink: rowLink_('REPORT_PAYROLL'), monthLink: rowLink_('REPORT_MONTH') };
+    logFrom: detail.minLog ? fmtDate_(detail.minLog) : '', monthLink: rowLink_('REPORT_MONTH') };
 }
 
 function apiAdminReport(token, monthKey) {

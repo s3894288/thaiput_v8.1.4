@@ -132,9 +132,11 @@ module.exports = (t) => {
     assert.deepStrictEqual(api.apiHistory(login(api, 'S003'), 0).data.items.map(x => x.bookingId), [b], 'quá 60 ngày không hiện');
     // API khung và trang quản trị
     const s2 = login(api, 'S003'), a2 = login(api, 'A01');
-    assert.deepStrictEqual(api.apiMyNotices(s2, 0).data, { items: [], unread: 0, more: false });
+    // hai API không còn là khung (chi tiết ở test/u_ops.js)
+    assert.ok(api.apiMyNotices(s2, 0).ok);
     assert.ok(api.apiMyNoticesSeen(s2, 'r0000006').ok);
-    assert.deepStrictEqual([api.apiAvatars(a2, ['S003']).data, api.apiSetAvatar(a2, '', 'r0000007').data, api.apiAdminExportMonth(a2, '2026-10', 'r0000008').data], [{}, { at: '' }, { url: '', name: '' }]);
+    assert.deepStrictEqual([api.apiAvatars(a2, ['S003']).data, api.apiSetAvatar(a2, '', 'r0000007').data], [{}, { at: '' }]);
+    assert.ok(/^https:/.test(api.apiAdminExportMonth(a2, '2026-10', 'r0000008').data.url));
     const people = api.apiAdminPeople(a2).data, tu = people.tutors.find(x => x.id === 'T001'), stu = people.students.find(x => x.id === 'S003');
     assert.deepStrictEqual([tu.avatarAt, tu.upcoming, tu.toConfirm, stu.avatarAt], ['', 0, 0, '']);
     assert.ok('left' in stu && 'endDate' in stu && 'state' in stu);
@@ -256,7 +258,9 @@ module.exports = (t) => {
     const row = c.row('BOOKINGS', a);
     assert.deepStrictEqual([row.status, row.auto_reason, row.result_by], ['NOT_COMPLETED', 'TUTOR_NO_UPDATE', 'SYSTEM']);
     assert.deepStrictEqual([c.sp('SP00002').start_source, c.keyOf(c.sp('SP00002').start_date_locked)], ['LOCKED', '2026-10-14']);
-    assert.deepStrictEqual(events(c, a), ['RESULT_OVERDUE', 'RESULT_AUTO_DONE']);
+    // D11: buổi đã có kết quả thì job xoá lời nhắc (RESULT_OVERDUE) ngay trong lượt đó; vết còn ở nhật ký.
+    assert.deepStrictEqual(events(c, a), ['RESULT_AUTO_DONE']);
+    assert.ok(c.rows('ACTIVITY_LOG').some(l => l.entity_id === a && l.action === 'RESULT_OVERDUE'));
     assert.deepStrictEqual(logs(c, a).filter(x => /AUTO|NOT_COMPLETED/.test(x)), ['RESULT_AUTO_DONE']);
     const now = new Date(2026, 9, 18, 20, 30), kinds = () => api.adminPendingTasks_(now).filter(x => !x.notif && x.ref.row.booking_id === a).map(x => x.kind);
     assert.deepStrictEqual([kinds(), api.adminLessonsWaiting_(c.rows('BOOKINGS'), now).length], [[], 0], 'không việc cho admin');

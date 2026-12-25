@@ -58,12 +58,17 @@ function onOpen() {
       .addItem('Thêm admin', 'menuAddAdmin')
       .addSeparator()
       .addItem('Khoá tutor (dòng đang chọn ở USERS, xem trước, hỏi lại 2 lần)', 'menuLockTutor')
-      .addItem('Mở khoá tutor (dòng đang chọn ở USERS)', 'menuUnlockTutor'))
+      .addItem('Mở khoá tutor (dòng đang chọn ở USERS)', 'menuUnlockTutor')
+      .addSeparator()
+      .addItem('Admin xóa users (dòng đang chọn ở USERS, xem trước, xác nhận 2 lần)', 'menuDeleteUsers'))
     .addSubMenu(ui.createMenu('Gói học')
       .addItem('Thêm gói', 'menuAddPackage'))
     .addSubMenu(ui.createMenu('Báo cáo')
       .addItem('Làm mới báo cáo tháng này', 'menuReportThisMonth')
-      .addItem('Báo cáo tháng trước', 'menuReportLastMonth'))
+      .addItem('Báo cáo tháng trước', 'menuReportLastMonth')
+      .addSeparator()
+      .addItem('Xuất dữ liệu thô tháng này (file Sheets riêng)', 'menuExportThisMonth')
+      .addItem('Xuất dữ liệu thô tháng trước', 'menuExportLastMonth'))
     .addSubMenu(ui.createMenu('Email')
       .addItem('Cập nhật nội dung web và email (sau khi sửa CONTENT, EMAIL_TEMPLATES)', 'menuRefreshContent')
       .addItem('Làm mới ảnh QR chuyển khoản (sau khi thay file ảnh)', 'menuRefreshBankQr')
@@ -133,7 +138,7 @@ function onEditInstallable(e) { requireOperator_(e);
   // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG 60 giây, danh sách slot 60 giây).
   if (name === 'CONFIG') { dropConfigCache_(); bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); } }
   if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') bumpSlotsVersion_();
-  if (/^REPORT_/.test(name)) { try { reportEdited_(name, e.range.getColumn()); } catch (rx) { Logger.log('Sửa tay tab báo cáo: ' + rx.message); } return; }
+  if (/^REPORT_/.test(name)) return;   // tab do script ghi: không nhật ký, không tự ghi lại (8.2.0, D10)
   // Chunk 5I: nhật ký ghi mọi sửa tay trong Sheets (tab, ô, giá trị cũ và mới). Lỗi ghi nhật ký không chặn việc xử lý bên dưới.
   try { logSheetEdit_(e, sh, name); } catch (x) { Logger.log('Không ghi được nhật ký sửa tay: ' + x.message); }
   // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).
@@ -340,7 +345,6 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
     }
     if (sheetName === 'AVAILABILITY' && header === 'admin_decision') {
       if (!value || value === TUTOR_CANCEL_DECISION.PENDING) return null;
-      reportTouch_();
       var d = decideTutorCancel_(id, value, actor);
       var txt = { REASSIGNED: 'Đã duyệt, đã đổi sang tutor khác.', CANCELLED_TUTOR: 'Đã duyệt, buổi đã huỷ và báo học viên (không trừ buổi).', SLOT_CANCELLED: 'Đã duyệt huỷ slot.', REJECTED: 'Đã từ chối, tutor vẫn dạy.' };
       return { ok: d.ok, reason: d.reason, outcome: d.outcome, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) + ' Xem cột outcome.' };
@@ -355,7 +359,6 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
     }
     if (sheetName === 'BOOKINGS' && header === 'admin_action') {
       if (BOOKING_ADMIN_ACTIONS.indexOf(value) === -1) return null;
-      reportTouch_();
       // Nhận việc trong khoá: xoá ô admin_action trước. Trigger chạy lần 2 cho cùng một lần chọn (ví dụ có 2 bộ trigger)
       // thấy ô đã trống thì bỏ qua, không đổi tutor hay huỷ 2 lần.
       var b = withLock_(function () {
@@ -511,8 +514,8 @@ function addTutor_(o, actor) {
   });
 }
 
-function menuReportThisMonth(e) { requireOperator_(e); refreshReportMonth_(); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', dateKey_(getNow_()).substring(0, 7), ''); alert_('Đã làm mới tab REPORT_MONTH và REPORT_PAYROLL.'); }
-function menuReportLastMonth(e) { requireOperator_(e); var n = getNow_(); var d = new Date(n.getFullYear(), n.getMonth() - 1, 1); refreshReportMonth_(d.getFullYear(), d.getMonth() + 1); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', d.getFullYear() + '-' + pad2_(d.getMonth() + 1), ''); alert_('Đã ghi báo cáo tháng ' + (d.getMonth() + 1) + ' vào tab REPORT_MONTH và REPORT_PAYROLL.'); }
+function menuReportThisMonth(e) { requireOperator_(e); refreshReportMonth_(); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', dateKey_(getNow_()).substring(0, 7), ''); alert_('Đã làm mới tab REPORT_MONTH.'); }
+function menuReportLastMonth(e) { requireOperator_(e); var n = getNow_(); var d = new Date(n.getFullYear(), n.getMonth() - 1, 1); refreshReportMonth_(d.getFullYear(), d.getMonth() + 1); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', d.getFullYear() + '-' + pad2_(d.getMonth() + 1), ''); alert_('Đã ghi báo cáo tháng ' + (d.getMonth() + 1) + ' vào tab REPORT_MONTH.'); }
 /**
  * 5K (BL03 phương án a): 4 link rút gọn trên tên miền (URL Redirect ở Namecheap). Đổi hệ thống hay tài khoản chỉ cần đổi
  * đích ở Namecheap; học viên, tutor giữ link cũ. Menu hiện link rút gọn đang ghi trong CONFIG và đích cần đặt ở Namecheap.

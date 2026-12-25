@@ -185,8 +185,8 @@ function disputeClosePatch_(b) { return b.dispute === DISPUTE.OPEN ? { dispute: 
 function disputeClosed_(b, actor) {
   logActivity_(actor, 'DISPUTE_CLOSED', 'BOOKING', b.booking_id, { from: b.status });
   noteBookingAct_('DISPUTE_CLOSED', b, actor, 'đã quyết định (' + BOOKING_STATUS_VI[b.status] + ')', 'decided (' + BOOKING_STATUS_EN_[b.status] + ')');
-  // Thư cho hai bên: mailDisputeResult_ ở Notify.gs (T2), nhận dòng buổi SAU khi quyết. BỎ ĐIỀU KIỆN typeof KHI GHÉP T2.
-  if (typeof mailDisputeResult_ === 'function') afterLock_(function () { mailDisputeResult_(b, userById_(b.student_id), userById_(b.tutor_id)); });
+  // Thư cho hai bên (Notify.gs), nhận dòng buổi SAU khi quyết.
+  afterLock_(function () { mailDisputeResult_(b, userById_(b.student_id), userById_(b.tutor_id)); });
 }
 
 /** Học viên báo lỗi phía tutor, lỗi phía mình, hoặc kháng cáo (lessonOutcome_). */
@@ -213,7 +213,6 @@ function reportLessonFor_(studentId, bookingId, kind, confirm, actor, opts) {
 /** Ghi kết quả đã quyết định, tính lại gói, đóng lời nhắc. Gọi trong withLock_. */
 function writeOutcomeInLock_(b, patch, actor) {
   table_('BOOKINGS').update(b, patch);
-  reportTouch_();   // 8.1.13: báo cáo tháng đang hiện theo kịp trong vài phút
   // Chunk 5M: mọi kết quả đều tính lại gói (Hoàn thành, Vắng học viên khoá ngày bắt đầu; kỹ thuật, vắng tutor được bù).
   recomputeStudentPackages_(b.student_id, actor);
   overdueSettled_(b.booking_id);
@@ -337,10 +336,7 @@ function tutorResultMailInLock_(now) {
     var failed = [];
     jobs.forEach(function (j) {
       var ok = false;
-      try {
-        // BỎ KHI GHÉP T2: hàm cũ ở Notify.gs chưa nhận last (khi đó chưa có mẫu TUTOR_RESULT_LAST nên last rỗng).
-        ok = mailTutorResults_.length < 4 ? mailTutorResults_(j.tutor, j.due.concat(j.last), j.expired) : mailTutorResults_(j.tutor, j.due, j.last, j.expired);
-      } catch (e) { afterLockError_(e); }
+      try { ok = mailTutorResults_(j.tutor, j.due, j.last, j.expired); } catch (e) { afterLockError_(e); }
       if (!ok) failed.push(j);
     });
     if (failed.length) deferWrite_(function () {
@@ -423,10 +419,13 @@ function tutorHistory_(tutorId, offset) {
     return item;
   }) };
 }
-/** Khung nhắc đầu trang tutor: mọi buổi chưa xác nhận. urgent: còn không quá RESULT_LAST_CALL_HOURS giờ. */
+/**
+ * Khung nhắc đầu trang tutor: mọi buổi chưa xác nhận. urgent: còn không quá RESULT_LAST_CALL_HOURS giờ. Buổi học viên tự báo (STUDENT_FAULT)
+ * đã ghi và đã có lương nên không nhắc (vẫn trả lời được ở toConfirm); học viên báo lỗi tutor thì còn nhắc tới khi trả lời hoặc hết hạn.
+ */
 function tutorBanners_(toConfirm, now) {
   var soon = Number(cfg_('RESULT_LAST_CALL_HOURS')) * 3600000, hours = outcomeHours_(), t = table_('BOOKINGS');
-  return toConfirm.map(function (x) {
+  return toConfirm.filter(function (x) { return x.studentReport !== STUDENT_REPORT.STUDENT_FAULT; }).map(function (x) {
     var left = resultDueMs_(t.byId(x.bookingId), hours) - now.getTime();
     return { kind: 'RESULT_DUE', bookingId: x.bookingId, date: x.date, slot: x.slot, student: x.student.name, dueAt: x.dueAt, urgent: left <= soon };
   });
