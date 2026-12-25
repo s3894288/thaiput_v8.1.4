@@ -1297,9 +1297,9 @@ t('U46', '5J (câu 29): trang tutor tô đỏ buổi quá hạn chọn kết qu�
   assert.ok(/quá hạn chọn kết quả|overdue result/i.test(p.text('#overdue-top')), p.text('#tab-body'));
   p.click('#go-confirm'); await p.flush(40);
   const box = p.text('.alert.overdue');
-  assert.ok(/16\/10\/2026 20:05/.test(box) && /(Not completed|Không hoàn thành)/.test(box), box);
+  assert.ok(/17\/10\/2026 19:30/.test(box) && /(Not completed|Không hoàn thành)/.test(box), box);
   assert.ok(p.$('.lesson.is-overdue'));
-  assert.ok(!/marked Completed automatically|tự tính Hoàn thành/.test(p.text('#tab-body')) && /48/.test(p.text('#tab-body .muted')), p.text('#tab-body .muted'));
+  assert.ok(!/marked Completed automatically|tự tính Hoàn thành/.test(p.text('#tab-body')) && /72/.test(p.text('#tab-body .muted')), p.text('#tab-body .muted'));
   p.clean();
 });
 
@@ -2357,9 +2357,9 @@ t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm
     p = await see();
     assert.ok(p.$('#overdue-top') && !p.$('#todo-top'));
     p.click('#go-confirm'); await p.flush(30);
-    assert.ok(/15\/10\/2026 21:00/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
+    assert.ok(/16\/10\/2026 19:30/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
     p.click('[data-langsw]'); await p.flush(40);
-    assert.ok(/15\/10\/2026 21:00.*không tính lương/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
+    assert.ok(/16\/10\/2026 19:30.*không tính lương/.test(p.text('.alert.bad.overdue')), p.text('.alert.bad.overdue'));
     p.clean();
     c.setSlot('T001', '2026-10-13', '19:00', 'CANCEL_PENDING'); c.api.clearDbCache_();
     p = await see();
@@ -2368,7 +2368,7 @@ t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm
     assert.ok(/đang xin huỷ|asked to cancel/.test(p.text('#tab-body')));
     p.clean();
     c.setSlot('T001', '2026-10-13', '19:00', 'OPEN'); c.api.clearDbCache_();
-    c.at('2026-10-15 22:00'); c.api.hourlyJob(); c.api.clearDbCache_();
+    c.at('2026-10-16 22:00'); c.api.hourlyJob(); c.api.clearDbCache_();
     p = await see();
     assert.ok(p.$('#not-done') && p.text('#not-done').indexOf(a.bookingId) !== -1 && p.text('#not-done').indexOf(b.bookingId) !== -1, p.text('#tab-body').substring(0, 300));
     assert.ok(p.$('#not-done a[href*="zalo.me"]'), 'cách liên hệ admin');
@@ -2379,6 +2379,7 @@ t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm
   }
 });
 
+require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị
 module.exports = { run };
 if (require.main === module) {
   run().then(r => { r.forEach(x => console.log((x.ok ? 'ĐẠT  ' : 'TRƯỢT ') + x.id + ' ' + x.title + (x.ok ? '' : '\n      ' + x.err))); process.exit(r.every(x => x.ok) ? 0 : 1); });

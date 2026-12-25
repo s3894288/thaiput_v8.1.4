@@ -275,7 +275,8 @@ module.exports = function (t) {
     rows.push(booking('BK000006', 'T002', at(10, 13), 'CONFIRMED', { created_at: at(10, 1) }));
     c.putRows('BOOKINGS', rows);
     api.clearDbCache_();
-    assert.ok(api.submitSessionResultFor_('T002', 'BK000006', 'COMPLETED', 'anh@tutor.test').ok);
+    // 8.2.0: tutor chỉ chọn được trong 72 giờ sau buổi.
+    c.at('2026-10-14 10:00'); assert.ok(api.submitSessionResultFor_('T002', 'BK000006', 'COMPLETED', 'anh@tutor.test').ok); c.at('2026-10-20 10:00');
     const sheet = () => api.dbSpreadsheet_().getSheetByName('BOOKINGS');
     const col = (name) => api.SCHEMA.BOOKINGS.cols.indexOf(name) + 1;
     /** Dán values (mảng 2 chiều) vào dòng row, cột name; Google không gửi value, oldValue khi sửa nhiều ô. */
@@ -470,7 +471,8 @@ module.exports = function (t) {
     assert.ok(!JSON.stringify(S('REPORT_MONTH')).includes('KHÔNG CÒN TRONG BÁO CÁO'));
     // Buổi đang chờ có ghi chú, tutor xác nhận: dòng rời mục Buổi đặc biệt, ghi chú xuống cuối tab, còn qua các lần sau.
     const i13 = S('REPORT_MONTH').findIndex(r => idOf(r[0]) === 'BK000013'); assert.ok(i13 > 0); put('REPORT_MONTH', i13, 'đã gọi Vân');
-    assert.ok(api.submitSessionResultFor_('T001', 'BK000013', 'COMPLETED', 'van@tutor.test').ok);
+    // 8.2.0: tutor chỉ chọn được trong 72 giờ sau buổi.
+    c.at('2026-10-14 10:00'); assert.ok(api.submitSessionResultFor_('T001', 'BK000013', 'COMPLETED', 'van@tutor.test').ok); c.at('2026-10-31 23:00');
     api.clearDbCache_(); api.calendarJob(); go();
     const lost = () => S('REPORT_MONTH').filter(r => r[14] === 'đã gọi Vân');
     assert.ok(lost().length === 1 && /^BK000013 · ▸ .*T001/.test(lost()[0][0]), JSON.stringify(lost()));
@@ -565,7 +567,7 @@ module.exports = function (t) {
       assert.strictEqual(block.find(r => /^Buổi cần đối chiếu/.test(r[2]))[9], mine.filter(api.payNeedsCheck_).length);
       assert.strictEqual(block.find(r => /^Buổi còn chờ/.test(r[2]))[9], mine.filter(l => l.reasonCode === 'WAITING_RESULT' || l.reasonCode === 'PENDING_REASSIGN').length);
     });
-    assert.ok(p.some(r => r[2] === 'Có lương · Vấn đề kỹ thuật (lỗi: khách quan)') && p.some(r => r[2] === 'Có lương · Vắng học viên'));
+    assert.ok(p.some(r => r[2] === 'Có lương · Vấn đề kỹ thuật (lỗi: khách quan)') && p.some(r => r[2] === 'Có lương · Vắng học viên / Lỗi kỹ thuật học viên'));
     // Màu và định dạng theo từng dòng.
     const rowOf = (bk, tid) => p.findIndex(r => idOf(r[2]) === bk && r[1] === (tid || 'T001')) + 1;
     const bg = (bk, tid) => sh.backgrounds[rowOf(bk, tid) + ':1'];

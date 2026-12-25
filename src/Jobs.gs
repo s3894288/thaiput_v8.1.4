@@ -334,10 +334,13 @@ function hourlyJob(e) { requireOperator_(e);
     // 8.1.12 (D20): thư nhắc tutor ghi kết quả và thư báo buổi vừa không lương. SAU email tổng hợp: lúc tổng hợp đọc dấu gửi, mọi dấu
     // đều của lượt trước (đã gửi xong hoặc đã bỏ dấu), không phải việc vừa nhận của lượt này (soát F5).
     var resultMail = 0; try { resultMail = tutorResultMailInLock_(now); } catch (rm) { Logger.log('Nhắc tutor ghi kết quả lỗi: ' + rm.message); mailAdminError_('Nhắc tutor ghi kết quả (hourlyJob)', (rm && rm.stack) || String(rm)); }
+    // 8.2.0: ẩn dòng cũ (RowHide.gs) và xoá lời nhắc đã xong việc (UserNotices.gs).
+    var hidden = 0; try { hidden = hideOldRowsInLock_(now); } catch (hr) { Logger.log('Ẩn dòng cũ lỗi: ' + hr.message); mailAdminError_('Ẩn dòng cũ (hourlyJob)', (hr && hr.stack) || String(hr)); }
+    var purged = 0; try { purged = purgeSettledNoticesInLock_(now); } catch (pn) { Logger.log('Xoá lời nhắc cũ lỗi: ' + pn.message); mailAdminError_('Xoá lời nhắc đã xong (hourlyJob)', (pn && pn.stack) || String(pn)); }
     // Chunk 5G: dọn khoá DONE_ cũ hơn 7 ngày (soát R1 L8, R2 T23); dọn lần bỏ dòng dở (purgeRows_ bị cắt).
     onceAfterHour_('PROPCLEAN', 3, now, function () { return cleanDoneProps_(now); });
 
-    return { rejected: rejected, completed: completed, resultMail: resultMail, stuck: stuck, packages: heal, morning: morning, noAvailability: noAvail, tutorRemind: tutorRemind, digest: digest, authPurged: authPurged, revoked: revoked, issues: issues, metrics: metrics, calendarNight: night };
+    return { rejected: rejected, completed: completed, resultMail: resultMail, stuck: stuck, packages: heal, morning: morning, noAvailability: noAvail, tutorRemind: tutorRemind, digest: digest, authPurged: authPurged, revoked: revoked, issues: issues, metrics: metrics, calendarNight: night, hidden: hidden, purgedNotices: purged };
   });
   if (res) forgetLogQueue_(logQueued);   // dữ liệu đã ghi khi ra khỏi khoá: mới xoá hàng chờ nhật ký
   if (res && res.revoked) { forgetSessions_(res.revoked.hashes, res.revoked.users); res.revoked = res.revoked.hashes.length; }

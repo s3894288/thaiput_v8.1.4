@@ -203,8 +203,14 @@ var DEFAULT_CONTENT_ = {
   'st.awaiting': ['Chờ tutor xác nhận', 'Waiting for tutor', 'Nhãn tròn ở mỗi buổi trong Lịch của tôi', 'Buổi đã diễn ra, tutor chưa chọn kết quả'],
   'st.CONFIRMED': ['Xác nhận', 'Confirmed', 'Nhãn tròn ở mỗi buổi', 'Buổi sắp tới đã đặt'], 'st.PENDING_REASSIGN': ['Chờ xác nhận', 'Pending', 'Nhãn tròn ở mỗi buổi', 'Tutor xin huỷ, admin đang xếp người thay'],
   'st.COMPLETED': ['Hoàn thành', 'Completed', 'Nhãn tròn ở mỗi buổi', 'Buổi đã học'],
-  'st.STUDENT_ABSENT': ['Vắng học viên', 'Student absent', 'Nhãn tròn ở mỗi buổi', 'Tutor báo học viên vắng'], 'st.TECH_ISSUE': ['Vấn đề kỹ thuật', 'Technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo lỗi kỹ thuật'],
-  'st.TUTOR_ABSENT': ['Vắng tutor', 'Tutor absent', 'Nhãn tròn ở mỗi buổi', 'Admin ghi tutor vắng'],
+  'st.STUDENT_ABSENT': ['Vắng học viên / Lỗi kỹ thuật học viên', 'Student absent / student technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo học viên vắng hoặc lỗi kỹ thuật phía học viên'], 'st.TECH_ISSUE': ['Vấn đề kỹ thuật', 'Technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo lỗi kỹ thuật'],
+  'st.TUTOR_ABSENT': ['Vắng tutor / Lỗi kỹ thuật tutor', 'Tutor absent / tutor technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor, học viên hoặc admin ghi lỗi phía tutor'],
+  'st.DISPUTED': ['Đang xem xét', 'Under review', 'Nhãn tròn ở mỗi buổi', 'Học viên và tutor ghi khác nhau, chờ admin quyết định'],
+  'st.AUTO_DONE': ['Hoàn thành', 'Completed', 'Nhãn tròn ở mỗi buổi (trang học viên)', 'Hết hạn tutor chọn kết quả: buổi tính là đã học'],
+  't.st.AUTO_DONE': ['Không tính lương vì không cập nhật kết quả buổi học', 'Not paid: the lesson result was not updated', 'Nhãn tròn ở mỗi buổi (trang tutor)', 'Hết hạn chọn kết quả'],
+  't.st.NOT_COMPLETED': ['Không hoàn thành (không tính lương)', 'Not completed (unpaid)', 'Nhãn tròn ở mỗi buổi (trang tutor)', 'Buổi Không hoàn thành từ bản cũ'],
+  't.st.CANCELLED_STUDENT': ['Huỷ bởi học viên', 'Cancelled by student', 'Nhãn tròn ở mỗi buổi (trang tutor)', 'Học viên huỷ'],
+  't.st.CANCELLED_TUTOR': ['Bạn đã huỷ', 'Cancelled by you', 'Nhãn tròn ở mỗi buổi (trang tutor)', 'Tutor huỷ được duyệt'],
   'st.CANCELLED_STUDENT': ['Huỷ bởi học viên', 'Cancelled by you', 'Nhãn tròn ở mỗi buổi', 'Học viên huỷ'], 'st.CANCELLED_TUTOR': ['Huỷ bởi tutor', 'Cancelled by tutor', 'Nhãn tròn ở mỗi buổi', 'Tutor huỷ được duyệt'],
   'st.CANCELLED_ADMIN': ['Huỷ bởi admin', 'Cancelled by admin', 'Nhãn tròn ở mỗi buổi', 'Admin huỷ'],
   'st.NOT_COMPLETED': ['Trường đang kiểm tra', 'Under review', 'Nhãn tròn ở mỗi buổi (trang học viên)', 'Buổi Không hoàn thành: tutor không chọn kết quả sau RESULT_EXPIRE_AFTER_HOURS giờ. Học viên thấy nhãn trung tính, buổi vẫn tính là đã dùng tới khi trường làm rõ'],
@@ -405,8 +411,10 @@ var DEFAULT_CONTENT_ = {
   'ad.kicked_n': ['Đã thoát {n} thiết bị', 'Signed out {n} device(s)', 'Thông báo nhỏ', 'Sau khi thoát mọi thiết bị'],
   'ad.st.awaiting': ['Chờ tutor xác nhận', 'Waiting for tutor', 'Nhãn tròn ở mỗi buổi (trang admin)', 'Buổi đã diễn ra, tutor chưa chọn kết quả'],
   'ad.st.CONFIRMED': ['Xác nhận', 'Confirmed', 'Nhãn tròn ở mỗi buổi', 'Buổi đã đặt'], 'ad.st.PENDING_REASSIGN': ['Chờ đổi tutor', 'Pending reassignment', 'Nhãn tròn ở mỗi buổi', 'Tutor xin huỷ, chờ admin xếp người thay'],
-  'ad.st.COMPLETED': ['Hoàn thành', 'Completed', 'Nhãn tròn ở mỗi buổi', 'Buổi đã học'], 'ad.st.STUDENT_ABSENT': ['Vắng học viên', 'Student absent', 'Nhãn tròn ở mỗi buổi', 'Tutor báo học viên vắng'],
-  'ad.st.TECH_ISSUE': ['Vấn đề kỹ thuật', 'Technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo lỗi kỹ thuật'], 'ad.st.TUTOR_ABSENT': ['Vắng tutor', 'Tutor absent', 'Nhãn tròn ở mỗi buổi', 'Admin ghi tutor vắng'],
+  'ad.st.COMPLETED': ['Hoàn thành', 'Completed', 'Nhãn tròn ở mỗi buổi', 'Buổi đã học'], 'ad.st.STUDENT_ABSENT': ['Vắng học viên / Lỗi kỹ thuật học viên', 'Student absent / student technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo học viên vắng hoặc lỗi kỹ thuật phía học viên'],
+  'ad.st.TECH_ISSUE': ['Vấn đề kỹ thuật', 'Technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo lỗi kỹ thuật'], 'ad.st.TUTOR_ABSENT': ['Vắng tutor / Lỗi kỹ thuật tutor', 'Tutor absent / tutor technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor, học viên hoặc admin ghi lỗi phía tutor'],
+  'ad.st.DISPUTED': ['Đang xem xét', 'Under review', 'Nhãn tròn ở mỗi buổi (trang admin)', 'Học viên và tutor ghi khác nhau, chờ admin quyết định'],
+  'ad.st.AUTO_DONE': ['Hoàn thành, không lương: không cập nhật kết quả', 'Completed, unpaid: result not updated', 'Nhãn tròn ở mỗi buổi (trang admin)', 'Hết hạn tutor chọn kết quả'],
   'ad.st.CANCELLED_STUDENT': ['Huỷ bởi học viên', 'Cancelled by student', 'Nhãn tròn ở mỗi buổi', 'Học viên huỷ'], 'ad.st.CANCELLED_TUTOR': ['Huỷ bởi tutor', 'Cancelled by tutor', 'Nhãn tròn ở mỗi buổi', 'Tutor huỷ được duyệt'],
   'ad.st.CANCELLED_ADMIN': ['Huỷ bởi admin', 'Cancelled by admin', 'Nhãn tròn ở mỗi buổi', 'Admin huỷ'],
   'ad.st.NOT_COMPLETED': ['Không hoàn thành', 'Not completed', 'Nhãn tròn ở mỗi buổi', 'Tutor không chọn kết quả quá RESULT_EXPIRE_AFTER_HOURS giờ: không lương'],
@@ -846,7 +854,10 @@ var REASON_TEXT_EN_ = {
   CANCEL_UNDECIDED: 'Your cancel request for this slot is still waiting for admin. Confirm the result after admin decides.',
   SLOT_HAS_STUDENT: 'A student is booked in this slot, so it cannot be closed here. Use Change tutor or Cancel lesson.',
   SLOT_CANCEL_PENDING: 'The tutor has a pending cancel request for this slot. Approve or reject that request first.',
-  TUTOR_INACTIVE: 'This tutor account is not active.'
+  TUTOR_INACTIVE: 'This tutor account is not active.',
+  NEED_CONFIRM: 'Please confirm once more: choose this only if you have clear evidence.',
+  RESULT_CLOSED: 'The time to set the result of this lesson has passed.',
+  REPORT_CLOSED: 'The time to report this lesson has passed.'
 };
 var REASON_VI_OVERRIDE_ = {
   GLOGIN_INVALID: 'Không xác minh được đăng nhập Google. Bấm lại nút đăng nhập Google.',
@@ -872,7 +883,8 @@ var REASON_WHEN_ = {
   SLOT_STARTED: 'Admin đổi tutor cho buổi đã qua giờ bắt đầu',
   LINK_COOLDOWN: 'Xin link lần hai trong LOGIN_LINK_COOLDOWN_MINUTES phút (email có hay không có tài khoản đều thấy câu này). {sent}, {next}: giờ',
   TUTOR_WEEK_LOCKED: 'Tutor thêm giờ của tuần đã qua hạn chốt TUTOR_DEADLINE_AT', CANCEL_UNDECIDED: 'Tutor chọn kết quả khi yêu cầu huỷ giờ đó còn chờ duyệt',
-  SLOT_HAS_STUDENT: 'Admin đóng giờ đang có học viên', SLOT_CANCEL_PENDING: 'Admin mở hoặc đóng giờ đang có yêu cầu huỷ chờ duyệt', TUTOR_INACTIVE: 'Admin mở, đóng giờ của tutor đã DISABLED'
+  SLOT_HAS_STUDENT: 'Admin đóng giờ đang có học viên', SLOT_CANCEL_PENDING: 'Admin mở hoặc đóng giờ đang có yêu cầu huỷ chờ duyệt', TUTOR_INACTIVE: 'Admin mở, đóng giờ của tutor đã DISABLED',
+  NEED_CONFIRM: 'Tutor chọn lỗi phía học viên, hoặc học viên báo, mà chưa xác nhận lần hai', RESULT_CLOSED: 'Tutor chọn kết quả sau hạn', REPORT_CLOSED: 'Học viên báo sau hạn STUDENT_REPORT_HOURS'
 };
 
 /**

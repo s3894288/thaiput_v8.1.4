@@ -215,6 +215,16 @@ function setupCore_(ss) {
     props_().setProperty('MIG_TUTOR_SAT15', '1');
   }
 
+  // 8.2.0: hạn tutor chọn kết quả từ 48 lên 72 giờ. Đổi đúng 1 lần, chỉ khi ô còn đúng 48; giá trị admin tự đặt khác được giữ.
+  if (!props_().getProperty('MIG_RESULT_72')) {
+    var exRow = have.RESULT_EXPIRE_AFTER_HOURS;
+    if (exRow && String(exRow.value).trim() === '48') {
+      cfgT.update(exRow, { value: String(DEFAULTS_.RESULT_EXPIRE_AFTER_HOURS) }); clearConfigCache_();
+      lines.push('Đổi hạn tutor chọn kết quả RESULT_EXPIRE_AFTER_HOURS từ 48 sang ' + DEFAULTS_.RESULT_EXPIRE_AFTER_HOURS + ' giờ');
+    }
+    props_().setProperty('MIG_RESULT_72', '1');
+  }
+
   releasePersist_();
   // 3b. Luật thông báo cho admin (chunk 5B): thêm sự kiện còn thiếu, không ghi đè dòng admin đã sửa.
   // Soát X2 (FIX B): lập kế hoạch và ghi bền số đo (luật thông báo, chữ web, mẫu email) TRƯỚC khi ghi (seedContent_ chạy khô trước, không ghi gì).

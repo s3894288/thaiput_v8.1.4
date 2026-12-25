@@ -15,13 +15,16 @@
  */
 
 var MAINT_WRITE_APIS_ = { apiStudentBook: 1, apiStudentCancel: 1, apiStudentUpdateProfile: 1, apiStudentRenew: 1,
-  apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1, apiSubmitRegistration: 1,
+  apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1, apiSubmitRegistration: 1, apiStudentReport: 1,
+  apiMyNoticesSeen: 1, apiSetAvatar: 1,   // 8.2.0
   apiSetLanguage: 1 };   // chunk 5H: bảo trì thì trang vẫn đổi ngôn ngữ tại chỗ, chỉ không lưu vào Sheets
 
 /** Chunk 5I: API cả admin dùng: bảo trì kiểm bên trong hàm, sau khi biết vai trò (admin không bao giờ bị chặn). */
-var MAINT_ROLE_APIS_ = { apiSetLanguage: 1 };
+var MAINT_ROLE_APIS_ = { apiSetLanguage: 1, apiSetAvatar: 1 };
+/** 8.2.0: API của cổng học viên, tutor mà tên không bắt đầu bằng apiStudent, apiTutor: CLOSED cũng đóng. */
+var MAINT_PORTAL_APIS_ = { apiHistory: 1, apiMyNotices: 1, apiMyNoticesSeen: 1 };
 /** API ghi có mã lần bấm (idem_): bảo trì chặn bên trong idem_, sau bước trả lại kết quả cũ (Api.gs). */
-var MAINT_IDEM_APIS_ = { apiStudentBook: 1, apiStudentCancel: 1, apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1 };
+var MAINT_IDEM_APIS_ = { apiStudentBook: 1, apiStudentCancel: 1, apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1, apiStudentReport: 1, apiMyNoticesSeen: 1 };
 
 function maintMode_() {
   var m = String(cfg_('MAINTENANCE_MODE') || 'OFF').trim().toUpperCase();
@@ -39,7 +42,7 @@ function maintBlock_(name) {
   var info = maintInfo_();
   if (info.mode === 'OFF' || /^apiAdmin/.test(name)) return null;
   var vars = { until: info.until ? ' (' + info.until + ')' : '' };
-  if (info.mode === 'CLOSED' && (/^api(Student|Tutor)/.test(name) || name === 'apiSubmitRegistration')) return { ok: false, reason: REASONS.MAINT_CLOSED, vars: vars };
+  if (info.mode === 'CLOSED' && (/^api(Student|Tutor)/.test(name) || MAINT_PORTAL_APIS_[name] || name === 'apiSubmitRegistration')) return { ok: false, reason: REASONS.MAINT_CLOSED, vars: vars };
   if (MAINT_WRITE_APIS_[name]) return { ok: false, reason: REASONS.MAINT_READONLY, vars: vars };
   return null;
 }

@@ -17,11 +17,14 @@ var SCHEMA = {
   PACKAGES: { cols: ['code', 'name', 'name_en', 'type', 'days', 'sessions', 'price_vnd', 'active', 'note'], id: 'code', text: ['name', 'name_en'], optional: ['name_en'] },
   USERS: {
     cols: ['user_id', 'role', 'email', 'name', 'phone', 'contact_link', 'level', 'status', 'note', 'color_id', 'meet_room', 'rate_vnd', 'created_at', 'last_login_at',
-      'lang', 'marketing_opt_out'],
+      'lang', 'marketing_opt_out', 'avatar_at', 'notif_seen_at'],
     // Chunk 5H: lang = ngôn ngữ người dùng chọn (vi, en; trống = chưa chọn, hỏi khi đăng nhập bằng link);
     // marketing_opt_out = TRUE thì không nhận email marketing. optional: code chạy được trước khi admin chạy menu 1.
-    id: 'user_id', text: ['phone', 'email', 'name', 'level', 'note', 'meet_room', 'lang'], formulas: ['contact_link'], optional: ['lang', 'marketing_opt_out']
+    // 8.2.0: avatar_at = giờ đổi ảnh đại diện (trống = chưa có); notif_seen_at = giờ xem mục Thông báo gần nhất.
+    id: 'user_id', text: ['phone', 'email', 'name', 'level', 'note', 'meet_room', 'lang'], formulas: ['contact_link'], optional: ['lang', 'marketing_opt_out', 'avatar_at', 'notif_seen_at']
   },
+  // 8.2.0: ảnh đại diện tuỳ chọn (data URL nhỏ), mỗi người một dòng. Tab riêng để không làm nặng USERS.
+  AVATARS: { cols: ['user_id', 'data', 'updated_at'], id: 'user_id', text: ['user_id', 'data'] },
   REGISTRATIONS: {
     cols: ['reg_id', 'created_at', 'email', 'name', 'phone', 'level_self', 'package_code', 'transfer_code', 'screenshot_url',
       'consent', 'kind', 'admin_action', 'processed_at', 'processed_by', 'note'],
@@ -46,16 +49,19 @@ var SCHEMA = {
     cols: ['booking_id', 'student_id', 'tutor_id', 'sp_id', 'date', 'slot', 'status', 'meet_link', 'event_id', 'reminder_sent_at',
       'created_at', 'cancelled_at', 'cancel_reason', 'result_at', 'result_by', 'payroll_override', 'admin_action', 'admin_note', 'day_reminder_at',
       'cal_state', 'cal_attempts', 'cal_next_at', 'request_id', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at',
-      'result_mail_at', 'unpaid_mail_at'],
+      'result_mail_at', 'unpaid_mail_at', 'student_report', 'student_report_at', 'tutor_claim', 'dispute', 'auto_reason', 'result_mail2_at'],
     // Chunk 5F: hàng đợi Calendar (cal_state, cal_attempts, cal_next_at) và mã chống gửi trùng (request_id). optional: code chạy được
     // trước khi admin chạy menu 1.
     // Chunk 5M: lỗi buổi kỹ thuật (tech_fault TUTOR, STUDENT, OBJECTIVE; tech_decided_at = lúc admin chọn), số ngày buổi này được bù
     // (comp_days, ghi 1 lần; trống = chưa xét) và phần trong đó để học viên còn kịp đặt (comp_gap).
-    id: 'booking_id', text: ['slot', 'cancel_reason', 'admin_note', 'cal_state', 'request_id', 'tech_fault'], dates: ['date'],
+    // 8.2.0: student_report (TUTOR_ABSENT, TUTOR_TECH, APPEAL), tutor_claim (lựa chọn của tutor khi tranh chấp), dispute (OPEN, CLOSED),
+    // auto_reason (TUTOR_NO_UPDATE: hết hạn chọn kết quả), result_mail2_at = đã gửi thư nhắc tutor lần cuối.
+    id: 'booking_id', text: ['slot', 'cancel_reason', 'admin_note', 'cal_state', 'request_id', 'tech_fault', 'student_report', 'tutor_claim', 'dispute', 'auto_reason'], dates: ['date'],
     // Chunk 5J: result_notice_at = lúc báo đỏ "tutor quá hạn xác nhận kết quả".
     // Chunk 5N: admin_done_at = lúc một lựa chọn admin_action chạy thành công (kể cả "Đã xử lý (giữ nguyên)"); hết tô màu khi mới hơn result_at.
     // 8.1.12: result_mail_at = đã gửi tutor thư nhắc ghi kết quả; unpaid_mail_at = đã gửi thư báo buổi thành Không hoàn thành.
-    optional: ['cal_state', 'cal_attempts', 'cal_next_at', 'request_id', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at', 'result_mail_at', 'unpaid_mail_at']
+    optional: ['cal_state', 'cal_attempts', 'cal_next_at', 'request_id', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at', 'result_mail_at', 'unpaid_mail_at',
+      'student_report', 'student_report_at', 'tutor_claim', 'dispute', 'auto_reason', 'result_mail2_at']
   },
   // Vòng 2 soát 5I: mã hành động, đối tượng, mã đối tượng là chữ (luật 22): "2026-10" không bị Sheets đổi thành ngày.
   ACTIVITY_LOG: { cols: ['time', 'actor', 'action', 'entity', 'entity_id', 'detail'], text: ['actor', 'action', 'entity', 'entity_id', 'detail'] },
@@ -115,16 +121,31 @@ var BOOKING_STATUS = {
 };
 // Chunk 5I: nhãn tiếng Anh cho câu thông báo admin (song ngữ). Chữ trên web lấy từ tab CONTENT (ad.st.*), không từ đây.
 var BOOKING_STATUS_EN_ = {
-  CONFIRMED: 'Confirmed', PENDING_REASSIGN: 'Pending reassignment', COMPLETED: 'Completed', STUDENT_ABSENT: 'Student absent', TECH_ISSUE: 'Technical issue',
-  TUTOR_ABSENT: 'Tutor absent', CANCELLED_STUDENT: 'Cancelled by student', CANCELLED_TUTOR: 'Cancelled by tutor', CANCELLED_ADMIN: 'Cancelled by admin',
+  CONFIRMED: 'Confirmed', PENDING_REASSIGN: 'Pending reassignment', COMPLETED: 'Completed', STUDENT_ABSENT: 'Student absent / student technical issue', TECH_ISSUE: 'Technical issue',
+  TUTOR_ABSENT: 'Tutor absent / tutor technical issue', CANCELLED_STUDENT: 'Cancelled by student', CANCELLED_TUTOR: 'Cancelled by tutor', CANCELLED_ADMIN: 'Cancelled by admin',
   CANCELLED_LATE: 'Cancelled late', NOT_COMPLETED: 'Not completed'
 };
 var BOOKING_STATUS_VI = {
-  CONFIRMED: 'Xác nhận', PENDING_REASSIGN: 'Chờ xác nhận', COMPLETED: 'Hoàn thành', STUDENT_ABSENT: 'Vắng học viên',
-  TECH_ISSUE: 'Vấn đề kỹ thuật', TUTOR_ABSENT: 'Vắng tutor',
+  CONFIRMED: 'Xác nhận', PENDING_REASSIGN: 'Chờ xác nhận', COMPLETED: 'Hoàn thành', STUDENT_ABSENT: 'Vắng học viên / Lỗi kỹ thuật học viên',
+  TECH_ISSUE: 'Vấn đề kỹ thuật', TUTOR_ABSENT: 'Vắng tutor / Lỗi kỹ thuật tutor',
   CANCELLED_STUDENT: 'Huỷ bởi học viên', CANCELLED_TUTOR: 'Huỷ bởi tutor', CANCELLED_ADMIN: 'Huỷ bởi admin',
   CANCELLED_LATE: 'Huỷ muộn', NOT_COMPLETED: 'Không hoàn thành'
 };
+// ── 8.2.0: kết quả buổi học (hàm lessonOutcome_ ở Sessions.gs) ──
+
+/** Ba lựa chọn của tutor, và trạng thái buổi tương ứng. */
+var TUTOR_CHOICE_STATUS_ = { COMPLETED: 'COMPLETED', STUDENT_FAULT: 'STUDENT_ABSENT', TUTOR_FAULT: 'TUTOR_ABSENT' };
+var STUDENT_REPORT = { TUTOR_ABSENT: 'TUTOR_ABSENT', TUTOR_TECH: 'TUTOR_TECH', APPEAL: 'APPEAL' };
+var DISPUTE = { OPEN: 'OPEN', CLOSED: 'CLOSED' };
+/** NOT_COMPLETED do hết hạn chọn kết quả (8.2.0): kết quả cuối. auto_reason trống = NOT_COMPLETED kiểu cũ, chờ admin làm rõ. */
+var AUTO_REASON = { TUTOR_NO_UPDATE: 'TUTOR_NO_UPDATE' };
+function isAutoDone_(b) { return b.status === BOOKING_STATUS.NOT_COMPLETED && b.auto_reason === AUTO_REASON.TUTOR_NO_UPDATE; }
+/** Nhãn trạng thái của MỘT buổi cho admin (thông báo, báo cáo, xuất dữ liệu): phân biệt buổi không lương vì không cập nhật kết quả. */
+function bookingStatusLabel_(b, en) {
+  if (isAutoDone_(b)) return en ? 'Completed, unpaid: result not updated' : 'Hoàn thành, không lương: không cập nhật kết quả';
+  return (en ? BOOKING_STATUS_EN_ : BOOKING_STATUS_VI)[b.status] || String(b.status);
+}
+
 /** Trạng thái vừa trừ buổi (Trial, gói cũ) vừa chặn ngày đó (1 buổi/ngày). Xem bảng trạng thái ở plan mục 3. */
 var CONSUMING_STATUSES = ['CONFIRMED', 'PENDING_REASSIGN', 'COMPLETED', 'STUDENT_ABSENT', 'NOT_COMPLETED'];
 /** Trạng thái còn giữ chỗ của tutor ở slot đó (chưa dạy hoặc đang chờ gán lại). */

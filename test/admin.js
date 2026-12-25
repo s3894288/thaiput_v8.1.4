@@ -195,8 +195,8 @@ module.exports = function (t) {
     assert.ok(c.act('ABSENT_TUTOR').ok); c.go('COMPLETE'); api.clearDbCache_();
     assert.strictEqual(api.submitSessionResultFor_(tid, c.x, 'STUDENT_ABSENT', mail).ok, false, 'tutor không ghi đè kết quả admin đã chọn');
     const line = api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === c.x);
-    assert.ok(line.paid && line.flags.indexOf('CHANGED') !== -1 && /trước đó là Vắng tutor/.test(line.reasonVi), line.reasonVi);
-    assert.ok(c.rows('NOTIFICATIONS').some(n => n.event === 'ADMIN_RESULT' && /đổi kết quả từ Vắng tutor sang Hoàn thành/.test(n.message)));
+    assert.ok(line.paid && line.flags.indexOf('CHANGED') !== -1 && /trước đó là Vắng tutor \/ Lỗi kỹ thuật tutor/.test(line.reasonVi), line.reasonVi);
+    assert.ok(c.rows('NOTIFICATIONS').some(n => n.event === 'ADMIN_RESULT' && /đổi kết quả từ Vắng tutor \/ Lỗi kỹ thuật tutor sang Hoàn thành/.test(n.message)));
     // Buổi chưa bắt đầu, buổi đã huỷ: không đổi được.
     api.withLock_(() => { const b = api.table_('BOOKINGS'); b.update(b.byId(c.x), { status: 'CANCELLED_LATE' }); }); api.clearDbCache_();
     assert.strictEqual(api.adminSetResult_(c.x, ADMIN, 'COMPLETED', { confirm: true }).reason, 'INVALID_INPUT');
@@ -274,7 +274,7 @@ module.exports = function (t) {
     c = env('S001', 'COMPLETE'); c.at('2026-10-13 20:12'); assert.strictEqual(c.act(c.a, 'ABSENT_TUTOR').reason, 'NEED_CONFIRM'); c.go(c.a, 'ABSENT_STUDENT'); c.at('2026-10-13 20:14'); c.go(c.a, 'COMPLETE'); assert.strictEqual(c.act(c.a, 'ABSENT_TUTOR').reason, 'NEED_CONFIRM', 'đổi đi đổi về');
     // (6) sang tháng 11 đổi nhiều lần: báo cáo tháng 11 nêu kết quả và lương đầu tháng
     c = env('S001', 'ABSENT_STUDENT'); c.at('2026-11-02 10:00'); c.go(c.a, 'ABSENT_TUTOR'); c.at('2026-11-02 10:05'); c.go(c.a, 'TECH'); c.at('2026-11-02 10:10'); c.go(c.a, 'ABSENT_TUTOR');
-    c.api.clearDbCache_(); let l = c.api.payrollFor_(2026, 11).detail.prior.find(y => y.bookingId === c.a); assert.ok(/Đầu tháng này buổi đang là Vắng học viên \(CÓ lương\)/.test(l.reasonVi) && !l.paid, l.reasonVi);
+    c.api.clearDbCache_(); let l = c.api.payrollFor_(2026, 11).detail.prior.find(y => y.bookingId === c.a); assert.ok(/Đầu tháng này buổi đang là Vắng học viên \/ Lỗi kỹ thuật học viên \(CÓ lương\)/.test(l.reasonVi) && !l.paid, l.reasonVi);
     c = env('S001', 'TECH'); c.go(c.a, 'FAULT_OBJECTIVE'); c.at('2026-11-02 10:00'); c.go(c.a, 'FAULT_TUTOR'); c.api.clearDbCache_(); l = c.api.payrollFor_(2026, 11).detail.prior.find(y => y.bookingId === c.a); assert.ok(/đang là Vấn đề kỹ thuật \(CÓ lương\)/.test(l.reasonVi), l.reasonVi);
     assert.ok(c.rows('NOTIFICATIONS').every(q => !/undefined/.test(q.message)));
   });

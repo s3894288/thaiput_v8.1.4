@@ -250,7 +250,7 @@ module.exports = function (t) {
   const job = (c, when) => { c.at(when); c.api.hourlyJob(); c.api.clearDbCache_(); };
   const tutorMails = (c, to) => c.env.state.mails.filter(m => m.to === (to || 'van@tutor.test') && /kết quả|result/i.test(m.subject));
 
-  t('I353', '8.1.12 E1, E2 (D20): sau 24 giờ một email gộp cho tutor, giờ ghi đúng giờ sẽ chuyển; không gửi hai lần; sau 48 giờ chuyển Không hoàn thành (luật cũ, không lương) và một email báo; E4: luật lương không đổi', () => {
+  t('I353', '8.1.12 E1, E2 (D20): sau 24 giờ một email gộp cho tutor, giờ ghi đúng giờ sẽ chuyển; không gửi hai lần; sau 72 giờ chuyển Không hoàn thành (luật cũ, không lương) và một email báo; E4: luật lương không đổi', () => {
     const c = taught(), { api } = c;
     job(c, '2026-10-14 19:00');
     assert.strictEqual(tutorMails(c).length, 0, 'chưa đủ 24 giờ');
@@ -259,25 +259,25 @@ module.exports = function (t) {
     let m = tutorMails(c)[0];
     assert.ok(/^Please record your lesson results \(2\)/.test(m.subject), 'tutor: tiếng Anh trước: ' + m.subject);
     const when = (id) => api.fmtDateTime_(api.resultDeadlineInfo_(c.row('BOOKINGS', id), api.getNow_()).expireAt);
-    assert.deepStrictEqual([when(c.a), when(c.b)], ['15/10/2026 20:45', '15/10/2026 20:45'], 'đã báo đỏ 20:45 hôm trước: đủ 48 giờ và đủ giờ sau báo đỏ');
-    assert.ok(m.htmlBody.indexOf('hạn 15/10/2026 20:45') !== -1 && m.htmlBody.indexOf('deadline 15/10/2026 20:45') !== -1 && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /hơn <b>?24|hơn 24 giờ/.test(m.htmlBody) && /không tính lương/.test(m.htmlBody), 'đúng giờ sẽ chuyển');
+    assert.deepStrictEqual([when(c.a), when(c.b)], ['16/10/2026 19:30', '16/10/2026 20:30'], 'đủ 72 giờ sau giờ kết thúc');
+    assert.ok(m.htmlBody.indexOf('hạn 16/10/2026 19:30') !== -1 && m.htmlBody.indexOf('deadline 16/10/2026 20:30') !== -1 && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /hơn <b>?24|hơn 24 giờ/.test(m.htmlBody) && /không tính lương/.test(m.htmlBody), 'đúng giờ sẽ chuyển');
     job(c, '2026-10-14 21:45'); job(c, '2026-10-15 10:00');
     assert.strictEqual(tutorMails(c).length, 1, 'không gửi lại');
-    job(c, '2026-10-15 20:40');
+    job(c, '2026-10-16 19:20');
     assert.deepStrictEqual([c.row('BOOKINGS', c.a).status, c.row('BOOKINGS', c.b).status], ['CONFIRMED', 'CONFIRMED'], 'chưa tới giờ ghi trong thư');
-    job(c, '2026-10-15 20:50');
+    job(c, '2026-10-16 20:35');
     assert.deepStrictEqual([c.row('BOOKINGS', c.a).status, c.row('BOOKINGS', c.b).status], ['NOT_COMPLETED', 'NOT_COMPLETED']);
     assert.strictEqual(tutorMails(c).length, 2);
     m = tutorMails(c)[1];
     assert.ok(/Unpaid lessons/.test(m.subject) && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /zalo\.me/.test(m.htmlBody));
-    job(c, '2026-10-15 21:50'); job(c, '2026-10-16 09:00');
+    job(c, '2026-10-16 21:50'); job(c, '2026-10-17 09:00');
     assert.strictEqual(tutorMails(c).length, 2, 'mỗi buổi mỗi mốc một lần');
     const rep = api.computeMonthReport_(2026, 10);
     assert.deepStrictEqual([rep.tutors.T001.NOT_COMPLETED, rep.tutors.T001.payable], [2, 0]);
     assert.strictEqual(c.env.state.mails.filter(x => x.to === EMAIL.S003 && /result/i.test(x.subject)).length, 0);
     const sched = api.tutorScheduleFor_('T001');
     assert.deepStrictEqual(sched.notDone.map(x => x.bookingId), [c.b, c.a]);
-    c.at('2026-10-23 09:00'); assert.deepStrictEqual(api.tutorScheduleFor_('T001').notDone, [], 'quá 7 ngày');
+    c.at('2026-10-24 09:00'); assert.deepStrictEqual(api.tutorScheduleFor_('T001').notDone, [], 'quá 7 ngày');
   });
 
   t('I354', '8.1.12 E1, E2: job lỡ lượt, bảo trì, tutor hoặc admin chọn sát giờ, yêu cầu huỷ treo, tutor bị khoá, gửi hỏng, buổi không lương từ trước nâng cấp: không doạ sai, không gửi đôi; đổi giờ cấu hình thì chữ đổi theo', () => {

@@ -400,6 +400,36 @@ var RELEASE_NOTES_ = [
     content: [
       { keys: CHANGE_KEYS_8114_, label: 'chữ hộp đổi kết quả buổi (8.1.14)', kind: 'ADDED', vi: 'Chữ mới của hộp xác nhận khi đổi kết quả buổi (ad.cq.*, ad.confirm_change_yes, ad.r.CHANGE_CONFIRM). Hai câu cũ ad.confirm_again_yes, ad.r.NEED_CONFIRM giữ nguyên trong Sheets, không còn dùng.', en: 'New texts of the box that changes a lesson result (ad.cq.*, ad.confirm_change_yes, ad.r.CHANGE_CONFIRM). The old ad.confirm_again_yes and ad.r.NEED_CONFIRM stay in the sheet unused.' }
     ]
+  },
+  { version: '8.2.0', date: '25/12/2026',
+    users: [
+      { vi: 'Ba lựa chọn kết quả buổi học đổi tên: Hoàn thành; Vắng học viên / Lỗi kỹ thuật học viên; Vắng tutor / Lỗi kỹ thuật tutor. Tutor có 72 giờ sau buổi để chọn.', en: 'The three lesson results are renamed: Completed; Student absent / student technical issue; Tutor absent / tutor technical issue. The tutor has 72 hours after the lesson to choose.' }
+    ],
+    config: [
+      { key: 'RESULT_EXPIRE_AFTER_HOURS', kind: 'CHANGED', value: '72', vi: 'Hạn tutor chọn kết quả buổi đổi từ 48 thành 72 giờ. Menu 1 đổi ô còn đúng 48; giá trị admin tự đặt khác được giữ.', en: 'The tutor result deadline changes from 48 to 72 hours. Menu 1 updates a cell that still says 48; other values you set are kept.' },
+      { key: 'RESULT_LAST_CALL_HOURS', kind: 'ADDED', value: '24', vi: 'Email nhắc tutor lần cuối trước hạn chừng này giờ.', en: 'Last reminder email to the tutor this many hours before the deadline.' },
+      { key: 'STUDENT_REPORT_HOURS', kind: 'ADDED', value: '72', vi: 'Số giờ học viên còn được báo tutor vắng, lỗi kỹ thuật tutor hoặc kháng cáo.', en: 'Hours a student has to report tutor absence or a tutor technical issue, or to appeal.' },
+      { key: 'HISTORY_SHOW_DAYS', kind: 'ADDED', value: '60', vi: 'Lịch sử trên web chỉ hiện buổi trong chừng này ngày.', en: 'The web history only shows lessons of this many days.' },
+      { key: 'HISTORY_PAGE', kind: 'ADDED', value: '30', vi: 'Số buổi lịch sử tải mỗi lần.', en: 'History lessons loaded at a time.' },
+      { key: 'HIDE_BOOKINGS_AT', kind: 'ADDED', value: '500', vi: 'Tab BOOKINGS đủ chừng này dòng đang hiện thì ẩn bớt dòng đầu.', en: 'When BOOKINGS shows this many rows, the oldest are hidden.' },
+      { key: 'HIDE_BOOKINGS_COUNT', kind: 'ADDED', value: '200', vi: 'Số dòng đầu của BOOKINGS ẩn mỗi lần.', en: 'BOOKINGS rows hidden each time.' }
+    ],
+    content: [
+      { key: 'st.STUDENT_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới: Vắng học viên / Lỗi kỹ thuật học viên.', en: 'New label: Student absent / student technical issue.' },
+      { key: 'st.TUTOR_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới: Vắng tutor / Lỗi kỹ thuật tutor.', en: 'New label: Tutor absent / tutor technical issue.' },
+      { key: 'ad.st.STUDENT_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới ở trang quản trị.', en: 'New admin page label.' },
+      { key: 'ad.st.TUTOR_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới ở trang quản trị.', en: 'New admin page label.' },
+      { keys: ['st.DISPUTED', 'st.AUTO_DONE', 't.st.AUTO_DONE', 't.st.NOT_COMPLETED', 't.st.CANCELLED_STUDENT', 't.st.CANCELLED_TUTOR', 'ad.st.DISPUTED', 'ad.st.AUTO_DONE'], label: 'nhãn trạng thái buổi mới (8.2.0)', kind: 'ADDED', vi: 'Nhãn mới: Đang xem xét, và nhãn cho buổi hết hạn chọn kết quả.', en: 'New labels: Under review, and lessons whose result deadline passed.' },
+      { keys: ['r.NEED_CONFIRM', 'r.RESULT_CLOSED', 'r.REPORT_CLOSED'], label: 'câu báo lỗi mới (8.2.0)', kind: 'ADDED', vi: 'Câu báo: cần xác nhận lần nữa, quá hạn chọn kết quả, quá hạn báo.', en: 'Messages: confirm again, result deadline passed, report deadline passed.' }
+    ],
+    data: [
+      { key: 'AVATARS', kind: 'ADDED', vi: 'Tab mới AVATARS: ảnh đại diện tuỳ chọn.', en: 'New AVATARS tab: optional profile pictures.' },
+      { keys: ['USERS.avatar_at', 'USERS.notif_seen_at', 'BOOKINGS.student_report', 'BOOKINGS.student_report_at', 'BOOKINGS.tutor_claim', 'BOOKINGS.dispute', 'BOOKINGS.auto_reason', 'BOOKINGS.result_mail2_at'],
+        label: 'cột mới của USERS, BOOKINGS (8.2.0)', kind: 'ADDED', vi: 'Cột mới: giờ đổi ảnh và giờ xem Thông báo (USERS); học viên báo, lựa chọn của tutor khi tranh chấp, lý do tự chốt, giờ nhắc lần cuối (BOOKINGS).', en: 'New columns: picture and notification times (USERS); student report, tutor claim on disputes, automatic reason, last reminder time (BOOKINGS).' }
+    ],
+    admin: [
+      { vi: 'Sau menu 1: triển khai phiên bản web mới, chạy menu 2.', en: 'After menu 1: deploy a new web version and run menu 2.' }
+    ]
   }
 ];
 
