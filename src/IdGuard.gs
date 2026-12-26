@@ -366,14 +366,20 @@ function dropSessions_(uid) {
   if (hashes.length) afterLock_(function () { forgetSessions_(hashes, [uid]); });
 }
 /**
- * E16: mã admin gõ tay vào USERS được nhận khi không dòng nào khác giữ, đúng vai, và hoặc dữ liệu đang trỏ tới nó (trả lại mã cũ
- * cho người bị đổi) hoặc mã đang ghi của dòng này còn trùng (cách sửa trong thông báo).
+ * E16: mã admin gõ tay vào USERS được nhận khi không dòng nào khác giữ, đúng vai, và hoặc mã đang ghi của dòng này còn trùng
+ * (cách sửa trong thông báo), hoặc dữ liệu đang trỏ tới mã mới mà mã đang ghi không có dữ liệu riêng (trả lại mã cũ cho người bị
+ * đổi). Trả { ok } hoặc { why } (lý do nói cho admin, '' = chỉ là sửa tay bình thường).
  */
-function userIdAccepted_(t, row, cur, backup) {
-  var f = ID_FORMAT['USERS_' + row.role];
-  if (!cur || cur === backup || !f || !new RegExp('^' + f[0] + '\\d+$').test(cur)) return false;
-  if (t.find(function (x) { return x._row !== row._row && String(x.user_id) === cur; })) return false;
-  return userReferenced_(cur) || !!t.find(function (x) { return x._row !== row._row && String(x.user_id) === backup; });
+function userIdCheck_(t, row, cur, backup) {
+  var f = ID_FORMAT['USERS_' + row.role], no = { why: '' };
+  if (!cur || cur === backup || !f || !new RegExp('^' + f[0] + '\\d+$').test(cur)) return no;
+  var held = function (id) { return !!t.find(function (x) { return x._row !== row._row && String(x.user_id) === id; }); };
+  if (held(cur)) return no;
+  if (held(backup)) return { ok: true };
+  if (!userReferenced_(cur)) return no;
+  // F12: mã đang ghi có buổi, gói, giờ rảnh của chính người này thì đổi mã là mất dữ liệu đó.
+  if (userReferenced_(backup)) return { why: 'Không nhận mã ' + cur + ' cho ' + row.name + ': mã đang ghi ' + backup + ' có buổi, gói hoặc giờ rảnh của chính người này, đổi mã thì họ không còn thấy các dữ liệu đó.' };
+  return { ok: true };
 }
 function userCodeShared_(uid) { return table_('USERS').filter(function (u) { return String(u.user_id) === String(uid); }).length > 1; }
 
@@ -457,7 +463,7 @@ function guardIdEdit_(e, sh, name, actor) {
   var touches = function (c) { return c > 0 && c >= col && c < col + nc; };
   if (!touches(idCol) && !touches(bkCol)) return null;
   var from = Math.max(r.getRow(), 2), to = r.getRow() + r.getNumRows() - 1, single = r.getNumRows() === 1 && nc === 1;
-  var back = [], accepted = '';
+  var back = [], accepted = '', why = '';
   withLock_(function () {
     clearDbCache_();
     var t = table_(name);
@@ -465,10 +471,12 @@ function guardIdEdit_(e, sh, name, actor) {
       var cur = String(row[key] || ''), backup = String(row[ID_BACKUP_] || ''), old = single && e.oldValue !== undefined ? String(e.oldValue) : '';
       // Bản sao (cột ẩn) bị sửa còn mã thì nguyên: chép lại từ mã.
       if (!touches(idCol)) { if (cur && backup !== cur) { var p = {}; p[ID_BACKUP_] = cur; t.update(row, p); back.push(cur); } return; }
-      if (name === 'USERS' && single && !touches(bkCol) && userIdAccepted_(t, row, cur, backup)) {
+      var prev = backup || old, typed = name === 'USERS' && single && !touches(bkCol) && prev ? userIdCheck_(t, row, cur, prev) : {};
+      if (typed.why) why = typed.why;
+      if (typed.ok) {
         t.update(row, { id_backup: cur });
-        logActivity_(actor, 'ID_RESTORED', name, cur, { from: backup, row: row._row });
-        dropSessions_(backup);
+        logActivity_(actor, 'ID_RESTORED', name, cur, { from: prev, row: row._row });
+        dropSessions_(prev);
         accepted = 'Đã nhận mã ' + cur + ' cho ' + row.name + '.';
         return;
       }
@@ -484,7 +492,7 @@ function guardIdEdit_(e, sh, name, actor) {
   });
   if (accepted) return { ok: true, message: accepted };
   if (!back.length) return null;
-  return { ok: false, message: 'Mã dòng không sửa tay được, đã trả lại: ' + back.slice(0, 10).join(', ') + (back.length > 10 ? '...' : '') };
+  return { ok: false, message: (why ? why + ' ' : '') + 'Mã dòng không sửa tay được, đã trả lại: ' + back.slice(0, 10).join(', ') + (back.length > 10 ? '...' : '') };
 }
 
 /** Menu 1: tách mã trùng, ghi bản sao mã, mốc mã đã cấp (cả mã chỉ còn trong nhật ký), ẩn cột bản sao và cảnh báo khi sửa cột mã. */

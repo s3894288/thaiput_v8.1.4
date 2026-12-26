@@ -123,13 +123,13 @@ var BOOKING_STATUS = {
 var BOOKING_STATUS_EN_ = {
   CONFIRMED: 'Confirmed', PENDING_REASSIGN: 'Needs a tutor', COMPLETED: 'Completed', STUDENT_ABSENT: 'Student no-show / tech issue', TECH_ISSUE: 'Tech issue',
   TUTOR_ABSENT: 'Tutor no-show / tech issue', CANCELLED_STUDENT: 'Cancelled by student', CANCELLED_TUTOR: 'Cancelled by tutor', CANCELLED_ADMIN: 'Cancelled by admin',
-  CANCELLED_LATE: 'Late cancellation', NOT_COMPLETED: 'Not completed'
+  CANCELLED_LATE: 'Late cancellation', NOT_COMPLETED: 'Completed, unpaid'
 };
 var BOOKING_STATUS_VI = {
   CONFIRMED: 'Xác nhận', PENDING_REASSIGN: 'Chờ xác nhận', COMPLETED: 'Hoàn thành', STUDENT_ABSENT: 'Vắng học viên / Lỗi kỹ thuật học viên',
   TECH_ISSUE: 'Vấn đề kỹ thuật', TUTOR_ABSENT: 'Vắng tutor / Lỗi kỹ thuật tutor',
   CANCELLED_STUDENT: 'Huỷ bởi học viên', CANCELLED_TUTOR: 'Huỷ bởi tutor', CANCELLED_ADMIN: 'Huỷ bởi admin',
-  CANCELLED_LATE: 'Huỷ muộn', NOT_COMPLETED: 'Không hoàn thành'
+  CANCELLED_LATE: 'Huỷ muộn', NOT_COMPLETED: 'Hoàn thành, không tính lương'
 };
 // ── 8.2.0: kết quả buổi học (hàm lessonOutcome_ ở Sessions.gs) ──
 

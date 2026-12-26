@@ -1291,7 +1291,7 @@ T.sessionEnd.push(reset);
 N.stale = function () { N.loaded = false; N.gen++; };
 N.settle = function (open) {
 N.items = N.items.filter(function (n) {
-var keep = n.action !== 'CONFIRM_RESULT' || !!open[n.bookingId];
+var keep = n.action !== 'CONFIRM_RESULT' || !!open[n.row || n.bookingId];
 if (!keep && n.unread) N.unread = Math.max(0, N.unread - 1);
 return keep;
 });
@@ -1838,16 +1838,17 @@ T.sheet('<h2>' + (ok ? T.t('s.res_title_ok', { n: ok }) : T.t('s.res_title_none'
 }).catch(function () { });
 }
 function who(l) { var p = l.partner || {}; return { id: p.id, avatarAt: p.avatarAt, name: l.tutorName || p.name || '' }; }
+function rid(l) { return l.key || l.bookingId; }
 function reportBlock(l) {
 var kinds = l.canReport || [], until = String(l.reportUntil || '').replace(/\/\d{4}/, ''), code = l.view && l.view.code, html = '';
 var faults = kinds.filter(function (k) { return k !== 'APPEAL'; });
 if (faults.length) {
 html += '<small>' + T.t('s.report_q', { time: T.esc(until) }) + '</small><div class="report-btns">' + faults.map(function (k) {
-return '<button type="button" class="btn btn-line" data-report="' + k + '" data-id="' + T.esc(l.bookingId) + '">' + T.icon(k === 'TUTOR_FAULT' ? 'wifi' : 'userx') + '<span>' + T.t(k === 'TUTOR_FAULT' ? 's.report_tutor' : 's.report_student') + '</span></button>';
+return '<button type="button" class="btn btn-line" data-report="' + k + '" data-id="' + T.esc(rid(l)) + '">' + T.icon(k === 'TUTOR_FAULT' ? 'wifi' : 'userx') + '<span>' + T.t(k === 'TUTOR_FAULT' ? 's.report_tutor' : 's.report_student') + '</span></button>';
 }).join('') + '</div>';
 }
 if (kinds.indexOf('APPEAL') !== -1) {
-html += '<div class="spread wrap"><small>' + T.t('s.appeal_q', { time: T.esc(until) }) + '</small><button type="button" class="btn btn-line btn-sm" data-report="APPEAL" data-id="' + T.esc(l.bookingId) + '">' + T.icon('megaphone') + T.t('s.appeal') + '</button></div>';
+html += '<div class="spread wrap"><small>' + T.t('s.appeal_q', { time: T.esc(until) }) + '</small><button type="button" class="btn btn-line btn-sm" data-report="APPEAL" data-id="' + T.esc(rid(l)) + '">' + T.icon('megaphone') + T.t('s.appeal') + '</button></div>';
 }
 if (code === 'DISPUTED') html += '<small>' + T.t('s.disputed_note') + '</small>';
 else if (code === 'TUTOR_ABSENT') html += '<small>' + T.t('s.no_deduct') + '</small>';
@@ -1858,7 +1859,7 @@ function joinBtn(l, big) {
 return l.meetLink ? '<a class="btn btn-primary' + (big ? ' btn-lg' : ' btn-sm') + '" href="' + T.esc(T.safeUrl(l.meetLink)) + '" target="_blank" rel="noopener">' + T.icon('video') + T.t('s.join') + '</a>' : '';
 }
 function cancelLine(l) {
-return l.canCancel ? '<div class="spread wrap"><small>' + T.t('s.cancel_until', { deadline: T.esc(l.cancelDeadline) }) + '</small><button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(l.bookingId) + '">' + T.icon('xc') + T.t('s.cancel') + '</button></div>'
+return l.canCancel ? '<div class="spread wrap"><small>' + T.t('s.cancel_until', { deadline: T.esc(l.cancelDeadline) }) + '</small><button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(rid(l)) + '">' + T.icon('xc') + T.t('s.cancel') + '</button></div>'
 : '<small>' + T.t('s.cancel_passed', { deadline: T.esc(l.cancelDeadline) }) + '</small>';
 }
 function nextBlock(l) {
@@ -1888,7 +1889,7 @@ body.innerHTML = miniBanner(pkg, true) +
 '</section>';
 var redraw = function () { if (st.tab === 'lessons' && T.state.page === 'student') { drawLessons(body, root, pkg); bindFrame(root); } };
 T.bindMore(body, hist, function (offset) { return T.authed('apiHistory', offset); }, redraw);
-var find = function (id) { return up.concat(hist.items).filter(function (x) { return x.bookingId === id; })[0]; };
+var find = function (id) { return up.concat(hist.items).filter(function (x) { return rid(x) === id; })[0]; };
 T.$$('[data-cancel]', body).forEach(function (b) { b.onclick = function () { cancel(root, b, find(b.getAttribute('data-cancel'))); }; });
 T.$$('[data-report]', body).forEach(function (b) { b.onclick = function () { report(root, find(b.getAttribute('data-id')), b.getAttribute('data-report')); }; });
 }
@@ -1897,7 +1898,7 @@ T.sheet('<h2>' + T.t('s.cancel_q', { date: T.ddmm(l.date), slot: T.esc(l.slot) }
 [{ label: T.t('s.cancel_yes'), kind: 'danger', value: true }, { label: T.t('s.cancel_no'), value: false }]).then(function (yes) {
 if (!yes) return;
 b.disabled = true; b.textContent = T.t('s.cancelling');   // khoá nút trong lúc gửi (có thể tự thử lại vài chục giây)
-T.authed('apiStudentCancel', l.key || l.bookingId).then(function (r) {
+T.authed('apiStudentCancel', rid(l)).then(function (r) {
 st.days = null;
 if (T.state.page !== 'student') return;
 T.toast(r.ok ? T.t('s.cancel_done', { date: T.ddmm(l.date), slot: l.slot }) : (r.message || T.t('s.err_cancel')));
@@ -1913,7 +1914,7 @@ title: appeal ? T.t('s.appeal_title') : T.t('s.report_title', { label: T.t(own ?
 body: P.lessonBox(l, who(l)), note: T.t(appeal ? 's.appeal_note' : own ? 's.report_student_note' : 's.report_tutor_note'), danger: own
 }).then(function (yes) {
 if (!yes) return;
-T.authed('apiStudentReport', l.key || l.bookingId, kind, true).then(function (r) {
+T.authed('apiStudentReport', rid(l), kind, true).then(function (r) {
 if (T.state.page !== 'student') return;
 T.toast(r.ok ? T.t('s.report_done') : (r.message || T.t('a.err_send')));
 T.views.student.render(root, { tab: 'lessons' });
@@ -2014,10 +2015,11 @@ function msLeft(l) { return P.stamp(l.dueAt) - P.stamp(st.home.now); }
 function isUrgent(l) { return !!l.dueAt && msLeft(l) <= 86400000; }
 function dayMonth(stamp) { return String(stamp || '').replace(/\/\d{4}/, ''); }
 function lessonWhen(l) { return T.day(l.date) + ' ' + l.slot; }
+function rid(l) { return l.key || l.bookingId; }
 function waiting() {
 var blocked = {};
-st.home.schedule.toConfirm.forEach(function (l) { if (l.pendingCancel) blocked[l.bookingId] = true; });
-return (st.home.banners || []).filter(function (b) { return !blocked[b.bookingId]; }).sort(function (a, b) { return (P.stamp(a.dueAt) || Infinity) - (P.stamp(b.dueAt) || Infinity); });
+st.home.schedule.toConfirm.forEach(function (l) { if (l.pendingCancel) blocked[rid(l)] = true; });
+return (st.home.banners || []).filter(function (b) { return !blocked[rid(b)]; }).sort(function (a, b) { return (P.stamp(a.dueAt) || Infinity) - (P.stamp(b.dueAt) || Infinity); });
 }
 var TICKER = {
 vi: 'Còn {n} buổi chưa xác nhận · gấp nhất còn {left} ({name}, {when}) · quá hạn không tính lương',
@@ -2063,7 +2065,7 @@ else if (tab === 'notices') body.innerHTML = '<div data-nlist class="stack"></di
 else drawConfirm(body);
 T.$$('[data-go]', root).forEach(function (b) { b.onclick = function () { go(root, b.getAttribute('data-go')); }; });
 bindResults(root);
-var open = {}; h.schedule.toConfirm.forEach(function (l) { open[l.bookingId] = true; });
+var open = {}; h.schedule.toConfirm.forEach(function (l) { open[rid(l)] = open[l.bookingId] = true; });
 T.notices.settle(open);
 T.notices.sync(root, function (action) { go(root, action === 'notices' ? 'notices' : 'confirm'); });
 }
@@ -2119,7 +2121,7 @@ function res(code) { return RES.filter(function (x) { return x[0] === code; })[0
 function choices(l, selected) {
 return '<div class="choices" role="radiogroup">' + RES.map(function (x) {
 var on = selected === x[0];
-return '<button type="button" class="choice' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-res="' + x[0] + '" data-id="' + T.esc(l.bookingId) + '"><span class="tile-ic ' + x[2] + '">' + T.icon(x[1]) + '</span>' +
+return '<button type="button" class="choice' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-res="' + x[0] + '" data-id="' + T.esc(rid(l)) + '"><span class="tile-ic ' + x[2] + '">' + T.icon(x[1]) + '</span>' +
 '<span class="grow"><b>' + T.t(x[3]) + '</b><small>' + T.t(x[4]) + '</small></span><span class="radio"></span></button>';
 }).join('') + '</div>';
 }
@@ -2136,12 +2138,12 @@ if (!l.overdue || l.pendingCancel || !l.dueAt) return '';
 return '<div class="alert due-note ' + (isUrgent(l) ? 'bad' : 'warn') + '">' + T.t('t.overdue', { time: P.span(msLeft(l)), at: T.esc(l.expireAt) }) + '</div>';
 }
 function pendingCard(l, expanded) {
-var w = who(l), open = l.bookingId in st.open ? st.open[l.bookingId] : expanded;
+var w = who(l), open = rid(l) in st.open ? st.open[rid(l)] : expanded;
 var live = l.ended ? '' : '<div class="row">' + T.pill('yellow', T.t('a.live'), 'video') + '</div>' + meetBtn(l, 'btn-primary btn-block');
 var action = l.pendingCancel ? '<div class="alert warn">' + T.t('t.pending_cancel_note') + '</div>'
-: open ? choices(l, st.pick[l.bookingId]) + '<button type="button" class="btn btn-dark btn-block" data-send="' + T.esc(l.bookingId) + '"' + (st.sending ? ' disabled' : '') + '>' + T.icon('check') + T.t('a.confirm') + '</button>'
-: '<button type="button" class="btn ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + ' btn-block" data-open="' + T.esc(l.bookingId) + '">' + T.t('t.choose') + T.icon('down') + '</button>';
-return '<article class="card pending' + (isUrgent(l) && !l.pendingCancel ? ' is-urgent' : '') + '" data-card="' + T.esc(l.bookingId) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
+: open ? choices(l, st.pick[rid(l)]) + '<button type="button" class="btn btn-dark btn-block" data-send="' + T.esc(rid(l)) + '"' + (st.sending ? ' disabled' : '') + '>' + T.icon('check') + T.t('a.confirm') + '</button>'
+: '<button type="button" class="btn ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + ' btn-block" data-open="' + T.esc(rid(l)) + '">' + T.t('t.choose') + T.icon('down') + '</button>';
+return '<article class="card pending' + (isUrgent(l) && !l.pendingCancel ? ' is-urgent' : '') + '" data-card="' + T.esc(rid(l)) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
 '<div class="grow"><div class="les-head">' + T.avatar(w, 'sm') + '<b>' + T.esc(w.name) + '</b></div><small>' + [levelLine(l.student), T.code(l.bookingId)].filter(String).join(' · ') + '</small></div></div>' +
 (duePill(l) ? '<div>' + duePill(l) + '</div>' : '') + live + studentNote(l) + studentFlag(l) + dueNote(l) + action + '</article>';
 }
@@ -2151,7 +2153,7 @@ body.innerHTML = '<p class="note">' + T.t('t.confirm_note', st.home.rules || { n
 (list.length ? '<div class="pend-grid">' + list.map(function (l) { return pendingCard(l, true); }).join('') + '</div>' : '<div class="card">' + T.empty(T.t('t.confirm_empty'), 'okc') + '</div>') + notDoneBox();
 }
 function histResult(l) { return l.canChoose ? duePill(l) : T.status(l.view); }
-function chooseBtn(l) { return l.canChoose ? '<button type="button" class="btn btn-sm ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + '" data-pick="' + T.esc(l.bookingId) + '">' + T.t('t.choose') + T.icon('down', 'ic-sm') + '</button>' : ''; }
+function chooseBtn(l) { return l.canChoose ? '<button type="button" class="btn btn-sm ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + '" data-pick="' + T.esc(rid(l)) + '">' + T.t('t.choose') + T.icon('down', 'ic-sm') + '</button>' : ''; }
 function historyBlock(table) {
 var items = st.hist.items, more = st.hist.more ? '<div class="more">' + T.moreBtn(st.hist) + '</div>' : '';
 if (!items.length) return '<div class="card">' + T.empty(T.t('t.hist_empty'), 'log') + '</div>';
@@ -2174,7 +2176,7 @@ return '<div class="card flush"><div class="tbl-wrap"><table class="tbl hist"><t
 }
 function bindResults(root) {
 var body = T.$('#tab-body', root);
-var find = function (id) { return st.home.schedule.toConfirm.concat(st.hist.items).filter(function (x) { return x.bookingId === id; })[0]; };
+var find = function (id) { return st.home.schedule.toConfirm.concat(st.hist.items).filter(function (x) { return rid(x) === id; })[0]; };
 T.$$('[data-res]', body).forEach(function (b) {
 b.onclick = function () {
 var id = b.getAttribute('data-id'), code = b.getAttribute('data-res');
@@ -2213,7 +2215,7 @@ T.$$('[data-res]', box).forEach(function (x) { var on = x === b; x.classList.tog
 done.then(function (yes) {
 if (yes !== true) return;
 if (!chosen) return T.toast(T.t('t.pick_first'));
-evidence(l, chosen).then(function (ok) { if (ok) submit(root, [{ bookingId: l.bookingId, result: chosen }]); });
+evidence(l, chosen).then(function (ok) { if (ok) submit(root, [{ bookingId: rid(l), result: chosen }]); });
 });
 }
 function pickBar(root) {
@@ -2224,7 +2226,7 @@ T.$('#ab-text', root).textContent = T.t('t.chosen', { n: n });
 T.$('#ab-go', root).textContent = T.t('t.save_results', { n: n });
 }
 function review(root) {
-var byId = {}; st.home.schedule.toConfirm.forEach(function (l) { byId[l.bookingId] = l; });
+var byId = {}; st.home.schedule.toConfirm.forEach(function (l) { byId[rid(l)] = l; });
 var items = Object.keys(st.pick).filter(function (id) { return byId[id]; }).map(function (id) { return { bookingId: id, result: st.pick[id] }; });
 if (!items.length) return;
 var fault = items.some(function (x) { return x.result === 'STUDENT_FAULT'; });
@@ -2236,32 +2238,31 @@ items.map(function (it) { var l = byId[it.bookingId]; return '<li><b>' + T.esc(l
 function submit(root, items) {
 if (st.sending) return;
 st.sending = true;
-var keys = {}; st.home.schedule.toConfirm.concat(st.hist.items).forEach(function (l) { keys[l.bookingId] = l.key; });
 var btn = T.$('#ab-go', root); if (btn) { btn.disabled = true; btn.textContent = T.t('t.saving'); }
 T.$$('[data-send]', root).forEach(function (b) { b.disabled = true; b.textContent = T.t('t.saving'); });
-T.authed('apiTutorSubmitResults', items.map(function (x) { return { bookingId: keys[x.bookingId] || x.bookingId, result: x.result, confirm: true }; })).then(function (r) {
+T.authed('apiTutorSubmitResults', items.map(function (x) { return { bookingId: x.bookingId, result: x.result, confirm: true }; })).then(function (r) {
 st.sending = false;
 if (btn) btn.disabled = false;
 if (T.state.page !== 'tutor') return;
 if (!r.ok) { T.toast(r.message || T.t('t.err_save')); if (r.uncertain) { st.pick = {}; T.views.tutor.render(root, {}); } else frame(root, true); return; }
-var done = {}, bad = r.data.items.filter(function (x) { return !x.ok; });
-r.data.items.forEach(function (x) { if (x.ok) done[x.bookingId] = items.filter(function (i) { return i.bookingId === x.bookingId; })[0].result; });
-var when = {}; st.home.schedule.toConfirm.forEach(function (l) { when[l.bookingId] = lessonWhen(l); });
+var done = {}, bad = [], when = {};
+st.home.schedule.toConfirm.forEach(function (l) { when[rid(l)] = lessonWhen(l) + ' · ' + who(l).name; });
+r.data.items.forEach(function (x, i) { if (x.ok) done[items[i].bookingId] = items[i].result; else bad.push({ label: when[items[i].bookingId] || x.bookingId, x: x }); });
 apply(done);
 st.pick = {}; st.open = {};
 frame(root, true);   // dải đỏ, banner, số chờ cập nhật ngay; dữ liệu đầy đủ của máy chủ về sau
 refresh(root);
 if (!bad.length) { T.toast(T.t('t.saved_results', { n: r.data.saved })); return; }
 T.sheet('<h2>' + T.t('t.saved_results', { n: r.data.saved }) + '</h2><p>' + T.t('t.saved_some_bad', { n: bad.length }) + '</p><ul class="review">' +
-bad.map(function (x) { return '<li>' + T.esc(when[x.bookingId] || x.bookingId) + ': ' + T.esc(T.m(x) || x.reason) + '</li>'; }).join('') + '</ul>');
+bad.map(function (b) { return '<li>' + T.esc(b.label) + ': ' + T.esc(T.m(b.x) || b.x.reason) + '</li>'; }).join('') + '</ul>');
 }).catch(function () { st.sending = false; });
 }
 function apply(done) {
-var left = function (x) { return !done[x.bookingId]; };
+var left = function (x) { return !done[rid(x)]; };
 st.home.schedule.toConfirm = st.home.schedule.toConfirm.filter(left);
 st.home.banners = (st.home.banners || []).filter(left);
 st.hist.items.forEach(function (l) {
-var x = done[l.bookingId] && res(done[l.bookingId]);
+var x = done[rid(l)] && res(done[rid(l)]);
 if (x) { l.canChoose = false; l.view = { code: x[5], tone: x[2], labelKey: 'st.' + x[5] }; }
 });
 }

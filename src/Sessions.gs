@@ -496,7 +496,7 @@ function tutorBanners_(toConfirm, now) {
   var soon = Number(cfg_('RESULT_LAST_CALL_HOURS')) * 3600000, hours = outcomeHours_(), t = table_('BOOKINGS');
   return toConfirm.filter(function (x) { return x.ended && x.studentReport !== STUDENT_REPORT.STUDENT_FAULT; }).map(function (x) {
     var left = resultDueMs_(t.byId(x.bookingId), hours) - now.getTime();
-    return { kind: 'RESULT_DUE', bookingId: x.bookingId, date: x.date, slot: x.slot, student: x.student.name, dueAt: x.dueAt, urgent: left <= soon };
+    return { kind: 'RESULT_DUE', bookingId: x.bookingId, key: x.key, date: x.date, slot: x.slot, student: x.student.name, dueAt: x.dueAt, urgent: left <= soon };
   });
 }
 

@@ -324,4 +324,31 @@ module.exports = (t, h) => {
     const r = edit(c, st, { value: 'DISABLED', oldValue: 'ACTIVE' });
     assert.ok(r && !r.ok && /đang trùng/.test(r.message), JSON.stringify(r));
   });
+
+  t('I475', '8.2.2 F12: gõ lại mã một người: mã đang ghi có dữ liệu riêng thì từ chối và giải thích, dù mã mới đang không có ai giữ', () => {
+    const c = mk('2026-10-12 10:00');
+    c.onlyOpen(K(14, 10), '19:00', ['T001']); c.onlyOpen(K(15, 10), '19:00', ['T002']);
+    c.book('S003', [[K(14, 10), '19:00']]); const other = c.book('S005', [[K(15, 10), '19:00']])[0].bookingId;
+    // T099 có buổi mà không dòng USERS nào giữ.
+    c.api.withLock_(() => { const tb = c.api.table_('BOOKINGS'); tb.update(tb.byId(other), { tutor_id: 'T099' }); });
+    const row = c.row('USERS', 'T001')._row, cell = cellOf(c, 'USERS', row, 'user_id');
+    cell.setValue('T099');
+    const r = edit(c, cell, { value: 'T099', oldValue: 'T001' });
+    assert.ok(r && !r.ok && /T099/.test(r.message) && /T001/.test(r.message) && /buổi, gói hoặc giờ rảnh/.test(r.message), JSON.stringify(r));
+    assert.strictEqual(userRow(c, 'van@tutor.test').user_id, 'T001');
+  });
+
+  t('I476', '8.2.2 F13: báo cáo lương và câu trong thư dùng tên trạng thái mới, không còn "Không hoàn thành"', () => {
+    const c = mk('2026-10-12 10:00'), { api } = c;
+    c.onlyOpen(K(13, 10), '19:00', ['T001']);
+    const id = c.book('S003', [[K(13, 10), '19:00']])[0].bookingId;
+    c.at('2026-10-16 21:00'); api.hourlyJob(); c.at('2026-10-17 21:00'); api.hourlyJob();
+    const pick = () => { const cell = cellOf(c, 'BOOKINGS', c.row('BOOKINGS', id)._row, 'admin_action'); cell.setValue('Hoàn thành'); return edit(c, cell, { value: 'Hoàn thành' }); };
+    pick(); assert.ok(pick().ok); api.clearDbCache_();
+    const line = api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === id);
+    assert.ok(/trước đó là Hoàn thành, không tính lương/.test(line.reasonVi) && /previously Completed, unpaid/.test(line.reasonEn), line.reasonVi + ' | ' + line.reasonEn);
+    const texts = JSON.stringify(api.DEFAULT_EMAIL_TEMPLATES_) + api.DEFAULT_CONTENT_['ad.rp_counts'].join() + api.REPORT_MONTH_HEAD_.join();
+    assert.ok(!/Không hoàn thành/.test(texts), (texts.match(/.{80}Không hoàn thành/) || [''])[0]);
+    assert.ok(['ad.cancel_started', 'ad.act_resulted'].every(k => /Vắng tutor \/ Lỗi kỹ thuật tutor/.test(api.DEFAULT_CONTENT_[k][0])) && /Vắng tutor \/ Lỗi kỹ thuật tutor/.test(api.REASON_TEXT_VI.SLOT_STARTED));
+  });
 };

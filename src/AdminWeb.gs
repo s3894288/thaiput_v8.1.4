@@ -356,7 +356,7 @@ function apiAdminAct(token, kind, id, choice, tutorId, state, note, rid) {
 // ── Báo cáo ──
 
 function adminPayLine_(l, link, keys) {
-  return { bookingId: l.bookingId, key: keys[l.bookingId] || '', bookingLink: link('BOOKINGS', l.row), date: dateKey_(l.date), slot: l.slot, studentId: l.studentId, studentName: l.studentName, tutorId: l.tutorId, tutorName: l.tutorName,
+  return { bookingId: l.bookingId, key: keys[l.row] || '', bookingLink: link('BOOKINGS', l.row), date: dateKey_(l.date), slot: l.slot, studentId: l.studentId, studentName: l.studentName, tutorId: l.tutorId, tutorName: l.tutorName,
     status: l.status, faultVi: l.faultVi, faultEn: l.faultEn, paid: l.paid, units: l.units, amount: l.amount, reasonVi: l.reasonVi, reasonEn: l.reasonEn,
     disputed: l.reasonCode === 'DISPUTED', autoDone: l.reasonCode === 'AUTO_DONE', decidedBy: l.decidedBy || '', decidedAt: l.decidedAt ? fmtDateTime_(l.decidedAt) : '', adminNote: l.adminNote, former: l.former };
 }
@@ -367,7 +367,7 @@ function adminReport_(monthKey) {
   var year = m ? Number(m[1]) : now.getFullYear(), month = m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? Number(m[2]) : now.getMonth() + 1;
   var data = payrollFor_(year, month), rep = data.rep, detail = data.detail;
   var totals = { payable: 0, amount: 0, unusual: 0, waiting: 0, undecided: 0 }, link = rowLinker_(), keys = {}, payLine = function (l) { return adminPayLine_(l, link, keys); };
-  table_('BOOKINGS').all().forEach(function (b) { keys[b.booking_id] = seenKey_('BOOKINGS', b); });
+  table_('BOOKINGS').all().forEach(function (b) { keys[b._row] = seenKey_('BOOKINGS', b); });
   var tutors = Object.keys(rep.tutors).sort().map(function (id) {
     var t = rep.tutors[id], d = detail.tutors[id] || { substitute: 0, lost: 0 };
     var special = detail.lines.filter(function (l) { return l.tutorId === id && l.special; }).map(payLine);

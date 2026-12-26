@@ -117,10 +117,10 @@
   T.sessionEnd.push(reset);
   /** Trang vừa nhận dữ liệu mới của máy chủ: thông báo đã tải có thể cũ, lượt sync sau tải lại (vẫn hiện bản đang có trong lúc chờ). */
   N.stale = function () { N.loaded = false; N.gen++; };
-  /** Bỏ ngay lời nhắc xác nhận của buổi không còn chờ kết quả (open: { mã buổi: true }) và số chưa đọc của nó. Gọi trước N.sync. */
+  /** Bỏ ngay lời nhắc xác nhận của buổi không còn chờ kết quả (open: { mã kèm dấu dòng: true }) và số chưa đọc của nó. Gọi trước N.sync. */
   N.settle = function (open) {
     N.items = N.items.filter(function (n) {
-      var keep = n.action !== 'CONFIRM_RESULT' || !!open[n.bookingId];
+      var keep = n.action !== 'CONFIRM_RESULT' || !!open[n.row || n.bookingId];
       if (!keep && n.unread) N.unread = Math.max(0, N.unread - 1);
       return keep;
     });

@@ -773,7 +773,7 @@ Ngoài ra, tab **METRICS** không ẩn mà chuyển dòng tháng trước sang f
 
 **Trang quản trị báo dòng đã thay đổi.** Trang đang mở đã cũ so với Sheets (mã vừa bị tách, hay dòng vừa bị sửa). Không có gì được ghi: tải lại trang rồi chọn lại.
 
-**Hai tài khoản trùng mã mà hệ thống không tự sửa.** Thông báo Khẩn nêu hai người và một mã mới gợi ý. Trong lúc đó cả hai không thao tác được. Mở tab USERS, ở dòng của người KHÔNG phải chủ các buổi và gói đang ghi mã đó, gõ mã mới vào cột user_id. Nếu một người đã bị đổi sang mã khác trong khi các buổi vẫn ghi mã cũ, gõ lại mã cũ vào dòng của người đó (được nhận vì không dòng nào đang giữ mã ấy).
+**Hai tài khoản trùng mã mà hệ thống không tự sửa.** Thông báo Khẩn nêu hai người và một mã mới gợi ý. Trong lúc đó cả hai không thao tác được. Mở tab USERS, ở dòng của người KHÔNG phải chủ các buổi và gói đang ghi mã đó, gõ mã mới vào cột user_id. Nếu một người đã bị đổi sang mã khác trong khi các buổi vẫn ghi mã cũ, gõ lại mã cũ vào dòng của người đó (được nhận vì không dòng nào đang giữ mã ấy). Nếu mã đang ghi ở dòng đó đã có buổi, gói hoặc giờ rảnh riêng thì hệ thống không nhận và giải thích lý do, để người đó không mất dữ liệu mới.
 
 **Trả lương cho buổi tự hoàn thành.** Buổi đang xem xét: chọn Hoàn thành là giữ nguyên, tutor không có lương. Sau đó muốn trả lương thì chọn Hoàn thành lần nữa và xác nhận (trong Sheets: chọn lại trong 10 phút).
 

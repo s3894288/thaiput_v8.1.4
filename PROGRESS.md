@@ -47,8 +47,10 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 
 ### Kết quả kiểm
 
-`.orch/gate.sh` xanh (unit 34/34, scenarios 46/46, integration 385/385, ui 107/107, loadtest 2/2). Test mới: I450 đến I474, U152 đến U154 và các test giao diện giờ rảnh. I450 đến I454 chạy trên mã 8.2.1 đều đỏ (I451 đỏ đúng triệu chứng thật: tutor bị từ chối `FORBIDDEN`).
+`.orch/gate.sh` xanh (unit 34/34, scenarios 46/46, integration 387/387, ui 110/110, loadtest 2/2). Test mới: I450 đến I476, U155 đến U157, U152 đến U154 và các test giao diện giờ rảnh. I450 đến I454 chạy trên mã 8.2.1 đều đỏ (I451 đỏ đúng triệu chứng thật: tutor bị từ chối `FORBIDDEN`).
 **Sửa sau soát độc lập (F1 đến F10, chi tiết `.orch/r822/TF2.md`):** trang web cũ hay mã đang trùng không làm trên buổi của người khác; dòng bị dán đè ô mã không còn bị coi là bản chép; email tổng hợp có mã T, S; mã không gắn theo chữ tên; gói tiếng Anh là "package" (menu 1 đổi tên gốc cũ, chữ admin sửa giữ nguyên); buổi tự hoàn thành giữ nguyên thì báo rõ tutor không lương, muốn trả lương thì chọn Hoàn thành và xác nhận; USERS trùng mã không chứng minh được thì không tự đổi, báo Khẩn kèm cách sửa; mô tả sự kiện lịch hai thứ tiếng. Test mới I464 đến I474.
+
+**Sửa sau soát vòng 2 (F11 đến F14):** hai thẻ cùng mã trên trang tutor, học viên, quản trị làm đúng thẻ đã bấm; gõ lại mã tài khoản đang có dữ liệu riêng bị từ chối; báo cáo lương, báo cáo tháng, thư nhắc tutor dùng tên "Hoàn thành, không tính lương"; câu nhắc ghi đủ tên lựa chọn. Test mới U155 đến U157, I475, I476.
 
 Ảnh chụp mọi màn hình ở 360, 390, 900, 1280, 1440px, hai thứ tiếng: `.orch/r822/shots_final/` (xem `.orch/r822/TM.md`).
 

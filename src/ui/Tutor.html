@@ -39,12 +39,14 @@
   function isUrgent(l) { return !!l.dueAt && msLeft(l) <= 86400000; }
   function dayMonth(stamp) { return String(stamp || '').replace(/\/\d{4}/, ''); }
   function lessonWhen(l) { return T.day(l.date) + ' ' + l.slot; }
+  /** Danh tính của một thẻ: mã kèm dấu dòng máy chủ gửi. Hai thẻ có thể mang cùng mã BK, nên không bao giờ nhận thẻ theo mã trần. */
+  function rid(l) { return l.key || l.bookingId; }
 
   /** Buổi tutor còn phải xác nhận ngay (dải đỏ, banner): theo home.banners, bỏ buổi đang chờ admin duyệt huỷ; gấp nhất đứng đầu. */
   function waiting() {
     var blocked = {};
-    st.home.schedule.toConfirm.forEach(function (l) { if (l.pendingCancel) blocked[l.bookingId] = true; });
-    return (st.home.banners || []).filter(function (b) { return !blocked[b.bookingId]; }).sort(function (a, b) { return (P.stamp(a.dueAt) || Infinity) - (P.stamp(b.dueAt) || Infinity); });
+    st.home.schedule.toConfirm.forEach(function (l) { if (l.pendingCancel) blocked[rid(l)] = true; });
+    return (st.home.banners || []).filter(function (b) { return !blocked[rid(b)]; }).sort(function (a, b) { return (P.stamp(a.dueAt) || Infinity) - (P.stamp(b.dueAt) || Infinity); });
   }
 
   // D15: dải đỏ chạy ở đầu mọi màn hình tới khi xác nhận xong. Câu viết sẵn trong code (không qua tab CONTENT), theo ngôn ngữ đang chọn.
@@ -99,7 +101,7 @@
     else drawConfirm(body);
     T.$$('[data-go]', root).forEach(function (b) { b.onclick = function () { go(root, b.getAttribute('data-go')); }; });
     bindResults(root);
-    var open = {}; h.schedule.toConfirm.forEach(function (l) { open[l.bookingId] = true; });
+    var open = {}; h.schedule.toConfirm.forEach(function (l) { open[rid(l)] = open[l.bookingId] = true; });
     T.notices.settle(open);
     T.notices.sync(root, function (action) { go(root, action === 'notices' ? 'notices' : 'confirm'); });
   }
@@ -161,7 +163,7 @@
   function choices(l, selected) {
     return '<div class="choices" role="radiogroup">' + RES.map(function (x) {
       var on = selected === x[0];
-      return '<button type="button" class="choice' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-res="' + x[0] + '" data-id="' + T.esc(l.bookingId) + '"><span class="tile-ic ' + x[2] + '">' + T.icon(x[1]) + '</span>' +
+      return '<button type="button" class="choice' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-res="' + x[0] + '" data-id="' + T.esc(rid(l)) + '"><span class="tile-ic ' + x[2] + '">' + T.icon(x[1]) + '</span>' +
         '<span class="grow"><b>' + T.t(x[3]) + '</b><small>' + T.t(x[4]) + '</small></span><span class="radio"></span></button>';
     }).join('') + '</div>';
   }
@@ -179,13 +181,13 @@
     return '<div class="alert due-note ' + (isUrgent(l) ? 'bad' : 'warn') + '">' + T.t('t.overdue', { time: P.span(msLeft(l)), at: T.esc(l.expireAt) }) + '</div>';
   }
   function pendingCard(l, expanded) {
-    var w = who(l), open = l.bookingId in st.open ? st.open[l.bookingId] : expanded;
+    var w = who(l), open = rid(l) in st.open ? st.open[rid(l)] : expanded;
     // D27: buổi đang học vẫn có nút mở Meet ngay trên dòng.
     var live = l.ended ? '' : '<div class="row">' + T.pill('yellow', T.t('a.live'), 'video') + '</div>' + meetBtn(l, 'btn-primary btn-block');
     var action = l.pendingCancel ? '<div class="alert warn">' + T.t('t.pending_cancel_note') + '</div>'
-      : open ? choices(l, st.pick[l.bookingId]) + '<button type="button" class="btn btn-dark btn-block" data-send="' + T.esc(l.bookingId) + '"' + (st.sending ? ' disabled' : '') + '>' + T.icon('check') + T.t('a.confirm') + '</button>'
-        : '<button type="button" class="btn ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + ' btn-block" data-open="' + T.esc(l.bookingId) + '">' + T.t('t.choose') + T.icon('down') + '</button>';
-    return '<article class="card pending' + (isUrgent(l) && !l.pendingCancel ? ' is-urgent' : '') + '" data-card="' + T.esc(l.bookingId) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
+      : open ? choices(l, st.pick[rid(l)]) + '<button type="button" class="btn btn-dark btn-block" data-send="' + T.esc(rid(l)) + '"' + (st.sending ? ' disabled' : '') + '>' + T.icon('check') + T.t('a.confirm') + '</button>'
+        : '<button type="button" class="btn ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + ' btn-block" data-open="' + T.esc(rid(l)) + '">' + T.t('t.choose') + T.icon('down') + '</button>';
+    return '<article class="card pending' + (isUrgent(l) && !l.pendingCancel ? ' is-urgent' : '') + '" data-card="' + T.esc(rid(l)) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
       '<div class="grow"><div class="les-head">' + T.avatar(w, 'sm') + '<b>' + T.esc(w.name) + '</b></div><small>' + [levelLine(l.student), T.code(l.bookingId)].filter(String).join(' · ') + '</small></div></div>' +
       (duePill(l) ? '<div>' + duePill(l) + '</div>' : '') + live + studentNote(l) + studentFlag(l) + dueNote(l) + action + '</article>';
   }
@@ -197,7 +199,7 @@
 
   // ── Lịch sử (D22: máy tính là bảng ở tab riêng; điện thoại nằm trong Tài khoản) ──
   function histResult(l) { return l.canChoose ? duePill(l) : T.status(l.view); }
-  function chooseBtn(l) { return l.canChoose ? '<button type="button" class="btn btn-sm ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + '" data-pick="' + T.esc(l.bookingId) + '">' + T.t('t.choose') + T.icon('down', 'ic-sm') + '</button>' : ''; }
+  function chooseBtn(l) { return l.canChoose ? '<button type="button" class="btn btn-sm ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + '" data-pick="' + T.esc(rid(l)) + '">' + T.t('t.choose') + T.icon('down', 'ic-sm') + '</button>' : ''; }
   function historyBlock(table) {
     var items = st.hist.items, more = st.hist.more ? '<div class="more">' + T.moreBtn(st.hist) + '</div>' : '';
     if (!items.length) return '<div class="card">' + T.empty(T.t('t.hist_empty'), 'log') + '</div>';
@@ -222,7 +224,7 @@
   /** Gắn các nút kết quả, "Xem thêm" lịch sử của trang đang hiện; thanh hành động khi đã chọn từ 2 buổi. */
   function bindResults(root) {
     var body = T.$('#tab-body', root);
-    var find = function (id) { return st.home.schedule.toConfirm.concat(st.hist.items).filter(function (x) { return x.bookingId === id; })[0]; };
+    var find = function (id) { return st.home.schedule.toConfirm.concat(st.hist.items).filter(function (x) { return rid(x) === id; })[0]; };
     T.$$('[data-res]', body).forEach(function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-id'), code = b.getAttribute('data-res');
@@ -262,7 +264,7 @@
     done.then(function (yes) {
       if (yes !== true) return;
       if (!chosen) return T.toast(T.t('t.pick_first'));
-      evidence(l, chosen).then(function (ok) { if (ok) submit(root, [{ bookingId: l.bookingId, result: chosen }]); });
+      evidence(l, chosen).then(function (ok) { if (ok) submit(root, [{ bookingId: rid(l), result: chosen }]); });
     });
   }
   function pickBar(root) {
@@ -274,7 +276,7 @@
   }
   /** Xem lại cả lô trước khi gửi (chunk 5F). */
   function review(root) {
-    var byId = {}; st.home.schedule.toConfirm.forEach(function (l) { byId[l.bookingId] = l; });
+    var byId = {}; st.home.schedule.toConfirm.forEach(function (l) { byId[rid(l)] = l; });
     var items = Object.keys(st.pick).filter(function (id) { return byId[id]; }).map(function (id) { return { bookingId: id, result: st.pick[id] }; });
     if (!items.length) return;
     var fault = items.some(function (x) { return x.result === 'STUDENT_FAULT'; });
@@ -286,32 +288,32 @@
   function submit(root, items) {
     if (st.sending) return;
     st.sending = true;
-    var keys = {}; st.home.schedule.toConfirm.concat(st.hist.items).forEach(function (l) { keys[l.bookingId] = l.key; });
     var btn = T.$('#ab-go', root); if (btn) { btn.disabled = true; btn.textContent = T.t('t.saving'); }
     T.$$('[data-send]', root).forEach(function (b) { b.disabled = true; b.textContent = T.t('t.saving'); });
-    T.authed('apiTutorSubmitResults', items.map(function (x) { return { bookingId: keys[x.bookingId] || x.bookingId, result: x.result, confirm: true }; })).then(function (r) {
+    T.authed('apiTutorSubmitResults', items.map(function (x) { return { bookingId: x.bookingId, result: x.result, confirm: true }; })).then(function (r) {
       st.sending = false;
       if (btn) btn.disabled = false;
       if (T.state.page !== 'tutor') return;
       if (!r.ok) { T.toast(r.message || T.t('t.err_save')); if (r.uncertain) { st.pick = {}; T.views.tutor.render(root, {}); } else frame(root, true); return; }
-      var done = {}, bad = r.data.items.filter(function (x) { return !x.ok; });
-      r.data.items.forEach(function (x) { if (x.ok) done[x.bookingId] = items.filter(function (i) { return i.bookingId === x.bookingId; })[0].result; });
-      var when = {}; st.home.schedule.toConfirm.forEach(function (l) { when[l.bookingId] = lessonWhen(l); });
+      // Máy chủ trả đúng thứ tự đã gửi: ghép theo vị trí, không theo mã (hai thẻ có thể cùng mã).
+      var done = {}, bad = [], when = {};
+      st.home.schedule.toConfirm.forEach(function (l) { when[rid(l)] = lessonWhen(l) + ' · ' + who(l).name; });
+      r.data.items.forEach(function (x, i) { if (x.ok) done[items[i].bookingId] = items[i].result; else bad.push({ label: when[items[i].bookingId] || x.bookingId, x: x }); });
       apply(done);
       st.pick = {}; st.open = {};
       frame(root, true);   // dải đỏ, banner, số chờ cập nhật ngay; dữ liệu đầy đủ của máy chủ về sau
       refresh(root);
       if (!bad.length) { T.toast(T.t('t.saved_results', { n: r.data.saved })); return; }
       T.sheet('<h2>' + T.t('t.saved_results', { n: r.data.saved }) + '</h2><p>' + T.t('t.saved_some_bad', { n: bad.length }) + '</p><ul class="review">' +
-        bad.map(function (x) { return '<li>' + T.esc(when[x.bookingId] || x.bookingId) + ': ' + T.esc(T.m(x) || x.reason) + '</li>'; }).join('') + '</ul>');
+        bad.map(function (b) { return '<li>' + T.esc(b.label) + ': ' + T.esc(T.m(b.x) || b.x.reason) + '</li>'; }).join('') + '</ul>');
     }).catch(function () { st.sending = false; });
   }
   function apply(done) {
-    var left = function (x) { return !done[x.bookingId]; };
+    var left = function (x) { return !done[rid(x)]; };
     st.home.schedule.toConfirm = st.home.schedule.toConfirm.filter(left);
     st.home.banners = (st.home.banners || []).filter(left);
     st.hist.items.forEach(function (l) {
-      var x = done[l.bookingId] && res(done[l.bookingId]);
+      var x = done[rid(l)] && res(done[rid(l)]);
       if (x) { l.canChoose = false; l.view = { code: x[5], tone: x[2], labelKey: 'st.' + x[5] }; }
     });
   }

@@ -29,6 +29,10 @@ function hasIllegal(v, seen) {
 }
 
 /** Mở một trang như học viên hoặc tutor mở link. opts.session: phiên có sẵn; opts.blockStorage: chặn bộ nhớ trình duyệt. */
+function byCode(s) {
+  const m = s.match(/\[(data-(?:send|id|cancel|pick|open|card))="(BK\d+)"\]/);
+  return m ? s + ', ' + s.replace(m[0], '[' + m[1] + '^="' + m[2] + '~"]') : s;
+}
 function open(c, params, opts) {
   opts = opts || {};
   const { api } = c;
@@ -99,10 +103,10 @@ function open(c, params, opts) {
     /** Số phản hồi đang bị giữ của một API; release(tên, i): trả phản hồi thứ i (mặc định mọi phản hồi, theo thứ tự gọi). */
     heldCount: (name) => (held[name] || []).filter(Boolean).length,
     release: (name, i) => { const l = held[name] || []; (i === undefined ? l.map((_, k) => k) : [i]).forEach(k => { const fn = l[k]; l[k] = null; if (fn) fn(); }); },
-    $: (s) => doc.querySelector(s),
-    $$: (s) => Array.from(doc.querySelectorAll(s)),
-    text: (s) => { const el = doc.querySelector(s || 'body'); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; },
-    click: (s) => { const el = typeof s === 'string' ? doc.querySelector(s) : s; if (!el) throw new Error('Không thấy phần tử ' + s); el.click(); },
+    $: (s) => doc.querySelector(byCode(s)),
+    $$: (s) => Array.from(doc.querySelectorAll(byCode(s))),
+    text: (s) => { const el = doc.querySelector(byCode(s || 'body')); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; },
+    click: (s) => { const el = typeof s === 'string' ? doc.querySelector(byCode(s)) : s; if (!el) throw new Error('Không thấy phần tử ' + s); el.click(); },
     type: (s, v) => { const el = doc.querySelector(s); if (!el) throw new Error('Không thấy ô ' + s); el.value = v; el.dispatchEvent(new win.Event('input', { bubbles: true })); },
     submit: (s) => { const f = doc.querySelector(s); f.dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true })); },
     file: (s, name, type, content) => { const el = doc.querySelector(s); Object.defineProperty(el, 'files', { configurable: true, value: [new win.File([content || 'pdf'], name, { type })] }); el.dispatchEvent(new win.Event('change', { bubbles: true })); },
@@ -2715,6 +2719,127 @@ t('U154', '8.2.2 E8: buổi đã hoàn thành trong lịch sử học viên có 
   assert.strictEqual(p.calls.filter(x => x.name === 'apiStudentReport').length, 0);
   p.clean();
 });
+
+/** Hai buổi mang cùng mã BK: ô mã của dòng thứ hai bị dán đè, trigger không chạy (dán đúng dạng file thật). */
+function pasteCode(c, first, second) {
+  const sh = c.env.globals.SpreadsheetApp.openById('DB_STAGING_TEST').getSheetByName('BOOKINGS');
+  sh.getRange(c.row('BOOKINGS', second)._row, c.api.SCHEMA.BOOKINGS.cols.indexOf('booking_id') + 1).setValue(first);
+  c.api.clearDbCache_();
+}
+const statusByStudent = (c) => { c.api.clearDbCache_(); const m = {}; c.api.table_('BOOKINGS').all().forEach(b => { m[b.student_id + ' ' + b.date.getDate()] = b.status; }); return m; };
+/** Thẻ, hàng trên trang chứa chữ này. */
+const boxWith = (p, sel, text) => { const hit = p.$$(sel).filter(x => x.textContent.indexOf(text) !== -1); assert.strictEqual(hit.length, 1, sel + ' ' + text + ': ' + hit.length); return hit[0]; };
+/** Hai buổi 19:00 (S003) và 20:00 (S005) ngày 14/10 của T001, cùng mã. */
+const twins = () => {
+  const c = mk('2026-10-12 10:00');
+  c.onlyOpen('2026-10-14', '19:00', ['T001']); c.onlyOpen('2026-10-14', '20:00', ['T001']);
+  c.code = c.book('S003', [['2026-10-14', '19:00']])[0].bookingId;
+  c.at('2026-10-12 10:05');
+  const second = c.book('S005', [['2026-10-14', '20:00']])[0].bookingId;
+  c.paste = () => pasteCode(c, c.code, second);
+  return c;
+};
+
+t('U155', '8.2.2 F11: trang tutor có hai thẻ cùng mã: chọn một buổi, lưu cả lô và bảng lịch sử đều ghi đúng thẻ đã bấm; hộp thoại nêu ngày, giờ, người', async () => {
+  const two = async (wide) => {
+    const c = twins();
+    c.at('2026-10-14 21:00'); c.api.clearDbCache_();
+    const { session } = await uiLogin(c, 'T001');
+    c.paste();
+    const p = open(c, { page: 'tutor' }, { session, wide: !!wide });
+    await p.flush(80);
+    return { c, p };
+  };
+  const want = { 'S003 14': 'CONFIRMED', 'S005 14': 'COMPLETED' };
+  // Một buổi.
+  const s = await two();
+  s.p.click('.tab[data-tab="confirm"]'); await s.p.flush();
+  const card = () => boxWith(s.p, '.card.pending', 'Học viên 5');
+  assert.strictEqual(s.p.$$('.card.pending').filter(x => x.textContent.indexOf(s.c.code) !== -1).length, 2, 'hai thẻ cùng mã: ' + s.p.$$('.card.pending').map(x => x.textContent.slice(0, 200)).join(' || '));
+  s.p.click(card().querySelector('[data-res="COMPLETED"]')); await s.p.flush();
+  assert.strictEqual(s.p.$$('[data-res].on').length, 1, 'chỉ thẻ đã bấm đổi trạng thái chọn');
+  s.p.click(card().querySelector('[data-send]')); await s.p.flush(100);
+  assert.deepStrictEqual(statusByStudent(s.c), want);
+  // Cả lô: hai lựa chọn khác nhau.
+  const r = await two();
+  r.p.click('.tab[data-tab="confirm"]'); await r.p.flush();
+  r.p.click(boxWith(r.p, '.card.pending', 'Học viên 3').querySelector('[data-res="TUTOR_FAULT"]')); await r.p.flush();
+  r.p.click(boxWith(r.p, '.card.pending', 'Học viên 5').querySelector('[data-res="COMPLETED"]')); await r.p.flush();
+  r.p.click('#ab-go'); await r.p.flush();
+  const review = r.p.text('.sheet');
+  assert.ok(/19:00 · Học viên 3: /.test(review) && /20:00 · Học viên 5: /.test(review) && /14/.test(review), review);
+  r.p.sheetBtn(r.c.api.contentText_('t.btn_save_confirm', null, r.p.win.T.lang)); await r.p.flush(100);
+  assert.deepStrictEqual(statusByStudent(r.c), { 'S003 14': 'TUTOR_ABSENT', 'S005 14': 'COMPLETED' });
+  // Bảng lịch sử (máy tính).
+  const h = await two(true);
+  h.p.click('.tab[data-tab="history"]'); await h.p.flush();
+  h.p.click(boxWith(h.p, 'table.hist tbody tr', 'Học viên 5').querySelector('[data-pick]')); await h.p.flush();
+  assert.ok(/20:00/.test(h.p.text('.sheet')) && /Học viên 5/.test(h.p.text('.sheet')), h.p.text('.sheet'));
+  h.p.click('.sheet [data-res="COMPLETED"]'); await h.p.flush();
+  h.p.sheetBtn(h.c.api.contentText_('a.confirm', null, h.p.win.T.lang)); await h.p.flush(100);
+  assert.deepStrictEqual(statusByStudent(h.c), want);
+});
+
+t('U156', '8.2.2 F11: trang học viên có hai thẻ cùng mã: huỷ và báo lỗi đúng thẻ đã bấm, hộp thoại nêu đúng ngày', async () => {
+  const make = async (days, now) => {
+    const c = mk('2026-10-12 10:00');
+    days.forEach(d => c.onlyOpen('2026-10-' + d, '19:00', ['T001']));
+    const ids = days.map(d => c.book('S003', [['2026-10-' + d, '19:00']])[0].bookingId);
+    if (now) { c.at(now); c.api.clearDbCache_(); }
+    const { session } = await uiLogin(c, 'S003');
+    pasteCode(c, ids[0], ids[1]);
+    const p = open(c, { page: 'student' }, { session }); await p.flush(80);
+    p.click('.tab[data-tab="lessons"]'); await p.flush(40);
+    return { c, p };
+  };
+  const cardsWith = (p, sel) => p.$$('article.next, .les').filter(n => n.querySelector(sel));
+  const f = await make([16, 17]);
+  const cancels = cardsWith(f.p, '[data-cancel]');
+  assert.strictEqual(cancels.length, 2);
+  f.p.click(cancels[1].querySelector('[data-cancel]')); await f.p.flush();
+  assert.ok(/17/.test(f.p.text('.sheet')) && /19:00/.test(f.p.text('.sheet')), f.p.text('.sheet'));
+  f.p.sheetBtn(f.c.api.contentText_('s.cancel_yes', null, f.p.win.T.lang)); await f.p.flush(100);
+  const st = statusByStudent(f.c);
+  assert.deepStrictEqual([st['S003 16'], st['S003 17']], ['CONFIRMED', 'CANCELLED_STUDENT']);
+  // Hai buổi đã học cùng mã: báo ở thẻ 13/10 (thẻ đứng sau trong lịch sử, mới nhất ở trên).
+  const g = await make([13, 14], '2026-10-14 20:00');
+  const reports = cardsWith(g.p, '[data-report="TUTOR_FAULT"]');
+  assert.strictEqual(reports.length, 2);
+  g.p.click(reports[1].querySelector('[data-report="TUTOR_FAULT"]')); await g.p.flush();
+  assert.ok(/13/.test(g.p.text('.sheet')), g.p.text('.sheet'));
+  g.p.click(g.p.$$('.sheet button')[0]); await g.p.flush(100);
+  g.c.api.clearDbCache_();
+  assert.deepStrictEqual(g.c.api.table_('BOOKINGS').all().filter(r => r.student_report).map(r => r.date.getDate()), [13]);
+});
+
+t('U157', '8.2.2 F11: trang quản trị có hai buổi cùng mã: huỷ đúng thẻ đã bấm; thông báo về mã đang trùng không bao giờ mở buổi của người khác', async () => {
+  const c = twins();
+  const { session } = await uiLoginEmail(c, 'admin.karn@gmail.com');
+  c.paste();
+  const n = open(c, { page: 'admin' }, { session }); await n.flush(80);
+  n.click('.tab[data-tab="feed"]'); await n.flush(80);
+  const note = n.$$('[data-notif]').filter(x => /Học viên 3/.test(x.textContent) && x.textContent.indexOf(c.code) !== -1)[0];
+  assert.ok(note, 'có thông báo đặt buổi của Học viên 3');
+  n.click(note.querySelector('.nopen') || note); await n.flush(40);
+  const go = n.$$('.sheet button').find(x => x.textContent.indexOf(c.code) !== -1);
+  assert.ok(go, 'nút xem buổi');
+  n.click(go); await n.flush(80);
+  const after = n.$('.sheet') ? n.text('.sheet') : '';
+  assert.ok(!/Học viên 5/.test(after), 'mở nhầm buổi của Học viên 5: ' + after.slice(0, 200));
+  // Thẻ buổi ở trang của tutor: huỷ thẻ thứ hai.
+  const d = twins();
+  const s = await uiLoginEmail(d, 'admin.karn@gmail.com');
+  d.paste();
+  const p = open(d, { page: 'admin' }, { session: s.session }); await p.flush(80);
+  p.click('.tab[data-tab="tutors"]'); await p.flush(60);
+  p.click('[data-person="T001"]'); await p.flush(80);
+  const row = boxWith(p, '.item.lesson', 'Học viên 5');
+  p.click(row.querySelector('[data-cancel]')); await p.flush();
+  assert.ok(/20:00/.test(p.text('.sheet')) && /Học viên 5/.test(p.text('.sheet')) && /14/.test(p.text('.sheet')), p.text('.sheet'));
+  p.click(p.$$('.sheet button')[0]); await p.flush(100);
+  assert.deepStrictEqual(statusByStudent(d), { 'S003 14': 'CONFIRMED', 'S005 14': 'CANCELLED_ADMIN' });
+});
+
 
 require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị
 module.exports = { run };

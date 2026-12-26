@@ -108,7 +108,7 @@ module.exports = (t) => {
     let th = api.apiTutorHome(tt).data;
     const open = th.schedule.toConfirm.find(x => x.bookingId === a);
     assert.deepStrictEqual([open.studentReport, open.dueAt, open.partner.id], ['TUTOR_FAULT', '16/10/2026 19:30', 'S003']);
-    assert.deepStrictEqual(th.banners, [{ kind: 'RESULT_DUE', bookingId: a, date: '2026-10-13', slot: '19:00', student: 'Học viên 3', dueAt: '16/10/2026 19:30', urgent: false }]);
+    assert.deepStrictEqual(th.banners, [{ kind: 'RESULT_DUE', bookingId: a, key: open.key, date: '2026-10-13', slot: '19:00', student: 'Học viên 3', dueAt: '16/10/2026 19:30', urgent: false }]);
     assert.deepStrictEqual(th.history.map(x => [x.bookingId, x.view.labelKey, x.canChoose, x.partner.id]), [[b, 'st.STUDENT_ABSENT', false, 'S003'], [a, 'st.TUTOR_ABSENT', true, 'S003']]);
     assert.ok(api.apiTutorSubmitResults(tt, [{ bookingId: a, result: 'COMPLETED' }], 'r0000005').data.items[0].ok);
     assert.deepStrictEqual([c.row('BOOKINGS', a).status, c.row('BOOKINGS', a).tutor_claim, c.row('BOOKINGS', a).dispute], ['TUTOR_ABSENT', 'COMPLETED', 'OPEN']);
