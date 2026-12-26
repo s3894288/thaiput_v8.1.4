@@ -254,8 +254,8 @@ module.exports = function (t) {
     api.DIGEST_ROUTINE_DEFAULT_.forEach(e => say(c, '2026-10-12 09:00', 'thường ' + e, e));
     job(c, '2026-10-12 12:05'); job(c, '2026-10-12 21:05');
     assert.strictEqual(digests(c).length, 0, 'chỉ việc thường: không gửi');
-    cfgSet(c, 'DIGEST_ROUTINE_EVENTS', 'booked, RESULT_COMPLETED,ADMIN_CANCELED,STUDENT_CANCELLED');
-    say(c, '2026-10-13 09:00', 'nay là quan trọng', 'PACKAGE_STATUS'); say(c, '2026-10-13 09:10', 'huỷ của học viên', 'STUDENT_CANCELLED');
+    cfgSet(c, 'DIGEST_ROUTINE_EVENTS', 'booked, RESULT_COMPLETED,ADMIN_CANCELED,TUTOR_CANCEL_REQUEST');
+    say(c, '2026-10-13 09:00', 'nay là quan trọng', 'PACKAGE_STATUS'); say(c, '2026-10-13 09:10', 'huỷ của học viên', 'TUTOR_CANCEL_REQUEST');
     say(c, '2026-10-13 09:20', 'đặt buổi', 'BOOKED');
     job(c, '2026-10-13 12:05');
     assert.strictEqual(digests(c).length, 1);
@@ -263,7 +263,7 @@ module.exports = function (t) {
     assert.ok(/nay là quan trọng • /.test(h) && /huỷ của học viên • /.test(h) && !/đặt buổi • /.test(h), 'CONFIG đổi nhóm; mức Cần xử lý vẫn là dòng sự kiện');
     api.clearDbCache_();
     const r = api.testSystem(), text = JSON.stringify(r);
-    assert.ok(/DIGEST_ROUTINE_EVENTS có tên không phải loại thông báo nào: ADMIN_CANCELED/.test(text) && /STUDENT_CANCELLED đang ở mức Khẩn hoặc Cần xử lý/.test(text), text.substring(0, 600));
+    assert.ok(/DIGEST_ROUTINE_EVENTS có tên không phải loại thông báo nào: ADMIN_CANCELED/.test(text) && /TUTOR_CANCEL_REQUEST đang ở mức Khẩn hoặc Cần xử lý/.test(text), text.substring(0, 600));
     cfgSet(c, 'DIGEST_ROUTINE_EVENTS', '-');
     say(c, '2026-10-13 15:00', 'đặt buổi nữa', 'BOOKED');
     job(c, '2026-10-13 21:05');

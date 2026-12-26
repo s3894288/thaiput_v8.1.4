@@ -25,7 +25,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   CALENDAR_NIGHTLY_PROBLEM: ['WARNING', 'EMAIL', 'Tổng kết lô Calendar đêm qua còn lỗi hoặc còn buổi sắp tới chưa có sự kiện'],
   NEW_REGISTRATION: ['WARNING', 'EMAIL', 'Có đăng ký hoặc gia hạn mới chờ duyệt'],
   TUTOR_CANCEL_REQUEST: ['WARNING', 'EMAIL', 'Tutor xin huỷ slot, cần duyệt trước giờ học'],
-  STUDENT_CANCELLED: ['WARNING', 'EMAIL', 'Học viên huỷ buổi'],
+  STUDENT_CANCELLED: ['INFO', 'EMAIL', 'Học viên huỷ buổi'],
   RESULT_TECH_ISSUE: ['WARNING', 'EMAIL', 'Tutor báo buổi học gặp vấn đề kỹ thuật (không trừ buổi, xem có tính lương không)'],
   RESULT_STUDENT_ABSENT: ['INFO', 'DIGEST', 'Tutor báo học viên vắng (vẫn trừ buổi)'],
   TUTOR_NO_AVAILABILITY: ['WARNING', 'EMAIL', 'Quá hạn mở lịch (TUTOR_DEADLINE_AT) mà tutor chưa mở giờ nào cho tuần sau'],
@@ -62,7 +62,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   REASSIGN_STUCK: ['CRITICAL', 'EMAIL', 'Buổi kẹt ở Chờ đổi tutor quá REASSIGN_STUCK_HOURS giờ: chọn Đổi tutor hoặc Huỷ bởi admin ở cột admin_action'],
   // Chunk 5R: một lần sau menu 1 khi phiên bản code đổi (Release.gs): tổng hợp thay đổi và những gì lượt chạy đã làm.
   // 8.1.11: việc làm thay đổi buổi, gói, tiền, tài khoản mà trước đây chỉ có ở ACTIVITY_LOG. Kênh LOG: không thêm email rời.
-  TUTOR_CANCELLED: ['WARNING', 'LOG', 'Buổi bị huỷ vì tutor (không có người thay, admin chọn huỷ, khoá tutor)'],
+  TUTOR_CANCELLED: ['INFO', 'LOG', 'Buổi bị huỷ vì tutor (không có người thay, admin chọn huỷ, khoá tutor)'],
   TUTOR_CANCEL_DECIDED: ['INFO', 'LOG', 'Admin quyết định yêu cầu huỷ của tutor'],
   ADMIN_RESULT: ['INFO', 'LOG', 'Admin chọn kết quả buổi thay tutor'],
   TUTOR_ABSENT: ['INFO', 'LOG', 'Admin ghi Vắng tutor'],
@@ -79,8 +79,8 @@ var DEFAULT_NOTIFY_RULES_ = {
   TECH_MIGRATED: ['WARNING', 'EMAIL', 'Bản 8.1.0 chuyển buổi kỹ thuật cũ "Tính lương" sang Lỗi khách quan: admin xem lại từng buổi và chọn đúng lỗi']
 };
 
-/** 8.2.0: mức mặc định CŨ của sự kiện nay là kết quả cuối, không cần admin quyết. Menu 1 chỉ đổi dòng còn đúng mặc định cũ. */
-var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: 'WARNING' };
+/** 8.2.0: [mức mặc định CŨ, đợt] của sự kiện không cần admin quyết. Menu 1 đổi dòng còn mức cũ, mỗi đợt một lần (MIG_NOTIFY_INFO giữ số đợt đã chạy). */
+var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: ['WARNING', 1], STUDENT_CANCELLED: ['WARNING', 2], TUTOR_CANCELLED: ['WARNING', 2] }, NOTIFY_INFO_STEP_ = 2;
 
 var NOTIFY_RULES_CACHE_ = null;
 

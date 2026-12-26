@@ -155,6 +155,16 @@ module.exports = (t) => {
     assert.strictEqual(old.level(), 'WARNING', 'admin đặt lại sau bước này thì giữ');
     assert.strictEqual(run({ channel: 'EMAIL' }).level(), 'WARNING', 'dòng admin đã sửa kênh');
     assert.strictEqual(run({ note: 'ghi chú của tôi' }).level(), 'WARNING', 'dòng admin đã sửa ghi chú');
+    // Đợt 2: file đã chạy 8.2.0 lần đầu (dấu = 1, như STAGING) vẫn được đổi hai sự kiện huỷ; Học viên vắng admin đặt lại thì giữ.
+    const c = mk('2026-10-12 10:00'), { api, env } = c, lv = ev => api.table_('NOTIFY_RULES').byId(ev).level;
+    env.state.activeUserEmail = env.state.effectiveUserEmail = ADMIN; env.state.activeSpreadsheetId = 'DB_STAGING_TEST';
+    api.setupFirstRun(); api.clearDbCache_();
+    const back = () => { api.withLock_(() => ['RESULT_STUDENT_ABSENT', 'STUDENT_CANCELLED', 'TUTOR_CANCELLED'].forEach(ev => { const t2 = api.table_('NOTIFY_RULES'); t2.update(t2.byId(ev), { level: 'WARNING' }); })); api.clearDbCache_(); };
+    back(); api.withLock_(() => { const t2 = api.table_('NOTIFY_RULES'); t2.update(t2.byId('STUDENT_CANCELLED'), { channel: 'LOG', note: 'của tôi' }); }); env.state.props.MIG_NOTIFY_INFO = '1'; api.setupFirstRun(); api.clearDbCache_();
+    assert.deepStrictEqual(['RESULT_STUDENT_ABSENT', 'STUDENT_CANCELLED', 'TUTOR_CANCELLED'].map(lv), ['WARNING', 'INFO', 'INFO']);
+    assert.deepStrictEqual((r => [r.channel, r.note])(api.table_('NOTIFY_RULES').byId('STUDENT_CANCELLED')), ['LOG', 'của tôi'], 'kênh, ghi chú của admin giữ nguyên');
+    back(); api.setupFirstRun(); api.clearDbCache_();
+    assert.strictEqual(lv('STUDENT_CANCELLED'), 'WARNING', 'admin đặt lại sau đó thì giữ');
   });
 
   t('I444', 'Soát F5: mọi thư admin về một buổi học có mã BK là liên kết tới BOOKINGS; đi qua mọi sự kiện của buổi (mọi sự kiện đặt kênh EMAIL)', () => {

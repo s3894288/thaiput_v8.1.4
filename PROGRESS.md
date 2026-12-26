@@ -72,7 +72,7 @@ Ngoài ra: mục Thông báo cho tutor và học viên.
 
 1. Dán `dist/Code.gs` và `dist/Index.html`. `appsscript.json` không đổi.
 2. Lưu.
-3. Chạy menu 1. Menu sao lưu trước, thêm cột và tab AVATARS, bỏ tab REPORT_PAYROLL, đổi hạn 48 thành 72, hạ mức thông báo "Học viên vắng" xuống Thông tin nếu dòng còn mặc định cũ.
+3. Chạy menu 1. Menu sao lưu trước, thêm cột và tab AVATARS, bỏ tab REPORT_PAYROLL, đổi hạn 48 thành 72, hạ mức thông báo "Học viên vắng", "Học viên huỷ", "Buổi huỷ vì tutor" xuống Thông tin (kênh giữ nguyên).
 4. Chạy menu 2.
 5. Triển khai phiên bản web mới.
 6. Sau đó: kiểm `BANK_NAME` ghi đủ "Ngân hàng Tiên Phong TPBank"; thử theo `docs/KIEM_TRA_STAGING_8_2_0.md`.
@@ -86,9 +86,8 @@ Ngoài ra: mục Thông báo cho tutor và học viên.
 * Học viên có buổi sắp tới vào thẳng Lịch của tôi.
 * Xoá user: thư gửi tới một địa chỉ cũ mà không đơn đăng ký nào ghi lại thì hệ thống không nhận ra được nên không xoá; đơn cùng tên hay số điện thoại mà không gắn được thì bản xem trước nêu ra để kiểm tay.
 * Học viên báo lỗi tutor sát hạn thì tutor chỉ còn ít giờ để trả lời (hạn không được kéo dài); đang bảo trì thì thư báo tutor chờ mở lại.
-* Học viên huỷ buổi và buổi huỷ vì tutor vẫn ở mức Cần xử lý trong tab Thông báo (không tính là việc đang chờ).
 
-Số câu BACKLOG còn chờ: **113** (mục A 110, mục B 3).
+Số câu BACKLOG còn chờ: **112** (mục A 109, mục B 3).
 
 ## Bản 8.1.14: admin đổi lại kết quả đã có (24/12/2026)
 

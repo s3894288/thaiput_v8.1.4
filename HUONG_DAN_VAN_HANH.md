@@ -856,7 +856,7 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 |---|---|---|---|---|---|
 | `NEW_REGISTRATION` | Đăng ký mới | Cần xử lý | EMAIL | Có đăng ký hoặc gia hạn mới (email có chi tiết, ảnh chuyển khoản) | Duyệt ở REGISTRATIONS, cột `admin_action` |
 | `BOOKED` | Đặt buổi | Thông tin | LOG | Học viên đặt buổi | Không |
-| `STUDENT_CANCELLED` | Học viên huỷ | Cần xử lý | EMAIL | Học viên tự huỷ trên web (đúng hạn) | Thường không; để biết lịch tutor trống |
+| `STUDENT_CANCELLED` | Học viên huỷ | Thông tin | EMAIL | Học viên tự huỷ trên web (đúng hạn) | Thường không; để biết lịch tutor trống |
 | `ADMIN_CANCELLED` | Admin huỷ buổi | Thông tin | LOG | Admin huỷ trên trang quản trị | Không |
 
 **Tutor và lịch dạy**
@@ -916,7 +916,7 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 Sau khi đổi: không cần menu nào. Chạy menu 2 nếu đổi nhiều dòng.
 
 
-### J4b. Sự kiện thêm ở bản 8.1.11 (đều mức Thông tin, riêng `TUTOR_CANCELLED` là Cần xử lý; kênh LOG)
+### J4b. Sự kiện thêm ở bản 8.1.11 (đều mức Thông tin, kênh LOG)
 
 | Mã | Khi nào |
 |---|---|
