@@ -60,6 +60,7 @@ const done = (s, tutorId, id) => s.api.apiTutorSubmitResult(login(s.api, tutorId
 const paidLines = (s) => { s.api.clearDbCache_(); return s.api.payrollFor_(2026, 10).detail; };
 
 module.exports = (t) => {
+  require('./u_822b')(t, { ADMIN_USER, login, sheetOf, colOf, cellOf, edit, paste, legacy, incident, third, done, paidLines });
   t('I450', '8.2.2 E1, E2: dán đè booking_id (không có giá trị cũ): trả lại mã ngay, toast, nhật ký; buổi đặt sau lấy số mới; tutor ghi được kết quả', () => {
     const s = incident('trigger'), { c, api } = s;
     assert.strictEqual(String(s.at(s.row2).booking_id), s.second, 'mã trả lại ngay');
@@ -288,8 +289,13 @@ module.exports = (t) => {
     c.at('2026-10-17 20:30'); api.hourlyJob(); c.at('2026-10-18 21:00'); api.hourlyJob();
     pickAdmin(c, a, 'Vắng tutor / Lỗi kỹ thuật tutor');
     const ids = [a, b, moved, cancelled, lock], people = { 'Học viên 3': 'S003', 'Vân': 'T001', 'Ánh': 'T002' };
-    const skip = /^(LOGIN|STAFF_NEW|ADMIN_ERROR|ADMIN_DIGEST|ADMIN_RELEASE)/;
-    const kinds = {}, mails = env.state.mails.filter((m, i) => !/đăng nhập|sign in|login|Tổng hợp|\[Summary|^(Trưa|Tối) /i.test(m.subject));
+    const skip = /^(LOGIN|STAFF_NEW|ADMIN_ERROR|ADMIN_RELEASE)/;
+    const kinds = {}, mails = env.state.mails.filter(m => !/đăng nhập|sign in|login/i.test(m.subject));
+    // F3: email tổng hợp cũng là thư về buổi học: từng dòng buổi có mã T, S cạnh tên.
+    const digests = mails.filter(m => /data-n=|Việc cần xử lý/.test(m.htmlBody) && m.to === 'admin@thaiput.vn' && /●/.test(m.htmlBody));
+    const lines = [].concat(...digests.map(m => m.htmlBody.split('<div').filter(x => /●/.test(x) && /19:00/.test(x) && /BK\d/.test(x))));
+    assert.ok(digests.length && lines.length, 'có email tổng hợp kèm dòng buổi học: ' + digests.length + '/' + lines.length);
+    lines.forEach(x => assert.ok(/\(T00\d\)/.test(x) && /\(S003\)/.test(x), 'dòng tổng hợp thiếu mã: ' + x));
     c.rows('MAIL_LOG').filter(l => !skip.test(l.kind)).forEach(l => { kinds[l.kind.replace(/^ADMIN_(?!TUTOR)/, 'ADMIN:')] = true; });
     ['BOOKING_CONFIRM', 'TUTOR_NEW', 'CANCEL_STUDENT', 'CANCEL_TUTOR', 'REASSIGN_STUDENT', 'REASSIGN_OLD', 'ADMIN_TUTOR_CANCEL', 'TUTOR_DECISION', 'REMINDER_STUDENT', 'REMINDER_TUTOR', 'TUTOR_STUDENT_REPORT', 'LESSON_AUTO_DONE', 'DISPUTE_RESULT_STUDENT', 'DISPUTE_RESULT_TUTOR'].forEach(k => assert.ok(kinds[k], 'thiếu loại thư ' + k + ': ' + Object.keys(kinds)));
     const lessonMails = mails.filter(m => { const x = m.subject + m.htmlBody; return ids.some(id => x.indexOf(id) !== -1) || /19:00/.test(x); });
@@ -305,6 +311,25 @@ module.exports = (t) => {
       });
     });
     mails.filter(m => m.to === 'admin@thaiput.vn').forEach(m => ids.forEach(id => { if (m.htmlBody.indexOf(id) !== -1) assert.ok(new RegExp('<a href="[^"]*range=A\\d+[^"]*"[^>]*>' + id + '</a>').test(m.htmlBody), 'mã ' + id + ' phải là liên kết: ' + m.subject); }));
+  });
+  t('I471', '8.2.2 F4: mã T, S gắn theo dữ liệu, không dò theo chữ: tên tutor nằm trong tên học viên, tutor và học viên trùng tên', () => {
+    [['Ngoc', 'Ngoc Vu'], ['Minh', 'Minh']].forEach(([tn, sn]) => {
+      const c = mk('2026-10-12 10:00'), { api } = c;
+      api.withLock_(() => { const u = api.table_('USERS'); u.update(u.byId('T001'), { name: tn }); u.update(u.byId('S003'), { name: sn }); });
+      c.onlyOpen(K(13, 10), '19:00', ['T001']); c.onlyOpen(K(14, 10), '19:00', ['T001']);
+      const [id, other] = c.book('S003', [[K(13, 10), '19:00'], [K(14, 10), '19:00']]).map(x => x.bookingId);
+      assert.ok(api.apiStudentCancel(login(api, 'S003'), other, 'rid_471_0001').ok);
+      c.at('2026-10-13 19:35'); api.hourlyJob(); c.at('2026-10-14 21:00'); api.hourlyJob();
+      pickAdmin(c, id, 'Hoàn thành');
+      const texts = c.rows('NOTIFICATIONS').filter(n => /BK|buổi/.test(n.message)).reduce((a, n) => a.concat(n.message, n.message_en), []);
+      assert.ok(texts.length >= 6, texts.length);
+      const bad = texts.filter(x => x.indexOf(tn + ' (S003)') !== -1 && tn !== sn || /\(T001\)\s*Vu|\(S003\)\s*\(|\(T001\)\s*\(/.test(x));
+      assert.deepStrictEqual(bad, [], tn + '/' + sn);
+      const has = (x) => texts.some(m => m.indexOf(x) !== -1);
+      assert.ok(has(tn + ' (T001)') && has(sn + ' (S003)'), texts.join(' | '));
+      // Người ghi trước trong câu "chưa chọn kết quả" là tutor, người trong ngoặc là học viên.
+      texts.filter(x => /chưa chọn kết quả/.test(x)).forEach(x => assert.ok(x.indexOf(tn + ' (T001) chưa chọn') === 0 && x.indexOf('(' + sn + ' (S003))') !== -1, x));
+    });
   });
   t('I460', '8.2.2 E10: danh sách người của admin có mã; học viên active khi tài khoản mở và còn buổi đặt được', () => {
     const c = mk('2026-10-12 10:00'), { api } = c;

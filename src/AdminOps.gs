@@ -89,7 +89,8 @@ function keepResultInLock_(b, actor) {
   logActivity_(actor, 'ADMIN_MARK_DONE', 'BOOKING', b.booking_id, { status: b.status });
   t.update(b, Object.assign(disputeClosePatch_(b), 'admin_done_at' in t.colIndex ? { admin_done_at: getNow_() } : {}));
   if (disputed) disputeClosed_(b, actor);
-  return { ok: true };
+  // E17: buổi tự hoàn thành giữ nguyên thì tutor vẫn không lương: câu trả lời phải nói ra và chỉ cách trả lương.
+  return isAutoDone_(b) ? { ok: true, unpaidKept: true } : { ok: true };
 }
 /** Buổi kỹ thuật đổi sang kết quả khác: xoá lỗi đã chọn, để dấu cũ không quyết lương nếu sau này lại thành buổi kỹ thuật. */
 function resultReset_(b) {
@@ -127,7 +128,7 @@ function adminMarkTutorAbsent_(bookingId, actor, opts) {
 /** Thông báo "<người> <việc> cho buổi <mã> (ngày giờ, tutor, học viên)" (8.1.11). */
 function noteBookingAct_(event, b, actor, vi, en) {
   note_(event, actor, function () {
-    var who = actorName_(actor), tail = ', ' + userName_(b.tutor_id) + ', ' + userName_(b.student_id) + ')';
+    var who = actorName_(actor), tail = ', ' + personRef_(b.tutor_id) + ', ' + personRef_(b.student_id) + ')';
     return { student_id: b.student_id, tutor_id: b.tutor_id, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
       message: who + ' ' + vi + ' cho buổi ' + b.booking_id + ' (' + fmtDayVi_(b.date) + ' ' + b.slot + tail,
       message_en: who + ' ' + en + ' for lesson ' + b.booking_id + ' (' + fmtDayEn_(b.date) + ' ' + b.slot + tail };

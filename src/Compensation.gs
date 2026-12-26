@@ -149,7 +149,7 @@ function compReasonCode_(b) {
 
 function noteRetracted_(sp, b, days, actor) {
   note_('COMP_RETRACTED', actor, function () {
-    var name = userName_(sp.student_id), end = sp.end_date instanceof Date ? ', hạn ' + fmtDate_(sp.end_date) : '';
+    var name = personRef_(sp.student_id), end = sp.end_date instanceof Date ? ', hạn ' + fmtDate_(sp.end_date) : '';
     return { student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
       message: 'Rút ' + days + ' ngày bù khỏi gói ' + sp.sp_id + ' của ' + name + ' (buổi ' + b.booking_id + ' không còn được bù)' + end,
       message_en: 'Took back ' + days + (days === 1 ? ' extra day' : ' extra days') + ' from package ' + sp.sp_id + ' of ' + name + ' (lesson ' + b.booking_id + ' no longer gets a make-up)' };
@@ -158,7 +158,7 @@ function noteRetracted_(sp, b, days, actor) {
 
 /** Ghi nhật ký, báo admin, email học viên cho các sự kiện của một lần tính gói. */
 function compEvents_(plan, sp, def, actor, oldEnd, opts) {
-  var stu = userById_(sp.student_id) || {}, name = stu.name || sp.student_id, end = sp.end_date instanceof Date ? sp.end_date : null;
+  var stu = userById_(sp.student_id) || {}, name = personRef_(sp.student_id, stu.name), end = sp.end_date instanceof Date ? sp.end_date : null;
   var pkgVi = def.name || def.code, pkgEn = def.name_en || def.name || def.code, link = rowLink_('STUDENT_PACKAGES', sp._row), extended = false, retracted = false;
   var mail = function (key, vars) {
     if (!stu.email || sp.status === PKG_STATUS.INACTIVE || opts.silent) return;
@@ -360,7 +360,7 @@ function handlePackageEdit_(e, sh, actor) {
     table_('STUDENT_PACKAGES').update(sp, d.patch); pkgAdmShadowSet_(id, d.patch.comp_days_admin);
     logActivity_(actor, 'PACKAGE_ADMIN_EDIT', 'STUDENT_PACKAGE', id, { col: header, comp_days_admin: d.patch.comp_days_admin, old_end: dateKey_(prevEnd) });
     note_('PACKAGE_STATUS', actor, function () {
-      var tail = id + ' của ' + userName_(sp.student_id) + ': ' + (intOr0_(d.patch.comp_days_admin));
+      var tail = id + ' của ' + personRef_(sp.student_id) + ': ' + (intOr0_(d.patch.comp_days_admin));
       return { student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: id, link: rowLink_('STUDENT_PACKAGES', sp._row),
         message: actorName_(actor) + ' sửa ngày cộng tay (comp_days_admin) của gói ' + tail, message_en: actorName_(actor) + ' changed comp_days_admin of package ' + id + ' to ' + intOr0_(d.patch.comp_days_admin) };
     });
@@ -421,7 +421,7 @@ function pkgHealAllInLock_(now) {
 /**
  * Menu 1 (sau khi đã thêm cột): chạy một lần.
  *   1. Buổi kỹ thuật cũ: payroll_override TRUE thành OBJECTIVE (có lương, không trừ lượt, được bù), còn lại TUTOR. Báo admin danh sách
- *      buổi TRUE để xem lại từng buổi (có thể đổi sang "Tính lương buổi kỹ thuật" = lỗi học viên).
+ *      buổi TRUE để xem lại từng buổi (có thể đổi sang "Vắng học viên / Lỗi kỹ thuật học viên").
  *   2. Gói FIXED: ghi start_date_locked; hạn đang khác công thức (sửa tay từ trước) thì ghi phần chênh vào comp_days_admin để hạn giữ nguyên.
  *   3. Tính lại mọi học viên có gói theo ngày (khoá ngày bắt đầu, bù ngày), ghi nhật ký từng gói đổi.
  */
@@ -442,8 +442,8 @@ function migrate5M_() {
     if (toReview.length) {
       lines.push('Chuyển ' + toReview.length + ' buổi kỹ thuật "Tính lương" sang Lỗi khách quan (xem thông báo TECH_MIGRATED)');
       notify_('TECH_MIGRATED', { actor: 'SYSTEM', entity: 'BOOKING', entity_id: toReview.join(','), link: rowLink_('BOOKINGS'),
-        message: 'Bản 8.1.0: ' + toReview.length + ' buổi kỹ thuật đã chọn "Tính lương" được ghi Lỗi khách quan (có lương, không trừ lượt, được bù ngày): ' + toReview.join(', ') + '. Buổi nào thật ra lỗi học viên: chọn "Tính lương buổi kỹ thuật" ở cột admin_action.',
-        message_en: 'Version 8.1.0: ' + 'tech issue lessons marked "Paid" (' + toReview.length + ') now count as no one\'s fault (paid, no lesson credit used, make-up lesson): ' + toReview.join(', ') + '. If it was really on the student\'s side, choose "Tính lương buổi kỹ thuật" in admin_action.' });
+        message: 'Bản 8.1.0: ' + toReview.length + ' buổi kỹ thuật đã chọn "Tính lương" được ghi Lỗi khách quan (có lương, không trừ lượt, được bù ngày): ' + toReview.join(', ') + '. Buổi nào thật ra lỗi học viên: chọn "Vắng học viên / Lỗi kỹ thuật học viên" ở cột admin_action.',
+        message_en: 'Version 8.1.0: ' + 'tech issue lessons marked "Paid" (' + toReview.length + ') now count as no one\'s fault (paid, no lesson credit used, make-up lesson): ' + toReview.join(', ') + '. If it was really on the student\'s side, choose "Vắng học viên / Lỗi kỹ thuật học viên" (student no-show / tech issue) in admin_action.' });
     }
     var defs = pkgDefs_(), t = table_('STUDENT_PACKAGES'), nFixed = 0, sids = {};
     t.all().forEach(function (sp) {

@@ -771,6 +771,12 @@ Ngoài ra, tab **METRICS** không ẩn mà chuyển dòng tháng trước sang f
 
 **Mã dòng (BK, S, T, SP, R, PM, AV, N).** Đừng sửa: hệ thống trả lại ngay và hiện thông báo nhỏ. Mã đã cấp không cấp lại. Nếu hai dòng từng trùng mã, hệ thống tự tách và báo Khẩn nêu hai buổi: kiểm kết quả và lương của cả hai. Chép nguyên một dòng BOOKINGS thì bản chép bị Huỷ bởi admin (không tính buổi, lượt, lương); muốn thêm buổi hãy dùng **Đặt thay** ở trang quản trị.
 
+**Trang quản trị báo dòng đã thay đổi.** Trang đang mở đã cũ so với Sheets (mã vừa bị tách, hay dòng vừa bị sửa). Không có gì được ghi: tải lại trang rồi chọn lại.
+
+**Hai tài khoản trùng mã mà hệ thống không tự sửa.** Thông báo Khẩn nêu hai người và một mã mới gợi ý. Trong lúc đó cả hai không thao tác được. Mở tab USERS, ở dòng của người KHÔNG phải chủ các buổi và gói đang ghi mã đó, gõ mã mới vào cột user_id. Nếu một người đã bị đổi sang mã khác trong khi các buổi vẫn ghi mã cũ, gõ lại mã cũ vào dòng của người đó (được nhận vì không dòng nào đang giữ mã ấy).
+
+**Trả lương cho buổi tự hoàn thành.** Buổi đang xem xét: chọn Hoàn thành là giữ nguyên, tutor không có lương. Sau đó muốn trả lương thì chọn Hoàn thành lần nữa và xác nhận (trong Sheets: chọn lại trong 10 phút).
+
 Chưa chắc phải làm gì: menu **Cập nhật phiên bản → Bảo trì: chỉ xem** để tạm dừng đặt và huỷ. Chụp màn hình, ghi giờ xảy ra, gửi người phụ trách kỹ thuật. Xong nhớ bấm **Bảo trì: tắt**.
 
 ### 15.1. Email và link Meet

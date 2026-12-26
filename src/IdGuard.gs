@@ -93,8 +93,26 @@ function sameLesson_(a, b) {
 }
 /** Chép nguyên: cùng buổi và cùng lúc tạo. Đặt lại đúng giờ đó sau khi huỷ là buổi khác (lúc tạo khác). */
 function exactCopy_(a, b) { return sameLesson_(a, b) && (!(a.created_at instanceof Date) || !(b.created_at instanceof Date) || Math.abs(a.created_at - b.created_at) < 1000); }
-/** Hai dòng cùng mang một sự kiện lịch hoặc mã gửi: một dòng là bản chép, dù đã đổi ô nào. */
-function sharedCopy_(a, b) { return ['event_id', 'request_id'].some(function (c) { return String(a[c] || '') !== '' && String(a[c]) === String(b[c]); }); }
+function sameEvent_(a, b) { return String(a.event_id || '') !== '' && String(a.event_id) === String(b.event_id); }
+/** Mã của CHÍNH dòng này theo dấu vết riêng (bản sao mã, sự kiện, nhật ký đặt buổi), khác mã đang trùng; '' nếu không có. */
+function ownCode_(tab, r, dup) {
+  var backup = String(r[ID_BACKUP_] || '');
+  if (backup && backup !== dup) return backup;
+  if (tab !== 'BOOKINGS') return '';
+  var ev = bookingIdByEvent_(r);
+  if (ev && ev !== dup) return ev;
+  var log = bookingIdByLog_(r);
+  return log && log !== dup ? log : '';
+}
+/**
+ * Dòng r là bản chép của dòng gốc k chỉ khi có dấu vết của việc chép: không có mã riêng, và mang chung sự kiện lịch, hoặc cùng
+ * lúc tạo khi một trong hai dòng chưa có sự kiện. request_id không nói gì: một lượt đặt nhiều ngày ghi chung một request_id.
+ */
+function copiedRow_(r, k, own) {
+  if (own) return false;
+  if (r.event_id && k.event_id) return sameEvent_(r, k);
+  return !(r.created_at instanceof Date) || !(k.created_at instanceof Date) || Math.abs(r.created_at - k.created_at) < 1000;
+}
 /** Trong các dòng chép nhau, dòng gốc: khớp nhật ký đặt buổi, còn hiệu lực, có kết quả, bản sao mã đúng. */
 function originalScore_(r, id) {
   return (bookingLogged_(r, id) ? 8 : 0) + (isCancelledStatus_(r.status) ? 0 : 4) + (r.result_at ? 2 : 0) + (String(r[ID_BACKUP_] || '') === id ? 1 : 0);
@@ -187,35 +205,47 @@ function repairTabIds_(tab, floors, students) {
     changed++;
     return from;
   };
-  // 1. Mã trùng.
+  // 1. Mã trùng. Giữ chỗ mã gốc của mọi dòng trước, để mã mới cấp cho dòng này không lấy mất mã sẽ trả cho dòng kia.
+  Object.keys(held).forEach(function (d) {
+    if (held[d].length > 1) raiseIdFloor_(tab, held[d].map(function (r) { return ownCode_(tab, r, d); }), floors);
+  });
   Object.keys(held).filter(function (d) { return held[d].length > 1; }).forEach(function (dup) {
     var rows = held[dup].slice().sort(function (a, b) { return (Number(a.created_at || a.time) || 0) - (Number(b.created_at || b.time) || 0) || a._row - b._row; });
     var origin = rows.map(function (r) { return idOrigin_(tab, r) || (String(r[ID_BACKUP_] || '') ? { id: String(r[ID_BACKUP_]), proof: 'BACKUP' } : null); });
-    var pick = function (fn) { for (var i = 0; i < rows.length; i++) if (fn(origin[i])) return i; return -1; };
-    var k = pick(function (o) { return o && o.id === dup && o.proof === 'EVENT'; });
-    if (k < 0) k = pick(function (o) { return o && o.id === dup; });
-    if (k < 0) k = pick(function (o) { return !o; });
+    var own = rows.map(function (r) { return ownCode_(tab, r, dup); });
+    var pick = function (fn) { for (var i = 0; i < rows.length; i++) if (fn(origin[i], i)) return i; return -1; };
+    var k = pick(function (o, i) { return !own[i] && o && o.id === dup && o.proof === 'EVENT'; });
+    if (k < 0) k = pick(function (o, i) { return !own[i] && o && o.id === dup; });
+    if (k < 0) k = pick(function (o, i) { return !own[i]; });
     if (k < 0) k = 0;
+    if (tab === 'USERS') {
+      k = userKeeper_(rows, own, dup, k);
+      if (k < 0) { reportUnclearUser_(dup, rows); return; }
+    }
     var bk = tab === 'BOOKINGS';
-    if (bk) rows.forEach(function (r, i) { if ((exactCopy_(r, rows[k]) || sharedCopy_(r, rows[k])) && originalScore_(r, dup) > originalScore_(rows[k], dup)) k = i; });
+    if (bk) rows.forEach(function (r, i) { if (copiedRow_(r, rows[k], own[i]) && originalScore_(r, dup) > originalScore_(rows[k], dup)) k = i; });
     var moved = [];
     rows.forEach(function (r, i) {
       if (i === k) return;
-      var copy = bk && exactCopy_(r, rows[k]), changed = bk && !copy && sharedCopy_(r, rows[k]);
-      var o = !copy && origin[i] && origin[i].id !== dup ? origin[i].id : '';
+      var isCopy = bk && copiedRow_(r, rows[k], own[i]), copy = isCopy && sameLesson_(r, rows[k]), edited = isCopy && !copy;
+      var o = !copy ? own[i] || (origin[i] && origin[i].id !== dup ? origin[i].id : '') : '';
       var to = o && !(held[o] && held[o].length) ? o : nextId_(idKind_(tab, r));
+      // Buổi thật bị dán đè cả ô sự kiện của dòng gốc: sự kiện đó không phải của nó.
+      var foreign = bk && !isCopy && sameEvent_(r, rows[k]), hadEvent = !!r.event_id && (edited || foreign);
       move(r, to);
       raiseIdFloor_(tab, [to], floors);
       if (copy) { cancelCopy_(t, r, dup); students[r.student_id] = true; }
-      else if (changed) {
+      else if (edited || foreign) {
         var patch = ownLessonPatch_(r, getNow_());
-        if (r.student_id !== rows[k].student_id) patch.sp_id = '';
+        if (edited && r.student_id !== rows[k].student_id) patch.sp_id = '';
         t.update(r, patch);
         students[r.student_id] = true;
         calendarHint_(getNow_().getTime());
-      } else if (bk) followBookingId_(r, o, to, o ? (held[o] || [])[0] : null);
-      moved.push({ row: r, to: to, original: o, copy: copy, changed: changed, otherStudent: changed && r.student_id !== rows[k].student_id });
+      }
+      if (bk && !isCopy) followBookingId_(r, o, to, o ? (held[o] || [])[0] : null);
+      moved.push({ row: r, to: to, original: o, copy: copy, changed: hadEvent, otherStudent: edited && r.student_id !== rows[k].student_id });
     });
+    if (tab === 'USERS') dropSessions_(dup);   // phiên mang mã cũ có thể là của người vừa đổi mã
     reportDuplicateId_(tab, dup, rows[k], moved, !!origin[k]);
   });
   // 2. Mã bị sửa lúc trigger không chạy (chưa trùng ai): trả lại theo bản sao.
@@ -286,22 +316,118 @@ function reportDuplicateId_(tab, dup, keeper, moved, proven) {
     message: text(false), message_en: text(true) });
 }
 
+// ── USERS trùng mã (E16) ──
+/** Mã user này có dữ liệu trỏ tới không. */
+function userReferenced_(uid) {
+  var is = function (x) { return x.student_id === uid || x.tutor_id === uid; };
+  return ['BOOKINGS', 'STUDENT_PACKAGES', 'AVAILABILITY'].some(function (tab) { return !!table_(tab).find(is); });
+}
+/** Số dấu vết trong dữ liệu cho thấy người ở dòng này (theo email) đúng là người mang mã uid. */
+function userProof_(row, uid) {
+  var email = String(row.email || '').trim().toLowerCase();
+  if (!email) return 0;
+  var mine = function (v) { return String(v || '').trim().toLowerCase() === email; };
+  var codes = {};
+  table_('BOOKINGS').filter(function (b) { return b.student_id === uid || b.tutor_id === uid; }).forEach(function (b) { codes[b.booking_id] = b; });
+  var regs = {};
+  table_('STUDENT_PACKAGES').filter(function (p) { return p.student_id === uid && p.reg_id; }).forEach(function (p) { regs[p.reg_id] = true; });
+  return Object.keys(codes).filter(function (c) { return mine(codes[c].result_by); }).length +
+    table_('ACTIVITY_LOG').filter(function (l) { return mine(l.actor) && !!codes[l.entity_id]; }).length +
+    table_('MAIL_LOG').filter(function (m) { return mine(m.to) && (String(m.subject).match(/BK\d+/g) || []).some(function (c) { return !!codes[c]; }); }).length +
+    table_('REGISTRATIONS').filter(function (g) { return !!regs[g.reg_id] && mine(g.email); }).length;
+}
+/**
+ * Dòng USERS giữ mã đang trùng: bản sao mã chỉ ra một dòng; không thì dòng đúng vai của mã; không thì dòng được dữ liệu trỏ tới
+ * nhiều hơn. Không có dữ liệu nào trỏ tới mã thì giữ dòng cũ hơn. Còn lại không chứng minh được: -1 (không tự đổi mã).
+ */
+function userKeeper_(rows, own, dup, first) {
+  var only = function (fn) { var hit = []; rows.forEach(function (r, i) { if (fn(r, i)) hit.push(i); }); return hit.length === 1 ? hit[0] : -1; };
+  var k = only(function (r, i) { return !own[i]; });
+  if (k < 0) k = only(function (r) { var f = ID_FORMAT['USERS_' + r.role]; return !!f && dup.indexOf(f[0]) === 0; });
+  if (k >= 0) return k;
+  var score = rows.map(function (r) { return userProof_(r, dup); }), top = Math.max.apply(null, score);
+  if (top > 0) return only(function (r, i) { return score[i] === top; });
+  return userReferenced_(dup) ? -1 : first;
+}
+/** Không chứng minh được: để nguyên mã, báo Khẩn một lần (còn thông báo chưa đọc thì không nhắc lại) kèm cách sửa. */
+function reportUnclearUser_(dup, rows) {
+  if (table_('NOTIFICATIONS').find(function (n) { return n.event === 'ID_DUPLICATE' && n.entity === 'USERS' && n.entity_id === dup && !isRead_(n); })) return;
+  var next = nextId_(idKind_('USERS', rows[1]));
+  var who = rows.map(function (r) { return r.name + ' <' + r.email + '> (hàng ' + r._row + ')'; }).join('; ');
+  var whoEn = rows.map(function (r) { return r.name + ' <' + r.email + '> (row ' + r._row + ')'; }).join('; ');
+  notify_('ID_DUPLICATE', { entity: 'USERS', entity_id: dup, link: rowLink_('USERS', rows[1]._row),
+    message: 'Mã ' + dup + ' đang trùng ở tab USERS: ' + who + '. Hệ thống không biết dữ liệu cũ là của ai nên KHÔNG đổi mã; hai tài khoản này tạm không thao tác được. Cách sửa: ở tab USERS, dòng của người KHÔNG phải chủ các buổi và gói đang ghi ' + dup + ', gõ mã mới (ví dụ ' + next + ') vào cột user_id.',
+    message_en: 'Code ' + dup + ' is used by two rows in USERS: ' + whoEn + '. We can\'t tell who the existing data belongs to, so no code was changed and both accounts are blocked for now. To fix it, open USERS and type a new code (for example ' + next + ') in the user_id column of the person who does NOT own the lessons and packages under ' + dup + '.' });
+}
+/** Huỷ mọi phiên và link còn hạn của một mã user. Gọi trong withLock_. */
+function dropSessions_(uid) {
+  var t = table_('AUTH'), now = getNow_(), hashes = [];
+  t.filter(function (a) { return a.user_id === uid && now < new Date(a.expires_at); }).forEach(function (a) { t.update(a, { expires_at: now }); hashes.push(a.token_hash); });
+  if (hashes.length) afterLock_(function () { forgetSessions_(hashes, [uid]); });
+}
+/**
+ * E16: mã admin gõ tay vào USERS được nhận khi không dòng nào khác giữ, đúng vai, và hoặc dữ liệu đang trỏ tới nó (trả lại mã cũ
+ * cho người bị đổi) hoặc mã đang ghi của dòng này còn trùng (cách sửa trong thông báo).
+ */
+function userIdAccepted_(t, row, cur, backup) {
+  var f = ID_FORMAT['USERS_' + row.role];
+  if (!cur || cur === backup || !f || !new RegExp('^' + f[0] + '\\d+$').test(cur)) return false;
+  if (t.find(function (x) { return x._row !== row._row && String(x.user_id) === cur; })) return false;
+  return userReferenced_(cur) || !!t.find(function (x) { return x._row !== row._row && String(x.user_id) === backup; });
+}
+function userCodeShared_(uid) { return table_('USERS').filter(function (u) { return String(u.user_id) === String(uid); }).length > 1; }
+
+// ── Một cửa cho thao tác gửi mã dòng từ trang ──
+/** Cột nhận ra một dòng mà không cần mã: trang giữ dấu của dòng đã hiện, gửi lại cùng mã. */
+var SEEN_COLS_ = { BOOKINGS: ['student_id', 'date', 'slot', 'created_at'], AVAILABILITY: ['tutor_id', 'date', 'slot', 'created_at'],
+  USERS: ['role', 'email'], NOTIFICATIONS: ['event', 'student_id', 'tutor_id', 'time'] };
+function rowMark_(tab, row) {
+  return shortHash_(SEEN_COLS_[tab].map(function (c) {
+    var v = row[c];
+    return v instanceof Date ? String(Math.floor(v.getTime() / 1000)) : String(v === undefined ? '' : v).trim().toLowerCase();
+  }).join('|'));
+}
+function seenKey_(tab, row) { return row[SCHEMA[tab].id] + '~' + rowMark_(tab, row); }
+/**
+ * Mã này từng bị tách hay trả lại, nên trang cũ không gửi dấu có thể đang nói về dòng khác. Có mine: chỉ tính khi dòng đã đổi
+ * mã cũng là của người gọi (bản chép đã huỷ không tính).
+ */
+function codeMoved_(tab, id, mine) {
+  var key = SCHEMA[tab].id;
+  return !!table_('ACTIVITY_LOG').find(function (l) {
+    if ((l.action !== 'ID_REPAIRED' && l.action !== 'ID_RESTORED') || l.entity !== tab || payJson_(l.detail).from !== id) return false;
+    return !mine || !!table_(tab).find(function (r) { return String(r[key]) === String(l.entity_id) && r.cancel_reason !== ID_COPY_REASON_ && mine(r); });
+  });
+}
+/**
+ * E4: mọi thao tác web gửi mã dòng đi qua đây. key = "MÃ~dấu" (trang) hoặc "MÃ". Trả { id: mã hiện tại của đúng dòng người gọi
+ * đã xem } hoặc { reason } và không ghi gì.
+ *   Có dấu: chỉ dòng khớp dấu (ưu tiên dòng đang mang mã đó); dòng đã đổi mã thì theo dòng.
+ *   Không dấu: mã đang trùng thì chỉ nhận khi opts.mine chỉ ra đúng một dòng; mã từng bị tách mà người gọi có thể đang nói về
+ *   dòng đã đổi mã thì từ chối, trừ khi opts.proven (người gọi đã so đủ trạng thái của dòng).
+ */
+function seenRow_(tab, key, opts) {
+  opts = opts || {};
+  var parts = String(key || '').split('~'), id = parts[0], mark = parts[1] || '', col = SCHEMA[tab].id;
+  var holding = function (code) { return table_(tab).filter(function (r) { return String(r[col]) === code; }); };
+  var dup = holding(id).length > 1;
+  if (dup && !DB_LOCK_DEPTH_) return withLock_(function () { return seenRow_(tab, key, opts); });
+  var own = dup && opts.mine ? holding(id).filter(opts.mine) : [];
+  if (dup) repairIds_([tab]);
+  var refuse = { reason: dup ? REASONS.DUPLICATE_ID : REASONS.STALE_PAGE }, hit = own;
+  if (mark) {
+    var same = table_(tab).filter(function (r) { return rowMark_(tab, r) === mark; }), here = same.filter(function (r) { return String(r[col]) === id; });
+    hit = here.length ? here : same;
+  } else if (!dup) return !opts.proven && codeMoved_(tab, id, opts.mine) ? refuse : { id: id };
+  if (hit.length !== 1) return refuse;
+  var now = String(hit[0][col]);
+  return holding(now).length > 1 ? { reason: tab === 'USERS' ? REASONS.DUPLICATE_ACCOUNT : REASONS.DUPLICATE_ID } : { id: now };
+}
+
 /** Trước khi đọc mã theo dòng được chọn: tab đang có mã trùng thì tách (không đụng gì khi không trùng). */
 function repairIfDuplicated_(tab) {
   var seen = {}, key = SCHEMA[tab].id;
   if (table_(tab).find(function (r) { var v = String(r[key]); if (!v) return false; if (seen[v]) return true; seen[v] = true; return false; })) repairIds_([tab]);
-}
-
-/**
- * E4: thao tác web gửi mã đang trùng: tách mã rồi trả mã hiện tại của đúng dòng người gọi (mine); không xác định được đúng một
- * dòng thì null (từ chối, không bao giờ ghi vào dòng đầu). Mã không trùng trả nguyên. Gọi trong withLock_.
- */
-function ownRowId_(tab, id, mine) {
-  var key = SCHEMA[tab].id, hits = table_(tab).filter(function (r) { return String(r[key]) === String(id); });
-  if (hits.length < 2) return id;
-  var own = hits.filter(mine);
-  repairIds_([tab]);
-  return own.length === 1 ? String(own[0][key]) : null;
 }
 
 /** Dòng admin đang thao tác trong Sheets đang trùng hay sai mã: tách trước, trả mã đúng của CHÍNH hàng đó. */
@@ -331,7 +457,7 @@ function guardIdEdit_(e, sh, name, actor) {
   var touches = function (c) { return c > 0 && c >= col && c < col + nc; };
   if (!touches(idCol) && !touches(bkCol)) return null;
   var from = Math.max(r.getRow(), 2), to = r.getRow() + r.getNumRows() - 1, single = r.getNumRows() === 1 && nc === 1;
-  var back = [];
+  var back = [], accepted = '';
   withLock_(function () {
     clearDbCache_();
     var t = table_(name);
@@ -339,6 +465,13 @@ function guardIdEdit_(e, sh, name, actor) {
       var cur = String(row[key] || ''), backup = String(row[ID_BACKUP_] || ''), old = single && e.oldValue !== undefined ? String(e.oldValue) : '';
       // Bản sao (cột ẩn) bị sửa còn mã thì nguyên: chép lại từ mã.
       if (!touches(idCol)) { if (cur && backup !== cur) { var p = {}; p[ID_BACKUP_] = cur; t.update(row, p); back.push(cur); } return; }
+      if (name === 'USERS' && single && !touches(bkCol) && userIdAccepted_(t, row, cur, backup)) {
+        t.update(row, { id_backup: cur });
+        logActivity_(actor, 'ID_RESTORED', name, cur, { from: backup, row: row._row });
+        dropSessions_(backup);
+        accepted = 'Đã nhận mã ' + cur + ' cho ' + row.name + '.';
+        return;
+      }
       var want = !touches(bkCol) && backup ? backup : old;
       if (!want && name === 'BOOKINGS') { var o = idOrigin_(name, row); want = o ? o.id : ''; }
       if (!want || want === cur) return;
@@ -349,6 +482,7 @@ function guardIdEdit_(e, sh, name, actor) {
     // Còn mã trùng (dán cả dòng, dòng mới gõ trùng mã) thì tách; dòng mới được ghi bản sao mã.
     repairIds_([name]);
   });
+  if (accepted) return { ok: true, message: accepted };
   if (!back.length) return null;
   return { ok: false, message: 'Mã dòng không sửa tay được, đã trả lại: ' + back.slice(0, 10).join(', ') + (back.length > 10 ? '...' : '') };
 }

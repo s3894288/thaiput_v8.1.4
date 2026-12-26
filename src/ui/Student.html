@@ -296,7 +296,7 @@
       [{ label: T.t('s.cancel_yes'), kind: 'danger', value: true }, { label: T.t('s.cancel_no'), value: false }]).then(function (yes) {
       if (!yes) return;
       b.disabled = true; b.textContent = T.t('s.cancelling');   // khoá nút trong lúc gửi (có thể tự thử lại vài chục giây)
-      T.authed('apiStudentCancel', l.bookingId).then(function (r) {
+      T.authed('apiStudentCancel', l.key || l.bookingId).then(function (r) {
         st.days = null;
         if (T.state.page !== 'student') return;
         T.toast(r.ok ? T.t('s.cancel_done', { date: T.ddmm(l.date), slot: l.slot }) : (r.message || T.t('s.err_cancel')));
@@ -313,7 +313,7 @@
       body: P.lessonBox(l, who(l)), note: T.t(appeal ? 's.appeal_note' : own ? 's.report_student_note' : 's.report_tutor_note'), danger: own
     }).then(function (yes) {
       if (!yes) return;
-      T.authed('apiStudentReport', l.bookingId, kind, true).then(function (r) {
+      T.authed('apiStudentReport', l.key || l.bookingId, kind, true).then(function (r) {
         if (T.state.page !== 'student') return;
         T.toast(r.ok ? T.t('s.report_done') : (r.message || T.t('a.err_send')));
         T.views.student.render(root, { tab: 'lessons' });

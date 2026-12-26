@@ -129,7 +129,7 @@ function approveRegistration_(regId, actor, loginUrlFn) {
     note_('REG_APPROVED', actor, function () {
       var who = actorName_(actor), money = String(Number(pay.amount_vnd || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ', codes = ' · ' + user.user_id + ' · ' + sp.sp_id + ' (' + sp.status + ') · thanh toán ' + pay.payment_id + ' ' + money;
       return { student_id: user.user_id, entity: 'REGISTRATION', entity_id: regId, link: rowLink_('PAYMENTS', pay._row),
-        message: who + ' duyệt ' + regId + ': ' + user.name + ', gói ' + def.code + codes, message_en: who + ' approved ' + regId + ': ' + user.name + ', package ' + def.code + codes.replace('thanh toán', 'payment') };
+        message: who + ' duyệt ' + regId + ': ' + personRef_(user.user_id, user.name) + ', gói ' + def.code + codes, message_en: who + ' approved ' + regId + ': ' + personRef_(user.user_id, user.name) + ', package ' + def.code + codes.replace('thanh toán', 'payment') };
     });
     // Mặc định dùng link đăng nhập thật (Auth.gs); test có thể truyền hàm khác.
     var url = typeof loginUrlFn === 'function' ? loginUrlFn(user) : createLoginLinkInLock_(user);

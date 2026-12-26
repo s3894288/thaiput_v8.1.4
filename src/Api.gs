@@ -601,7 +601,7 @@ function apiTutorSubmitResults(token, items, rid) {
           var id = str_(it && it.bookingId), res = str_(it && it.result);
           var r = submitSessionResultFor_(u.user_id, id, res, u.email, { session: u._sid, confirm: !!it && it.confirm === true });
           var p = r.ok ? null : reasonPair_(r.reason);
-          return { bookingId: id, result: res, ok: r.ok, reason: r.reason, message: p ? p.en : '', msg: p };
+          return { bookingId: id.split('~')[0], result: res, ok: r.ok, reason: r.reason, message: p ? p.en : '', msg: p };
         });
       });
       return { ok: true, data: { items: out, saved: out.filter(function (x) { return x.ok; }).length } };

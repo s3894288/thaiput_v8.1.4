@@ -419,7 +419,7 @@ module.exports = function (t) {
     api.setSimNow_('2026-11-19 09:00');
     assert.ok(api.setupFirstRun().ok);
     const after = snap();
-    names.forEach((n, i) => before[i].forEach((row, j) => { if (!(n === 'CONFIG' && /DIGEST_NOON_HOUR/.test(row))) if (j === 0) assert.ok(after[i][j].indexOf(row.slice(0, -1)) === 0, n + ': cột cũ giữ nguyên, cột mới ở cuối'); else { const want = JSON.parse(row); if (n === 'CONFIG' && want[0] === 'RESULT_EXPIRE_AFTER_HOURS') want[1] = '72';   /* 8.2.0: MIG_RESULT_72 */ assert.deepStrictEqual(JSON.parse(after[i][j]).slice(0, want.length), want, n + ' dòng ' + (j + 1)); } }));
+    names.forEach((n, i) => before[i].forEach((row, j) => { if (!(n === 'CONFIG' && /DIGEST_NOON_HOUR/.test(row))) if (j === 0) assert.ok(after[i][j].indexOf(row.slice(0, -1)) === 0, n + ': cột cũ giữ nguyên, cột mới ở cuối'); else { const want = JSON.parse(row); if (n === 'CONFIG' && want[0] === 'RESULT_EXPIRE_AFTER_HOURS') want[1] = '72';   /* 8.2.0: MIG_RESULT_72 */ if (n === 'PACKAGES' && want[0] === 'PASS_1M') want[want.indexOf('1 month pass')] = '1-month package';   /* 8.2.2 F5 */ assert.deepStrictEqual(JSON.parse(after[i][j]).slice(0, want.length), want, n + ' dòng ' + (j + 1)); } }));
     api.clearDbCache_();
     const old = api.table_('NOTIFICATIONS').all().filter(n => +n.time < prevDigest).map(n => n.notif_id);
     api.setSimNow_('2026-11-19 12:05'); api.hourlyJob();

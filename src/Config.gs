@@ -304,7 +304,9 @@ var REASONS = {
   RESULT_CLOSED: 'RESULT_CLOSED',
   REPORT_CLOSED: 'REPORT_CLOSED',
   // 8.2.2 (E4): mã trùng mà không xác định được đúng dòng của người gọi.
-  DUPLICATE_ID: 'DUPLICATE_ID'
+  DUPLICATE_ID: 'DUPLICATE_ID',
+  STALE_PAGE: 'STALE_PAGE',
+  DUPLICATE_ACCOUNT: 'DUPLICATE_ACCOUNT'
 };
 
 /** Câu hiển thị cho học viên (tiếng Việt). Trang tutor có bản tiếng Anh riêng trong UI. */
@@ -354,6 +356,8 @@ var REASON_TEXT_VI = {
   NEED_CONFIRM: 'Cần xác nhận lần nữa: chỉ chọn khi bạn có bằng chứng cụ thể.',
   RESULT_CLOSED: 'Đã quá hạn chọn kết quả cho buổi này.',
   DUPLICATE_ID: 'Hai buổi đang trùng mã và hệ thống vừa tách ra. Tải lại trang rồi thử lại; nếu vẫn không được, nhắn admin.',
+  STALE_PAGE: 'Trang này đã cũ (dòng bạn đang xem đã đổi). Không ghi gì. Tải lại trang rồi thử lại.',
+  DUPLICATE_ACCOUNT: 'Có hai tài khoản đang trùng mã nên chưa thao tác được. Không ghi gì. Vui lòng nhắn admin.',
   REPORT_CLOSED: 'Đã quá hạn báo cho buổi này.'
 };
 

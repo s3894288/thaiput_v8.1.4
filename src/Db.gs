@@ -169,6 +169,8 @@ DbTable_.prototype.byId = function (id) {
   // 8.2.2 (E4): mã trùng thì tách ngay rồi mới trả dòng; không bao giờ âm thầm trả dòng đầu.
   repairIds_([this.name]);
   hits = table_(this.name).filter(match);
+  // E16: USERS không chứng minh được chủ mã thì giữ nguyên hai dòng: chỉ ĐỌC được (thư, báo cáo); mọi đường ghi đã chặn riêng.
+  if (hits.length > 1 && this.name === 'USERS') return hits[0];
   if (hits.length > 1) throw new Error('Tab ' + this.name + ': mã ' + id + ' đang trùng ' + hits.length + ' dòng. Không ghi gì.');
   return hits[0] || null;
 };

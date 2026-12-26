@@ -153,7 +153,7 @@ function lessonExtras_(b, now, forTutor, partner) {
     } else if (lessonOutcome_(b, { by: 'TUTOR', choice: 'COMPLETED' }, now, cfg).ok) due = fmtDateTime_(new Date(resultDueMs_(b, cfg)));
   }
   var p = partner || {};
-  var out = { view: lessonView_(b, now, forTutor), canReport: kinds, reportUntil: until, disputed: b.dispute === DISPUTE.OPEN,
+  var out = { key: seenKey_('BOOKINGS', b), view: lessonView_(b, now, forTutor), canReport: kinds, reportUntil: until, disputed: b.dispute === DISPUTE.OPEN,
     partner: { id: String((forTutor ? b.student_id : b.tutor_id) || ''), name: p.name || '', avatarAt: avatarAt_(p) } };
   if (forTutor) { out.studentReport = b.student_report || ''; out.dueAt = due; }
   return out;
@@ -174,9 +174,9 @@ function historyPage_(bookings, offset, now, sizeKey) {
 function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
   if (!TUTOR_CHOICE_STATUS_.hasOwnProperty(result)) return { ok: false, reason: REASONS.INVALID_INPUT };
   return withLock_(function () {
-    var id = ownRowId_('BOOKINGS', bookingId, function (x) { return x.tutor_id === tutorId; });
-    if (id === null) return { ok: false, reason: REASONS.DUPLICATE_ID };
-    var b = table_('BOOKINGS').byId(bookingId = id);
+    var seen = seenRow_('BOOKINGS', bookingId, { mine: function (x) { return x.tutor_id === tutorId; } });
+    if (seen.reason) return { ok: false, reason: seen.reason };
+    var b = table_('BOOKINGS').byId(bookingId = seen.id);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
     if (b.tutor_id !== tutorId) {
       logActivity_(actor, 'FORBIDDEN_RESULT_ATTEMPT', 'BOOKING', bookingId, { by: tutorId });
@@ -226,9 +226,9 @@ function disputeClosed_(b, actor) {
 /** Học viên báo lỗi phía tutor, lỗi phía mình, hoặc kháng cáo (lessonOutcome_). */
 function reportLessonFor_(studentId, bookingId, kind, confirm, actor, opts) {
   return withLock_(function () {
-    var id = ownRowId_('BOOKINGS', bookingId, function (x) { return x.student_id === studentId; });
-    if (id === null) return { ok: false, reason: REASONS.DUPLICATE_ID };
-    var b = table_('BOOKINGS').byId(bookingId = id);
+    var seen = seenRow_('BOOKINGS', bookingId, { mine: function (x) { return x.student_id === studentId; } });
+    if (seen.reason) return { ok: false, reason: seen.reason };
+    var b = table_('BOOKINGS').byId(bookingId = seen.id);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
     if (b.student_id !== studentId) {
       logActivity_(actor, 'FORBIDDEN_RESULT_ATTEMPT', 'BOOKING', bookingId, { by: studentId });
@@ -255,7 +255,7 @@ function writeOutcomeInLock_(b, patch, actor) {
   overdueSettled_(b.booking_id);
 }
 function notifyOutcome_(event, b, actor, tutorId, verbVi, verbEn) {
-  var stu = userById_(b.student_id), tut = userById_(tutorId), who = tut ? tut.name : tutorId, name = stu ? stu.name : b.student_id;
+  var who = personRef_(tutorId), name = personRef_(b.student_id);
   notify_(event, { actor: actor, student_id: b.student_id, tutor_id: tutorId, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
     message: who + ' ' + verbVi + ': ' + name + ' · ' + fmtDayVi_(b.date) + ' ' + b.slot,
     message_en: who + ' ' + verbEn + ': ' + name + ' · ' + fmtDayEn_(b.date) + ' ' + b.slot });
@@ -310,8 +310,8 @@ function resultOverdueInLock_(now, allowExpire) {
     var exp = new Date(Math.max(slotEnd_(b.date, b.slot).getTime() + expire, now.getTime() + after));
     logActivity_('SYSTEM', 'RESULT_OVERDUE', 'BOOKING', b.booking_id, { tutor: b.tutor_id, expire: fmtDateTime_(exp) });
     notify_('RESULT_OVERDUE', { student_id: b.student_id, tutor_id: b.tutor_id, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
-      message: (names[b.tutor_id] || b.tutor_id) + ' chưa chọn kết quả buổi ' + fmtDayVi_(b.date) + ' ' + b.slot + ' (' + (names[b.student_id] || b.student_id) + '). Nhắc tutor; tới ' + fmtDateTime_(exp) + ' chưa chọn thì buổi tính là Hoàn thành, tutor không lương.',
-      message_en: (names[b.tutor_id] || b.tutor_id) + ' hasn\'t confirmed the lesson on ' + fmtDayEn_(b.date) + ' ' + b.slot + ' (' + (names[b.student_id] || b.student_id) + '). Give them a nudge: after ' + fmtDateTime_(exp) + ' it counts as completed, unpaid.' });
+      message: personRef_(b.tutor_id, names[b.tutor_id]) + ' chưa chọn kết quả buổi ' + fmtDayVi_(b.date) + ' ' + b.slot + ' (' + personRef_(b.student_id, names[b.student_id]) + '). Nhắc tutor; tới ' + fmtDateTime_(exp) + ' chưa chọn thì buổi tính là Hoàn thành, tutor không lương.',
+      message_en: personRef_(b.tutor_id, names[b.tutor_id]) + ' hasn\'t confirmed the lesson on ' + fmtDayEn_(b.date) + ' ' + b.slot + ' (' + personRef_(b.student_id, names[b.student_id]) + '). Give them a nudge: after ' + fmtDateTime_(exp) + ' it counts as completed, unpaid.' });
   });
   done.forEach(function (b) {
     overdueSettled_(b.booking_id);
@@ -439,7 +439,7 @@ function adminSetResult_(bookingId, actor, result, opts) {
   return withLock_(function () {
     var b = table_('BOOKINGS').byId(bookingId);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
-    var over = RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1;
+    var over = RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1 || (result === BOOKING_STATUS.COMPLETED && isAutoDone_(b));   // E17: trả lương cho buổi tự hoàn thành phải xác nhận
     var disputed = b.dispute === DISPUTE.OPEN;
     // Buổi tự hoàn thành đang xem xét: "Hoàn thành" là giữ nguyên (không lương); đóng rồi chọn lại mới tính lương.
     if (b.status === result || (disputed && result === BOOKING_STATUS.COMPLETED && isAutoDone_(b))) return keepResultInLock_(b, actor);

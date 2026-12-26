@@ -88,7 +88,7 @@ module.exports = function (t) {
     env.state.activeUserEmail = env.state.effectiveUserEmail; env.createSpreadsheet('NEW_DB', 'THAIPUT_DB_STAGING'); env.state.activeSpreadsheetId = 'NEW_DB';
     api.setupFirstRun(); api.clearDbCache_();
     const rows = api.table_('PACKAGES').all().map(p => [p.code, p.name, p.name_en, p.type, p.days, p.sessions, p.price_vnd, String(p.active).toUpperCase()].join('|'));
-    assert.deepStrictEqual(rows.slice(1), ['PASS_2W|Gói 2 tuần|2 week pass|DAYS|14||0|FALSE', 'PASS_1M|Gói 1 tháng|1 month pass|DAYS|30||0|FALSE',
+    assert.deepStrictEqual(rows.slice(1), ['PASS_2W|Gói 2 tuần|2-week package|DAYS|14||0|FALSE', 'PASS_1M|Gói 1 tháng|1-month package|DAYS|30||0|FALSE',
       'PASS_10|Gói 10 buổi trong 30 ngày|10 lessons in 30 days|DAYS|30|10|0|TRUE', 'PASS_20|Gói 20 buổi trong 30 ngày|20 lessons in 30 days|DAYS|30|20|0|TRUE']);
     const d = api.DEFAULTS_;
     assert.deepStrictEqual([d.PKG_10_DAYS, d.PKG_10_SESSIONS, d.PKG_20_DAYS, d.PKG_20_SESSIONS, d.COMP_DAYS_COUNTED, d.TUTOR_DEADLINE_AT, d.TUTOR_REMIND_AT], [30, 10, 30, 20, 3, 'SAT 15', 'FRI 15']);

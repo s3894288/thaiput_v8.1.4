@@ -633,13 +633,8 @@ var DEFAULT_CONTENT_ = {
   'ad.confirm_again_yes': ['Ghi đè, tutor mất lương buổi này', 'Change it, tutor goes unpaid', 'Nút trong hộp xác nhận lần hai', 'Ghi Vắng tutor đè lên kết quả'],
   'ad.ch.COMPLETE': ['Hoàn thành', 'Completed', 'Lựa chọn xử lý', 'Buổi đã bắt đầu, chưa có kết quả'],
   'ad.ch.ABSENT_STUDENT': ['Vắng học viên / Lỗi kỹ thuật học viên', 'Student no-show / tech issue', 'Lựa chọn xử lý', 'Buổi đã bắt đầu, chưa có kết quả'],
-  'ad.ch.TECH': ['Vấn đề kỹ thuật (chưa rõ lỗi, quyết sau)', 'Tech issue (decide who\'s responsible later)', 'Lựa chọn xử lý', 'Buổi đã bắt đầu, chưa có kết quả'],
   'ad.ch.ABSENT_TUTOR': ['Vắng tutor / Lỗi kỹ thuật tutor', 'Tutor no-show / tech issue', 'Lựa chọn xử lý', 'Buổi đã bắt đầu'],
   'ad.ch.REASSIGN': ['Đổi tutor', 'Change tutor', 'Lựa chọn xử lý', 'Buổi chưa bắt đầu'],
-  'ad.ch.MARK_DONE': ['Đã xử lý (giữ nguyên)', 'Leave as is', 'Lựa chọn xử lý', 'Buổi đã có kết quả cần admin xem'],
-  'ad.ch.FAULT_TUTOR': ['Lỗi tutor (không tính lương)', 'Tutor\'s side (unpaid)', 'Lựa chọn xử lý', 'Buổi kỹ thuật'],
-  'ad.ch.FAULT_STUDENT': ['Lỗi học viên (tính lương)', 'Student\'s side (paid)', 'Lựa chọn xử lý', 'Buổi kỹ thuật'],
-  'ad.ch.FAULT_OBJECTIVE': ['Lỗi khách quan (tính lương và bù)', 'No one\'s fault (paid, make-up lesson)', 'Lựa chọn xử lý', 'Buổi kỹ thuật'],
   'ad.ch.AUTO': ['Duyệt, tự chọn tutor thay', 'Approve and find cover for me', 'Lựa chọn quyết định xin huỷ', 'Giờ đã có học viên'],
   'ad.ch.ASSIGN': ['Duyệt, chỉ định tutor thay', 'Approve and choose cover', 'Lựa chọn quyết định xin huỷ', 'Giờ đã có học viên và có tutor trống'],
   'ad.ch.CANCEL': ['Duyệt, huỷ buổi', 'Approve and cancel the lesson', 'Lựa chọn quyết định xin huỷ', 'Giờ đã có học viên'],
@@ -669,8 +664,8 @@ var DEFAULT_CONTENT_ = {
   'ad.cq.slot_blocked': ['Giờ này của tutor bị khoá, không ai đặt lại được.', 'The tutor\'s slot is locked, so no one can book it again.', 'Hộp xác nhận', 'Duyệt yêu cầu xin huỷ'],
   'ad.cq.slot_only': ['Giờ này chưa có học viên: chỉ huỷ giờ dạy.', 'No one has booked this slot, so we\'ll just remove it.', 'Hộp xác nhận', 'Duyệt yêu cầu ở giờ trống'],
   'ad.cq.reject': ['Tutor vẫn dạy như cũ, giờ mở lại bình thường. Lương và lượt không đổi.', 'The tutor still teaches and the slot goes back to normal. Pay and lesson credits don\'t change.', 'Hộp xác nhận', 'Từ chối yêu cầu xin huỷ'],
-  'ad.cq.tech_next': ['Sau đó cần chọn lỗi (tutor, học viên, khách quan). Chưa chọn thì tạm tính lỗi tutor.', 'Next, you\'ll need to decide who was responsible. Until then, it counts as the tutor\'s side.', 'Hộp xác nhận', 'Chọn Vấn đề kỹ thuật'],
   'ad.cq.mark_done': ['Chỉ đánh dấu đã xem: trạng thái, lương và lượt không đổi.', 'This only marks it as handled. Status, pay and lesson credits don\'t change.', 'Hộp xác nhận', 'Đã xử lý (giữ nguyên)'],
+  'ad.cq.auto_keep': ['Buổi tự hoàn thành: giữ nguyên thì tutor vẫn KHÔNG được tính lương. Muốn trả lương: mở lại buổi này, chọn Hoàn thành lần nữa và xác nhận.', 'This lesson was completed automatically. If you keep it, the tutor still isn\'t paid. To pay the tutor, open the lesson again, choose Completed and confirm.', 'Hộp xác nhận', 'Giữ nguyên buổi tự hoàn thành đang xem xét'],
   'ad.cq.dispute_keep': ['Giữ nguyên trạng thái và lượt, hết tạm giữ lương buổi này.', 'The status and lesson credits stay the same, and the pay on hold is released.', 'Hộp xác nhận', 'Đã xử lý (giữ nguyên) ở buổi đang xem xét'],
   'ad.open_sheet': ['Mở Google Sheet', 'Open Google Sheets', 'Cuối thanh trái (máy tính)', 'Luôn hiện'],
   'ad.role_admin': ['Quản trị', 'Admin', 'Dòng dưới tên ở góc trên', 'Màn hình máy tính'],
@@ -715,8 +710,6 @@ var DEFAULT_CONTENT_ = {
   'ad.tab_log_short': ['Nhật ký', 'Log', 'Nhãn tab Nhật ký trên điện thoại', 'Màn hình dưới 600px'],
   'ad.kpi.other': ['Buổi cần xử lý khác', 'Other lessons to resolve', 'Ô thứ tư trong khung lớn', 'Có buổi kẹt, buổi kỹ thuật hoặc Không hoàn thành cũ'],
   'ad.hero_other': ['Xem trong danh sách', 'View in list', 'Ô thứ tư trong khung lớn', 'Có buổi cần xử lý khác'],
-  'ad.slots_more': ['Hiện mọi ngày, mọi giờ', 'Show all days and hours', 'Nút trên lưới Lịch dạy (máy tính)', 'Lưới đang thu gọn'],
-  'ad.slots_less': ['Thu gọn lưới', 'Show less', 'Nút trên lưới Lịch dạy (máy tính)', 'Lưới đang hiện đủ'],
   'ad.st.hours_left': ['Còn {n} giờ', '{n} hr left', 'Nhãn ở buổi chờ tutor chọn kết quả', 'Quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ học, còn trong hạn'],
   'ad.cq.mail.none': ['Không gửi email cho học viên hay tutor.', 'No emails will be sent.', 'Hộp xác nhận', 'Lựa chọn không gửi email'],
   'ad.cq.mail.comp': ['Học viên nhận email nếu gói được cộng ngày bù. Tutor không nhận email.', 'The student gets an email if extra days are added. The tutor isn\'t emailed.', 'Hộp xác nhận', 'Kết quả được bù'],
@@ -1061,7 +1054,9 @@ var REASON_TEXT_EN_ = {
   NEED_CONFIRM: 'Please confirm once more. Only choose this if you have clear proof.',
   RESULT_CLOSED: 'It\'s too late to confirm the result of this lesson.',
   REPORT_CLOSED: 'It\'s too late to report this lesson.',
-  DUPLICATE_ID: 'Two lessons had the same code, so we\'ve just separated them. Reload the page and try again. If it still doesn\'t work, message us.'
+  DUPLICATE_ID: 'Two lessons had the same code, so we\'ve just separated them. Reload the page and try again. If it still doesn\'t work, message us.',
+  STALE_PAGE: 'This page is out of date, so nothing was changed. Reload the page and try again.',
+  DUPLICATE_ACCOUNT: 'Two accounts share the same code, so nothing was changed. Please message us.'
 };
 var REASON_VI_OVERRIDE_ = {
   GLOGIN_INVALID: 'Không xác minh được đăng nhập Google. Bấm lại nút đăng nhập Google.',
@@ -1089,7 +1084,8 @@ var REASON_WHEN_ = {
   TUTOR_WEEK_LOCKED: 'Tutor thêm giờ của tuần đã qua hạn chốt TUTOR_DEADLINE_AT', CANCEL_UNDECIDED: 'Tutor chọn kết quả khi yêu cầu huỷ giờ đó còn chờ duyệt',
   SLOT_HAS_STUDENT: 'Admin đóng giờ đang có học viên', SLOT_CANCEL_PENDING: 'Admin mở hoặc đóng giờ đang có yêu cầu huỷ chờ duyệt', TUTOR_INACTIVE: 'Admin mở, đóng giờ của tutor đã DISABLED',
   NEED_CONFIRM: 'Tutor chọn lỗi phía học viên, hoặc học viên báo, mà chưa xác nhận lần hai', RESULT_CLOSED: 'Tutor chọn kết quả sau hạn', REPORT_CLOSED: 'Học viên báo sau hạn STUDENT_REPORT_HOURS',
-  DUPLICATE_ID: 'Thao tác trên mã buổi đang trùng mà không xác định được đúng buổi của người bấm'
+  DUPLICATE_ID: 'Thao tác trên mã buổi đang trùng mà không xác định được đúng buổi của người bấm',
+  STALE_PAGE: 'Trang gửi mã của dòng đã đổi (mã bị tách, hay dòng bị sửa sau khi mở trang)', DUPLICATE_ACCOUNT: 'Hai dòng USERS trùng mã mà không biết dữ liệu là của ai'
 };
 
 /**

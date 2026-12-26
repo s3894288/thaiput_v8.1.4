@@ -11,10 +11,13 @@
 function defaultPackages_() { return [
   ['TRIAL', 'Trial 2 buổi', 'DAYS', DEFAULTS_.PKG_TRIAL_DAYS, DEFAULTS_.TRIAL_SESSIONS, 0, true, 'Trial, 2 lessons'],
   // Chunk 5S: hai gói cũ không giới hạn buổi không còn bán trên file mới; file đã có dữ liệu giữ nguyên dòng (admin tự tắt).
-  ['PASS_2W', 'Gói 2 tuần', 'DAYS', DEFAULTS_.PKG_2W_DAYS, '', 0, false, '2 week pass'],
-  ['PASS_1M', 'Gói 1 tháng', 'DAYS', DEFAULTS_.PKG_1M_DAYS, '', 0, false, '1 month pass'],
+  ['PASS_2W', 'Gói 2 tuần', 'DAYS', DEFAULTS_.PKG_2W_DAYS, '', 0, false, '2-week package'],
+  ['PASS_1M', 'Gói 1 tháng', 'DAYS', DEFAULTS_.PKG_1M_DAYS, '', 0, false, '1-month package'],
   ['PASS_10', 'Gói 10 buổi trong 30 ngày', 'DAYS', DEFAULTS_.PKG_10_DAYS, DEFAULTS_.PKG_10_SESSIONS, 0, true, '10 lessons in 30 days'],
   ['PASS_20', 'Gói 20 buổi trong 30 ngày', 'DAYS', DEFAULTS_.PKG_20_DAYS, DEFAULTS_.PKG_20_SESSIONS, 0, true, '20 lessons in 30 days']]; }   // 5L: bỏ hẳn LEGACY (gói chuyển từ v6)
+
+/** Tên tiếng Anh gốc của bản cũ: menu 1 đổi ô còn đúng chữ này sang tên gốc mới, chữ admin đã sửa giữ nguyên. */
+var OLD_PACKAGE_NAMES_EN_ = { PASS_2W: '2 week pass', PASS_1M: '1 month pass' };
 
 var TRIGGER_HANDLERS_ = ['reminderJob', 'hourlyJob', 'dailyJob', 'sundayRemind', 'nightlyBackup', 'weeklyExport', 'onEditInstallable', 'calendarJob', 'onChangeInstallable'];
 // Số trigger hệ thống tạo: 8 từ chunk 5J (bỏ 2 trigger sundayRemind Chủ nhật; nhắc tutor chạy trong hourlyJob). Tên sundayRemind vẫn
@@ -276,6 +279,11 @@ function setupCore_(ss) {
   defaultPackages_().forEach(function (p) {
     var cur = pk.find(function (r) { return String(r.code).trim() === p[0]; });   // mã có khoảng trắng thừa vẫn là gói đó: không thêm dòng trùng
     if (!cur) { pk.insert({ code: p[0], name: p[1], name_en: p[7], type: p[2], days: p[3], sessions: p[4], price_vnd: p[5], active: p[6] }); lines.push('Thêm gói ' + p[0]); return; }
+    if ('name_en' in pk.colIndex && String(cur.name_en || '').trim() === OLD_PACKAGE_NAMES_EN_[p[0]]) {
+      pk.update(cur, { name_en: p[7] });
+      lines.push('Đổi tên tiếng Anh của gói ' + p[0] + ' thành ' + p[7]);
+      return;
+    }
     // Chunk 5I: cột name_en mới. Gói mặc định chưa đổi tên tiếng Việt thì điền sẵn tên tiếng Anh; gói đã đổi tên thì để admin tự điền.
     if ('name_en' in pk.colIndex && !String(cur.name_en || '').trim() && String(cur.name) === p[1]) { pk.update(cur, { name_en: p[7] }); lines.push('Điền tên tiếng Anh cho gói ' + p[0]); upgradeAdd_('DATA_FILLED', 'PACKAGES.' + p[0], 'Điền tên tiếng Anh cho gói ' + p[0] + ' (ô name_en trống, tên tiếng Việt còn là tên gốc)', 'Filled the English name of package ' + p[0] + ' (name_en was empty and the Vietnamese name was still the default)'); }
   });

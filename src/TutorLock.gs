@@ -74,11 +74,15 @@ function menuLockTutor(e) { requireOperator_(e);
   var id = selectedUserRow_(), p = tutorLockPlan_(id), ui = SpreadsheetApp.getUi();
   if (!p.ok) { alert_('Dòng đang chọn không phải tutor (' + id + ').'); return null; }
   if (p.tutor.status === USER_STATUS.DISABLED) { alert_(p.tutor.name + ' (' + id + ') đã bị khoá.'); return null; }
+  var shown = seenKey_('USERS', userById_(id));
   var lines = p.bookings.map(function (b) { return b.label + ' · ' + b.student + ': ' + (b.candidates ? 'đổi sang tutor khác (' + b.candidates + ' người rảnh)' : 'KHÔNG ai rảnh, sẽ huỷ, học viên được bù'); });
   var text = 'Khoá ' + p.tutor.name + ' (' + id + '):\n\n' + (lines.length ? p.bookings.length + ' buổi sắp tới:\n' + lines.slice(0, 30).join('\n') + (lines.length > 30 ? '\n...' : '') : 'Không có buổi sắp tới.') +
     '\n\n' + p.slots + ' giờ rảnh từ hôm nay sẽ bị huỷ. Tutor bị thoát khỏi mọi thiết bị, không đăng nhập được nữa.\n\nTiếp tục?';
   if (ui.alert('Khoá tutor: xem trước', text, ui.ButtonSet.YES_NO) !== ui.Button.YES) return null;
   if (ui.alert('Xác nhận lần 2', 'Chắc chắn khoá ' + p.tutor.name + '? Học viên của các buổi trên sẽ nhận email đổi tutor hoặc huỷ buổi.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return null;
+  clearDbCache_();
+  var seen = seenRow_('USERS', shown);
+  if (seen.reason || seen.id !== id) { alert_('Dữ liệu tab USERS vừa đổi trong lúc hỏi. Không khoá ai. Chạy lại menu.'); return null; }
   var r = lockTutor_(id, adminActor_(e));
   alert_(r.ok ? 'Đã khoá ' + p.tutor.name + '.\nĐổi tutor: ' + r.reassigned.length + (r.reassigned.length ? ' (' + r.reassigned.join(', ') + ')' : '') + '\nHuỷ và bù: ' + r.cancelled.length + (r.cancelled.length ? ' (' + r.cancelled.join(', ') + ')' : '') + '\nGiờ rảnh huỷ: ' + r.slots : 'Không khoá được: ' + r.reason);
   return r;

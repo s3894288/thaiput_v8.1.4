@@ -284,7 +284,7 @@ function digestEventHtml_(n, url, look, repeat) {
   var label = contentText_('ad.ev.' + n.event, null, 'vi'), at = digestShortTime_(new Date(n.time));
   if (books.length) return books.map(function (code) {
     var b = look.booking(code);
-    var parts = b && b.date instanceof Date ? [fmtDayVi_(b.date) + ' ' + b.slot, look.name(b.tutor_id), look.name(b.student_id)] : [at];
+    var parts = b && b.date instanceof Date ? [fmtDayVi_(b.date) + ' ' + b.slot, personRef_(b.tutor_id, look.name(b.tutor_id)), personRef_(b.student_id, look.name(b.student_id))] : [at];
     return digestLine_(n.level, label, parts, digestLinks_([code], url), repeat ? '' : n.notif_id);
   }).join('');
   var codes = codesIn_(n.entity_id, n.student_id, n.tutor_id, n.message);

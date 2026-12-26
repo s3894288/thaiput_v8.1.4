@@ -361,6 +361,8 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
       if (value !== USER_STATUS.DISABLED) return null;
       clearDbCache_(); var uu = userById_(id);
       if (!uu) return null;
+      // F1: hai dòng cùng mã mà chưa biết của ai thì không thoát thiết bị của người khác.
+      if (userCodeShared_(id)) return { ok: false, message: 'Mã ' + id + ' đang trùng ở tab USERS: chưa làm gì. Xem thông báo Khẩn để sửa mã trước.' };
       var lo = logoutAll_(uu, actor);
       return { ok: true, message: 'Đã khoá ' + id + ' và thoát ' + lo.count + ' thiết bị.' };
     }
@@ -394,7 +396,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
         out = target === BOOKING_STATUS.TUTOR_ABSENT ? adminMarkTutorAbsent_(id, actor, { confirm: confirmed }) : adminSetResult_(id, actor, target, { confirm: confirmed });
         if (out.reason === 'NEED_CONFIRM') {
           props_().setProperty(ck, String(getNow_().getTime()));
-          var ask = 'Chọn lại "' + value + '" trong ' + RESULT_CONFIRM_MIN_ + ' phút để xác nhận.', nowVi = BOOKING_STATUS_VI[out.status] || out.status;
+          var ask = 'Chọn lại "' + value + '" trong ' + RESULT_CONFIRM_MIN_ + ' phút để xác nhận.', nowVi = isAutoDone_(cur) ? bookingStatusLabel_(cur) : BOOKING_STATUS_VI[out.status] || out.status;
           withLock_(function () {
             var f2 = table_('BOOKINGS').byId(id);
             table_('BOOKINGS').update(f2, { admin_action: '', admin_note: noteCompose_('Chờ xác nhận: buổi đang ' + nowVi + ', đổi thành ' + (BOOKING_STATUS_VI[target] || target) + ': ' + resultChangeText_(f2, target) + '. ' + ask + ' · ' + fmtDateTime_(getNow_()) + ' · ' + actor, human) });
@@ -402,6 +404,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
           return { ok: false, reason: 'NEED_CONFIRM', status: out.status, message: 'Buổi đã có kết quả (' + nowVi + '). ' + ask };
         }
         if (out.ok) props_().deleteProperty(ck);
+        if (out.unpaidKept) note = ' (buổi tự hoàn thành: giữ nguyên thì tutor vẫn KHÔNG có lương; muốn trả lương thì chọn "Hoàn thành" lần nữa rồi xác nhận)';
       }
       withLock_(function () {
         var done = (out.ok ? 'Đã: ' : 'Lỗi: ') + value + note + (out.ok ? '' : ' (' + (REASON_TEXT_VI[out.reason] || out.reason) + ')') + ' · ' + fmtDateTime_(getNow_()) + ' · ' + actor;
@@ -435,6 +438,7 @@ function selectedUserIds_() {
     }
   });
   if (!ids.length) throw new Error('Chưa chọn dòng nào có mã user.');
+  ids.forEach(refuseSharedUser_);
   return ids;
 }
 
@@ -444,7 +448,12 @@ function selectedUserRow_() {
   repairIfDuplicated_('USERS');
   var row = sh.getActiveRange().getRow();
   if (row < 2) throw new Error('Hãy chọn dòng dữ liệu, không chọn dòng tiêu đề.');
-  return String(sh.getRange(row, SCHEMA.USERS.cols.indexOf('user_id') + 1).getValue());
+  return refuseSharedUser_(String(sh.getRange(row, SCHEMA.USERS.cols.indexOf('user_id') + 1).getValue()));
+}
+/** Menu làm theo mã của dòng đang chọn: mã còn trùng thì không biết là ai, dừng và nói cách sửa. */
+function refuseSharedUser_(id) {
+  if (userCodeShared_(id)) throw new Error('Mã ' + id + ' đang trùng ở tab USERS: chưa làm gì. Xem thông báo Khẩn để sửa mã trước.');
+  return id;
 }
 function alert_(msg) { try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); } }
 
@@ -542,7 +551,7 @@ function menuAddPackage(e) { requireOperator_(e);
   try {
     o.code = ask('Mã gói', 'Chữ in hoa, số, dấu _; ví dụ PASS_3M. Không đổi được sau khi đã bán.').toUpperCase();
     o.name = ask('Tên tiếng Việt', 'Ví dụ: Gói 3 tháng');
-    o.name_en = ask('Tên tiếng Anh', 'Ví dụ: 3 month pass (để trống thì trang tiếng Anh hiện tên tiếng Việt)');
+    o.name_en = ask('Tên tiếng Anh', 'Ví dụ: 3-month package (để trống thì trang tiếng Anh hiện tên tiếng Việt)');
     o.type = ask('Kiểu gói', 'DAYS = theo ngày (không giới hạn buổi, tối đa 1 buổi mỗi ngày); SESSIONS = theo số buổi').toUpperCase() || 'DAYS';
     o.days = ask('Số ngày', o.type === 'SESSIONS' ? 'Gói theo buổi: để trống (không giới hạn ngày)' : 'Ví dụ 90');
     o.sessions = ask('Số buổi tối đa', o.type === 'SESSIONS' ? 'Ví dụ 12' : 'Để trống = không giới hạn (Trial thì ghi số buổi)');

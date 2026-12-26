@@ -588,7 +588,7 @@ t('U22', 'Admin đặt thay học viên qua giao diện sau hạn 15:00, chọn 
   await p.flush(80);
   assert.ok(/Đã đặt 1 buổi/.test(p.text('.sheet')), p.text('.sheet'));
   const bk = c.rows('BOOKINGS').find(b => b.student_id === 'S003' && c.keyOf(b.date) === '2026-10-14');
-  assert.strictEqual(bk.tutor_id, chosen);
+  assert.ok(chosen.indexOf(bk.tutor_id + '~') === 0, 'giá trị chọn là mã kèm dấu dòng: ' + chosen);
   p.sheetBtn('Đóng'); await p.flush(80);
   p.click('[data-cancel="' + bk.booking_id + '"]'); await p.flush();
   p.type('#c-reason', 'Đổi lịch theo yêu cầu');
@@ -2202,7 +2202,7 @@ t('U81', '8.1.11: xử lý ngay trên trang: chọn kết quả có hộp hậu 
   const sel = p.$('#act-tutor'); sel.value = opts[opts.length - 1]; sel.dispatchEvent(new p.win.Event('change', { bubbles: true }));
   assert.ok(/Email gửi: học viên, tutor cũ, tutor mới/.test(confirmText(p)));
   p.sheetBtn('Xác nhận'); await p.flush(150);
-  assert.strictEqual(c.row('BOOKINGS', ids.cancel).tutor_id, opts[opts.length - 1]);
+  assert.ok(opts[opts.length - 1].indexOf(c.row('BOOKINGS', ids.cancel).tutor_id + '~') === 0, 'giá trị chọn là mã kèm dấu dòng');
   assert.ok(/Đã đổi sang/.test(c.row('AVAILABILITY', ids.av).outcome));
   // Buổi kỹ thuật cũ nhưng dòng đã đổi trong Sheets sau khi mở hộp
   p.click('.task [data-act="booking:' + ids.tech + '"]'); await p.flush(60);
@@ -2472,7 +2472,8 @@ t('U101', '8.2.0 D21, D23: học viên có hai nút báo và Kháng cáo, mỗi 
   assert.ok(p.$('.sheet .evidence') && !p.$('.sheet .evidence.bad') && /bằng chứng/.test(p.text('.sheet')) && p.text('.sheet').indexOf(b) !== -1, p.text('.sheet'));
   p.sheetBtn('Xác nhận'); await p.flush(100);
   const sent = p.calls.find(x => x.name === 'apiStudentReport');
-  assert.deepStrictEqual(sent.args.slice(1, 4), [b, 'TUTOR_FAULT', true]);
+  assert.deepStrictEqual([sent.args[1].split('~')[0]].concat(sent.args.slice(2, 4)), [b, 'TUTOR_FAULT', true]);
+  assert.ok(sent.args[1].indexOf(b + '~') === 0, 'trang gửi mã kèm dấu dòng đang hiện');
   assert.strictEqual(c.rows('BOOKINGS').find(x => x.booking_id === b).status, 'TUTOR_ABSENT');
   // Thông báo
   p.click('.tab[data-tab="notices"]'); await p.flush(40);

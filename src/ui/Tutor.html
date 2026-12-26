@@ -286,9 +286,10 @@
   function submit(root, items) {
     if (st.sending) return;
     st.sending = true;
+    var keys = {}; st.home.schedule.toConfirm.concat(st.hist.items).forEach(function (l) { keys[l.bookingId] = l.key; });
     var btn = T.$('#ab-go', root); if (btn) { btn.disabled = true; btn.textContent = T.t('t.saving'); }
     T.$$('[data-send]', root).forEach(function (b) { b.disabled = true; b.textContent = T.t('t.saving'); });
-    T.authed('apiTutorSubmitResults', items.map(function (x) { return { bookingId: x.bookingId, result: x.result, confirm: true }; })).then(function (r) {
+    T.authed('apiTutorSubmitResults', items.map(function (x) { return { bookingId: keys[x.bookingId] || x.bookingId, result: x.result, confirm: true }; })).then(function (r) {
       st.sending = false;
       if (btn) btn.disabled = false;
       if (T.state.page !== 'tutor') return;

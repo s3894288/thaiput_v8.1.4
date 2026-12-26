@@ -174,7 +174,7 @@ function notify_(event, info, emailFn) {
  */
 function noticeText_(text, info, max) {
   var ids = info.entity === 'BOOKING' ? noticeIds_(info.entity_id) : [].concat(info.booking_id || []);
-  var full = noticeRefs_(String(text || ''), ids, info), out = full, tail = '';
+  var full = noticeRefs_(String(text || ''), ids), out = full, tail = '';
   for (var i = 0; i < 20; i++) {   // thêm mã vào cuối làm câu ngắn lại, có thể mất thêm mã: lặp tới khi đứng yên
     out = full.substring(0, max - tail.length);
     if (out.length < full.length && /[A-Z0-9]/.test(full.charAt(out.length))) out = out.replace(/B(K\d*)?$/, '');   // không cắt giữa mã
@@ -186,24 +186,18 @@ function noticeText_(text, info, max) {
 }
 
 /**
- * 8.2.2 (E9): trong câu thông báo, mã BK đứng cạnh giờ học và mã T, S đứng cạnh tên. Người và buổi lấy từ info và các dòng BOOKINGS
- * của ids. Chạy lại trên câu đã có mã thì không đổi. Lỗi tra cứu không làm mất thông báo.
+ * 8.2.2 (E9): trong câu thông báo, mã BK đứng cạnh giờ học; buổi lấy từ các dòng BOOKINGS của ids. Chạy lại trên câu đã có mã thì
+ * không đổi. Mã người KHÔNG thêm ở đây (F4): nơi dựng câu gọi personRef_ với đúng mã trong dữ liệu, không bao giờ dò theo tên.
+ * Lỗi tra cứu không làm mất thông báo.
  */
-function noticeRefs_(text, ids, info) {
+function noticeRefs_(text, ids) {
   var out = text;
   try {
-    var people = String(info.student_id || '').split(',').concat(String(info.tutor_id || '').split(','));
     var rx = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
     if (ids.length) table_('BOOKINGS').filter(function (b) { return ids.indexOf(b.booking_id) !== -1 && b.date instanceof Date; }).forEach(function (b) {
-      people.push(b.student_id, b.tutor_id);
       if (out.indexOf(b.booking_id) !== -1) return;
       var times = [fmtDayVi_(b.date), fmtDayEn_(b.date), dateKey_(b.date)].map(function (d) { return rx(d + ' ' + b.slot); });
       out = out.replace(new RegExp('(' + times.join('|') + ')(?! · BK)'), '$1 · ' + b.booking_id);
-    });
-    people.filter(function (id, i) { return id && people.indexOf(id) === i; }).forEach(function (id) {
-      var name = userName_(id);
-      if (name === id || out.indexOf('(' + id + ')') !== -1) return;
-      out = out.replace(new RegExp('(^|[^0-9A-Za-zÀ-ỹ])(' + rx(name) + ')(?![0-9A-Za-zÀ-ỹ]| \\([STA]\\d)', 'g'), '$1$2 (' + id + ')');
     });
   } catch (e) { Logger.log('Thêm mã vào thông báo lỗi: ' + e.message); }
   return out;
@@ -225,7 +219,12 @@ function note_(event, actor, build) {
   try { notify_(event, Object.assign({ actor: actor }, build())); } catch (e) { Logger.log('note_ ' + event + ' lỗi: ' + e.message); }
 }
 /** Tên người làm cho câu thông báo: tên tài khoản theo email, không có thì chính chuỗi đó. */
-function actorName_(actor) { var u = userByEmail_(actor); return (u && u.name) || actor || 'SYSTEM'; }
+/** Tên người làm; học viên, tutor kèm mã (F4: mã gắn theo tài khoản, không dò theo chữ). */
+function actorName_(actor) {
+  var u = userByEmail_(actor);
+  if (u && u.name && (u.role === 'TUTOR' || u.role === 'STUDENT')) return personRef_(u.user_id, u.name);
+  return (u && u.name) || actor || 'SYSTEM';
+}
 /** Tên theo mã người dùng, không có thì mã. */
 function userName_(id) { var u = userById_(id); return (u && u.name) || id; }
 /** 8.2.2 (E9): "Tên (T001)" cho mọi thư, thông báo về buổi học. Không có tên thì chỉ mã. */
@@ -238,7 +237,7 @@ function personRef_(id, name) {
 function notePackage_(sp, before, locked, actor) {
   if (sp.status === before && !locked) return;
   note_('PACKAGE_STATUS', actor, function () {
-    var name = userName_(sp.student_id), span = sp.start_date instanceof Date && sp.end_date instanceof Date ? ' (' + fmtDate_(sp.start_date) + ' – ' + fmtDate_(sp.end_date) + ')' : '';
+    var name = personRef_(sp.student_id), span = sp.start_date instanceof Date && sp.end_date instanceof Date ? ' (' + fmtDate_(sp.start_date) + ' – ' + fmtDate_(sp.end_date) + ')' : '';
     var vi = { ACTIVE: 'đang chạy', EXPIRED: 'hết hạn', QUEUED: 'chờ nối đuôi', INACTIVE: 'chưa bắt đầu' }, st = String(sp.status);
     return { student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
       message: 'Gói ' + sp.sp_id + ' (' + sp.package_code + ') của ' + name + ': ' + (before !== st ? (vi[st] || st) : 'đã chốt ngày bắt đầu') + span,

@@ -345,7 +345,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var h = st.home, total = h.taskTotal || 0, first = (h.tasks || [])[0], d = disputes(), k = h.taskKinds || {};
     var regs = k.REGISTRATION || 0, cancels = k.TUTOR_CANCEL || 0, under = k.DISPUTE || 0, other = total - regs - cancels - under;
     var go = !first ? '' : first.kind === 'REGISTRATION' ? extLink(first.link, L('hero_first'), 'btn-dark') :
-      '<button class="btn btn-dark btn-sm" type="button" data-act="' + (first.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(first.id) + '">' + T.esc(L('hero_first')) + T.icon('arrow', 'ic-sm') + '</button>';
+      '<button class="btn btn-dark btn-sm" type="button" data-act="' + (first.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(first.id) + '"' + keyAttr(first.key) + '>' + T.esc(L('hero_first')) + T.icon('arrow', 'ic-sm') + '</button>';
     return '<section class="comic ov-hero' + (other ? ' four' : '') + '"><div class="lead"><span class="thai" aria-hidden="true">ส</span><p class="eyebrow">' + T.esc(L('hero_eyebrow')) + '</p><h3>' + T.esc(total ? L('hero_title', { n: total }) : L('hero_none')) + '</h3>' + go + '</div>' +
       kpi('regs', regs, { tone: '', icon: 'inbox', href: l.registrations || '-', go: L('hero_regs') }) +
       kpi('tutor_cancels', cancels, { tone: 'warn', icon: 'cal', href: l.availability || '-', go: L('hero_cancels') }) +
@@ -373,7 +373,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         else if (a[0] === 'lessons') openLessons(root, a[1]);
         else if (a[0] === 'report') goReport(root, String(todayKey()).slice(0, 7));
         else if (a[0] === 'todo') { var list = T.$('#ov-todo', root); if (list.scrollIntoView) list.scrollIntoView({ block: 'start' }); }
-        else if (a[0] === 'dispute') openAction(root, 'booking', disputes()[0].id, function () { refreshHome(root); });
+        else if (a[0] === 'dispute') openAction(root, 'booking', disputes()[0].key || disputes()[0].id, function () { refreshHome(root); });
         else T.toast(L('no_sheet_link'));
       };
     });
@@ -485,8 +485,8 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function taskCard(t) {
     var cls = TASK_URGENCY[t.urgency] || '', x = TASK_ICONS[t.kind] || ['', 'info'], booked = t.kind !== 'REGISTRATION' && t.bookingId;
     var btns = t.kind === 'REGISTRATION' ? extLink(t.link, L('do.REGISTRATION'), 'btn-line') :
-      '<button class="btn btn-line btn-sm" type="button" data-act="' + (t.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(t.id) + '">' + T.esc(L('do.' + t.kind)) + '</button>' +
-      (booked ? '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(t.bookingId) + '">' + T.esc(L('details_short')) + '</button>' : '') +
+      '<button class="btn btn-line btn-sm" type="button" data-act="' + (t.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(t.id) + '"' + keyAttr(t.key) + '>' + T.esc(L('do.' + t.kind)) + '</button>' +
+      (booked ? '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(t.bookingId) + '"' + keyAttr(t.bookingKey) + '>' + T.esc(L('details_short')) + '</button>' : '') +
       // Buổi: mã BK đã là liên kết tới đúng dòng; dòng khác (giờ xin huỷ) thêm liên kết Sheets.
       (t.kind === 'TUTOR_CANCEL' || !booked ? extLink(t.link, L('sheet_short'), 'btn-text') : '');
     return '<li class="task item' + (cls ? ' ' + cls : '') + '" data-task="' + T.esc(t.kind + ':' + t.id) + '"><span class="tile-ic ' + x[0] + '">' + T.icon(x[1]) + '</span><div class="grow"><h4>' + T.esc(t.kind === 'DISPUTE' ? L('dispute_item') : L('task.' + t.kind)) + '</h4>' +
@@ -513,7 +513,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         var x = PHASE_PILL[b.phase];
         var pill = b.phase === 'done' || b.disputed || b.overdue ? statusPill(b) : T.pill(x[0], L('phase.' + b.phase), x[1]);
         return '<li class="item p-' + b.phase + (b.urgent ? ' p-overdue' : '') + '"><b class="t">' + T.esc(b.slot) + '</b><span class="avpair">' + T.avatar(b.student, 'sm') + T.avatar(b.tutor, 'sm') + '</span>' +
-          '<div class="grow"><button type="button" class="tl-open" data-booking="' + T.esc(b.id) + '">' + T.esc(b.student.name) + '</button><small>' + T.esc(L('with_tutor', { name: b.tutor.name })) + ' · ' + T.code(b.id, b.bookingLink) + '</small></div>' + pill + '</li>';
+          '<div class="grow"><button type="button" class="tl-open" data-booking="' + T.esc(b.id) + '"' + keyAttr(b.key) + '>' + T.esc(b.student.name) + '</button><small>' + T.esc(L('with_tutor', { name: b.tutor.name })) + ' · ' + T.code(b.id, b.bookingLink) + '</small></div>' + pill + '</li>';
       }).join('') + '</ol>' : T.empty(L('today_none'), 'cal'));
   }
   function paintOverview(root) {
@@ -601,7 +601,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   // ── Xử lý việc ngay trên trang ──
   function bindActButtons(scope, root, after) {
     T.$$('[data-act]', scope).forEach(function (b) {
-      b.onclick = function () { var a = b.getAttribute('data-act').split(':'); openAction(root, a[0], a[1], after); };
+      b.onclick = function () { var a = b.getAttribute('data-act').split(':'); openAction(root, a[0], b.getAttribute('data-key') || a[1], after); };
     });
   }
   /** Câu hậu quả của một lựa chọn (máy chủ tính bằng chính các hàm luật lương, trừ lượt, bù ngày). */
@@ -626,7 +626,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       if (f && f.startFrom) out.push(f.startTo ? L('cq.start_moved', { a: T.day(f.startFrom), b: T.day(f.startTo) }) : L('cq.start_cleared', { a: T.day(f.startFrom) }));
       if (f && f.startKept) out.push(L('cq.start_kept', { d: T.day(f.startKept) }));
     }
-    if (c.current) out.push(L(c.closesDispute ? 'cq.dispute_keep' : 'cq.mark_done'));   // chọn lại kết quả đang có = giữ nguyên (8.2.2)
+    if (c.current) out.push(L(c.unpaidKeep ? 'cq.auto_keep' : c.closesDispute ? 'cq.dispute_keep' : 'cq.mark_done'));   // chọn lại kết quả đang có = giữ nguyên (8.2.2)
     out.push(c.mail ? L('cq.mail.' + c.mail) : (o && o.facts ? L(o.facts.mail === 'comp' ? 'cq.mail.comp' : o.facts.mail === 'dates' ? 'cq.mail.comp_back' : 'cq.mail.none') : o && o.comp && !o.wasComp ? L('cq.mail.comp') : L('cq.mail.none')));
     return out;
   }
@@ -659,10 +659,10 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   }
   /** Hộp xác nhận: nói rõ hậu quả; đổi tutor, chỉ định tutor thay thì chọn từ danh sách tutor đang trống. */
   function confirmAction(root, info, c, after) {
-    var pick = c.key === 'ASSIGN' || (c.key === 'REASSIGN' && info.tutors.length), tutor = c.key === 'ASSIGN' ? info.tutors[0].id : '';
+    var pick = c.key === 'ASSIGN' || (c.key === 'REASSIGN' && info.tutors.length), tutor = c.key === 'ASSIGN' ? info.tutors[0].key || info.tutors[0].id : '';
     var select = pick ? '<label class="field" for="act-tutor">' + T.esc(L('act_tutor')) + '<select id="act-tutor">' +
       (c.key === 'REASSIGN' ? '<option value="">' + T.esc(L('auto_any')) + '</option>' : '') +
-      info.tutors.map(function (t) { return '<option value="' + T.esc(t.id) + '">' + T.esc(L('tutor_load', { name: t.name, n: t.load }) + ' · ' + t.id) + '</option>'; }).join('') + '</select></label>' : '';
+      info.tutors.map(function (t) { return '<option value="' + T.esc(t.key || t.id) + '">' + T.esc(L('tutor_load', { name: t.name, n: t.load }) + ' · ' + t.id) + '</option>'; }).join('') + '</select></label>' : '';
     var note = '', noteBox = '<label class="field" for="act-note">' + T.esc(L('act_note')) + '<input id="act-note" type="text" maxlength="500" autocomplete="off"></label>';
     var dlg = T.sheet('<h2>' + T.esc(L('confirm_q', { x: choiceLabel(info, c) })) + '</h2>' + actionHead(info) + select +
       '<div class="evidence">' + T.icon('info') + '<div><b>' + T.esc(L('cq.title')) + '</b><ul class="consequences">' + consequences(info, c).map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul></div></div>' + noteBox,
@@ -679,7 +679,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     T.$$('[data-act]', root).forEach(function (b) { b.disabled = true; });
     T.toast(L('act_busy', { id: info.id }));
     var done = function () { st.acting = false; T.$$('[data-act]', root).forEach(function (b) { b.disabled = false; }); };
-    T.authed('apiAdminAct', info.kind, info.id, c.key, tutor, info.state, note).then(function (r) {
+    T.authed('apiAdminAct', info.kind, info.key || info.id, c.key, tutor, info.state, note).then(function (r) {
       done();
       // Thông báo đã tải có thể cũ (lời nhắc của buổi vừa có kết quả): tải lại, kể cả khi đang đứng ở tab Thông báo.
       st.feed = null;
@@ -846,7 +846,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var d = st.feed && st.feed.data;
     if (d && d.unreadDays && d.unreadDays[day] > 0) d.unreadDays[day]--;
     if (st.feed && st.feed.q.unread && d) { var before = d.items.length; d.items = d.items.filter(function (x) { return x.id !== n.id; }); if (d.items.length < before) d.total = Math.max(0, d.total - 1); }
-    return T.authed('apiAdminMarkRead', [n.id]).catch(function () { });
+    return T.authed('apiAdminMarkRead', [n.key || n.id]).catch(function () { });
   }
   /** Bấm một thông báo: mở chi tiết (đánh dấu đã đọc như email). afterRead(n): gọi khi đóng chi tiết của thông báo vừa đọc. */
   function bindNotifs(box, root, items, afterRead) {
@@ -875,9 +875,9 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
             paintCounts(root);
             if (!v && afterRead) (markP || Promise.resolve()).then(function () { afterRead(n); });   // đóng: chờ ghi "đã đọc" xong
           }
-          if (v && v.indexOf('b:') === 0) openBooking(root, v.substring(2));
+          if (v && v.indexOf('b:') === 0) openBooking(root, rowKey(n, v.substring(2)));
           else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
-          else if (v && v.indexOf('c:') === 0) openAction(root, 'cancel', v.substring(2), function () { refreshHome(root); });
+          else if (v && v.indexOf('c:') === 0) openAction(root, 'cancel', rowKey(n, v.substring(2)), function () { refreshHome(root); });
         });
       };
     });
@@ -906,7 +906,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function payLine(l) {
     var reason = T.lang === 'en' ? l.reasonEn : l.reasonVi, fault = T.lang === 'en' ? l.faultEn : l.faultVi;
     var code = l.disputed ? 'DISPUTED' : l.autoDone ? 'AUTO_DONE' : l.status;
-    return '<li class="pline"><div class="spread wrap"><span class="row">' + T.code(l.bookingId, l.bookingLink) + '<button type="button" class="btn btn-text btn-sm" data-booking="' + T.esc(l.bookingId) + '">' + T.esc(L('details_short')) + '</button></span>' +
+    return '<li class="pline"><div class="spread wrap"><span class="row">' + T.code(l.bookingId, l.bookingLink) + '<button type="button" class="btn btn-text btn-sm" data-booking="' + T.esc(l.bookingId) + '"' + keyAttr(l.key) + '>' + T.esc(L('details_short')) + '</button></span>' +
       T.pill(l.paid ? 'ok' : 'bad', l.paid ? L('rp_paid', { a: T.money(l.amount) }) : L('rp_unpaid'), l.paid ? 'okc' : 'xc') + '</div>' +
       '<p>' + T.esc(T.day(l.date) + ' ' + l.slot + ' · ' + l.studentName + ' · ' + (has('ad.st.' + code) ? L('st.' + code) : code) + (l.former ? ' · ' + L('rp_former') : '') + (fault ? ' · ' + fault : '')) + '</p>' +
       '<p class="why">' + T.esc(reason) + '</p>' +
@@ -1125,9 +1125,9 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var what = T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name;
     return '<div class="item lesson' + (b.urgent ? ' is-overdue' : '') + '">' + T.dateBlock(b.date, b.slot, b.urgent ? 'urgent' : b.past ? 'past' : '') +
       '<div class="grow"><b>' + T.esc(b.student.name) + ' · ' + T.esc(b.tutor.name) + '</b><div class="row lmeta">' + T.code(b.id, b.bookingLink) + statusPill(b) + '</div></div><div class="acts">' +
-      '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(b.id) + '">' + T.esc(L('details_short')) + '</button>' +
-      (b.needs ? '<button class="btn btn-line btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('act_btn')) + '</button>' : '') +
-      (withCancel && b.canCancel ? '<button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(b.id) + '" data-what="' + T.esc(what) + '">' + T.esc(L('cancel_btn')) + '</button>' : '') + '</div></div>';
+      '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(b.id) + '"' + keyAttr(b.key) + '>' + T.esc(L('details_short')) + '</button>' +
+      (b.needs ? '<button class="btn btn-line btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '"' + keyAttr(b.key) + '>' + T.esc(L('act_btn')) + '</button>' : '') +
+      (withCancel && b.canCancel ? '<button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(b.id) + '"' + keyAttr(b.key) + ' data-what="' + T.esc(what) + '">' + T.esc(L('cancel_btn')) + '</button>' : '') + '</div></div>';
   }
 
   function openPerson(root, id) {
@@ -1180,7 +1180,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var kick = T.$('#kick', body);
     if (kick) kick.onclick = function () {
       T.sheet('<h2>' + T.esc(L('kick_q', { name: p.name })) + '</h2><p class="muted">' + T.esc(L('kick_q_note')) + '</p>', [{ label: L('kick_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]).then(function (yes) {
-        if (yes) T.authed('apiAdminLogoutUser', p.id).then(function (r) { T.toast(r.ok ? L('kicked_n', { n: r.data.count }) : r.message); if (current(v)) openPerson(root, p.id); }).catch(function () { });
+        if (yes) T.authed('apiAdminLogoutUser', p.key || p.id).then(function (r) { T.toast(r.ok ? L('kicked_n', { n: r.data.count }) : r.message); if (current(v)) openPerson(root, p.id); }).catch(function () { });
       });
     };
     var again = function () { refreshHome(root); if (current(v)) openPerson(root, p.id); };
@@ -1276,7 +1276,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       if (!yes || !current(v)) return;
       var btn = T.$('#ts-go'); if (btn) btn.disabled = true;
       var changes = keys.map(function (k) { var x = k.split('|'); return { date: x[0], slot: x[1], open: s.dirty[k] }; });
-      T.authed('apiAdminSetTutorSlots', p.id, changes).then(function (r) {
+      T.authed('apiAdminSetTutorSlots', p.key || p.id, changes).then(function (r) {
         if (btn) btn.disabled = false;
         if (!r.ok) {
           T.toast(T.m(r) || r.message);
@@ -1291,12 +1291,16 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     });
   }
 
+  /** Mã kèm dấu dòng trang đang hiện: máy chủ chỉ làm trên đúng dòng đó (IdGuard.gs, seenRow_). */
+  function keyAttr(key) { return key ? ' data-key="' + T.esc(key) + '"' : ''; }
+  function rowKey(view, id) { return (view.keys || {})[id] || id; }
   function bindBookingButtons(scope, root, reload) {
-    T.$$('[data-booking]', scope).forEach(function (b) { b.onclick = function () { openBooking(root, b.getAttribute('data-booking'), reload); }; });
-    T.$$('[data-cancel]', scope).forEach(function (b) { b.onclick = function () { cancelFlow(b.getAttribute('data-cancel'), reload, b.getAttribute('data-what'), b); }; });
+    T.$$('[data-booking]', scope).forEach(function (b) { b.onclick = function () { openBooking(root, b.getAttribute('data-key') || b.getAttribute('data-booking'), reload); }; });
+    T.$$('[data-cancel]', scope).forEach(function (b) { b.onclick = function () { cancelFlow(b.getAttribute('data-key') || b.getAttribute('data-cancel'), reload, b.getAttribute('data-what'), b); }; });
   }
 
-  function cancelFlow(id, after, what, btn) {
+  function cancelFlow(key, after, what, btn) {
+    var id = String(key).split('~')[0];
     // Hộp thoại bị gỡ khỏi trang ngay khi bấm nút, nên đọc lý do trong lúc người dùng gõ (không đọc sau khi đóng).
     var reason = L('cancel_reason_default');
     var dlg = T.sheet('<h2>' + T.esc(L('cancel_q', { id: id })) + '</h2>' + (what ? '<p><b>' + T.esc(what) + '</b></p>' : '') + '<p class="muted">' + T.esc(L('cancel_note')) + '</p>' +
@@ -1312,7 +1316,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       // để nguyên chữ mặc định thì gửi rỗng (máy chủ ghi lý do mặc định ở cả hai thứ tiếng).
       var c0 = (T.boot.content || {})['ad.cancel_reason_default'] || [], rs = String(reason || '').trim();
       if (rs === L('cancel_reason_default') || rs === String(c0[0] || '') || rs === String(c0[1] || '')) rs = '';
-      T.authed('apiAdminCancel', id, rs).then(function (r) { T.toast(r.ok ? L('cancelled', { id: id }) : (r.message || L('cancel_fail'))); if (after) after(); /* after() tải lại dữ liệu, kể cả khi chưa chắc đã huỷ */ }).catch(function () { });
+      T.authed('apiAdminCancel', key, rs).then(function (r) { T.toast(r.ok ? L('cancelled', { id: id }) : (r.message || L('cancel_fail'))); if (after) after(); /* after() tải lại dữ liệu, kể cả khi chưa chắc đã huỷ */ }).catch(function () { });
     });
   }
 
@@ -1330,8 +1334,8 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         (link ? '<p><a class="btn btn-line btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_bookings_row')) + ' ↗</a></p>' : '') +
         (b.log.length ? '<h3>' + T.esc(L('tab_log')) + '</h3><div class="log">' + b.log.map(function (l) { return '<div><small>' + T.esc(l.time) + '</small> ' + T.esc(actorShort(l.actor)) + ' · ' + T.esc(actLabel(l.action)) + (l.detail ? ' · <small>' + T.esc(l.detail) + '</small>' : '') + '</div>'; }).join('') + '</div>' : ''),
         btns).then(function (v) {
-        if (v === 'act') openAction(root, 'booking', b.id, reload || function () { openBooking(root, b.id); });
-        else if (v === 'cancel') cancelFlow(b.id, reload || function () { openBooking(root, b.id); }, T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name);
+        if (v === 'act') openAction(root, 'booking', b.key, reload || function () { openBooking(root, b.key); });
+        else if (v === 'cancel') cancelFlow(b.key, reload || function () { openBooking(root, b.key); }, T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name);
         else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
       });
     }).catch(function () { });
@@ -1371,7 +1375,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         var s = find(k, sel[k]), chosen = pick[k] || '';
         var autoName = (s.tutors.filter(function (t) { return t.id === s.auto; })[0] || {}).name || s.auto;
         return '<label class="field" for="t-' + T.esc(k) + '">' + T.esc(T.day(k)) + ' ' + T.esc(sel[k]) + '<select id="t-' + T.esc(k) + '" data-k="' + T.esc(k) + '"><option value="">' + T.esc(L('auto_pick', { name: autoName })) + '</option>' +
-          s.tutors.map(function (t) { return '<option value="' + T.esc(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + T.esc(L('tutor_load', { name: t.name, n: t.load })) + '</option>'; }).join('') + '</select></label>';
+          s.tutors.map(function (t) { var v = t.key || t.id; return '<option value="' + T.esc(v) + '"' + (v === chosen ? ' selected' : '') + '>' + T.esc(L('tutor_load', { name: t.name, n: t.load })) + '</option>'; }).join('') + '</select></label>';
       }).join('') + '<button class="btn btn-primary btn-block" type="button" id="do-book"' + (v.busy ? ' disabled' : '') + '>' + T.esc(v.busy ? L('booking_now') : label()) + '</button></div>';
       // Nhớ tutor đã chọn: chọn thêm giờ ngày khác (vẽ lại danh sách) không làm mất lựa chọn trước.
       T.$$('#pick select', body).forEach(function (sl) { sl.onchange = function () { pick[sl.getAttribute('data-k')] = sl.value; }; });
@@ -1379,7 +1383,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         if (v.busy) return;
         var reqs = keys.map(function (k) { return { date: k, slot: sel[k], tutorId: T.$('#t-' + k, body).value }; }), btn = T.$('#do-book', body);
         v.busy = true; btn.disabled = true; btn.textContent = L('booking_now');
-        T.authed('apiAdminBook', p.id, reqs).then(function (x) {
+        T.authed('apiAdminBook', p.key || p.id, reqs).then(function (x) {
           if (!x.ok) { v.busy = false; btn.disabled = false; btn.textContent = label(); T.toast(x.message); if (x.uncertain && current(v)) openPerson(root, p.id); return; }
           var ok = x.data.filter(function (y) { return y.ok; }).length;
           T.sheet('<h2>' + T.esc(ok ? L('booked_n', { n: ok }) : L('booked_none')) + '</h2>' + x.data.map(function (y) {
@@ -1498,7 +1502,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         '<dt>' + T.esc(L('k_action')) + '</dt><dd class="mono">' + T.esc(l.action) + '</dd>' + (l.entity || l.entityId ? '<dt>' + T.esc(L('k_entity')) + '</dt><dd class="mono">' + T.esc((l.entity + ' ' + l.entityId).trim()) + '</dd>' : '') + '</dl>' +
         (l.bookingId ? '<p>' + T.code(l.bookingId, l.bookingLink) + '</p>' : '') + (d ? '<pre class="logdetail">' + T.esc(d) + '</pre>' : '<p class="muted">' + T.esc(L('no_detail')) + '</p>') +
         (link ? '<p><a class="btn btn-line btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_row')) + ' ↗</a></p>' : ''), btns).then(function (v) {
-        if (v && v.indexOf('b:') === 0) openBooking(root, v.substring(2));
+        if (v && v.indexOf('b:') === 0) openBooking(root, rowKey(l, v.substring(2)));
         else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
       });
     }).catch(function () { });

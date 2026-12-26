@@ -47,7 +47,9 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 
 ### Kết quả kiểm
 
-`.orch/gate.sh` xanh (unit 34/34, scenarios 46/46, integration 374/374, ui 107/107, loadtest 2/2). Test mới: I450 đến I463, U152 đến U154 và các test giao diện giờ rảnh. I450 đến I454 chạy trên mã 8.2.1 đều đỏ (I451 đỏ đúng triệu chứng thật: tutor bị từ chối `FORBIDDEN`).
+`.orch/gate.sh` xanh (unit 34/34, scenarios 46/46, integration 385/385, ui 107/107, loadtest 2/2). Test mới: I450 đến I474, U152 đến U154 và các test giao diện giờ rảnh. I450 đến I454 chạy trên mã 8.2.1 đều đỏ (I451 đỏ đúng triệu chứng thật: tutor bị từ chối `FORBIDDEN`).
+**Sửa sau soát độc lập (F1 đến F10, chi tiết `.orch/r822/TF2.md`):** trang web cũ hay mã đang trùng không làm trên buổi của người khác; dòng bị dán đè ô mã không còn bị coi là bản chép; email tổng hợp có mã T, S; mã không gắn theo chữ tên; gói tiếng Anh là "package" (menu 1 đổi tên gốc cũ, chữ admin sửa giữ nguyên); buổi tự hoàn thành giữ nguyên thì báo rõ tutor không lương, muốn trả lương thì chọn Hoàn thành và xác nhận; USERS trùng mã không chứng minh được thì không tự đổi, báo Khẩn kèm cách sửa; mô tả sự kiện lịch hai thứ tiếng. Test mới I464 đến I474.
+
 Ảnh chụp mọi màn hình ở 360, 390, 900, 1280, 1440px, hai thứ tiếng: `.orch/r822/shots_final/` (xem `.orch/r822/TM.md`).
 
 ### Việc của admin (đúng thứ tự)
@@ -60,7 +62,7 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 
 ### Giới hạn còn lại
 
-1. Dòng ở tab khác BOOKINGS đã bị sửa mã trước 8.2.2 không có bằng chứng: giữ dòng tạo trước, dòng kia nhận mã mới, báo Khẩn để admin kiểm.
+1. Dòng ở tab khác BOOKINGS đã bị sửa mã trước 8.2.2 không có bằng chứng: giữ dòng tạo trước, dòng kia nhận mã mới, báo Khẩn để admin kiểm (riêng USERS: không chứng minh được thì không đổi, xem HUONG_DAN_ADMIN).
 2. Dán chép một dòng BOOKINGS thì bản chép bị huỷ ngay; muốn thêm buổi mới hãy dùng Đặt thay ở trang quản trị. Dòng chép đã huỷ vẫn hiện trong lịch sử của học viên.
 3. Chưa làm phần tăng tốc tải trang.
 4. Chưa thử trên Google thật (cảnh báo bảo vệ cột, onEdit khi dán, email mới).

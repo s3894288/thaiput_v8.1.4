@@ -277,16 +277,16 @@ function reassignStuckInLock_(now) {
   if (!due.length) return 0;
   var names = {}; table_('USERS').all().forEach(function (u) { names[u.user_id] = u.name; });
   var line = function (b, en) {
-    return b.booking_id + ' (' + (en ? fmtDayEn_(b.date) : fmtDayVi_(b.date)) + ' ' + b.slot + ', ' + (names[b.student_id] || b.student_id) + ', ' + (names[b.tutor_id] || b.tutor_id) + ')';
+    return b.booking_id + ' (' + (en ? fmtDayEn_(b.date) : fmtDayVi_(b.date)) + ' ' + b.slot + ', ' + personRef_(b.student_id, names[b.student_id]) + ', ' + personRef_(b.tutor_id, names[b.tutor_id]) + ')';
   };
   due.forEach(function (b) { logActivity_('SYSTEM', 'REASSIGN_STUCK', 'BOOKING', b.booking_id, { tutor: b.tutor_id, hours: hours }); });
   notify_('REASSIGN_STUCK', { entity: 'BOOKING', entity_id: due.map(function (b) { return b.booking_id; }).join(','),
     student_id: due.length === 1 ? due[0].student_id : '', tutor_id: due.length === 1 ? due[0].tutor_id : '',
     link: due.length === 1 ? rowLink_('BOOKINGS', due[0]._row) : rowLink_('BOOKINGS'),
     message: due.length + ' buổi kẹt ở Chờ đổi tutor quá ' + hours + ' giờ, chưa có tutor dạy: ' + due.map(function (b) { return line(b, false); }).join('; ') +
-      '. Chưa tới giờ học: chọn Đổi tutor hoặc Huỷ bởi admin ở cột admin_action (huỷ không trừ lượt, học viên được bù). Đã qua giờ học: chọn Vắng tutor.',
+      '. Chưa tới giờ học: chọn Đổi tutor hoặc Huỷ bởi admin ở cột admin_action (huỷ không trừ lượt, học viên được bù). Đã qua giờ học: chọn Vắng tutor / Lỗi kỹ thuật tutor.',
     message_en: 'Lessons still without a tutor after more than ' + hours + ' hr (' + due.length + '): ' + due.map(function (b) { return line(b, true); }).join('; ') +
-      '. In the admin_action column, choose Đổi tutor (change tutor) or Huỷ bởi admin (cancel, with a make-up lesson) before the lesson starts, or Vắng tutor (tutor no-show) after that.' });
+      '. In the admin_action column, choose Đổi tutor (change tutor) or Huỷ bởi admin (cancel, with a make-up lesson) before the lesson starts, or Vắng tutor / Lỗi kỹ thuật tutor (tutor no-show / tech issue) after that.' });
   return due.length;
 }
 

@@ -321,6 +321,8 @@ sc('B20', 'Chỉ khoá khi mọi buổi sớm hơn đã có kết quả: 14/10 2
   assert.deepStrictEqual([c.row('BOOKINGS', r[0].bookingId).auto_reason, c.sp('SP00002').start_source], ['TUTOR_NO_UPDATE', 'LOCKED']);
   c.at('2026-10-18 09:00');
   api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(r[0].bookingId), { admin_action: 'Hoàn thành' }));
+  assert.strictEqual(api.handleAdminEdit_('BOOKINGS', 'admin_action', r[0].bookingId, 'Hoàn thành', EMAIL.ADMIN).reason, 'NEED_CONFIRM', '8.2.2 E17: trả lương cho buổi tự hoàn thành phải xác nhận');
+  api.withLock_(() => { const t = api.table_('BOOKINGS'); t.update(t.byId(r[0].bookingId), { admin_action: 'Hoàn thành' }); });
   assert.ok(api.handleAdminEdit_('BOOKINGS', 'admin_action', r[0].bookingId, 'Hoàn thành', EMAIL.ADMIN).ok);
   const sp = c.sp('SP00002');
   assert.strictEqual([sp.start_source, c.keyOf(sp.start_date_locked), sp.start_booking_id].join('|'), 'LOCKED|2026-10-14|' + r[0].bookingId);
@@ -683,6 +685,8 @@ sc('F39', '5J (câu 29 đổi 01/11), 8.2.0: quá 24 giờ chưa chọn kết qu
   // Admin sửa: đã học thật thì chọn Hoàn thành: tính lương
   c.at('2026-10-18 09:00');
   api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(b.booking_id), { admin_action: 'Hoàn thành' }));
+  assert.strictEqual(api.handleAdminEdit_('BOOKINGS', 'admin_action', b.booking_id, 'Hoàn thành', EMAIL.ADMIN).reason, 'NEED_CONFIRM', '8.2.2 E17');
+  api.withLock_(() => { const t = api.table_('BOOKINGS'); t.update(t.byId(b.booking_id), { admin_action: 'Hoàn thành' }); });
   assert.ok(api.handleAdminEdit_('BOOKINGS', 'admin_action', b.booking_id, 'Hoàn thành', EMAIL.ADMIN).ok);
   assert.strictEqual(c.row('BOOKINGS', b.booking_id).status, 'COMPLETED');
 });
