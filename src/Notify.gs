@@ -191,8 +191,8 @@ function mailAdminTutorCancelRequest_(tutor, avail, booking, student) {
   return sendTpl_('ADMIN_TUTOR_CANCEL', adminEmails_().join(','), {
     tutor: tutor.name, lesson: fmtDayVi_(avail.date) + ' ' + slotLabel_(avail.slot), lesson_en: fmtDayEn_(avail.date) + ' ' + slotLabel_(avail.slot),
     // Chunk 5J: hạn theo TUTOR_DEADLINE_AT (không còn viết cứng "Chủ nhật").
-    booked_note: booking ? 'Slot đã có học viên: ' + (student ? student.name : booking.student_id) + '.' : 'Slot chưa có học viên (xin huỷ sau hạn ' + fmtDowTimeVi_(tutorWeekDeadline_(avail.date)) + ').',
-    booked_note_en: booking ? 'A student is booked: ' + (student ? student.name : booking.student_id) + '.' : 'No student booked yet (request after the ' + fmtDowTimeEn_(tutorWeekDeadline_(avail.date)) + ' deadline).',
+    booked_note: booking ? 'Slot đã có học viên: ' + (student ? student.name : booking.student_id) + ', buổi ' + booking.booking_id + '.' : 'Slot chưa có học viên (xin huỷ sau hạn ' + fmtDowTimeVi_(tutorWeekDeadline_(avail.date)) + ').',
+    booked_note_en: booking ? 'A student is booked: ' + (student ? student.name : booking.student_id) + ', lesson ' + booking.booking_id + '.' : 'No student booked yet (request after the ' + fmtDowTimeEn_(tutorWeekDeadline_(avail.date)) + ' deadline).',
     options: '"' + D.AUTO + '", "' + D.ASSIGN + '" (ghi mã tutor ở cột admin_note trước), "' + D.CANCEL + '", "' + D.REJECT + '"',
     hours: cfg_('TUTOR_CANCEL_DECIDE_BEFORE_HOURS'), sheet_link: rowLink_('AVAILABILITY', avail._row)
   }, { kind: 'ADMIN_TUTOR_CANCEL' });
@@ -265,6 +265,13 @@ function mailTutorResults_(tutor, due, last, expired) {
     lessons_html_vi: lessonsHtml_(d, 'vi'), lessons_html_en: lessonsHtml_(d, 'en'), expired_html_vi: lessonsHtml_(e, 'vi'), expired_html_en: lessonsHtml_(e, 'en'),
     portal_url: portalUrl_('tutor'), zalo_url: cfg_('ADMIN_ZALO_URL') }, { kind: key, priority: last.length ? 'high' : 'low',
     ref: due.map(ref('R:')).concat(last.map(ref('F:')), expired.map(ref('U:'))) });
+}
+/** D26: thư cho tutor (tiếng Anh) khi học viên báo lỗi phía tutor; reminder: thư nhắc trước hạn. due: hạn trả lời, đúng giờ trang tutor hiện. */
+function mailTutorReport_(tutor, booking, student, due, reminder) {
+  var line = esc_(student) + ' · ' + esc_(booking.booking_id), one = [{ booking: booking, vi: line, en: line }];
+  return sendTpl_('TUTOR_STUDENT_REPORT', tutor.email, { name: tutor.name, prefix: reminder ? 'Reminder: ' : '', deadline: fmtDateTime_(due),
+    lesson_html_vi: lessonsHtml_(one, 'vi'), lesson_html_en: lessonsHtml_(one, 'en'), portal_url: portalUrl_('tutor') },
+    { kind: 'TUTOR_STUDENT_REPORT', ref: [(reminder ? 'Q:' : 'P:') + booking.booking_id] });
 }
 /** 8.2.0: admin đã giải quyết buổi Đang xem xét: báo học viên (hai thứ tiếng) và tutor (tiếng Anh). booking là dòng SAU khi giải quyết. */
 function mailDisputeResult_(booking, student, tutor) {

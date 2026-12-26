@@ -50,7 +50,8 @@ module.exports = function (t) {
     job(c, '2026-10-12 12:00:00');
     assert.strictEqual(digests(c).length, 1, 'email trưa');
     assert.ok(/sáng/.test(digests(c)[0].htmlBody) && /đúng mười hai giờ/.test(digests(c)[0].htmlBody), 'trưa gồm tới đúng 12:00:00');
-    assert.ok(/^Trưa 12\/10: 1 việc đang chờ bạn/.test(digests(c)[0].subject) && !/\|/.test(digests(c)[0].subject), digests(c)[0].subject);
+    // Thông báo chưa đọc không phải "việc đang chờ": tiêu đề đếm đúng như trang quản trị.
+    assert.ok(/^Trưa 12\/10: 2 tin mới, không còn việc chờ/.test(digests(c)[0].subject) && !/\|/.test(digests(c)[0].subject), digests(c)[0].subject);
     say(c, '2026-10-12 12:00:01', 'sau trưa', 'ADMIN_RESULT');
     say(c, '2026-10-12 21:00:00', 'đúng hai mốt giờ', 'ADMIN_RESULT');
     job(c, '2026-10-12 21:00:00');

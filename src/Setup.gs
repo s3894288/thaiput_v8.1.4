@@ -226,6 +226,19 @@ function setupCore_(ss) {
   }
 
   releasePersist_();
+  // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú).
+  if (!props_().getProperty('MIG_NOTIFY_INFO')) {
+    var nrOld = table_('NOTIFY_RULES');
+    Object.keys(NOTIFY_OLD_LEVELS_).forEach(function (ev) {
+      var r = nrOld.byId(ev), d = DEFAULT_NOTIFY_RULES_[ev];
+      if (!r || String(r.level).trim().toUpperCase() !== NOTIFY_OLD_LEVELS_[ev] || String(r.channel).trim().toUpperCase() !== d[1] || String(r.note).trim() !== d[2]) return;
+      nrOld.update(r, { level: d[0] });
+      lines.push('Đổi mức thông báo ' + ev + ' ở NOTIFY_RULES từ ' + NOTIFY_OLD_LEVELS_[ev] + ' sang ' + d[0] + ' (không cần admin xử lý)');
+    });
+    NOTIFY_RULES_CACHE_ = null;
+    props_().setProperty('MIG_NOTIFY_INFO', '1');
+  }
+
   // 3b. Luật thông báo cho admin (chunk 5B): thêm sự kiện còn thiếu, không ghi đè dòng admin đã sửa.
   // Soát X2 (FIX B): lập kế hoạch và ghi bền số đo (luật thông báo, chữ web, mẫu email) TRƯỚC khi ghi (seedContent_ chạy khô trước, không ghi gì).
   var nr = table_('NOTIFY_RULES'), nAdded = 0, rulePlan = Object.keys(DEFAULT_NOTIFY_RULES_).filter(function (ev) { return !nr.byId(ev); });

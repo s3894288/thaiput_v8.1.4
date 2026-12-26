@@ -49,7 +49,7 @@ var SCHEMA = {
     cols: ['booking_id', 'student_id', 'tutor_id', 'sp_id', 'date', 'slot', 'status', 'meet_link', 'event_id', 'reminder_sent_at',
       'created_at', 'cancelled_at', 'cancel_reason', 'result_at', 'result_by', 'payroll_override', 'admin_action', 'admin_note', 'day_reminder_at',
       'cal_state', 'cal_attempts', 'cal_next_at', 'request_id', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at',
-      'result_mail_at', 'unpaid_mail_at', 'student_report', 'student_report_at', 'tutor_claim', 'dispute', 'auto_reason', 'result_mail2_at'],
+      'result_mail_at', 'unpaid_mail_at', 'student_report', 'student_report_at', 'tutor_claim', 'dispute', 'auto_reason', 'result_mail2_at', 'report_mail_at', 'report_mail2_at'],
     // Chunk 5F: hàng đợi Calendar (cal_state, cal_attempts, cal_next_at) và mã chống gửi trùng (request_id). optional: code chạy được
     // trước khi admin chạy menu 1.
     // Chunk 5M: lỗi buổi kỹ thuật (tech_fault TUTOR, STUDENT, OBJECTIVE; tech_decided_at = lúc admin chọn), số ngày buổi này được bù
@@ -61,7 +61,7 @@ var SCHEMA = {
     // Chunk 5N: admin_done_at = lúc một lựa chọn admin_action chạy thành công (kể cả "Đã xử lý (giữ nguyên)"); hết tô màu khi mới hơn result_at.
     // 8.1.12: result_mail_at = đã gửi tutor thư nhắc ghi kết quả; unpaid_mail_at = đã gửi thư báo buổi thành Không hoàn thành.
     optional: ['cal_state', 'cal_attempts', 'cal_next_at', 'request_id', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at', 'result_mail_at', 'unpaid_mail_at',
-      'student_report', 'student_report_at', 'tutor_claim', 'dispute', 'auto_reason', 'result_mail2_at']
+      'student_report', 'student_report_at', 'tutor_claim', 'dispute', 'auto_reason', 'result_mail2_at', 'report_mail_at', 'report_mail2_at']
   },
   // Vòng 2 soát 5I: mã hành động, đối tượng, mã đối tượng là chữ (luật 22): "2026-10" không bị Sheets đổi thành ngày.
   ACTIVITY_LOG: { cols: ['time', 'actor', 'action', 'entity', 'entity_id', 'detail'], text: ['actor', 'action', 'entity', 'entity_id', 'detail'] },

@@ -84,7 +84,8 @@ var MIGRATION_STEPS_ = [
   { id: 'MIG_1610', label: 'Calendar QUEUE, phiên tutor 30 ngày (16/10)' },
   { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
   { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
-  { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' }
+  { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
+  { id: 'MIG_NOTIFY_INFO', label: 'Tutor báo học viên vắng thành thông báo mức Thông tin (bản 8.2.0)' }
 ];
 function migrationStatus_() {
   var props = props_();

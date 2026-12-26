@@ -371,7 +371,7 @@ function runCalendarTake_(take, skips, left, nextDue, now, t0, users, cache, hin
       var flag = 'CAL_BATCH_FAIL_' + dateKey_(now);
       if (!props_().getProperty(flag)) {
         props_().setProperty(flag, '1');
-        notify_('CALENDAR_BATCH_FAILED', { entity: 'BOOKINGS', link: rowLink_('BOOKINGS'),
+        notify_('CALENDAR_BATCH_FAILED', { booking_id: outs.filter(function (o) { return o.err; }).map(function (o) { return o.id; }), entity: 'BOOKINGS', link: rowLink_('BOOKINGS'),
           message: 'Hàng đợi Calendar: ' + res.failed + ' việc lỗi, không việc nào thành công trong lần chạy ' + fmtDateTime_(now) + '. Lỗi đầu: ' +
             String((outs.filter(function (o) { return o.err; })[0] || {}).err) + '. Kiểm tra dịch vụ Calendar, LESSON_CALENDAR_ID, hạn mức; hệ thống tự thử lại.',
           message_en: 'Calendar queue: ' + res.failed + ' jobs failed, none succeeded in the run at ' + fmtDateTime_(now) + '. First error: ' +
@@ -400,7 +400,7 @@ function calendarNightSummaryInLock_(now) {
   Object.keys(all).filter(function (k) { return /^CAL_NIGHT_/.test(k) && k !== 'CAL_NIGHT_' + dateKey_(now); }).forEach(function (k) {
     var tally = {}; try { tally = JSON.parse(all[k]); } catch (e) { }
     var q = calendarQueueStatus_(), problem = q.failed > 0 || q.pendingSoon > 0;
-    notify_(problem ? 'CALENDAR_NIGHTLY_PROBLEM' : 'CALENDAR_NIGHTLY', { entity: 'BOOKINGS', link: rowLink_('BOOKINGS'),
+    notify_(problem ? 'CALENDAR_NIGHTLY_PROBLEM' : 'CALENDAR_NIGHTLY', { booking_id: problem ? q.ids : [], entity: 'BOOKINGS', link: rowLink_('BOOKINGS'),
       message: 'Lô Calendar đêm ' + k.substring(10) + ': tạo ' + (tally.created || 0) + ' sự kiện, gỡ ' + (tally.removed || 0) + ', cập nhật tutor ' + (tally.resynced || 0) +
         ', lỗi (đã thử lại) ' + (tally.failed || 0) + '. Hiện còn ' + q.pendingSoon + ' buổi trong 24 giờ tới chưa có sự kiện, ' + q.failed + ' buổi cần xử lý tay.' +
         (problem ? ' Bấm menu "Calendar: tạo sự kiện đang chờ ngay" hoặc gửi link Meet tay.' : ''),
@@ -414,13 +414,13 @@ function calendarNightSummaryInLock_(now) {
 
 /** Tình trạng hàng đợi (menu, trang admin, đo tốc độ). Chỉ đọc. */
 function calendarQueueStatus_() {
-  var now = getNow_(), out = { mode: calendarMode_(), windowOpen: calendarWindowOpen_(now), pending: 0, pendingSoon: 0, failed: 0, cancelPending: 0 };
+  var now = getNow_(), out = { mode: calendarMode_(), windowOpen: calendarWindowOpen_(now), pending: 0, pendingSoon: 0, failed: 0, cancelPending: 0, ids: [] };
   table_('BOOKINGS').all().forEach(function (b) {
     var st = calState_(b);
     if (st === CAL_STATE.PENDING && b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) {
       out.pending++;
-      if (slotStart_(b.date, b.slot).getTime() - now.getTime() < 24 * 3600000) out.pendingSoon++;
-    } else if (st === CAL_STATE.FAILED && b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) out.failed++;
+      if (slotStart_(b.date, b.slot).getTime() - now.getTime() < 24 * 3600000) { out.pendingSoon++; out.ids.push(b.booking_id); }
+    } else if (st === CAL_STATE.FAILED && b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) { out.failed++; out.ids.push(b.booking_id); }
     else if (st === CAL_STATE.CANCEL_PENDING) out.cancelPending++;
   });
   return out;

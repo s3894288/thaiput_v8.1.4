@@ -54,15 +54,25 @@ Ngoài ra: mục Thông báo cho tutor và học viên.
 * Học viên có hai nút báo (lỗi tutor, lỗi học viên). Banner điện thoại: số buổi còn đặt được và số ngày còn lại.
 * Trang đăng ký cùng phong cách; khung chuyển khoản mới.
 
+### Sửa sau vòng soát độc lập 1 (26/12/2026, vẫn 8.2.0)
+
+* Lời nhắc xác nhận và số chưa đọc mất ngay trên trang tutor, không cần tải lại.
+* Xoá user đã đổi email: đơn, ảnh, thư dưới email cũ cũng mất; thứ không gắn được nêu ở bản xem trước.
+* Học viên báo lỗi tutor ở buổi chưa chọn: tutor nhận email tiếng Anh ngay và một thư nhắc trước hạn.
+* Tutor báo học viên vắng là thông báo mức Thông tin; số việc ở tiêu đề email bằng trang quản trị.
+* Mọi thư, thông báo về một buổi có mã BK.
+* Trang quản trị: biểu đồ đúng mẫu; trên điện thoại dòng phụ đứng dưới tiêu đề.
+* Trang tutor: buổi đang học chưa lên dải đỏ, không đếm, vẫn có nút Meet; banner chỉ nói đã xác nhận hết khi không còn buổi chờ.
+
 ### Test
 
-34/34 hàm thuần, 46/46 kịch bản, 352/352 tích hợp, 97/97 giao diện, 2/2 thử tải.
+34/34 hàm thuần, 46/46 kịch bản, 359/359 tích hợp, 101/101 giao diện, 2/2 thử tải. Test mới của vòng sửa: I440 đến I446 (`test/u_fix.js`), U135, U136, U140, U141; đều đỏ trên code trước khi sửa.
 
 ### Việc của admin (đúng thứ tự, luật 38)
 
 1. Dán `dist/Code.gs` và `dist/Index.html`. `appsscript.json` không đổi.
 2. Lưu.
-3. Chạy menu 1. Menu sao lưu trước, thêm cột và tab AVATARS, bỏ tab REPORT_PAYROLL, đổi hạn 48 thành 72.
+3. Chạy menu 1. Menu sao lưu trước, thêm cột và tab AVATARS, bỏ tab REPORT_PAYROLL, đổi hạn 48 thành 72, hạ mức thông báo "Học viên vắng" xuống Thông tin nếu dòng còn mặc định cũ.
 4. Chạy menu 2.
 5. Triển khai phiên bản web mới.
 6. Sau đó: kiểm `BANK_NAME` ghi đủ "Ngân hàng Tiên Phong TPBank"; thử theo `docs/KIEM_TRA_STAGING_8_2_0.md`.
@@ -72,8 +82,11 @@ Ngoài ra: mục Thông báo cho tutor và học viên.
 * Chưa thử trên Google thật.
 * Link mã BK trong email đã gửi có thể lệch dòng khi dòng bị dời.
 * File lưu trữ, bản sao lưu, file xuất vẫn giữ dữ liệu của user đã xoá.
-* Email marketing thiếu `body_en` gửi tutor cả tiếng Việt.
-* Học viên có buổi sắp tới vào thẳng Lịch của tôi; email tổng hợp không liệt kê lại buổi chờ tutor đã nằm ở việc cần xử lý.
+* Email marketing thiếu `body_en` thì không gửi cho tutor (hộp gửi nói số tutor bị bỏ qua); muốn gửi phải điền `body_en`.
+* Học viên có buổi sắp tới vào thẳng Lịch của tôi.
+* Xoá user: thư gửi tới một địa chỉ cũ mà không đơn đăng ký nào ghi lại thì hệ thống không nhận ra được nên không xoá; đơn cùng tên hay số điện thoại mà không gắn được thì bản xem trước nêu ra để kiểm tay.
+* Học viên báo lỗi tutor sát hạn thì tutor chỉ còn ít giờ để trả lời (hạn không được kéo dài); đang bảo trì thì thư báo tutor chờ mở lại.
+* Học viên huỷ buổi và buổi huỷ vì tutor vẫn ở mức Cần xử lý trong tab Thông báo (không tính là việc đang chờ).
 
 Số câu BACKLOG còn chờ: **110** (mục A 107, mục B 3).
 

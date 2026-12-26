@@ -78,7 +78,7 @@ Admin có quyền không duyệt. Chế tài (nếu có) **theo hợp đồng v�
   * **Vắng học viên / Lỗi kỹ thuật học viên**: tính lương. Cần có bằng chứng cụ thể; hệ thống hỏi xác nhận;
   * **Vắng tutor / Lỗi kỹ thuật tutor**: không lương, học viên được bù.
 * **Hạn 3 ngày (72 giờ)** sau giờ kết thúc. Trang tutor có dải nhắc và banner tới khi xác nhận xong.
-* **Email nhắc** (tiếng Anh): sau 24 giờ và lần cuối trước hạn 24 giờ. Không nhận được email không đổi hạn.
+* **Email nhắc** (tiếng Anh): sau 24 giờ và lần cuối trước hạn 24 giờ. Khi học viên báo bạn vắng hoặc lỗi kỹ thuật ở buổi bạn chưa chọn kết quả, bạn nhận thư ngay và một thư nhắc trước hạn 24 giờ. Không nhận được email không đổi hạn.
 * **Quá hạn không cập nhật: không tính lương** ("Không tính lương vì không cập nhật kết quả buổi học"), ghi ở web và email. Học viên vẫn tính là đã học. Nếu bạn đã dạy, nhắn admin kèm mã buổi để kiểm lại. Đang bảo trì thì hạn được dời.
 * **Học viên báo lỗi hoặc kháng cáo:** học viên có 3 ngày để báo vắng, lỗi kỹ thuật (của tutor hoặc của chính họ) hoặc kháng cáo kết quả bạn ghi. Buổi học viên đã báo mà bạn còn trong hạn thì bạn vẫn trả lời được.
 * **Hai bên nói khác nhau:** buổi **Đang xem xét**, lương buổi đó **tạm giữ**, admin xem bằng chứng của hai bên và quyết định. Bạn nhận email kết quả. Quyết định của admin là kết quả cuối.

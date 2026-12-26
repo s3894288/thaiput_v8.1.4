@@ -304,8 +304,9 @@ function hourlyJob(e) { requireOperator_(e);
     var now = getNow_(), limitMs = cfg_('TUTOR_CANCEL_DECIDE_BEFORE_HOURS') * 3600000, rejected = 0;
     table_('AVAILABILITY').filter(function (a) { return a.status === AVAIL_STATUS.CANCEL_PENDING; }).forEach(function (a) {
       if (slotStart_(a.date, a.slot).getTime() - now.getTime() <= limitMs) {
+        var held = bookingAtSlot_(a.tutor_id, a.date, a.slot);
         decideTutorCancelInLock_(a.avail_id, ADMIN_DECISION.REJECT, 'SYSTEM');
-        notify_('TUTOR_CANCEL_AUTO_REJECTED', { tutor_id: a.tutor_id, entity: 'AVAILABILITY', entity_id: a.avail_id, link: rowLink_('AVAILABILITY', a._row),
+        notify_('TUTOR_CANCEL_AUTO_REJECTED', { tutor_id: a.tutor_id, booking_id: held ? held.booking_id : '', entity: 'AVAILABILITY', entity_id: a.avail_id, link: rowLink_('AVAILABILITY', a._row),
           message: 'Tự từ chối yêu cầu huỷ của ' + a.tutor_id + ' (' + fmtDayVi_(a.date) + ' ' + a.slot + ') vì quá hạn duyệt',
           message_en: 'Auto rejected the cancel request of ' + a.tutor_id + ' (' + fmtDayEn_(a.date) + ' ' + a.slot + ') because the decision deadline passed' });
         rejected++;
@@ -335,6 +336,8 @@ function hourlyJob(e) { requireOperator_(e);
     // đều của lượt trước (đã gửi xong hoặc đã bỏ dấu), không phải việc vừa nhận của lượt này (soát F5).
     var resultMail = 0; try { resultMail = tutorResultMailInLock_(now); } catch (rm) { Logger.log('Nhắc tutor ghi kết quả lỗi: ' + rm.message); mailAdminError_('Nhắc tutor ghi kết quả (hourlyJob)', (rm && rm.stack) || String(rm)); }
     // 8.2.0: xoá lời nhắc đã xong việc (UserNotices.gs) TRƯỚC khi ẩn dòng cũ (RowHide.gs): xoá dòng làm hiện lại hàng phía dưới.
+    // D26: tutor chưa trả lời học viên báo lỗi: thư lúc báo (nếu chưa gửi được) và thư nhắc trước hạn.
+    try { tutorReportMailInLock_(now); } catch (rp) { Logger.log('Thư học viên báo lỗi tutor: ' + rp.message); mailAdminError_('Báo tutor về báo cáo của học viên (hourlyJob)', (rp && rp.stack) || String(rp)); }
     var purged = 0; try { purged = purgeSettledNoticesInLock_(now); } catch (pn) { Logger.log('Xoá lời nhắc cũ lỗi: ' + pn.message); mailAdminError_('Xoá lời nhắc đã xong (hourlyJob)', (pn && pn.stack) || String(pn)); }
     var hidden = 0; try { hidden = hideOldRowsInLock_(now); } catch (hr) { Logger.log('Ẩn dòng cũ lỗi: ' + hr.message); mailAdminError_('Ẩn dòng cũ (hourlyJob)', (hr && hr.stack) || String(hr)); }
     // Chunk 5G: dọn khoá DONE_ cũ hơn 7 ngày (soát R1 L8, R2 T23); dọn lần bỏ dòng dở (purgeRows_ bị cắt).

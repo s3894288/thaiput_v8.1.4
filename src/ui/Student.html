@@ -36,6 +36,7 @@
       if (!r.ok) { root.innerHTML = T.topbar() + '<div class="alert bad">' + T.esc(r.message) + '</div>'; return; }
       st.home = r.data;
       st.hist = { items: r.data.history, more: r.data.historyMore };
+      T.notices.stale();
       T.adoptLang(r.data.profile && r.data.profile.lang);   // ngôn ngữ đã lưu trên máy chủ (chọn ở thiết bị khác)
       if (r.data.slots) { st.days = r.data.slots; st.daysAt = Date.now(); }
       // Có buổi sắp tới thì mở "Lịch của tôi" (mẫu 8.2.0), chưa có thì mở thẳng "Đặt lịch".

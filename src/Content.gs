@@ -176,6 +176,8 @@ var DEFAULT_CONTENT_ = {
   't.banner_next_sub': ['Buổi gần nhất: {when} với {name}. Các buổi đã dạy đều đã xác nhận.', 'Next: {when} with {name}. All taught lessons are confirmed.', 'Dòng trên banner tutor', 'Không còn buổi chờ, có buổi sắp tới'],
   't.banner_none': ['Chưa có buổi sắp tới', 'No upcoming lessons', 'Tiêu đề banner tutor', 'Không còn buổi chờ, chưa có buổi'],
   't.banner_none_sub': ['Mở thêm giờ rảnh để học viên đặt lịch. Các buổi đã dạy đều đã xác nhận.', 'Open more hours so students can book. All taught lessons are confirmed.', 'Dòng trên banner tutor', 'Không còn buổi chờ, chưa có buổi'],
+  't.banner_next_sub_open': ['Buổi gần nhất: {when} với {name}.', 'Next: {when} with {name}.', 'Dòng trên banner tutor', 'Có buổi sắp tới, còn buổi đang học hoặc đang chờ trả lời'],
+  't.banner_none_sub_open': ['Mở thêm giờ rảnh để học viên đặt lịch.', 'Open more hours so students can book.', 'Dòng trên banner tutor', 'Chưa có buổi sắp tới, còn buổi đang học hoặc đang chờ trả lời'],
   't.banner_week': ['Lịch cả tuần', 'Whole week', 'Nút banner, đầu mục Sắp tới', 'Cổng tutor'],
   't.banner_open': ['Mở giờ rảnh', 'Open hours', 'Nút banner tutor', 'Chưa có buổi sắp tới'],
   't.copy_short': ['Chép tiếp', 'Copy on', 'Nút ngắn dưới mỗi ngày ở tab Giờ rảnh (tên đầy đủ ở t.copy_day)', 'Tuần còn sửa được'],

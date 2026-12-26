@@ -189,6 +189,7 @@ function reportLessonFor_(studentId, bookingId, kind, confirm, actor, opts) {
     if (!o.ok) return { ok: false, reason: o.reason };
     var from = b.status, appeal = kind === STUDENT_REPORT.APPEAL;
     writeOutcomeInLock_(b, o.patch, actor);
+    try { tutorReportMailInLock_(getNow_()); } catch (e) { Logger.log('Thư báo tutor lỗi (hourlyJob gửi lại): ' + e.message); }
     logActivity_(actor, appeal ? 'STUDENT_APPEAL' : 'STUDENT_REPORT', 'BOOKING', bookingId, { report: kind, from: from, session: opts && opts.session });
     // Một thao tác một thông báo: kháng cáo và báo ngược với tutor mở tranh chấp; còn lại chỉ là báo cáo.
     if (o.patch.dispute === DISPUTE.OPEN) disputeOpened_(b, actor, appeal ? 'STUDENT_APPEAL' : 'DISPUTE_OPENED');
@@ -338,6 +339,37 @@ function tutorResultMailInLock_(now) {
   return n;
 }
 
+/**
+ * D26: học viên báo lỗi phía tutor ở buổi tutor chưa chọn kết quả: thư cho tutor ngay lúc báo, và một thư nhắc khi còn không quá
+ * RESULT_LAST_CALL_HOURS tới hạn mà chưa trả lời (báo sát hạn thì một thư). Hạn là đúng hạn trang tutor hiện (resultDueMs_). Gọi trong
+ * withLock_ (lúc học viên báo và mỗi giờ): đánh dấu report_mail_at, report_mail2_at, gửi sau khoá, gửi hỏng thì bỏ dấu để giờ sau gửi lại.
+ */
+function tutorReportMailInLock_(now) {
+  var t = table_('BOOKINGS'), tpl = emailTemplate_('TUTOR_STUDENT_REPORT');
+  if (!('report_mail_at' in t.colIndex) || maintMode_() !== 'OFF' || !tpl || !tpl.active) return 0;
+  var hours = outcomeHours_(), soon = Number(cfg_('RESULT_LAST_CALL_HOURS')) * 3600000, pay = cfgList_('PAYROLL_STATUSES'), jobs = [];
+  t.filter(function (b) { return b.student_report === STUDENT_REPORT.TUTOR_FAULT && !b.tutor_claim && !b.report_mail2_at && b.date instanceof Date; }).forEach(function (b) {
+    var due = resultDueMs_(b, hours), left = due - now.getTime();
+    if (left <= 0 || !awaitsTutorAnswer_(b, adminResult_(b)) || payUnits_(b, pay)) return;
+    var sent = b.report_mail_at || '', last = soon > 0 && left <= soon;
+    if (sent && !last) return;
+    var tutor = userById_(b.tutor_id);
+    if (!tutor || tutor.status === USER_STATUS.DISABLED || !tutor.email) return;
+    t.update(b, last ? { report_mail_at: sent || now, report_mail2_at: now } : { report_mail_at: now });
+    jobs.push({ booking: b, tutor: tutor, student: userName_(b.student_id), due: new Date(due), sent: sent });
+  });
+  if (jobs.length) afterLock_(function () {
+    var failed = jobs.filter(function (j) {
+      try { return !mailTutorReport_(j.tutor, j.booking, j.student, j.due, !!j.sent); } catch (e) { afterLockError_(e); return true; }
+    });
+    if (failed.length) deferWrite_(function () {
+      var tb = table_('BOOKINGS');
+      failed.forEach(function (j) { var r = tb.byId(j.booking.booking_id); if (r) tb.update(r, { report_mail_at: j.sent, report_mail2_at: '' }); });
+    });
+  });
+  return jobs.length;
+}
+
 /** Hạn xác nhận của một buổi chưa có kết quả: { overdue, expireAt } để trang tutor, admin hiện (chunk 5J). */
 function resultDeadlineInfo_(b, now) {
   var hours = outcomeHours_();
@@ -401,18 +433,18 @@ function tutorHistory_(tutorId, offset) {
   }), offset, now, 'HISTORY_PAGE_TUTOR');
   return { more: page.more, items: page.rows.map(function (b) {
     var s = userById_(b.student_id) || {};
-    var item = Object.assign({ bookingId: b.booking_id, date: dateKey_(b.date), slot: b.slot, status: b.status, student: s.name || '' }, lessonExtras_(b, now, true, s));
+    var item = Object.assign({ bookingId: b.booking_id, date: dateKey_(b.date), slot: b.slot, status: b.status, student: s.name || '', ended: slotEnd_(b.date, b.slot) <= now }, lessonExtras_(b, now, true, s));
     item.canChoose = item.dueAt !== '' && !pendingCancel_(b);
     return item;
   }) };
 }
 /**
- * Khung nhắc đầu trang tutor: mọi buổi chưa xác nhận. urgent: còn không quá RESULT_LAST_CALL_HOURS giờ. Buổi học viên tự báo (STUDENT_FAULT)
+ * Khung nhắc đầu trang tutor: mọi buổi ĐÃ KẾT THÚC chưa xác nhận (D27). urgent: còn không quá RESULT_LAST_CALL_HOURS giờ. Buổi học viên tự báo (STUDENT_FAULT)
  * đã ghi và đã có lương nên không nhắc (vẫn trả lời được ở toConfirm); học viên báo lỗi tutor thì còn nhắc tới khi trả lời hoặc hết hạn.
  */
 function tutorBanners_(toConfirm, now) {
   var soon = Number(cfg_('RESULT_LAST_CALL_HOURS')) * 3600000, hours = outcomeHours_(), t = table_('BOOKINGS');
-  return toConfirm.filter(function (x) { return x.studentReport !== STUDENT_REPORT.STUDENT_FAULT; }).map(function (x) {
+  return toConfirm.filter(function (x) { return x.ended && x.studentReport !== STUDENT_REPORT.STUDENT_FAULT; }).map(function (x) {
     var left = resultDueMs_(t.byId(x.bookingId), hours) - now.getTime();
     return { kind: 'RESULT_DUE', bookingId: x.bookingId, date: x.date, slot: x.slot, student: x.student.name, dueAt: x.dueAt, urgent: left <= soon };
   });

@@ -162,6 +162,37 @@ module.exports = (t, helpers) => {
     p.clean();
   });
 
+  t('U135', 'Soát F6: cột biểu đồ không mang viền, nền của thanh tiến độ chung; trên điện thoại dòng phụ đứng dưới tiêu đề trang', async () => {
+    const p = await openAdmin(mk());
+    const css = [...p.win.document.querySelectorAll('style')].map(x => x.textContent).join('\n');
+    const rule = (css.match(/\.admin \.col \.bar \{[^}]*\}/) || [''])[0];
+    ['border: 0', 'background: none', 'overflow: visible'].forEach(x => assert.ok(rule.indexOf(x) !== -1, x + ' · ' + rule));
+    const head = p.$('#tab-body .greet');
+    assert.ok(head && head.firstElementChild.tagName === 'H2' && head.lastElementChild.classList.contains('psub'), head && head.innerHTML);
+    p.clean();
+  });
+
+  t('U136', 'Soát F1 (trang quản trị): ghi kết quả buổi từ một lời nhắc ở tab Thông báo thì quay lại lời nhắc đã mất, không cần tải lại', async () => {
+    const c = mk('2026-10-12 10:00');
+    c.onlyOpen('2026-10-13', '19:00', ['T001']);
+    const [x] = c.book('S003', [['2026-10-13', '19:00']]).map(v => v.bookingId);
+    c.at('2026-10-14 20:00'); c.api.hourlyJob();
+    const note = c.rows('NOTIFICATIONS').find(n => n.event === 'RESULT_OVERDUE').notif_id;
+    const p = await openAdmin(c, true);
+    p.click('.tab[data-tab="feed"]'); await p.flush(80);
+    assert.ok(p.$('[data-notif="' + note + '"]'), 'có lời nhắc');
+    const press = async (re) => { const b = p.$$('.sheet button').find(v => re.test(v.textContent)); assert.ok(b, re + ' · ' + p.$$('.sheet button').map(v => v.textContent)); p.sheetBtn(b.textContent.trim()); await p.flush(80); };
+    p.click('[data-notif="' + note + '"] .nopen'); await p.flush();
+    await press(new RegExp(x));
+    await press(/^Xử lý/);
+    await press(/^Hoàn thành/);
+    await press(/^Xác nhận/);
+    assert.strictEqual(c.row('BOOKINGS', x).status, 'COMPLETED');
+    await press(/^Đóng/);
+    assert.ok(p.$('.feed') && !p.$('[data-notif="' + note + '"]'), 'lời nhắc đã mất: ' + p.text('#tab-body'));
+    p.clean();
+  });
+
   t('U133', 'Tab Báo cáo: xuất dữ liệu thô tháng đang chọn, hiện liên kết file; không còn REPORT_PAYROLL', async () => {
     const c = mk('2026-10-14 20:10'), p = await openAdmin(c, true);
     p.click('.tab[data-tab="report"]'); await p.flush(80);

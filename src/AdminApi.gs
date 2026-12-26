@@ -220,7 +220,7 @@ function apiAdminPeople(token) {
         tutors.push({ id: u.user_id, name: u.name, email: u.email, status: u.status, avatarAt: avatarAt_(u),
           upcoming: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) > now; }).length,
           weekLessons: mine.filter(function (b) { return b.date >= mon && b.date <= sun && isConsuming_(b.status); }).length,
-          toConfirm: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now; }).length,
+          toConfirm: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) <= now; }).length,
           openNextWeek: avail.filter(function (a) { return a.tutor_id === u.user_id && a.status === AVAIL_STATUS.OPEN && a.date >= nextMon && a.date <= nextSun; }).length,
           unread: unreadBy[u.user_id] || 0 });
       } else if (u.role === 'STUDENT') {

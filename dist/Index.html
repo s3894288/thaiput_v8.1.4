@@ -1157,25 +1157,39 @@ if (rm) rm.onclick = function () { T.confirm({ title: T.t('a.avatar_remove_q') }
 };
 var NICON = { calendar: 'cal', cancel: 'xc', swap: 'refresh', check: 'okc', alert: 'flag', package: 'gift' };
 var N = T.notices = {};
-function reset() { N.tok = ''; N.items = []; N.unread = 0; N.more = false; N.loaded = false; N.busy = false; N.filter = 'all'; }
+function reset() { N.tok = ''; N.items = []; N.unread = 0; N.more = false; N.loaded = false; N.busy = false; N.gen = 0; N.filter = 'all'; }
 reset();
 T.sessionEnd.push(reset);
+N.stale = function () { N.loaded = false; N.gen++; };
+N.settle = function (open) {
+N.items = N.items.filter(function (n) {
+var keep = n.action !== 'CONFIRM_RESULT' || !!open[n.bookingId];
+if (!keep && n.unread) N.unread = Math.max(0, N.unread - 1);
+return keep;
+});
+};
 N.sync = function (root, go) {
 N.go = go; N.root = root;
 var tok = T.token();
 if (N.tok !== tok) { reset(); N.tok = tok; }
 paint();
 if (N.loaded || N.busy || !tok) return;
+fetchFirst(tok);
+};
+function fetchFirst(tok) {
 N.busy = true;
+var gen = N.gen;
 setTimeout(function () {
 T.api('apiMyNotices', tok, 0).then(function (r) {
 N.busy = false;
-if (N.tok !== tok || !r || !r.ok || !r.data || !r.data.items) return;
+if (N.tok !== tok) return;
+if (gen !== N.gen) return fetchFirst(tok);   // dữ liệu đổi trong lúc chờ: bản này đã cũ
+if (!r || !r.ok || !r.data || !r.data.items) return;
 N.items = r.data.items; N.unread = r.data.unread || 0; N.more = !!r.data.more; N.loaded = true;
 paint();
 }, function () { N.busy = false; });
 }, 0);
-};
+}
 function when(ms) {
 var d = new Date(ms), now = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
 var day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
@@ -1514,6 +1528,7 @@ T.authed('apiStudentHome', { slots: true }).then(function (r) {
 if (!r.ok) { root.innerHTML = T.topbar() + '<div class="alert bad">' + T.esc(r.message) + '</div>'; return; }
 st.home = r.data;
 st.hist = { items: r.data.history, more: r.data.historyMore };
+T.notices.stale();
 T.adoptLang(r.data.profile && r.data.profile.lang);   // ngôn ngữ đã lưu trên máy chủ (chọn ở thiết bị khác)
 if (r.data.slots) { st.days = r.data.slots; st.daysAt = Date.now(); }
 if (!st.tab) st.tab = r.data.upcoming.length ? 'lessons' : 'book';
@@ -1861,7 +1876,7 @@ prefetchAvail();
 },
 relabel: function (root) { if (st.home) frame(root, true); else T.views.tutor.render(root, {}); }
 };
-function adopt(data) { st.home = data; st.hist = { items: data.history, more: data.historyMore }; }
+function adopt(data) { st.home = data; st.hist = { items: data.history, more: data.historyMore }; T.notices.stale(); }
 function levelLabel(v) {
 var vi = T.t('h.levels', null, 'vi').split('|').map(function (x) { return x.trim(); }), i = vi.indexOf(String(v).trim());
 var cur = T.t('h.levels').split('|'); return i !== -1 && cur[i] ? cur[i].trim() : v;
@@ -1895,11 +1910,12 @@ if (el) document.body.style.setProperty('--ticker', (el.offsetHeight || 48) + 'p
 }
 window.addEventListener('resize', fitTicker);
 function go(root, tab) { st.tab = tab; st.dirty = {}; st.pick = {}; st.open = {}; frame(root); window.scrollTo(0, 0); }
+function ended(list) { return list.filter(function (l) { return l.ended; }); }
 function frame(root, keep) {
-var h = st.home, n = h.schedule.toConfirm.length, me = h.profile, tab = st.tab, wait = waiting();
+var h = st.home, n = ended(h.schedule.toConfirm).length, me = h.profile, tab = st.tab, wait = waiting();
 var label = function (id) { return T.t(TABS.filter(function (x) { return x[0] === id; })[0][2]); };
 var title = tab === 'schedule' ? T.t('a.hi', { name: me.name }) : tab === 'history' ? T.t('t.hist_title') : label(tab);
-var sub = tab === 'schedule' ? P.today(h.now) : tab === 'history' ? T.t('t.hist_sub', { n: st.hist.items.length, w: st.hist.items.filter(function (x) { return x.canChoose; }).length }) : '';
+var sub = tab === 'schedule' ? P.today(h.now) : tab === 'history' ? T.t('t.hist_sub', { n: st.hist.items.length, w: ended(st.hist.items).filter(function (x) { return x.canChoose; }).length }) : '';
 document.body.classList.toggle('has-ticker', !!wait.length);
 root.innerHTML = ticker(wait) + T.topbar(P.topRight(me, T.t('a.role_tutor')), title, sub) +
 '<main class="stack-lg">' + T.greet(title, sub) + '<div class="stack-lg" id="tab-body"></div>' + (tab === 'schedule' ? P.help(h.contact) : '') + '</main>' +
@@ -1919,19 +1935,22 @@ else if (tab === 'notices') body.innerHTML = '<div data-nlist class="stack"></di
 else drawConfirm(body);
 T.$$('[data-go]', root).forEach(function (b) { b.onclick = function () { go(root, b.getAttribute('data-go')); }; });
 bindResults(root);
+var open = {}; h.schedule.toConfirm.forEach(function (l) { open[l.bookingId] = true; });
+T.notices.settle(open);
 T.notices.sync(root, function (action) { go(root, action === 'notices' ? 'notices' : 'confirm'); });
 }
 function banner(wait) {
 var h = st.home, up = h.schedule.upcoming, state, eyebrow, icon, title, text, btn;
+var more = h.schedule.toConfirm.length ? '_open' : '';
 if (wait.length) {
 state = 'wait'; icon = 'alarm'; eyebrow = 't.need_now'; title = T.t('t.banner_wait', { n: wait.length });
 text = T.t('t.banner_wait_sub', { time: wait[0].dueAt ? P.span(P.stamp(wait[0].dueAt) - P.stamp(h.now)) : '' });
 btn = ['confirm', 't.banner_go'];
 } else if (up.length) {
 state = 'next'; icon = 'cal'; eyebrow = 't.banner_next_eyebrow'; title = T.t('t.banner_next', { n: up.length });
-text = T.t('t.banner_next_sub', { when: lessonWhen(up[0]), name: who(up[0]).name }); btn = ['avail', 't.banner_week'];
+text = T.t('t.banner_next_sub' + more, { when: lessonWhen(up[0]), name: who(up[0]).name }); btn = ['avail', 't.banner_week'];
 } else {
-state = 'none'; icon = 'cal'; eyebrow = 't.banner_next_eyebrow'; title = T.t('t.banner_none'); text = T.t('t.banner_none_sub'); btn = ['avail', 't.banner_open'];
+state = 'none'; icon = 'cal'; eyebrow = 't.banner_next_eyebrow'; title = T.t('t.banner_none'); text = T.t('t.banner_none_sub' + more); btn = ['avail', 't.banner_open'];
 }
 return '<section class="banner comic yellow" id="banner" data-state="' + state + '"><div class="head"><div class="eyebrow">' + T.icon(icon, 'ic-sm') + T.t(eyebrow) + '</div><h2>' + title + '</h2></div><p>' + T.esc(text) + '</p>' +
 '<img class="art" src="' + T.img.tutor + '" alt="" width="320" height="203"><button type="button" class="btn btn-dark btn-lg" data-go="' + btn[0] + '">' + T.t(btn[1]) + T.icon('arrow') + '</button></section>';
@@ -1961,7 +1980,7 @@ list.map(function (l) { var w = who(l); return '<div class="item">' + T.dateBloc
 function drawSchedule(body, wait) {
 var up = st.home.schedule.upcoming, todo = st.home.schedule.toConfirm;
 body.innerHTML = banner(wait) + '<div class="sched">' +
-(todo.length ? '<section class="c-wait"><div class="sec-head"><h2>' + T.t('t.tab_confirm') + ' <span class="count">' + todo.length + '</span></h2></div><div class="stack">' +
+(todo.length ? '<section class="c-wait"><div class="sec-head"><h2>' + T.t('t.tab_confirm') + (ended(todo).length ? ' <span class="count">' + ended(todo).length + '</span>' : '') + '</h2></div><div class="stack">' +
 todo.map(function (l, i) { return pendingCard(l, i === 0 && !T.wide()); }).join('') + '</div></section>' : '') +
 '<section class="c-up stack"><div class="sec-head big"><h2>' + T.t('t.upcoming') + (up.length ? ' <span class="count">' + up.length + '</span>' : '') + '</h2><button type="button" class="btn btn-text btn-sm" data-go="avail">' + T.t('t.banner_week') + T.icon('right', 'ic-sm') + '</button></div>' +
 (up.length ? nextBlock(up[0]) + (up.length > 1 ? '<div class="card flush list">' + up.slice(1).map(upRow).join('') + '</div>' : '') : '<div class="card">' + T.empty(T.t('t.upcoming_empty'), 'cal') + '</div>') +
@@ -1990,12 +2009,13 @@ return '<div class="alert due-note ' + (isUrgent(l) ? 'bad' : 'warn') + '">' + T
 }
 function pendingCard(l, expanded) {
 var w = who(l), open = l.bookingId in st.open ? st.open[l.bookingId] : expanded;
+var live = l.ended ? '' : '<div class="row">' + T.pill('yellow', T.t('a.live'), 'video') + '</div>' + meetBtn(l, 'btn-primary btn-block');
 var action = l.pendingCancel ? '<div class="alert warn">' + T.t('t.pending_cancel_note') + '</div>'
 : open ? choices(l, st.pick[l.bookingId]) + '<button type="button" class="btn btn-dark btn-block" data-send="' + T.esc(l.bookingId) + '"' + (st.sending ? ' disabled' : '') + '>' + T.icon('check') + T.t('a.confirm') + '</button>'
 : '<button type="button" class="btn ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + ' btn-block" data-open="' + T.esc(l.bookingId) + '">' + T.t('t.choose') + T.icon('down') + '</button>';
 return '<article class="card pending' + (isUrgent(l) && !l.pendingCancel ? ' is-urgent' : '') + '" data-card="' + T.esc(l.bookingId) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
 '<div class="grow"><div class="les-head">' + T.avatar(w, 'sm') + '<b>' + T.esc(w.name) + '</b></div><small>' + [levelLine(l.student), T.code(l.bookingId)].filter(String).join(' · ') + '</small>' + duePill(l) + '</div></div>' +
-studentNote(l) + studentFlag(l) + dueNote(l) + action + '</article>';
+live + studentNote(l) + studentFlag(l) + dueNote(l) + action + '</article>';
 }
 function drawConfirm(body) {
 var list = st.home.schedule.toConfirm;
@@ -2341,7 +2361,7 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 .admin .chart.d14 { overflow-x: auto; grid-auto-columns: minmax(44px, 1fr); }
 .admin .col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 8px 0; border: 2px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink); cursor: pointer; font-family: var(--font); }
 .admin .col.today { background: var(--yellow-100); border-color: var(--ink); }
-.admin .col .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; width: 100%; height: 200px; }
+.admin .col .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; width: 100%; height: 200px; border: 0; border-radius: 0; background: none; overflow: visible; }   /* bỏ kiểu thanh tiến độ .bar chung */
 .admin .col .n { font-size: 14px; font-weight: 800; }
 .admin .col .bar i { width: min(34px, 80%); flex: 0 1 auto; min-height: 6px; border: 1.5px solid var(--ink); border-radius: 6px; }
 .admin .col .x { font-size: 11.5px; font-weight: 700; line-height: 1.3; text-align: center; color: var(--muted); }
@@ -2626,7 +2646,7 @@ if (st.tab === 'tutors' || st.tab === 'students') return st.people ? L('people_s
 return '';
 }
 function setSub(root) { var v = subText(); T.$$('.topbar .title small, #tab-body .psub', root).forEach(function (el) { el.textContent = v; }); }
-function headHtml() { return '<div class="greet"><small class="psub">' + T.esc(subText()) + '</small><h2 class="pt">' + T.esc(L(TITLES[st.tab])) + '</h2></div>'; }
+function headHtml() { return '<div class="greet"><h2 class="pt">' + T.esc(L(TITLES[st.tab])) + '</h2><small class="psub">' + T.esc(subText()) + '</small></div>'; }
 function shortTabs(root) {
 [['feed', L('tab_feed'), L('tab_feed_short')], ['log', L('tab_log'), L('tab_log_short')]].forEach(function (k) {
 var el = T.$('.tab[data-tab="' + k[0] + '"] > span', root), s = k[1], x = k[2];
@@ -2893,6 +2913,8 @@ T.toast(L('act_busy', { id: info.id }));
 var done = function () { st.acting = false; T.$$('[data-act]', root).forEach(function (b) { b.disabled = false; }); };
 T.authed('apiAdminAct', info.kind, info.id, c.key, tutor, info.state, note).then(function (r) {
 done();
+st.feed = null;
+if (st.tab === 'feed' && !st.view) drawFeed(T.$('#tab-body', root), root);
 if (!r.ok && r.reason === 'NEED_CONFIRM') {
 T.sheet('<h2>' + T.esc(L('confirm_again')) + '</h2>' + actionHead(info) + '<p class="alert warn">' + T.esc(T.m(r) || r.message) + '</p>',
 [{ label: L('confirm_change_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]).then(function (yes) { if (yes) runAction(root, info, c, tutor, note, after); else if (after) after(); });

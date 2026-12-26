@@ -27,7 +27,7 @@
     /** Đổi ngôn ngữ: vẽ lại bằng dữ liệu đã có, giữ giờ rảnh chưa lưu và kết quả đang chọn. */
     relabel: function (root) { if (st.home) frame(root, true); else T.views.tutor.render(root, {}); }
   };
-  function adopt(data) { st.home = data; st.hist = { items: data.history, more: data.historyMore }; }
+  function adopt(data) { st.home = data; st.hist = { items: data.history, more: data.historyMore }; T.notices.stale(); }
 
   /** Trình độ lưu tiếng Việt trong Sheets (h.levels bản vi): hiện bản cùng vị trí theo ngôn ngữ đang chọn; giá trị lạ hiện nguyên văn. */
   function levelLabel(v) {
@@ -72,11 +72,14 @@
 
   function go(root, tab) { st.tab = tab; st.dirty = {}; st.pick = {}; st.open = {}; frame(root); window.scrollTo(0, 0); }
 
+  /** D27: số đếm (tab, đầu mục, lịch sử) chỉ tính buổi đã kết thúc. */
+  function ended(list) { return list.filter(function (l) { return l.ended; }); }
+
   function frame(root, keep) {
-    var h = st.home, n = h.schedule.toConfirm.length, me = h.profile, tab = st.tab, wait = waiting();
+    var h = st.home, n = ended(h.schedule.toConfirm).length, me = h.profile, tab = st.tab, wait = waiting();
     var label = function (id) { return T.t(TABS.filter(function (x) { return x[0] === id; })[0][2]); };
     var title = tab === 'schedule' ? T.t('a.hi', { name: me.name }) : tab === 'history' ? T.t('t.hist_title') : label(tab);
-    var sub = tab === 'schedule' ? P.today(h.now) : tab === 'history' ? T.t('t.hist_sub', { n: st.hist.items.length, w: st.hist.items.filter(function (x) { return x.canChoose; }).length }) : '';
+    var sub = tab === 'schedule' ? P.today(h.now) : tab === 'history' ? T.t('t.hist_sub', { n: st.hist.items.length, w: ended(st.hist.items).filter(function (x) { return x.canChoose; }).length }) : '';
     document.body.classList.toggle('has-ticker', !!wait.length);
     root.innerHTML = ticker(wait) + T.topbar(P.topRight(me, T.t('a.role_tutor')), title, sub) +
       '<main class="stack-lg">' + T.greet(title, sub) + '<div class="stack-lg" id="tab-body"></div>' + (tab === 'schedule' ? P.help(h.contact) : '') + '</main>' +
@@ -96,21 +99,25 @@
     else drawConfirm(body);
     T.$$('[data-go]', root).forEach(function (b) { b.onclick = function () { go(root, b.getAttribute('data-go')); }; });
     bindResults(root);
+    var open = {}; h.schedule.toConfirm.forEach(function (l) { open[l.bookingId] = true; });
+    T.notices.settle(open);
     T.notices.sync(root, function (action) { go(root, action === 'notices' ? 'notices' : 'confirm'); });
   }
 
   // ── Lịch dạy ──
   function banner(wait) {
     var h = st.home, up = h.schedule.upcoming, state, eyebrow, icon, title, text, btn;
+    // Câu "đã xác nhận hết" chỉ nói khi không còn buổi nào chờ tutor trả lời (buổi đang học, học viên tự báo, đang xin huỷ).
+    var more = h.schedule.toConfirm.length ? '_open' : '';
     if (wait.length) {
       state = 'wait'; icon = 'alarm'; eyebrow = 't.need_now'; title = T.t('t.banner_wait', { n: wait.length });
       text = T.t('t.banner_wait_sub', { time: wait[0].dueAt ? P.span(P.stamp(wait[0].dueAt) - P.stamp(h.now)) : '' });
       btn = ['confirm', 't.banner_go'];
     } else if (up.length) {
       state = 'next'; icon = 'cal'; eyebrow = 't.banner_next_eyebrow'; title = T.t('t.banner_next', { n: up.length });
-      text = T.t('t.banner_next_sub', { when: lessonWhen(up[0]), name: who(up[0]).name }); btn = ['avail', 't.banner_week'];
+      text = T.t('t.banner_next_sub' + more, { when: lessonWhen(up[0]), name: who(up[0]).name }); btn = ['avail', 't.banner_week'];
     } else {
-      state = 'none'; icon = 'cal'; eyebrow = 't.banner_next_eyebrow'; title = T.t('t.banner_none'); text = T.t('t.banner_none_sub'); btn = ['avail', 't.banner_open'];
+      state = 'none'; icon = 'cal'; eyebrow = 't.banner_next_eyebrow'; title = T.t('t.banner_none'); text = T.t('t.banner_none_sub' + more); btn = ['avail', 't.banner_open'];
     }
     return '<section class="banner comic yellow" id="banner" data-state="' + state + '"><div class="head"><div class="eyebrow">' + T.icon(icon, 'ic-sm') + T.t(eyebrow) + '</div><h2>' + title + '</h2></div><p>' + T.esc(text) + '</p>' +
       '<img class="art" src="' + T.img.tutor + '" alt="" width="320" height="203"><button type="button" class="btn btn-dark btn-lg" data-go="' + btn[0] + '">' + T.t(btn[1]) + T.icon('arrow') + '</button></section>';
@@ -141,7 +148,7 @@
   function drawSchedule(body, wait) {
     var up = st.home.schedule.upcoming, todo = st.home.schedule.toConfirm;
     body.innerHTML = banner(wait) + '<div class="sched">' +
-      (todo.length ? '<section class="c-wait"><div class="sec-head"><h2>' + T.t('t.tab_confirm') + ' <span class="count">' + todo.length + '</span></h2></div><div class="stack">' +
+      (todo.length ? '<section class="c-wait"><div class="sec-head"><h2>' + T.t('t.tab_confirm') + (ended(todo).length ? ' <span class="count">' + ended(todo).length + '</span>' : '') + '</h2></div><div class="stack">' +
         todo.map(function (l, i) { return pendingCard(l, i === 0 && !T.wide()); }).join('') + '</div></section>' : '') +
       '<section class="c-up stack"><div class="sec-head big"><h2>' + T.t('t.upcoming') + (up.length ? ' <span class="count">' + up.length + '</span>' : '') + '</h2><button type="button" class="btn btn-text btn-sm" data-go="avail">' + T.t('t.banner_week') + T.icon('right', 'ic-sm') + '</button></div>' +
       (up.length ? nextBlock(up[0]) + (up.length > 1 ? '<div class="card flush list">' + up.slice(1).map(upRow).join('') + '</div>' : '') : '<div class="card">' + T.empty(T.t('t.upcoming_empty'), 'cal') + '</div>') +
@@ -173,12 +180,14 @@
   }
   function pendingCard(l, expanded) {
     var w = who(l), open = l.bookingId in st.open ? st.open[l.bookingId] : expanded;
+    // D27: buổi đang học vẫn có nút mở Meet ngay trên dòng.
+    var live = l.ended ? '' : '<div class="row">' + T.pill('yellow', T.t('a.live'), 'video') + '</div>' + meetBtn(l, 'btn-primary btn-block');
     var action = l.pendingCancel ? '<div class="alert warn">' + T.t('t.pending_cancel_note') + '</div>'
       : open ? choices(l, st.pick[l.bookingId]) + '<button type="button" class="btn btn-dark btn-block" data-send="' + T.esc(l.bookingId) + '"' + (st.sending ? ' disabled' : '') + '>' + T.icon('check') + T.t('a.confirm') + '</button>'
         : '<button type="button" class="btn ' + (isUrgent(l) ? 'btn-dark' : 'btn-line') + ' btn-block" data-open="' + T.esc(l.bookingId) + '">' + T.t('t.choose') + T.icon('down') + '</button>';
     return '<article class="card pending' + (isUrgent(l) && !l.pendingCancel ? ' is-urgent' : '') + '" data-card="' + T.esc(l.bookingId) + '"><div class="pend-head">' + T.dateBlock(l.date, l.slot, isUrgent(l) ? 'urgent' : 'past') +
       '<div class="grow"><div class="les-head">' + T.avatar(w, 'sm') + '<b>' + T.esc(w.name) + '</b></div><small>' + [levelLine(l.student), T.code(l.bookingId)].filter(String).join(' · ') + '</small>' + duePill(l) + '</div></div>' +
-      studentNote(l) + studentFlag(l) + dueNote(l) + action + '</article>';
+      live + studentNote(l) + studentFlag(l) + dueNote(l) + action + '</article>';
   }
   function drawConfirm(body) {
     var list = st.home.schedule.toConfirm;

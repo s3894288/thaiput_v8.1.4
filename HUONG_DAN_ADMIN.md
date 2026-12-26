@@ -447,6 +447,8 @@ Dùng khi muốn **xoá hẳn** một người và mọi dữ liệu của ngư�
 
 Xoá gì: tài khoản, phiên đăng nhập, ảnh đại diện, giờ rảnh, buổi học, khoản thu, gói, đơn đăng ký, thông báo, email, nhật ký của người đó. Ảnh chuyển khoản vào thùng rác Drive. Sự kiện lịch sắp tới bị gỡ, **không gửi thư**.
 
+Người đã đổi email vẫn được xoá cả đơn và thư dưới địa chỉ cũ. Đọc kỹ mục **CHƯA GẮN ĐƯỢC** ở bản xem trước (nếu có): đó là đơn hay thư hệ thống không dám xoá, bạn kiểm tay.
+
 Cảnh báo:
 
 * **Không hoàn tác trên Sheets.** Hệ thống sao lưu trước; sao lưu hỏng thì không xoá gì.
@@ -512,7 +514,7 @@ Kết quả là một file Sheets riêng trong thư mục Export, gồm bốn ta
 | **Email tổng hợp trưa** | Khoảng 12:00, gồm việc từ sau 21:00 hôm trước |
 | **Email tổng hợp tối** | Khoảng 21:00, gồm việc từ sau 12:00 |
 
-Email tổng hợp chỉ gửi khi có việc quan trọng. Tiêu đề nói số việc đáng chú ý nhất. Đọc phần **Việc cần xử lý** trước, mỗi sự kiện một dòng, mã BK bấm được, cuối thư có nút mở trang quản trị. Làm xong thì bấm **Đã đọc hết** trên trang quản trị để email lần sau gọn lại.
+Email tổng hợp chỉ gửi khi có việc quan trọng. Số việc ở tiêu đề bằng đúng số "Việc đang chờ" trên trang quản trị. Đọc phần **Việc cần xử lý** trước, rồi **Thông báo chưa đọc** (không tính là việc). Mỗi sự kiện một dòng, mã BK bấm được, cuối thư có nút mở trang quản trị. Làm xong thì bấm **Đã đọc hết** trên trang quản trị để email lần sau gọn lại.
 
 Mọi email này chỉ tới địa chỉ ở ô `ADMIN_EMAIL` của CONFIG. Thư cho admin **chỉ tiếng Việt**. Thư cho tutor **chỉ tiếng Anh**. Thư cho học viên có cả hai thứ tiếng. Tiêu đề quá dài tự được cắt còn 200 ký tự.
 

@@ -1018,8 +1018,10 @@
   "t.banner_next": "c19cf9c05d",
   "t.banner_next_eyebrow": "0e728d0caa",
   "t.banner_next_sub": "0691e945f3",
+  "t.banner_next_sub_open": "6471e2e8f0",
   "t.banner_none": "2cd530119f",
   "t.banner_none_sub": "a7623fd5b0",
+  "t.banner_none_sub_open": "4469f61b61",
   "t.banner_open": "0fca43d21a",
   "t.banner_wait": "0e212fd141",
   "t.banner_wait_sub": "a4e51993e4",
@@ -1192,6 +1194,7 @@
   "TUTOR_RESULT_EXPIRED": "a3f899fa47",
   "TUTOR_RESULT_LAST": "1243165c4a",
   "TUTOR_SLOTS_CHANGED": "05d5e0309e",
+  "TUTOR_STUDENT_REPORT": "f8df28d8e9",
   "WELCOME": "61dd76fbfb"
  },
  "notify": {
@@ -1232,7 +1235,7 @@
   "RESULT_COMPLETED": "9c2772e16f",
   "RESULT_NOT_COMPLETED": "ac31420f47",
   "RESULT_OVERDUE": "00a0b8a5d6",
-  "RESULT_STUDENT_ABSENT": "6c6ddc16b6",
+  "RESULT_STUDENT_ABSENT": "b09f0501b3",
   "RESULT_TECH_ISSUE": "4851abc4ca",
   "RESULT_TUTOR_ABSENT": "a5333f98d5",
   "SHEET_REMOVED": "aa33b893b4",
@@ -1329,7 +1332,9 @@
    "tutor_claim",
    "dispute",
    "auto_reason",
-   "result_mail2_at"
+   "result_mail2_at",
+   "report_mail_at",
+   "report_mail2_at"
   ],
   "CONFIG": [
    "key",

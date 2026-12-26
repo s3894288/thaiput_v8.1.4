@@ -112,9 +112,19 @@
   // ── Thông báo ──
   var NICON = { calendar: 'cal', cancel: 'xc', swap: 'refresh', check: 'okc', alert: 'flag', package: 'gift' };
   var N = T.notices = {};
-  function reset() { N.tok = ''; N.items = []; N.unread = 0; N.more = false; N.loaded = false; N.busy = false; N.filter = 'all'; }
+  function reset() { N.tok = ''; N.items = []; N.unread = 0; N.more = false; N.loaded = false; N.busy = false; N.gen = 0; N.filter = 'all'; }
   reset();
   T.sessionEnd.push(reset);
+  /** Trang vừa nhận dữ liệu mới của máy chủ: thông báo đã tải có thể cũ, lượt sync sau tải lại (vẫn hiện bản đang có trong lúc chờ). */
+  N.stale = function () { N.loaded = false; N.gen++; };
+  /** Bỏ ngay lời nhắc xác nhận của buổi không còn chờ kết quả (open: { mã buổi: true }) và số chưa đọc của nó. Gọi trước N.sync. */
+  N.settle = function (open) {
+    N.items = N.items.filter(function (n) {
+      var keep = n.action !== 'CONFIRM_RESULT' || !!open[n.bookingId];
+      if (!keep && n.unread) N.unread = Math.max(0, N.unread - 1);
+      return keep;
+    });
+  };
   /**
    * Vẽ số chưa đọc và các khung thông báo vào trang đang hiện; lần đầu của phiên thì tải ở nền SAU khi trang đã vẽ (không làm chậm trang).
    * go(tab): hành động của một thông báo (confirm, book, notices). Lỗi tải nền không báo, không đăng xuất: lượt sau hỏi lại.
@@ -125,16 +135,22 @@
     if (N.tok !== tok) { reset(); N.tok = tok; }
     paint();
     if (N.loaded || N.busy || !tok) return;
+    fetchFirst(tok);
+  };
+  function fetchFirst(tok) {
     N.busy = true;
+    var gen = N.gen;
     setTimeout(function () {
       T.api('apiMyNotices', tok, 0).then(function (r) {
         N.busy = false;
-        if (N.tok !== tok || !r || !r.ok || !r.data || !r.data.items) return;
+        if (N.tok !== tok) return;
+        if (gen !== N.gen) return fetchFirst(tok);   // dữ liệu đổi trong lúc chờ: bản này đã cũ
+        if (!r || !r.ok || !r.data || !r.data.items) return;
         N.items = r.data.items; N.unread = r.data.unread || 0; N.more = !!r.data.more; N.loaded = true;
         paint();
       }, function () { N.busy = false; });
     }, 0);
-  };
+  }
   function when(ms) {
     var d = new Date(ms), now = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
     var day = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };

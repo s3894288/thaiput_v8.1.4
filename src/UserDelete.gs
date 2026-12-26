@@ -25,23 +25,26 @@ function userDeleteFileId_(url) { var m = String(url || '').match(/\/d\/([A-Za-z
 /**
  * Hàm thuần: toàn bộ kế hoạch xoá, chưa đụng gì.
  * data: { <TÊN TAB>: các dòng } cho mọi tab trong USERDEL_TABS_. ids: mã user chọn xoá.
- * opts: { adminEmails, now, resume: email của lượt dở (null khi chạy mới) }.
- * Trả { ok, errors (câu chặn), ids, emails, people, match: { tab: dòng có bị xoá không }, entity: { mã bị xoá: true }, counts, files: [{ id, regId }],
+ * opts: { adminEmails, now, resume, regs: email và mã đăng ký của lượt dở (null khi chạy mới) }.
+ * D28: đăng ký, ảnh, thư gắn với người bị xoá qua mọi liên kết: email hiện tại, reg_id ở gói và thanh toán, email ghi trong các đăng ký đó.
+ * Đăng ký, địa chỉ đang gắn với người ở lại thì giữ; thứ không gắn được nêu ở unlinked để admin kiểm.
+ * Trả { ok, errors (câu chặn), ids, emails, regs, unlinked (câu), people, match: { tab: dòng có bị xoá không }, entity: { mã bị xoá: true }, counts, files: [{ id, regId }],
  *       events: [mã sự kiện], upcoming (buổi sắp tới sẽ biến mất khỏi lịch của tutor không bị xoá) }.
  */
 function userDeletePlan_(data, ids, opts) {
   var idSet = userDeleteSet_(ids), errors = [];
   var people = data.USERS.filter(function (u) { return idSet[u.user_id]; });
-  var emails = userDeleteSet_(people.map(function (u) { return String(u.email || '').trim().toLowerCase(); }).concat(opts.resume || []));
+  var norm = function (x) { return String(x || '').trim().toLowerCase(); };
+  var current = userDeleteSet_(people.map(function (u) { return norm(u.email); }));
   if (!ids.length) errors.push('Chưa chọn user nào.');
   if (!opts.resume) ids.forEach(function (id) { if (!people.some(function (u) { return u.user_id === id; })) errors.push('Không thấy user ' + id + ' trong tab USERS.'); });
-  var admins = userDeleteSet_((opts.adminEmails || []).map(function (x) { return String(x).trim().toLowerCase(); }));
+  var admins = userDeleteSet_((opts.adminEmails || []).map(norm));
   people.forEach(function (u) {
     if (u.role === 'ADMIN' || admins[String(u.email || '').trim().toLowerCase()]) errors.push(u.name + ' (' + u.user_id + ') là admin hoặc dùng email admin: không xoá được.');
   });
   data.USERS.forEach(function (u) {
-    var e = String(u.email || '').trim().toLowerCase();
-    if (e && emails[e] && !idSet[u.user_id]) errors.push(u.name + ' (' + u.user_id + ') dùng chung email với user đang xoá: chọn cả hai hoặc sửa email trước.');
+    var e = norm(u.email);
+    if (e && current[e] && !idSet[u.user_id]) errors.push(u.name + ' (' + u.user_id + ') dùng chung email với user đang xoá: chọn cả hai hoặc sửa email trước.');
   });
   var names = {}; data.USERS.forEach(function (u) { names[u.user_id] = u.name; });
   people.filter(function (u) { return u.role === 'TUTOR'; }).forEach(function (t) {
@@ -51,6 +54,16 @@ function userDeletePlan_(data, ids, opts) {
     if (list.length) errors.push('Tutor ' + t.name + ' (' + t.user_id + ') có buổi với học viên không được chọn xoá cùng: ' + list.join(', ') + '.');
   });
 
+  // Đăng ký gắn qua reg_id với người bị xoá (mine) và với người ở lại (theirs).
+  var mine = userDeleteSet_(opts.regs || []), theirs = {};
+  ['STUDENT_PACKAGES', 'PAYMENTS'].forEach(function (t) { data[t].forEach(function (r) { if (r.reg_id) (idSet[r.student_id] ? mine : theirs)[r.reg_id] = true; }); });
+  // Địa chỉ đang thuộc người khác (tài khoản, đăng ký của người ở lại, admin): không xoá gì theo địa chỉ đó.
+  var taken = userDeleteSet_(Object.keys(admins).concat(data.USERS.filter(function (u) { return !idSet[u.user_id]; }).map(function (u) { return norm(u.email); }),
+    data.REGISTRATIONS.filter(function (r) { return theirs[r.reg_id] && !mine[r.reg_id]; }).map(function (r) { return norm(r.email); })));
+  var found = data.REGISTRATIONS.filter(function (r) { return mine[r.reg_id]; }).map(function (r) { return norm(r.email); }).concat(opts.resume || []);
+  var emails = userDeleteSet_(Object.keys(current).concat(found.filter(function (e) { return !taken[e]; })));
+  var shared = userDeleteSet_(found.filter(function (e) { return taken[e] && !current[e]; }));
+
   var match = {
     USERS: function (r) { return !!idSet[r.user_id]; },
     AUTH: function (r) { return !!idSet[r.user_id]; },
@@ -59,7 +72,7 @@ function userDeletePlan_(data, ids, opts) {
     BOOKINGS: function (r) { return !!(idSet[r.student_id] || idSet[r.tutor_id]); },
     PAYMENTS: function (r) { return !!idSet[r.student_id]; },
     STUDENT_PACKAGES: function (r) { return !!idSet[r.student_id]; },
-    REGISTRATIONS: function (r) { return !!emails[String(r.email || '').trim().toLowerCase()]; }
+    REGISTRATIONS: function (r) { return !theirs[r.reg_id] && !!(mine[r.reg_id] || emails[norm(r.email)]); }
   };
   // Mọi mã thuộc về người bị xoá (user, buổi, gói, đăng ký, khoản thu, giờ rảnh): để tìm nhật ký, thông báo liên quan.
   var entity = userDeleteSet_(ids), gone = {};
@@ -92,7 +105,17 @@ function userDeletePlan_(data, ids, opts) {
     if (calState_(b) !== CAL_STATE.CANCEL_PENDING && !(future && (b.event_id || Number(b.cal_attempts || 0) > 0))) return;
     events.push(b.event_id || lessonEventId_(b));
   });
-  return { ok: !errors.length, errors: errors, ids: ids, emails: Object.keys(emails), people: people.map(function (u) { return { id: u.user_id, name: u.name, role: u.role }; }),
+  // Không gắn được: đăng ký ở lại có cùng tên, số điện thoại hay địa chỉ cũ nay của người khác; thư tới địa chỉ cũ đó.
+  var phoneOf = function (x) { return String(normalizePhone_(x.phone).phone || ''); }, person = people.concat(gone.REGISTRATIONS);
+  var phones = userDeleteSet_(person.map(phoneOf)), fullNames = userDeleteSet_(person.map(function (x) { return norm(x.name); }));
+  var unlinked = data.REGISTRATIONS.filter(function (r) {
+    return !match.REGISTRATIONS(r) && (mine[r.reg_id] || (!theirs[r.reg_id] && !!(phones[phoneOf(r)] || fullNames[norm(r.name)] || shared[norm(r.email)])));
+  }).map(function (r) { return 'Đăng ký ' + r.reg_id + ' (' + r.name + ', ' + r.email + ')'; });
+  Object.keys(shared).forEach(function (e) {
+    var n = data.MAIL_LOG.filter(function (r) { return norm(r.to) === e && !match.MAIL_LOG(r); }).length;
+    if (n) unlinked.push(n + ' thư trong MAIL_LOG gửi tới ' + e + ' (địa chỉ cũ, nay gắn với người khác)');
+  });
+  return { ok: !errors.length, errors: errors, ids: ids, emails: Object.keys(emails), regs: Object.keys(mine), unlinked: unlinked, people: people.map(function (u) { return { id: u.user_id, name: u.name, role: u.role }; }),
     match: match, entity: entity, counts: counts, files: files, events: events, upcoming: upcoming };
 }
 
@@ -101,12 +124,12 @@ function userDeleteData_() {
   USERDEL_TABS_.forEach(function (t) { data[t] = archiveTabExists_(t) ? table_(t).all() : []; });
   return data;
 }
-/** Việc xoá đang dở: { ids, emails } hoặc null. */
+/** Việc xoá đang dở: { ids, emails, regs } hoặc null. */
 function userDeleteOpen_() { var v = props_().getProperty(USERDEL_KEY_); return v ? JSON.parse(v) : null; }
 /** Kế hoạch từ dữ liệu hiện tại; có lượt dở thì theo đúng danh sách của lượt đó. */
 function userDeleteCurrentPlan_(ids) {
   var open = userDeleteOpen_();
-  return userDeletePlan_(userDeleteData_(), open ? open.ids : ids, { adminEmails: adminEmails_(), now: getNow_(), resume: open ? open.emails : null });
+  return userDeletePlan_(userDeleteData_(), open ? open.ids : ids, { adminEmails: adminEmails_(), now: getNow_(), resume: open ? open.emails : null, regs: open ? open.regs : null });
 }
 function userDeletePhrase_(ids) { return 'XOA ' + ids.length + ' USER ' + getEnv_(); }
 
@@ -180,7 +203,7 @@ function deleteUsers_(ids, phrase, actor) {
       purgeRecoverAll_();
       plan = userDeleteCurrentPlan_(ids);
       if (!plan.ok) { props_().deleteProperty(USERDEL_KEY_); return plan.errors.join('\n'); }
-      props_().setProperty(USERDEL_KEY_, JSON.stringify({ ids: plan.ids, emails: plan.emails }));
+      props_().setProperty(USERDEL_KEY_, JSON.stringify({ ids: plan.ids, emails: plan.emails, regs: plan.regs }));
       var users = table_('USERS');
       users.filter(plan.match.USERS).forEach(function (u) { if (u.status !== USER_STATUS.DISABLED) users.update(u, { status: USER_STATUS.DISABLED }); });
       table_('AUTH').filter(plan.match.AUTH).forEach(function (a) { sessions.push(a.token_hash); });
@@ -216,6 +239,7 @@ function userDeletePreview_(plan) {
     USERDEL_TABS_.map(function (t) { return '  ' + t + ': ' + plan.counts[t]; }).join('\n') +
     '\n\nẢnh chuyển khoản vào thùng rác: ' + plan.files.length + '\nSự kiện Calendar sắp tới bị gỡ (không gửi thư): ' + plan.events.length +
     (plan.upcoming ? '\nCHÚ Ý: ' + plan.upcoming + ' buổi sắp tới sẽ biến mất khỏi lịch của tutor ở lại, tutor KHÔNG nhận thư: báo tutor nếu cần.' : '') +
+    (plan.unlinked.length ? '\n\nCHƯA GẮN ĐƯỢC với người bị xoá nên KHÔNG xoá (kiểm tay):\n  ' + plan.unlinked.join('\n  ') : '') +
     '\n\nKHÔNG đụng tới: file lưu trữ, bản sao lưu, file CSV và file xuất dữ liệu đã có.';
 }
 

@@ -149,6 +149,12 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
     'Last call: record your lesson results ({{count}})', 'Last call: record your lesson results',
     'Hi {{name}},\n\nLess than {{hours}} hours left to choose a result:\n\n{{lessons_html}}\n\nAfter the deadline the lesson is **not paid because the lesson result was not updated**.\n\n{{button:portal_url|Confirm lessons}}',
     'name, count, hours, lessons_html, portal_url'],
+  // 8.2.0 (D26): học viên báo lỗi phía tutor ở buổi tutor chưa chọn kết quả. Một thư lúc báo, một thư nhắc trước hạn.
+  TUTOR_STUDENT_REPORT: ['TUTOR', 'Học viên báo lỗi phía bạn: trả lời trước {{deadline}}', 'Học viên báo lỗi phía tutor',
+    'Chào {{name}},\n\nHọc viên báo bạn vắng hoặc gặp lỗi kỹ thuật ở buổi dưới đây:\n\n{{lesson_html}}\n\nHãy trả lời **trước {{deadline}}** bằng cách chọn kết quả trên trang tutor. Không trả lời kịp thì buổi này **không tính lương**.\n\n{{button:portal_url|Trả lời ngay}}',
+    '{{prefix}}Answer a student report by {{deadline}}', '{{prefix}}A student reported a problem',
+    'Hi {{name}},\n\nA student reported that you were absent or had a technical issue in this lesson:\n\n{{lesson_html}}\n\nPlease answer **before {{deadline}}** by choosing the lesson result on your portal. If you do not answer in time, this lesson is **not paid**.\n\n{{button:portal_url|Answer now}}',
+    'name, prefix, lesson_html, deadline, portal_url'],
   // 8.2.0: admin đã giải quyết một buổi Đang xem xét: báo cả học viên và tutor.
   DISPUTE_RESULT_STUDENT: ['STUDENT', 'Kết quả xem xét buổi {{date}} {{slot}}', 'Buổi học đã được xem xét',
     'Chào {{name}},\n\nAdmin đã xem xét buổi học dưới đây:\n\n{{lesson_html}}\n\nKết quả: **{{result}}**.\n\n{{button:portal_url|Xem lịch của tôi}}',
@@ -408,7 +414,7 @@ function sampleTplVars_(key) {
     note: '', count: 2, s: 's', opened_count: 2, opened_html: '<ul><li><b>Thứ 4 14/10</b> · 19:00, 19:30</li></ul>', closed_count: 1, closed_html: '<ul><li><b>Thứ 5 15/10</b> · 20:00</li></ul>', lessons_html: lesson, lesson_html: lesson, failed_html: '', cancel_rule: 'Huỷ buổi trước 15:00 hôm trước trong mục "Lịch của tôi".',
     cancel_rule_en: 'Cancel before 15:00 the day before in "My lessons".', portal_url: url, renew_url: url, meet_url: 'https://meet.google.com/', date: '14/10', slot: '19:00',
     lesson: 'Thứ 4 14/10 19:00', reason: 'bạn đã huỷ', reason_en: 'you cancelled', rebook_html: '', new_tutor: 'Ánh', end_date: '03/11/2026', week: '19/10/2026', deadline: '22:00 Thứ 7 17/10', deadline_en: '22:00 Sat 17/10',
-    kind: 'Đăng ký mới', email: 'minhanh@example.com', phone: '0912 345 678', price: '1.790.000đ', screenshot_url: url, sheet_link: url,
+    kind: 'Đăng ký mới', prefix: '', email: 'minhanh@example.com', phone: '0912 345 678', price: '1.790.000đ', screenshot_url: url, sheet_link: url,
     tutor: 'Vân', booked_note: 'Slot đã có học viên: Minh Anh.', booked_note_en: 'A student is booked: Minh Anh.', options: 'Duyệt, tự chọn tutor thay; Duyệt, chỉ định tutor thay; Duyệt, huỷ buổi; Từ chối',
     device: 'Chrome · Windows', via: 'link email', via_en: 'email link',
     tag: 'Cần xử lý', tag_en: 'Action needed', message: 'Ví dụ thông báo', message_en: 'Sample notification', code: 'MT0000', sender: 'admin@example.com', event: 'STUDENT_CANCELLED', time: fmtDateTime_(getNow_()),

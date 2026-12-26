@@ -28,3 +28,8 @@ Làm theo thứ tự, việc quan trọng trước. Dùng tài khoản thử c�
 | 22 | Chạy hourlyJob sau khi có dòng tháng trước | Dòng tháng trước bị ẩn, dòng còn việc chờ vẫn hiện; bỏ ẩn tay được |
 | 23 | Mục Thông báo của tutor và học viên | Chỉ việc của họ; học viên không thấy lý do lương |
 | 24 | Đổi ngôn ngữ VI, EN ở trang học viên và admin | Chữ đổi đủ, không mất dữ liệu đang nhập |
+| 25 | Học viên bấm "Vắng tutor" ở buổi tutor chưa chọn; không trả lời; giả lập còn 24 giờ tới hạn và chạy hourlyJob | Tutor nhận thư tiếng Anh ngay, hạn trùng hạn trên trang; rồi đúng một thư nhắc; trả lời rồi thì không nhắc |
+| 26 | Đổi email một học viên thử đã có đơn được duyệt, rồi Admin xóa users | Đơn, ảnh chuyển khoản, thư dưới email cũ cũng mất; mục "CHƯA GẮN ĐƯỢC" đúng |
+| 27 | Mở trang tutor lúc một buổi đang diễn ra | Không có dải đỏ cho buổi đó; thẻ buổi có nút mở Meet và chọn được kết quả |
+| 28 | Tutor xác nhận buổi đang có lời nhắc trong mục Thông báo | Lời nhắc và số chưa đọc mất ngay, không cần tải lại |
+| 29 | Tutor chọn "Vắng học viên"; đợi email tổng hợp; so với trang quản trị | Không thành việc đang chờ; số ở tiêu đề bằng số "Việc đang chờ" |

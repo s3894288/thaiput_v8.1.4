@@ -63,7 +63,7 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 .admin .chart.d14 { overflow-x: auto; grid-auto-columns: minmax(44px, 1fr); }
 .admin .col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 8px 0; border: 2px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink); cursor: pointer; font-family: var(--font); }
 .admin .col.today { background: var(--yellow-100); border-color: var(--ink); }
-.admin .col .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; width: 100%; height: 200px; }
+.admin .col .bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; width: 100%; height: 200px; border: 0; border-radius: 0; background: none; overflow: visible; }   /* bỏ kiểu thanh tiến độ .bar chung */
 .admin .col .n { font-size: 14px; font-weight: 800; }
 .admin .col .bar i { width: min(34px, 80%); flex: 0 1 auto; min-height: 6px; border: 1.5px solid var(--ink); border-radius: 6px; }
 .admin .col .x { font-size: 11.5px; font-weight: 700; line-height: 1.3; text-align: center; color: var(--muted); }
@@ -380,7 +380,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     return '';
   }
   function setSub(root) { var v = subText(); T.$$('.topbar .title small, #tab-body .psub', root).forEach(function (el) { el.textContent = v; }); }
-  function headHtml() { return '<div class="greet"><small class="psub">' + T.esc(subText()) + '</small><h2 class="pt">' + T.esc(L(TITLES[st.tab])) + '</h2></div>'; }
+  function headHtml() { return '<div class="greet"><h2 class="pt">' + T.esc(L(TITLES[st.tab])) + '</h2><small class="psub">' + T.esc(subText()) + '</small></div>'; }
   /** Điện thoại 6 tab: nhãn dài dùng thêm chữ ngắn (CSS chọn một trong hai), để không bị cắt. */
   function shortTabs(root) {
     [['feed', L('tab_feed'), L('tab_feed_short')], ['log', L('tab_log'), L('tab_log_short')]].forEach(function (k) {
@@ -673,6 +673,9 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var done = function () { st.acting = false; T.$$('[data-act]', root).forEach(function (b) { b.disabled = false; }); };
     T.authed('apiAdminAct', info.kind, info.id, c.key, tutor, info.state, note).then(function (r) {
       done();
+      // Thông báo đã tải có thể cũ (lời nhắc của buổi vừa có kết quả): tải lại, kể cả khi đang đứng ở tab Thông báo.
+      st.feed = null;
+      if (st.tab === 'feed' && !st.view) drawFeed(T.$('#tab-body', root), root);
       if (!r.ok && r.reason === 'NEED_CONFIRM') {
         T.sheet('<h2>' + T.esc(L('confirm_again')) + '</h2>' + actionHead(info) + '<p class="alert warn">' + T.esc(T.m(r) || r.message) + '</p>',
           [{ label: L('confirm_change_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]).then(function (yes) { if (yes) runAction(root, info, c, tutor, note, after); else if (after) after(); });

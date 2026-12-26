@@ -2543,6 +2543,55 @@ t('U104', '8.2.0 F4: số buổi tháng của tutor dùng tên kết quả đang
   p.clean();
 });
 
+t('U140', 'Soát F1: xác nhận xong thì lời nhắc và số chưa đọc mất ngay ở mọi chỗ, kể cả buổi đã được ghi ở nơi khác khi trang lấy lại dữ liệu', async () => {
+  const c = mk('2026-10-12 10:00');
+  [13, 14, 15].forEach(d => c.onlyOpen('2026-10-' + d, '19:00', ['T001']));
+  const [a, b, d] = c.book('S003', [13, 14, 15].map(x => ['2026-10-' + x, '19:00'])).map(x => x.bookingId);
+  c.at('2026-10-16 10:00'); c.api.hourlyJob();   // hai buổi đầu đã quá 24 giờ: hai lời nhắc
+  const { session } = await uiLogin(c, 'T001');
+  const p = open(c, { page: 'tutor' }, { session, wide: true }); await p.flush(120);
+  const reminders = () => p.win.document.querySelectorAll('[data-nact="confirm"]').length;
+  const badge = () => { const x = p.$('.topbar [data-nbadge]'); return x.hidden ? 0 : Number(x.textContent); };
+  assert.strictEqual(reminders(), 2, 'hai lời nhắc ở khung xem trước');
+  const confirm = async (id) => { p.click('.tab[data-tab="confirm"]'); await p.flush(40); p.click('[data-res="COMPLETED"][data-id="' + id + '"]'); p.click('[data-send="' + id + '"]'); await p.flush(160); };
+  await confirm(a);
+  p.click('.tab[data-tab="notices"]'); await p.flush(40);
+  assert.strictEqual(reminders(), 1, 'danh sách Thông báo còn đúng một lời nhắc: ' + p.text('[data-nlist]'));
+  assert.strictEqual(badge(), c.api.apiMyNotices(session.token, 0).data.unread, 'số chưa đọc đúng như máy chủ');
+  // Buổi b được admin ghi ở nơi khác; tutor xác nhận buổi d, trang lấy lại dữ liệu.
+  assert.ok(c.api.adminSetResult_(b, 'admin@thaiput.vn', 'COMPLETED', {}).ok);
+  await confirm(d);
+  p.click('.tab[data-tab="schedule"]'); await p.flush(60);
+  assert.ok(reminders() === 0 && !p.$('.ticker'), 'không còn lời nhắc: ' + p.text('[data-nprev]'));
+  assert.strictEqual(badge(), c.api.apiMyNotices(session.token, 0).data.unread, 'số chưa đọc đúng như máy chủ');
+  p.clean();
+});
+
+t('U141', 'Soát F10, F11 (D27): buổi đang học chưa lên dải đỏ, không đếm, vẫn có nút Meet và chọn được kết quả; còn buổi chờ trả lời thì banner không nói đã xác nhận hết', async () => {
+  const c = mk('2026-10-12 10:00');
+  c.onlyOpen('2026-10-13', '19:00', ['T001']); c.onlyOpen('2026-10-20', '19:00', ['T001']);
+  const [x] = c.book('S003', [['2026-10-13', '19:00']]).map(v => v.bookingId);
+  c.book('S002', [['2026-10-20', '19:00']]);
+  c.api.withLock_(() => c.api.table_('BOOKINGS').update(c.api.table_('BOOKINGS').byId(x), { meet_link: 'https://meet.google.com/abc' }));
+  c.api.clearDbCache_();
+  c.at('2026-10-13 19:10');
+  const { session } = await uiLogin(c, 'T001');
+  const p = open(c, { page: 'tutor' }, { session, wide: true }); await p.flush(80);
+  assert.ok(!p.$('.ticker') && p.$('#banner').getAttribute('data-state') === 'next', p.text('#banner'));
+  assert.ok(!/All taught lessons are confirmed/.test(p.text('#banner')), p.text('#banner'));
+  assert.ok(!p.$('.tab[data-tab="confirm"] .count, .tab[data-tab="confirm"] b'), 'không đếm buổi đang học');
+  const card = p.$('[data-card="' + x + '"]');
+  assert.ok(card && card.querySelector('a[href="https://meet.google.com/abc"]') && card.querySelector('[data-open], [data-send]'), card && card.innerHTML);
+  p.clean();
+  // Sau khi kết thúc, học viên tự báo lỗi phía mình: không nhắc, nhưng buổi còn chờ tutor trả lời.
+  c.at('2026-10-13 20:00');
+  const st = await uiLogin(c, 'S003');
+  assert.ok(c.api.apiStudentReport(st.session.token, x, 'STUDENT_FAULT', true, 'r5000001').ok);
+  const q = open(c, { page: 'tutor' }, { session, wide: true }); await q.flush(80);
+  assert.ok(!q.$('.ticker') && !/All taught lessons are confirmed/.test(q.text('#banner')), q.text('#banner'));
+  q.clean();
+});
+
 require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị
 module.exports = { run };
 if (require.main === module) {

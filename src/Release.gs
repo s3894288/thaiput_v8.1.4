@@ -412,7 +412,8 @@ var RELEASE_NOTES_ = [
       { vi: 'Học viên có hai nút báo trên buổi đã học: Vắng tutor / Lỗi kỹ thuật tutor, và Vắng học viên / Lỗi kỹ thuật học viên (đều xác nhận 2 lần). Buổi bị ghi Vắng học viên mà không do học viên tự báo thì học viên kháng cáo được.', en: 'Students have two report buttons on a past lesson: tutor absent / tutor technical issue, and student absent / student technical issue (both confirmed twice). A lesson recorded as student absent, unless the student reported it, can be appealed.' },
       { vi: 'Email gửi tutor chỉ tiếng Anh, email gửi admin chỉ tiếng Việt, email gửi học viên vẫn đủ hai thứ tiếng. Mã buổi trong email admin là liên kết tới dòng BOOKINGS. Chiến dịch marketing chưa có chữ tiếng Anh thì không gửi cho tutor.', en: 'Tutor emails are English only, admin emails Vietnamese only, student emails stay bilingual. Lesson codes in admin emails link to their BOOKINGS row. A marketing campaign without English text is not sent to tutors.' },
       { vi: 'Giao diện mới cho trang chủ, đăng ký, đăng nhập, học viên, tutor và quản trị. Lịch sử của tutor tải 60 buổi mỗi lần; mã buổi ở trang quản trị mở đúng dòng trên Sheets.', en: 'New look for the home, sign-up, login, student, tutor and admin pages. The tutor history loads 60 lessons at a time; lesson codes on the admin page open their row in Sheets.' },
-      { vi: 'Học viên, tutor có mục Thông báo và ảnh đại diện tuỳ chọn.', en: 'Students and tutors have a Notifications section and an optional profile picture.' }
+      { vi: 'Học viên, tutor có mục Thông báo và ảnh đại diện tuỳ chọn.', en: 'Students and tutors have a Notifications section and an optional profile picture.' },
+      { vi: 'Học viên báo lỗi phía tutor ở buổi tutor chưa chọn kết quả: tutor nhận thư tiếng Anh ngay, và một thư nhắc trước hạn nếu chưa trả lời. Dải đỏ và số đếm trên trang tutor chỉ tính buổi đã kết thúc.', en: 'When a student reports a tutor fault on a lesson the tutor has not answered, the tutor gets an English email at once and one reminder before the deadline. The tutor page counts only lessons that have ended.' }
     ],
     config: [
       { key: 'RESULT_EXPIRE_AFTER_HOURS', kind: 'CHANGED', value: '72', vi: 'Hạn tutor chọn kết quả buổi đổi từ 48 thành 72 giờ. Menu 1 đổi ô còn đúng 48; giá trị admin tự đặt khác được giữ.', en: 'The tutor result deadline changes from 48 to 72 hours. Menu 1 updates a cell that still says 48; other values you set are kept.' },
@@ -430,6 +431,7 @@ var RELEASE_NOTES_ = [
       { key: 'TUTOR_RESULT_LAST', kind: 'ADDED', vi: 'Mẫu nhắc tutor lần cuối trước hạn.', en: 'Last reminder before the result deadline.' },
       { key: 'DISPUTE_RESULT_STUDENT', kind: 'ADDED', vi: 'Mẫu báo học viên kết quả xem xét.', en: 'Review result for the student.' },
       { key: 'DISPUTE_RESULT_TUTOR', kind: 'ADDED', vi: 'Mẫu báo tutor kết quả xem xét.', en: 'Review result for the tutor.' },
+      { key: 'TUTOR_STUDENT_REPORT', kind: 'ADDED', vi: 'Mẫu báo tutor khi học viên báo lỗi phía tutor (gửi lúc báo và nhắc trước hạn).', en: 'Tells the tutor about a student report of a tutor fault (at the report and before the deadline).' },
       { keys: ['TUTOR_RESULT_DUE', 'TUTOR_RESULT_EXPIRED', 'TUTOR_RESULT_BOTH'], label: 'thư tutor về kết quả buổi (8.2.0)', kind: 'CHANGED', vi: 'Hết hạn thì buổi tính là đã học, tutor không lương (không còn ghi Không hoàn thành). Ô đã sửa được giữ.', en: 'Past the deadline the lesson counts and the tutor is not paid (no longer "Not completed"). Edited cells are kept.' }
     ],
     content: [
@@ -453,6 +455,7 @@ var RELEASE_NOTES_ = [
       { keys: ['ad.act.USERS_DELETED', 'ad.act.MONTH_EXPORTED'], label: 'tên hành động nhật ký mới (8.2.0)', kind: 'ADDED', vi: 'Tên nhật ký: admin xoá users, xuất dữ liệu tháng.', en: 'Log names: users deleted, monthly data exported.' },
       { keys: ['ad.open_sheet', 'ad.role_admin', 'ad.hero_eyebrow', 'ad.hero_title', 'ad.hero_none', 'ad.hero_first', 'ad.hero_regs', 'ad.hero_cancels', 'ad.kpi.done', 'ad.dispute_item', 'ad.see_all', 'ad.with_tutor', 'ad.m_pay', 'ad.said_title', 'ad.said_student', 'ad.said_tutor', 'ad.said.TUTOR_FAULT', 'ad.said.STUDENT_FAULT', 'ad.said.APPEAL', 'ad.said.COMPLETED', 'ad.said.none', 'ad.people_sub', 'ad.people_badge', 'ad.f_waiting', 'ad.f_low', 'ad.aria_state', 'ad.jump_aria', 'ad.range_n', 'ad.tile_up', 'ad.tile_none', 'ad.tile_left', 'ad.tile_sessions', 'ad.tile_used_up', 'ad.export_title', 'ad.export_note', 'ad.export_btn', 'ad.export_busy', 'ad.export_done', 'ad.export_open', 'ad.tab_feed_short', 'ad.tab_log_short', 'ad.kpi.other', 'ad.hero_other', 'ad.slots_more', 'ad.slots_less', 'ad.st.hours_left'],
         label: 'chữ trang quản trị mới (8.2.0)', kind: 'ADDED', vi: 'Trang quản trị làm lại: Tổng quan, danh sách ô theo nhóm chữ cái, buổi đang xem xét, xuất dữ liệu thô.', en: 'Redesigned admin page: overview, name-group card lists, lessons under review, raw data export.' },
+      { keys: ['t.banner_next_sub_open', 't.banner_none_sub_open'], label: 'câu banner tutor khi còn buổi chờ (8.2.0)', kind: 'ADDED', vi: 'Banner tutor không nói đã xác nhận hết khi còn buổi chờ trả lời.', en: 'The tutor banner no longer says everything is confirmed while a lesson still waits.' },
       { keys: ['ad.waiting_note'], label: 'câu ở danh sách chờ kết quả (8.2.0)', kind: 'CHANGED', vi: 'Danh sách buổi chờ kết quả: buổi quá hạn tính là đã học, tutor không lương, không còn là việc của admin.', en: 'Waiting list: past the deadline the lesson counts, the tutor is unpaid and nothing is left for the admin.' }
     ],
     notify: [
@@ -463,12 +466,13 @@ var RELEASE_NOTES_ = [
       { key: 'DISPUTE_OPENED', kind: 'ADDED', vi: 'Buổi đang xem xét (email admin).', en: 'Lesson under review (email to admin).' },
       { key: 'DISPUTE_CLOSED', kind: 'ADDED', vi: 'Admin đã quyết định buổi đang xem xét.', en: 'Admin decided a lesson under review.' },
       { key: 'RESULT_OVERDUE', kind: 'CHANGED', vi: 'Ghi chú của luật đổi lời: sau 24 giờ tutor chưa chọn kết quả; hết hạn chốt thì buổi tính là đã học, tutor không lương. Dòng đã có trong NOTIFY_RULES giữ nguyên.', en: 'Rule note reworded: no result from the tutor after 24 hours; past the deadline the lesson counts and the tutor is unpaid. An existing NOTIFY_RULES row is left as it is.' },
-      { key: 'RESULT_NOT_COMPLETED', kind: 'CHANGED', vi: 'Chỉ còn cho dữ liệu cũ.', en: 'Only kept for old data.' }
+      { key: 'RESULT_NOT_COMPLETED', kind: 'CHANGED', vi: 'Chỉ còn cho dữ liệu cũ.', en: 'Only kept for old data.' },
+      { key: 'RESULT_STUDENT_ABSENT', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi dòng còn đúng mặc định cũ; dòng admin đã sửa giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes a row that still holds the old default; rows you edited are kept.' }
     ],
     data: [
       { key: 'AVATARS', kind: 'ADDED', vi: 'Tab mới AVATARS: ảnh đại diện tuỳ chọn.', en: 'New AVATARS tab: optional profile pictures.' },
-      { keys: ['USERS.avatar_at', 'USERS.notif_seen_at', 'BOOKINGS.student_report', 'BOOKINGS.student_report_at', 'BOOKINGS.tutor_claim', 'BOOKINGS.dispute', 'BOOKINGS.auto_reason', 'BOOKINGS.result_mail2_at'],
-        label: 'cột mới của USERS, BOOKINGS (8.2.0)', kind: 'ADDED', vi: 'Cột mới: giờ đổi ảnh và giờ xem Thông báo (USERS); học viên báo, lựa chọn của tutor khi tranh chấp, lý do tự chốt, giờ nhắc lần cuối (BOOKINGS).', en: 'New columns: picture and notification times (USERS); student report, tutor claim on disputes, automatic reason, last reminder time (BOOKINGS).' }
+      { keys: ['USERS.avatar_at', 'USERS.notif_seen_at', 'BOOKINGS.student_report', 'BOOKINGS.student_report_at', 'BOOKINGS.tutor_claim', 'BOOKINGS.dispute', 'BOOKINGS.auto_reason', 'BOOKINGS.result_mail2_at', 'BOOKINGS.report_mail_at', 'BOOKINGS.report_mail2_at'],
+        label: 'cột mới của USERS, BOOKINGS (8.2.0)', kind: 'ADDED', vi: 'Cột mới: giờ đổi ảnh và giờ xem Thông báo (USERS); học viên báo, lựa chọn của tutor khi tranh chấp, lý do tự chốt, giờ nhắc lần cuối, giờ báo tutor về báo cáo (BOOKINGS).', en: 'New columns: picture and notification times (USERS); student report, tutor claim on disputes, automatic reason, last reminder time (BOOKINGS).' }
     ],
     admin: [
       { vi: 'Sau menu 1: triển khai phiên bản web mới, chạy menu 2.', en: 'After menu 1: deploy a new web version and run menu 2.' }
