@@ -2,6 +2,10 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.2.2** (26/12/2026): sự cố hai buổi trùng mã, ba kết quả của admin, tiếng Anh viết lại, giao diện giờ rảnh và lưới người. Đang ở nhánh, chờ thử trên STAGING.
+
+Trước đó:
+
 Thêm mục **Bản 8.2.1** (26/12/2026): mức thông báo khi huỷ buổi, hai lỗi nhỏ. Đang ở nhánh, chờ thử trên STAGING.
 
 Trước đó:
@@ -27,6 +31,45 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.2.2 (26/12/2026)
+
+### Đổi gì
+
+1. **Sự cố mã trùng:** mã dòng (buổi BK, học viên S, tutor T, gói SP, đăng ký R, khoản thu PM, giờ rảnh AV, thông báo N) không sửa tay được, mã đã cấp không cấp lại, mã đã trùng tự tách (menu 1, job mỗi giờ, hoặc ngay khi có người thao tác) kèm thông báo Khẩn.
+2. **Dòng BOOKINGS bị chép:** chép nguyên thì bản chép nhận mã mới và Huỷ bởi admin (không tính buổi, lượt, lương, không gửi thư, không đụng lịch của dòng gốc). Đổi học viên, tutor, ngày, giờ của dòng chép thì thành buổi riêng có sự kiện lịch riêng.
+3. **Admin còn ba kết quả:** Hoàn thành; Vắng học viên / Lỗi kỹ thuật học viên; Vắng tutor / Lỗi kỹ thuật tutor. Chọn lại đúng kết quả đang có là giữ nguyên.
+4. **Dữ liệu cũ:** buổi kỹ thuật chưa ai quyết chờ admin tới hết 14 ngày (`TECH_TASK_DAYS`) rồi ghi Vắng tutor; buổi Không hoàn thành cũ quá hạn thành Hoàn thành, không lương.
+5. **Buổi tự hoàn thành:** học viên nhận email và còn báo được lỗi phía tutor trong hạn.
+6. **Email:** mã BK cạnh giờ học, mã T và S cạnh tên.
+7. **Tiếng Anh viết lại** toàn bộ (web, email, thông báo), số ít số nhiều đúng.
+8. **Giao diện:** giờ rảnh trên máy tính mỗi ngày một hàng, gọn trong một màn hình; lưới người hiện mã; học viên chia Active (còn đặt được) và Inactive; banner tiếng Anh không còn che chữ.
+
+### Kết quả kiểm
+
+`.orch/gate.sh` xanh (unit 34/34, scenarios 46/46, integration 387/387, ui 110/110, loadtest 2/2). Test mới: I450 đến I476, U155 đến U157, U152 đến U154 và các test giao diện giờ rảnh. I450 đến I454 chạy trên mã 8.2.1 đều đỏ (I451 đỏ đúng triệu chứng thật: tutor bị từ chối `FORBIDDEN`).
+**Sửa sau soát độc lập (F1 đến F10, chi tiết `.orch/r822/TF2.md`):** trang web cũ hay mã đang trùng không làm trên buổi của người khác; dòng bị dán đè ô mã không còn bị coi là bản chép; email tổng hợp có mã T, S; mã không gắn theo chữ tên; gói tiếng Anh là "package" (menu 1 đổi tên gốc cũ, chữ admin sửa giữ nguyên); buổi tự hoàn thành giữ nguyên thì báo rõ tutor không lương, muốn trả lương thì chọn Hoàn thành và xác nhận; USERS trùng mã không chứng minh được thì không tự đổi, báo Khẩn kèm cách sửa; mô tả sự kiện lịch hai thứ tiếng. Test mới I464 đến I474.
+
+**Sửa sau soát vòng 2 (F11 đến F14):** hai thẻ cùng mã trên trang tutor, học viên, quản trị làm đúng thẻ đã bấm; gõ lại mã tài khoản đang có dữ liệu riêng bị từ chối; báo cáo lương, báo cáo tháng, thư nhắc tutor dùng tên "Hoàn thành, không tính lương"; câu nhắc ghi đủ tên lựa chọn. Test mới U155 đến U157, I475, I476.
+
+Ảnh chụp mọi màn hình ở 360, 390, 900, 1280, 1440px, hai thứ tiếng: `.orch/r822/shots_final/` (xem `.orch/r822/TM.md`).
+
+### Việc của admin (đúng thứ tự)
+
+1. Dán code, Lưu. Sau bước này không sửa tay ô mã nào.
+2. Chạy menu thaiput > 1. Cài đặt lần đầu / cập nhật cấu trúc.
+3. Triển khai > Quản lý > Phiên bản mới.
+4. Chạy menu 2, xem còn báo đỏ không.
+5. Sửa file STAGING đang lỗi: buổi 26/12 15:00, hạn chọn kết quả 29/12 15:30. Nếu đã tự đổi ô A87 thành BK000087 thì hệ thống giữ nguyên, không đổi lại. Nếu chưa đổi thì đọc thông báo Khẩn "Mã BK000085 bị trùng". Sau đó tutor chọn Hoàn thành (quá hạn thì admin chọn). Chi tiết từng bước: `docs/KIEM_TRA_STAGING_8_2_2.md`.
+
+### Giới hạn còn lại
+
+1. Dòng ở tab khác BOOKINGS đã bị sửa mã trước 8.2.2 không có bằng chứng: giữ dòng tạo trước, dòng kia nhận mã mới, báo Khẩn để admin kiểm (riêng USERS: không chứng minh được thì không đổi, xem HUONG_DAN_ADMIN).
+2. Dán chép một dòng BOOKINGS thì bản chép bị huỷ ngay; muốn thêm buổi mới hãy dùng Đặt thay ở trang quản trị. Dòng chép đã huỷ vẫn hiện trong lịch sử của học viên.
+3. Chưa làm phần tăng tốc tải trang.
+4. Chưa thử trên Google thật (cảnh báo bảo vệ cột, onEdit khi dán, email mới).
+
+Số mục BACKLOG còn chờ anh: 115 (mục A 112, mục B 3).
 
 ## Bản 8.2.1 (26/12/2026)
 

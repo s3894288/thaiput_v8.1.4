@@ -15,7 +15,15 @@
   T.t = function (key, vars, lang) {
     var c = T.boot.content || {}, e = c[key], s = Array.isArray(e) ? e[(lang || T.lang) === 'en' ? 1 : 0] : e;
     if (s === undefined || s === null) s = key;
-    return String(s).replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] !== undefined ? String(vars[k]) : m; });
+    // Số ít, số nhiều: "{n:lesson|lessons}" chọn theo vars.n; "{n} lesson(s)" tự thành "1 lesson", "3 lessons". Chỉ xét mẫu câu, không xét chữ được chèn vào.
+    return T.fill(s, vars);
+  };
+  /** Điền {bien} và {n:một|nhiều} vào một mẫu câu; câu viết sẵn trong code cũng dùng. */
+  T.fill = function (s, vars) {
+    return String(s).replace(/\{(\w+)\}([^{}()]*?)\(s\)/g, '{$1}$2{$1:|s}').replace(/\{(\w+)(?::([^{}|]*)\|([^{}]*))?\}/g, function (m, k, one, many) {
+      if (!vars || vars[k] === undefined) return m;
+      return one === undefined ? String(vars[k]) : Number(vars[k]) === 1 ? one : many;
+    });
   };
 
   // ── Phiên đăng nhập: mỗi tab giữ phiên riêng (sessionStorage), để một tab đăng nhập admin, tab khác đăng nhập tutor.
@@ -269,6 +277,105 @@
   /** Nhãn ngày "Thứ 4 14/10" hoặc "Wed 14/10". */
   T.day = function (key, short, lang) { var d = T.dow(key, short, lang); return (d ? d + ' ' : '') + T.ddmm(key); };
 
+  // ── Lưới giờ rảnh dùng chung (8.2.2 E11): tutor và trang một tutor của admin. Cùng một khung HTML; từ 900px CSS xếp mỗi ngày một hàng, giờ chạy ngang. ──
+  function slotEnd(sl) { var p = sl.split(':'), m = (Number(p[0]) * 60 + Number(p[1]) + 30) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
+  /** o: {attr, days, slots, today, open(day, i), disabled(day, slot), copy (bool: có nút chép ngày)}. */
+  T.slotGrid = function (o) {
+    var copy = o.copy ? T.esc(T.t('t.copy_day')) : '';
+    return '<div class="sb' + (o.copy ? ' has-copy' : '') + '"><div class="sb-axis" aria-hidden="true">' +
+      o.slots.map(function (s) { return s.slice(3) === '00' ? '<i>' + s.slice(0, 2) + '</i>' : ''; }).join('') + '</div><div class="week-grid">' +
+      o.days.map(function (k, i) {
+        var day = T.esc(T.day(k, true));
+        return '<details class="day' + (k === o.today ? ' today' : '') + '"' + (T.wide() || o.open(k, i) ? ' open' : '') + '><summary><b>' + day + '</b><small data-count="' + k + '"></small></summary><div class="slots">' +
+          o.slots.map(function (s) {
+            return '<button type="button" class="chip" ' + o.attr + '="' + k + '|' + s + '" data-label="' + day + ' ' + s + '–' + slotEnd(s) + '"' + (o.disabled(k, s) ? ' disabled' : '') + '><span>' + s + '</span></button>';
+          }).join('') + '</div>' +
+          (o.copy ? '<div class="copy"><button type="button" class="btn btn-soft btn-sm" data-copy="' + k + '" title="' + copy + '" aria-label="' + copy + '">' + T.icon('copy', 'ic-sm') + '<span>' + T.t('t.copy_short') + '</span></button></div>' : '') + '</details>';
+      }).join('') + '</div></div>';
+  };
+  /** Chú thích: words = {on, booked, pending, blocked, off}. Máy tính kèm câu chỉ cách chọn nhiều ô. */
+  T.slotLegend = function (words) {
+    return '<div class="legend slotkeys">' + ['on', 'booked', 'pending', 'blocked', 'off'].map(function (x) { return '<span><i class="key ' + x + '" aria-hidden="true"></i>' + T.esc(words[x]) + '</span>'; }).join('') +
+      '<span class="hint only-wide">' + T.t('t.slot_hint') + '</span></div>';
+  };
+  /** Tô ô theo state(key) → {s: 'off'|'on'|'booked'|'pending'|'blocked', dirty, failed}; chú giải khi rê chuột ghi giờ và tình trạng; đếm giờ từng ngày. */
+  T.slotPaint = function (box, attr, state, words, countText) {
+    var counts = {};
+    T.$$('[' + attr + ']', box).forEach(function (c) {
+      var key = c.getAttribute(attr), x = state(key);
+      c.className = 'chip' + (x.s === 'off' ? '' : ' ' + x.s) + (x.dirty ? ' dirty' : '') + (x.failed ? ' failed' : '');
+      c.setAttribute('aria-pressed', x.s === 'off' || x.s === 'blocked' ? 'false' : 'true');
+      c.title = c.getAttribute('data-label') + ' · ' + words[x.s] + (x.dirty ? ' · ' + T.t('t.slot_unsaved') : '');
+      c.setAttribute('aria-label', c.title);
+      if (x.s !== 'off' && x.s !== 'blocked') { var d = key.split('|')[0]; counts[d] = (counts[d] || 0) + 1; }
+    });
+    T.$$('[data-count]', box).forEach(function (el) { el.textContent = countText(counts[el.getAttribute('data-count')] || 0); });
+  };
+  /**
+   * Chọn nhiều ô: kéo chuột, Shift+bấm, Shift+mũi tên (cả khối ngày × giờ); mũi tên đi giữa các ô. Chỉ đổi ô trống hoặc đang mở thường:
+   * orig(key) trả true (đang mở), false (trống) hoặc null (có học viên, chờ duyệt, khoá: chỉ bấm từng ô).
+   * o: {attr, days, slots, dirty() → bảng thay đổi, orig(key), done()}.
+   */
+  T.slotRange = function (box, o) {
+    var grid = T.$('.sb', box), anchor = null, drag = null;
+    if (!grid) return;
+    var cell = function (k) { return grid.querySelector('[' + o.attr + '="' + k + '"]'); };
+    var keyOf = function (e) { var c = e.target && e.target.closest && e.target.closest('[' + o.attr + ']'); return c && !c.disabled ? c.getAttribute(o.attr) : ''; };
+    var pos = function (k) { var p = k.split('|'); return [o.days.indexOf(p[0]), o.slots.indexOf(p[1])]; };
+    var val = function (k) { var was = o.orig(k), dirty = o.dirty(); return was === null ? null : k in dirty ? dirty[k] : was; };
+    function paintRange(from, to, on) {
+      var a = pos(from), b = pos(to), dirty = o.dirty();
+      for (var d = Math.min(a[0], b[0]); d <= Math.max(a[0], b[0]); d++) for (var s = Math.min(a[1], b[1]); s <= Math.max(a[1], b[1]); s++) {
+        var k = o.days[d] + '|' + o.slots[s], c = cell(k), was = o.orig(k);
+        if (!c || c.disabled || was === null) continue;
+        if (on === was) delete dirty[k]; else dirty[k] = on;
+      }
+      o.done();
+    }
+    grid.addEventListener('pointerdown', function (e) {
+      var k = keyOf(e); drag = null;
+      if (!k || e.pointerType === 'touch' || e.button || !T.wide() || val(k) === null) return;
+      var before = {}, dirty = o.dirty(); Object.keys(dirty).forEach(function (x) { before[x] = dirty[x]; });
+      drag = { from: k, on: !val(k), before: before, moved: false };
+    });
+    grid.addEventListener('pointerover', function (e) {
+      if (!drag) return;
+      if (!(e.buttons & 1)) { drag = null; return; }
+      var k = keyOf(e), dirty = o.dirty();
+      if (!k || (!drag.moved && k === drag.from)) return;
+      drag.moved = true;
+      Object.keys(dirty).forEach(function (x) { delete dirty[x]; }); Object.keys(drag.before).forEach(function (x) { dirty[x] = drag.before[x]; });
+      paintRange(drag.from, k, drag.on);
+    });
+    grid.addEventListener('pointerup', function () { setTimeout(function () { drag = null; }, 0); });
+    // Chạy trước lệnh của từng ô: cú nhả chuột sau khi kéo và Shift+bấm không được tính là một lần bấm thường.
+    grid.addEventListener('click', function (e) {
+      var k = keyOf(e);
+      if (T.wide() && e.target.closest && e.target.closest('summary')) e.preventDefault();
+      if (drag && drag.moved) { drag = null; e.stopPropagation(); return; }
+      if (k && e.shiftKey && anchor && cell(anchor.key)) { paintRange(anchor.key, k, anchor.on); e.stopPropagation(); }
+    }, true);
+    grid.addEventListener('click', function (e) { var k = keyOf(e); if (k) anchor = { key: k, on: val(k) === true }; });
+    grid.addEventListener('keydown', function (e) {
+      var k = keyOf(e), step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      drag = null;
+      if (!k || !step || !T.wide()) return;
+      e.preventDefault();
+      var p = pos(k), next = null;
+      for (var d = p[0] + step[0], s = p[1] + step[1]; d >= 0 && d < o.days.length && s >= 0 && s < o.slots.length; d += step[0], s += step[1]) {
+        var c = cell(o.days[d] + '|' + o.slots[s]);
+        if (c && !c.disabled) { next = c; break; }
+      }
+      if (!next) return;
+      next.focus();
+      if (!e.shiftKey) { anchor = null; return; }
+      if (!anchor) anchor = { key: k, on: val(k) !== true };
+      paintRange(anchor.key, next.getAttribute(o.attr), anchor.on);
+    });
+  };
+  // Đổi sang màn hình rộng: ngày đang đóng phải mở lại, vì ở đó mỗi ngày là một hàng.
+  window.addEventListener('resize', function () { if (T.wide()) T.$$('.sb details.day').forEach(function (d) { d.open = true; }); });
+
   // ── Thành phần giao diện dùng chung (8.2.0; cách dùng: .orch/T4/COMPONENTS.md) ──
   var ICONS = {
     grid: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
@@ -307,7 +414,8 @@
     ext: '<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
     download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     camera: '<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-    inbox: '<path d="M4 13 7 5h10l3 8v6H4z"/><path d="M4 13h5l1 3h4l1-3h5"/>'
+    inbox: '<path d="M4 13 7 5h10l3 8v6H4z"/><path d="M4 13h5l1 3h4l1-3h5"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h.5"/>'
   };
   // Ảnh đại diện mặc định: hình ẩn danh.
   var ANON = '<rect width="48" height="48" fill="#ECE8DE"/><g fill="#fff" stroke="#625B4F" stroke-width="2.2" stroke-linecap="round"><circle cx="24" cy="19" r="8"/><path d="M8.5 49c1-11 7.5-16 15.5-16s14.5 5 15.5 16"/></g>';

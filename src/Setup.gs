@@ -11,10 +11,13 @@
 function defaultPackages_() { return [
   ['TRIAL', 'Trial 2 buổi', 'DAYS', DEFAULTS_.PKG_TRIAL_DAYS, DEFAULTS_.TRIAL_SESSIONS, 0, true, 'Trial, 2 lessons'],
   // Chunk 5S: hai gói cũ không giới hạn buổi không còn bán trên file mới; file đã có dữ liệu giữ nguyên dòng (admin tự tắt).
-  ['PASS_2W', 'Gói 2 tuần', 'DAYS', DEFAULTS_.PKG_2W_DAYS, '', 0, false, '2 week pass'],
-  ['PASS_1M', 'Gói 1 tháng', 'DAYS', DEFAULTS_.PKG_1M_DAYS, '', 0, false, '1 month pass'],
+  ['PASS_2W', 'Gói 2 tuần', 'DAYS', DEFAULTS_.PKG_2W_DAYS, '', 0, false, '2-week package'],
+  ['PASS_1M', 'Gói 1 tháng', 'DAYS', DEFAULTS_.PKG_1M_DAYS, '', 0, false, '1-month package'],
   ['PASS_10', 'Gói 10 buổi trong 30 ngày', 'DAYS', DEFAULTS_.PKG_10_DAYS, DEFAULTS_.PKG_10_SESSIONS, 0, true, '10 lessons in 30 days'],
   ['PASS_20', 'Gói 20 buổi trong 30 ngày', 'DAYS', DEFAULTS_.PKG_20_DAYS, DEFAULTS_.PKG_20_SESSIONS, 0, true, '20 lessons in 30 days']]; }   // 5L: bỏ hẳn LEGACY (gói chuyển từ v6)
+
+/** Tên tiếng Anh gốc của bản cũ: menu 1 đổi ô còn đúng chữ này sang tên gốc mới, chữ admin đã sửa giữ nguyên. */
+var OLD_PACKAGE_NAMES_EN_ = { PASS_2W: '2 week pass', PASS_1M: '1 month pass' };
 
 var TRIGGER_HANDLERS_ = ['reminderJob', 'hourlyJob', 'dailyJob', 'sundayRemind', 'nightlyBackup', 'weeklyExport', 'onEditInstallable', 'calendarJob', 'onChangeInstallable'];
 // Số trigger hệ thống tạo: 8 từ chunk 5J (bỏ 2 trigger sundayRemind Chủ nhật; nhắc tutor chạy trong hourlyJob). Tên sundayRemind vẫn
@@ -276,13 +279,26 @@ function setupCore_(ss) {
   defaultPackages_().forEach(function (p) {
     var cur = pk.find(function (r) { return String(r.code).trim() === p[0]; });   // mã có khoảng trắng thừa vẫn là gói đó: không thêm dòng trùng
     if (!cur) { pk.insert({ code: p[0], name: p[1], name_en: p[7], type: p[2], days: p[3], sessions: p[4], price_vnd: p[5], active: p[6] }); lines.push('Thêm gói ' + p[0]); return; }
+    if ('name_en' in pk.colIndex && String(cur.name_en || '').trim() === OLD_PACKAGE_NAMES_EN_[p[0]]) {
+      pk.update(cur, { name_en: p[7] });
+      lines.push('Đổi tên tiếng Anh của gói ' + p[0] + ' thành ' + p[7]);
+      return;
+    }
     // Chunk 5I: cột name_en mới. Gói mặc định chưa đổi tên tiếng Việt thì điền sẵn tên tiếng Anh; gói đã đổi tên thì để admin tự điền.
     if ('name_en' in pk.colIndex && !String(cur.name_en || '').trim() && String(cur.name) === p[1]) { pk.update(cur, { name_en: p[7] }); lines.push('Điền tên tiếng Anh cho gói ' + p[0]); upgradeAdd_('DATA_FILLED', 'PACKAGES.' + p[0], 'Điền tên tiếng Anh cho gói ' + p[0] + ' (ô name_en trống, tên tiếng Việt còn là tên gốc)', 'Filled the English name of package ' + p[0] + ' (name_en was empty and the Vietnamese name was still the default)'); }
   });
   // 4a. Chunk 5L: bỏ hẳn gói LEGACY (chuyển từ v6). Chỉ xoá dòng khi không còn gói học viên nào mang mã này.
   removeLegacyPackage_(lines);
+  // 4a2. 8.2.2 (E1 đến E3): mã dòng trùng, bản sao mã, bảo vệ cột mã. Trước các bước tính lại để chúng đọc dữ liệu đã tách.
+  idGuardSetup_(ss, lines);
   // 4b. Chunk 5M (bản 8.1.0): chuyển buổi kỹ thuật cũ, ghi ngày bắt đầu cố định, tính lại gói theo luật bù buổi. Một lần (MIG_5M).
   migrate5M_().forEach(function (l) { lines.push(l); upgradeAdd_('MIGRATION', 'MIG_5M', l, l); });
+  // 4b1. 8.2.2 (E6, E7): đóng buổi kỹ thuật cũ quá hạn, chuyển buổi Không hoàn thành kiểu cũ đã quá hạn.
+  withLock_(function () {
+    var tech = expireOldTechInLock_(getNow_()), old = convertOldNotDoneInLock_(getNow_());
+    if (tech) lines.push('Ghi Vắng tutor cho ' + tech + ' buổi Vấn đề kỹ thuật cũ quá hạn chưa ai quyết (tiền và lượt không đổi)');
+    if (old) lines.push(old + ' buổi Không hoàn thành kiểu cũ thành Hoàn thành, tutor không lương (không còn chờ admin)');
+  });
   // 4b2. Soát 5K: đổi tên file lưu trữ kiểu cũ.
   try { var rn = archiveRenameOldFiles_(); if (rn) lines.push('Đổi tên ' + rn + ' file lưu trữ sang tên mới (THAIPUT · Lưu trữ · ...)'); } catch (re2) { }
   // 4c. Chunk 5L: ghi tab META (phiên bản, mốc mã tự sinh) mỗi lần chạy menu 1, để chuyển hệ thống đọc được.
@@ -449,9 +465,17 @@ function seedContentItems_(cs) {
   });
   Object.keys(byGroup).forEach(function (g) { upgradeAdd_('CONTENT_ADDED', g + ' (' + byGroup[g] + ')', 'Thêm ' + byGroup[g] + ' dòng chữ ' + g + ' ở tab CONTENT', byGroup[g] + ' new ' + g + ' rows in the CONTENT tab'); });
   (cs.templateKeys || []).forEach(function (k) { upgradeAdd_('TEMPLATE_ADDED', k, 'Mẫu email mới ' + k, 'New email template ' + k); });
-  (cs.refreshed || []).forEach(function (x) { upgradeAdd_('CONTENT_REFRESHED', x.key + ' (' + x.col + ')', 'Ô ' + x.col + ' của ' + x.key + ' chưa bị sửa nên nâng lên chữ gốc mới', 'Cell ' + x.col + ' of ' + x.key + ' was not edited so it was upgraded to the new default'); });
-  (cs.kept || []).forEach(function (x) { upgradeAdd_('CONTENT_KEPT', x.key + ' (' + x.col + ')', 'Ô ' + x.col + ' của ' + x.key + ' bạn đã sửa nên GIỮ nguyên dù chữ gốc đổi; chữ gốc mới nằm ở cột default_' + x.col, 'Cell ' + x.col + ' of ' + x.key + ' was edited by you so it is KEPT although the default changed; the new default is in column default_' + x.col); });
-  (cs.templatesUpgraded || []).forEach(function (x) { upgradeAdd_('TEMPLATE_UPGRADED', x.key, 'Mẫu email ' + x.key + ' còn chữ gốc cũ nên nâng lên chữ gốc mới (ô: ' + x.cols.join(', ') + ')', 'Email template ' + x.key + ' still had the old default so it was upgraded (cells: ' + x.cols.join(', ') + ')'); });
+  // 8.2.2: ô được nâng thuộc nhóm đổi chữ hàng loạt (mục refresh của RELEASE_NOTES_) cũng một dòng cho cả nhóm, để RELEASE_LOG không vượt giới hạn dòng.
+  var bulk = releaseGroupedKeys_(true), byBulk = {};
+  (cs.refreshed || []).forEach(function (x) { if (x.col === 'en' && bulk[x.key]) byBulk[bulk[x.key]] = (byBulk[bulk[x.key]] || 0) + 1; });
+  Object.keys(byBulk).forEach(function (g) { upgradeAdd_('CONTENT_REFRESHED', g + ' (' + byBulk[g] + ')', 'Nâng ' + byBulk[g] + ' ô tiếng Anh ' + g + ' chưa bị sửa lên chữ gốc mới', byBulk[g] + ' English cells you hadn\'t edited now have the new default text: ' + g); });
+  (cs.refreshed || []).forEach(function (x) { if (!(x.col === 'en' && bulk[x.key])) upgradeAdd_('CONTENT_REFRESHED', x.key + ' (' + x.col + ')', 'Ô ' + x.col + ' của ' + x.key + ' chưa bị sửa nên nâng lên chữ gốc mới', 'Cell ' + x.col + ' of ' + x.key + ' hadn\'t been edited, so it now has the new default text'); });
+  (cs.kept || []).forEach(function (x) { upgradeAdd_('CONTENT_KEPT', x.key + ' (' + x.col + ')', 'Ô ' + x.col + ' của ' + x.key + ' bạn đã sửa nên GIỮ nguyên dù chữ gốc đổi; chữ gốc mới nằm ở cột default_' + x.col, 'Cell ' + x.col + ' of ' + x.key + ' has your own edits, so we KEPT it. The new default text is in column default_' + x.col); });
+  // Mẫu email chỉ đổi ô tiếng Anh trong đợt viết lại: một dòng cho cả nhóm, có tên từng mẫu.
+  var enOnly = releaseGroupedKeys_(true, 'templates'), byTpl = {}, inBulk = function (x) { return enOnly[x.key] && x.cols.every(function (c) { return /_en$/.test(c); }); };
+  (cs.templatesUpgraded || []).forEach(function (x) { if (inBulk(x)) (byTpl[enOnly[x.key]] = byTpl[enOnly[x.key]] || []).push(x.key); });
+  Object.keys(byTpl).forEach(function (g) { var ks = byTpl[g]; upgradeAdd_('TEMPLATE_UPGRADED', g + ' (' + ks.length + ')', 'Nâng ' + g + ' lên chữ gốc mới ở các mẫu chưa bị sửa: ' + ks.join(', '), 'English text updated in email templates you hadn\'t edited: ' + ks.join(', ')); });
+  (cs.templatesUpgraded || []).forEach(function (x) { if (!inBulk(x)) upgradeAdd_('TEMPLATE_UPGRADED', x.key, 'Mẫu email ' + x.key + ' còn chữ gốc cũ nên nâng lên chữ gốc mới (ô: ' + x.cols.join(', ') + ')', 'Email template ' + x.key + ' still had the old default text, so we updated it (cells: ' + x.cols.join(', ') + ')'); });
 }
 
 /**

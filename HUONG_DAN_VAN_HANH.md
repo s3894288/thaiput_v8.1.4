@@ -6,6 +6,13 @@
 
 ## Thay đổi so với bản trước
 
+Bản 8.2.2 (26/12/2026), so với bản 8.2.1:
+
+* Mã dòng không sửa tay được, mã đã cấp không cấp lại, mã trùng tự tách; dòng BOOKINGS chép nguyên bị huỷ (Phần K).
+* Admin chỉ còn ba kết quả; chọn lại đúng kết quả đang có là giữ nguyên. Bỏ Vấn đề kỹ thuật, ba loại lỗi và "Đã xử lý (giữ nguyên)" (Phần I4, K).
+* Buổi kỹ thuật cũ chưa quyết: 14 ngày (`TECH_TASK_DAYS`) rồi ghi Vắng tutor. Buổi tự hoàn thành: học viên nhận email và còn báo được lỗi tutor (Phần R1).
+* Giờ rảnh trên máy tính mỗi ngày một hàng; lưới người có mã; học viên Active là còn đặt được buổi. Email có mã BK, T, S. Tiếng Anh viết lại.
+
 Bản 8.2.1 (26/12/2026): học viên huỷ và buổi đã huỷ xong vì tutor là thông báo mức Thông tin; đơn tutor xin huỷ vẫn là Cần xử lý.
 
 Bản 8.2.0 (25/12/2026), so với bản 8.1.14:
@@ -67,7 +74,7 @@ Các điểm dưới đây là của những bản trước. Bản trước nữ
 * Phần J nay có **39 sự kiện** (thêm `REASSIGN_STUCK` ở 8.1.7 và `RELEASE_NOTES` ở 8.1.9).
 
 * **Màu dòng Sheets viết lại (8.1.7, chunk 5N).** K6 BOOKINGS nay có 6 màu (đỏ, cam đậm, hồng, vàng, xanh dương nhạt, xám) thay cho 2 màu cũ; K5 STUDENT_PACKAGES có 5 màu (đỏ, xám, vàng, tím, xanh dương). Mỗi bảng ghi rõ **làm gì để hết màu**. Bảng màu ở bản 8.1.4 nay SAI, xem lại K5 và K6.
-* **Lựa chọn mới `admin_action`: "Đã xử lý (giữ nguyên)" (8.1.7).** Không đổi trạng thái, lương hay gói; chỉ làm dòng hết màu. Xem K6.
+* **Lựa chọn mới `admin_action`: "Đã xử lý (giữ nguyên)" (8.1.7).** Không đổi trạng thái, lương hay gói; chỉ làm dòng hết màu. Xem K6. (Từ 8.2.2 lựa chọn này đã bỏ: chọn lại đúng kết quả đang có.)
 * **Ô CONFIG mới `REASSIGN_STUCK_HOURS` (8.1.7)**, Phần B. Thông báo mới `REASSIGN_STUCK` (Khẩn, email), Phần J: buổi kẹt ở Chờ đổi tutor quá 1 giờ thì báo. Buổi kẹt nay xử lý được bằng Đổi tutor hoặc Huỷ bởi admin (huỷ buổi kẹt không trừ lượt học viên, kể cả sau 15:00 hôm trước).
 * **Cột mới `BOOKINGS.admin_done_at`** (hệ thống ghi, không sửa tay): lúc một lựa chọn `admin_action` chạy xong. Chạy **menu 1** sau khi dán code 8.1.7 để thêm cột này.
 * **Giao diện web đổi sang đen trắng (8.1.5 và 8.1.6, chunk 5O):** nền trắng, nút đen, vàng thương hiệu cho logo và thẻ gói; trang chủ có ảnh banner; khung email cũng đổi theo. Chỉ đổi cách hiển thị, mọi thao tác giữ nguyên. Form đăng ký nay tô viền đỏ ĐÚNG ô nhập sai.
@@ -151,7 +158,8 @@ Buổi lỗi phía trường (Vắng tutor, tutor huỷ, lỗi kỹ thuật do t
 | `COMP_DAYS_TRIAL` | 3 | Gói Trial: trả lại lượt và cộng chừng này ngày để còn kịp đặt |
 | `COMP_TRIAL_MAX_DAYS` | 3 | Trần tổng số ngày cộng thêm cho một gói Trial |
 | `COMP_REOPEN_DAYS` | 7 | Gói đã hết hạn chưa quá chừng này ngày mà có buổi được bù: tự cộng ngày và mở lại gói. Quá hạn này: chỉ báo admin (`COMP_ON_EXPIRED`) |
-| `TECH_DECIDE_HOURS` | 48 | Buổi Vấn đề kỹ thuật mà admin chưa chọn lỗi: sau chừng này giờ coi như lỗi tutor (không lương, học viên được bù) |
+| `TECH_DECIDE_HOURS` | 48 | Chỉ còn cho buổi Vấn đề kỹ thuật cũ: số giờ sau đó coi kết quả mặc định (lỗi tutor) là cuối để tính gói |
+| `TECH_TASK_DAYS` | 14 | Buổi kỹ thuật cũ chưa quyết còn là việc của admin tới hết số ngày này sau buổi, rồi tự ghi Vắng tutor |
 
 ### B3. Đặt và huỷ
 
@@ -756,10 +764,9 @@ Bấm nút trên thẻ việc, nút **Xử lý** trên dòng buổi, hoặc **X�
 
 | Buổi hoặc yêu cầu | Lựa chọn | Tương đương trong Sheets |
 |---|---|---|
-| Buổi đã bắt đầu, chưa có kết quả hoặc hết hạn | Hoàn thành; Vắng học viên / Lỗi kỹ thuật học viên; Vấn đề kỹ thuật; Vắng tutor / Lỗi kỹ thuật tutor | `admin_action` |
-| Buổi Vấn đề kỹ thuật | Lỗi tutor; Lỗi học viên; Lỗi khách quan; hoặc đổi sang Hoàn thành, Vắng học viên, Vắng tutor (hỏi xác nhận hai lần) | `admin_action` |
-| Buổi đã có kết quả (Hoàn thành, Vắng học viên, Vắng tutor) | Mọi kết quả khác kết quả đang có (hỏi xác nhận hai lần); Đã xử lý (giữ nguyên) khi còn chờ xem | `admin_action` |
-| Buổi đang xem xét | Hoàn thành; Vắng học viên; Vấn đề kỹ thuật; Vắng tutor; Đã xử lý (giữ nguyên). Hộp ghi học viên nói gì, tutor nói gì | `admin_action` |
+| Buổi đã bắt đầu, chưa có kết quả, hết hạn hoặc kỹ thuật cũ | Hoàn thành; Vắng học viên / Lỗi kỹ thuật học viên; Vắng tutor / Lỗi kỹ thuật tutor | `admin_action` |
+| Buổi đã có kết quả | Ba kết quả trên; đổi sang kết quả khác thì hỏi xác nhận hai lần, chọn kết quả đang có (ghi **giữ nguyên**) khi còn chờ xem | `admin_action` |
+| Buổi đang xem xét | Ba kết quả trên; chọn kết quả đang có là giữ nguyên và đóng xem xét. Hộp ghi học viên nói gì, tutor nói gì | `admin_action` |
 | Buổi chưa bắt đầu | Đổi tutor: để hệ thống chọn, hoặc chọn trong danh sách tutor đang trống. Không còn ai trống thì buổi bị huỷ (hộp xác nhận nói rõ) | `admin_action` = Đổi tutor |
 | Yêu cầu xin huỷ của tutor | Duyệt tự chọn tutor thay; Duyệt chỉ định tutor thay; Duyệt huỷ buổi; Từ chối (giờ chưa có học viên: huỷ giờ hoặc Từ chối) | `admin_decision` (mã tutor ở `admin_note`) |
 
@@ -876,10 +883,11 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 |---|---|---|---|---|---|
 | `RESULT_COMPLETED` | Buổi hoàn thành | Thông tin | DIGEST | Tutor chọn Hoàn thành | Không |
 | `RESULT_STUDENT_ABSENT` | Học viên vắng | Thông tin (bản 8.2.0; menu 1 đổi dòng còn mặc định cũ) | DIGEST | Tutor chọn Vắng học viên / Lỗi kỹ thuật học viên (vẫn trừ buổi, tutor có lương) | Không. Hỏi học viên nếu vắng nhiều |
-| `RESULT_TECH_ISSUE` | Báo lỗi kỹ thuật | Cần xử lý | EMAIL | Chỉ dữ liệu cũ và admin ghi Vấn đề kỹ thuật | Chọn lỗi ở BOOKINGS cột `admin_action`; chưa chọn sau `TECH_DECIDE_HOURS` (48) giờ thì tính là lỗi tutor |
+| `RESULT_TECH_ISSUE` | Báo lỗi kỹ thuật | Cần xử lý | EMAIL | Chỉ dữ liệu cũ (từ 8.2.2 không sinh mới) | Chọn một trong ba kết quả ở `admin_action`; quá `TECH_TASK_DAYS` ngày thì tự ghi Vắng tutor |
 | `REASSIGN_STUCK` | Buổi kẹt chờ đổi tutor | Khẩn | EMAIL | (8.1.7) Buổi ở `PENDING_REASSIGN` quá `REASSIGN_STUCK_HOURS` (1) giờ: buổi CHƯA CÓ tutor dạy. Mỗi lượt một email liệt kê mọi buổi đang kẹt, không gửi trùng | Chưa tới giờ học: `admin_action` chọn **Đổi tutor** hoặc **Huỷ bởi admin**. Đã qua giờ học: chọn **Vắng tutor** |
+| `ID_DUPLICATE` | Hai dòng trùng mã | Khẩn | EMAIL | Hai dòng trùng mã đã được tách, hoặc bản chép của một buổi đã bị huỷ (8.2.2) | Kiểm kết quả và lương của các dòng được nêu |
 | `RESULT_OVERDUE` | Tutor quá hạn chọn kết quả | Khẩn | **LOG** | Buổi quá 24 giờ sau giờ kết thúc mà tutor chưa chọn kết quả (một thông báo mỗi buổi; trang tutor và trang quản trị tô đỏ) | Nhắc tutor chọn; hoặc tự chọn ở `admin_action` ("Hoàn thành (admin chọn)", "Vắng học viên (admin chọn)", "Vấn đề kỹ thuật (admin chọn)", "Vắng tutor"). Muốn nhận email từng buổi: đổi kênh sang `EMAIL` |
-| `RESULT_AUTO_DONE` | Hết hạn chọn kết quả | Thông tin | DIGEST | Quá 72 giờ tutor chưa chọn: buổi tính là đã học, tutor không lương | Nếu tutor dạy thật, chọn **Hoàn thành (admin chọn)** |
+| `RESULT_AUTO_DONE` | Hết hạn chọn kết quả | Thông tin | DIGEST | Quá 72 giờ tutor chưa chọn: buổi tính là đã học, tutor không lương | Nếu tutor dạy thật, chọn **Hoàn thành** |
 | `STUDENT_REPORT` | Học viên báo lỗi | Thông tin | DIGEST | Học viên báo vắng hoặc lỗi kỹ thuật mà chưa thành tranh chấp | Không |
 | `STUDENT_APPEAL` | Học viên kháng cáo | Cần xử lý | EMAIL | Học viên kháng cáo buổi bị ghi vắng học viên | Quyết buổi đang xem xét |
 | `DISPUTE_OPENED` | Buổi đang xem xét | Cần xử lý | EMAIL | Học viên và tutor nói khác nhau | Quyết buổi đang xem xét |
@@ -1053,16 +1061,13 @@ Cột kết quả buổi: `student_report` (học viên báo gì), `tutor_claim`
 |---|---|---|
 | Huỷ bởi admin | Buổi chưa diễn ra | Trước `CANCEL_CUTOFF_HOUR` hôm trước: `CANCELLED_ADMIN`, không trừ lượt, tính là lỗi phía trường (ngày bắt đầu gói đã khoá thì học viên được cộng ngày bù). Học viên tự đổi giờ trước hạn: để học viên tự huỷ trên web (không cộng bù). Từ mốc đó trở đi: `CANCELLED_LATE`, trừ lượt như học viên huỷ muộn, không bù. Học viên, tutor nhận email; sự kiện Calendar bị huỷ |
 | Đổi tutor | Buổi chưa diễn ra, tutor bận | Ghi mã tutor muốn chọn (ví dụ `T002`) ở `admin_note` trước; ô không có mã tutor (trống hoặc chỉ có chữ cũ) thì hệ thống tự chọn tutor rảnh (mã nằm trong phần `Ghi chú:` đã lưu từ lần trước không được chọn lại). Không còn ai: huỷ kiểu tutor huỷ, học viên không bị trừ, được bù |
-| Vắng tutor | Giờ học đã qua, tutor không vào | `TUTOR_ABSENT`: tutor không lương, học viên không bị trừ, được bù ngày. Buổi đã có kết quả: chọn lại lần nữa trong 10 phút để xác nhận ghi đè |
-| Không tính lương buổi kỹ thuật | Buổi `TECH_ISSUE`, lỗi do tutor | Tutor không lương, học viên không bị trừ, được bù |
-| Tính lương buổi kỹ thuật | Buổi `TECH_ISSUE`, lỗi do học viên | Tutor có lương, học viên bị trừ lượt |
-| Lỗi khách quan: tính lương và bù | Buổi `TECH_ISSUE`, không ai có lỗi (mất điện, Google lỗi) | Tutor có lương, học viên không bị trừ, được bù |
-| Hoàn thành (admin chọn) | Tutor quên chọn, buổi đã học | `COMPLETED`, tutor có lương |
-| Vắng học viên (admin chọn) | Tutor quên chọn, học viên không vào | `STUDENT_ABSENT`, tutor có lương, học viên bị trừ |
-| Vấn đề kỹ thuật (admin chọn) | Tutor quên chọn, buổi lỗi kỹ thuật | `TECH_ISSUE`, rồi chọn tiếp 1 trong 3 dòng lỗi kỹ thuật ở trên |
-| Đã xử lý (giữ nguyên) | Dòng đang tô màu hoặc đang xem xét, anh đã xem và KHÔNG muốn đổi gì | Không đổi trạng thái hay gói. Ghi `admin_done_at`; buổi đang xem xét thì đóng và lương theo trạng thái. Không chọn được ở buổi chưa có kết quả, buổi Chờ đổi tutor, buổi kỹ thuật chưa chọn lỗi |
+| Vắng tutor / Lỗi kỹ thuật tutor | Giờ học đã qua, tutor không vào hoặc lỗi phía tutor | `TUTOR_ABSENT`: tutor không lương, học viên không bị trừ, được bù ngày |
+| Hoàn thành | Buổi đã học | `COMPLETED`, tutor có lương |
+| Vắng học viên / Lỗi kỹ thuật học viên | Học viên không vào hoặc lỗi phía học viên | `STUDENT_ABSENT`, tutor có lương, học viên bị trừ |
 
-3 lựa chọn "(admin chọn)" dùng cho buổi đã bắt đầu: chưa có kết quả, Không hoàn thành, hoặc **đã có kết quả mà cần đổi lại**. Kết quả của mỗi lần chọn ghi ở `admin_note` ("Đã: ..." hoặc "Lỗi: ..."); chữ bạn đã viết ở ô đó được giữ phía sau, sau dấu `‖ Ghi chú:`.
+Chọn lại **đúng kết quả đang có** là giữ nguyên: không đổi trạng thái, lương hay gói, ghi `admin_done_at` (dòng hết màu), buổi đang xem xét thì đóng.
+
+Ba kết quả dùng cho buổi đã bắt đầu, kể cả khi **đã có kết quả mà cần đổi lại**. Kết quả của mỗi lần chọn ghi ở `admin_note` ("Đã: ..." hoặc "Lỗi: ..."); chữ bạn đã viết ở ô đó được giữ phía sau, sau dấu `‖ Ghi chú:`.
 
 **Đổi lại kết quả đã có (từ 8.1.14).** Dùng khi học viên báo ngược với kết quả tutor đã chọn. Hỏi hai bên trước, ghi lý do vào ô ghi chú (hiện ở báo cáo lương), rồi chọn kết quả đúng. Trong Sheets phải chọn lại **cùng lựa chọn** lần nữa trong 10 phút; ô `admin_note` nói trước lương, lượt, ngày bù sẽ đổi ra sao. Tutor không sửa lại được sau đó.
 
@@ -1070,9 +1075,6 @@ Cột kết quả buổi: `student_report` (học viên báo gì), `tutor_claim`
 |---|---|---|---|
 | Hoàn thành, Vắng học viên | Có | Bị trừ | Không; ngày bù đã cộng cho buổi này được rút lại |
 | Vắng tutor | Không | Trả lại | Được bù |
-| Vấn đề kỹ thuật, lỗi tutor (hoặc chưa chọn lỗi) | Không | Trả lại | Được bù |
-| Vấn đề kỹ thuật, lỗi khách quan | Có | Trả lại | Được bù |
-| Vấn đề kỹ thuật, lỗi học viên | Có | Bị trừ | Không |
 
 * **Buổi quyết định ngày bắt đầu gói** (thường là buổi đầu): sửa kết quả thì ngày bắt đầu và hạn gói **tự dời**, như khi ghi đúng ngay từ đầu; học viên nhận email hạn mới. Ví dụ gói 2 tuần, buổi đầu 13/10 bị ghi nhầm Vắng học viên, buổi kế tiếp 17/10: sửa thành Vắng tutor thì gói từ 13/10 đến 26/10 thành 17/10 đến 30/10. Sửa ngược lại thì gói dời về 13/10, hạn **ngắn lại**; buổi đã đặt rơi ra ngoài hạn thì admin được báo (`BOOKING_OUT_OF_RANGE`), không buổi nào tự huỷ. Gói không còn buổi nào tính thì trở về chưa bắt đầu.
 * **Không tự dời** khi gói đã hết hạn quá `COMP_REOPEN_DAYS` (7) ngày, gói sau đã chạy, hoặc gói này không còn buổi nào tính lượt mà gói sau đang chờ: hộp xác nhận báo trước, cần thì cộng tay ở `comp_days_admin`. Gói tự kích hoạt hoặc nối đuôi có ngày cố định nên không dời. Các gói đang có không bị đổi ngày khi cập nhật bản này.
@@ -1080,16 +1082,18 @@ Cột kết quả buổi: `student_report` (học viên báo gì), `tutor_claim`
 * Buổi của **tháng trước**: lương tháng trước đổi theo. Báo cáo tháng này liệt kê buổi ở mục Buổi tháng trước (Phần P) để bù hoặc trừ vào kỳ này, kèm kết quả và lương lúc đầu tháng để so với payslip cũ.
 * Buổi đang xem xét được quyết thì cả hai bên nhận email. Đổi kết quả của buổi khác thì tutor không nhận email: hãy tự báo tutor. Buổi đã huỷ không đổi bằng cách này.
 
-Buổi `TECH_ISSUE` chưa chọn lỗi sau `TECH_DECIDE_HOURS` (48) giờ: hệ thống coi là lỗi tutor.
+Buổi `TECH_ISSUE` chỉ còn ở dữ liệu trước 8.2.2: đã chọn lỗi thì giữ nguyên tiền và lượt; chưa chọn thì tính như Vắng tutor, chờ admin tới hết `TECH_TASK_DAYS` ngày rồi tự ghi Vắng tutor.
+
+**Mã dòng và dòng chép (từ 8.2.2).** Các cột mã (booking_id, user_id, sp_id, reg_id, payment_id, avail_id, notif_id) và cột ẩn `id_backup` không sửa tay: sửa, dán, kéo đều bị trả lại. Mã đã cấp không cấp lại. Hai dòng trùng mã (sửa lúc trigger không chạy, dữ liệu cũ) được tách ở menu 1, job mỗi giờ, hoặc ngay khi có người thao tác; admin nhận thông báo Khẩn `ID_DUPLICATE`. Chép nguyên một dòng BOOKINGS: bản chép nhận mã mới, Huỷ bởi admin, ghi chú "Dòng chép trùng từ BK...", không thư, không tính buổi, lượt, lương, lịch của dòng gốc giữ nguyên. Đổi học viên, tutor, ngày hoặc giờ của dòng chép thì nó thành buổi riêng (Đã xác nhận, có sự kiện Calendar riêng); đổi học viên thì điền lại `sp_id`.
 
 **Màu dòng (bản 8.1.7).** Một dòng chỉ mang MỘT màu: màu nào đứng trên trong bảng thì thắng.
 
 | Màu | Nghĩa | Làm gì để hết màu |
 |---|---|---|
-| Đỏ | Tutor quá hạn chọn kết quả; buổi đang xem xét; hoặc dòng Không hoàn thành cũ chưa xử lý | Nhắc tutor, hoặc chọn kết quả ở `admin_action`; đang xem xét: chọn kết quả hoặc **Đã xử lý (giữ nguyên)** |
-| Cam đậm | `PENDING_REASSIGN` Chờ đổi tutor: buổi CHƯA CÓ tutor dạy (luôn hiện, không tắt được bằng Đã xử lý) | Chưa tới giờ học: chọn **Đổi tutor** hoặc **Huỷ bởi admin** (huỷ buổi kẹt không trừ lượt, học viên được bù). Đã qua giờ học: chọn **Vắng tutor** |
-| Hồng | `TECH_ISSUE` Vấn đề kỹ thuật chưa chọn lỗi | Chọn 1 trong 3 lựa chọn lỗi kỹ thuật |
-| Vàng | `STUDENT_ABSENT` Vắng học viên chưa xem | Chọn **Đã xử lý (giữ nguyên)** |
+| Đỏ | Tutor quá hạn chọn kết quả; buổi đang xem xét; hoặc dòng Không hoàn thành cũ chưa xử lý | Nhắc tutor, hoặc chọn kết quả ở `admin_action`; đang xem xét: chọn kết quả (chọn kết quả đang có là giữ nguyên) |
+| Cam đậm | `PENDING_REASSIGN` Chờ đổi tutor: buổi CHƯA CÓ tutor dạy (luôn hiện, không tắt được bằng cách giữ nguyên) | Chưa tới giờ học: chọn **Đổi tutor** hoặc **Huỷ bởi admin** (huỷ buổi kẹt không trừ lượt, học viên được bù). Đã qua giờ học: chọn **Vắng tutor** |
+| Hồng | `TECH_ISSUE` kỹ thuật cũ chưa quyết | Chọn một trong ba kết quả |
+| Vàng | `STUDENT_ABSENT` Vắng học viên chưa xem | Chọn lại **Vắng học viên / Lỗi kỹ thuật học viên** (giữ nguyên) |
 | Xanh dương nhạt | Buổi được bù ngày (`comp_days` lớn hơn 0) | Chỉ để biết, không phải làm gì |
 | Xám | `CANCELLED_LATE` Huỷ muộn (trừ lượt, không bù) | Chỉ để biết |
 
@@ -1114,7 +1118,7 @@ Tutor xin huỷ (sau hạn chốt, hoặc giờ đã có học viên): chọn �
 
 * Không quyết trước giờ học `TUTOR_CANCEL_DECIDE_BEFORE_HOURS` (3) giờ: tự Từ chối, thông báo `TUTOR_CANCEL_AUTO_REJECTED`, tutor vẫn phải dạy.
 * Bị từ chối mà tutor không dạy: ở BOOKINGS chọn `admin_action = Vắng tutor`. Không lương, học viên được bù.
-* Còn yêu cầu chờ duyệt thì tutor chưa ghi được kết quả buổi đó. Buổi đã có kết quả được lương hoặc Vấn đề kỹ thuật thì không duyệt huỷ được (dòng giữ Chờ duyệt, `outcome` nói lý do): chọn Từ chối, hoặc ghi Vắng tutor rồi duyệt lại.
+* Còn yêu cầu chờ duyệt thì tutor chưa ghi được kết quả buổi đó. Buổi đã có kết quả được lương hoặc buổi kỹ thuật cũ thì không duyệt huỷ được (dòng giữ Chờ duyệt, `outcome` nói lý do): chọn Từ chối, hoặc ghi Vắng tutor rồi duyệt lại.
 * Tutor được rút yêu cầu đang chờ (bật lại giờ), kể cả sau hạn.
 * Chế tài theo hợp đồng và quyết định của admin.
 
@@ -1207,10 +1211,10 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Tutor ốm, báo trước | Buổi chưa diễn ra: BOOKINGS `admin_action = Đổi tutor` (ghi mã tutor thay ở `admin_note`, hoặc để trống cho hệ thống tự chọn). Không ai rảnh: hệ thống huỷ kiểu tutor huỷ, học viên không bị trừ, được bù. **Không chọn "Huỷ bởi admin"** cho lỗi phía trường (học viên bị trừ nếu đã qua 15:00 hôm trước) |
 | Tutor xin huỷ trên trang | Dòng đỏ ở AVAILABILITY, chọn `admin_decision` (mục N3, K7) trước giờ học 3 giờ |
 | Tutor không vào lớp | Sau giờ học: `admin_action = Vắng tutor`. Tutor không lương, học viên được bù |
-| Học viên không vào lớp | Tutor chọn Vắng học viên / Lỗi kỹ thuật học viên. Tutor quên: admin chọn `Vắng học viên (admin chọn)` |
-| Lỗi kỹ thuật (mất mạng, Meet lỗi) | Tutor hoặc học viên bấm nút theo phía bị lỗi. Hai bên nói khác nhau thì buổi đang xem xét, admin quyết. Không rõ ai lỗi: admin chọn Vấn đề kỹ thuật rồi chọn lỗi (K6) |
+| Học viên không vào lớp | Tutor chọn Vắng học viên / Lỗi kỹ thuật học viên. Tutor quên: admin chọn **Vắng học viên / Lỗi kỹ thuật học viên** |
+| Lỗi kỹ thuật (mất mạng, Meet lỗi) | Tutor hoặc học viên bấm nút theo phía bị lỗi. Hai bên nói khác nhau thì buổi đang xem xét, admin chọn một trong ba kết quả theo phía bị lỗi |
 | Tutor quên chọn kết quả | Dòng đỏ sau 24 giờ. Nhắc tutor, hoặc admin chọn ở `admin_action`. Sau 72 giờ: tính là đã học, tutor không lương |
-| Buổi hết hạn không cập nhật | Nếu tutor dạy thật, admin chọn **Hoàn thành (admin chọn)** (lương tính lại) |
+| Buổi hết hạn không cập nhật | Nếu tutor dạy thật, admin chọn **Hoàn thành** (lương tính lại) |
 | Chọn nhầm kết quả | Chọn lại lựa chọn đúng ở `admin_action`. Buổi đã có kết quả: chọn 2 lần trong 10 phút (K6) |
 | Hai học viên cùng một tutor cùng giờ (`DATA_INVARIANT`) | Mở dòng theo link trong thông báo, Đổi tutor hoặc huỷ một buổi |
 | Admin đặt thay cho học viên | Trang quản trị → tab **Học viên** → chọn học viên → **Đặt thay** |
@@ -1412,7 +1416,7 @@ Chuyển sang hệ thống mới (menu **Chuyển hệ thống**) không chép `
 
 **Khi nào không gửi.** Không có việc quan trọng và không có việc chờ thật (đăng ký, tutor xin huỷ, buổi đang xem xét, buổi kỹ thuật chưa chọn lỗi, buổi kẹt). Buổi đang chờ tutor chọn kết quả không phải việc của admin. Thông báo chưa đọc không làm email được gửi. Việc chờ cũ mà không có gì mới chỉ nhắc ở email tối.
 
-**Cố ý không đưa vào email** (vẫn có trong ACTIVITY_LOG): đăng nhập, thoát, link đăng nhập (`LOGIN`, `LOGOUT`, `LOGOUT_ALL`, `LOGIN_LINK_SENT`, `LOGIN_LINK_RESENT`, `SESSIONS_REVOKED_DISABLED`, `GOOGLE_LOGIN_DENIED`, `GOOGLE_LOGIN_SECRET_CREATED`); thao tác chỉ đọc hay gửi thử (`NOTIF_READ`, `REPORT_REFRESHED`, `COMP_DRY_RUN`, `MAIL_PREVIEW`, `MAIL_TEST`, `MARKETING_TEST`, `MONTH_EXPORTED`); việc thường của admin và người dùng (`PACKAGE_ADDED`, `PACKAGE_REMOVED`, `MARKETING_SENT`, `ADMIN_MARK_DONE`, `DATA_RESET`, `DATA_RESET_STARTED`, `USERS_DELETED`, `AVAIL_OPEN`, `AVAIL_CLOSE`, `PROFILE_UPDATED`, `CONTENT_REFRESHED`, `BANK_QR_REFRESH`, `MAIL_TEMPLATE_OFF`, `TUTOR_DEADLINE_MOVED`, `SHEET_CHANGE`); bị từ chối quyền (`FORBIDDEN_CANCEL_ATTEMPT`, `FORBIDDEN_RESULT_ATTEMPT`, `FORBIDDEN_ROLE`); việc nền, số đo, lịch và thư (`CALENDAR_QUEUE`, `CALENDAR_ADMIN_GUEST_FAILED`, `CALENDAR_CREATE_FAILED`, `CALENDAR_PATCH_FAILED`, `CALENDAR_REMOVE_FAILED`, `MAIL_FALLBACK`, `JOB_SLOW`, `SPEED_TEST`, `BACKUP_DONE`: sao lưu đêm hỏng thì có thông báo lỗi riêng); lưu trữ, nâng cấp, chuyển hệ thống, thử tải (`ARCHIVED`, `ARCHIVE_FILE_CREATED`, `ARCHIVE_FOLDER_CREATED`, `ARCHIVE_RECOVER`, `PURGE_RECOVERED`, `RELEASE_BACKUP`, `SETUP_RUN`, `SIM_NOW`, `ENV_PRODUCTION`, `PACKAGE_MIGRATED`, `TEMPLATE_DEDUPE`, `TRIGGERS_CREATED`, `TRIGGERS_STOPPED`, `EVENTS_DETACHED`, `EVENTS_RECREATED`, `SYSTEM_IMPORTED`, `SYSTEM_MOVE_PREPARED`, `LOADTEST_OFF`, `LOADTEST_ON`, `LOADTEST_SEED`); việc đã được dòng khác nói (`PACKAGE_RECOMPUTED`, `TEMPLATE_DEDUPE_TEXT`, `BOOKING_MOVED_PKG`, `COMP_NO_DAYS`).
+**Cố ý không đưa vào email** (vẫn có trong ACTIVITY_LOG): trả lại mã dòng bị sửa tay (`ID_EDIT_REVERTED`, `ID_RESTORED`); đóng buổi cũ quá hạn (`TECH_EXPIRED`, `OLD_NOT_COMPLETED`); đăng nhập, thoát, link đăng nhập (`LOGIN`, `LOGOUT`, `LOGOUT_ALL`, `LOGIN_LINK_SENT`, `LOGIN_LINK_RESENT`, `SESSIONS_REVOKED_DISABLED`, `GOOGLE_LOGIN_DENIED`, `GOOGLE_LOGIN_SECRET_CREATED`); thao tác chỉ đọc hay gửi thử (`NOTIF_READ`, `REPORT_REFRESHED`, `COMP_DRY_RUN`, `MAIL_PREVIEW`, `MAIL_TEST`, `MARKETING_TEST`, `MONTH_EXPORTED`); việc thường của admin và người dùng (`PACKAGE_ADDED`, `PACKAGE_REMOVED`, `MARKETING_SENT`, `ADMIN_MARK_DONE`, `DATA_RESET`, `DATA_RESET_STARTED`, `USERS_DELETED`, `AVAIL_OPEN`, `AVAIL_CLOSE`, `PROFILE_UPDATED`, `CONTENT_REFRESHED`, `BANK_QR_REFRESH`, `MAIL_TEMPLATE_OFF`, `TUTOR_DEADLINE_MOVED`, `SHEET_CHANGE`); bị từ chối quyền (`FORBIDDEN_CANCEL_ATTEMPT`, `FORBIDDEN_RESULT_ATTEMPT`, `FORBIDDEN_ROLE`); việc nền, số đo, lịch và thư (`CALENDAR_QUEUE`, `CALENDAR_ADMIN_GUEST_FAILED`, `CALENDAR_CREATE_FAILED`, `CALENDAR_PATCH_FAILED`, `CALENDAR_REMOVE_FAILED`, `MAIL_FALLBACK`, `JOB_SLOW`, `SPEED_TEST`, `BACKUP_DONE`: sao lưu đêm hỏng thì có thông báo lỗi riêng); lưu trữ, nâng cấp, chuyển hệ thống, thử tải (`ARCHIVED`, `ARCHIVE_FILE_CREATED`, `ARCHIVE_FOLDER_CREATED`, `ARCHIVE_RECOVER`, `PURGE_RECOVERED`, `RELEASE_BACKUP`, `SETUP_RUN`, `SIM_NOW`, `ENV_PRODUCTION`, `PACKAGE_MIGRATED`, `TEMPLATE_DEDUPE`, `TRIGGERS_CREATED`, `TRIGGERS_STOPPED`, `EVENTS_DETACHED`, `EVENTS_RECREATED`, `SYSTEM_IMPORTED`, `SYSTEM_MOVE_PREPARED`, `LOADTEST_OFF`, `LOADTEST_ON`, `LOADTEST_SEED`); việc đã được dòng khác nói (`PACKAGE_RECOMPUTED`, `TEMPLATE_DEDUPE_TEXT`, `BOOKING_MOVED_PKG`, `COMP_NO_DAYS`).
 
 **Đọc từ trên xuống.**
 
@@ -1503,7 +1507,7 @@ Cột **Ghi chú admin** hiện chữ người viết ở `admin_note` (hoặc g
 * Mỗi tutor một thư mỗi lượt, gộp các buổi. Mỗi buổi mỗi mốc một lần (cột `result_mail_at`, `result_mail2_at`, `unpaid_mail_at`).
 * Đang **bảo trì** thì không nhắc; mở lại xong mốc được lùi và thư ghi giờ mới.
 * **Không nhắc** khi tutor đã chọn, admin đã chọn thay, buổi còn yêu cầu xin huỷ chờ quyết định, tutor bị khoá.
-* Buổi đã không lương thì tutor không tự sửa được. Nếu tutor dạy thật: trang quản trị hoặc BOOKINGS cột `admin_action` → **Hoàn thành (admin chọn)**.
+* Buổi đã không lương thì tutor không tự sửa được. Nếu tutor dạy thật: trang quản trị hoặc BOOKINGS cột `admin_action` → **Hoàn thành**.
 
 ## Phần R. Kết quả buổi học, xoá user, ẩn dòng, ảnh và Thông báo
 
@@ -1518,9 +1522,9 @@ Cột **Ghi chú admin** hiện chữ người viết ở `admin_note` (hoặc g
 * Học viên nhận lỗi về mình (chưa có kết quả hoặc đang Hoàn thành): ghi Vắng học viên ngay, không xem xét. Sau đó tutor chọn lỗi tutor thì mới xem xét.
 * Kháng cáo: luôn **Đang xem xét**.
 
-**Đang xem xét:** lương tạm giữ (0), lượt và bù theo trạng thái hiện tại, admin nhận email, báo cáo cảnh báo chưa nên chốt. Admin chọn kết quả hoặc **Đã xử lý (giữ nguyên)**; cả hai bên nhận email.
+**Đang xem xét:** lương tạm giữ (0), lượt và bù theo trạng thái hiện tại, admin nhận email, báo cáo cảnh báo chưa nên chốt. Admin chọn một kết quả (chọn kết quả đang có là giữ nguyên); cả hai bên nhận email.
 
-**Hết 72 giờ:** `NOT_COMPLETED` với `auto_reason` = `TUTOR_NO_UPDATE`. Trừ lượt, chốt ngày bắt đầu gói, không bù, tutor không lương. Học viên thấy "Hoàn thành".
+**Hết 72 giờ:** `NOT_COMPLETED` với `auto_reason` = `TUTOR_NO_UPDATE`. Trừ lượt, chốt ngày bắt đầu gói, không bù, tutor không lương. Học viên thấy "Hoàn thành", nhận email `LESSON_AUTO_DONE` và trong hạn vẫn báo được lỗi phía tutor (khi đó Đang xem xét). Dòng Không hoàn thành kiểu cũ đã quá hạn mà admin chưa quyết được menu 1 đổi sang dạng này.
 
 ### R2. Admin xóa users
 

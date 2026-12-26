@@ -19,11 +19,18 @@ function isoLocal_(d) {
 
 function lessonEventResource_(booking, student, tutor) {
   var start = slotStart_(booking.date, booking.slot), end = slotEnd_(booking.date, booking.slot);
-  var desc = [
+  // Học viên và tutor cùng đọc mô tả này nên đủ hai thứ tiếng (8.2.2).
+  var cut = cfg_('CANCEL_CUTOFF_HOUR') + ':00', zalo = cfg_('ADMIN_ZALO_URL');
+  var lines = function (list) { return list.filter(function (x) { return x; }).join('\n'); };
+  var desc = lines([
+    '1:1 speaking lesson with thaiput (25 minutes).',
+    'Students can cancel until ' + cut + ' the day before, in the student portal: ' + portalUrl_('student'),
+    zalo ? 'Need help? ' + zalo : ''
+  ]) + '\n\n' + lines([
     'Buổi luyện nói 1:1 thaiput (25 phút).',
-    'Huỷ buổi: trước 15:00 hôm trước, trong cổng học viên: ' + portalUrl_('student'),
-    cfg_('ADMIN_ZALO_URL') ? 'Cần hỗ trợ: ' + cfg_('ADMIN_ZALO_URL') : ''
-  ].filter(function (x) { return x; }).join('\n');
+    'Huỷ buổi: trước ' + cut + ' hôm trước, trong cổng học viên: ' + portalUrl_('student'),
+    zalo ? 'Cần hỗ trợ: ' + zalo : ''
+  ]);
   var res = {
     summary: cfg_('SCHOOL_NAME') + ' · ' + student.name + ' × ' + tutor.name,
     description: desc,

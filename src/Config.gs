@@ -14,7 +14,7 @@
  */
 
 var APP = {
-  VERSION: '8.2.1',
+  VERSION: '8.2.2',
   VERSION_DATE: '26/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
@@ -44,6 +44,8 @@ var DEFAULTS_ = {
   COMP_REOPEN_DAYS: 7,
   // Buổi Vấn đề kỹ thuật mà admin chưa chọn lỗi: sau số giờ này coi như lỗi tutor (đã có kết quả cuối, dùng để khoá ngày bắt đầu).
   TECH_DECIDE_HOURS: 48,
+  // 8.2.2: buổi Vấn đề kỹ thuật cũ chưa ai chọn lỗi còn là việc của admin trong bấy nhiêu ngày sau buổi; quá hạn tự ghi Vắng tutor.
+  TECH_TASK_DAYS: 14,
   // Email được sửa end_date và comp_days_admin trong tab STUDENT_PACKAGES, cách nhau dấu phẩy. Trống = ADMIN_EMAIL.
   // Gmail thường đôi khi không cho biết email người sửa (ghi là ADMIN): khi đó thêm chữ ADMIN vào ô này.
   PKG_EDITORS: '',
@@ -300,7 +302,11 @@ var REASONS = {
   // 8.2.0: xác nhận lần hai, hết hạn chọn kết quả, hết hạn học viên báo.
   NEED_CONFIRM: 'NEED_CONFIRM',
   RESULT_CLOSED: 'RESULT_CLOSED',
-  REPORT_CLOSED: 'REPORT_CLOSED'
+  REPORT_CLOSED: 'REPORT_CLOSED',
+  // 8.2.2 (E4): mã trùng mà không xác định được đúng dòng của người gọi.
+  DUPLICATE_ID: 'DUPLICATE_ID',
+  STALE_PAGE: 'STALE_PAGE',
+  DUPLICATE_ACCOUNT: 'DUPLICATE_ACCOUNT'
 };
 
 /** Câu hiển thị cho học viên (tiếng Việt). Trang tutor có bản tiếng Anh riêng trong UI. */
@@ -340,7 +346,7 @@ var REASON_TEXT_VI = {
   SERVER_ERROR: 'Có lỗi xảy ra, admin đã được báo. Vui lòng thử lại sau ít phút hoặc nhắn Zalo admin.',
   MAINT_READONLY: 'Hệ thống đang bảo trì{until}. Bạn vẫn xem được lịch; đặt, huỷ và lưu thay đổi tạm dừng.',
   MAINT_CLOSED: 'Hệ thống đang bảo trì{until}. Vui lòng quay lại sau hoặc nhắn Zalo admin.',
-  SLOT_STARTED: 'Buổi học đã bắt đầu, không đổi tutor được nữa. Dùng "Vắng tutor" nếu tutor không dạy.',
+  SLOT_STARTED: 'Buổi học đã bắt đầu, không đổi tutor được nữa. Tutor không dạy thì chọn "Vắng tutor / Lỗi kỹ thuật tutor".',
   LINK_COOLDOWN: 'Nếu email có trong hệ thống, link đã được gửi lúc {sent}. Kiểm cả mục Spam. Xin link mới được sau {next}.',
   TUTOR_WEEK_LOCKED: 'Tuần này đã chốt lịch: bạn không thêm giờ được nữa, chỉ admin mở thêm.',
   CANCEL_UNDECIDED: 'Yêu cầu huỷ giờ này còn chờ admin duyệt. Chọn kết quả sau khi admin quyết định.',
@@ -349,6 +355,9 @@ var REASON_TEXT_VI = {
   TUTOR_INACTIVE: 'Tài khoản tutor này không còn hoạt động.',
   NEED_CONFIRM: 'Cần xác nhận lần nữa: chỉ chọn khi bạn có bằng chứng cụ thể.',
   RESULT_CLOSED: 'Đã quá hạn chọn kết quả cho buổi này.',
+  DUPLICATE_ID: 'Hai buổi đang trùng mã và hệ thống vừa tách ra. Tải lại trang rồi thử lại; nếu vẫn không được, nhắn admin.',
+  STALE_PAGE: 'Trang này đã cũ (dòng bạn đang xem đã đổi). Không ghi gì. Tải lại trang rồi thử lại.',
+  DUPLICATE_ACCOUNT: 'Có hai tài khoản đang trùng mã nên chưa thao tác được. Không ghi gì. Vui lòng nhắn admin.',
   REPORT_CLOSED: 'Đã quá hạn báo cho buổi này.'
 };
 
@@ -523,12 +532,12 @@ function cfgTwinText_(w, en) {
   var parts = w.rows.map(function (r, i) { return (en ? 'row ' : 'hàng ') + r + ' ' + JSON.stringify(w.keys[i]); }).join(', ');
   var sus = w.suspect;
   var extra = !sus ? '' : (en
-    ? ' ATTENTION: the row in effect (row ' + sus.effective + ') holds the DEFAULT or an EMPTY value while row ' + sus.others.join(', ') + ' (same key) holds a different, non-default value, so the value you typed is probably NOT the one in use. Manual repair: copy the wanted value into row ' + sus.effective + ', then delete row ' + sus.others.join(', ') + '. The system never changes a live value by itself.'
+    ? ' HEADS UP: the row in use (row ' + sus.effective + ') holds the DEFAULT or an EMPTY value while row ' + sus.others.join(', ') + ' (same key) holds a different, non-default value, so the value you typed probably ISN\'T the one in use. To fix it, copy the value you want into row ' + sus.effective + ', then delete row ' + sus.others.join(', ') + '. We never change a live value on our own.'
     : ' CHÚ Ý: dòng đang có hiệu lực (hàng ' + sus.effective + ') đang mang giá trị MẶC ĐỊNH hoặc TRỐNG, trong khi hàng ' + sus.others.join(', ') + ' (cùng khoá) có giá trị KHÁC mặc định: nhiều khả năng giá trị bạn đã nhập KHÔNG phải là giá trị đang dùng. Sửa tay: chép giá trị muốn dùng vào hàng ' + sus.effective + ', rồi xoá hàng ' + sus.others.join(', ') + '. Hệ thống không tự đổi giá trị đang chạy.');
   var lastRow = w.effective === w.rows[w.rows.length - 1];   // soát X2 M25: khoá có ký tự vô hình chỉ là dự phòng, nên dòng có hiệu lực có thể không phải dòng cuối
   var inEffEn = lastRow ? 'In effect: the LAST row (row ' + w.effective + ')' : 'In effect: the row with the clean key (row ' + w.effective + '; a row with invisible characters is only a fallback), not the last row';
   var inEffVi = lastRow ? 'Đang có hiệu lực: dòng CUỐI (hàng ' + w.effective + ')' : 'Đang có hiệu lực: dòng có khoá sạch (hàng ' + w.effective + '; dòng có ký tự vô hình chỉ là dự phòng), KHÔNG phải dòng cuối';
-  return (en ? 'CONFIG key "' + w.key + '" has ' + w.rows.length + ' rows that differ only by whitespace or invisible characters (' + parts + '). Not deleted and not guessed. ' + inEffEn + ', even if its value cell is empty (then the built-in default is used). Delete the extra row, or copy the right value into the row in effect.'
+  return (en ? 'CONFIG key "' + w.key + '" has ' + w.rows.length + ' rows that differ only by whitespace or invisible characters (' + parts + '). We haven\'t deleted anything or guessed which one you want. ' + inEffEn + ', even if its value cell is empty (then the built-in default is used). Delete the extra row, or copy the right value into the row in use.'
     : 'khoá CONFIG "' + w.key + '" có ' + w.rows.length + ' dòng chỉ khác nhau ở dấu cách hoặc ký tự vô hình (' + parts + '). KHÔNG xoá, KHÔNG đoán. ' + inEffVi + ', kể cả khi ô giá trị của dòng đó trống (khi đó dùng mặc định trong code). Xoá dòng thừa, hoặc chép giá trị đúng sang dòng đang có hiệu lực.') + extra;
 }
 /** Menu 2: cảnh báo cho khoá CONFIG trùng chỉ khác dấu cách. */

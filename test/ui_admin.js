@@ -127,7 +127,7 @@ module.exports = (t, helpers) => {
     p.clean();
   });
 
-  t('U134', 'Vòng soát T5: ô học viên ghi số buổi còn và số ngày; còn mấy giờ thay cho "Quá hạn", đỏ trong 24 giờ cuối; lưới giờ máy tính thu gọn, có nút hiện đủ', async () => {
+  t('U134', 'Vòng soát T5: ô học viên ghi số buổi còn và số ngày; còn mấy giờ thay cho "Quá hạn", đỏ trong 24 giờ cuối; lưới giờ máy tính hiện đủ cả tuần', async () => {
     const c = mk('2026-10-14 20:10');
     c.at('2026-10-12 10:00'); c.book('S003', [['2026-10-13', '19:00']]); c.at('2026-10-14 20:10');
     // T900 chỉ dạy 19:00 đến 20:00.
@@ -152,13 +152,8 @@ module.exports = (t, helpers) => {
     assert.ok(/Còn 23 giờ/.test(row.textContent) && row.classList.contains('is-overdue') && row.querySelector('.pill.bad'), row.textContent);
     p.click('.tab[data-tab="tutors"]'); await p.flush(60);
     p.click('[data-person="T900"]'); await p.flush(80);
-    const hidden = () => p.$$('#tslots [data-tskey][hidden]').length;
-    const open = () => p.$$('#tslots details.day[open]').length;
-    assert.ok(hidden() > 0 && open() < 7, 'thu gọn: ' + hidden() + ' ô ẩn, ' + open() + ' ngày mở');
-    p.click('#ts-all'); await p.flush();
-    assert.ok(hidden() === 0 && open() === 7 && p.$('#ts-all').getAttribute('aria-pressed') === 'true');
-    p.click('#ts-all'); await p.flush();
-    assert.ok(hidden() > 0);
+    // 8.2.2 (E11): mỗi ngày một hàng đủ 32 giờ, mở sẵn cả tuần: không còn thu gọn.
+    assert.ok(p.$$('#tslots details.day[open]').length === 7 && p.$$('#tslots [data-tskey]').length === 7 * 32 && !p.$('#tslots [data-tskey][hidden]') && !p.$('#ts-all'), p.$$('#tslots [data-tskey]').length);
     p.clean();
   });
 
@@ -203,7 +198,7 @@ module.exports = (t, helpers) => {
     assert.ok(call.result.ok, JSON.stringify(call.result));
     assert.ok(p.$('.export a[target="_blank"]').href.indexOf(call.result.data.url) === 0, 'có liên kết file');
     p.click('[data-langsw]'); await p.flush(40);
-    assert.ok(p.$('.export a') && /Export data of 10\/2026/.test(p.text('#rp-export')), 'đổi ngôn ngữ giữ liên kết');
+    assert.ok(p.$('.export a') && /Export 10\/2026/.test(p.text('#rp-export')), 'đổi ngôn ngữ giữ liên kết');
     p.clean();
   });
 };

@@ -21,7 +21,7 @@ function userByEmail_(email) {
 }
 function studentPackages_(sid) { return table_('STUDENT_PACKAGES').filter(function (s) { return s.student_id === sid; }); }
 function studentBookings_(sid) { return table_('BOOKINGS').filter(function (b) { return b.student_id === sid; }); }
-function activeTutors_() { return table_('USERS').filter(function (u) { return u.role === 'TUTOR'; }); }
+function activeTutors_() { return table_('USERS').filter(function (u) { return u.role === 'TUTOR' && !userCodeShared_(u.user_id); }); }
 
 /**
  * Sau mỗi thay đổi buổi: tính lại ngày bắt đầu, hạn, ngày bù của các gói theo ngày (chunk 1 quyết định 2; chunk 5M).
@@ -161,8 +161,8 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
     // Một thông báo cho cả lần đặt (không mỗi buổi một dòng), ghi ngay trong khoá này (không lấy khoá thêm).
     notify_('BOOKED', { actor: actor, student_id: studentId, tutor_id: accepted.map(function (r) { return r._booking.tutor_id; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(','),
       entity: 'BOOKING', entity_id: accepted.map(function (r) { return r.bookingId; }).join(','),
-      message: (override ? 'Admin ' + actor + ' đặt thay ' + student.name + ' ' : student.name + ' đặt ') + accepted.length + ' buổi: ' + accepted.map(function (r) { return fmtDayVi_(parseDateKey_(r.date)) + ' ' + r.slot + ' (' + r.tutorName + ')'; }).join(', '),
-      message_en: (override ? 'Admin ' + actor + ' booked for ' + student.name + ' ' : student.name + ' booked ') + accepted.length + ' lesson(s): ' + accepted.map(function (r) { return fmtDayEn_(parseDateKey_(r.date)) + ' ' + r.slot + ' (' + r.tutorName + ')'; }).join(', ') });
+      message: (override ? 'Admin ' + actor + ' đặt thay ' + personRef_(studentId, student.name) + ' ' : personRef_(studentId, student.name) + ' đặt ') + accepted.length + ' buổi: ' + accepted.map(function (r) { return fmtDayVi_(parseDateKey_(r.date)) + ' ' + r.slot + ' (' + personRef_(r._booking.tutor_id, r.tutorName) + ')'; }).join(', '),
+      message_en: (override ? 'Admin ' + actor + ' made a booking for ' + personRef_(studentId, student.name) : personRef_(studentId, student.name) + ' made a booking') + ' (' + accepted.length + '): ' + accepted.map(function (r) { return fmtDayEn_(parseDateKey_(r.date)) + ' ' + r.slot + ' (' + personRef_(r._booking.tutor_id, r.tutorName) + ')'; }).join(', ') });
     // Calendar: buổi gấp tạo ngay sau khi nhả khoá; buổi khác chờ hàng đợi (CalendarQueue.gs).
     var urgent = calendarOnBooked_(accepted.map(function (r) { return r._booking; }), now);
     afterLock_(function () {
@@ -192,7 +192,9 @@ function validRequestId_(rid) { rid = typeof rid === 'string' ? rid : ''; return
 /** Huỷ của học viên: chỉ booking của chính mình, trước 15:00 hôm trước (câu 12). */
 function cancelBookingFor_(studentId, bookingId, actor) {
   return withLock_(function () {
-    var b = table_('BOOKINGS').byId(bookingId);
+    var seen = seenRow_('BOOKINGS', bookingId, { mine: function (x) { return x.student_id === studentId; } });
+    if (seen.reason) return { ok: false, reason: seen.reason };
+    var b = table_('BOOKINGS').byId(bookingId = seen.id);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
     if (b.student_id !== studentId) {
       logActivity_(actor, 'FORBIDDEN_CANCEL_ATTEMPT', 'BOOKING', bookingId, { by: studentId, owner: b.student_id });
@@ -203,8 +205,8 @@ function cancelBookingFor_(studentId, bookingId, actor) {
     cancelBookingInternal_(b, BOOKING_STATUS.CANCELLED_STUDENT, actor, 'Học viên huỷ', 'STUDENT');
     var stu = userById_(studentId), tut = userById_(b.tutor_id);
     notify_('STUDENT_CANCELLED', { actor: actor, student_id: studentId, tutor_id: b.tutor_id, entity: 'BOOKING', entity_id: bookingId, link: rowLink_('BOOKINGS', b._row),
-      message: (stu ? stu.name : studentId) + ' huỷ buổi ' + fmtDayVi_(b.date) + ' ' + b.slot + ' với ' + (tut ? tut.name : b.tutor_id),
-      message_en: (stu ? stu.name : studentId) + ' cancelled ' + fmtDayEn_(b.date) + ' ' + b.slot + ' with ' + (tut ? tut.name : b.tutor_id) });
+      message: personRef_(studentId, stu && stu.name) + ' huỷ buổi ' + fmtDayVi_(b.date) + ' ' + b.slot + ' với ' + personRef_(b.tutor_id, tut && tut.name),
+      message_en: personRef_(studentId, stu && stu.name) + ' cancelled ' + fmtDayEn_(b.date) + ' ' + b.slot + ' with ' + personRef_(b.tutor_id, tut && tut.name) });
     return { ok: true, reason: REASONS.OK };
   });
 }

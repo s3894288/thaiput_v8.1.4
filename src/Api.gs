@@ -16,7 +16,7 @@ function doGet(e) {
   var t = htmlTemplate_('ui/Index');
   t.bootJson = bootJson_(params);
   return t.evaluate()
-    .setTitle(cfg_('SCHOOL_NAME') + ' · Đặt lịch luyện nói 1:1 · 1:1 speaking lessons')   // chunk 5I: tiêu đề thẻ trình duyệt đủ hai thứ tiếng
+    .setTitle(cfg_('SCHOOL_NAME') + ' · Đặt lịch luyện nói 1:1 · 1:1 Thai speaking lessons')   // chunk 5I: tiêu đề thẻ trình duyệt đủ hai thứ tiếng
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
@@ -601,7 +601,7 @@ function apiTutorSubmitResults(token, items, rid) {
           var id = str_(it && it.bookingId), res = str_(it && it.result);
           var r = submitSessionResultFor_(u.user_id, id, res, u.email, { session: u._sid, confirm: !!it && it.confirm === true });
           var p = r.ok ? null : reasonPair_(r.reason);
-          return { bookingId: id, result: res, ok: r.ok, reason: r.reason, message: p ? p.en : '', msg: p };
+          return { bookingId: id.split('~')[0], result: res, ok: r.ok, reason: r.reason, message: p ? p.en : '', msg: p };
         });
       });
       return { ok: true, data: { items: out, saved: out.filter(function (x) { return x.ok; }).length } };

@@ -103,7 +103,7 @@ module.exports = function (t) {
     assert.deepStrictEqual(detail.lines.filter(l => !l.special).map(l => l.bookingId), ['BK000001', 'BK000012'], 'chỉ buổi bình thường và học viên huỷ đúng hạn không đặc biệt');
     assert.ok(line('BK000015').former && /buổi chuyển cho Ánh \(T002\)/.test(line('BK000015').reasonVi) && line('BK000015').decidedBy === 'Karn' && +line('BK000015').decidedAt === +at(10, 13, 9) && line('BK000015').adminNote === '');
     assert.ok(line('BK000015', 'T002').flags.indexOf('SUBSTITUTE') !== -1 && /Dạy thay cho Vân \(T001\)/.test(line('BK000015', 'T002').reasonVi));
-    assert.ok(line('BK000016', 'T002').flags.indexOf('CHANGED') !== -1 && /trước đó là Không hoàn thành/.test(line('BK000016', 'T002').reasonVi) && line('BK000016', 'T002').decidedBy === 'Karn');
+    assert.ok(line('BK000016', 'T002').flags.indexOf('CHANGED') !== -1 && /trước đó là Hoàn thành, không tính lương/.test(line('BK000016', 'T002').reasonVi) && line('BK000016', 'T002').decidedBy === 'Karn');
     assert.ok(line('BK000017', 'T002').flags.indexOf('OVERRIDE_IGNORED') !== -1);
     assert.ok(line('BK000003').decidedBy === 'Karn' && line('BK000003').adminNote === 'Tutor quên' && line('BK000008').decidedBy === 'Hệ thống' && line('BK000001').decidedBy === 'Vân');
     assert.ok(line('BK000010').decidedBy === 'Karn' && /Lớp bận/.test(line('BK000010').reasonVi));
@@ -241,7 +241,7 @@ module.exports = function (t) {
     assert.deepStrictEqual([l.reasonCode, l.fault, l.faultVi, l.paid, l.decidedBy, l.special], ['CANCELLED_LATE_ADMIN', 'UNKNOWN', 'Chưa xác định', false, 'Karn', true]);
     assert.ok(/Admin huỷ sau hạn/.test(l.reasonVi) && /Lý do ghi: Trường mất điện, lỗi phía trường\./.test(l.reasonVi) && !/[Hh]ọc viên huỷ/.test(l.reasonVi), l.reasonVi);
     assert.ok(/by admin/.test(l.reasonEn) && /Trường mất điện/.test(l.reasonEn));
-    assert.ok(/không ghi lý do riêng/.test(l2.reasonVi) && /no specific reason/.test(l2.reasonEn), l2.reasonVi);
+    assert.ok(/không ghi lý do riêng/.test(l2.reasonVi) && /Reason given: none/.test(l2.reasonEn), l2.reasonVi);
     api.refreshReportMonth_(2026, 10);
     ['REPORT_MONTH'].forEach(tab => {
       const row = sheetOf(c, tab).find(r => r.some(v => String(v).indexOf('"' + id + '")') !== -1));

@@ -265,7 +265,7 @@ function archiveTabInLock_(tab, now, cut, maxRows, force) {
   if (okCount !== rowsOut.length) {
     // Giữ lô mở: lượt sau đọc lại file lưu trữ, chỉ bỏ khỏi DB các dòng thấy thật trong file; dòng thiếu ở lại DB và được
     // chép ở lô sau. Không mất, không trùng.
-    notify_('ARCHIVE_FAILED', { entity: 'ARCHIVE', entity_id: tab, message: 'Lưu trữ ' + tab + ' lô ' + batch + ': đọc lại chỉ thấy ' + okCount + '/' + rowsOut.length + ' dòng. Chưa bỏ dòng nào khỏi DB; lượt sau tự đối chiếu lại. File: ' + ss.getUrl() , message_en: 'Archive ' + tab + ' batch ' + batch + ': read back only ' + okCount + '/' + rowsOut.length + ' rows. No row was removed from the DB; the next run checks again. File: ' + ss.getUrl() });
+    notify_('ARCHIVE_FAILED', { entity: 'ARCHIVE', entity_id: tab, message: 'Lưu trữ ' + tab + ' lô ' + batch + ': đọc lại chỉ thấy ' + okCount + '/' + rowsOut.length + ' dòng. Chưa bỏ dòng nào khỏi DB; lượt sau tự đối chiếu lại. File: ' + ss.getUrl() , message_en: 'Archive ' + tab + ' batch ' + batch + ': only ' + okCount + ' of ' + rowsOut.length + ' rows could be verified. Nothing was removed from the database, and the next run will check again. File: ' + ss.getUrl() });
     throw new Error('Lưu trữ ' + tab + ': đọc lại thiếu dòng (' + okCount + '/' + rowsOut.length + ')');
   }
   var sigs2 = {}; pick.forEach(function (r) { var k = archiveObjSig_(tab, r); sigs2[k] = (sigs2[k] || 0) + 1; });

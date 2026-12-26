@@ -236,17 +236,19 @@
 
   // ── Lịch của tôi ──
   function who(l) { var p = l.partner || {}; return { id: p.id, avatarAt: p.avatarAt, name: l.tutorName || p.name || '' }; }
+  /** Danh tính của một thẻ: mã kèm dấu dòng máy chủ gửi, không bao giờ mã BK trần (hai thẻ có thể cùng mã). */
+  function rid(l) { return l.key || l.bookingId; }
   /** Nút báo của học viên (D21) và Kháng cáo, theo canReport máy chủ gửi; kèm câu giải thích cho buổi đang xem xét, buổi lỗi phía tutor. */
   function reportBlock(l) {
     var kinds = l.canReport || [], until = String(l.reportUntil || '').replace(/\/\d{4}/, ''), code = l.view && l.view.code, html = '';
     var faults = kinds.filter(function (k) { return k !== 'APPEAL'; });
     if (faults.length) {
       html += '<small>' + T.t('s.report_q', { time: T.esc(until) }) + '</small><div class="report-btns">' + faults.map(function (k) {
-        return '<button type="button" class="btn btn-line" data-report="' + k + '" data-id="' + T.esc(l.bookingId) + '">' + T.icon(k === 'TUTOR_FAULT' ? 'wifi' : 'userx') + '<span>' + T.t(k === 'TUTOR_FAULT' ? 's.report_tutor' : 's.report_student') + '</span></button>';
+        return '<button type="button" class="btn btn-line" data-report="' + k + '" data-id="' + T.esc(rid(l)) + '">' + T.icon(k === 'TUTOR_FAULT' ? 'wifi' : 'userx') + '<span>' + T.t(k === 'TUTOR_FAULT' ? 's.report_tutor' : 's.report_student') + '</span></button>';
       }).join('') + '</div>';
     }
     if (kinds.indexOf('APPEAL') !== -1) {
-      html += '<div class="spread wrap"><small>' + T.t('s.appeal_q', { time: T.esc(until) }) + '</small><button type="button" class="btn btn-line btn-sm" data-report="APPEAL" data-id="' + T.esc(l.bookingId) + '">' + T.icon('megaphone') + T.t('s.appeal') + '</button></div>';
+      html += '<div class="spread wrap"><small>' + T.t('s.appeal_q', { time: T.esc(until) }) + '</small><button type="button" class="btn btn-line btn-sm" data-report="APPEAL" data-id="' + T.esc(rid(l)) + '">' + T.icon('megaphone') + T.t('s.appeal') + '</button></div>';
     }
     if (code === 'DISPUTED') html += '<small>' + T.t('s.disputed_note') + '</small>';
     else if (code === 'TUTOR_ABSENT') html += '<small>' + T.t('s.no_deduct') + '</small>';
@@ -257,7 +259,7 @@
     return l.meetLink ? '<a class="btn btn-primary' + (big ? ' btn-lg' : ' btn-sm') + '" href="' + T.esc(T.safeUrl(l.meetLink)) + '" target="_blank" rel="noopener">' + T.icon('video') + T.t('s.join') + '</a>' : '';
   }
   function cancelLine(l) {
-    return l.canCancel ? '<div class="spread wrap"><small>' + T.t('s.cancel_until', { deadline: T.esc(l.cancelDeadline) }) + '</small><button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(l.bookingId) + '">' + T.icon('xc') + T.t('s.cancel') + '</button></div>'
+    return l.canCancel ? '<div class="spread wrap"><small>' + T.t('s.cancel_until', { deadline: T.esc(l.cancelDeadline) }) + '</small><button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(rid(l)) + '">' + T.icon('xc') + T.t('s.cancel') + '</button></div>'
       : '<small>' + T.t('s.cancel_passed', { deadline: T.esc(l.cancelDeadline) }) + '</small>';
   }
   function nextBlock(l) {
@@ -287,7 +289,7 @@
       '</section>';
     var redraw = function () { if (st.tab === 'lessons' && T.state.page === 'student') { drawLessons(body, root, pkg); bindFrame(root); } };
     T.bindMore(body, hist, function (offset) { return T.authed('apiHistory', offset); }, redraw);
-    var find = function (id) { return up.concat(hist.items).filter(function (x) { return x.bookingId === id; })[0]; };
+    var find = function (id) { return up.concat(hist.items).filter(function (x) { return rid(x) === id; })[0]; };
     T.$$('[data-cancel]', body).forEach(function (b) { b.onclick = function () { cancel(root, b, find(b.getAttribute('data-cancel'))); }; });
     T.$$('[data-report]', body).forEach(function (b) { b.onclick = function () { report(root, find(b.getAttribute('data-id')), b.getAttribute('data-report')); }; });
   }
@@ -296,7 +298,7 @@
       [{ label: T.t('s.cancel_yes'), kind: 'danger', value: true }, { label: T.t('s.cancel_no'), value: false }]).then(function (yes) {
       if (!yes) return;
       b.disabled = true; b.textContent = T.t('s.cancelling');   // khoá nút trong lúc gửi (có thể tự thử lại vài chục giây)
-      T.authed('apiStudentCancel', l.bookingId).then(function (r) {
+      T.authed('apiStudentCancel', rid(l)).then(function (r) {
         st.days = null;
         if (T.state.page !== 'student') return;
         T.toast(r.ok ? T.t('s.cancel_done', { date: T.ddmm(l.date), slot: l.slot }) : (r.message || T.t('s.err_cancel')));
@@ -313,7 +315,7 @@
       body: P.lessonBox(l, who(l)), note: T.t(appeal ? 's.appeal_note' : own ? 's.report_student_note' : 's.report_tutor_note'), danger: own
     }).then(function (yes) {
       if (!yes) return;
-      T.authed('apiStudentReport', l.bookingId, kind, true).then(function (r) {
+      T.authed('apiStudentReport', rid(l), kind, true).then(function (r) {
         if (T.state.page !== 'student') return;
         T.toast(r.ok ? T.t('s.report_done') : (r.message || T.t('a.err_send')));
         T.views.student.render(root, { tab: 'lessons' });
