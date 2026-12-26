@@ -5410,7 +5410,7 @@ t('I150', 'Tóm tắt cập nhật của menu 1: file mới tinh không có tóm
   // (6) menu xem ghi chú: chỉ người vận hành
   fr.env.state.uiScript = []; a.menuReleaseNotes();
   const al = fr.env.state.uiLog.filter(x => x.kind === 'alert').map(x => x.title + x.msg).pop();   // alert_ chỉ truyền một chuỗi: mock ghi vào title
-  assert.ok(al.indexOf('THAY ĐỔI CỦA BẢN ' + a.APP.VERSION + ' (' + a.APP.VERSION_DATE + ')') !== -1 && /Ba lựa chọn kết quả buổi học đổi tên/.test(al) && /st\.STUDENT_ABSENT/.test(al), al.substring(0, 200));
+  assert.ok(al.indexOf('THAY ĐỔI CỦA BẢN ' + a.APP.VERSION + ' (' + a.APP.VERSION_DATE + ')') !== -1 && /Đơn tutor xin huỷ vẫn là Cần xử lý/.test(al) && /STUDENT_CANCELLED/.test(al), al.substring(0, 200));
   fr.env.state.activeUserEmail = 's003@student.test'; assert.throws(() => a.menuReleaseNotes(), /Không có quyền/);
 });
 

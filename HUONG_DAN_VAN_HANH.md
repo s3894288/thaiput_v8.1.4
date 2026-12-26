@@ -1,10 +1,12 @@
-# Hướng dẫn vận hành thaiput v8 (bản 8.2.0)
+# Hướng dẫn vận hành thaiput v8 (bản 8.2.1)
 
-*Cập nhật 25/12/2026 (bản 8.2.0). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
+*Cập nhật 26/12/2026 (bản 8.2.1). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
 
 **Admin mới:** đọc `HUONG_DAN_ADMIN.md` trước (ngắn, xếp theo việc cần làm). File này là bản tra cứu đầy đủ.
 
 ## Thay đổi so với bản trước
+
+Bản 8.2.1 (26/12/2026): học viên huỷ và buổi đã huỷ xong vì tutor là thông báo mức Thông tin; đơn tutor xin huỷ vẫn là Cần xử lý.
 
 Bản 8.2.0 (25/12/2026), so với bản 8.1.14:
 

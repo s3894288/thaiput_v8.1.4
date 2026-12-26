@@ -1,5 +1,5 @@
 /**
- * THAIPUT v8.2.0 (25/12/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
+ * THAIPUT v8.2.1 (26/12/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
  * Gộp từ 47 file trong src/: Config.gs, Schema.gs, Time.gs, Admin.gs, AdminApi.gs, AdminOps.gs, AdminWeb.gs, Api.gs, Archive.gs, Assign.gs, Auth.gs, Availability.gs, Avatars.gs, Backup.gs, Booking.gs, CalendarQueue.gs, CalendarSync.gs, Compensation.gs, ConfigGuide.gs, Content.gs, Db.gs, Digest.gs, EmailTemplates.gs, Jobs.gs, LoadTest.gs, Log.gs, MailTransport.gs, Maintenance.gs, Marketing.gs, Metrics.gs, MonthExport.gs, Notifications.gs, Notify.gs, Packages.gs, Payroll.gs, Phone.gs, Registration.gs, Release.gs, Report.gs, Reset.gs, RowHide.gs, Sessions.gs, Setup.gs, SystemMove.gs, TutorLock.gs, UserDelete.gs, UserNotices.gs
  * Không sửa file này: sửa src/ rồi chạy node test/build_dist.js. Hướng dẫn cập nhật: HUONG_DAN_PHAT_HANH.md.
  * Gửi email cố định từ 8.1.4 (MailTransport.gs, GmailApp): KHÔNG cần file MailFix, KHÔNG tìm và thay. Có file MailFix.gs cũ thì xoá.
@@ -21,8 +21,8 @@
  */
 
 var APP = {
-  VERSION: '8.2.0',
-  VERSION_DATE: '25/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
+  VERSION: '8.2.1',
+  VERSION_DATE: '26/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
 };
@@ -10797,9 +10797,15 @@ function notify_(event, info, emailFn) {
  */
 function noticeText_(text, info, max) {
   var ids = info.entity === 'BOOKING' ? noticeIds_(info.entity_id) : [].concat(info.booking_id || []);
-  var out = String(text || ''), missing = ids.filter(function (id) { return id && out.indexOf(id) === -1; }).slice(0, 20);
-  var tail = missing.length ? ' · ' + missing.join(', ') : '';
-  return out.substring(0, max - tail.length) + tail;
+  var full = String(text || ''), out = full, tail = '';
+  for (var i = 0; i < 20; i++) {   // thêm mã vào cuối làm câu ngắn lại, có thể mất thêm mã: lặp tới khi đứng yên
+    out = full.substring(0, max - tail.length);
+    if (out.length < full.length && /[A-Z0-9]/.test(full.charAt(out.length))) out = out.replace(/B(K\d*)?$/, '');   // không cắt giữa mã
+    var missing = ids.filter(function (id) { return id && out.indexOf(id) === -1; }).slice(0, 20), next = missing.length ? ' · ' + missing.join(', ') : '';
+    if (next === tail) break;
+    tail = next;
+  }
+  return out + tail;
 }
 
 /** Email chung cho admin: mức, nội dung, nút mở đúng dòng trong Sheets (mẫu ADMIN_NOTICE). */
@@ -12982,9 +12988,7 @@ var RELEASE_NOTES_ = [
       { key: 'DISPUTE_CLOSED', kind: 'ADDED', vi: 'Admin đã quyết định buổi đang xem xét.', en: 'Admin decided a lesson under review.' },
       { key: 'RESULT_OVERDUE', kind: 'CHANGED', vi: 'Ghi chú của luật đổi lời: sau 24 giờ tutor chưa chọn kết quả; hết hạn chốt thì buổi tính là đã học, tutor không lương. Dòng đã có trong NOTIFY_RULES giữ nguyên.', en: 'Rule note reworded: no result from the tutor after 24 hours; past the deadline the lesson counts and the tutor is unpaid. An existing NOTIFY_RULES row is left as it is.' },
       { key: 'RESULT_NOT_COMPLETED', kind: 'CHANGED', vi: 'Chỉ còn cho dữ liệu cũ.', en: 'Only kept for old data.' },
-      { key: 'RESULT_STUDENT_ABSENT', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi dòng còn đúng mặc định cũ; dòng admin đã sửa giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes a row that still holds the old default; rows you edited are kept.' },
-      { key: 'STUDENT_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' },
-      { key: 'TUTOR_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' }
+      { key: 'RESULT_STUDENT_ABSENT', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi dòng còn đúng mặc định cũ; dòng admin đã sửa giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes a row that still holds the old default; rows you edited are kept.' }
     ],
     data: [
       { key: 'AVATARS', kind: 'ADDED', vi: 'Tab mới AVATARS: ảnh đại diện tuỳ chọn.', en: 'New AVATARS tab: optional profile pictures.' },
@@ -12993,6 +12997,16 @@ var RELEASE_NOTES_ = [
     ],
     admin: [
       { vi: 'Sau menu 1: triển khai phiên bản web mới, chạy menu 2.', en: 'After menu 1: deploy a new web version and run menu 2.' }
+    ]
+  },
+  { version: '8.2.1', date: '26/12/2026',
+    users: [
+      { vi: 'Học viên huỷ buổi, và buổi đã huỷ xong vì tutor, nay là thông báo mức Thông tin vì admin không phải làm gì thêm. Đơn tutor xin huỷ vẫn là Cần xử lý, có email, chờ admin duyệt như trước.', en: 'A lesson cancelled by the student, and a lesson already cancelled because of the tutor, are now Info notices since no admin action is needed. A tutor cancel request is still Action needed, with an email, and waits for the admin as before.' },
+      { vi: 'Thông báo và email admin rất dài không còn cắt giữa mã BK. Mục Thông báo của tutor, học viên giữ danh sách đang có khi mạng lỗi.', en: 'Very long admin notices and emails no longer cut a BK code in half. The tutor and student Notifications list stays visible when the network fails.' }
+    ],
+    notify: [
+      { key: 'STUDENT_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' },
+      { key: 'TUTOR_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' }
     ]
   }
 ];
@@ -15673,7 +15687,7 @@ var MIGRATION_STEPS_ = [
   { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
   { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
   { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
-  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor thành thông báo mức Thông tin (bản 8.2.0)' }
+  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor thành thông báo mức Thông tin (bản 8.2.0, 8.2.1)' }
 ];
 function migrationStatus_() {
   var props = props_();

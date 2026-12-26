@@ -467,9 +467,7 @@ var RELEASE_NOTES_ = [
       { key: 'DISPUTE_CLOSED', kind: 'ADDED', vi: 'Admin đã quyết định buổi đang xem xét.', en: 'Admin decided a lesson under review.' },
       { key: 'RESULT_OVERDUE', kind: 'CHANGED', vi: 'Ghi chú của luật đổi lời: sau 24 giờ tutor chưa chọn kết quả; hết hạn chốt thì buổi tính là đã học, tutor không lương. Dòng đã có trong NOTIFY_RULES giữ nguyên.', en: 'Rule note reworded: no result from the tutor after 24 hours; past the deadline the lesson counts and the tutor is unpaid. An existing NOTIFY_RULES row is left as it is.' },
       { key: 'RESULT_NOT_COMPLETED', kind: 'CHANGED', vi: 'Chỉ còn cho dữ liệu cũ.', en: 'Only kept for old data.' },
-      { key: 'RESULT_STUDENT_ABSENT', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi dòng còn đúng mặc định cũ; dòng admin đã sửa giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes a row that still holds the old default; rows you edited are kept.' },
-      { key: 'STUDENT_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' },
-      { key: 'TUTOR_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' }
+      { key: 'RESULT_STUDENT_ABSENT', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi dòng còn đúng mặc định cũ; dòng admin đã sửa giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes a row that still holds the old default; rows you edited are kept.' }
     ],
     data: [
       { key: 'AVATARS', kind: 'ADDED', vi: 'Tab mới AVATARS: ảnh đại diện tuỳ chọn.', en: 'New AVATARS tab: optional profile pictures.' },
@@ -478,6 +476,16 @@ var RELEASE_NOTES_ = [
     ],
     admin: [
       { vi: 'Sau menu 1: triển khai phiên bản web mới, chạy menu 2.', en: 'After menu 1: deploy a new web version and run menu 2.' }
+    ]
+  },
+  { version: '8.2.1', date: '26/12/2026',
+    users: [
+      { vi: 'Học viên huỷ buổi, và buổi đã huỷ xong vì tutor, nay là thông báo mức Thông tin vì admin không phải làm gì thêm. Đơn tutor xin huỷ vẫn là Cần xử lý, có email, chờ admin duyệt như trước.', en: 'A lesson cancelled by the student, and a lesson already cancelled because of the tutor, are now Info notices since no admin action is needed. A tutor cancel request is still Action needed, with an email, and waits for the admin as before.' },
+      { vi: 'Thông báo và email admin rất dài không còn cắt giữa mã BK. Mục Thông báo của tutor, học viên giữ danh sách đang có khi mạng lỗi.', en: 'Very long admin notices and emails no longer cut a BK code in half. The tutor and student Notifications list stays visible when the network fails.' }
+    ],
+    notify: [
+      { key: 'STUDENT_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' },
+      { key: 'TUTOR_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' }
     ]
   }
 ];

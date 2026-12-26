@@ -243,4 +243,16 @@ module.exports = (t) => {
     home = api.apiTutorHome(tt).data;
     assert.deepStrictEqual([home.schedule.toConfirm[0].ended, home.banners.length], [true, 1]);
   });
+
+  t('I447', '8.2.1 (BL219): cắt thông báo dài không đứt mã BK; mã của buổi bị cắt mất được nêu ở cuối; không vượt độ dài', () => {
+    const { api } = mk('2026-10-12 10:00'), id = n => 'BK' + String(n).padStart(6, '0');
+    for (let pad = 280; pad <= 300; pad++) {
+      const out = api.noticeText_('x'.repeat(pad) + ' ' + id(7) + ' còn chữ phía sau nữa', { entity: 'BOOKING', entity_id: id(7) }, 300);
+      assert.ok(out.length <= 300 && out.indexOf(id(7)) !== -1 && !/B(K\d{0,5})?(?!\w)/.test(out.replace(/BK\d{6}/g, '')), pad + ': ' + out.slice(-30));
+    }
+    const ids = Array.from({ length: 14 }, (_, i) => id(i + 1)), long = ids.map(x => x + ' Thứ Ba 13/10 19:00 của học viên').join(', ');
+    const out = api.noticeText_(long, { booking_id: ids }, 300);
+    assert.ok(out.length <= 300, String(out.length)); ids.forEach(x => assert.ok(out.indexOf(x) !== -1, x));
+    assert.strictEqual(api.noticeText_('ngắn ' + id(1), { booking_id: id(1) }, 300), 'ngắn ' + id(1));
+  });
 };

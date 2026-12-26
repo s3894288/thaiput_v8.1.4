@@ -173,9 +173,15 @@ function notify_(event, info, emailFn) {
  */
 function noticeText_(text, info, max) {
   var ids = info.entity === 'BOOKING' ? noticeIds_(info.entity_id) : [].concat(info.booking_id || []);
-  var out = String(text || ''), missing = ids.filter(function (id) { return id && out.indexOf(id) === -1; }).slice(0, 20);
-  var tail = missing.length ? ' · ' + missing.join(', ') : '';
-  return out.substring(0, max - tail.length) + tail;
+  var full = String(text || ''), out = full, tail = '';
+  for (var i = 0; i < 20; i++) {   // thêm mã vào cuối làm câu ngắn lại, có thể mất thêm mã: lặp tới khi đứng yên
+    out = full.substring(0, max - tail.length);
+    if (out.length < full.length && /[A-Z0-9]/.test(full.charAt(out.length))) out = out.replace(/B(K\d*)?$/, '');   // không cắt giữa mã
+    var missing = ids.filter(function (id) { return id && out.indexOf(id) === -1; }).slice(0, 20), next = missing.length ? ' · ' + missing.join(', ') : '';
+    if (next === tail) break;
+    tail = next;
+  }
+  return out + tail;
 }
 
 /** Email chung cho admin: mức, nội dung, nút mở đúng dòng trong Sheets (mẫu ADMIN_NOTICE). */

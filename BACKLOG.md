@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-*25/12/2026 (bản 8.2.0): thêm BL215, BL216, BL218 đến BL220 (link email cũ, lưu trữ giữ dữ liệu user đã xoá, chưa thử Google thật). Các câu cũ nhắc REPORT_PAYROLL, mốc 48 giờ hay Không hoàn thành (ví dụ BL212, BL213) viết theo bản trước, cần đọc lại theo 8.2.0. **Còn 112 câu chờ anh (mục A 109, mục B 3).***
+*25/12/2026 (bản 8.2.0): thêm BL215, BL216, BL218 (link email cũ, lưu trữ giữ dữ liệu user đã xoá, chưa thử Google thật). Các câu cũ nhắc REPORT_PAYROLL, mốc 48 giờ hay Không hoàn thành (ví dụ BL212, BL213) viết theo bản trước, cần đọc lại theo 8.2.0. **Còn 110 câu chờ anh (mục A 107, mục B 3).***
 
 *24/12/2026 (bản 8.1.12): thêm BL208 đến BL213 (nhắc học viên, giá lúc duyệt, nhắc tutor khi bảo trì, đơn gia hạn chờ duyệt, email rời ngoài email tổng hợp, thư cảnh báo tutor ở mốc 48 giờ). BL200 nay chỉ còn về thư tổng hợp (mỗi mốc một thư). **Còn 107 câu chờ anh (mục A 104, mục B 3).***
 
@@ -154,8 +154,6 @@
 | BL215 | Link mã BK trong email đã gửi trỏ tới số dòng lúc gửi; lưu trữ hoặc xoá user làm dòng dời thì link lệch (tìm theo mã). (a) chấp nhận; (b) link qua trang quản trị theo mã | (a) | Không chặn |
 | BL216 | Xoá user không đụng file lưu trữ, bản sao lưu, file CSV và file xuất: dữ liệu người đó còn ở đó. (a) chấp nhận, ghi trong chính sách riêng tư; (b) thêm công cụ xoá trong file lưu trữ | (a) | Trước PRODUCTION |
 | BL218 | 8.2.0 chưa thử trên Google thật (ẩn dòng, xoá user, ảnh đại diện, ảnh thu nhỏ trên điện thoại, email mới). Thử theo `docs/KIEM_TRA_STAGING_8_2_0.md` | Làm trước khi gộp main | Gộp main |
-| BL219 | Thông báo admin rất dài (khoảng từ 14 buổi trong một thư) có thể bị cắt giữa mã BK cuối. (a) sửa để không cắt mã; (b) để nguyên | (a) | Bản sửa kế tiếp |
-| BL220 | Tutor xác nhận xong mà tải lại thông báo bị lỗi mạng thì mục Thông báo hiện khung chờ tới khi đổi tab. (a) giữ danh sách đang có; (b) để nguyên | (a) | Bản sửa kế tiếp |
 | BL64 | Gửi email: (a) giữ GmailApp làm đường chính lâu dài (đang chạy, giống MailFix); (b) thêm chế độ Gmail API (`MAIL_TRANSPORT = GMAIL_API`, quyền hẹp `gmail.send`, phải dựng thư MIME) và chỉ đổi sau khi qua 6 bước kiểm thư tới nơi | (a) tới khi GmailApp có vấn đề; (b) làm khi cần | Tuần sau (rà) |
 | BL65 | Quyền `https://mail.google.com/` (tài liệu Google ghi GmailApp cần; lần thử 22/10 chỉ với `gmail.send` vẫn gửi được): (a) không thêm, có tự gửi lại bằng MailApp khi thiếu quyền; (b) thêm cố định (màn hình cấp quyền ghi "đọc, soạn, gửi, xoá vĩnh viễn thư") | (a) | Tuần sau (rà) |
 | BL66 | GmailApp báo thiếu quyền: (a) tự gửi lại bằng MailApp (dễ bị trả về trên tên miền trường), ghi MAIL_FALLBACK, báo admin tối đa 1 lần mỗi giờ; (b) không gửi lại, chỉ ghi MAIL_FAILED | (a), đã làm | Tuần sau (rà) |

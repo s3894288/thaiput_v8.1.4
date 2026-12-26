@@ -2567,6 +2567,21 @@ t('U140', 'Soát F1: xác nhận xong thì lời nhắc và số chưa đọc m�
   p.clean();
 });
 
+t('U142', '8.2.1 (BL220): xác nhận xong mà lượt tải lại thông báo lỗi mạng thì danh sách đang có vẫn hiện, không thành khung chờ', async () => {
+  const c = mk('2026-10-12 10:00');
+  [13, 14].forEach(d => c.onlyOpen('2026-10-' + d, '19:00', ['T001']));
+  const [a] = c.book('S003', [13, 14].map(x => ['2026-10-' + x, '19:00'])).map(x => x.bookingId);
+  c.at('2026-10-16 10:00'); c.api.hourlyJob();
+  const { session } = await uiLogin(c, 'T001');
+  const p = open(c, { page: 'tutor' }, { session, wide: true }); await p.flush(120);
+  const api0 = p.win.T.api;
+  p.win.T.api = function (name) { return name === 'apiMyNotices' ? Promise.reject(new Error('mạng')) : api0.apply(this, arguments); };
+  p.click('.tab[data-tab="confirm"]'); await p.flush(40); p.click('[data-res="COMPLETED"][data-id="' + a + '"]'); p.click('[data-send="' + a + '"]'); await p.flush(160);
+  p.click('.tab[data-tab="notices"]'); await p.flush(60);
+  assert.ok(p.$('[data-nlist] .noti') && p.$('[data-nlist] [data-nfilter]'), 'vẫn thấy danh sách: ' + p.$('[data-nlist]').innerHTML.substring(0, 200));
+  p.clean();
+});
+
 t('U141', 'Soát F10, F11 (D27): buổi đang học chưa lên dải đỏ, không đếm, vẫn có nút Meet và chọn được kết quả; còn buổi chờ trả lời thì banner không nói đã xác nhận hết', async () => {
   const c = mk('2026-10-12 10:00');
   c.onlyOpen('2026-10-13', '19:00', ['T001']); c.onlyOpen('2026-10-20', '19:00', ['T001']);
