@@ -150,7 +150,7 @@ function compReasonCode_(b) {
 function noteRetracted_(sp, b, days, actor) {
   note_('COMP_RETRACTED', actor, function () {
     var name = userName_(sp.student_id), end = sp.end_date instanceof Date ? ', hạn ' + fmtDate_(sp.end_date) : '';
-    return { student_id: sp.student_id, tutor_id: b.tutor_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
+    return { student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
       message: 'Rút ' + days + ' ngày bù khỏi gói ' + sp.sp_id + ' của ' + name + ' (buổi ' + b.booking_id + ' không còn được bù)' + end,
       message_en: days + ' compensation day(s) removed from package ' + sp.sp_id + ' of ' + name + ' (lesson ' + b.booking_id + ' is no longer compensated)' };
   });
@@ -171,7 +171,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     if (ev.type === 'COMP_EXTENDED') {
       extended = true;
       logActivity_(actor, 'COMP_EXTENDED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days, end: end ? dateKey_(end) : '' });
-      notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
+      notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: 'Gói ' + sp.sp_id + ' của ' + name + ' được cộng ' + ev.days + ' ngày (buổi ' + whenVi + ', ' + (BOOKING_STATUS_VI[b.status] || b.status) + '), hạn mới ' + (end ? fmtDate_(end) : ''),
         message_en: 'Package ' + sp.sp_id + ' of ' + name + ' got ' + ev.days + ' extra day(s) (lesson ' + whenEn + ', ' + (BOOKING_STATUS_EN_[b.status] || b.status) + '), new end ' + (end ? fmtDate_(end) : '') });
       var rc = compReasonCode_(b);
@@ -187,7 +187,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
       logActivity_(actor, 'COMP_ON_EXPIRED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days });
       var whyVi = ev.unlocked ? 'đã hết hạn trước khi ngày bắt đầu được chốt' : 'đã hết hạn quá ' + cfg_('COMP_REOPEN_DAYS') + ' ngày hoặc gói sau đã chạy';
       var whyEn = ev.unlocked ? 'expired before its start date was fixed' : 'expired over ' + cfg_('COMP_REOPEN_DAYS') + ' days ago or the next package already started';
-      notify_('COMP_ON_EXPIRED', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
+      notify_('COMP_ON_EXPIRED', { actor: actor, student_id: sp.student_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: 'Buổi ' + whenVi + ' của ' + name + ' được bù (' + ev.days + ' ngày) nhưng gói ' + sp.sp_id + ' ' + whyVi + ': hệ thống không tự cộng. Cộng tay ở cột comp_days_admin nếu cần.',
         message_en: 'Lesson ' + whenEn + ' of ' + name + ' is compensated (' + ev.days + ' day(s)) but package ' + sp.sp_id + ' ' + whyEn + ': not added automatically. Add by hand in comp_days_admin if needed.' });
     } else if (ev.type === 'COMP_RETRACT_BLOCKED') {
@@ -198,7 +198,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
         message_en: 'Lesson ' + b.booking_id + ' (' + whenEn + ') is no longer compensated but the ' + ev.days + ' day(s) of package ' + sp.sp_id + ' were kept: ' + name + ' already booked ' + ev.blockers.join(', ') + ' in those days. Cancel them, or keep the days by adding ' + ev.days + ' to comp_days_admin.' });
     } else if (ev.type === 'COMP_TO_NEXT' && ev.next) {
       var nd = defsName_(ev.next.package_code);
-      notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, entity: 'STUDENT_PACKAGE', entity_id: ev.next.sp_id, link: rowLink_('STUDENT_PACKAGES', ev.next._row),
+      notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: ev.next.sp_id, link: rowLink_('STUDENT_PACKAGES', ev.next._row),
         message: 'Buổi ' + whenVi + ' (gói ' + sp.sp_id + ' đã hết hạn) được bù ' + ev.days + ' ngày vào gói sau ' + ev.next.sp_id + ' của ' + name + (ev.nextEnd ? ', hạn mới ' + fmtDate_(ev.nextEnd) : ''),
         message_en: 'Lesson ' + whenEn + ' (package ' + sp.sp_id + ' expired) compensated with ' + ev.days + ' day(s) on the next package ' + ev.next.sp_id + ' of ' + name + (ev.nextEnd ? ', new end ' + fmtDate_(ev.nextEnd) : '') });
       var rc2 = compReasonCode_(b);
@@ -208,7 +208,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     } else if (ev.type === 'BOOKING_OUT_OF_RANGE') {
       if (!once('PKGOUT_' + sp.sp_id + '_' + ev.blockers.join(',') + '_' + (end ? dateKey_(end) : ''))) return;
       logActivity_(actor, 'BOOKING_OUT_OF_RANGE', 'STUDENT_PACKAGE', sp.sp_id, { bookings: ev.blockers, end: end ? dateKey_(end) : '' });
-      notify_('BOOKING_OUT_OF_RANGE', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
+      notify_('BOOKING_OUT_OF_RANGE', { actor: actor, student_id: sp.student_id, booking_id: ev.blockers, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: 'Gói ' + sp.sp_id + ' của ' + name + ' nay chạy ' + (plan.start ? fmtDate_(plan.start) : '') + ' đến ' + (end ? fmtDate_(end) : '') + ' nhưng buổi ' + ev.blockers.join(', ') + ' đã đặt nằm ngoài khoảng này. Huỷ buổi đó, hoặc cộng ngày ở comp_days_admin.',
         message_en: 'Package ' + sp.sp_id + ' of ' + name + ' now runs ' + (plan.start ? fmtDate_(plan.start) : '') + ' to ' + (end ? fmtDate_(end) : '') + ' but booked lesson(s) ' + ev.blockers.join(', ') + ' fall outside. Cancel them, or add days in comp_days_admin.' });
     } else if (ev.type === 'TRIAL_OVER_LIMIT') {

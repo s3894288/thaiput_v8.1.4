@@ -320,6 +320,12 @@ function pkgUnsuspendPatch_(sp, def, suspendedFrom, unsuspendOn) {
 }
 
 /** Thông tin gói để hiển thị trên cổng học viên. */
+/** Số ngày còn lại của gói đang dùng (0 = hết hạn hôm nay); null: chưa dùng, không có hạn, hoặc gói tính theo lượt. */
+function pkgDaysLeft_(sp, def, today) {
+  var t = toMidnight_(today), end = sp.end_date instanceof Date ? toMidnight_(sp.end_date) : null;
+  return def.type !== 'SESSIONS' && sp.status === PKG_STATUS.ACTIVE && end && !(end < t) ? diffDays_(t, end) : null;
+}
+
 function pkgSummary_(sp, def, bookings) {
   var limit = pkgSessionLimit_(sp, def);
   var used = spConsumingBookings_(sp, bookings).length;
@@ -327,7 +333,7 @@ function pkgSummary_(sp, def, bookings) {
   return {
     sp_id: sp.sp_id, code: sp.package_code, name: def.name || sp.package_code, nameEn: def.name_en || def.name || sp.package_code, status: sp.status,
     start: sp.start_date ? dateKey_(sp.start_date) : '', end: sp.end_date ? dateKey_(sp.end_date) : '',
-    sessionLimit: limit, sessionsUsed: used, sessionsLeft: limit > 0 ? Math.max(0, limit - used) : null,
+    sessionLimit: limit, sessionsUsed: used, sessionsLeft: limit > 0 ? Math.max(0, limit - used) : null, daysLeft: pkgDaysLeft_(sp, def, getNow_()),
     // Chunk 5M: ngày bắt đầu còn tạm tính (chưa có buổi hoàn chỉnh đầu tiên) và tổng ngày bù đã cộng.
     startPending: def.type !== 'SESSIONS' && (src === 'BOOKING' || src === 'NEXT'), compDays: comp > 0 ? comp : 0,
     // Chunk 5S: gói đang chờ gói trước (hoặc gói trước đã hết lượt): bắt đầu từ buổi đầu tiên đặt bằng nó.
@@ -356,7 +362,8 @@ function pkgNotice_(sp, sps, defsByCode, bookings, today, limits) {
   var out = { left: null, total: pkgSessionLimit_(sp, def), daysLeft: null }, used = spConsumingBookings_(sp, bookings).length;
   var low = sp.package_code === 'TRIAL' ? Math.min(1, limits.low) : limits.low;
   if (out.total > 0 && used > 0 && limits.low >= 0 && out.total - used <= low) out.left = Math.max(0, out.total - used);
-  if (limits.days >= 0 && def.type !== 'SESSIONS' && sp.status === PKG_STATUS.ACTIVE && end && diffDays_(t, end) <= limits.days) out.daysLeft = diffDays_(t, end);
+  var days = pkgDaysLeft_(sp, def, t);
+  if (limits.days >= 0 && days !== null && days <= limits.days) out.daysLeft = days;
   return out.left === null && out.daysLeft === null ? null : out;
 }
 function pkgNoticeLimits_() { return { low: Number(cfg_('LOW_SESSIONS_NOTICE')), days: Number(cfg_('EXPIRY_NOTICE_DAYS')) }; }
@@ -383,7 +390,11 @@ function techFault_(b) {
  * (Setup.gs highlightSpecs_: chưa xử lý = admin_done_at trống hoặc < result_at) và danh sách chờ kết quả của trang quản trị.
  */
 function adminHandled_(b) {
-  if (!b || !b.admin_done_at) return false;
+  if (!b) return false;
+  // 8.2.0: đang tranh chấp thì luôn chờ admin; hết hạn chọn kết quả là kết quả cuối, không có việc cho admin.
+  if (b.dispute === DISPUTE.OPEN) return false;
+  if (isAutoDone_(b)) return true;
+  if (!b.admin_done_at) return false;
   var d = new Date(b.admin_done_at).getTime();
   if (isNaN(d)) return false;
   if (!b.result_at) return true;
@@ -397,11 +408,11 @@ function bookingDeducts_(b) {
   return b.status === BOOKING_STATUS.TECH_ISSUE && techFault_(b) === TECH_FAULT.STUDENT;
 }
 /** Buổi làm mốc khoá ngày bắt đầu: học xong, học viên vắng, huỷ muộn, kỹ thuật lỗi học viên.
- *  Không hoàn thành (5J) KHÔNG làm mốc và chưa là kết quả cuối: vẫn trừ lượt, giữ ngày tạm tính, nhưng chờ admin làm rõ mới khoá
- *  (soát 5J H1: khoá theo buổi chưa chắc đã diễn ra thì admin sửa sau sẽ làm học viên mất ngày). */
+ *  Không hoàn thành kiểu cũ (auto_reason trống) KHÔNG làm mốc và chưa là kết quả cuối: vẫn trừ lượt, giữ ngày tạm tính, nhưng chờ
+ *  admin làm rõ mới khoá (soát 5J H1). Hết hạn chọn kết quả (8.2.0, isAutoDone_) là kết quả cuối như Hoàn thành. */
 function bookingAnchors_(b) {
   var s = String(b.status);
-  return s === 'COMPLETED' || s === 'STUDENT_ABSENT' || s === 'CANCELLED_LATE' || (s === 'TECH_ISSUE' && techFault_(b) === TECH_FAULT.STUDENT);
+  return s === 'COMPLETED' || s === 'STUDENT_ABSENT' || s === 'CANCELLED_LATE' || (s === 'TECH_ISSUE' && techFault_(b) === TECH_FAULT.STUDENT) || isAutoDone_(b);
 }
 /** Buổi lỗi phía trường: không trừ lượt, được bù ngày khi ngày bắt đầu đã khoá. */
 function bookingCompensable_(b) {
@@ -410,7 +421,7 @@ function bookingCompensable_(b) {
 }
 /** Buổi đã có kết quả cuối. Kỹ thuật mà admin chưa chọn lỗi: cuối khi đã quá techHours giờ (giữ mặc định lỗi tutor). */
 function bookingFinal_(b, now, techHours) {
-  if (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN || b.status === BOOKING_STATUS.NOT_COMPLETED) return false;
+  if (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN || (b.status === BOOKING_STATUS.NOT_COMPLETED && !isAutoDone_(b))) return false;
   if (b.status === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at) {
     var from = b.result_at ? new Date(b.result_at) : null;
     if (!from || isNaN(from.getTime())) from = slotEnd_(b.date, b.slot);

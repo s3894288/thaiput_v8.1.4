@@ -90,7 +90,7 @@ const out = [
   '<div id="app"></div>',
   '<script>var BOOT = { page: "home", linkToken: "", version: ' + JSON.stringify(version) + ', zalo: "https://zalo.me/0909000000", content: ' + JSON.stringify(contentDefaults).replace(/</g, '\\u003c') + ' };</script>',
   '<script>\n' + mock + '\n</script>',
-  ui('App'), ui('Home'), ui('Login'), ui('Student'), ui('Tutor'), ui('Admin'),
+  ui('App'), ui('Portal'), ui('Home'), ui('Login'), ui('Student'), ui('Tutor'), ui('Admin'),
   demoScript
 ].join('\n');
 

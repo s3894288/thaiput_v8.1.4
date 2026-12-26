@@ -306,20 +306,20 @@ sc('B19', 'Ngày bắt đầu là buổi học hoàn chỉnh đầu tiên: buổ
   assert.strictEqual([sp.start_source, c.keyOf(sp.start_date_locked), c.keyOf(sp.end_date), Number(sp.comp_days || 0)].join('|'), 'LOCKED|2026-10-20|2026-11-02|0');
 });
 
-sc('B20', 'Chỉ khoá khi mọi buổi sớm hơn đã có kết quả: 14/10 23:30 chưa xác nhận, 15/10 Hoàn thành (5J: 14/10 thành Không hoàn thành, admin chọn Hoàn thành mới khoá)', 5, () => {
+sc('B20', 'Chỉ khoá khi mọi buổi sớm hơn đã có kết quả: 14/10 23:30 chưa xác nhận, 15/10 Hoàn thành (8.2.0: 14/10 hết 72 giờ là kết quả cuối, khoá ngay; admin vẫn chọn lại được)', 5, () => {
   const c = mk(), { api } = c;
   c.onlyOpen(K(14, 10), '23:30', ['T001']); c.onlyOpen(K(15, 10), '19:00', ['T001']);
   const r = c.book('S002', [[K(14, 10), '23:30'], [K(15, 10), '19:00']]);
   c.at('2026-10-15 19:40'); assert.ok(api.submitSessionResultFor_('T001', r[1].bookingId, 'COMPLETED', EMAIL.T001).ok);
   assert.strictEqual(c.sp('SP00002').start_source, 'BOOKING', 'chưa khoá');
-  // 5J: buổi 14/10 23:30 không còn tự Hoàn thành; 17/10 00:05 (quá 48 giờ, đã báo 24 giờ) thành Không hoàn thành
+  // 5J: buổi 14/10 23:30 không còn tự Hoàn thành; 18/10 00:05 (8.2.0: quá 72 giờ, đã báo 24 giờ) thành Không hoàn thành
   c.at('2026-10-16 00:05'); api.hourlyJob();
   assert.strictEqual(c.sp('SP00002').start_source, 'BOOKING', 'chưa khoá khi buổi sớm hơn chưa có kết quả');
-  c.at('2026-10-17 00:05'); api.hourlyJob();
+  c.at('2026-10-18 00:05'); api.hourlyJob();
   assert.strictEqual(c.row('BOOKINGS', r[0].bookingId).status, 'NOT_COMPLETED');
-  // Soát 5J H1: Không hoàn thành chưa là kết quả cuối, chưa khoá; admin làm rõ (chọn Hoàn thành) mới khoá
-  assert.strictEqual(c.sp('SP00002').start_source, 'BOOKING', 'Không hoàn thành: chờ admin, chưa khoá');
-  c.at('2026-10-17 09:00');
+  // 8.2.0: hết hạn chọn kết quả là kết quả cuối (đã học): khoá theo buổi 14/10 ngay, admin vẫn chọn lại được
+  assert.deepStrictEqual([c.row('BOOKINGS', r[0].bookingId).auto_reason, c.sp('SP00002').start_source], ['TUTOR_NO_UPDATE', 'LOCKED']);
+  c.at('2026-10-18 09:00');
   api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(r[0].bookingId), { admin_action: 'Hoàn thành (admin chọn)' }));
   assert.ok(api.handleAdminEdit_('BOOKINGS', 'admin_action', r[0].bookingId, 'Hoàn thành (admin chọn)', EMAIL.ADMIN).ok);
   const sp = c.sp('SP00002');
@@ -359,7 +359,7 @@ sc('B23', 'Buổi kỹ thuật 3 lựa chọn: lỗi tutor (mặc định) bù, 
   const c = mk(), { api } = c;
   c.onlyOpen(K(14, 10), '19:00', ['T001']);
   const [b] = c.book('S003', [[K(14, 10), '19:00']]);
-  c.at('2026-10-14 19:40'); api.submitSessionResultFor_('T001', b.bookingId, 'TECH_ISSUE', EMAIL.T001);
+  c.at('2026-10-14 19:40'); oldTechResult(api, b.bookingId);
   const st = () => { const rep = api.computeMonthReport_(2026, 10).tutors.T001; return c.keyOf(c.sp('SP00003').end_date) + '|' + rep.TECH_PAID + '/' + rep.TECH_UNPAID; };
   assert.strictEqual(st(), '2026-11-04|0/1');
   c.at('2026-10-15 09:00');
@@ -642,8 +642,8 @@ sc('F38', 'Tutor xác nhận 3 kết quả; buổi kỹ thuật hoàn Trial, kh�
   const future = prepT001Booking(c, 'S007', K(14, 10), '21:00');
   c.at('2026-10-14 19:40');
   assert.ok(api.submitSessionResultFor_('T001', a, 'COMPLETED', EMAIL.T001).ok);
-  assert.ok(api.submitSessionResultFor_('T001', b, 'STUDENT_ABSENT', EMAIL.T001).ok);
-  assert.ok(api.submitSessionResultFor_('T001', t, 'TECH_ISSUE', EMAIL.T001).ok);
+  assert.ok(api.submitSessionResultFor_('T001', b, 'STUDENT_FAULT', EMAIL.T001, { confirm: true }).ok);
+  assert.ok(oldTechResult(api, t).ok);
   assert.strictEqual(api.submitSessionResultFor_('T001', future, 'COMPLETED', EMAIL.T001).reason, 'TOO_EARLY');
   assert.deepStrictEqual([a, b, t].map(id => c.row('BOOKINGS', id).status), ['COMPLETED', 'STUDENT_ABSENT', 'TECH_ISSUE']);
   assert.strictEqual(c.summary('S001')[0].sessionsLeft, 2, 'buổi kỹ thuật hoàn buổi Trial');
@@ -651,7 +651,7 @@ sc('F38', 'Tutor xác nhận 3 kết quả; buổi kỹ thuật hoàn Trial, kh�
   assert.ok(api.cfgList_('PAYROLL_STATUSES').indexOf(tb.status) === -1 && tb.payroll_override !== true, 'buổi kỹ thuật không tính lương');
 });
 
-sc('F39', '5J (câu 29 đổi 01/11): quá 24 giờ chưa chọn kết quả thì báo đỏ (không tự Hoàn thành); quá 48 giờ và đã báo 24 giờ thì Không hoàn thành, không lương', 5, () => {
+sc('F39', '5J (câu 29 đổi 01/11), 8.2.0: quá 24 giờ chưa chọn kết quả thì báo đỏ (không tự Hoàn thành); quá 72 giờ và đã báo 24 giờ thì tính là đã học, tutor không lương', 5, () => {
   const c = mk(), { api } = c;
   const r = c.book('S003', [[K(14, 10), '19:00']]);
   c.at('2026-10-15 19:29'); api.hourlyJob();
@@ -666,21 +666,22 @@ sc('F39', '5J (câu 29 đổi 01/11): quá 24 giờ chưa chọn kết quả th�
   assert.strictEqual(c.rows('NOTIFICATIONS').filter(x => x.event === 'RESULT_OVERDUE').length, 1, 'không báo lặp');
   const tok = api.apiExchangeToken(api.withLock_(() => api.createLoginLinkInLock_(api.userById_(b.tutor_id))).match(/t=([a-f0-9]{64})/)[1]).data.sessionToken;
   const item = api.apiTutorHome(tok).data.schedule.toConfirm.find(x => x.bookingId === r[0].bookingId);
-  assert.ok(item.overdue && item.expireAt === '16/10/2026 19:31', 'trang tutor tô đỏ, ghi giờ sẽ thành Không hoàn thành: ' + JSON.stringify(item));
-  c.at('2026-10-16 19:29'); api.hourlyJob();
-  assert.strictEqual(c.row('BOOKINGS', r[0].bookingId).status, 'CONFIRMED', 'chưa đủ 48 giờ');
-  c.at('2026-10-16 19:32'); api.hourlyJob();
+  assert.ok(item.overdue && item.expireAt === '17/10/2026 19:30', 'trang tutor tô đỏ, ghi giờ sẽ thành Không hoàn thành: ' + JSON.stringify(item));
+  c.at('2026-10-17 19:29'); api.hourlyJob();
+  assert.strictEqual(c.row('BOOKINGS', r[0].bookingId).status, 'CONFIRMED', 'chưa đủ 72 giờ');
+  c.at('2026-10-17 19:32'); api.hourlyJob();
   b = c.row('BOOKINGS', r[0].bookingId);
   assert.strictEqual(b.status + '|' + b.result_by, 'NOT_COMPLETED|SYSTEM');
-  assert.ok(c.rows('NOTIFICATIONS').some(x => x.event === 'RESULT_NOT_COMPLETED' && x.entity_id.indexOf(r[0].bookingId) !== -1));
+  assert.strictEqual(b.auto_reason, 'TUTOR_NO_UPDATE');
+  assert.ok(c.rows('NOTIFICATIONS').some(x => x.event === 'RESULT_AUTO_DONE' && x.entity_id === r[0].bookingId && x.tutor_id === b.tutor_id && x.student_id === b.student_id));
   const rep = api.computeMonthReport_(2026, 10).tutors[b.tutor_id];
   assert.strictEqual(rep.NOT_COMPLETED + '|' + rep.COMPLETED, '1|0', 'không tính lương');
   const before = c.mailsTo(EMAIL.ADMIN).length;
-  c.at('2026-10-16 21:05'); api.hourlyJob();
-  const dg = c.mailsTo(EMAIL.ADMIN).slice(before).filter(m => m.subject.indexOf('[Tổng hợp') === 0);
+  c.at('2026-10-17 21:05'); api.hourlyJob();
+  const dg = c.mailsTo(EMAIL.ADMIN).slice(before).filter(m => /^(Trưa|Tối) \d\d\/\d\d: /.test(m.subject));
   assert.ok(dg.length === 1 && dg[0].htmlBody.indexOf(r[0].bookingId) !== -1, 'Không hoàn thành vào email tổng hợp 21:00');
   // Admin sửa: đã học thật thì chọn Hoàn thành (admin chọn): tính lương
-  c.at('2026-10-17 09:00');
+  c.at('2026-10-18 09:00');
   api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(b.booking_id), { admin_action: 'Hoàn thành (admin chọn)' }));
   assert.ok(api.handleAdminEdit_('BOOKINGS', 'admin_action', b.booking_id, 'Hoàn thành (admin chọn)', EMAIL.ADMIN).ok);
   assert.strictEqual(c.row('BOOKINGS', b.booking_id).status, 'COMPLETED');
@@ -744,4 +745,16 @@ function run() {
   });
 }
 
-module.exports = { run, S, mk, K, EMAIL };
+/** Buổi Vấn đề kỹ thuật tutor ghi ở bản trước 8.2.0 (trang mới không còn mã này): dựng đúng như bản cũ đã ghi, kèm tính lại gói, nhật ký, thông báo. */
+function oldTechResult(api, bookingId, session) {
+  api.clearDbCache_();
+  api.withLock_(() => {
+    const b = api.table_('BOOKINGS').byId(bookingId), email = api.userById_(b.tutor_id).email;
+    api.writeOutcomeInLock_(b, { status: 'TECH_ISSUE', result_at: api.getNow_(), result_by: email, tech_fault: 'TUTOR', tech_decided_at: '' }, email);
+    api.logActivity_(email, 'SESSION_RESULT', 'BOOKING', bookingId, session ? { result: 'TECH_ISSUE', session: session } : 'TECH_ISSUE');
+    api.notifyOutcome_('RESULT_TECH_ISSUE', b, email, b.tutor_id, 'xác nhận Vấn đề kỹ thuật', 'confirmed Technical issue');
+  });
+  return { ok: true };
+}
+
+module.exports = { run, S, mk, K, EMAIL, oldTechResult };

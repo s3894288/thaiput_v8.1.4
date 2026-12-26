@@ -2,7 +2,7 @@
  * Payroll.gs · Chi tiết chấm công từng buổi để làm payslip và đối chiếu (8.1.11)
  *
  * payrollLines_ là hàm thuần (luật 7): nhận dữ liệu đã đọc, trả từng buổi kèm mã lý do và câu vi, en. Dùng chung cho tab
- * REPORT_MONTH (mục "Buổi đặc biệt"), tab REPORT_PAYROLL và trang quản trị (payrollFor_).
+ * REPORT_MONTH (mục "Buổi đặc biệt"), trang quản trị và xuất dữ liệu thô (payrollFor_).
  * KHÔNG có luật lương riêng ở đây: số lượt tính lương của một buổi lấy từ countPayroll_ (payUnits_), nên tổng các dòng luôn
  * bằng bảng tổng. Thông tin tutor cũ, người quyết, thời điểm chỉ lấy từ BOOKINGS, AVAILABILITY, ACTIVITY_LOG; không có thì ghi
  * "không còn nhật ký" hoặc "không ghi", không đoán.
@@ -33,6 +33,8 @@ var PAY_REASONS_ = {
   CANCELLED_TUTOR_REQUEST: ['TUTOR', 'Mất buổi do tutor xin huỷ (admin duyệt), không có người dạy thay hoặc admin chọn không dạy thay.', 'Lost because the tutor asked to cancel (approved), with no substitute.'],
   CANCELLED_TUTOR_LOCK: ['SCHOOL', 'Buổi huỷ vì tài khoản tutor bị khoá và không có người dạy thay.', 'Cancelled because the tutor account was disabled and nobody could substitute.'],
   CANCELLED_TUTOR_OTHER: ['UNKNOWN', 'Huỷ vì không có tutor dạy (lý do ghi: {reason}); không thấy yêu cầu xin huỷ của tutor, admin kiểm lại.', 'Cancelled with no tutor (recorded reason: {reason}); no cancel request by the tutor was found, please check.'],
+  DISPUTED: ['UNKNOWN', 'Đang xem xét: học viên và tutor ghi khác nhau, tạm giữ lương buổi này tới khi admin quyết định.', 'Under review: the student and the tutor disagree, pay for this lesson is on hold until the admin decides.'],
+  AUTO_DONE: ['TUTOR', 'Hoàn thành, không lương: tutor không cập nhật kết quả buổi học đúng hạn.', 'Completed, unpaid: the tutor did not record the lesson result in time.'],
   WAITING_RESULT: ['UNKNOWN', 'Đã tới giờ học nhưng CHƯA có kết quả: chưa nên chốt lương.', 'The lesson time has passed but there is NO result yet: do not close payroll.'],
   UPCOMING: ['NONE', 'Chưa tới giờ học.', 'Not started yet.'],
   PENDING_REASSIGN: ['UNKNOWN', 'Buổi đang chờ đổi tutor, chưa có ai dạy: xử lý trước khi chốt lương.', 'Waiting for a new tutor: resolve before closing payroll.'],
@@ -43,8 +45,12 @@ var PAY_REASONS_ = {
 
 /** Trạng thái luôn vào mục "Buổi đặc biệt". */
 var PAY_SPECIAL_STATUSES_ = ['STUDENT_ABSENT', 'TUTOR_ABSENT', 'TECH_ISSUE', 'NOT_COMPLETED', 'CANCELLED_LATE', 'CANCELLED_ADMIN', 'CANCELLED_TUTOR', 'PENDING_REASSIGN'];
+/** Mã lý do còn treo: buổi chưa nên chốt lương. */
+var PAY_HOLD_CODES_ = ['WAITING_RESULT', 'PENDING_REASSIGN', 'DISPUTED'];
+/** Hành động nhật ký ghi hay đổi kết quả, lỗi của buổi (để biết buổi tháng trước có bị đổi trong tháng này). */
+var PAY_RESULT_LOGS_ = ['ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT', 'SESSION_RESULT', 'RESULT_NOT_COMPLETED', 'RESULT_AUTO_DONE', 'STUDENT_REPORT', 'STUDENT_APPEAL', 'DISPUTE_OPENED', 'DISPUTE_CLOSED'];
 /** Cột BOOKINGS mà sửa tay trong Sheets có thể đổi lương. */
-var PAY_HAND_EDIT_COLS_ = ['status', 'tutor_id', 'tech_fault', 'payroll_override', 'date', 'slot', 'result_at', 'result_by', 'tech_decided_at'];
+var PAY_HAND_EDIT_COLS_ = ['status', 'tutor_id', 'tech_fault', 'payroll_override', 'date', 'slot', 'result_at', 'result_by', 'tech_decided_at', 'dispute'];
 
 /**
  * Hàm thuần: phạm vi một dòng SHEET_EDIT của BOOKINGS. Chi tiết: "G2 (status): ..." (một ô), "G2:H4 ×6 (status,tutor_id) [BK000001-BK000003]: ..."
@@ -62,7 +68,7 @@ function payEditScope_(detail) {
 /** Số lượt tính lương của một buổi theo đúng countPayroll_ (0 hoặc 1; 2 chỉ khi CONFIG PAYROLL_STATUSES ghi cả TECH_ISSUE). */
 function payUnits_(b, payStatuses) {
   var c = { COMPLETED: 0, STUDENT_ABSENT: 0, TECH_PAID: 0, TECH_UNPAID: 0, TUTOR_ABSENT: 0, CANCELLED_LATE: 0, NOT_COMPLETED: 0, payable: 0 };
-  countPayroll_(c, b, payStatuses);
+  countPayroll_(c, b, payStatuses || cfgList_('PAYROLL_STATUSES'));
   return c.payable + c.TECH_PAID;
 }
 
@@ -127,7 +133,7 @@ function payrollLines_(input) {
     var paidVi = units > 1 ? ' CÓ tính lương ' + units + ' lượt (CONFIG PAYROLL_STATUSES đang tính trùng).' : units ? ' CÓ tính lương.' : ' KHÔNG tính lương.';
     var paidEn = units ? ' Paid.' : ' Not paid.';
     return { tutorId: tutorId, tutorName: tutor.name || tutorId, bookingId: b.booking_id, row: b._row, date: b.date, slot: b.slot, studentId: b.student_id, studentName: student.name || b.student_id,
-      status: b.status, fault: def[0], faultVi: fault[0], faultEn: fault[1], paid: units > 0, units: units, rate: rate, amount: units * rate,
+      status: b.status, statusVi: bookingStatusLabel_(b), fault: def[0], faultVi: fault[0], faultEn: fault[1], paid: units > 0, units: units, rate: rate, amount: units * rate,
       reasonCode: code, reasonVi: fill(def[1], 'không ghi lý do riêng') + paidVi, reasonEn: fill(def[2], 'no specific reason') + paidEn, decidedBy: '', decidedAt: null, adminNote: noteText_(b.admin_note), flags: [], special: false, former: !!extra.former };
   };
   var flag = function (line, code, vi, en) { line.flags.push(code); line.special = true; line.reasonVi += ' ' + vi; line.reasonEn += ' ' + en; };
@@ -135,6 +141,8 @@ function payrollLines_(input) {
   /** Mã lý do của buổi ở tutor hiện tại. */
   var codeOf = function (b) {
     var s = String(b.status);
+    if (b.dispute === DISPUTE.OPEN) return 'DISPUTED';
+    if (isAutoDone_(b)) return 'AUTO_DONE';
     if (s === BOOKING_STATUS.CANCELLED_LATE) {
       var by = lastLog(logs[b.booking_id] || [], 'CANCELLED'), stu = users[b.student_id] || {};
       return !by ? 'CANCELLED_LATE_UNKNOWN' : stu.email && String(by.actor).toLowerCase() === String(stu.email).toLowerCase() ? 'CANCELLED_LATE' : 'CANCELLED_LATE_ADMIN';
@@ -173,7 +181,7 @@ function payrollLines_(input) {
     else if (code !== 'UPCOMING' && code !== 'WAITING_RESULT' && code !== 'PENDING_REASSIGN') { at = payTime_(b.result_at); actor = b.result_by || ''; }
     if (at || actor) { line.decidedBy = actor ? who(actor) : missing(b); line.decidedAt = at; }
 
-    if (PAY_SPECIAL_STATUSES_.indexOf(s) !== -1 || code === 'WAITING_RESULT') line.special = true;
+    if (PAY_SPECIAL_STATUSES_.indexOf(s) !== -1 || PAY_HOLD_CODES_.indexOf(code) !== -1) line.special = true;
     if (code === 'CANCELLED_TUTOR_REQUEST') { var asked = requestAt(b.tutor_id, b); if (!noteHuman_(b.admin_note) && asked.admin_note) line.adminNote = noteText_(asked.admin_note); }
     if (line.units && (!b.result_by || !payTime_(b.result_at))) flag(line, 'NO_RESULT_RECORD', 'Buổi được lương nhưng thiếu người ghi hoặc giờ ghi kết quả (result_by, result_at): CẦN ĐỐI CHIẾU.',
       'Paid lesson with no record of who set the result or when: please check.');
@@ -185,7 +193,7 @@ function payrollLines_(input) {
     // Nhật ký SESSION_RESULT chỉ do tutor tự bấm: người ghi là tutor dù email ở USERS đã đổi sau đó (8.1.13).
     var selfDone = list.some(function (l) { return l.action === 'SESSION_RESULT' && l.actor === b.result_by; });
     var resultAdmin = !selfDone && b.result_by && b.result_by !== 'SYSTEM' && /^(COMPLETED|STUDENT_ABSENT|TECH_ISSUE|TUTOR_ABSENT)$/.test(s) &&
-      !(emails[String(b.result_by).toLowerCase()] && emails[String(b.result_by).toLowerCase()].role === 'TUTOR');
+      !(emails[String(b.result_by).toLowerCase()] && /^(TUTOR|STUDENT)$/.test(emails[String(b.result_by).toLowerCase()].role));
     var chosen = lastLog(list, 'ADMIN_RESULT'), absent = s === BOOKING_STATUS.TUTOR_ABSENT ? lastLog(list, 'TUTOR_ABSENT') : null;
     if (resultAdmin || chosen || absent) {
       // Kết quả ngay trước lần đổi cuối cùng (buổi có thể bị đổi nhiều lần).
@@ -230,7 +238,7 @@ function payrollLines_(input) {
   var changedInMonth = function (b) {
     var times = [payTime_(b.result_at), payTime_(b.tech_decided_at), payTime_(b.cancelled_at)];
     (logs[b.booking_id] || []).forEach(function (l) {
-      if (['ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT', 'SESSION_RESULT', 'RESULT_NOT_COMPLETED', 'CANCELLED', 'SHEET_EDIT'].indexOf(l.action) !== -1) times.push(payTime_(l.time));
+      if (PAY_RESULT_LOGS_.indexOf(l.action) !== -1 || l.action === 'CANCELLED' || l.action === 'SHEET_EDIT') times.push(payTime_(l.time));
     });
     var hit = times.filter(inRange).sort(function (a, c) { return c - a; });
     return hit[0] || null;
@@ -238,13 +246,15 @@ function payrollLines_(input) {
 
   /** Buổi tháng trước: kết quả và lương lúc đầu tháng này (trước lần đổi đầu tiên trong tháng), để so với payslip cũ. null khi không có nhật ký. */
   var monthStart = function (b) {
-    var list = (logs[b.booking_id] || []).filter(function (l) { return ['ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT', 'SESSION_RESULT', 'RESULT_NOT_COMPLETED'].indexOf(l.action) !== -1; });
+    var list = (logs[b.booking_id] || []).filter(function (l) { return PAY_RESULT_LOGS_.indexOf(l.action) !== -1; });
     var i = list.map(function (l) { return inRange(payTime_(l.time)); }).indexOf(true);
     if (i === -1) return null;
     var s = list[i].action === 'TECH_FAULT' ? BOOKING_STATUS.TECH_ISSUE : payJson_(list[i].detail).from || BOOKING_STATUS.CONFIRMED;
     var fault = '';
     list.slice(0, i).forEach(function (l) { fault = l.action === 'TECH_FAULT' ? String(l.detail) : ''; });
-    return { status: s, paid: payUnits_(Object.assign({}, b, { status: s, tech_fault: fault, payroll_override: '' }), input.payStatuses) > 0 };
+    // Tranh chấp đóng trong tháng mà không mở trong tháng: đầu tháng lương đang bị giữ.
+    var held = list.slice(i).filter(function (l) { return inRange(payTime_(l.time)) && /^DISPUTE_/.test(l.action); })[0];
+    return { status: s, paid: !(held && held.action === 'DISPUTE_CLOSED') && payUnits_(Object.assign({}, b, { status: s, tech_fault: fault, payroll_override: '', dispute: '' }), input.payStatuses) > 0 };
   };
 
   var lines = [], prior = [];

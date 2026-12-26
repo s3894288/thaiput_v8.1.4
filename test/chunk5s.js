@@ -8,7 +8,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { load } = require('./load');
-const { mk, K, EMAIL } = require('./scenarios');
+const { mk, K, EMAIL, oldTechResult } = require('./scenarios');
 const { D } = require('./fixtures');
 
 const ADMIN = 'admin.karn@gmail.com';
@@ -58,7 +58,8 @@ function env5s(now) {
   c.used = (s, spId) => { c.api.clearDbCache_(); return c.api.pkgSummary_(c.sp(spId), c.api.pkgDefs_()[c.sp(spId).package_code], c.api.studentBookings_(s.id)).sessionsUsed; };
   c.cancel = (s, bookingId) => { c.api.clearDbCache_(); const r = c.api.cancelBookingFor_(s.id, bookingId, s.email); assert.ok(r.ok, 'huỷ ' + r.reason); };
   c.absent = (bookingId) => { c.api.clearDbCache_(); const r = c.api.adminMarkTutorAbsent_(bookingId, ADMIN, { confirm: true }); assert.ok(r.ok, 'vắng tutor ' + r.reason); };
-  c.result = (bookingId, result) => { const b = c.bk(bookingId), r = c.api.submitSessionResultFor_(b.tutor_id, bookingId, result, 'tutor', {}); assert.ok(r.ok, result + ' ' + r.reason); };
+  // 'STUDENT_ABSENT' là lựa chọn STUDENT_FAULT của trang mới; 'TECH_ISSUE' chỉ còn ở dữ liệu bản cũ (oldTechResult).
+  c.result = (bookingId, result) => { const b = c.bk(bookingId), r = result === 'TECH_ISSUE' ? oldTechResult(c.api, bookingId) : c.api.submitSessionResultFor_(b.tutor_id, bookingId, result === 'STUDENT_ABSENT' ? 'STUDENT_FAULT' : result, 'tutor', { confirm: true }); assert.ok(r.ok, result + ' ' + r.reason); };
   /** Admin sửa một ô ở tab STUDENT_PACKAGES (đúng đường onEdit). */
   c.editCell = (spId, col, value) => {
     c.api.clearDbCache_();
@@ -808,7 +809,7 @@ module.exports = function (t) {
     c.at('2026-10-16 20:05');
     assert.deepStrictEqual(c.confirm('T001'), { ok: false, reason: 'CANCEL_UNDECIDED' });
     const tok = login(c, 'T001');
-    const api1 = c.api.apiTutorSubmitResults(tok, [{ bookingId: c.id, result: 'TECH_ISSUE' }], 'ridridrid2').data.items[0];
+    const api1 = c.api.apiTutorSubmitResults(tok, [{ bookingId: c.id, result: 'TUTOR_FAULT', confirm: true }], 'ridridrid2').data.items[0];
     assert.strictEqual(api1.ok + ' ' + api1.reason, 'false CANCEL_UNDECIDED');
     assert.ok(api1.msg.vi && api1.msg.en);
     ['COMPLETED', 'STUDENT_ABSENT', 'TECH_ISSUE'].forEach(res => {
@@ -902,8 +903,8 @@ module.exports = function (t) {
     assert.strictEqual(mine.length, 1); assert.strictEqual(env.state.mails.length, 1);
     const m = mine[0];
     assert.strictEqual(m.inLock, false, 'gửi sau khoá');
-    assert.ok(/ \| /.test(m.subject));
-    ['12:00, 12:30', '18:00', 'Thứ 3 20/10', 'Tue 20/10', 'Thu 22/10', 'Giờ mở thêm (2)', 'Opened (2)', 'Giờ đóng (1)', 'Closed (1)'].forEach(x => assert.ok(m.htmlBody.indexOf(x) !== -1, 'email có ' + x + ': ' + m.htmlBody));
+    assert.ok(!/ \| /.test(m.subject), m.subject);
+    ['12:00, 12:30', '18:00', 'Tue 20/10', 'Thu 22/10', 'Opened (2)', 'Closed (1)'].forEach(x => assert.ok(m.htmlBody.indexOf(x) !== -1, 'email có ' + x + ': ' + m.htmlBody));
     const logs = c.rows('ACTIVITY_LOG').filter(l => /^AVAIL_ADMIN_/.test(l.action));
     assert.deepStrictEqual(logs.map(l => l.action + ' ' + l.actor), ['AVAIL_ADMIN_OPEN ' + ADMIN, 'AVAIL_ADMIN_OPEN ' + ADMIN, 'AVAIL_ADMIN_CLOSE ' + ADMIN]);
     assert.ok(!c.rows('ACTIVITY_LOG').some(l => l.action === 'AVAIL_OPEN' || l.action === 'AVAIL_CLOSE'));

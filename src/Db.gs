@@ -51,6 +51,9 @@ function ensureRows_(sheet, tableName, lastNeeded) {
   var add = Math.max(DB_GROW_ROWS_, lastNeeded - max);
   sheet.insertRowsAfter(max, add);
   applyDropdowns_(sheet, tableName, max + 1, add);
+  // Cột chữ của hàng vừa thêm cũng định dạng chữ ngay (như menu 1), để chạy lại menu 1 không đổi gì (CONTENT vượt 1.000 hàng từ 8.2.0).
+  var head = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+  SCHEMA[tableName].text && SCHEMA[tableName].text.forEach(function (c) { var i = head.indexOf(c); if (i !== -1) sheet.getRange(max + 1, i + 1, add, 1).setNumberFormat('@'); });
   // Chunk 5N: luật tô màu có vùng cố định (hàng 2 tới hết tab lúc đặt): nới vùng để phủ cả hàng vừa thêm (giữ luật admin tự thêm).
   // Lỗi tô màu không được làm hỏng lượt ghi dữ liệu (luật 39): chỉ ghi log.
   try { extendHighlightRanges_(sheet, max, max + add); } catch (e) { Logger.log('Nới vùng tô màu ' + tableName + ' lỗi: ' + e.message); }
@@ -291,10 +294,11 @@ function purgeRows_(name, keepFn, opts) {
   schema.cols.forEach(function (c) { colIdx[c] = header.indexOf(c); if (colIdx[c] !== -1) knownCol[colIdx[c]] = true; });
   schema.cols.forEach(function (c) { if (colIdx[c] !== -1 && (schema.text || []).indexOf(c) === -1 && (schema.formulas || []).indexOf(c) === -1) plainCol[colIdx[c]] = true; });
   var keepRows = [], keepVals = [], removed = 0, rowMap = {};
+  var movedFrom = 0;   // hàng đầu tiên sẽ đổi nội dung
   for (var i = 0; i < raw.length; i++) {
     var line = raw[i], empty = true;
     for (var q = 0; q < line.length; q++) { if (line[q] !== '' && line[q] !== null && line[q] !== false) { empty = false; break; } }
-    if (empty) continue;   // hàng trống giữa tab: bỏ luôn (gọn tab), không tính là dòng bị bỏ
+    if (empty) { movedFrom = movedFrom || i + 2; continue; }   // hàng trống giữa tab: bỏ luôn (gọn tab), không tính là dòng bị bỏ
     var obj = { _row: i + 2 };
     schema.cols.forEach(function (c) { obj[c] = colIdx[c] === -1 ? '' : normalizeCell_(schema, c, line[colIdx[c]]); });
     // getValues trả kết quả hiển thị của công thức (ví dụ HYPERLINK cột contact_link): ghi lại công thức gốc, không ghi chữ.
@@ -306,7 +310,9 @@ function purgeRows_(name, keepFn, opts) {
       else if (plainCol[j] || !knownCol[j]) out[j] = safeCellText_(line[j]);
     }
     if (keepFn(obj)) { rowMap[i + 2] = keepRows.length + 2; keepRows.push(out); keepVals.push(line); }
-    else { removed++; if (opts && opts.removed) opts.removed.push(obj); }
+    else { removed++; if (opts && opts.removed) opts.removed.push(obj);
+      movedFrom = movedFrom || i + 2;
+    }
   }
   if (!removed) return 0;   // không bỏ dòng nào (hàng trống giữa tab để nguyên)
   if (name === 'BOOKINGS' || name === 'AVAILABILITY') markSlotsDirty_();
@@ -314,6 +320,8 @@ function purgeRows_(name, keepFn, opts) {
   var props = props_(), key = 'PURGE_OPEN_' + name, k = keepRows.length;
   props.setProperty(key, JSON.stringify({ keep: k, last: last, width: width,
     all: purgeHash_(raw), kept: purgeHash_(keepVals), tail: purgeHash_(raw.slice(k)) }));
+  // 8.2.0: hàng ẩn đứng yên theo vị trí, nội dung thì dời lên: hiện lại phần sắp dời (lượt ẩn kế tiếp ẩn lại đúng dòng cũ).
+  try { rowsShowFrom_(name, sh, movedFrom); } catch (he) { Logger.log('Hiện lại hàng ẩn ' + name + ' lỗi: ' + he.message); }
   if (k) sh.getRange(2, 1, k, width).setValues(keepRows);
   if (last > k + 1) purgeClearTail_(sh, schema, header, k + 2, last - k - 1, width);
   props.deleteProperty(key);

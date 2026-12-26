@@ -24,10 +24,10 @@ function backupDbCopy_(label) {
   return name;
 }
 
-/** Giữ lại `keep` file mới nhất trong thư mục, chuyển phần còn lại vào thùng rác (khôi phục được 30 ngày). */
-function pruneFolder_(folder, keep) {
+/** Giữ lại `keep` file mới nhất trong thư mục (chỉ tính file only(file) nhận), chuyển phần còn lại vào thùng rác (khôi phục được 30 ngày). */
+function pruneFolder_(folder, keep, only) {
   var files = [], it = folder.getFiles();
-  while (it.hasNext()) files.push(it.next());
+  while (it.hasNext()) { var f = it.next(); if (!only || only(f)) files.push(f); }
   files.sort(function (a, b) { return b.getDateCreated() - a.getDateCreated(); });
   var removed = 0;
   for (var i = keep; i < files.length; i++) { files[i].setTrashed(true); removed++; }
@@ -54,7 +54,8 @@ function weeklyExport(e) { requireOperator_(e);
       folder.createFile(Utilities.newBlob(csv, 'text/csv', stamp + '_' + t + '.csv'));
       n++;
     });
-    pruneFolder_(folder, 8 * n);
+    // 8.2.0: thư mục Export còn chứa file xuất dữ liệu từng tháng (MonthExport.gs): chỉ dọn file CSV.
+    pruneFolder_(folder, 8 * n, function (f) { return /\.csv$/i.test(f.getName()); });
     return n;
   });
 }

@@ -86,7 +86,7 @@ function setupCore_(ss) {
     var rows = sh.getMaxRows() - 1;
     (SCHEMA[name].text || []).forEach(function (c) { sh.getRange(2, full.indexOf(c) + 1, rows, 1).setNumberFormat('@'); });
   });
-  ['REPORT_MONTH', 'REPORT_PAYROLL'].forEach(function (n) { if (!ss.getSheetByName(n)) ss.insertSheet(n); });
+  ['REPORT_MONTH'].forEach(function (n) { if (!ss.getSheetByName(n)) ss.insertSheet(n); });
 
   // 2. Dropdown cho admin
   Object.keys(dropdownSpec_()).forEach(function (n) { var sh = ss.getSheetByName(n); applyDropdowns_(sh, n, 2, sh.getMaxRows() - 1); });
@@ -215,7 +215,30 @@ function setupCore_(ss) {
     props_().setProperty('MIG_TUTOR_SAT15', '1');
   }
 
+  // 8.2.0: hạn tutor chọn kết quả từ 48 lên 72 giờ. Đổi đúng 1 lần, chỉ khi ô còn đúng 48; giá trị admin tự đặt khác được giữ.
+  if (!props_().getProperty('MIG_RESULT_72')) {
+    var exRow = have.RESULT_EXPIRE_AFTER_HOURS;
+    if (exRow && String(exRow.value).trim() === '48') {
+      cfgT.update(exRow, { value: String(DEFAULTS_.RESULT_EXPIRE_AFTER_HOURS) }); clearConfigCache_();
+      lines.push('Đổi hạn tutor chọn kết quả RESULT_EXPIRE_AFTER_HOURS từ 48 sang ' + DEFAULTS_.RESULT_EXPIRE_AFTER_HOURS + ' giờ');
+    }
+    props_().setProperty('MIG_RESULT_72', '1');
+  }
+
   releasePersist_();
+  // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú).
+  if (!props_().getProperty('MIG_NOTIFY_INFO')) {
+    var nrOld = table_('NOTIFY_RULES');
+    Object.keys(NOTIFY_OLD_LEVELS_).forEach(function (ev) {
+      var r = nrOld.byId(ev), d = DEFAULT_NOTIFY_RULES_[ev];
+      if (!r || String(r.level).trim().toUpperCase() !== NOTIFY_OLD_LEVELS_[ev] || String(r.channel).trim().toUpperCase() !== d[1] || String(r.note).trim() !== d[2]) return;
+      nrOld.update(r, { level: d[0] });
+      lines.push('Đổi mức thông báo ' + ev + ' ở NOTIFY_RULES từ ' + NOTIFY_OLD_LEVELS_[ev] + ' sang ' + d[0] + ' (không cần admin xử lý)');
+    });
+    NOTIFY_RULES_CACHE_ = null;
+    props_().setProperty('MIG_NOTIFY_INFO', '1');
+  }
+
   // 3b. Luật thông báo cho admin (chunk 5B): thêm sự kiện còn thiếu, không ghi đè dòng admin đã sửa.
   // Soát X2 (FIX B): lập kế hoạch và ghi bền số đo (luật thông báo, chữ web, mẫu email) TRƯỚC khi ghi (seedContent_ chạy khô trước, không ghi gì).
   var nr = table_('NOTIFY_RULES'), nAdded = 0, rulePlan = Object.keys(DEFAULT_NOTIFY_RULES_).filter(function (ev) { return !nr.byId(ev); });
@@ -287,8 +310,8 @@ function setupCore_(ss) {
   releasePersist_();
   // 6. Trigger
   lines.push('Trigger: ' + createTriggers_(ss) + ' cái');
-  // 8.1.12 (D17): dựng lại REPORT_MONTH, REPORT_PAYROLL (giữ tháng đang hiện); lỗi báo cáo không làm hỏng menu 1.
-  lines.push(reportRebuildLine_());
+  // 8.2.0 (D10): bỏ tab REPORT_PAYROLL (sao lưu trước). Menu 1 không ghi REPORT_MONTH.
+  var dropped = reportDropPayrollTab_(); if (dropped) lines.push(dropped);
   SpreadsheetApp.flush();
   var recLine = releaseRecord_(); if (recLine) lines.push(recLine);
   RELEASE_SUMMARY_LINES_.forEach(function (l) { lines.push(l); });   // 5R: tóm tắt cập nhật (chỉ có khi phiên bản đổi trên file đã có dữ liệu)
@@ -335,7 +358,9 @@ function highlightSpecs_(ss, name) {
     var open = has('admin_done_at') ? 'OR({admin_done_at}="",{admin_done_at}<{result_at})' : 'TRUE';
     var red = [];
     if (has('result_notice_at')) red.push('AND({status}="CONFIRMED",{result_notice_at}<>"")');
-    red.push('AND({status}="NOT_COMPLETED",' + open + ')');
+    // 8.2.0: hết hạn chọn kết quả là kết quả cuối (không tô); buổi đang tranh chấp tô đỏ tới khi admin quyết.
+    if (has('dispute')) red.push('{dispute}="OPEN"');
+    red.push('AND({status}="NOT_COMPLETED",' + (has('auto_reason') ? '{auto_reason}<>"TUTOR_NO_UPDATE",' : '') + open + ')');
     return [
       ['=OR(' + red.join(',') + ')', HL_.RED],
       ['={status}="PENDING_REASSIGN"', HL_.ORANGE],

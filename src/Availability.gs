@@ -73,7 +73,8 @@ function setAvailabilityFor_(tutorId, changes, actor) {
         row = openAvail_(tutorId, x, now);
         logActivity_(actor, 'AVAIL_OPEN', 'AVAILABILITY', row.avail_id, c.date + ' ' + x.slot);
         if (withdrawn) note_('TUTOR_CANCEL_DECIDED', actor, function () {
-          return { tutor_id: tutorId, entity: 'AVAILABILITY', entity_id: row.avail_id, link: rowLink_('AVAILABILITY', row._row),
+          var held = bookingAtSlot_(tutorId, x.date, x.slot);
+          return { tutor_id: tutorId, booking_id: held ? held.booking_id : '', entity: 'AVAILABILITY', entity_id: row.avail_id, link: rowLink_('AVAILABILITY', row._row),
             message: tutor.name + ' rút yêu cầu huỷ ' + fmtDayVi_(x.date) + ' ' + x.slot + ' (vẫn dạy)', message_en: tutor.name + ' withdrew the cancel request for ' + fmtDayEn_(x.date) + ' ' + x.slot };
         });
         res.ok = true; res.state = AVAIL_STATUS.OPEN; return;
@@ -93,7 +94,7 @@ function setAvailabilityFor_(tutorId, changes, actor) {
     });
     pendingMails.forEach(function (p) {
       var stu = p.booking ? userById_(p.booking.student_id) : null;
-      notify_('TUTOR_CANCEL_REQUEST', { actor: actor, tutor_id: tutorId, student_id: p.booking ? p.booking.student_id : '', entity: 'AVAILABILITY', entity_id: p.row.avail_id, link: rowLink_('AVAILABILITY', p.row._row),
+      notify_('TUTOR_CANCEL_REQUEST', { actor: actor, tutor_id: tutorId, student_id: p.booking ? p.booking.student_id : '', booking_id: p.booking ? p.booking.booking_id : '', entity: 'AVAILABILITY', entity_id: p.row.avail_id, link: rowLink_('AVAILABILITY', p.row._row),
         message: tutor.name + ' xin huỷ ' + fmtDayVi_(p.row.date) + ' ' + p.row.slot + (stu ? ' (đã có học viên ' + stu.name + ')' : ' (chưa có học viên)'),
         message_en: tutor.name + ' asks to cancel ' + fmtDayEn_(p.row.date) + ' ' + p.row.slot + (stu ? ' (student booked: ' + stu.name + ')' : ' (no student yet)') },
         function () { return mailAdminTutorCancelRequest_(tutor, p.row, p.booking, stu); });
@@ -177,7 +178,7 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     if (actor === 'SYSTEM') return;
     note_('TUTOR_CANCEL_DECIDED', actor, function () {
       var who = actorName_(actor), what = userName_(row.tutor_id) + ' ', bk = booking ? ' · buổi ' + booking.booking_id : '';
-      return { tutor_id: row.tutor_id, student_id: booking ? booking.student_id : '', entity: 'AVAILABILITY', entity_id: availId, link: rowLink_('AVAILABILITY', row._row),
+      return { tutor_id: row.tutor_id, student_id: booking ? booking.student_id : '', booking_id: booking ? booking.booking_id : '', entity: 'AVAILABILITY', entity_id: availId, link: rowLink_('AVAILABILITY', row._row),
         message: who + ' quyết định yêu cầu huỷ của ' + what + '(' + fmtDayVi_(row.date) + ' ' + row.slot + bk + '): ' + vi,
         message_en: who + ' decided the cancel request of ' + what + '(' + fmtDayEn_(row.date) + ' ' + row.slot + (booking ? ' · lesson ' + booking.booking_id : '') + '): ' + en };
     });

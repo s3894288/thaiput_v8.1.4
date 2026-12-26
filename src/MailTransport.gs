@@ -80,6 +80,17 @@ function isMailPermissionError_(e) {
 /** 'a@x, b@y' → ['a@x', 'b@y']. */
 function mailAddressList_(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x; }); }
 
+/** Gmail từ chối tiêu đề quá 250 ký tự ("Argument too large: subject"). Mọi tiêu đề cắt ở ranh giới từ, tối đa chừng này ký tự. */
+var MAIL_SUBJECT_MAX_ = 200;
+function mailSubject_(s) {
+  s = String(s || '').replace(/[\r\n]+/g, ' ');
+  if (s.length <= MAIL_SUBJECT_MAX_) return s;
+  var cut = s.substring(0, MAIL_SUBJECT_MAX_), space = cut.lastIndexOf(' ');
+  // Không còn ranh giới từ ở nửa sau (chuỗi mã dài): cắt cứng, không để nửa ký tự emoji.
+  cut = space > MAIL_SUBJECT_MAX_ / 2 ? cut.substring(0, space) : cut.substring(0, MAIL_SUBJECT_MAX_ - 1).replace(/[\uD800-\uDBFF]$/, '');
+  return cut.replace(/[\s,;:·|(\[]+$/, '') + '…';
+}
+
 /**
  * Gửi một thư. msg = { to, subject, htmlBody, name, replyTo, cc, bcc }. Ném lỗi khi mọi đường đều từ chối (sendMail_ bắt và ghi MAIL_FAILED).
  * Trả tên đường đã gửi ('RESEND', 'GMAILAPP' hoặc 'MAILAPP').
@@ -87,7 +98,7 @@ function mailAddressList_(s) { return String(s || '').split(',').map(function (x
 function mailDeliver_(msg) {
   var to = String(msg.to || '').trim();
   if (!to) throw new Error('Thiếu người nhận email');
-  var subject = String(msg.subject || '').replace(/[\r\n]+/g, ' ');
+  var subject = mailSubject_(msg.subject);
   var opts = {};
   ['htmlBody', 'name', 'replyTo', 'cc', 'bcc'].forEach(function (k) {
     if (msg[k] !== undefined && msg[k] !== null && String(msg[k]) !== '') opts[k] = msg[k];

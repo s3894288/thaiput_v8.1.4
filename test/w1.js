@@ -250,7 +250,7 @@ module.exports = function (t) {
   const job = (c, when) => { c.at(when); c.api.hourlyJob(); c.api.clearDbCache_(); };
   const tutorMails = (c, to) => c.env.state.mails.filter(m => m.to === (to || 'van@tutor.test') && /kết quả|result/i.test(m.subject));
 
-  t('I353', '8.1.12 E1, E2 (D20): sau 24 giờ một email gộp cho tutor, giờ ghi đúng giờ sẽ chuyển; không gửi hai lần; sau 48 giờ chuyển Không hoàn thành (luật cũ, không lương) và một email báo; E4: luật lương không đổi', () => {
+  t('I353', '8.1.12 E1, E2 (D20): sau 24 giờ một email gộp cho tutor, giờ ghi đúng giờ sẽ chuyển; không gửi hai lần; sau 72 giờ chuyển Không hoàn thành (luật cũ, không lương) và một email báo; E4: luật lương không đổi', () => {
     const c = taught(), { api } = c;
     job(c, '2026-10-14 19:00');
     assert.strictEqual(tutorMails(c).length, 0, 'chưa đủ 24 giờ');
@@ -259,25 +259,26 @@ module.exports = function (t) {
     let m = tutorMails(c)[0];
     assert.ok(/^Please record your lesson results \(2\)/.test(m.subject), 'tutor: tiếng Anh trước: ' + m.subject);
     const when = (id) => api.fmtDateTime_(api.resultDeadlineInfo_(c.row('BOOKINGS', id), api.getNow_()).expireAt);
-    assert.deepStrictEqual([when(c.a), when(c.b)], ['15/10/2026 20:45', '15/10/2026 20:45'], 'đã báo đỏ 20:45 hôm trước: đủ 48 giờ và đủ giờ sau báo đỏ');
-    assert.ok(m.htmlBody.indexOf('hạn 15/10/2026 20:45') !== -1 && m.htmlBody.indexOf('deadline 15/10/2026 20:45') !== -1 && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /hơn <b>?24|hơn 24 giờ/.test(m.htmlBody) && /không tính lương/.test(m.htmlBody), 'đúng giờ sẽ chuyển');
+    assert.deepStrictEqual([when(c.a), when(c.b)], ['16/10/2026 19:30', '16/10/2026 20:30'], 'đủ 72 giờ sau giờ kết thúc');
+    assert.ok(m.htmlBody.indexOf('deadline 16/10/2026 19:30') !== -1 && m.htmlBody.indexOf('deadline 16/10/2026 20:30') !== -1 && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /more than 24 hours/.test(m.htmlBody) && /not paid/.test(m.htmlBody) && !/hạn |tính lương/.test(m.htmlBody), 'đúng giờ sẽ chuyển');
     job(c, '2026-10-14 21:45'); job(c, '2026-10-15 10:00');
     assert.strictEqual(tutorMails(c).length, 1, 'không gửi lại');
-    job(c, '2026-10-15 20:40');
+    job(c, '2026-10-16 19:20');
+    assert.strictEqual(tutorMails(c).length, 2, "nhắc lần cuối"); assert.ok(/^Last call/.test(tutorMails(c)[1].subject));
     assert.deepStrictEqual([c.row('BOOKINGS', c.a).status, c.row('BOOKINGS', c.b).status], ['CONFIRMED', 'CONFIRMED'], 'chưa tới giờ ghi trong thư');
-    job(c, '2026-10-15 20:50');
+    job(c, '2026-10-16 20:35');
     assert.deepStrictEqual([c.row('BOOKINGS', c.a).status, c.row('BOOKINGS', c.b).status], ['NOT_COMPLETED', 'NOT_COMPLETED']);
-    assert.strictEqual(tutorMails(c).length, 2);
-    m = tutorMails(c)[1];
-    assert.ok(/Unpaid lessons/.test(m.subject) && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /zalo\.me/.test(m.htmlBody));
-    job(c, '2026-10-15 21:50'); job(c, '2026-10-16 09:00');
-    assert.strictEqual(tutorMails(c).length, 2, 'mỗi buổi mỗi mốc một lần');
+    assert.strictEqual(tutorMails(c).length, 3);
+    m = tutorMails(c)[2];
+    assert.ok(/^Not paid: lesson result was not updated/.test(m.subject) && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /zalo\.me/.test(m.htmlBody));
+    job(c, '2026-10-16 21:50'); job(c, '2026-10-17 09:00');
+    assert.strictEqual(tutorMails(c).length, 3, 'mỗi buổi mỗi mốc một lần');
     const rep = api.computeMonthReport_(2026, 10);
     assert.deepStrictEqual([rep.tutors.T001.NOT_COMPLETED, rep.tutors.T001.payable], [2, 0]);
     assert.strictEqual(c.env.state.mails.filter(x => x.to === EMAIL.S003 && /result/i.test(x.subject)).length, 0);
     const sched = api.tutorScheduleFor_('T001');
     assert.deepStrictEqual(sched.notDone.map(x => x.bookingId), [c.b, c.a]);
-    c.at('2026-10-23 09:00'); assert.deepStrictEqual(api.tutorScheduleFor_('T001').notDone, [], 'quá 7 ngày');
+    c.at('2026-10-24 09:00'); assert.deepStrictEqual(api.tutorScheduleFor_('T001').notDone, [], 'quá 7 ngày');
   });
 
   t('I354', '8.1.12 E1, E2: job lỡ lượt, bảo trì, tutor hoặc admin chọn sát giờ, yêu cầu huỷ treo, tutor bị khoá, gửi hỏng, buổi không lương từ trước nâng cấp: không doạ sai, không gửi đôi; đổi giờ cấu hình thì chữ đổi theo', () => {
@@ -286,7 +287,7 @@ module.exports = function (t) {
     job(c, '2026-10-15 22:00');
     assert.strictEqual(c.row('BOOKINGS', c.a).status, 'CONFIRMED');
     const exp = api.resultDeadlineInfo_(c.row('BOOKINGS', c.a), api.getNow_()).expireAt;
-    assert.ok(+exp > +at(10, 15, 22) && tutorMails(c)[0].htmlBody.indexOf('hạn ' + api.fmtDateTime_(exp)) !== -1, 'giờ thật khi báo đỏ muộn');
+    assert.ok(+exp > +at(10, 15, 22) && tutorMails(c)[0].htmlBody.indexOf('deadline ' + api.fmtDateTime_(exp)) !== -1, 'giờ thật khi báo đỏ muộn');
     // Bảo trì: không nhắc khi đang bảo trì; mở lại thì nhắc với mốc đã dời.
     c = taught(); api = c.api;
     cfgSet(c, 'MAINTENANCE_MODE', 'READONLY');
@@ -296,7 +297,7 @@ module.exports = function (t) {
     job(c, '2026-10-16 10:30');
     assert.strictEqual(tutorMails(c).length, 1);
     const e2 = api.resultDeadlineInfo_(c.row('BOOKINGS', c.a), api.getNow_()).expireAt;
-    assert.ok(+e2 > +at(10, 16, 10, 30) && tutorMails(c)[0].htmlBody.indexOf('hạn ' + api.fmtDateTime_(e2)) !== -1);
+    assert.ok(+e2 > +at(10, 16, 10, 30) && tutorMails(c)[0].htmlBody.indexOf('deadline ' + api.fmtDateTime_(e2)) !== -1);
     // Tutor chọn ngay trước lượt job; admin chọn thay: không nhắc.
     c = taught(); api = c.api;
     c.at('2026-10-14 20:40');
@@ -331,7 +332,7 @@ module.exports = function (t) {
     assert.ok(tutorMails(c)[0].htmlBody.indexOf(c.b) !== -1 && tutorMails(c)[0].htmlBody.indexOf(c.a) === -1 && c.row('BOOKINGS', c.b).result_mail_at && !c.row('BOOKINGS', c.a).unpaid_mail_at);
     job(c, '2026-10-14 21:45'); job(c, '2026-10-14 22:45');
     assert.strictEqual(tutorMails(c).length, 2);
-    assert.ok(tutorMails(c)[1].htmlBody.indexOf(c.a) !== -1 && /Unpaid lessons/.test(tutorMails(c)[1].subject));
+    assert.ok(tutorMails(c)[1].htmlBody.indexOf(c.a) !== -1 && /^Not paid: /.test(tutorMails(c)[1].subject));
     // Tutor bị khoá.
     c = taught(); api = c.api;
     api.withLock_(() => api.table_('USERS').update(api.table_('USERS').byId('T001'), { status: 'DISABLED' }));
@@ -352,9 +353,9 @@ module.exports = function (t) {
     assert.ok(!c.row('BOOKINGS', c.a).result_mail_at && !c.rows('ACTIVITY_LOG').some(l => l.action === 'MAIL_TEMPLATE_OFF'));
     // Đổi giờ cấu hình: chữ và mốc theo.
     c = taught(); api = c.api;
-    cfgSet(c, 'RESULT_NOTICE_AFTER_HOURS', 6); cfgSet(c, 'RESULT_EXPIRE_AFTER_HOURS', 30);
+    cfgSet(c, 'RESULT_NOTICE_AFTER_HOURS', 6); cfgSet(c, 'RESULT_EXPIRE_AFTER_HOURS', 30); cfgSet(c, 'RESULT_LAST_CALL_HOURS', 1);
     job(c, '2026-10-14 03:00');
-    assert.ok(/hơn 6 giờ/.test(tutorMails(c)[0].htmlBody) && /more than 6 hours/.test(tutorMails(c)[0].htmlBody) && /hạn 15\/10\/2026 03:00|hạn 15\/10\/2026 01:30/.test(tutorMails(c)[0].htmlBody), tutorMails(c)[0].htmlBody.substring(0, 1200));
+    assert.ok(/more than 6 hours/.test(tutorMails(c)[0].htmlBody) && /deadline 15\/10\/2026 0(3:00|1:30)/.test(tutorMails(c)[0].htmlBody), tutorMails(c)[0].htmlBody.substring(0, 1200));
     // PAYROLL_STATUSES tính cả Không hoàn thành: câu "không tính lương" sẽ sai nên không gửi.
     c = taught(); api = c.api;
     cfgSet(c, 'PAYROLL_STATUSES', 'COMPLETED,STUDENT_ABSENT,NOT_COMPLETED');
@@ -377,7 +378,7 @@ module.exports = function (t) {
   });
 
   t('I365', '8.1.12 soát F5: thư nhắc bị hoãn vì gần hết hạn mức rồi gửi được thì email tổng hợp không báo "bị bỏ"; còn chờ thì đếm một lần và nói sẽ thử lại; thư không thử lại vẫn báo người nhận KHÔNG nhận được', () => {
-    const digest = (c) => c.env.state.mails.filter(m => /Tổng hợp/.test(m.subject)).map(m => m.htmlBody);
+    const digest = (c) => c.env.state.mails.filter(m => /^(Trưa|Tối) \d\d/.test(m.subject)).map(m => m.htmlBody);
     const low = (c) => cfgSet(c, 'MAIL_LOW_QUOTA_RESERVE', 100000);
     const skips = (c) => c.rows('ACTIVITY_LOG').filter(l => l.action === 'MAIL_SKIPPED_LOW_QUOTA').length;
     const event = (c, when) => { c.at(when); c.api.notify_('ADMIN_CANCELLED', { message: 'việc quan trọng', message_en: 'x' }); };

@@ -186,17 +186,17 @@ module.exports = function (t) {
     const old = env(); old.go('COMPLETE'); old.api.withLock_(() => { const b = old.api.table_('BOOKINGS'); b.update(b.byId(old.x), { payroll_override: true }); }); old.go('TECH'); assert.strictEqual(old.view(), direct.TECH, 'dấu TRUE cũ');
     // Tutor ghi Vắng học viên; admin đổi. Lần một chỉ hỏi; lựa chọn khác không được coi là lần hai; quá 10 phút phải hỏi lại.
     const c = env(), api = c.api, tid = c.row('BOOKINGS', c.x).tutor_id, mail = api.userById_(tid).email;
-    assert.ok(api.submitSessionResultFor_(tid, c.x, 'STUDENT_ABSENT', mail).ok);
+    assert.ok(api.submitSessionResultFor_(tid, c.x, 'STUDENT_FAULT', mail, { confirm: true }).ok);
     assert.strictEqual(c.act('ABSENT_TUTOR').reason, 'NEED_CONFIRM');
     assert.strictEqual(c.act('COMPLETE').reason, 'NEED_CONFIRM', 'đổi ý sang lựa chọn khác thì hỏi lại');
     assert.ok(/tutor MẤT lương|tutor vẫn có lương/.test(c.row('BOOKINGS', c.x).admin_note), c.row('BOOKINGS', c.x).admin_note);
     c.at('2026-10-14 20:25'); assert.strictEqual(c.act('ABSENT_TUTOR').reason, 'NEED_CONFIRM', 'quá 10 phút');
     assert.strictEqual(c.row('BOOKINGS', c.x).status, 'STUDENT_ABSENT');
     assert.ok(c.act('ABSENT_TUTOR').ok); c.go('COMPLETE'); api.clearDbCache_();
-    assert.strictEqual(api.submitSessionResultFor_(tid, c.x, 'STUDENT_ABSENT', mail).ok, false, 'tutor không ghi đè kết quả admin đã chọn');
+    assert.strictEqual(api.submitSessionResultFor_(tid, c.x, 'STUDENT_FAULT', mail, { confirm: true }).ok, false, 'tutor không ghi đè kết quả admin đã chọn');
     const line = api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === c.x);
-    assert.ok(line.paid && line.flags.indexOf('CHANGED') !== -1 && /trước đó là Vắng tutor/.test(line.reasonVi), line.reasonVi);
-    assert.ok(c.rows('NOTIFICATIONS').some(n => n.event === 'ADMIN_RESULT' && /đổi kết quả từ Vắng tutor sang Hoàn thành/.test(n.message)));
+    assert.ok(line.paid && line.flags.indexOf('CHANGED') !== -1 && /trước đó là Vắng tutor \/ Lỗi kỹ thuật tutor/.test(line.reasonVi), line.reasonVi);
+    assert.ok(c.rows('NOTIFICATIONS').some(n => n.event === 'ADMIN_RESULT' && /đổi kết quả từ Vắng tutor \/ Lỗi kỹ thuật tutor sang Hoàn thành/.test(n.message)));
     // Buổi chưa bắt đầu, buổi đã huỷ: không đổi được.
     api.withLock_(() => { const b = api.table_('BOOKINGS'); b.update(b.byId(c.x), { status: 'CANCELLED_LATE' }); }); api.clearDbCache_();
     assert.strictEqual(api.adminSetResult_(c.x, ADMIN, 'COMPLETED', { confirm: true }).reason, 'INVALID_INPUT');
@@ -274,7 +274,7 @@ module.exports = function (t) {
     c = env('S001', 'COMPLETE'); c.at('2026-10-13 20:12'); assert.strictEqual(c.act(c.a, 'ABSENT_TUTOR').reason, 'NEED_CONFIRM'); c.go(c.a, 'ABSENT_STUDENT'); c.at('2026-10-13 20:14'); c.go(c.a, 'COMPLETE'); assert.strictEqual(c.act(c.a, 'ABSENT_TUTOR').reason, 'NEED_CONFIRM', 'đổi đi đổi về');
     // (6) sang tháng 11 đổi nhiều lần: báo cáo tháng 11 nêu kết quả và lương đầu tháng
     c = env('S001', 'ABSENT_STUDENT'); c.at('2026-11-02 10:00'); c.go(c.a, 'ABSENT_TUTOR'); c.at('2026-11-02 10:05'); c.go(c.a, 'TECH'); c.at('2026-11-02 10:10'); c.go(c.a, 'ABSENT_TUTOR');
-    c.api.clearDbCache_(); let l = c.api.payrollFor_(2026, 11).detail.prior.find(y => y.bookingId === c.a); assert.ok(/Đầu tháng này buổi đang là Vắng học viên \(CÓ lương\)/.test(l.reasonVi) && !l.paid, l.reasonVi);
+    c.api.clearDbCache_(); let l = c.api.payrollFor_(2026, 11).detail.prior.find(y => y.bookingId === c.a); assert.ok(/Đầu tháng này buổi đang là Vắng học viên \/ Lỗi kỹ thuật học viên \(CÓ lương\)/.test(l.reasonVi) && !l.paid, l.reasonVi);
     c = env('S001', 'TECH'); c.go(c.a, 'FAULT_OBJECTIVE'); c.at('2026-11-02 10:00'); c.go(c.a, 'FAULT_TUTOR'); c.api.clearDbCache_(); l = c.api.payrollFor_(2026, 11).detail.prior.find(y => y.bookingId === c.a); assert.ok(/đang là Vấn đề kỹ thuật \(CÓ lương\)/.test(l.reasonVi), l.reasonVi);
     assert.ok(c.rows('NOTIFICATIONS').every(q => !/undefined/.test(q.message)));
   });
@@ -381,8 +381,11 @@ module.exports = function (t) {
     assert.ok(kinds.indexOf('REGISTRATION:normal') !== -1 && h.tasks.some(x => x.kind === 'TECH' && x.deadlineKind === 'tech') && h.tasks.some(x => x.kind === 'NOT_COMPLETED') && h.tasks.filter(x => x.kind === 'TUTOR_CANCEL').length === 2, kinds.join());
     const rank = { overdue: 0, today: 1, normal: 2 };
     h.tasks.reduce((prev, x) => { assert.ok(rank[x.urgency] >= prev, 'xếp theo độ gấp: ' + kinds.join()); return rank[x.urgency]; }, 0);
-    const w = h.tasks.find(x => x.kind === 'WAITING' && x.id === c.ids.w);
-    assert.ok(w && w.urgency === 'overdue' && w.deadlineKind === 'result' && /^\d\d\/\d\d\/2026 \d\d:\d\d$/.test(w.deadline) && /#gid=[^&]+&range=A\d+$/.test(w.link), JSON.stringify(w));
+    // 8.2.0: buổi chờ tutor chọn kết quả không phải việc của admin (vẫn ở ô và danh sách "Chờ tutor xác nhận", còn thao tác được).
+    assert.ok(!h.tasks.some(x => x.id === c.ids.w) && h.counts.waitingResult >= 1, kinds.join());
+    const w = api.apiAdminLessons(admin, 'waiting').data.items.find(x => x.id === c.ids.w);
+    assert.ok(w && w.needs && w.overdue && w.hoursLeft >= 0 && typeof w.urgent === 'boolean' && /#gid=[^&]+&range=A\d+$/.test(w.bookingLink), JSON.stringify(w));
+    assert.strictEqual(Object.values(h.taskKinds).reduce((s, n) => s + n, 0), h.taskTotal, 'các ô cộng lại đúng số việc');
     const cancel = h.tasks.find(x => x.id === c.ids.av);
     assert.strictEqual(cancel.deadline, '16/10/2026 16:00', 'hạn = giờ học trừ TUTOR_CANCEL_DECIDE_BEFORE_HOURS');
     assert.strictEqual(api.adminUrgency_(0, 5), 'normal'); assert.strictEqual(api.adminUrgency_(5, 5), 'overdue'); assert.strictEqual(api.adminUrgency_(5 + 86400000, 5), 'today'); assert.strictEqual(api.adminUrgency_(6 + 86400000, 5), 'normal');
@@ -408,7 +411,7 @@ module.exports = function (t) {
     assert.ok(api.apiAdminAct(admin, 'booking', c.ids.w, 'ABSENT_TUTOR', '', api.apiAdminActionInfo(admin, 'booking', c.ids.w).data.state, '', 'r_rep_000000001').ok);
     const before = JSON.stringify(snapshot(c));
     const r = api.apiAdminReport(admin, '2026-10'), d = r.data;
-    assert.ok(r.ok && d.month === '2026-10' && d.months[0] === '2026-10' && d.payrollLink === '', 'chưa có tab thì không có link');
+    assert.ok(r.ok && d.month === '2026-10' && d.months[0] === '2026-10' && d.monthLink === '', 'chưa có tab thì không có link');   // (8.2.0: không còn payrollLink)
     assert.strictEqual(JSON.stringify(snapshot(c)), before, 'chỉ đọc');
     api.refreshReportMonth_(2026, 10);
     const sheet = c.env.state.spreadsheets[api.dbSpreadsheet_().getId()].sheets.REPORT_MONTH.values;
@@ -427,7 +430,7 @@ module.exports = function (t) {
     assert.ok(l && !l.paid && l.amount === 0 && l.reasonVi && l.reasonEn && l.decidedBy && /^\d\d\/\d\d\/2026/.test(l.decidedAt), JSON.stringify(l));
     assert.ok(all.every(x => /^BK\d+$/.test(x.bookingId) && /^\d{4}-\d\d-\d\d$/.test(x.date)));
     const r2 = api.apiAdminReport(admin, '2026-10').data;
-    assert.ok(/#gid=REPORT_PAYROLL/.test(r2.payrollLink) && /#gid=REPORT_MONTH/.test(r2.monthLink));
+    assert.ok(r2.payrollLink === undefined && /#gid=REPORT_MONTH/.test(r2.monthLink));
     assert.strictEqual(api.apiAdminReport(admin, 'bậy').data.month, '2026-10');
     assert.strictEqual(api.apiAdminReport(admin, '2026-13').data.month, '2026-10');
   });

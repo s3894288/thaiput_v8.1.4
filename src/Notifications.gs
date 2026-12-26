@@ -27,7 +27,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   TUTOR_CANCEL_REQUEST: ['WARNING', 'EMAIL', 'Tutor xin huỷ slot, cần duyệt trước giờ học'],
   STUDENT_CANCELLED: ['WARNING', 'EMAIL', 'Học viên huỷ buổi'],
   RESULT_TECH_ISSUE: ['WARNING', 'EMAIL', 'Tutor báo buổi học gặp vấn đề kỹ thuật (không trừ buổi, xem có tính lương không)'],
-  RESULT_STUDENT_ABSENT: ['WARNING', 'DIGEST', 'Tutor báo học viên vắng (vẫn trừ buổi)'],
+  RESULT_STUDENT_ABSENT: ['INFO', 'DIGEST', 'Tutor báo học viên vắng (vẫn trừ buổi)'],
   TUTOR_NO_AVAILABILITY: ['WARNING', 'EMAIL', 'Quá hạn mở lịch (TUTOR_DEADLINE_AT) mà tutor chưa mở giờ nào cho tuần sau'],
   RESULT_COMPLETED: ['INFO', 'DIGEST', 'Tutor xác nhận buổi hoàn thành'],
   AUTO_COMPLETED: ['INFO', 'DIGEST', 'Bản cũ tới 8.1.0: buổi tự chuyển Hoàn thành. Từ 8.1.1 không còn (xem RESULT_OVERDUE, RESULT_NOT_COMPLETED)'],
@@ -49,8 +49,15 @@ var DEFAULT_NOTIFY_RULES_ = {
   BOOKING_OUT_OF_RANGE: ['WARNING', 'EMAIL', 'Ngày bắt đầu khoá sớm hơn làm buổi đã đặt nằm ngoài hạn gói: huỷ buổi hoặc cộng ngày ở comp_days_admin'],
   TRIAL_OVER_LIMIT: ['WARNING', 'EMAIL', 'Gói có số buổi (Trial, 10, 20 buổi) dùng quá số lượt sau khi đổi lỗi buổi kỹ thuật sang học viên: admin quyết định, hệ thống không tự huỷ'],
   // Chunk 5J (câu 29 đổi 01/11): báo đỏ trên trang quản trị, không email (đổi kênh ở tab NOTIFY_RULES nếu muốn).
-  RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Tutor quá RESULT_NOTICE_AFTER_HOURS giờ chưa chọn kết quả buổi: nhắc tutor trước khi buổi thành Không hoàn thành'],
-  RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Buổi thành Không hoàn thành vì tutor không chọn kết quả (không tính lương)'],
+  RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Sau 24 giờ (RESULT_NOTICE_AFTER_HOURS) tutor chưa chọn kết quả buổi: nhắc tutor. Hết hạn chốt: buổi tính là đã học, tutor không lương'],
+  RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Bản cũ tới 8.1.14: buổi thành Không hoàn thành vì tutor không chọn kết quả. Từ 8.2.0 xem RESULT_AUTO_DONE'],
+  // 8.2.0: kết quả buổi học. Mỗi buổi một dòng có student_id, tutor_id (mục Thông báo của học viên, tutor đọc từ đây).
+  RESULT_AUTO_DONE: ['INFO', 'DIGEST', 'Hết hạn chọn kết quả: buổi tính là Hoàn thành, tutor không lương'],
+  RESULT_TUTOR_ABSENT: ['INFO', 'DIGEST', 'Tutor ghi Vắng tutor / Lỗi kỹ thuật tutor'],
+  STUDENT_REPORT: ['INFO', 'DIGEST', 'Học viên báo vắng, lỗi kỹ thuật phía tutor hoặc phía mình (không mở tranh chấp)'],
+  STUDENT_APPEAL: ['WARNING', 'EMAIL', 'Học viên kháng cáo buổi bị ghi vắng học viên: admin quyết định, lương tạm giữ'],
+  DISPUTE_OPENED: ['WARNING', 'EMAIL', 'Học viên và tutor ghi khác nhau: admin quyết định, lương tạm giữ'],
+  DISPUTE_CLOSED: ['INFO', 'LOG', 'Admin đã quyết định buổi đang xem xét'],
   // Chunk 5N: buổi kẹt Chờ đổi tutor (PENDING_REASSIGN) quá REASSIGN_STUCK_HOURS giờ: chưa có tutor dạy, admin phải đổi tutor hoặc huỷ.
   REASSIGN_STUCK: ['CRITICAL', 'EMAIL', 'Buổi kẹt ở Chờ đổi tutor quá REASSIGN_STUCK_HOURS giờ: chọn Đổi tutor hoặc Huỷ bởi admin ở cột admin_action'],
   // Chunk 5R: một lần sau menu 1 khi phiên bản code đổi (Release.gs): tổng hợp thay đổi và những gì lượt chạy đã làm.
@@ -72,6 +79,9 @@ var DEFAULT_NOTIFY_RULES_ = {
   TECH_MIGRATED: ['WARNING', 'EMAIL', 'Bản 8.1.0 chuyển buổi kỹ thuật cũ "Tính lương" sang Lỗi khách quan: admin xem lại từng buổi và chọn đúng lỗi']
 };
 
+/** 8.2.0: mức mặc định CŨ của sự kiện nay là kết quả cuối, không cần admin quyết. Menu 1 chỉ đổi dòng còn đúng mặc định cũ. */
+var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: 'WARNING' };
+
 var NOTIFY_RULES_CACHE_ = null;
 
 /** Luật của một sự kiện: { level, channel }. Tab NOTIFY_RULES ghi đè mặc định; giá trị sai thì dùng mặc định. */
@@ -85,12 +95,31 @@ function notifyRule_(event) {
   return { level: NOTIFY_LEVEL[level] ? level : d[0], channel: NOTIFY_CHANNEL[channel] ? channel : d[1] };
 }
 
+/** Mọi dòng NOTIFICATIONS còn hiệu lực: bỏ lời nhắc xác nhận của buổi đã có kết quả (8.2.0; nơi nào hiện, đếm thông báo đều đọc qua đây). */
+function liveNotices_() {
+  var byId = null;
+  return table_('NOTIFICATIONS').filter(function (n) {
+    if (n.event !== 'RESULT_OVERDUE') return true;
+    if (!byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { byId[b.booking_id] = b; }); }
+    return overdueLive_(byId[n.entity_id]);
+  });
+}
+
 /** Link mở thẳng đúng tab và đúng dòng trong file Sheets (cho email admin và cột link của NOTIFICATIONS). */
 function rowLink_(tableName, row) {
   try {
     var ss = dbSpreadsheet_(), sh = ss.getSheetByName(tableName);
     return ss.getUrl() + '#gid=' + sh.getSheetId() + (row ? '&range=A' + row : '');
   } catch (e) { return ''; }
+}
+
+/** link(tab, row) cho một lượt tải nhiều dòng: mỗi tab chỉ hỏi Sheets một lần. */
+function rowLinker_() {
+  var bases = {};
+  return function (tableName, row) {
+    if (bases[tableName] === undefined) bases[tableName] = rowLink_(tableName);
+    return bases[tableName] ? bases[tableName] + '&range=A' + row : '';
+  };
 }
 
 /**
@@ -105,7 +134,7 @@ function notify_(event, info, emailFn) {
     holder.row = table_('NOTIFICATIONS').insert({
       notif_id: nextId_('NOTIFICATIONS'), time: now, level: rule.level, event: event, channel: rule.channel,
       actor: info.actor || 'SYSTEM', student_id: info.student_id || '', tutor_id: info.tutor_id || '',
-      entity: info.entity || '', entity_id: info.entity_id || '', message: String(info.message || '').substring(0, 500), message_en: String(info.message_en || '').substring(0, 500),
+      entity: info.entity || '', entity_id: info.entity_id || '', message: noticeText_(info.message, info, 500), message_en: noticeText_(info.message_en, info, 500),
       link: info.link || '', read: false
     });
     return holder.row;
@@ -138,11 +167,22 @@ function notify_(event, info, emailFn) {
   return holder.row;
 }
 
+/**
+ * Mọi thư, dòng thông báo về một buổi học phải có mã BK (D22): thêm mã còn thiếu vào cuối câu, cắt câu cũ để mã không bị mất.
+ * Mã lấy từ entity_id (entity BOOKING) hoặc info.booking_id (một mã hay mảng mã, cho sự kiện của gói, giờ rảnh, lịch).
+ */
+function noticeText_(text, info, max) {
+  var ids = info.entity === 'BOOKING' ? noticeIds_(info.entity_id) : [].concat(info.booking_id || []);
+  var out = String(text || ''), missing = ids.filter(function (id) { return id && out.indexOf(id) === -1; }).slice(0, 20);
+  var tail = missing.length ? ' · ' + missing.join(', ') : '';
+  return out.substring(0, max - tail.length) + tail;
+}
+
 /** Email chung cho admin: mức, nội dung, nút mở đúng dòng trong Sheets (mẫu ADMIN_NOTICE). */
 function mailAdminNotice_(level, event, info) {
   var tag = { CRITICAL: ['Khẩn', 'Urgent'], WARNING: ['Cần xử lý', 'Action needed'], INFO: ['Thông tin', 'Info'] }[level] || [level, level];
-  return sendTpl_('ADMIN_NOTICE', adminEmails_().join(','), { tag: tag[0], tag_en: tag[1], message: String(info.message || event).substring(0, 300),
-    message_en: String(info.message_en || info.message || event).substring(0, 300),
+  return sendTpl_('ADMIN_NOTICE', adminEmails_().join(','), { tag: tag[0], tag_en: tag[1], message: noticeText_(info.message || event, info, 300),
+    message_en: noticeText_(info.message_en || info.message || event, info, 300),
     event: event, time: fmtDateTime_(getNow_()), sheet_link: info.link || '' }, { kind: 'ADMIN_' + event });
 }
 

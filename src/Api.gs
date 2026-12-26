@@ -419,7 +419,7 @@ function apiSetLanguage(token, lang) {
 
 function bookingViewForStudent_(b, now) {
   var t = userById_(b.tutor_id) || {};
-  return {
+  var out = {
     bookingId: b.booking_id, date: dateKey_(b.date), slot: b.slot, slotLabel: slotLabel_(b.slot),
     status: b.status, awaiting: bookingAwaiting_(b, now),   // trình duyệt dựng nhãn trạng thái theo ngôn ngữ (chunk 5H)
     // Buổi đã diễn ra nhưng tutor chưa xác nhận: không hiện "Xác nhận" trong Lịch sử để học viên khỏi hiểu nhầm.
@@ -427,6 +427,7 @@ function bookingViewForStudent_(b, now) {
     canCancel: b.status === BOOKING_STATUS.CONFIRMED && now < cancelDeadline_(b.date),
     cancelDeadline: fmtDateTime_(cancelDeadline_(b.date))
   };
+  return Object.assign(out, lessonExtras_(b, now, false, t));
 }
 
 function apiStudentHome(token, opts) {
@@ -438,18 +439,18 @@ function apiStudentHome(token, opts) {
 function studentHomeData_(u, opts) {
   {
     var now = getNow_(), defs = pkgDefs_(), bks = studentBookings_(u.user_id);
-    var upcoming = [], history = [];
+    var upcoming = [], past = [];
     bks.slice().sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); }).forEach(function (b) {
-      var v = bookingViewForStudent_(b, now);
-      if (b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) upcoming.push(v); else history.unshift(v);
+      if (b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) upcoming.push(bookingViewForStudent_(b, now)); else past.push(b);
     });
+    var page = historyPage_(past, 0, now, 'HISTORY_PAGE');
     var sps = studentPackagesNow_(u.user_id, defs, bks), slots = opts && opts.slots ? availableSlotsFor_(u.user_id, dateKey_(now), 14) : null;
     return {
-        profile: { name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
+        profile: { id: u.user_id, avatarAt: avatarAt_(userById_(u.user_id)), name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
         packages: sps.map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, bks); }),
         weekBanner: studentWeekBanner_(u, sps, now, slots),
         notices: studentNotices_(u, sps, defs, bks, now),
-        upcoming: upcoming, history: history.slice(0, 50), contact: contactInfo_(), now: fmtDateTime_(now),
+        upcoming: upcoming, history: page.rows.map(function (b) { return bookingViewForStudent_(b, now); }), historyMore: page.more, contact: contactInfo_(), now: fmtDateTime_(now),
         rules: { bookingLeadHours: bookingLeadHours_(), cutoffHour: cfg_('BOOKING_CUTOFF_HOUR'), cancelHour: cfg_('CANCEL_CUTOFF_HOUR') },
         // Chunk 5F: mở cổng kèm luôn slot 14 ngày (1 lượt gọi thay vì 2; BOOKINGS đã đọc ở trên nên không đọc lại).
         slots: slots
@@ -553,7 +554,9 @@ function apiStudentRenew(token, form) {
 function apiTutorHome(token) {
   return apiWrap_('apiTutorHome', function () {
     var u = requireRole_(token, 'TUTOR');
-    return { ok: true, data: { profile: { name: u.name, email: u.email, lang: userLang_(u) }, schedule: tutorScheduleFor_(u.user_id), contact: contactInfo_(), now: fmtDateTime_(getNow_()),
+    var now = getNow_(), schedule = tutorScheduleFor_(u.user_id), past = tutorHistory_(u.user_id, 0);
+    return { ok: true, data: { profile: { id: u.user_id, avatarAt: avatarAt_(userById_(u.user_id)), name: u.name, email: u.email, lang: userLang_(u) }, schedule: schedule, contact: contactInfo_(), now: fmtDateTime_(now),
+      banners: tutorBanners_(schedule.toConfirm, now), history: past.items, historyMore: past.more,
       // Chunk 5J: số giờ báo đỏ và số giờ thành Không hoàn thành (chữ trên tab Cần xác nhận).
       rules: { notice: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')), expire: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) } } };
   });
@@ -576,16 +579,17 @@ function apiTutorSetAvailability(token, changes, rid) {
   });
 }
 
-function apiTutorSubmitResult(token, bookingId, result, rid) {
+/** result: COMPLETED | STUDENT_FAULT | TUTOR_FAULT. confirm = true bắt buộc với STUDENT_FAULT (không thì NEED_CONFIRM). */
+function apiTutorSubmitResult(token, bookingId, result, confirm, rid) {
   return apiWrap_('apiTutorSubmitResult', function () {
     var u = requireRole_(token, 'TUTOR');
-    return idem_(u.user_id + '|result', rid, function () { return submitSessionResultFor_(u.user_id, String(bookingId || ''), String(result || ''), u.email, { session: u._sid }); });
+    return idem_(u.user_id + '|result', rid, function () { return submitSessionResultFor_(u.user_id, String(bookingId || ''), String(result || ''), u.email, { session: u._sid, confirm: confirm === true }); });
   });
 }
 
 /**
  * Tutor xác nhận nhiều buổi một lần (chunk 5F, xác nhận 2 bước: chọn kết quả từng buổi, xem lại, rồi mới Lưu).
- * items: [{ bookingId, result }], tối đa 30. Một lần lấy khoá cho cả lô. Trả kết quả từng buổi.
+ * items: [{ bookingId, result, confirm }], tối đa 30. Một lần lấy khoá cho cả lô. Trả kết quả từng buổi.
  */
 function apiTutorSubmitResults(token, items, rid) {
   return apiWrap_('apiTutorSubmitResults', function () {
@@ -595,13 +599,33 @@ function apiTutorSubmitResults(token, items, rid) {
       var out = withLock_(function () {
         return items.map(function (it) {
           var id = str_(it && it.bookingId), res = str_(it && it.result);
-          var r = submitSessionResultFor_(u.user_id, id, res, u.email, { session: u._sid });
+          var r = submitSessionResultFor_(u.user_id, id, res, u.email, { session: u._sid, confirm: !!it && it.confirm === true });
           var p = r.ok ? null : reasonPair_(r.reason);
           return { bookingId: id, result: res, ok: r.ok, reason: r.reason, message: p ? p.en : '', msg: p };
         });
       });
       return { ok: true, data: { items: out, saved: out.filter(function (x) { return x.ok; }).length } };
     });
+  });
+}
+
+/** Học viên báo một buổi. kind: TUTOR_FAULT | STUDENT_FAULT | APPEAL; confirm = true bắt buộc (không thì NEED_CONFIRM). */
+function apiStudentReport(token, bookingId, kind, confirm, rid) {
+  return apiWrap_('apiStudentReport', function () {
+    var u = requireRole_(token, 'STUDENT');
+    return idem_(u.user_id + '|report', rid, function () { return reportLessonFor_(u.user_id, str_(bookingId), str_(kind), confirm === true, u.email, { session: u._sid }); });
+  });
+}
+
+/** Trang tiếp theo của lịch sử (học viên, tutor). offset = số buổi đã có. Trả { items, more }. */
+function apiHistory(token, offset) {
+  return apiWrap_('apiHistory', function () {
+    var u = requireRole_(token, null);
+    if (u.role === 'TUTOR') return { ok: true, data: tutorHistory_(u.user_id, offset) };
+    if (u.role !== 'STUDENT') return { ok: false, reason: REASONS.FORBIDDEN };
+    var now = getNow_(), past = studentBookings_(u.user_id).filter(function (b) { return !(b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now); });
+    var page = historyPage_(past, offset, now, 'HISTORY_PAGE');
+    return { ok: true, data: { items: page.rows.map(function (b) { return bookingViewForStudent_(b, now); }), more: page.more } };
   });
 }
 

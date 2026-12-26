@@ -14,8 +14,8 @@
  */
 
 var APP = {
-  VERSION: '8.1.14',
-  VERSION_DATE: '24/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
+  VERSION: '8.2.0',
+  VERSION_DATE: '25/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
 };
@@ -83,9 +83,21 @@ var DEFAULTS_ = {
   // Sau buổi (câu 29, đổi 01/11): quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ kết thúc mà tutor chưa chọn kết quả thì báo đỏ trên
   // trang tutor và trang quản trị; quá RESULT_EXPIRE_AFTER_HOURS giờ, và đã báo đủ RESULT_EXPIRE_AFTER_NOTICE_HOURS giờ, thì buổi
   // thành "Không hoàn thành" (NOT_COMPLETED): không tính lương. Không còn tự Hoàn thành.
+  // 8.2.0: hạn 48 thành 72 giờ (menu 1 đổi ô còn đúng 48 một lần, MIG_RESULT_72).
   RESULT_NOTICE_AFTER_HOURS: 24,
-  RESULT_EXPIRE_AFTER_HOURS: 48,
+  RESULT_EXPIRE_AFTER_HOURS: 72,
   RESULT_EXPIRE_AFTER_NOTICE_HOURS: 24,
+  // 8.2.0: email nhắc tutor lần cuối trước hạn chừng này giờ.
+  RESULT_LAST_CALL_HOURS: 24,
+  // 8.2.0: học viên báo vắng, lỗi kỹ thuật (phía tutor hoặc phía mình), hoặc kháng cáo trong chừng này giờ sau giờ kết thúc (hoặc sau lúc tutor chọn kết quả, lấy mốc muộn hơn).
+  STUDENT_REPORT_HOURS: 72,
+  // 8.2.0: lịch sử trên trang học viên, tutor: chỉ buổi trong số ngày này; mỗi lần tải HISTORY_PAGE (học viên), HISTORY_PAGE_TUTOR (tutor) buổi.
+  HISTORY_SHOW_DAYS: 60,
+  HISTORY_PAGE: 30,
+  HISTORY_PAGE_TUTOR: 60,
+  // 8.2.0: ẩn dòng cũ ở BOOKINGS: đủ HIDE_BOOKINGS_AT dòng đang hiện thì ẩn HIDE_BOOKINGS_COUNT dòng đầu (RowHide.gs). 0 = tắt.
+  HIDE_BOOKINGS_AT: 500,
+  HIDE_BOOKINGS_COUNT: 200,
   // Chunk 5N: buổi ở trạng thái Chờ đổi tutor (PENDING_REASSIGN) quá số giờ này thì job mỗi giờ báo admin (REASSIGN_STUCK). -1 = tắt.
   REASSIGN_STUCK_HOURS: 1,
 
@@ -208,7 +220,7 @@ var DEFAULTS_ = {
   ARCHIVE_ENABLED: true,
   // BOOKINGS, AVAILABILITY: giữ trong DB chừng này tháng gần nhất (tính từ ngày 1, tối thiểu 3). Gói còn chạy giữ mọi buổi.
   ARCHIVE_KEEP_MONTHS: 6,
-  // Chunk 5K (anh chốt 01/11): ACTIVITY_LOG, MAIL_LOG, NOTIFICATIONS, METRICS giữ trong file DB chừng này ngày (mặc định 60,
+  // Chunk 5K (anh chốt 01/11): ACTIVITY_LOG, MAIL_LOG, NOTIFICATIONS giữ trong file DB chừng này ngày (mặc định 60,
   // tối thiểu 30), cũ hơn thì chuyển sang file lưu trữ (không mất). Thay ACTIVITY_LOG_KEEP_DAYS và ARCHIVE_LOG_KEEP_MONTHS.
   // Không chuyển: thông báo Khẩn, Cần xử lý chưa đọc; MAIL_LOG của email marketing (sổ chống gửi trùng, kind MKT:).
   LOG_KEEP_DAYS: 60,
@@ -284,7 +296,11 @@ var REASONS = {
   CANCEL_UNDECIDED: 'CANCEL_UNDECIDED',
   SLOT_HAS_STUDENT: 'SLOT_HAS_STUDENT',
   SLOT_CANCEL_PENDING: 'SLOT_CANCEL_PENDING',
-  TUTOR_INACTIVE: 'TUTOR_INACTIVE'
+  TUTOR_INACTIVE: 'TUTOR_INACTIVE',
+  // 8.2.0: xác nhận lần hai, hết hạn chọn kết quả, hết hạn học viên báo.
+  NEED_CONFIRM: 'NEED_CONFIRM',
+  RESULT_CLOSED: 'RESULT_CLOSED',
+  REPORT_CLOSED: 'REPORT_CLOSED'
 };
 
 /** Câu hiển thị cho học viên (tiếng Việt). Trang tutor có bản tiếng Anh riêng trong UI. */
@@ -330,7 +346,10 @@ var REASON_TEXT_VI = {
   CANCEL_UNDECIDED: 'Yêu cầu huỷ giờ này còn chờ admin duyệt. Chọn kết quả sau khi admin quyết định.',
   SLOT_HAS_STUDENT: 'Giờ này đang có học viên nên không đóng thẳng được. Dùng Đổi tutor hoặc Huỷ buổi.',
   SLOT_CANCEL_PENDING: 'Giờ này có yêu cầu huỷ của tutor đang chờ. Duyệt hoặc từ chối yêu cầu đó trước.',
-  TUTOR_INACTIVE: 'Tài khoản tutor này không còn hoạt động.'
+  TUTOR_INACTIVE: 'Tài khoản tutor này không còn hoạt động.',
+  NEED_CONFIRM: 'Cần xác nhận lần nữa: chỉ chọn khi bạn có bằng chứng cụ thể.',
+  RESULT_CLOSED: 'Đã quá hạn chọn kết quả cho buổi này.',
+  REPORT_CLOSED: 'Đã quá hạn báo cho buổi này.'
 };
 
 // ── Script Properties ──

@@ -57,8 +57,8 @@ function load(opts) {
  * Một LƯỢT CHẠY MỚI của Apps Script trên CÙNG dữ liệu Google: nạp lại mã (biến toàn cục về trạng thái ban đầu: không còn bộ nhớ của lượt trước, khoá đang giữ,
  * UPGRADE_RUN_...) nhưng dùng đúng các dịch vụ giả lập của env (Sheets, Script Properties, Drive, mail). Dùng để thử "menu 1 bị cắt rồi chạy lại".
  */
-function attach(env) {
-  const c = compiled();
+function attach(env, source) {
+  const c = source ? compile(source) : compiled();
   const api = c.factory(...c.globalsList.map(g => env.globals[g]));
   env.scope = api;
   return api;

@@ -61,6 +61,7 @@ function createGasEnv(opts) {
       return 0;
     };
     const maxRows = () => sh.maxRows || 1000, maxCols = () => sh.maxCols || 26;
+    const rowSpan = (row, n) => { n = n === undefined ? 1 : n; if (!Number.isInteger(row) || !Number.isInteger(n) || row < 1 || n < 1 || row + n - 1 > maxRows()) throw new Error('Exception: Those rows are out of bounds. (' + name + ' ' + row + '+' + n + '/' + maxRows() + ')'); return Array.from({ length: n }, (x, i) => row + i); };
     function range(row, col, nr, nc) {
       nr = nr || 1; nc = nc || 1;
       // Google thật: vùng vượt số hàng hoặc số cột của tab thì báo lỗi, không tự thêm hàng.
@@ -121,6 +122,13 @@ function createGasEnv(opts) {
       setName: (nn) => { if (nn !== name && ss.sheets[nn]) throw new Error('Exception: A sheet with the name "' + nn + '" already exists.'); delete ss.sheets[name]; ss.sheets[nn] = sh; name = nn; return S; },
       clear: () => { sh.values = []; sh.formats = {}; delete sh.backgrounds; delete sh.fontColors; delete sh.fontWeights; delete sh.numberFormats; return S; },
       getSheetId: () => name, getParent: () => ssApi(ss),
+      // Ẩn hàng (8.2.0). Google thật: vùng vượt số hàng của tab thì báo lỗi; không cho ẩn hết mọi hàng ngoài hàng cố định.
+      // Hàng ẩn đứng theo VỊ TRÍ (ghi đè, xoá nội dung không làm hàng hiện lại); getValues vẫn đọc cả hàng ẩn.
+      hideRows: (row, n) => { const h = rowSpan(row, n); const next = Object.assign({}, sh.hiddenRows); h.forEach(r => { next[r] = true; });
+        if (maxRows() - (sh.frozenRows || 0) <= Object.keys(next).filter(r => Number(r) > (sh.frozenRows || 0)).length) throw new Error('Exception: You can\'t hide all the non-frozen rows.');
+        sh.hiddenRows = next; (state.rowCalls = state.rowCalls || []).push({ op: 'hide', sheet: name, row, n: n || 1 }); return S; },
+      showRows: (row, n) => { rowSpan(row, n).forEach(r => { if (sh.hiddenRows) delete sh.hiddenRows[r]; }); (state.rowCalls = state.rowCalls || []).push({ op: 'show', sheet: name, row, n: n || 1 }); return S; },
+      isRowHiddenByUser: (row) => { rowSpan(row, 1); return !!(sh.hiddenRows && sh.hiddenRows[row]); },
       // Chọn dòng (5L): test đặt state.activeRow để giả lập admin chọn một dòng rồi bấm menu.
       getActiveRange: () => range(state.activeRow || 2, 1, 1, 1), getActiveRangeList: () => ({ getRanges: () => [range(state.activeRow || 2, 1, 1, 1)] })
     };
@@ -132,7 +140,9 @@ function createGasEnv(opts) {
       getSheetByName: (n) => ss.sheets[n] ? makeSheet(ss, n) : null,
       getSheets: () => Object.keys(ss.sheets).map(n => makeSheet(ss, n)),
       insertSheet: (n) => { if (ss.sheets[n]) throw new Error('Sheet đã tồn tại: ' + n); ss.sheets[n] = { values: [], formats: {}, maxRows: 1000, maxCols: 26 }; return makeSheet(ss, n); },
-      getSpreadsheetTimeZone: () => ss.tz, setSpreadsheetTimeZone: (tz) => { ss.tz = tz; }
+      getSpreadsheetTimeZone: () => ss.tz, setSpreadsheetTimeZone: (tz) => { ss.tz = tz; },
+      // Google thật: nhận đối tượng Sheet của chính file; không xoá được tab cuối cùng.
+      deleteSheet: (sheet) => { const n = sheet && sheet.getName ? sheet.getName() : null; if (!n || !ss.sheets[n]) throw new Error('Exception: Sheet not found'); if (Object.keys(ss.sheets).length === 1) throw new Error('Exception: You can\'t remove all the sheets in a document.'); delete ss.sheets[n]; }
     };
   }
   // File Sheets thật luôn là một file Drive có chủ (người tạo).
@@ -263,10 +273,13 @@ function createGasEnv(opts) {
   };
 
   // ── Mail ──
+  // Google từ chối tiêu đề quá 250 ký tự.
+  const checkSubject = (s) => { if (String(s || '').length > 250) throw new Error('Argument too large: subject'); };
   const MailApp = {
     sendEmail: (a, b, c) => {
       const m = typeof a === 'object' ? a : { to: a, subject: b, body: c };
       if (!m.to) throw new Error('Thiếu người nhận email');
+      checkSubject(m.subject);
       state.mails.push({ to: String(m.to).toLowerCase(), subject: m.subject, htmlBody: m.htmlBody || '', body: m.body || '', name: m.name, replyTo: m.replyTo, cc: m.cc || '', inLock: !!state.lockHeld, transport: 'MAILAPP' });
     },
     // Google đếm theo người nhận (mỗi địa chỉ ở To, CC, BCC), không theo số email.
@@ -278,6 +291,7 @@ function createGasEnv(opts) {
     sendEmail: (to, subject, body, o) => {
       if (state.gmailNoPermission) throw new Error('You do not have permission to call GmailApp.sendEmail. Required permissions: https://www.googleapis.com/auth/gmail.send');
       if (typeof to !== 'string' || !to) throw new Error('Thiếu người nhận email');
+      checkSubject(subject);
       if (typeof subject !== 'string' || typeof body !== 'string') throw new Error('GmailApp.sendEmail: subject và body phải là chuỗi');
       o = o || {};
       Object.keys(o).forEach(k => { if (['htmlBody', 'name', 'replyTo', 'cc', 'bcc', 'noReply', 'attachments', 'inlineImages', 'from'].indexOf(k) === -1) throw new Error('GmailApp.sendEmail: tuỳ chọn lạ ' + k); });
@@ -333,7 +347,10 @@ function createGasEnv(opts) {
       // Google thật: getBlob().getBytes() trả mảng byte có dấu; getSize theo byte; getMimeType là kiểu lưu trên Drive.
       getMimeType: () => f.mime || '', getSize: () => (f.bytes ? f.bytes.length : 0),
       getBlob: () => ({ getContentType: () => f.mime || '', getName: () => f.name, getBytes: () => Array.from(f.bytes || []).map(b => (b > 127 ? b - 256 : b)) }),
-      getDateCreated: () => f.created, setTrashed: (t) => { f.trashed = t; }, isTrashed: () => !!f.trashed,
+      getDateCreated: () => f.created, isTrashed: () => !!f.trashed,
+      // Google thật: chỉ chủ file bỏ được file vào thùng rác.
+      setTrashed: (t) => { if (f.owner && f.owner !== state.effectiveUserEmail) throw new Error('Exception: Access denied: DriveApp.'); f.trashed = t; },
+      getParents: () => { const list = f.parent && state.drive.folders[f.parent] ? [state.drive.folders[f.parent]] : []; let i = 0; return { hasNext: () => i < list.length, next: () => folderApi(list[i++]) }; },
       makeCopy: (name, folder) => { const c = { id: nextId('FILE_'), name, parent: folder ? folder.getId() : null, created: new Date(state.counter * 1000), trashed: false }; state.drive.files[c.id] = c; return fileApi(c); },
       setDescription: (d) => { f.description = d; },
       setName: (n) => { f.name = n; if (state.spreadsheets[f.id]) state.spreadsheets[f.id].name = n; return fileApi(f); },

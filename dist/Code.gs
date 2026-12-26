@@ -1,6 +1,6 @@
 /**
- * THAIPUT v8.1.14 (24/12/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
- * Gộp từ 42 file trong src/: Config.gs, Schema.gs, Time.gs, Admin.gs, AdminApi.gs, AdminOps.gs, AdminWeb.gs, Api.gs, Archive.gs, Assign.gs, Auth.gs, Availability.gs, Backup.gs, Booking.gs, CalendarQueue.gs, CalendarSync.gs, Compensation.gs, ConfigGuide.gs, Content.gs, Db.gs, Digest.gs, EmailTemplates.gs, Jobs.gs, LoadTest.gs, Log.gs, MailTransport.gs, Maintenance.gs, Marketing.gs, Metrics.gs, Notifications.gs, Notify.gs, Packages.gs, Payroll.gs, Phone.gs, Registration.gs, Release.gs, Report.gs, Reset.gs, Sessions.gs, Setup.gs, SystemMove.gs, TutorLock.gs
+ * THAIPUT v8.2.0 (25/12/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
+ * Gộp từ 47 file trong src/: Config.gs, Schema.gs, Time.gs, Admin.gs, AdminApi.gs, AdminOps.gs, AdminWeb.gs, Api.gs, Archive.gs, Assign.gs, Auth.gs, Availability.gs, Avatars.gs, Backup.gs, Booking.gs, CalendarQueue.gs, CalendarSync.gs, Compensation.gs, ConfigGuide.gs, Content.gs, Db.gs, Digest.gs, EmailTemplates.gs, Jobs.gs, LoadTest.gs, Log.gs, MailTransport.gs, Maintenance.gs, Marketing.gs, Metrics.gs, MonthExport.gs, Notifications.gs, Notify.gs, Packages.gs, Payroll.gs, Phone.gs, Registration.gs, Release.gs, Report.gs, Reset.gs, RowHide.gs, Sessions.gs, Setup.gs, SystemMove.gs, TutorLock.gs, UserDelete.gs, UserNotices.gs
  * Không sửa file này: sửa src/ rồi chạy node test/build_dist.js. Hướng dẫn cập nhật: HUONG_DAN_PHAT_HANH.md.
  * Gửi email cố định từ 8.1.4 (MailTransport.gs, GmailApp): KHÔNG cần file MailFix, KHÔNG tìm và thay. Có file MailFix.gs cũ thì xoá.
  */
@@ -21,8 +21,8 @@
  */
 
 var APP = {
-  VERSION: '8.1.14',
-  VERSION_DATE: '24/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
+  VERSION: '8.2.0',
+  VERSION_DATE: '25/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
 };
@@ -90,9 +90,21 @@ var DEFAULTS_ = {
   // Sau buổi (câu 29, đổi 01/11): quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ kết thúc mà tutor chưa chọn kết quả thì báo đỏ trên
   // trang tutor và trang quản trị; quá RESULT_EXPIRE_AFTER_HOURS giờ, và đã báo đủ RESULT_EXPIRE_AFTER_NOTICE_HOURS giờ, thì buổi
   // thành "Không hoàn thành" (NOT_COMPLETED): không tính lương. Không còn tự Hoàn thành.
+  // 8.2.0: hạn 48 thành 72 giờ (menu 1 đổi ô còn đúng 48 một lần, MIG_RESULT_72).
   RESULT_NOTICE_AFTER_HOURS: 24,
-  RESULT_EXPIRE_AFTER_HOURS: 48,
+  RESULT_EXPIRE_AFTER_HOURS: 72,
   RESULT_EXPIRE_AFTER_NOTICE_HOURS: 24,
+  // 8.2.0: email nhắc tutor lần cuối trước hạn chừng này giờ.
+  RESULT_LAST_CALL_HOURS: 24,
+  // 8.2.0: học viên báo vắng, lỗi kỹ thuật (phía tutor hoặc phía mình), hoặc kháng cáo trong chừng này giờ sau giờ kết thúc (hoặc sau lúc tutor chọn kết quả, lấy mốc muộn hơn).
+  STUDENT_REPORT_HOURS: 72,
+  // 8.2.0: lịch sử trên trang học viên, tutor: chỉ buổi trong số ngày này; mỗi lần tải HISTORY_PAGE (học viên), HISTORY_PAGE_TUTOR (tutor) buổi.
+  HISTORY_SHOW_DAYS: 60,
+  HISTORY_PAGE: 30,
+  HISTORY_PAGE_TUTOR: 60,
+  // 8.2.0: ẩn dòng cũ ở BOOKINGS: đủ HIDE_BOOKINGS_AT dòng đang hiện thì ẩn HIDE_BOOKINGS_COUNT dòng đầu (RowHide.gs). 0 = tắt.
+  HIDE_BOOKINGS_AT: 500,
+  HIDE_BOOKINGS_COUNT: 200,
   // Chunk 5N: buổi ở trạng thái Chờ đổi tutor (PENDING_REASSIGN) quá số giờ này thì job mỗi giờ báo admin (REASSIGN_STUCK). -1 = tắt.
   REASSIGN_STUCK_HOURS: 1,
 
@@ -215,7 +227,7 @@ var DEFAULTS_ = {
   ARCHIVE_ENABLED: true,
   // BOOKINGS, AVAILABILITY: giữ trong DB chừng này tháng gần nhất (tính từ ngày 1, tối thiểu 3). Gói còn chạy giữ mọi buổi.
   ARCHIVE_KEEP_MONTHS: 6,
-  // Chunk 5K (anh chốt 01/11): ACTIVITY_LOG, MAIL_LOG, NOTIFICATIONS, METRICS giữ trong file DB chừng này ngày (mặc định 60,
+  // Chunk 5K (anh chốt 01/11): ACTIVITY_LOG, MAIL_LOG, NOTIFICATIONS giữ trong file DB chừng này ngày (mặc định 60,
   // tối thiểu 30), cũ hơn thì chuyển sang file lưu trữ (không mất). Thay ACTIVITY_LOG_KEEP_DAYS và ARCHIVE_LOG_KEEP_MONTHS.
   // Không chuyển: thông báo Khẩn, Cần xử lý chưa đọc; MAIL_LOG của email marketing (sổ chống gửi trùng, kind MKT:).
   LOG_KEEP_DAYS: 60,
@@ -291,7 +303,11 @@ var REASONS = {
   CANCEL_UNDECIDED: 'CANCEL_UNDECIDED',
   SLOT_HAS_STUDENT: 'SLOT_HAS_STUDENT',
   SLOT_CANCEL_PENDING: 'SLOT_CANCEL_PENDING',
-  TUTOR_INACTIVE: 'TUTOR_INACTIVE'
+  TUTOR_INACTIVE: 'TUTOR_INACTIVE',
+  // 8.2.0: xác nhận lần hai, hết hạn chọn kết quả, hết hạn học viên báo.
+  NEED_CONFIRM: 'NEED_CONFIRM',
+  RESULT_CLOSED: 'RESULT_CLOSED',
+  REPORT_CLOSED: 'REPORT_CLOSED'
 };
 
 /** Câu hiển thị cho học viên (tiếng Việt). Trang tutor có bản tiếng Anh riêng trong UI. */
@@ -337,7 +353,10 @@ var REASON_TEXT_VI = {
   CANCEL_UNDECIDED: 'Yêu cầu huỷ giờ này còn chờ admin duyệt. Chọn kết quả sau khi admin quyết định.',
   SLOT_HAS_STUDENT: 'Giờ này đang có học viên nên không đóng thẳng được. Dùng Đổi tutor hoặc Huỷ buổi.',
   SLOT_CANCEL_PENDING: 'Giờ này có yêu cầu huỷ của tutor đang chờ. Duyệt hoặc từ chối yêu cầu đó trước.',
-  TUTOR_INACTIVE: 'Tài khoản tutor này không còn hoạt động.'
+  TUTOR_INACTIVE: 'Tài khoản tutor này không còn hoạt động.',
+  NEED_CONFIRM: 'Cần xác nhận lần nữa: chỉ chọn khi bạn có bằng chứng cụ thể.',
+  RESULT_CLOSED: 'Đã quá hạn chọn kết quả cho buổi này.',
+  REPORT_CLOSED: 'Đã quá hạn báo cho buổi này.'
 };
 
 // ── Script Properties ──
@@ -550,11 +569,14 @@ var SCHEMA = {
   PACKAGES: { cols: ['code', 'name', 'name_en', 'type', 'days', 'sessions', 'price_vnd', 'active', 'note'], id: 'code', text: ['name', 'name_en'], optional: ['name_en'] },
   USERS: {
     cols: ['user_id', 'role', 'email', 'name', 'phone', 'contact_link', 'level', 'status', 'note', 'color_id', 'meet_room', 'rate_vnd', 'created_at', 'last_login_at',
-      'lang', 'marketing_opt_out'],
+      'lang', 'marketing_opt_out', 'avatar_at', 'notif_seen_at'],
     // Chunk 5H: lang = ngôn ngữ người dùng chọn (vi, en; trống = chưa chọn, hỏi khi đăng nhập bằng link);
     // marketing_opt_out = TRUE thì không nhận email marketing. optional: code chạy được trước khi admin chạy menu 1.
-    id: 'user_id', text: ['phone', 'email', 'name', 'level', 'note', 'meet_room', 'lang'], formulas: ['contact_link'], optional: ['lang', 'marketing_opt_out']
+    // 8.2.0: avatar_at = giờ đổi ảnh đại diện (trống = chưa có); notif_seen_at = giờ xem mục Thông báo gần nhất.
+    id: 'user_id', text: ['phone', 'email', 'name', 'level', 'note', 'meet_room', 'lang'], formulas: ['contact_link'], optional: ['lang', 'marketing_opt_out', 'avatar_at', 'notif_seen_at']
   },
+  // 8.2.0: ảnh đại diện tuỳ chọn (data URL nhỏ), mỗi người một dòng. Tab riêng để không làm nặng USERS.
+  AVATARS: { cols: ['user_id', 'data', 'updated_at'], id: 'user_id', text: ['user_id', 'data'] },
   REGISTRATIONS: {
     cols: ['reg_id', 'created_at', 'email', 'name', 'phone', 'level_self', 'package_code', 'transfer_code', 'screenshot_url',
       'consent', 'kind', 'admin_action', 'processed_at', 'processed_by', 'note'],
@@ -579,16 +601,19 @@ var SCHEMA = {
     cols: ['booking_id', 'student_id', 'tutor_id', 'sp_id', 'date', 'slot', 'status', 'meet_link', 'event_id', 'reminder_sent_at',
       'created_at', 'cancelled_at', 'cancel_reason', 'result_at', 'result_by', 'payroll_override', 'admin_action', 'admin_note', 'day_reminder_at',
       'cal_state', 'cal_attempts', 'cal_next_at', 'request_id', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at',
-      'result_mail_at', 'unpaid_mail_at'],
+      'result_mail_at', 'unpaid_mail_at', 'student_report', 'student_report_at', 'tutor_claim', 'dispute', 'auto_reason', 'result_mail2_at', 'report_mail_at', 'report_mail2_at'],
     // Chunk 5F: hàng đợi Calendar (cal_state, cal_attempts, cal_next_at) và mã chống gửi trùng (request_id). optional: code chạy được
     // trước khi admin chạy menu 1.
     // Chunk 5M: lỗi buổi kỹ thuật (tech_fault TUTOR, STUDENT, OBJECTIVE; tech_decided_at = lúc admin chọn), số ngày buổi này được bù
     // (comp_days, ghi 1 lần; trống = chưa xét) và phần trong đó để học viên còn kịp đặt (comp_gap).
-    id: 'booking_id', text: ['slot', 'cancel_reason', 'admin_note', 'cal_state', 'request_id', 'tech_fault'], dates: ['date'],
+    // 8.2.0: student_report (TUTOR_FAULT, STUDENT_FAULT, APPEAL), tutor_claim (lựa chọn của tutor khi tranh chấp), dispute (OPEN, CLOSED),
+    // auto_reason (TUTOR_NO_UPDATE: hết hạn chọn kết quả), result_mail2_at = đã gửi thư nhắc tutor lần cuối.
+    id: 'booking_id', text: ['slot', 'cancel_reason', 'admin_note', 'cal_state', 'request_id', 'tech_fault', 'student_report', 'tutor_claim', 'dispute', 'auto_reason'], dates: ['date'],
     // Chunk 5J: result_notice_at = lúc báo đỏ "tutor quá hạn xác nhận kết quả".
     // Chunk 5N: admin_done_at = lúc một lựa chọn admin_action chạy thành công (kể cả "Đã xử lý (giữ nguyên)"); hết tô màu khi mới hơn result_at.
     // 8.1.12: result_mail_at = đã gửi tutor thư nhắc ghi kết quả; unpaid_mail_at = đã gửi thư báo buổi thành Không hoàn thành.
-    optional: ['cal_state', 'cal_attempts', 'cal_next_at', 'request_id', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at', 'result_mail_at', 'unpaid_mail_at']
+    optional: ['cal_state', 'cal_attempts', 'cal_next_at', 'request_id', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at', 'result_mail_at', 'unpaid_mail_at',
+      'student_report', 'student_report_at', 'tutor_claim', 'dispute', 'auto_reason', 'result_mail2_at', 'report_mail_at', 'report_mail2_at']
   },
   // Vòng 2 soát 5I: mã hành động, đối tượng, mã đối tượng là chữ (luật 22): "2026-10" không bị Sheets đổi thành ngày.
   ACTIVITY_LOG: { cols: ['time', 'actor', 'action', 'entity', 'entity_id', 'detail'], text: ['actor', 'action', 'entity', 'entity_id', 'detail'] },
@@ -648,16 +673,31 @@ var BOOKING_STATUS = {
 };
 // Chunk 5I: nhãn tiếng Anh cho câu thông báo admin (song ngữ). Chữ trên web lấy từ tab CONTENT (ad.st.*), không từ đây.
 var BOOKING_STATUS_EN_ = {
-  CONFIRMED: 'Confirmed', PENDING_REASSIGN: 'Pending reassignment', COMPLETED: 'Completed', STUDENT_ABSENT: 'Student absent', TECH_ISSUE: 'Technical issue',
-  TUTOR_ABSENT: 'Tutor absent', CANCELLED_STUDENT: 'Cancelled by student', CANCELLED_TUTOR: 'Cancelled by tutor', CANCELLED_ADMIN: 'Cancelled by admin',
+  CONFIRMED: 'Confirmed', PENDING_REASSIGN: 'Pending reassignment', COMPLETED: 'Completed', STUDENT_ABSENT: 'Student absent / student technical issue', TECH_ISSUE: 'Technical issue',
+  TUTOR_ABSENT: 'Tutor absent / tutor technical issue', CANCELLED_STUDENT: 'Cancelled by student', CANCELLED_TUTOR: 'Cancelled by tutor', CANCELLED_ADMIN: 'Cancelled by admin',
   CANCELLED_LATE: 'Cancelled late', NOT_COMPLETED: 'Not completed'
 };
 var BOOKING_STATUS_VI = {
-  CONFIRMED: 'Xác nhận', PENDING_REASSIGN: 'Chờ xác nhận', COMPLETED: 'Hoàn thành', STUDENT_ABSENT: 'Vắng học viên',
-  TECH_ISSUE: 'Vấn đề kỹ thuật', TUTOR_ABSENT: 'Vắng tutor',
+  CONFIRMED: 'Xác nhận', PENDING_REASSIGN: 'Chờ xác nhận', COMPLETED: 'Hoàn thành', STUDENT_ABSENT: 'Vắng học viên / Lỗi kỹ thuật học viên',
+  TECH_ISSUE: 'Vấn đề kỹ thuật', TUTOR_ABSENT: 'Vắng tutor / Lỗi kỹ thuật tutor',
   CANCELLED_STUDENT: 'Huỷ bởi học viên', CANCELLED_TUTOR: 'Huỷ bởi tutor', CANCELLED_ADMIN: 'Huỷ bởi admin',
   CANCELLED_LATE: 'Huỷ muộn', NOT_COMPLETED: 'Không hoàn thành'
 };
+// ── 8.2.0: kết quả buổi học (hàm lessonOutcome_ ở Sessions.gs) ──
+
+/** Ba lựa chọn của tutor, và trạng thái buổi tương ứng. */
+var TUTOR_CHOICE_STATUS_ = { COMPLETED: 'COMPLETED', STUDENT_FAULT: 'STUDENT_ABSENT', TUTOR_FAULT: 'TUTOR_ABSENT' };
+var STUDENT_REPORT = { TUTOR_FAULT: 'TUTOR_FAULT', STUDENT_FAULT: 'STUDENT_FAULT', APPEAL: 'APPEAL' };
+var DISPUTE = { OPEN: 'OPEN', CLOSED: 'CLOSED' };
+/** NOT_COMPLETED do hết hạn chọn kết quả (8.2.0): kết quả cuối. auto_reason trống = NOT_COMPLETED kiểu cũ, chờ admin làm rõ. */
+var AUTO_REASON = { TUTOR_NO_UPDATE: 'TUTOR_NO_UPDATE' };
+function isAutoDone_(b) { return b.status === BOOKING_STATUS.NOT_COMPLETED && b.auto_reason === AUTO_REASON.TUTOR_NO_UPDATE; }
+/** Nhãn trạng thái của MỘT buổi cho admin (thông báo, báo cáo, xuất dữ liệu): phân biệt buổi không lương vì không cập nhật kết quả. */
+function bookingStatusLabel_(b, en) {
+  if (isAutoDone_(b)) return en ? 'Completed, unpaid: result not updated' : 'Hoàn thành, không lương: không cập nhật kết quả';
+  return (en ? BOOKING_STATUS_EN_ : BOOKING_STATUS_VI)[b.status] || String(b.status);
+}
+
 /** Trạng thái vừa trừ buổi (Trial, gói cũ) vừa chặn ngày đó (1 buổi/ngày). Xem bảng trạng thái ở plan mục 3. */
 var CONSUMING_STATUSES = ['CONFIRMED', 'PENDING_REASSIGN', 'COMPLETED', 'STUDENT_ABSENT', 'NOT_COMPLETED'];
 /** Trạng thái còn giữ chỗ của tutor ở slot đó (chưa dạy hoặc đang chờ gán lại). */
@@ -920,12 +960,17 @@ function onOpen() {
       .addItem('Thêm admin', 'menuAddAdmin')
       .addSeparator()
       .addItem('Khoá tutor (dòng đang chọn ở USERS, xem trước, hỏi lại 2 lần)', 'menuLockTutor')
-      .addItem('Mở khoá tutor (dòng đang chọn ở USERS)', 'menuUnlockTutor'))
+      .addItem('Mở khoá tutor (dòng đang chọn ở USERS)', 'menuUnlockTutor')
+      .addSeparator()
+      .addItem('Admin xóa users (dòng đang chọn ở USERS, xem trước, xác nhận 2 lần)', 'menuDeleteUsers'))
     .addSubMenu(ui.createMenu('Gói học')
       .addItem('Thêm gói', 'menuAddPackage'))
     .addSubMenu(ui.createMenu('Báo cáo')
       .addItem('Làm mới báo cáo tháng này', 'menuReportThisMonth')
-      .addItem('Báo cáo tháng trước', 'menuReportLastMonth'))
+      .addItem('Báo cáo tháng trước', 'menuReportLastMonth')
+      .addSeparator()
+      .addItem('Xuất dữ liệu thô tháng này (file Sheets riêng)', 'menuExportThisMonth')
+      .addItem('Xuất dữ liệu thô tháng trước', 'menuExportLastMonth'))
     .addSubMenu(ui.createMenu('Email')
       .addItem('Cập nhật nội dung web và email (sau khi sửa CONTENT, EMAIL_TEMPLATES)', 'menuRefreshContent')
       .addItem('Làm mới ảnh QR chuyển khoản (sau khi thay file ảnh)', 'menuRefreshBankQr')
@@ -995,7 +1040,7 @@ function onEditInstallable(e) { requireOperator_(e);
   // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG 60 giây, danh sách slot 60 giây).
   if (name === 'CONFIG') { dropConfigCache_(); bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); } }
   if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') bumpSlotsVersion_();
-  if (/^REPORT_/.test(name)) { try { reportEdited_(name, e.range.getColumn()); } catch (rx) { Logger.log('Sửa tay tab báo cáo: ' + rx.message); } return; }
+  if (/^REPORT_/.test(name)) return;   // tab do script ghi: không nhật ký, không tự ghi lại (8.2.0, D10)
   // Chunk 5I: nhật ký ghi mọi sửa tay trong Sheets (tab, ô, giá trị cũ và mới). Lỗi ghi nhật ký không chặn việc xử lý bên dưới.
   try { logSheetEdit_(e, sh, name); } catch (x) { Logger.log('Không ghi được nhật ký sửa tay: ' + x.message); }
   // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).
@@ -1202,7 +1247,6 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
     }
     if (sheetName === 'AVAILABILITY' && header === 'admin_decision') {
       if (!value || value === TUTOR_CANCEL_DECISION.PENDING) return null;
-      reportTouch_();
       var d = decideTutorCancel_(id, value, actor);
       var txt = { REASSIGNED: 'Đã duyệt, đã đổi sang tutor khác.', CANCELLED_TUTOR: 'Đã duyệt, buổi đã huỷ và báo học viên (không trừ buổi).', SLOT_CANCELLED: 'Đã duyệt huỷ slot.', REJECTED: 'Đã từ chối, tutor vẫn dạy.' };
       return { ok: d.ok, reason: d.reason, outcome: d.outcome, message: d.ok ? txt[d.outcome] : 'Không xử lý được: ' + (REASON_TEXT_VI[d.reason] || d.reason) + ' Xem cột outcome.' };
@@ -1217,7 +1261,6 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
     }
     if (sheetName === 'BOOKINGS' && header === 'admin_action') {
       if (BOOKING_ADMIN_ACTIONS.indexOf(value) === -1) return null;
-      reportTouch_();
       // Nhận việc trong khoá: xoá ô admin_action trước. Trigger chạy lần 2 cho cùng một lần chọn (ví dụ có 2 bộ trigger)
       // thấy ô đã trống thì bỏ qua, không đổi tutor hay huỷ 2 lần.
       var b = withLock_(function () {
@@ -1373,8 +1416,8 @@ function addTutor_(o, actor) {
   });
 }
 
-function menuReportThisMonth(e) { requireOperator_(e); refreshReportMonth_(); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', dateKey_(getNow_()).substring(0, 7), ''); alert_('Đã làm mới tab REPORT_MONTH và REPORT_PAYROLL.'); }
-function menuReportLastMonth(e) { requireOperator_(e); var n = getNow_(); var d = new Date(n.getFullYear(), n.getMonth() - 1, 1); refreshReportMonth_(d.getFullYear(), d.getMonth() + 1); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', d.getFullYear() + '-' + pad2_(d.getMonth() + 1), ''); alert_('Đã ghi báo cáo tháng ' + (d.getMonth() + 1) + ' vào tab REPORT_MONTH và REPORT_PAYROLL.'); }
+function menuReportThisMonth(e) { requireOperator_(e); refreshReportMonth_(); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', dateKey_(getNow_()).substring(0, 7), ''); alert_('Đã làm mới tab REPORT_MONTH.'); }
+function menuReportLastMonth(e) { requireOperator_(e); var n = getNow_(); var d = new Date(n.getFullYear(), n.getMonth() - 1, 1); refreshReportMonth_(d.getFullYear(), d.getMonth() + 1); logMenu_(e, 'REPORT_REFRESHED', 'REPORT_MONTH', d.getFullYear() + '-' + pad2_(d.getMonth() + 1), ''); alert_('Đã ghi báo cáo tháng ' + (d.getMonth() + 1) + ' vào tab REPORT_MONTH.'); }
 /**
  * 5K (BL03 phương án a): 4 link rút gọn trên tên miền (URL Redirect ở Namecheap). Đổi hệ thống hay tài khoản chỉ cần đổi
  * đích ở Namecheap; học viên, tutor giữ link cũ. Menu hiện link rút gọn đang ghi trong CONFIG và đích cần đặt ở Namecheap.
@@ -1588,6 +1631,22 @@ function adminNotifView_(n) {
     actor: n.actor, studentId: n.student_id, tutorId: n.tutor_id, entity: n.entity, entityId: String(n.entity_id || ''), message: n.message,
     messageEn: String(n.message_en || ''), link: n.link, read: n.read === true || String(n.read).toUpperCase() === 'TRUE' };
 }
+/**
+ * D19: thêm bookingId (mã BK đầu tiên dòng nhắc tới) và bookingLink (đúng dòng BOOKINGS, '' = không có mã hoặc buổi không còn) vào các
+ * dòng gửi ra trang admin. textsOf(view): các chữ có thể chứa mã. Cả lượt đọc BOOKINGS nhiều nhất một lần, chỉ khi có mã.
+ */
+function adminBookingRefs_(views, textsOf) {
+  var byId = null, link = rowLinker_();
+  return views.map(function (v) {
+    var id = (textsOf(v).join(' ').match(/\bBK\d+\b/) || [''])[0];
+    if (id && !byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { byId[b.booking_id] = b; }); }
+    v.bookingId = id;
+    v.bookingLink = id && byId[id] ? link('BOOKINGS', byId[id]._row) : '';
+    return v;
+  });
+}
+function adminNotifViews_(rows) { return adminBookingRefs_(rows.map(adminNotifView_), function (v) { return [v.entityId, v.message]; }); }
+function adminLogViews_(rows, full) { return adminBookingRefs_(rows.map(function (l) { return adminLogView_(l, full); }), function (v) { return [v.entityId, v.detail]; }); }
 function isRead_(n) { return n.read === true || String(n.read).toUpperCase() === 'TRUE'; }
 
 /** Chữ so khớp khi tìm: chữ thường, bỏ dấu tiếng Việt (gõ "van" ra "Vân"). */
@@ -1629,13 +1688,13 @@ function adminNotifications_(q) {
     names[u.user_id] = u.name;
     if (u.role === 'TUTOR' || u.role === 'STUDENT') people.push({ id: u.user_id, name: u.name, role: u.role });
   });
-  var all = table_('NOTIFICATIONS').all(), match = adminNotifMatch_(q, names), rows = all.filter(match);
+  var all = liveNotices_(), match = adminNotifMatch_(q, names), rows = all.filter(match);
   var cmp = function (a, b) { return adminNotifMs_(b) - adminNotifMs_(a) || (a.notif_id < b.notif_id ? 1 : a.notif_id > b.notif_id ? -1 : 0); };
   rows.sort(cmp);
   var rest = rows, cur = q.cursor && typeof q.cursor === 'object' ? { ts: Number(q.cursor.ts) || 0, id: String(q.cursor.id || '') } : null;
   if (cur) rest = rows.filter(function (n) { var ts = adminNotifMs_(n); return ts < cur.ts || (ts === cur.ts && String(n.notif_id) < cur.id); });
   var page = rest.slice(0, limit), last = page[page.length - 1];
-  var out = { total: rows.length, items: page.map(adminNotifView_), next: rest.length > page.length ? { ts: adminNotifMs_(last), id: String(last.notif_id) } : null };
+  var out = { total: rows.length, items: adminNotifViews_(page), next: rest.length > page.length ? { ts: adminNotifMs_(last), id: String(last.notif_id) } : null };
   if (q.meta) {
     var ev = {}, days = {}, unread = 0;
     all.forEach(function (n) { ev[n.event] = (ev[n.event] || 0) + 1; });
@@ -1667,7 +1726,7 @@ var ADMIN_FEED_FIRST_ = { unread: false, level: '', limit: 50, meta: true };
 function apiAdminHome(token) {
   return apiWrap_('apiAdminHome', function () {
     var u = requireRole_(token, 'ADMIN'), now = getNow_();
-    var notif = table_('NOTIFICATIONS').all(), unread = { CRITICAL: 0, WARNING: 0, INFO: 0 };
+    var notif = liveNotices_(), unread = { CRITICAL: 0, WARNING: 0, INFO: 0 };
     notif.forEach(function (n) { if (!isRead_(n) && unread[n.level] !== undefined) unread[n.level]++; });
     var bks = table_('BOOKINGS').all(), today = toMidnight_(now);
     var counts = {
@@ -1679,8 +1738,8 @@ function apiAdminHome(token) {
       techIssues: bks.filter(function (b) { return b.status === BOOKING_STATUS.TECH_ISSUE && b.date >= addDays_(today, -30); }).length
     };
     var byId = usersById_(), todo = adminOverviewTasks_(now, byId);
-    return { ok: true, data: { me: { name: u.name, email: u.email, lang: userLang_(u) }, now: fmtDateTime_(now), today: dateKey_(now), unread: unread, counts: counts,
-      tasks: todo.tasks, taskTotal: todo.total, unreadOther: todo.unreadOther, timeline: adminTodayTimeline_(bks, now, byId),
+    return { ok: true, data: { me: { id: u.user_id, avatarAt: avatarAt_(byId[u.user_id]), name: u.name, email: u.email, lang: userLang_(u) }, now: fmtDateTime_(now), today: dateKey_(now), unread: unread, counts: counts,
+      tasks: todo.tasks, taskTotal: todo.total, taskKinds: todo.kinds, unreadOther: todo.unreadOther, timeline: adminTodayTimeline_(bks, now, byId),
       sheetUrl: rowLink_('NOTIFICATIONS'), links: { registrations: rowLink_('REGISTRATIONS'), availability: rowLink_('AVAILABILITY'), bookings: rowLink_('BOOKINGS') },
       feed: adminNotifications_(ADMIN_FEED_FIRST_), feedQuery: ADMIN_FEED_FIRST_, content: adminContent_(), logDays: activityKeepDays_() } };
   });
@@ -1720,11 +1779,11 @@ function apiAdminMarkRead(token, ids) {
 function apiAdminLessons(token, kind) {
   return apiWrap_('apiAdminLessons', function () {
     requireRole_(token, 'ADMIN');
-    var now = getNow_(), bks = table_('BOOKINGS').all(), byId = usersById_(), day = /^\d{4}-\d{2}-\d{2}$/.test(String(kind)) ? String(kind) : '', k = day || (kind === 'waiting' ? 'waiting' : 'today');
+    var now = getNow_(), bks = table_('BOOKINGS').all(), byId = usersById_(), link = rowLinker_(), day = /^\d{4}-\d{2}-\d{2}$/.test(String(kind)) ? String(kind) : '', k = day || (kind === 'waiting' ? 'waiting' : 'today');
     var list = day ? bks.filter(function (b) { return b.date instanceof Date && dateKey_(b.date) === day; }).sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); })
       : k === 'today' ? adminLessonsToday_(bks, now).sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); })
       : adminLessonsWaiting_(bks, now).sort(function (a, b) { return slotStart_(b.date, b.slot) - slotStart_(a.date, a.slot); });
-    return { ok: true, data: { kind: k, total: list.length, items: list.slice(0, ADMIN_LIST_LIMIT_).map(function (b) { return adminBookingView_(b, byId); }), sheetLink: rowLink_('BOOKINGS'), hours: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) || 0, expireHours: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) || 0 } };
+    return { ok: true, data: { kind: k, total: list.length, items: list.slice(0, ADMIN_LIST_LIMIT_).map(function (b) { return adminBookingView_(b, byId, link); }), sheetLink: rowLink_('BOOKINGS'), hours: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) || 0, expireHours: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) || 0 } };
   });
 }
 
@@ -1735,25 +1794,29 @@ function apiAdminPeople(token) {
     var now = getNow_(), mon = mondayOf_(now), sun = addDays_(mon, 6), nextMon = addDays_(mon, 7), nextSun = addDays_(mon, 13);
     var bks = table_('BOOKINGS').all(), avail = table_('AVAILABILITY').all(), defs = pkgDefs_(), sps = table_('STUDENT_PACKAGES').all();
     var unreadBy = {};
-    table_('NOTIFICATIONS').all().forEach(function (n) {
+    liveNotices_().forEach(function (n) {
       if (isRead_(n)) return;
       String(n.student_id).split(',').concat(String(n.tutor_id).split(',')).forEach(function (id) { if (id) unreadBy[id] = (unreadBy[id] || 0) + 1; });
     });
-    var tutors = [], students = [];
+    var tutors = [], students = [], limits = pkgNoticeLimits_();
     table_('USERS').all().forEach(function (u) {
       if (u.role === 'TUTOR') {
         var mine = bks.filter(function (b) { return b.tutor_id === u.user_id; });
-        tutors.push({ id: u.user_id, name: u.name, email: u.email, status: u.status,
+        tutors.push({ id: u.user_id, name: u.name, email: u.email, status: u.status, avatarAt: avatarAt_(u),
+          upcoming: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) > now; }).length,
           weekLessons: mine.filter(function (b) { return b.date >= mon && b.date <= sun && isConsuming_(b.status); }).length,
-          toConfirm: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now; }).length,
+          toConfirm: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) <= now; }).length,
           openNextWeek: avail.filter(function (a) { return a.tutor_id === u.user_id && a.status === AVAIL_STATUS.OPEN && a.date >= nextMon && a.date <= nextSun; }).length,
           unread: unreadBy[u.user_id] || 0 });
       } else if (u.role === 'STUDENT') {
         var bk = bks.filter(function (b) { return b.student_id === u.user_id; });
-        var pk = pkgChainApply_(sps.filter(function (sp) { return sp.student_id === u.user_id; }), defs, bk, now)
+        var chain = pkgChainApply_(sps.filter(function (sp) { return sp.student_id === u.user_id; }), defs, bk, now), pk = chain.slice()
           .sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ })[0];
         var sum = pk ? pkgSummary_(pk, defs[pk.package_code] || { code: pk.package_code, type: 'DAYS' }, bk) : null;
-        students.push({ id: u.user_id, name: u.name, email: u.email, status: u.status,
+        students.push({ id: u.user_id, name: u.name, email: u.email, status: u.status, avatarAt: avatarAt_(u),
+          left: sum ? sum.sessionsLeft : null, endDate: sum ? sum.end : '', state: sum ? sum.status : '',
+          // Ô học viên: còn bao nhiêu ngày; sắp hết gói theo đúng luật nhắc (pkgNotice_).
+          daysLeft: sum ? sum.daysLeft : null, low: !!(pk && pkgNotice_(pk, chain, defs, bk, now, limits)),
           pkg: sum ? { name: sum.name, nameEn: sum.nameEn, status: sum.status, end: sum.end, left: sum.sessionsLeft } : null,
           upcoming: bk.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) > now; }).length,
           weekBooked: bk.filter(function (b) { return b.date >= mon && b.date <= sun && isConsuming_(b.status); }).length,
@@ -1764,14 +1827,19 @@ function apiAdminPeople(token) {
   });
 }
 
-/** Một buổi cho trang admin: mã trạng thái (nhãn dựng ở trình duyệt theo ngôn ngữ), ngày dạng yyyy-mm-dd. */
-function adminBookingView_(b, usersById) {
+/** Một buổi cho trang admin: mã trạng thái (nhãn dựng ở trình duyệt theo ngôn ngữ), ngày dạng yyyy-mm-dd. link: rowLinker_() của lượt tải. */
+function adminBookingView_(b, usersById, link) {
   var s = usersById[b.student_id] || {}, t = usersById[b.tutor_id] || {}, now = getNow_();
   // Chunk 5J: quá hạn chọn kết quả thì trang quản trị tô đỏ (overdue) và ghi giờ sẽ thành Không hoàn thành.
   var dli = b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now ? resultDeadlineInfo_(b, now) : null;
-  return { id: b.booking_id, date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
-    overdue: !!(dli && dli.overdue), expireAt: dli ? fmtDateTime_(dli.expireAt) : '',
-    student: { id: b.student_id, name: s.name || b.student_id }, tutor: { id: b.tutor_id, name: t.name || b.tutor_id },
+  // 8.2.0: trước hạn thì chưa phải quá hạn: trang ghi còn mấy giờ, tô đỏ khi vào khoảng nhắc lần cuối (mặc định 24 giờ cuối).
+  // Số giờ làm tròn xuống như trang tutor ("Còn 10 giờ 30 phút" thì ghi còn 10 giờ); dưới 1 giờ ghi 1.
+  var ms = dli ? dli.expireAt - now : 0, left = dli ? Math.max(ms > 0 ? 1 : 0, Math.floor(ms / 3600000)) : null;
+  return { id: b.booking_id, bookingLink: link('BOOKINGS', b._row), date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
+    // 8.2.0: nhãn riêng của admin (ad.st.DISPUTED, ad.st.AUTO_DONE) và điều hai bên đã nói.
+    disputed: b.dispute === DISPUTE.OPEN, autoDone: isAutoDone_(b), studentReport: b.student_report || '', tutorClaim: b.tutor_claim || '',
+    overdue: !!(dli && dli.overdue), expireAt: dli ? fmtDateTime_(dli.expireAt) : '', hoursLeft: left, urgent: !!(dli && dli.overdue) && ms <= (Number(cfg_('RESULT_LAST_CALL_HOURS')) || 24) * 3600000,
+    student: { id: b.student_id, name: s.name || b.student_id, avatarAt: avatarAt_(s) }, tutor: { id: b.tutor_id, name: t.name || b.tutor_id, avatarAt: avatarAt_(t) },
     meetLink: b.meet_link || '', past: slotStart_(b.date, b.slot) <= now,
     // Buổi đã bắt đầu không huỷ trên web (huỷ sẽ gửi thư huỷ và mất lương tutor); xử lý ở cột admin_action của BOOKINGS.
     canCancel: (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) && slotStart_(b.date, b.slot) > now, resultBy: b.result_by || '', cancelReason: b.cancel_reason || '',
@@ -1788,14 +1856,14 @@ function apiAdminPerson(token, id) {
     requireRole_(token, 'ADMIN');
     var u = userById_(String(id || ''));
     if (!u || (u.role !== 'TUTOR' && u.role !== 'STUDENT')) return { ok: false, reason: REASONS.NOT_FOUND };
-    var now = getNow_(), byId = usersById_(), key = u.role === 'TUTOR' ? 'tutor_id' : 'student_id';
+    var now = getNow_(), byId = usersById_(), link = rowLinker_(), key = u.role === 'TUTOR' ? 'tutor_id' : 'student_id';
     var bks = table_('BOOKINGS').filter(function (b) { return b[key] === u.user_id; })
       .sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); });
     var upcoming = bks.filter(function (b) { return (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) && slotStart_(b.date, b.slot) > now; });
     var past = bks.filter(function (b) { return upcoming.indexOf(b) === -1; }).reverse().slice(0, 30);
-    var out = { id: u.user_id, role: u.role, name: u.name, email: u.email, phone: phoneDisplay_(u.phone), status: u.status, level: u.level || '', note: u.note || '', lang: userLang_(u),
-      sheetLink: rowLink_('USERS', u._row), upcoming: upcoming.map(function (b) { return adminBookingView_(b, byId); }),
-      history: past.map(function (b) { return adminBookingView_(b, byId); }), notifications: adminNotifications_({ personId: u.user_id, limit: 30 }).items,
+    var out = { id: u.user_id, avatarAt: avatarAt_(u), role: u.role, name: u.name, email: u.email, phone: phoneDisplay_(u.phone), status: u.status, level: u.level || '', note: u.note || '', lang: userLang_(u),
+      sheetLink: rowLink_('USERS', u._row), upcoming: upcoming.map(function (b) { return adminBookingView_(b, byId, link); }),
+      history: past.map(function (b) { return adminBookingView_(b, byId, link); }), notifications: adminNotifications_({ personId: u.user_id, limit: 30 }).items,
       sessions: listSessions_(u.user_id, '') };
     if (u.role === 'TUTOR') out.stats = tutorMonthStats_(u.user_id).months;
     else {
@@ -1811,10 +1879,11 @@ function apiAdminBooking(token, bookingId) {
     requireRole_(token, 'ADMIN');
     var b = table_('BOOKINGS').byId(String(bookingId || ''));
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
-    var v = adminBookingView_(b, usersById_());
-    v.sheetLink = rowLink_('BOOKINGS', b._row);
+    var v = adminBookingView_(b, usersById_(), rowLinker_());
+    v.sheetLink = v.bookingLink;
     v.log = table_('ACTIVITY_LOG').filter(function (l) { return String(l.entity_id).split(',').indexOf(b.booking_id) !== -1; })
-      .slice(-20).reverse().map(function (l) { return adminLogView_(l, false); });
+      .slice(-20).reverse();
+    v.log = adminLogViews_(v.log, false);
     return { ok: true, data: v };
   });
 }
@@ -1988,7 +2057,7 @@ function adminLogQuery_(q) {
       return true;
     });
   }
-  var page = rest.slice(0, limit), items = page.map(function (x) { return adminLogView_(x.l, false); }), next = null;
+  var page = rest.slice(0, limit), items = adminLogViews_(page.map(function (x) { return x.l; }), false), next = null;
   if (rest.length > limit && page.length) {
     var last = page[page.length - 1], n = page.filter(function (x) { return x.ts === last.ts && x.sig === last.sig; }).length;
     if (cur && cur.ts === last.ts && cur.sig === last.sig) n += cur.n;
@@ -2017,7 +2086,7 @@ function apiAdminLogEntry(token, row, ts, action, h) {
     var l = rows.filter(function (x) { return x._row === Number(row); })[0];
     if (!l || !match(l)) l = rows.filter(match)[0];
     if (!l) return { ok: false, reason: REASONS.NOT_FOUND };
-    var v = adminLogView_(l, true);
+    var v = adminLogViews_([l], true)[0];
     v.link = rowLink_('ACTIVITY_LOG', l._row);
     return { ok: true, data: v };
   });
@@ -2121,16 +2190,18 @@ function adminMarkTutorAbsent_(bookingId, actor, opts) {
   return withLock_(function () {
     var b = table_('BOOKINGS').byId(bookingId);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
-    if (/^CANCELLED/.test(b.status) || b.status === BOOKING_STATUS.TUTOR_ABSENT) return { ok: false, reason: REASONS.INVALID_INPUT };
+    var disputed = b.dispute === DISPUTE.OPEN;
+    if (/^CANCELLED/.test(b.status) || (b.status === BOOKING_STATUS.TUTOR_ABSENT && !disputed)) return { ok: false, reason: REASONS.INVALID_INPUT };
     if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
     if (RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1 && !opts.confirm) return { ok: false, reason: 'NEED_CONFIRM', status: b.status };
     var prev = b.status;
-    table_('BOOKINGS').update(b, Object.assign(resultReset_(b), { status: BOOKING_STATUS.TUTOR_ABSENT, result_at: getNow_(), result_by: actor }));
+    table_('BOOKINGS').update(b, Object.assign(resultReset_(b), disputeClosePatch_(b), { status: BOOKING_STATUS.TUTOR_ABSENT, result_at: getNow_(), result_by: actor }));
     recomputeStudentPackages_(b.student_id, actor, { restart: bookingId });
     overdueSettled_(bookingId);
     logActivity_(actor, 'TUTOR_ABSENT', 'BOOKING', bookingId, prev === BOOKING_STATUS.CONFIRMED ? '' : { from: prev });
     var redo = RESULT_OVERWRITE_.indexOf(String(prev)) !== -1;
     noteBookingAct_('TUTOR_ABSENT', b, actor, redo ? 'đổi kết quả từ ' + (BOOKING_STATUS_VI[prev] || prev) + ' sang Vắng tutor' : 'ghi Vắng tutor', redo ? 'changed the result from ' + (BOOKING_STATUS_EN_[prev] || prev) + ' to Tutor absent' : 'marked Tutor absent');
+    if (disputed) disputeClosed_(b, actor);
     return { ok: true };
   });
 }
@@ -2157,7 +2228,8 @@ function adminSetTechFault_(bookingId, actor, fault) {
 
 /**
  * Chunk 5N: "Đã xử lý (giữ nguyên)" ở cột admin_action của BOOKINGS. Không đổi trạng thái, lương hay gói: chỉ ghi admin_done_at
- * (dòng hết tô vàng Vắng học viên, hết đỏ Không hoàn thành). Không cho chọn khi màu chỉ hết bằng việc thật:
+ * (dòng hết tô vàng Vắng học viên, hết đỏ Không hoàn thành). 8.2.0: buổi đang tranh chấp thì giữ nguyên trạng thái, đóng tranh chấp
+ * (lương theo trạng thái). Không cho chọn khi màu chỉ hết bằng việc thật:
  *   CONFIRMED, PENDING_REASSIGN (buổi chưa có kết quả hoặc chưa có tutor), TECH_ISSUE chưa chọn lỗi (chọn 1 trong 3 lựa chọn lỗi).
  * Trả { ok } hoặc { ok: false, reason, block: 'OPEN' | 'TECH' } để phần nối (Admin.gs) báo đúng việc cần làm.
  */
@@ -2168,6 +2240,10 @@ function adminMarkDone_(bookingId, actor) {
     if (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) return { ok: false, reason: REASONS.INVALID_INPUT, block: 'OPEN', status: b.status };
     if (b.status === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at) return { ok: false, reason: REASONS.INVALID_INPUT, block: 'TECH', status: b.status };
     logActivity_(actor, 'ADMIN_MARK_DONE', 'BOOKING', bookingId, { status: b.status });
+    if (b.dispute === DISPUTE.OPEN) {
+      t.update(b, disputeClosePatch_(b));
+      disputeClosed_(b, actor);
+    }
     return { ok: true };
   });
 }
@@ -2237,8 +2313,8 @@ function adminUrgency_(deadlineMs, nowMs) {
  * chỉ đếm, xem ở tab Thông báo.
  */
 function adminOverviewTasks_(now, byId) {
-  var nowMs = now.getTime(), tasks = [], unread = { CRITICAL: 0, WARNING: 0 }, order = Object.keys(DIGEST_TASKS_), links = {}, defs = null;
-  var link = function (tab, row) { if (links[tab] === undefined) links[tab] = rowLink_(tab); return links[tab] ? links[tab] + '&range=A' + row : ''; };
+  var nowMs = now.getTime(), tasks = [], unread = { CRITICAL: 0, WARNING: 0 }, order = Object.keys(DIGEST_TASKS_), defs = null;
+  var link = rowLinker_();
   var name = function (id) { return (byId[id] || {}).name || id || ''; };
   adminPendingTasks_(now).forEach(function (x) {
     if (x.notif) { unread[x.kind]++; return; }
@@ -2251,33 +2327,32 @@ function adminOverviewTasks_(now, byId) {
       t.date = dateKey_(r.date); t.slot = r.slot;
       var bk = k === 'TUTOR_CANCEL' ? x.ref.booking : r;
       t.id = k === 'TUTOR_CANCEL' ? r.avail_id : r.booking_id;
-      t.bookingId = bk ? bk.booking_id : ''; t.tutor = name(r.tutor_id); t.student = bk ? name(bk.student_id) : '';
+      t.bookingId = bk ? bk.booking_id : ''; t.bookingLink = bk ? link('BOOKINGS', bk._row) : ''; t.tutor = name(r.tutor_id); t.student = bk ? name(bk.student_id) : '';
       if (k === 'TUTOR_CANCEL') { deadline = new Date(slotStart_(r.date, r.slot).getTime() - Number(cfg_('TUTOR_CANCEL_DECIDE_BEFORE_HOURS')) * 3600000); why = 'auto_reject'; }
       else if (k === 'STUCK') { deadline = slotStart_(r.date, r.slot); why = 'lesson'; }
-      else if (k === 'WAITING') { var d = resultDeadlineInfo_(r, now); deadline = d ? d.expireAt : null; why = 'result'; since = slotEnd_(r.date, r.slot); }
       else if (k === 'TECH') { var from = r.result_at ? new Date(r.result_at) : slotEnd_(r.date, r.slot); deadline = new Date(from.getTime() + Number(cfg_('TECH_DECIDE_HOURS')) * 3600000); why = 'tech'; }
     }
     var dl = deadline && !isNaN(deadline.getTime()) ? deadline.getTime() : 0;
     t.deadline = dl ? fmtDateTime_(deadline) : ''; t.deadlineKind = dl ? why : '';
     t.since = since && !isNaN(since.getTime()) ? fmtDateTime_(since) : '';
-    // Buổi đã xong mà chưa có kết quả quá RESULT_NOTICE_AFTER_HOURS cũng là quá hạn (cùng mốc "QUÁ HẠN" của email tổng hợp).
-    var late = k === 'WAITING' && since && nowMs - since.getTime() >= Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) * 3600000;
-    t.urgency = late ? 'overdue' : adminUrgency_(dl, nowMs);
+    t.urgency = adminUrgency_(dl, nowMs);
     t._dl = dl || 8.64e15; t._k = order.indexOf(k);
     tasks.push(t);
   });
   var rank = { overdue: 0, today: 1, normal: 2 };
   tasks.sort(function (a, b) { return rank[a.urgency] - rank[b.urgency] || a._dl - b._dl || a._k - b._k || String(a.id).localeCompare(String(b.id)); });
-  var total = tasks.length;
+  var total = tasks.length, kinds = {};
+  tasks.forEach(function (t) { kinds[t.kind] = (kinds[t.kind] || 0) + 1; });   // đếm trước khi cắt: các ô của khung lớn cộng lại đúng bằng total
   tasks = tasks.slice(0, ADMIN_TASK_LIMIT_);
   tasks.forEach(function (t) { delete t._dl; delete t._k; });
-  return { tasks: tasks, total: total, unreadOther: unread };
+  return { tasks: tasks, total: total, kinds: kinds, unreadOther: unread };
 }
 
 /** Buổi hôm nay theo giờ, kèm giai đoạn: upcoming (sắp tới), live (đang học), done (đã có kết quả), waiting (xong, chưa có kết quả). */
 function adminTodayTimeline_(bks, now, byId) {
+  var link = rowLinker_();
   return adminLessonsToday_(bks, now).sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot) || String(a.booking_id).localeCompare(String(b.booking_id)); }).map(function (b) {
-    var v = adminBookingView_(b, byId);
+    var v = adminBookingView_(b, byId, link);
     v.phase = b.status !== BOOKING_STATUS.CONFIRMED && b.status !== BOOKING_STATUS.PENDING_REASSIGN ? 'done'
       : slotStart_(b.date, b.slot) > now ? 'upcoming' : slotEnd_(b.date, b.slot) > now ? 'live' : 'waiting';
     return v;
@@ -2340,6 +2415,8 @@ function adminBookingChoices_(b, now) {
   if (!(b.date instanceof Date)) return [];
   var s = String(b.status), started = !(now < slotStart_(b.date, b.slot)), out = [];
   var results = ['COMPLETE', 'ABSENT_STUDENT', 'TECH', 'ABSENT_TUTOR'];
+  // 8.2.0: đang tranh chấp thì mọi kết quả (kể cả kết quả đang có) hoặc giữ nguyên đều đóng tranh chấp.
+  if (b.dispute === DISPUTE.OPEN) return results.concat('MARK_DONE');
   if (s === BOOKING_STATUS.CONFIRMED) out = started ? results : ['REASSIGN'];
   else if (s === BOOKING_STATUS.PENDING_REASSIGN) out = started ? ['ABSENT_TUTOR'] : ['REASSIGN'];
   else if (s === BOOKING_STATUS.NOT_COMPLETED) out = results.concat(adminHandled_(b) ? [] : ['MARK_DONE']);
@@ -2354,7 +2431,7 @@ function adminNeedsAction_(b, now) {
   var s = String(b.status);
   if (!(b.date instanceof Date)) return false;
   if (s === BOOKING_STATUS.CONFIRMED) return slotStart_(b.date, b.slot) <= now;
-  if (s === BOOKING_STATUS.PENDING_REASSIGN) return true;
+  if (s === BOOKING_STATUS.PENDING_REASSIGN || b.dispute === DISPUTE.OPEN) return true;
   if (s === BOOKING_STATUS.NOT_COMPLETED) return !adminHandled_(b);
   return s === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at;
 }
@@ -2371,7 +2448,8 @@ function adminSheetValue_(kind, choice) {
 function adminMs_(v) { if (!v) return ''; var t = new Date(v).getTime(); return isNaN(t) ? String(v) : String(t); }
 /** Dấu trạng thái của dòng buổi học lúc trang đọc: đổi bất kỳ ô nào quyết định kết quả thì dấu đổi. */
 function adminBookingState_(b) {
-  return [b.status, b.tutor_id, b.tech_fault || '', adminMs_(b.tech_decided_at), b.date instanceof Date ? dateKey_(b.date) : '', b.slot, adminMs_(b.result_at), adminMs_(b.admin_done_at)].join('|');
+  return [b.status, b.tutor_id, b.tech_fault || '', adminMs_(b.tech_decided_at), b.date instanceof Date ? dateKey_(b.date) : '', b.slot, adminMs_(b.result_at), adminMs_(b.admin_done_at),
+    b.student_report || '', b.tutor_claim || '', b.dispute || ''].join('|');
 }
 function adminCancelState_(a) {
   var bk = a.date instanceof Date ? bookingAtSlot_(a.tutor_id, a.date, a.slot) : null;
@@ -2431,7 +2509,7 @@ function adminResultFacts_(b, patch) {
   return f;
 }
 /** Các ô quyết định lương, lượt, bù khi buổi chuyển sang kết quả target. */
-function adminResultPatch_(target) { return { status: target, tech_fault: '', tech_decided_at: '', payroll_override: '' }; }
+function adminResultPatch_(target) { return { status: target, tech_fault: '', tech_decided_at: '', payroll_override: '', dispute: '' }; }
 /** Ngày của gói sẽ đổi thế nào, các mẩu câu tiếng Việt cho admin_note. */
 function resultDatesText_(f) {
   if (!f) return [];
@@ -2461,6 +2539,11 @@ function adminBookingInfo_(b) {
     var patch = ADMIN_CHOICE_STATUS_[key] ? adminResultPatch_(ADMIN_CHOICE_STATUS_[key])
       : fault ? { tech_fault: fault, tech_decided_at: now, payroll_override: fault !== TECH_FAULT.TUTOR } : null;
     if (patch) { c.out = adminOutcome_(b, patch, rate, pays); c.out.facts = adminResultFacts_(b, patch); }
+    if (b.dispute === DISPUTE.OPEN) {
+      c.closesDispute = true;
+      // Giữ nguyên: trạng thái không đổi, lương hết tạm giữ.
+      if (key === 'MARK_DONE') c.out = adminOutcome_(b, { dispute: DISPUTE.CLOSED }, rate, pays);
+    }
     if (key === 'REASSIGN') {
       c.mail = tutors.length ? 'reassign' : 'cancel_lesson';
       if (!tutors.length) c.out = adminOutcome_(b, { status: S.CANCELLED_TUTOR }, rate, pays);
@@ -2469,8 +2552,10 @@ function adminBookingInfo_(b) {
     if (ADMIN_CHOICE_STATUS_[key]) c.overwrite = RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1;
     return c;
   });
-  var v = adminBookingView_(b, byId);
-  return { kind: 'booking', id: b.booking_id, state: adminBookingState_(b), booking: v, date: v.date, slot: v.slot, tutor: v.tutor, student: v.student,
+  var v = adminBookingView_(b, byId, rowLinker_());
+  // 8.2.0: học viên nói gì (lúc nào), tutor nói gì ('' = chưa trả lời), còn chờ quyết không.
+  var said = b.student_report ? { open: b.dispute === DISPUTE.OPEN, student: b.student_report, studentAt: b.student_report_at ? fmtDateTime_(new Date(b.student_report_at)) : '', tutor: b.tutor_claim || '' } : null;
+  return { kind: 'booking', id: b.booking_id, state: adminBookingState_(b), booking: v, date: v.date, slot: v.slot, tutor: v.tutor, student: v.student, dispute: said,
     choices: choices, tutors: tutors, sheetLink: rowLink_('BOOKINGS', b._row) };
 }
 
@@ -2487,7 +2572,7 @@ function adminCancelInfo_(a) {
   choices.push({ key: 'REJECT', mail: 'tutor' });
   return { kind: 'cancel', id: a.avail_id, state: adminCancelState_(a), date: dateKey_(a.date), slot: a.slot,
     tutor: { id: a.tutor_id, name: (byId[a.tutor_id] || {}).name || a.tutor_id }, student: bk ? { id: bk.student_id, name: (byId[bk.student_id] || {}).name || bk.student_id } : null,
-    bookingId: bk ? bk.booking_id : '', resulted: paid ? paid.booking_id : '',
+    bookingId: bk ? bk.booking_id : '', bookingLink: bk ? rowLink_('BOOKINGS', bk._row) : '', resulted: paid ? paid.booking_id : '',
     choices: choices, tutors: tutors, sheetLink: rowLink_('AVAILABILITY', a._row) };
 }
 
@@ -2548,10 +2633,10 @@ function apiAdminAct(token, kind, id, choice, tutorId, state, note, rid) {
 
 // ── Báo cáo ──
 
-function adminPayLine_(l) {
-  return { bookingId: l.bookingId, date: dateKey_(l.date), slot: l.slot, studentId: l.studentId, studentName: l.studentName, tutorId: l.tutorId, tutorName: l.tutorName,
+function adminPayLine_(l, link) {
+  return { bookingId: l.bookingId, bookingLink: link('BOOKINGS', l.row), date: dateKey_(l.date), slot: l.slot, studentId: l.studentId, studentName: l.studentName, tutorId: l.tutorId, tutorName: l.tutorName,
     status: l.status, faultVi: l.faultVi, faultEn: l.faultEn, paid: l.paid, units: l.units, amount: l.amount, reasonVi: l.reasonVi, reasonEn: l.reasonEn,
-    decidedBy: l.decidedBy || '', decidedAt: l.decidedAt ? fmtDateTime_(l.decidedAt) : '', adminNote: l.adminNote, former: l.former };
+    disputed: l.reasonCode === 'DISPUTED', autoDone: l.reasonCode === 'AUTO_DONE', decidedBy: l.decidedBy || '', decidedAt: l.decidedAt ? fmtDateTime_(l.decidedAt) : '', adminNote: l.adminNote, former: l.former };
 }
 
 /** Bảng lương tháng 'yyyy-mm' (trống: tháng này). Số lấy từ rep (computeMonthReport_), đúng như tab REPORT_MONTH. */
@@ -2559,22 +2644,22 @@ function adminReport_(monthKey) {
   var now = getNow_(), m = String(monthKey || '').match(/^(\d{4})-(\d{2})$/);
   var year = m ? Number(m[1]) : now.getFullYear(), month = m && Number(m[2]) >= 1 && Number(m[2]) <= 12 ? Number(m[2]) : now.getMonth() + 1;
   var data = payrollFor_(year, month), rep = data.rep, detail = data.detail;
-  var totals = { payable: 0, amount: 0, unusual: 0, waiting: 0, undecided: 0 };
+  var totals = { payable: 0, amount: 0, unusual: 0, waiting: 0, undecided: 0 }, link = rowLinker_(), payLine = function (l) { return adminPayLine_(l, link); };
   var tutors = Object.keys(rep.tutors).sort().map(function (id) {
     var t = rep.tutors[id], d = detail.tutors[id] || { substitute: 0, lost: 0 };
-    var special = detail.lines.filter(function (l) { return l.tutorId === id && l.special; }).map(adminPayLine_);
+    var special = detail.lines.filter(function (l) { return l.tutorId === id && l.special; }).map(payLine);
     totals.payable += t.payable; totals.amount += t.amount; totals.unusual += special.length;
     return { id: id, name: t.name, rate: t.rate, payable: t.payable, amount: t.amount, completed: t.COMPLETED, studentAbsent: t.STUDENT_ABSENT, techPaid: t.TECH_PAID,
       techUnpaid: t.TECH_UNPAID, tutorAbsent: t.TUTOR_ABSENT, cancelledLate: t.CANCELLED_LATE, notCompleted: t.NOT_COMPLETED, waiting: t.WAITING,
       substitute: d.substitute, lost: d.lost, special: special };
   });
-  detail.lines.forEach(function (l) { if (l.reasonCode === 'WAITING_RESULT' || l.reasonCode === 'PENDING_REASSIGN') totals.waiting++; if (l.reasonCode === 'TECH_UNDECIDED') totals.undecided++; });
+  detail.lines.forEach(function (l) { if (PAY_HOLD_CODES_.indexOf(l.reasonCode) !== -1) totals.waiting++; if (l.reasonCode === 'TECH_UNDECIDED') totals.undecided++; });
   var months = [];
   for (var i = 0; i < 12; i++) months.push(dateKey_(new Date(now.getFullYear(), now.getMonth() - i, 1)).substring(0, 7));
   var key = year + '-' + pad2_(month);
   if (months.indexOf(key) === -1) months.push(key);
-  return { month: key, months: months, tutors: tutors, totals: totals, prior: detail.prior.map(adminPayLine_), archived: rep.archived,
-    logFrom: detail.minLog ? fmtDate_(detail.minLog) : '', payrollLink: rowLink_('REPORT_PAYROLL'), monthLink: rowLink_('REPORT_MONTH') };
+  return { month: key, months: months, tutors: tutors, totals: totals, prior: detail.prior.map(payLine), archived: rep.archived,
+    logFrom: detail.minLog ? fmtDate_(detail.minLog) : '', monthLink: rowLink_('REPORT_MONTH') };
 }
 
 function apiAdminReport(token, monthKey) {
@@ -3006,7 +3091,7 @@ function apiSetLanguage(token, lang) {
 
 function bookingViewForStudent_(b, now) {
   var t = userById_(b.tutor_id) || {};
-  return {
+  var out = {
     bookingId: b.booking_id, date: dateKey_(b.date), slot: b.slot, slotLabel: slotLabel_(b.slot),
     status: b.status, awaiting: bookingAwaiting_(b, now),   // trình duyệt dựng nhãn trạng thái theo ngôn ngữ (chunk 5H)
     // Buổi đã diễn ra nhưng tutor chưa xác nhận: không hiện "Xác nhận" trong Lịch sử để học viên khỏi hiểu nhầm.
@@ -3014,6 +3099,7 @@ function bookingViewForStudent_(b, now) {
     canCancel: b.status === BOOKING_STATUS.CONFIRMED && now < cancelDeadline_(b.date),
     cancelDeadline: fmtDateTime_(cancelDeadline_(b.date))
   };
+  return Object.assign(out, lessonExtras_(b, now, false, t));
 }
 
 function apiStudentHome(token, opts) {
@@ -3025,18 +3111,18 @@ function apiStudentHome(token, opts) {
 function studentHomeData_(u, opts) {
   {
     var now = getNow_(), defs = pkgDefs_(), bks = studentBookings_(u.user_id);
-    var upcoming = [], history = [];
+    var upcoming = [], past = [];
     bks.slice().sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); }).forEach(function (b) {
-      var v = bookingViewForStudent_(b, now);
-      if (b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) upcoming.push(v); else history.unshift(v);
+      if (b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) upcoming.push(bookingViewForStudent_(b, now)); else past.push(b);
     });
+    var page = historyPage_(past, 0, now, 'HISTORY_PAGE');
     var sps = studentPackagesNow_(u.user_id, defs, bks), slots = opts && opts.slots ? availableSlotsFor_(u.user_id, dateKey_(now), 14) : null;
     return {
-        profile: { name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
+        profile: { id: u.user_id, avatarAt: avatarAt_(userById_(u.user_id)), name: u.name, email: u.email, phone: u.phone, phoneDisplay: phoneDisplay_(u.phone), level: u.level, status: u.status, needsPhone: false, lang: userLang_(u) },
         packages: sps.map(function (sp) { return pkgSummary_(sp, defs[sp.package_code] || { code: sp.package_code, type: 'DAYS' }, bks); }),
         weekBanner: studentWeekBanner_(u, sps, now, slots),
         notices: studentNotices_(u, sps, defs, bks, now),
-        upcoming: upcoming, history: history.slice(0, 50), contact: contactInfo_(), now: fmtDateTime_(now),
+        upcoming: upcoming, history: page.rows.map(function (b) { return bookingViewForStudent_(b, now); }), historyMore: page.more, contact: contactInfo_(), now: fmtDateTime_(now),
         rules: { bookingLeadHours: bookingLeadHours_(), cutoffHour: cfg_('BOOKING_CUTOFF_HOUR'), cancelHour: cfg_('CANCEL_CUTOFF_HOUR') },
         // Chunk 5F: mở cổng kèm luôn slot 14 ngày (1 lượt gọi thay vì 2; BOOKINGS đã đọc ở trên nên không đọc lại).
         slots: slots
@@ -3140,7 +3226,9 @@ function apiStudentRenew(token, form) {
 function apiTutorHome(token) {
   return apiWrap_('apiTutorHome', function () {
     var u = requireRole_(token, 'TUTOR');
-    return { ok: true, data: { profile: { name: u.name, email: u.email, lang: userLang_(u) }, schedule: tutorScheduleFor_(u.user_id), contact: contactInfo_(), now: fmtDateTime_(getNow_()),
+    var now = getNow_(), schedule = tutorScheduleFor_(u.user_id), past = tutorHistory_(u.user_id, 0);
+    return { ok: true, data: { profile: { id: u.user_id, avatarAt: avatarAt_(userById_(u.user_id)), name: u.name, email: u.email, lang: userLang_(u) }, schedule: schedule, contact: contactInfo_(), now: fmtDateTime_(now),
+      banners: tutorBanners_(schedule.toConfirm, now), history: past.items, historyMore: past.more,
       // Chunk 5J: số giờ báo đỏ và số giờ thành Không hoàn thành (chữ trên tab Cần xác nhận).
       rules: { notice: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')), expire: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) } } };
   });
@@ -3163,16 +3251,17 @@ function apiTutorSetAvailability(token, changes, rid) {
   });
 }
 
-function apiTutorSubmitResult(token, bookingId, result, rid) {
+/** result: COMPLETED | STUDENT_FAULT | TUTOR_FAULT. confirm = true bắt buộc với STUDENT_FAULT (không thì NEED_CONFIRM). */
+function apiTutorSubmitResult(token, bookingId, result, confirm, rid) {
   return apiWrap_('apiTutorSubmitResult', function () {
     var u = requireRole_(token, 'TUTOR');
-    return idem_(u.user_id + '|result', rid, function () { return submitSessionResultFor_(u.user_id, String(bookingId || ''), String(result || ''), u.email, { session: u._sid }); });
+    return idem_(u.user_id + '|result', rid, function () { return submitSessionResultFor_(u.user_id, String(bookingId || ''), String(result || ''), u.email, { session: u._sid, confirm: confirm === true }); });
   });
 }
 
 /**
  * Tutor xác nhận nhiều buổi một lần (chunk 5F, xác nhận 2 bước: chọn kết quả từng buổi, xem lại, rồi mới Lưu).
- * items: [{ bookingId, result }], tối đa 30. Một lần lấy khoá cho cả lô. Trả kết quả từng buổi.
+ * items: [{ bookingId, result, confirm }], tối đa 30. Một lần lấy khoá cho cả lô. Trả kết quả từng buổi.
  */
 function apiTutorSubmitResults(token, items, rid) {
   return apiWrap_('apiTutorSubmitResults', function () {
@@ -3182,13 +3271,33 @@ function apiTutorSubmitResults(token, items, rid) {
       var out = withLock_(function () {
         return items.map(function (it) {
           var id = str_(it && it.bookingId), res = str_(it && it.result);
-          var r = submitSessionResultFor_(u.user_id, id, res, u.email, { session: u._sid });
+          var r = submitSessionResultFor_(u.user_id, id, res, u.email, { session: u._sid, confirm: !!it && it.confirm === true });
           var p = r.ok ? null : reasonPair_(r.reason);
           return { bookingId: id, result: res, ok: r.ok, reason: r.reason, message: p ? p.en : '', msg: p };
         });
       });
       return { ok: true, data: { items: out, saved: out.filter(function (x) { return x.ok; }).length } };
     });
+  });
+}
+
+/** Học viên báo một buổi. kind: TUTOR_FAULT | STUDENT_FAULT | APPEAL; confirm = true bắt buộc (không thì NEED_CONFIRM). */
+function apiStudentReport(token, bookingId, kind, confirm, rid) {
+  return apiWrap_('apiStudentReport', function () {
+    var u = requireRole_(token, 'STUDENT');
+    return idem_(u.user_id + '|report', rid, function () { return reportLessonFor_(u.user_id, str_(bookingId), str_(kind), confirm === true, u.email, { session: u._sid }); });
+  });
+}
+
+/** Trang tiếp theo của lịch sử (học viên, tutor). offset = số buổi đã có. Trả { items, more }. */
+function apiHistory(token, offset) {
+  return apiWrap_('apiHistory', function () {
+    var u = requireRole_(token, null);
+    if (u.role === 'TUTOR') return { ok: true, data: tutorHistory_(u.user_id, offset) };
+    if (u.role !== 'STUDENT') return { ok: false, reason: REASONS.FORBIDDEN };
+    var now = getNow_(), past = studentBookings_(u.user_id).filter(function (b) { return !(b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now); });
+    var page = historyPage_(past, offset, now, 'HISTORY_PAGE');
+    return { ok: true, data: { items: page.rows.map(function (b) { return bookingViewForStudent_(b, now); }), more: page.more } };
   });
 }
 
@@ -3222,7 +3331,8 @@ function apiTutorStats(token) {
  *     và gói của buổi đã EXPIRED với ngày hết hạn trước cutoff (hoặc buổi không có gói). Gói còn chạy giữ nguyên mọi buổi,
  *     vì số buổi còn lại tính từ BOOKINGS.
  *   AVAILABILITY: ngày trước cutoff, không còn chờ admin duyệt.
- *   ACTIVITY_LOG, METRICS: cũ hơn LOG_KEEP_DAYS ngày (mặc định 60, tối thiểu 30; chunk 5K), tính theo ngày nên mỗi đêm có việc.
+ *   ACTIVITY_LOG: cũ hơn LOG_KEEP_DAYS ngày (mặc định 60, tối thiểu 30; chunk 5K), tính theo ngày nên mỗi đêm có việc.
+ *   METRICS: mọi dòng của các tháng trước tháng hiện tại (8.2.0, D9).
  *   MAIL_LOG: cũ hơn LOG_KEEP_DAYS ngày, trừ dòng email marketing (kind MKT:, sổ chống gửi trùng, luôn giữ).
  *   NOTIFICATIONS: cũ hơn LOG_KEEP_DAYS ngày, đã đọc hoặc mức INFO (thông báo Khẩn, Cần xử lý chưa đọc thì giữ).
  *   Không bao giờ chuyển: USERS, STUDENT_PACKAGES, PAYMENTS, REGISTRATIONS, CONFIG và các tab cấu hình.
@@ -3260,7 +3370,7 @@ function activityKeepDays_() { return logKeepDays_(); }
 /** Mốc nửa đêm của hôm nay lùi LOG_KEEP_DAYS ngày, mỗi đêm chuyển phần vừa quá hạn. */
 function archiveCutoffs_(now) {
   var logCut = addDays_(toMidnight_(now), -logKeepDays_());
-  return { main: monthStartBack_(now, archiveKeepMonths_()), log: logCut, activity: logCut };
+  return { main: monthStartBack_(now, archiveKeepMonths_()), log: logCut, activity: logCut, metrics: monthStartBack_(now, 0) };
 }
 
 /**
@@ -3268,7 +3378,7 @@ function archiveCutoffs_(now) {
  * Trả mảng dòng (theo thứ tự trong tab).
  */
 function archiveEligible_(tab, rows, ctx) {
-  var col = ARCHIVE_DATE_COL_[tab], cut = (tab === 'BOOKINGS' || tab === 'AVAILABILITY') ? ctx.cut.main : tab === 'ACTIVITY_LOG' && ctx.cut.activity ? ctx.cut.activity : ctx.cut.log;
+  var col = ARCHIVE_DATE_COL_[tab], cut = (tab === 'BOOKINGS' || tab === 'AVAILABILITY') ? ctx.cut.main : tab === 'ACTIVITY_LOG' && ctx.cut.activity ? ctx.cut.activity : tab === 'METRICS' ? ctx.cut.metrics : ctx.cut.log;
   var old = function (r) { var d = r[col]; d = d instanceof Date ? d : (d ? new Date(d) : null); return !!d && !isNaN(d.getTime()) && d < cut; };
   return rows.filter(function (r) {
     if (!old(r)) return false;
@@ -3599,7 +3709,7 @@ function archiveStatus_() {
 
 function menuArchiveStatus(e) { requireOperator_(e);
   var s = archiveStatus_();
-  var lines = ['Bật: ' + (s.enabled ? 'có' : 'KHÔNG (ARCHIVE_ENABLED)'), 'Chuyển dòng trước ' + fmtDate_(s.cutMain) + ' (BOOKINGS, AVAILABILITY), trước ' + fmtDate_(s.cutLog) + ' (nhật ký, email, thông báo, METRICS: giữ ' + logKeepDays_() + ' ngày)', ''];
+  var lines = ['Bật: ' + (s.enabled ? 'có' : 'KHÔNG (ARCHIVE_ENABLED)'), 'Chuyển dòng trước ' + fmtDate_(s.cutMain) + ' (BOOKINGS, AVAILABILITY), trước ' + fmtDate_(s.cutLog) + ' (nhật ký, email, thông báo: giữ ' + logKeepDays_() + ' ngày); METRICS: mọi tháng trước tháng này', ''];
   s.tabs.forEach(function (x) { lines.push(x.tab + ': ' + x.rows + ' dòng, ' + x.eligible + ' sẽ chuyển' + (x.open ? ' (CÓ LÔ DỞ, lượt sau tự hoàn tất)' : '')); });
   lines.push('', s.files.length ? 'File lưu trữ: ' + s.files.map(function (f) { return f.year + ' https://docs.google.com/spreadsheets/d/' + f.id; }).join('\n') : 'Chưa có file lưu trữ.');
   alert_('Lưu trữ (' + APP.VERSION + ')\n\n' + lines.join('\n'));
@@ -4137,7 +4247,8 @@ function setAvailabilityFor_(tutorId, changes, actor) {
         row = openAvail_(tutorId, x, now);
         logActivity_(actor, 'AVAIL_OPEN', 'AVAILABILITY', row.avail_id, c.date + ' ' + x.slot);
         if (withdrawn) note_('TUTOR_CANCEL_DECIDED', actor, function () {
-          return { tutor_id: tutorId, entity: 'AVAILABILITY', entity_id: row.avail_id, link: rowLink_('AVAILABILITY', row._row),
+          var held = bookingAtSlot_(tutorId, x.date, x.slot);
+          return { tutor_id: tutorId, booking_id: held ? held.booking_id : '', entity: 'AVAILABILITY', entity_id: row.avail_id, link: rowLink_('AVAILABILITY', row._row),
             message: tutor.name + ' rút yêu cầu huỷ ' + fmtDayVi_(x.date) + ' ' + x.slot + ' (vẫn dạy)', message_en: tutor.name + ' withdrew the cancel request for ' + fmtDayEn_(x.date) + ' ' + x.slot };
         });
         res.ok = true; res.state = AVAIL_STATUS.OPEN; return;
@@ -4157,7 +4268,7 @@ function setAvailabilityFor_(tutorId, changes, actor) {
     });
     pendingMails.forEach(function (p) {
       var stu = p.booking ? userById_(p.booking.student_id) : null;
-      notify_('TUTOR_CANCEL_REQUEST', { actor: actor, tutor_id: tutorId, student_id: p.booking ? p.booking.student_id : '', entity: 'AVAILABILITY', entity_id: p.row.avail_id, link: rowLink_('AVAILABILITY', p.row._row),
+      notify_('TUTOR_CANCEL_REQUEST', { actor: actor, tutor_id: tutorId, student_id: p.booking ? p.booking.student_id : '', booking_id: p.booking ? p.booking.booking_id : '', entity: 'AVAILABILITY', entity_id: p.row.avail_id, link: rowLink_('AVAILABILITY', p.row._row),
         message: tutor.name + ' xin huỷ ' + fmtDayVi_(p.row.date) + ' ' + p.row.slot + (stu ? ' (đã có học viên ' + stu.name + ')' : ' (chưa có học viên)'),
         message_en: tutor.name + ' asks to cancel ' + fmtDayEn_(p.row.date) + ' ' + p.row.slot + (stu ? ' (student booked: ' + stu.name + ')' : ' (no student yet)') },
         function () { return mailAdminTutorCancelRequest_(tutor, p.row, p.booking, stu); });
@@ -4241,7 +4352,7 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     if (actor === 'SYSTEM') return;
     note_('TUTOR_CANCEL_DECIDED', actor, function () {
       var who = actorName_(actor), what = userName_(row.tutor_id) + ' ', bk = booking ? ' · buổi ' + booking.booking_id : '';
-      return { tutor_id: row.tutor_id, student_id: booking ? booking.student_id : '', entity: 'AVAILABILITY', entity_id: availId, link: rowLink_('AVAILABILITY', row._row),
+      return { tutor_id: row.tutor_id, student_id: booking ? booking.student_id : '', booking_id: booking ? booking.booking_id : '', entity: 'AVAILABILITY', entity_id: availId, link: rowLink_('AVAILABILITY', row._row),
         message: who + ' quyết định yêu cầu huỷ của ' + what + '(' + fmtDayVi_(row.date) + ' ' + row.slot + bk + '): ' + vi,
         message_en: who + ' decided the cancel request of ' + what + '(' + fmtDayEn_(row.date) + ' ' + row.slot + (booking ? ' · lesson ' + booking.booking_id : '') + '): ' + en };
     });
@@ -4340,6 +4451,80 @@ function availabilityFor_(tutorId, fromKey, days, opts) {
   return out;
 }
 
+// ── Avatars.gs ──
+/**
+ * Avatars.gs · Ảnh đại diện tuỳ chọn (8.2.0, hợp đồng mục 4). Không có ảnh thì trang hiện ảnh ẩn danh.
+ *
+ * Ảnh là data URL nhỏ ở tab AVATARS (mỗi người một dòng); USERS.avatar_at là dấu phiên bản để trình duyệt nhớ ảnh.
+ * Ai thấy ảnh của ai (D4): admin thấy hết; mỗi người thấy của mình; học viên và tutor có buổi chung thấy của nhau.
+ */
+
+var AVATAR_MAX_CHARS_ = 16000;
+var AVATAR_MAX_IDS_ = 60;
+
+/** Dấu phiên bản ảnh của một người (trình duyệt nhớ ảnh theo dấu này). Trống = chưa có ảnh. */
+function avatarAt_(user) {
+  var at = user && user.avatar_at ? new Date(user.avatar_at).getTime() : NaN;
+  return isNaN(at) ? '' : String(at);
+}
+
+/** Hàm thuần: những id người gọi được thấy ảnh, trong số ids hỏi. */
+function avatarAllowed_(viewer, ids, bookings) {
+  var out = {}, partner = {};
+  if (viewer.role !== 'ADMIN') bookings.forEach(function (b) {
+    if (viewer.role === 'STUDENT' && b.student_id === viewer.user_id) partner[b.tutor_id] = true;
+    if (viewer.role === 'TUTOR' && b.tutor_id === viewer.user_id) partner[b.student_id] = true;
+  });
+  ids.forEach(function (id) { if (viewer.role === 'ADMIN' || id === viewer.user_id || partner[id]) out[id] = true; });
+  return out;
+}
+
+/** Hàm thuần: data URL png, jpeg, webp có chữ ký tệp đúng với kiểu khai. */
+function avatarValid_(dataUrl) {
+  if (typeof dataUrl !== 'string' || dataUrl.length > AVATAR_MAX_CHARS_) return false;
+  var m = dataUrl.match(/^data:image\/(png|jpeg|webp);base64,((?:[A-Za-z0-9+\/]{4})+(?:[A-Za-z0-9+\/]{2}==|[A-Za-z0-9+\/]{3}=)?)$/);
+  if (!m) return false;
+  var bytes = Utilities.base64Decode(m[2].substring(0, 16)).map(function (x) { return x & 255; });
+  var has = function (at, sig) { return sig.every(function (v, i) { return bytes[at + i] === v; }); };
+  if (m[1] === 'png') return has(0, [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+  if (m[1] === 'jpeg') return has(0, [0xFF, 0xD8, 0xFF]);
+  return has(0, [0x52, 0x49, 0x46, 0x46]) && has(8, [0x57, 0x45, 0x42, 0x50]);   // RIFF....WEBP
+}
+
+/** data: { id: { at, data } }, chỉ những id người gọi được phép thấy và đã có ảnh. ids tối đa 60. */
+function apiAvatars(token, ids) {
+  return apiWrap_('apiAvatars', function () {
+    var u = requireRole_(token, null);
+    if (!Array.isArray(ids) || ids.length > AVATAR_MAX_IDS_) return { ok: false, reason: REASONS.INVALID_INPUT };
+    var allowed = avatarAllowed_(u, ids.map(str_), u.role === 'ADMIN' ? [] : table_('BOOKINGS').all()), at = {}, out = {};
+    table_('USERS').all().forEach(function (x) { if (allowed[x.user_id] && avatarAt_(x)) at[x.user_id] = avatarAt_(x); });
+    if (Object.keys(at).length) table_('AVATARS').all().forEach(function (a) { if (at[a.user_id] && a.data) out[a.user_id] = { at: at[a.user_id], data: a.data }; });
+    return { ok: true, data: out };
+  });
+}
+
+/** dataUrl: ảnh png, jpeg, webp dạng data URL (tối đa 16.000 ký tự); '' = bỏ ảnh. data: { at }. */
+function apiSetAvatar(token, dataUrl, rid) {
+  return apiWrap_('apiSetAvatar', function () {
+    var u = requireRole_(token, null);
+    // Admin không bao giờ bị bảo trì chặn (luật 47): kiểm sau khi biết vai trò.
+    if (u.role !== 'ADMIN') { var mb = maintBlock_('apiSetAvatar'); if (mb) return mb; }
+    if (dataUrl !== '' && !avatarValid_(dataUrl)) return { ok: false, reason: REASONS.INVALID_INPUT };
+    return idem_(u.user_id + '|avatar', rid, function () { return { ok: true, data: { at: setAvatar_(u.user_id, dataUrl) } }; });
+  });
+}
+
+/** Ghi ảnh ('' = bỏ). Trả dấu phiên bản mới. */
+function setAvatar_(userId, dataUrl) {
+  return withLock_(function () {
+    var now = getNow_(), t = table_('AVATARS'), row = t.byId(userId), patch = { data: dataUrl, updated_at: now };
+    if (row) t.update(row, patch); else if (dataUrl) t.insert(Object.assign({ user_id: userId }, patch));
+    var users = table_('USERS'), user = users.byId(userId);
+    users.update(user, { avatar_at: dataUrl ? now : '' });
+    return avatarAt_(user);
+  });
+}
+
 // ── Backup.gs ──
 /**
  * Backup.gs · Sao lưu (v8, plan mục 7, checklist B27, B28)
@@ -4367,10 +4552,10 @@ function backupDbCopy_(label) {
   return name;
 }
 
-/** Giữ lại `keep` file mới nhất trong thư mục, chuyển phần còn lại vào thùng rác (khôi phục được 30 ngày). */
-function pruneFolder_(folder, keep) {
+/** Giữ lại `keep` file mới nhất trong thư mục (chỉ tính file only(file) nhận), chuyển phần còn lại vào thùng rác (khôi phục được 30 ngày). */
+function pruneFolder_(folder, keep, only) {
   var files = [], it = folder.getFiles();
-  while (it.hasNext()) files.push(it.next());
+  while (it.hasNext()) { var f = it.next(); if (!only || only(f)) files.push(f); }
   files.sort(function (a, b) { return b.getDateCreated() - a.getDateCreated(); });
   var removed = 0;
   for (var i = keep; i < files.length; i++) { files[i].setTrashed(true); removed++; }
@@ -4397,7 +4582,8 @@ function weeklyExport(e) { requireOperator_(e);
       folder.createFile(Utilities.newBlob(csv, 'text/csv', stamp + '_' + t + '.csv'));
       n++;
     });
-    pruneFolder_(folder, 8 * n);
+    // 8.2.0: thư mục Export còn chứa file xuất dữ liệu từng tháng (MonthExport.gs): chỉ dọn file CSV.
+    pruneFolder_(folder, 8 * n, function (f) { return /\.csv$/i.test(f.getName()); });
     return n;
   });
 }
@@ -4975,7 +5161,7 @@ function calendarCreateEvents_(items, t0) {
 
 /** Job mỗi 5 phút. */
 function calendarJob(e) { requireOperator_(e);
-  try { var out = runCalendarQueue_({}); heartbeat_('calendarJob'); reportRefreshIfTouched_(); return out; }
+  try { var out = runCalendarQueue_({}); heartbeat_('calendarJob'); return out; }
   catch (err) {
     if (String((err && err.message) || err) === BUSY_MESSAGE_) { heartbeat_('calendarJob'); return { busy: true }; }
     mailAdminError_('Job calendarJob lỗi', (err && err.stack) || String(err));
@@ -5074,7 +5260,7 @@ function runCalendarTake_(take, skips, left, nextDue, now, t0, users, cache, hin
       var flag = 'CAL_BATCH_FAIL_' + dateKey_(now);
       if (!props_().getProperty(flag)) {
         props_().setProperty(flag, '1');
-        notify_('CALENDAR_BATCH_FAILED', { entity: 'BOOKINGS', link: rowLink_('BOOKINGS'),
+        notify_('CALENDAR_BATCH_FAILED', { booking_id: outs.filter(function (o) { return o.err; }).map(function (o) { return o.id; }), entity: 'BOOKINGS', link: rowLink_('BOOKINGS'),
           message: 'Hàng đợi Calendar: ' + res.failed + ' việc lỗi, không việc nào thành công trong lần chạy ' + fmtDateTime_(now) + '. Lỗi đầu: ' +
             String((outs.filter(function (o) { return o.err; })[0] || {}).err) + '. Kiểm tra dịch vụ Calendar, LESSON_CALENDAR_ID, hạn mức; hệ thống tự thử lại.',
           message_en: 'Calendar queue: ' + res.failed + ' jobs failed, none succeeded in the run at ' + fmtDateTime_(now) + '. First error: ' +
@@ -5103,7 +5289,7 @@ function calendarNightSummaryInLock_(now) {
   Object.keys(all).filter(function (k) { return /^CAL_NIGHT_/.test(k) && k !== 'CAL_NIGHT_' + dateKey_(now); }).forEach(function (k) {
     var tally = {}; try { tally = JSON.parse(all[k]); } catch (e) { }
     var q = calendarQueueStatus_(), problem = q.failed > 0 || q.pendingSoon > 0;
-    notify_(problem ? 'CALENDAR_NIGHTLY_PROBLEM' : 'CALENDAR_NIGHTLY', { entity: 'BOOKINGS', link: rowLink_('BOOKINGS'),
+    notify_(problem ? 'CALENDAR_NIGHTLY_PROBLEM' : 'CALENDAR_NIGHTLY', { booking_id: problem ? q.ids : [], entity: 'BOOKINGS', link: rowLink_('BOOKINGS'),
       message: 'Lô Calendar đêm ' + k.substring(10) + ': tạo ' + (tally.created || 0) + ' sự kiện, gỡ ' + (tally.removed || 0) + ', cập nhật tutor ' + (tally.resynced || 0) +
         ', lỗi (đã thử lại) ' + (tally.failed || 0) + '. Hiện còn ' + q.pendingSoon + ' buổi trong 24 giờ tới chưa có sự kiện, ' + q.failed + ' buổi cần xử lý tay.' +
         (problem ? ' Bấm menu "Calendar: tạo sự kiện đang chờ ngay" hoặc gửi link Meet tay.' : ''),
@@ -5117,13 +5303,13 @@ function calendarNightSummaryInLock_(now) {
 
 /** Tình trạng hàng đợi (menu, trang admin, đo tốc độ). Chỉ đọc. */
 function calendarQueueStatus_() {
-  var now = getNow_(), out = { mode: calendarMode_(), windowOpen: calendarWindowOpen_(now), pending: 0, pendingSoon: 0, failed: 0, cancelPending: 0 };
+  var now = getNow_(), out = { mode: calendarMode_(), windowOpen: calendarWindowOpen_(now), pending: 0, pendingSoon: 0, failed: 0, cancelPending: 0, ids: [] };
   table_('BOOKINGS').all().forEach(function (b) {
     var st = calState_(b);
     if (st === CAL_STATE.PENDING && b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) {
       out.pending++;
-      if (slotStart_(b.date, b.slot).getTime() - now.getTime() < 24 * 3600000) out.pendingSoon++;
-    } else if (st === CAL_STATE.FAILED && b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) out.failed++;
+      if (slotStart_(b.date, b.slot).getTime() - now.getTime() < 24 * 3600000) { out.pendingSoon++; out.ids.push(b.booking_id); }
+    } else if (st === CAL_STATE.FAILED && b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) { out.failed++; out.ids.push(b.booking_id); }
     else if (st === CAL_STATE.CANCEL_PENDING) out.cancelPending++;
   });
   return out;
@@ -5540,7 +5726,7 @@ function compReasonCode_(b) {
 function noteRetracted_(sp, b, days, actor) {
   note_('COMP_RETRACTED', actor, function () {
     var name = userName_(sp.student_id), end = sp.end_date instanceof Date ? ', hạn ' + fmtDate_(sp.end_date) : '';
-    return { student_id: sp.student_id, tutor_id: b.tutor_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
+    return { student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
       message: 'Rút ' + days + ' ngày bù khỏi gói ' + sp.sp_id + ' của ' + name + ' (buổi ' + b.booking_id + ' không còn được bù)' + end,
       message_en: days + ' compensation day(s) removed from package ' + sp.sp_id + ' of ' + name + ' (lesson ' + b.booking_id + ' is no longer compensated)' };
   });
@@ -5561,7 +5747,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     if (ev.type === 'COMP_EXTENDED') {
       extended = true;
       logActivity_(actor, 'COMP_EXTENDED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days, end: end ? dateKey_(end) : '' });
-      notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
+      notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: 'Gói ' + sp.sp_id + ' của ' + name + ' được cộng ' + ev.days + ' ngày (buổi ' + whenVi + ', ' + (BOOKING_STATUS_VI[b.status] || b.status) + '), hạn mới ' + (end ? fmtDate_(end) : ''),
         message_en: 'Package ' + sp.sp_id + ' of ' + name + ' got ' + ev.days + ' extra day(s) (lesson ' + whenEn + ', ' + (BOOKING_STATUS_EN_[b.status] || b.status) + '), new end ' + (end ? fmtDate_(end) : '') });
       var rc = compReasonCode_(b);
@@ -5577,7 +5763,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
       logActivity_(actor, 'COMP_ON_EXPIRED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days });
       var whyVi = ev.unlocked ? 'đã hết hạn trước khi ngày bắt đầu được chốt' : 'đã hết hạn quá ' + cfg_('COMP_REOPEN_DAYS') + ' ngày hoặc gói sau đã chạy';
       var whyEn = ev.unlocked ? 'expired before its start date was fixed' : 'expired over ' + cfg_('COMP_REOPEN_DAYS') + ' days ago or the next package already started';
-      notify_('COMP_ON_EXPIRED', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
+      notify_('COMP_ON_EXPIRED', { actor: actor, student_id: sp.student_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: 'Buổi ' + whenVi + ' của ' + name + ' được bù (' + ev.days + ' ngày) nhưng gói ' + sp.sp_id + ' ' + whyVi + ': hệ thống không tự cộng. Cộng tay ở cột comp_days_admin nếu cần.',
         message_en: 'Lesson ' + whenEn + ' of ' + name + ' is compensated (' + ev.days + ' day(s)) but package ' + sp.sp_id + ' ' + whyEn + ': not added automatically. Add by hand in comp_days_admin if needed.' });
     } else if (ev.type === 'COMP_RETRACT_BLOCKED') {
@@ -5588,7 +5774,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
         message_en: 'Lesson ' + b.booking_id + ' (' + whenEn + ') is no longer compensated but the ' + ev.days + ' day(s) of package ' + sp.sp_id + ' were kept: ' + name + ' already booked ' + ev.blockers.join(', ') + ' in those days. Cancel them, or keep the days by adding ' + ev.days + ' to comp_days_admin.' });
     } else if (ev.type === 'COMP_TO_NEXT' && ev.next) {
       var nd = defsName_(ev.next.package_code);
-      notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, entity: 'STUDENT_PACKAGE', entity_id: ev.next.sp_id, link: rowLink_('STUDENT_PACKAGES', ev.next._row),
+      notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: ev.next.sp_id, link: rowLink_('STUDENT_PACKAGES', ev.next._row),
         message: 'Buổi ' + whenVi + ' (gói ' + sp.sp_id + ' đã hết hạn) được bù ' + ev.days + ' ngày vào gói sau ' + ev.next.sp_id + ' của ' + name + (ev.nextEnd ? ', hạn mới ' + fmtDate_(ev.nextEnd) : ''),
         message_en: 'Lesson ' + whenEn + ' (package ' + sp.sp_id + ' expired) compensated with ' + ev.days + ' day(s) on the next package ' + ev.next.sp_id + ' of ' + name + (ev.nextEnd ? ', new end ' + fmtDate_(ev.nextEnd) : '') });
       var rc2 = compReasonCode_(b);
@@ -5598,7 +5784,7 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     } else if (ev.type === 'BOOKING_OUT_OF_RANGE') {
       if (!once('PKGOUT_' + sp.sp_id + '_' + ev.blockers.join(',') + '_' + (end ? dateKey_(end) : ''))) return;
       logActivity_(actor, 'BOOKING_OUT_OF_RANGE', 'STUDENT_PACKAGE', sp.sp_id, { bookings: ev.blockers, end: end ? dateKey_(end) : '' });
-      notify_('BOOKING_OUT_OF_RANGE', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
+      notify_('BOOKING_OUT_OF_RANGE', { actor: actor, student_id: sp.student_id, booking_id: ev.blockers, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: 'Gói ' + sp.sp_id + ' của ' + name + ' nay chạy ' + (plan.start ? fmtDate_(plan.start) : '') + ' đến ' + (end ? fmtDate_(end) : '') + ' nhưng buổi ' + ev.blockers.join(', ') + ' đã đặt nằm ngoài khoảng này. Huỷ buổi đó, hoặc cộng ngày ở comp_days_admin.',
         message_en: 'Package ' + sp.sp_id + ' of ' + name + ' now runs ' + (plan.start ? fmtDate_(plan.start) : '') + ' to ' + (end ? fmtDate_(end) : '') + ' but booked lesson(s) ' + ev.blockers.join(', ') + ' fall outside. Cancel them, or add days in comp_days_admin.' });
     } else if (ev.type === 'TRIAL_OVER_LIMIT') {
@@ -5941,8 +6127,15 @@ var CONFIG_GUIDE_ = {
   STUDENT_WEEK_BANNER_FROM: 'Từ lúc này trang học viên hiện khung "Tuần sau đã có giờ trống". Viết THỨ GIỜ, ví dụ SAT 00 là đầu ngày thứ Bảy.',
   PAYROLL_STATUSES: 'Trạng thái buổi được tính lương, cách nhau dấu phẩy. ẢNH HƯỞNG LƯƠNG của mọi tutor. Buổi kỹ thuật tính riêng theo lỗi admin chọn, không ghi ở đây. Muốn trả lương buổi huỷ muộn: thêm CANCELLED_LATE.',
   RESULT_NOTICE_AFTER_HOURS: 'Sau giờ kết thúc buổi học chừng này giờ mà tutor chưa chọn kết quả: báo đỏ trên trang tutor và trang quản trị, gửi email nhắc tutor.',
-  RESULT_EXPIRE_AFTER_HOURS: 'Sau giờ kết thúc buổi học chừng này giờ mà vẫn chưa có kết quả: buổi thành Không hoàn thành, tutor không có lương buổi đó. Admin vẫn đổi lại được.',
-  RESULT_EXPIRE_AFTER_NOTICE_HOURS: 'Thời gian ít nhất từ lúc báo đỏ tới lúc buổi thành Không hoàn thành, để tutor luôn kịp chọn kết quả. Điền số giờ.',
+  RESULT_EXPIRE_AFTER_HOURS: 'Sau giờ kết thúc buổi học chừng này giờ mà vẫn chưa có kết quả: buổi tính là đã học cho học viên (trừ lượt), tutor không có lương buổi đó. Admin vẫn đổi lại được.',
+  RESULT_EXPIRE_AFTER_NOTICE_HOURS: 'Thời gian ít nhất từ lúc báo đỏ tới hạn chốt kết quả, để tutor luôn kịp chọn kết quả. Điền số giờ.',
+  RESULT_LAST_CALL_HOURS: 'Email nhắc tutor lần cuối trước hạn chọn kết quả chừng này giờ. Điền số giờ.',
+  STUDENT_REPORT_HOURS: 'Học viên báo vắng, lỗi kỹ thuật (phía tutor hoặc phía mình), hoặc kháng cáo được trong chừng này giờ sau giờ kết thúc buổi (hoặc sau lúc tutor chọn kết quả, lấy mốc muộn hơn). Điền số giờ.',
+  HISTORY_SHOW_DAYS: 'Lịch sử trên trang học viên, tutor chỉ hiện buổi trong chừng này ngày gần đây. Dữ liệu trong Sheets giữ nguyên. Điền số ngày.',
+  HISTORY_PAGE: 'Lịch sử trên trang học viên mỗi lần tải chừng này buổi, còn nữa thì bấm Xem thêm. Điền số nguyên từ 1.',
+  HISTORY_PAGE_TUTOR: 'Lịch sử trên trang tutor mỗi lần tải chừng này buổi, còn nữa thì bấm Xem thêm. Điền số nguyên từ 1.',
+  HIDE_BOOKINGS_AT: 'Tab BOOKINGS đủ chừng này dòng đang hiện thì job mỗi giờ ẩn bớt dòng đầu (không xoá). 0 = tắt.',
+  HIDE_BOOKINGS_COUNT: 'Mỗi lần ẩn chừng này dòng đầu của BOOKINGS. Dòng còn việc chờ xử lý không bị ẩn. 0 = tắt.',
   REASSIGN_STUCK_HOURS: 'Buổi kẹt ở Chờ đổi tutor quá chừng này giờ thì gửi admin một email Khẩn. -1 = tắt.',
   STUDENT_LINK_MINUTES: 'Link đăng nhập gửi cho học viên dùng được trong bao nhiêu phút.',
   STUDENT_LINK_MAX_USES: 'Link đăng nhập của học viên bấm được mấy lần trong hạn. 0 = không giới hạn.',
@@ -5977,7 +6170,7 @@ var CONFIG_GUIDE_ = {
   MORNING_REMINDER_HOUR: 'Giờ gửi email buổi sáng liệt kê buổi học trong ngày cho từng người. Điền giờ, ví dụ 8. -1 = tắt.',
   DIGEST_HOUR: 'Giờ gửi email tổng hợp buổi tối cho admin. Điền giờ từ 0 đến 23. -1 = tắt.',
   DIGEST_NOON_HOUR: 'Giờ gửi email tổng hợp buổi trưa cho admin. -1 = tắt, khi đó email tối gồm cả ngày.',
-  DIGEST_ROUTINE_EVENTS: 'Loại thông báo coi là việc thường: email tổng hợp chỉ đếm gộp, không liệt kê từng dòng. Điền mã ở cột event của tab NOTIFY_RULES, cách nhau dấu phẩy. Dấu - = không có việc thường. Mức Khẩn và Cần xử lý luôn được liệt kê.',
+  DIGEST_ROUTINE_EVENTS: 'Loại thông báo coi là việc thường: không đưa vào email tổng hợp (vẫn xem được ở tab NOTIFICATIONS). Điền mã ở cột event của tab NOTIFY_RULES, cách nhau dấu phẩy. Dấu - = không có việc thường. Mức Khẩn và Cần xử lý luôn được liệt kê.',
   ADMIN_JOIN_MEET: 'TRUE = thêm admin làm khách của mọi buổi học (không gửi thư mời) để vào được mọi phòng Meet. FALSE = không thêm.',
   CALENDAR_MODE: 'Lúc tạo sự kiện Calendar và link Meet. QUEUE = khoảng 5 phút sau khi đặt, trừ giờ yên tĩnh (nên dùng). NIGHTLY = gom tạo một lần mỗi tối. INLINE = tạo ngay lúc bấm Đặt, chậm khi đông người. Gõ sai: dùng QUEUE.',
   CALENDAR_NIGHTLY_HOUR: 'Chỉ dùng khi CALENDAR_MODE = NIGHTLY: giờ bắt đầu gom tạo sự kiện.',
@@ -6006,7 +6199,7 @@ var CONFIG_GUIDE_ = {
   BACKUP_KEEP: 'Giữ lại bao nhiêu bản sao đêm gần nhất. Bản cũ hơn tự bị bỏ. Không áp dụng cho thư mục Releases.',
   ARCHIVE_ENABLED: 'TRUE = tự chuyển dữ liệu cũ sang file lưu trữ theo năm để file chính luôn nhẹ, không mất dòng nào. FALSE = tắt.',
   ARCHIVE_KEEP_MONTHS: 'Giữ buổi học và giờ rảnh trong file chính bao nhiêu tháng gần nhất, ít nhất 3. Buổi của gói còn chạy luôn được giữ.',
-  LOG_KEEP_DAYS: 'Giữ nhật ký, email đã gửi và thông báo trong file chính bao nhiêu ngày, ít nhất 30. Muốn báo cáo lương tháng cũ còn đủ nhật ký thì không giảm.',
+  LOG_KEEP_DAYS: 'Giữ nhật ký, email đã gửi và thông báo trong file chính bao nhiêu ngày, ít nhất 30. Muốn báo cáo lương tháng cũ còn đủ nhật ký thì không giảm. Số đo METRICS không theo khoá này: tháng trước được chuyển sang file lưu trữ.',
   ARCHIVE_HOUR: 'Giờ chạy lưu trữ mỗi ngày, sau bản sao đêm. -1 = chỉ chạy khi bấm menu.',
   ARCHIVE_MAX_ROWS: 'Số dòng chuyển trong mỗi lô lưu trữ. Thường không cần sửa.',
   ARCHIVE_FOLDER_ID: 'KHÔNG SỬA. Mã thư mục Drive chứa file lưu trữ. Trống = hệ thống tự tạo ở lần lưu trữ đầu tiên.',
@@ -6076,6 +6269,7 @@ var LANGS_ = ['vi', 'en'];
 var CONTENT_PAGES_ = {
   a: 'Chung (mọi trang)', h: 'Trang chủ', l: 'Trang đăng nhập', s: 'Cổng học viên', st: 'Cổng học viên: nhãn trạng thái buổi',
   t: 'Cổng tutor', r: 'Câu báo lỗi (mọi trang)', ad: 'Trang quản trị', comp: 'Email học viên: lý do được bù ngày (chunk 5M)',
+  un: 'Cổng học viên, tutor: mục Thông báo',
   // Chunk 5I: nhóm con của trang quản trị
   'ad.kpi': 'Trang quản trị: ô số liệu', 'ad.task': 'Trang quản trị: việc cần xử lý', 'ad.ch': 'Trang quản trị: lựa chọn xử lý', 'ad.cq': 'Trang quản trị: hậu quả trong hộp xác nhận', 'ad.lv': 'Trang quản trị: mức thông báo', 'ad.ev': 'Trang quản trị: tên sự kiện thông báo',
   'ad.act': 'Trang quản trị: tên hành động trong nhật ký', 'ad.st': 'Trang quản trị: nhãn trạng thái buổi', 'ad.pkg': 'Trang quản trị: trạng thái gói',
@@ -6126,6 +6320,107 @@ var DEFAULT_CONTENT_ = {
   'a.price_contact': ['Liên hệ', 'Contact us', 'Chỗ giá tiền của gói', 'Gói có giá 0 trong tab PACKAGES'],
   'a.moved': ['thaiput đã chuyển sang trang mới, vui lòng dùng link:', 'thaiput has moved to a new page, please use this link:', 'Thanh báo đầu trang và trang báo bảo trì của hệ thống cũ', 'CONFIG MOVED_TO_URL có link (sau menu Chuyển hệ thống, Bước 1, 5L)'],
   'a.pkg_contact_note': ['Đăng ký gói này qua Zalo admin.', 'Arrange this package with admin on Zalo.', 'Dòng dưới gói có giá 0 (không chọn được trên web)', 'Gói có giá 0 trong tab PACKAGES (5K, BL06)'],
+  'a.more': ['Xem thêm', 'Load more', 'Nút dưới danh sách', 'Còn dòng cũ hơn'],
+  'a.confirm': ['Xác nhận', 'Confirm', 'Nút chính của hộp xác nhận, kết quả buổi', 'Trước khi gửi một kết quả hay báo cáo'],
+  'a.back': ['Quay lại', 'Back', 'Nút phụ của hộp xác nhận', 'Cùng lúc với hộp xác nhận'],
+  'a.hi': ['Chào {name}', 'Hello {name}', 'Tiêu đề trang đầu của cổng. {name}: tên người dùng', 'Cổng học viên, tutor'],
+  'a.role_student': ['Học viên', 'Student', 'Dòng dưới tên ở thanh đầu và thẻ hồ sơ', 'Cổng học viên'],
+  'a.role_tutor': ['Tutor', 'Tutor', 'Dòng dưới tên ở thanh đầu và thẻ hồ sơ', 'Cổng tutor'],
+  'a.logout': ['Thoát', 'Log out', 'Nút thoát ở thanh đầu và Tài khoản', 'Cổng học viên, tutor'],
+  'a.language': ['Ngôn ngữ', 'Language', 'Dòng trong danh sách cuối Tài khoản', 'Cổng học viên, tutor'],
+  'a.help': ['Cần hỗ trợ?', 'Need help?', 'Chữ trước liên kết Zalo, website', 'CONFIG có ADMIN_ZALO_URL hoặc SCHOOL_SITE_URL'],
+  'a.notices': ['Thông báo', 'Notifications', 'Tab và tiêu đề mục Thông báo', 'Cổng học viên, tutor'],
+  'a.notices_all': ['Tất cả', 'All', 'Nút lọc thông báo', 'Tab Thông báo'],
+  'a.notices_high': ['Ưu tiên cao', 'High priority', 'Nút lọc thông báo', 'Tab Thông báo'],
+  'a.notices_new': ['Chưa đọc', 'Unread', 'Nút lọc thông báo', 'Tab Thông báo'],
+  'a.notices_read': ['Đánh dấu đã đọc', 'Mark as read', 'Nút trên danh sách thông báo', 'Còn thông báo chưa đọc'],
+  'a.notices_see_all': ['Xem tất cả', 'See all', 'Nút ở khung Thông báo trên trang đầu', 'Có thông báo'],
+  'a.notices_empty': ['Chưa có thông báo nào.', 'No notifications.', 'Dòng thay danh sách', 'Không có thông báo'],
+  'a.prio_high': ['Ưu tiên cao', 'High priority', 'Nhãn mức của thông báo', 'Thông báo cần làm ngay'],
+  'a.prio_normal': ['Bình thường', 'Normal', 'Nhãn mức của thông báo', 'Thông báo thường'],
+  'a.prio_low': ['Thấp', 'Low', 'Nhãn mức của thông báo', 'Thông báo để biết'],
+  'a.yesterday': ['Hôm qua', 'Yesterday', 'Giờ của thông báo', 'Thông báo của hôm qua'],
+  'a.live': ['Đang diễn ra', 'In progress', 'Nhãn ở buổi sắp tới', 'Buổi đã tới giờ'],
+  'a.in_time': ['Hôm nay · còn {time}', 'Today · in {time}', 'Nhãn ở buổi sắp tới. {time}: ví dụ 5 giờ 6 phút', 'Buổi trong hôm nay'],
+  'a.tomorrow': ['Ngày mai', 'Tomorrow', 'Nhãn ở buổi sắp tới', 'Buổi ngày mai'],
+  'a.in_days': ['Còn {n} ngày', 'In {n} days', 'Nhãn ở buổi sắp tới', 'Buổi từ ngày kia'],
+  'a.avatar_change': ['Đổi ảnh', 'Change photo', 'Nút ở thẻ hồ sơ', 'Tab Tài khoản'],
+  'a.avatar_remove': ['Gỡ ảnh', 'Remove photo', 'Nút ở thẻ hồ sơ', 'Đã có ảnh đại diện'],
+  'a.avatar_remove_q': ['Gỡ ảnh đại diện?', 'Remove your photo?', 'Tiêu đề hộp xác nhận', 'Bấm Gỡ ảnh'],
+  'a.avatar_preview': ['Dùng ảnh này làm ảnh đại diện?', 'Use this as your photo?', 'Tiêu đề hộp xem trước ảnh đã cắt vuông', 'Sau khi chọn ảnh'],
+  'a.avatar_saved': ['Đã cập nhật ảnh.', 'Photo updated.', 'Thông báo nhỏ', 'Sau khi đổi hay gỡ ảnh'],
+  'a.avatar_fail': ['Không dùng được ảnh này. Chọn ảnh PNG, JPG hoặc WEBP khác.', 'This image cannot be used. Choose another PNG, JPG or WEBP.', 'Thông báo nhỏ', 'Ảnh sai dạng, hỏng hoặc quá lớn'],
+  'h.step_pkg': ['Chọn gói', 'Choose a package', 'Tiêu đề bước 1 của form đăng ký', 'Luôn hiện'],
+  'h.step_info': ['Thông tin của bạn', 'Your details', 'Tiêu đề bước 2 của form đăng ký', 'Luôn hiện'],
+  'h.step_pay': ['Chuyển khoản', 'Payment', 'Tiêu đề bước 3 của form đăng ký', 'Luôn hiện'],
+  'h.bank_name': ['Ngân hàng', 'Bank', 'Nhãn nhỏ trong khung chuyển khoản', 'CONFIG có BANK_NAME'],
+  'h.bank_account': ['STK', 'Account number', 'Nhãn nhỏ trong khung chuyển khoản', 'CONFIG có BANK_ACCOUNT'],
+  'h.bank_holder': ['Chủ tài khoản', 'Account holder', 'Nhãn nhỏ trong khung chuyển khoản', 'CONFIG có BANK_HOLDER'],
+  'h.copy': ['Chép', 'Copy', 'Nút cạnh số tài khoản', 'Khung chuyển khoản'],
+  'h.copied': ['Đã chép số tài khoản.', 'Account number copied.', 'Thông báo nhỏ', 'Bấm Chép'],
+  's.my_package': ['Gói học của tôi', 'My package', 'Tiêu đề trên thẻ gói ở Tài khoản', 'Có gói'],
+  's.left_unit': ['buổi còn đặt được', 'lessons left to book', 'Chữ dưới số lớn ở thẻ gói và banner điện thoại', 'Gói có số buổi'],
+  's.days_unit': ['ngày còn lại của gói', 'days left in your package', 'Chữ dưới số lớn ở thẻ gói và banner điện thoại', 'Gói theo ngày'],
+  's.left_word': ['Còn', 'Left', 'Chữ nhỏ trên số ngày ở banner điện thoại', 'Gói có số buổi và có hạn'],
+  's.days_n': ['{n} ngày', '{n} days', 'Số ngày còn lại ở banner điện thoại', 'Gói có số buổi và có hạn'],
+  's.days_left': ['Còn {n} ngày', '{n} days left', 'Dòng ở thẻ gói', 'Gói có số buổi và có hạn'],
+  's.book_next': ['Đặt buổi tiếp theo', 'Book your next lesson', 'Nút ở thẻ gói', 'Luôn hiện'],
+  's.learned': ['Đã học {n}', 'Done {n}', 'Chú giải thanh tiến độ gói', 'Gói có số buổi'],
+  's.booked_n': ['Đã đặt {n}', 'Booked {n}', 'Chú giải thanh tiến độ gói', 'Gói có số buổi'],
+  's.free_n': ['Chưa đặt {n}', 'Left {n}', 'Chú giải thanh tiến độ gói', 'Gói có số buổi'],
+  's.history_recent': ['{n} buổi gần nhất', 'Latest {n} lessons', 'Dòng nhỏ cạnh tiêu đề lịch sử (học viên, tutor)', 'Có lịch sử'],
+  's.meet_ready': ['Meet sẵn sàng', 'Meet is ready', 'Dòng ở buổi sắp tới', 'Buổi đã có link Meet'],
+  's.cancel_until': ['Huỷ được trước {deadline}', 'You can cancel before {deadline}', 'Dòng cạnh nút huỷ', 'Còn huỷ được'],
+  's.report_q': ['Có vấn đề? Báo đến {time}', 'Something wrong? Report until {time}', 'Dòng trên hai nút báo', 'Buổi còn báo được'],
+  's.report_tutor': ['Vắng tutor / Lỗi kỹ thuật tutor', 'Tutor absent / tutor technical issue', 'Nút báo ở lịch sử học viên', 'Buổi còn báo được'],
+  's.report_student': ['Vắng học viên / Lỗi kỹ thuật học viên', 'Student absent / student technical issue', 'Nút báo ở lịch sử học viên', 'Buổi còn báo được'],
+  's.report_title': ['Báo “{label}” cho buổi này?', 'Report “{label}” for this lesson?', 'Tiêu đề hộp xác nhận lần hai', 'Bấm một trong hai nút báo'],
+  's.report_tutor_note': ['Bạn cần có bằng chứng cụ thể (ảnh chụp màn hình, tin nhắn). Báo cáo ảnh hưởng đến kết quả ghi nhận buổi học.', 'You need clear evidence (screenshot, messages). The report affects how this lesson is recorded.', 'Ghi chú trong hộp xác nhận', 'Báo lỗi phía tutor'],
+  's.report_student_note': ['Buổi học này bị trừ 1 lượt và không được bù. Sau khi xác nhận, bạn không thể kháng cáo buổi này.', 'This lesson uses 1 session and is not made up. After confirming, you cannot appeal it.', 'Khung đỏ trong hộp xác nhận', 'Báo lỗi phía học viên'],
+  's.appeal': ['Kháng cáo', 'Appeal', 'Nút ở lịch sử học viên', 'Tutor ghi vắng học viên, còn hạn kháng cáo'],
+  's.appeal_q': ['Không đúng? Kháng cáo đến {time}', 'Not right? Appeal until {time}', 'Dòng cạnh nút Kháng cáo', 'Còn hạn kháng cáo'],
+  's.appeal_title': ['Kháng cáo kết quả buổi này?', 'Appeal the result of this lesson?', 'Tiêu đề hộp xác nhận', 'Bấm Kháng cáo'],
+  's.appeal_note': ['Admin sẽ xem xét. Bạn nên chuẩn bị bằng chứng (ảnh chụp màn hình, tin nhắn).', 'The admin will review it. Keep your evidence (screenshot, messages).', 'Ghi chú trong hộp xác nhận', 'Bấm Kháng cáo'],
+  's.report_done': ['Đã ghi báo cáo của bạn.', 'Your report was recorded.', 'Thông báo nhỏ', 'Sau khi báo'],
+  's.disputed_note': ['Admin đang kiểm tra báo cáo của bạn.', 'The admin is checking your report.', 'Dòng ở buổi đang xem xét', 'Buổi đang xem xét'],
+  's.no_deduct': ['Buổi này không bị trừ lượt.', 'This lesson does not use a session.', 'Dòng ở buổi lỗi phía tutor', 'Kết quả vắng tutor hoặc lỗi kỹ thuật tutor'],
+  't.tab_history': ['Lịch sử', 'History', 'Tab lịch sử (máy tính)', 'Cổng tutor từ 900px'],
+  't.hist_title': ['Lịch sử buổi học', 'Lesson history', 'Tiêu đề trang, mục lịch sử tutor', 'Luôn hiện'],
+  't.hist_sub': ['{n} buổi gần nhất · {w} buổi chưa có kết quả', 'Latest {n} lessons · {w} without a result', 'Dòng dưới tiêu đề lịch sử', 'Tab Lịch sử'],
+  't.hist_empty': ['Chưa có buổi nào.', 'No lessons yet.', 'Dòng thay bảng', 'Chưa có lịch sử'],
+  't.col_time': ['Ngày giờ', 'Date and time', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.col_code': ['Mã buổi', 'Lesson ID', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.col_student': ['Học viên', 'Student', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.col_sid': ['Mã học viên', 'Student ID', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.col_result': ['Kết quả', 'Result', 'Cột bảng lịch sử', 'Tab Lịch sử'],
+  't.month': ['Tháng {m}', 'Month {m}', 'Dòng chia tháng trong bảng lịch sử', 'Tab Lịch sử'],
+  't.month_n': ['{n} buổi', '{n} lessons', 'Số buổi của tháng trong bảng lịch sử', 'Tab Lịch sử'],
+  't.choose': ['Chọn kết quả', 'Choose result', 'Nút ở buổi chờ kết quả', 'Còn chọn được'],
+  't.due': ['Hạn {due}', 'Due {due}', 'Nhãn hạn ở buổi chờ kết quả', 'Còn hơn 24 giờ'],
+  't.due_left': ['Còn {time} · hạn {due}', '{time} left · due {due}', 'Nhãn hạn ở buổi chờ kết quả', 'Còn không quá 24 giờ'],
+  't.pick_first': ['Chọn một kết quả trước.', 'Choose a result first.', 'Thông báo nhỏ', 'Bấm Xác nhận khi chưa chọn'],
+  't.res_completed_note': ['Có lương · trừ 1 buổi', 'Paid · uses 1 session', 'Dòng dưới lựa chọn Hoàn thành', 'Chọn kết quả'],
+  't.res_sf_note': ['Có lương · trừ 1 buổi · cần bằng chứng', 'Paid · uses 1 session · evidence needed', 'Dòng dưới lựa chọn lỗi phía học viên', 'Chọn kết quả'],
+  't.res_tf_note': ['Không lương · học viên được bù', 'Not paid · the student gets a make up', 'Dòng dưới lựa chọn lỗi phía tutor', 'Chọn kết quả'],
+  't.sf_confirm_title': ['Xác nhận lỗi phía học viên?', 'Confirm a student side issue?', 'Tiêu đề hộp xác nhận bằng chứng', 'Tutor chọn vắng học viên'],
+  't.sf_evidence': ['Bạn cần có bằng chứng cụ thể (ảnh chụp màn hình, tin nhắn). Học viên có thể kháng cáo.', 'You need clear evidence (screenshot, messages). The student can appeal.', 'Khung đỏ trong hộp xác nhận', 'Tutor chọn vắng học viên'],
+  't.student_says': ['Học viên báo: {label}.', 'The student reported: {label}.', 'Khung ở buổi chờ kết quả', 'Học viên đã báo'],
+  't.student_says_note': ['Nếu kết quả của bạn khác, admin sẽ xem xét buổi này.', 'If your result differs, the admin will review this lesson.', 'Khung ở buổi chờ kết quả', 'Học viên đã báo'],
+  't.level_label': ['Trình độ {level}', 'Level {level}', 'Dòng dưới tên học viên', 'Học viên có trình độ'],
+  't.need_now': ['Cần làm ngay', 'Do this now', 'Chữ nhỏ trên banner tutor', 'Còn buổi chờ xác nhận'],
+  't.banner_wait': ['{n} buổi chờ bạn xác nhận', '{n} lesson(s) waiting for you', 'Tiêu đề banner tutor', 'Còn buổi chờ xác nhận'],
+  't.banner_wait_sub': ['Buổi gấp nhất còn {time}. Quá hạn, buổi không được tính lương.', 'The most urgent one has {time} left. After the deadline it is not paid.', 'Dòng trên banner tutor', 'Còn buổi chờ xác nhận'],
+  't.banner_go': ['Xác nhận ngay', 'Confirm now', 'Nút banner và dải đỏ', 'Còn buổi chờ xác nhận'],
+  't.banner_next_eyebrow': ['Lịch sắp tới', 'Coming up', 'Chữ nhỏ trên banner tutor', 'Không còn buổi chờ'],
+  't.banner_next': ['Bạn có {n} buổi sắp tới', 'You have {n} upcoming lesson(s)', 'Tiêu đề banner tutor', 'Không còn buổi chờ, có buổi sắp tới'],
+  't.banner_next_sub': ['Buổi gần nhất: {when} với {name}. Các buổi đã dạy đều đã xác nhận.', 'Next: {when} with {name}. All taught lessons are confirmed.', 'Dòng trên banner tutor', 'Không còn buổi chờ, có buổi sắp tới'],
+  't.banner_none': ['Chưa có buổi sắp tới', 'No upcoming lessons', 'Tiêu đề banner tutor', 'Không còn buổi chờ, chưa có buổi'],
+  't.banner_none_sub': ['Mở thêm giờ rảnh để học viên đặt lịch. Các buổi đã dạy đều đã xác nhận.', 'Open more hours so students can book. All taught lessons are confirmed.', 'Dòng trên banner tutor', 'Không còn buổi chờ, chưa có buổi'],
+  't.banner_next_sub_open': ['Buổi gần nhất: {when} với {name}.', 'Next: {when} with {name}.', 'Dòng trên banner tutor', 'Có buổi sắp tới, còn buổi đang học hoặc đang chờ trả lời'],
+  't.banner_none_sub_open': ['Mở thêm giờ rảnh để học viên đặt lịch.', 'Open more hours so students can book.', 'Dòng trên banner tutor', 'Chưa có buổi sắp tới, còn buổi đang học hoặc đang chờ trả lời'],
+  't.banner_week': ['Lịch cả tuần', 'Whole week', 'Nút banner, đầu mục Sắp tới', 'Cổng tutor'],
+  't.banner_open': ['Mở giờ rảnh', 'Open hours', 'Nút banner tutor', 'Chưa có buổi sắp tới'],
+  't.copy_short': ['Chép tiếp', 'Copy on', 'Nút ngắn dưới mỗi ngày ở tab Giờ rảnh (tên đầy đủ ở t.copy_day)', 'Tuần còn sửa được'],
   'a.pkg_contact_btn': ['Nhắn Zalo admin', 'Message admin on Zalo', 'Nút ở gói có giá 0', 'Gói có giá 0 và CONFIG ADMIN_ZALO_URL có link'],
   'a.pkg_none': ['Hiện chưa có gói đăng ký trên web. Nhắn Zalo admin để được tư vấn.', 'No package can be booked on the website right now. Message admin on Zalo.', 'Thay danh sách gói khi không còn gói có giá', 'Mọi gói đang bán đều có giá 0'],
   'a.file_label': ['Tải ảnh chụp chuyển khoản', 'Upload payment screenshot', 'Nút chọn ảnh trong form đăng ký và form gia hạn', 'Luôn hiện trong form'],
@@ -6236,7 +6531,7 @@ var DEFAULT_CONTENT_ = {
   's.err_cancel': ['Chưa huỷ được.', 'Could not cancel.', 'Thông báo nhỏ', 'Huỷ không thành công'],
   's.me_title': ['Thông tin của tôi', 'My details', 'Tiêu đề form hồ sơ ở tab Tài khoản', 'Luôn hiện'],
   's.me_name': ['Tên hiển thị', 'Display name', 'Nhãn ô nhập', 'Luôn hiện'], 's.me_phone': ['Số điện thoại (Zalo)', 'Phone (Zalo)', 'Nhãn ô nhập', 'Luôn hiện'], 's.me_level': ['Trình độ', 'Level', 'Nhãn ô chọn', 'Luôn hiện'],
-  's.me_save': ['Lưu thay đổi', 'Save changes', 'Nút cuối form hồ sơ', 'Luôn hiện'], 's.me_saved': ['Đã lưu thông tin', 'Saved', 'Thông báo nhỏ', 'Lưu hồ sơ thành công'], 's.err_save': ['Chưa lưu được.', 'Could not save.', 'Thông báo nhỏ', 'Lưu hồ sơ không thành công'],
+  's.me_save': ['Xác nhận thay đổi', 'Confirm changes', 'Nút cuối form hồ sơ', 'Luôn hiện'], 's.me_saved': ['Đã lưu thông tin', 'Saved', 'Thông báo nhỏ', 'Lưu hồ sơ thành công'], 's.err_save': ['Chưa lưu được.', 'Could not save.', 'Thông báo nhỏ', 'Lưu hồ sơ không thành công'],
   's.renew_title': ['Gia hạn hoặc mua thêm gói', 'Renew or buy another package', 'Tiêu đề form gia hạn', 'Luôn hiện ở tab Tài khoản'],
   's.renew_submit': ['Gửi yêu cầu gia hạn', 'Send renewal request', 'Nút cuối form gia hạn', 'Luôn hiện'],
   's.renew_note': ['Gói mới tự nối tiếp ngay sau gói hiện tại, không mất ngày nào.', 'The new package starts right after your current one, no days lost.', 'Dòng dưới tiêu đề form gia hạn', 'Luôn hiện'],
@@ -6250,8 +6545,14 @@ var DEFAULT_CONTENT_ = {
   'st.awaiting': ['Chờ tutor xác nhận', 'Waiting for tutor', 'Nhãn tròn ở mỗi buổi trong Lịch của tôi', 'Buổi đã diễn ra, tutor chưa chọn kết quả'],
   'st.CONFIRMED': ['Xác nhận', 'Confirmed', 'Nhãn tròn ở mỗi buổi', 'Buổi sắp tới đã đặt'], 'st.PENDING_REASSIGN': ['Chờ xác nhận', 'Pending', 'Nhãn tròn ở mỗi buổi', 'Tutor xin huỷ, admin đang xếp người thay'],
   'st.COMPLETED': ['Hoàn thành', 'Completed', 'Nhãn tròn ở mỗi buổi', 'Buổi đã học'],
-  'st.STUDENT_ABSENT': ['Vắng học viên', 'Student absent', 'Nhãn tròn ở mỗi buổi', 'Tutor báo học viên vắng'], 'st.TECH_ISSUE': ['Vấn đề kỹ thuật', 'Technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo lỗi kỹ thuật'],
-  'st.TUTOR_ABSENT': ['Vắng tutor', 'Tutor absent', 'Nhãn tròn ở mỗi buổi', 'Admin ghi tutor vắng'],
+  'st.STUDENT_ABSENT': ['Vắng học viên / Lỗi kỹ thuật học viên', 'Student absent / student technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo học viên vắng hoặc lỗi kỹ thuật phía học viên'], 'st.TECH_ISSUE': ['Vấn đề kỹ thuật', 'Technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo lỗi kỹ thuật'],
+  'st.TUTOR_ABSENT': ['Vắng tutor / Lỗi kỹ thuật tutor', 'Tutor absent / tutor technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor, học viên hoặc admin ghi lỗi phía tutor'],
+  'st.DISPUTED': ['Đang xem xét', 'Under review', 'Nhãn tròn ở mỗi buổi', 'Học viên và tutor ghi khác nhau, chờ admin quyết định'],
+  'st.AUTO_DONE': ['Hoàn thành', 'Completed', 'Nhãn tròn ở mỗi buổi (trang học viên)', 'Hết hạn tutor chọn kết quả: buổi tính là đã học'],
+  't.st.AUTO_DONE': ['Không tính lương vì không cập nhật kết quả buổi học', 'Not paid: the lesson result was not updated', 'Nhãn tròn ở mỗi buổi (trang tutor)', 'Hết hạn chọn kết quả'],
+  't.st.NOT_COMPLETED': ['Không hoàn thành (không tính lương)', 'Not completed (unpaid)', 'Nhãn tròn ở mỗi buổi (trang tutor)', 'Buổi Không hoàn thành từ bản cũ'],
+  't.st.CANCELLED_STUDENT': ['Huỷ bởi học viên', 'Cancelled by student', 'Nhãn tròn ở mỗi buổi (trang tutor)', 'Học viên huỷ'],
+  't.st.CANCELLED_TUTOR': ['Bạn đã huỷ', 'Cancelled by you', 'Nhãn tròn ở mỗi buổi (trang tutor)', 'Tutor huỷ được duyệt'],
   'st.CANCELLED_STUDENT': ['Huỷ bởi học viên', 'Cancelled by you', 'Nhãn tròn ở mỗi buổi', 'Học viên huỷ'], 'st.CANCELLED_TUTOR': ['Huỷ bởi tutor', 'Cancelled by tutor', 'Nhãn tròn ở mỗi buổi', 'Tutor huỷ được duyệt'],
   'st.CANCELLED_ADMIN': ['Huỷ bởi admin', 'Cancelled by admin', 'Nhãn tròn ở mỗi buổi', 'Admin huỷ'],
   'st.NOT_COMPLETED': ['Trường đang kiểm tra', 'Under review', 'Nhãn tròn ở mỗi buổi (trang học viên)', 'Buổi Không hoàn thành: tutor không chọn kết quả sau RESULT_EXPIRE_AFTER_HOURS giờ. Học viên thấy nhãn trung tính, buổi vẫn tính là đã dùng tới khi trường làm rõ'],
@@ -6277,10 +6578,10 @@ var DEFAULT_CONTENT_ = {
   'comp.reason.TECH_TUTOR': ['sự cố kỹ thuật phía trường', 'a technical issue on our side', 'Biến {{reason}} trong email COMP_EXTENDED', 'Buổi kỹ thuật, lỗi tutor'],
   'comp.reason.TECH_OBJECTIVE': ['sự cố kỹ thuật ngoài ý muốn', 'an unexpected technical issue', 'Biến {{reason}} trong email COMP_EXTENDED', 'Buổi kỹ thuật, lỗi khách quan'],
   // ── Cổng tutor ──
-  't.logout': ['Thoát', 'Log out', 'Nút góc trên bên phải', 'Luôn hiện'], 't.save': ['Lưu', 'Save', 'Nút lưu giờ rảnh', 'Có thay đổi chưa lưu'], 't.saving': ['Đang lưu...', 'Saving...', 'Chữ trên nút trong lúc chờ', 'Sau khi bấm Lưu'],
+  't.logout': ['Thoát', 'Log out', 'Nút góc trên bên phải', 'Luôn hiện'], 't.save': ['Xác nhận', 'Confirm', 'Nút lưu giờ rảnh', 'Có thay đổi chưa lưu'], 't.saving': ['Đang gửi...', 'Sending...', 'Chữ trên nút trong lúc chờ', 'Sau khi bấm Lưu'],
   't.nav_aria': ['Điều hướng', 'Navigation', 'Đọc cho trình đọc màn hình ở thanh tab', 'Luôn có'],
   't.tab_schedule': ['Lịch dạy', 'Schedule', 'Tab thứ nhất', 'Luôn hiện'], 't.tab_avail': ['Giờ rảnh', 'Availability', 'Tab thứ hai', 'Luôn hiện'], 't.tab_confirm': ['Cần xác nhận', 'To confirm', 'Tab thứ ba', 'Luôn hiện'],
-  't.upcoming': ['Buổi dạy sắp tới', 'Upcoming lessons', 'Tiêu đề tab Lịch dạy', 'Luôn hiện'],
+  't.upcoming': ['Sắp tới', 'Upcoming', 'Tiêu đề tab Lịch dạy', 'Luôn hiện'],
   't.open_meet': ['Mở Meet', 'Open Meet', 'Nút xanh ở mỗi buổi', 'Buổi đã có link Meet'],
   't.upcoming_empty': ['Chưa có buổi dạy sắp tới. Mở thêm giờ ở tab Giờ rảnh.', 'No upcoming lessons yet. Open more slots in Availability.', 'Dòng thay danh sách', 'Không có buổi sắp tới'],
   't.help': ['Cần hỗ trợ?', 'Need help?', 'Tiêu đề mục liên hệ', 'Luôn hiện'],
@@ -6291,7 +6592,7 @@ var DEFAULT_CONTENT_ = {
   't.deadline_open': ['. Thêm hoặc bỏ giờ tự do trước hạn chốt.', '. Add or remove slots freely before the deadline.', 'Nối sau dòng hạn chốt', 'Chưa tới hạn chốt'],
   't.legend': ['Rảnh|Có học viên|Chờ duyệt|Đã khoá|Nghỉ', 'Open|Booked|Pending|Blocked|Off', 'Chú thích màu dưới lưới, đúng 5 chữ cách nhau dấu |', 'Luôn hiện'],
   't.copy_day': ['Chép ngày này sang các ngày còn lại trong tuần', 'Copy this day to the rest of the week', 'Nút dưới mỗi ngày', 'Luôn hiện'],
-  't.copied': ['Đã chép. Xem lại rồi bấm Lưu.', 'Copied. Review, then tap Save.', 'Thông báo nhỏ', 'Sau khi chép ngày'],
+  't.copied': ['Đã chép. Xem lại rồi bấm Xác nhận.', 'Copied. Review, then tap Confirm.', 'Thông báo nhỏ', 'Sau khi chép ngày'],
   't.blocked': ['Yêu cầu huỷ đã được duyệt: giờ này bị khoá. Nhắn Zalo admin để mở lại.', 'Cancellation approved: this slot is locked. Message admin on Zalo to reopen.', 'Thông báo nhỏ', 'Chạm vào giờ đã khoá'],
   't.cancel_q': ['Xin huỷ giờ {slot}?', 'Request to cancel {slot}?', 'Tiêu đề hộp hỏi lại', 'Bỏ giờ đã có học viên'],
   't.cancel_note': ['Giờ này đã có học viên. Admin phải duyệt; nếu duyệt, tutor khác sẽ dạy thay. Trong lúc chờ, hãy chuẩn bị dạy như bình thường.', 'A student is booked in this slot. Admin must approve; if approved, another tutor takes the lesson. Until then, please plan to teach it.', 'Dòng trong hộp hỏi lại', 'Bỏ giờ đã có học viên'],
@@ -6301,28 +6602,28 @@ var DEFAULT_CONTENT_ = {
   't.count_open': ['{n} giờ rảnh', '{n} open', 'Nhãn mỗi ngày', 'Ngày có giờ rảnh'], 't.count_off': ['nghỉ', 'off', 'Nhãn mỗi ngày', 'Ngày không mở giờ nào'],
   't.changes': ['{n} thay đổi', '{n} change(s)', 'Thanh dưới cùng tab Giờ rảnh', 'Có thay đổi chưa lưu'],
   't.err_save': ['Chưa lưu được.', 'Could not save.', 'Thông báo nhỏ', 'Lưu không thành công'],
-  't.saved': ['Đã lưu', 'Saved', 'Thông báo nhỏ', 'Lưu thành công'],
+  't.saved': ['Đã xác nhận', 'Confirmed', 'Thông báo nhỏ', 'Lưu thành công'],
   't.saved_open': ['Đã mở {n} giờ', '{n} slot(s) opened', 'Dòng trong hộp kết quả', 'Sau khi lưu'], 't.saved_removed': ['Đã bỏ {n} giờ', '{n} slot(s) removed', 'Dòng trong hộp kết quả', 'Sau khi lưu'],
   't.saved_pending': ['{n} yêu cầu bỏ giờ đã gửi admin duyệt', '{n} removal(s) sent to admin for approval', 'Dòng trong hộp kết quả', 'Sau khi lưu, có giờ đã có học viên'],
   't.saved_bad': ['{n} thay đổi không được nhận (giờ đã qua, quá 4 tuần, hoặc giờ bị khoá)', '{n} change(s) not allowed (time already passed, more than 4 weeks ahead, or slot locked)', 'Dòng trong hộp kết quả', 'Sau khi lưu, có thay đổi bị từ chối'],
   't.saved_locked': ['{n} giờ không mở được vì tuần đã chốt: chỉ admin mở thêm.', '{n} slot(s) not opened because the week is locked: only admin can add them.', 'Dòng trong hộp kết quả', 'Sau khi lưu, có giờ thêm vào tuần đã chốt'],
   't.confirm_title': ['Xác nhận buổi đã dạy', 'Confirm finished lessons', 'Tiêu đề tab Cần xác nhận', 'Luôn hiện'],
-  't.confirm_note': ['Chọn kết quả cho từng buổi, kiểm tra rồi bấm Lưu. Quá {notice} giờ sau giờ học chưa chọn thì buổi bị báo đỏ cho admin; quá {expire} giờ thì thành Không hoàn thành và không tính lương.', 'Choose a result for each lesson, check, then tap Save. If no result {notice} hours after the lesson, admin is alerted in red; after {expire} hours the lesson becomes Not completed and is not paid.', 'Dòng dưới tiêu đề. {notice}, {expire}: CONFIG RESULT_NOTICE_AFTER_HOURS, RESULT_EXPIRE_AFTER_HOURS', 'Luôn hiện'],
-  't.overdue': ['Quá hạn chọn kết quả. Chọn ngay, nếu không lúc {at} buổi sẽ thành Không hoàn thành và không tính lương.', 'Result overdue. Choose now, or at {at} this lesson becomes Not completed and is not paid.', 'Hộp đỏ dưới buổi trong tab Cần xác nhận', 'Quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ học chưa chọn kết quả'],
+  't.confirm_note': ['Chọn kết quả cho từng buổi rồi bấm Xác nhận. Quá {expire} giờ sau giờ học mà chưa chọn thì buổi tính là đã học và không có lương.', 'Choose the result of each lesson, then tap Confirm. After {expire} hours without a result, the lesson counts as taken and is not paid.', 'Dòng dưới tiêu đề. {notice}, {expire}: CONFIG RESULT_NOTICE_AFTER_HOURS, RESULT_EXPIRE_AFTER_HOURS', 'Luôn hiện'],
+  't.overdue': ['Còn {time} để chọn kết quả. Quá hạn, buổi không được tính lương.', 'You have {time} left to choose the result. After the deadline the lesson is not paid.', 'Hộp đỏ dưới buổi trong tab Cần xác nhận', 'Quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ học chưa chọn kết quả'],
   't.overdue_top': ['Bạn có {n} buổi quá hạn chọn kết quả.', 'You have {n} lesson(s) with an overdue result.', 'Hộp đỏ đầu tab Lịch dạy', 'Có buổi quá hạn chọn kết quả'],
   't.overdue_go': ['Chọn kết quả', 'Choose results', 'Nút trong hộp đỏ đầu tab Lịch dạy', 'Cùng hộp đỏ'],
   // 8.1.12 (D20)
   't.todo_top': ['Bạn có {n} buổi đã dạy xong chưa ghi kết quả. Hãy chọn kết quả trong {notice} giờ sau giờ học.', 'Lessons finished without a result: {n}. Please choose the result within {notice} hours after the lesson.', 'Hộp vàng đầu tab Lịch dạy. {n}: số buổi, {notice}: CONFIG RESULT_NOTICE_AFTER_HOURS', 'Có buổi đã xong chưa chọn kết quả, chưa quá hạn'],
   't.pending_cancel_note': ['Bạn đang xin huỷ giờ này nên chưa chọn kết quả được. Chờ admin quyết định.', 'You asked to cancel this slot, so a result cannot be saved yet. Please wait for the admin decision.', 'Hộp vàng dưới buổi trong tab Cần xác nhận', 'Buổi đã bắt đầu còn yêu cầu xin huỷ chưa quyết định'],
   't.not_done_title': ['Không tính lương trong 7 ngày qua', 'Not paid in the last 7 days', 'Tiêu đề khung dưới tab Lịch dạy và Cần xác nhận', 'Có buổi bị đánh dấu Không hoàn thành trong 7 ngày'],
-  't.not_done_note': ['Các buổi này được đánh dấu Không hoàn thành nên không tính lương. Nếu bạn đã dạy, nhắn admin kèm mã buổi để được kiểm lại.', 'These lessons are marked Not completed, so they are not paid. If you did teach, message admin with the lesson code so it can be checked.', 'Dòng dưới tiêu đề khung. Nút Zalo nằm ngay sau', 'Cùng khung'],
+  't.not_done_note': ['Các buổi này không được tính lương vì không cập nhật kết quả. Nếu bạn đã dạy, nhắn admin kèm mã buổi để được kiểm lại.', 'These lessons are not paid because the result was not updated. If you did teach, message admin with the lesson code so it can be checked.', 'Dòng dưới tiêu đề khung. Nút Zalo nằm ngay sau', 'Cùng khung'],
   't.st_not_completed': ['Không hoàn thành (không lương)', 'Not completed (unpaid)', 'Dòng trong bảng số', 'Luôn hiện'],
-  't.save_results': ['Lưu {n} kết quả', 'Save {n} result(s)', 'Nút trên thanh dưới cùng', 'Đã chọn ít nhất 1 kết quả'],
-  't.review_title': ['Kiểm tra trước khi lưu', 'Check before saving', 'Tiêu đề hộp kiểm tra', 'Bấm Lưu kết quả'],
-  't.review_note': ['Kết quả dùng để tính lương. Lưu xong chỉ admin sửa được.', 'Results are used for payroll. After saving, only admin can change them.', 'Dòng trong hộp kiểm tra', 'Bấm Lưu kết quả'],
-  't.btn_save_confirm': ['Lưu', 'Save', 'Nút trong hộp kiểm tra', 'Bấm Lưu kết quả'], 't.btn_back': ['Quay lại', 'Back', 'Nút trong hộp kiểm tra', 'Bấm Lưu kết quả'],
-  't.saved_results': ['Đã lưu {n} kết quả.', 'Saved {n} result(s).', 'Hộp kết quả', 'Lưu thành công'],
-  't.saved_some_bad': ['{n} chưa lưu được:', '{n} not saved:', 'Hộp kết quả', 'Có buổi không lưu được'],
+  't.save_results': ['Xác nhận {n} buổi', 'Confirm {n} lesson(s)', 'Nút trên thanh dưới cùng', 'Đã chọn ít nhất 1 kết quả'],
+  't.review_title': ['Kiểm tra trước khi xác nhận', 'Check before confirming', 'Tiêu đề hộp kiểm tra', 'Bấm Lưu kết quả'],
+  't.review_note': ['Kết quả dùng để tính lương. Xác nhận xong chỉ admin sửa được.', 'Results are used for payroll. After confirming, only the admin can change them.', 'Dòng trong hộp kiểm tra', 'Bấm Lưu kết quả'],
+  't.btn_save_confirm': ['Xác nhận', 'Confirm', 'Nút trong hộp kiểm tra', 'Bấm Lưu kết quả'], 't.btn_back': ['Quay lại', 'Back', 'Nút trong hộp kiểm tra', 'Bấm Lưu kết quả'],
+  't.saved_results': ['Đã xác nhận {n} kết quả.', 'Confirmed {n} result(s).', 'Hộp kết quả', 'Lưu thành công'],
+  't.saved_some_bad': ['{n} chưa gửi được:', '{n} not sent:', 'Hộp kết quả', 'Có buổi không lưu được'],
   't.chosen': ['Đã chọn {n}', '{n} chosen', 'Thanh dưới cùng', 'Đã chọn kết quả'],
   't.meet_pending': ['Link Meet có trong thư mời Google Calendar.', 'Meet link comes with the Google Calendar invite.', 'Dòng nhỏ ở mỗi buổi', 'Buổi chưa có sự kiện Calendar'],
   't.meet_pending_at': ['Link Meet có trong thư mời Google Calendar, khoảng {when}.', 'Meet link comes with the Google Calendar invite, around {when}.', 'Dòng nhỏ ở mỗi buổi', 'Như trên, khi biết giờ dự kiến'],
@@ -6331,7 +6632,7 @@ var DEFAULT_CONTENT_ = {
   't.res_saved': ['Đã lưu: {label}', 'Saved: {label}', 'Dòng nhỏ ở buổi đã lưu', 'Sau khi lưu'],
   't.tab_account': ['Tài khoản', 'Account', 'Tab thứ tư', 'Luôn hiện'],
   't.stats_title': ['Số buổi của tôi', 'My lessons', 'Tiêu đề tab Tài khoản', 'Luôn hiện'],
-  't.stats_note': ['Đếm theo cùng luật tính lương. Buổi bạn chưa chọn kết quả sẽ được báo đỏ; quá hạn mà vẫn chưa chọn thì thành Không hoàn thành, không tính lương.', 'Counted with the same rules as payroll. Lessons without your result are flagged red; if still unconfirmed after the deadline they become Not completed and are not paid.', 'Dòng dưới bảng số', 'Luôn hiện'],
+  't.stats_note': ['Đếm theo cùng luật tính lương. Quá hạn mà chưa chọn kết quả thì buổi không được tính lương vì không cập nhật kết quả.', 'Counted with the same rules as payroll. Without a result by the deadline, the lesson is not paid because the result was not updated.', 'Dòng dưới bảng số', 'Luôn hiện'],
   't.st_completed': ['Hoàn thành', 'Completed', 'Dòng trong bảng số', 'Luôn hiện'], 't.st_absent': ['Học viên vắng', 'Student absent', 'Dòng trong bảng số', 'Luôn hiện'], 't.st_tech_paid': ['Lỗi kỹ thuật (có trả)', 'Technical issue (paid)', 'Dòng trong bảng số', 'Luôn hiện'],
   't.st_tech_unpaid': ['Lỗi kỹ thuật (không trả)', 'Technical issue (not paid)', 'Dòng trong bảng số', 'Luôn hiện'], 't.st_tutor_absent': ['Tutor vắng', 'Tutor absent', 'Dòng trong bảng số', 'Luôn hiện'], 't.st_payable': ['Buổi được trả', 'Paid lessons', 'Dòng tổng trong bảng số', 'Luôn hiện'],
   't.st_waiting': ['Chờ bạn xác nhận', 'Waiting for your result', 'Dòng trong bảng số', 'Luôn hiện'],
@@ -6382,7 +6683,7 @@ var DEFAULT_CONTENT_ = {
   'ad.back': ['Quay lại', 'Back', 'Nút đầu trang con', 'Trang một người, danh sách buổi'],
   'ad.lessons_today': ['Buổi hôm nay ({n})', 'Lessons today ({n})', 'Tiêu đề danh sách buổi hôm nay. {n}: số buổi', 'Bấm ô Buổi hôm nay'],
   'ad.lessons_waiting': ['Chờ tutor xác nhận ({n})', 'Waiting for tutor ({n})', 'Tiêu đề danh sách buổi chờ xác nhận', 'Bấm ô Chờ tutor xác nhận'],
-  'ad.waiting_note': ['Buổi đã diễn ra mà tutor chưa chọn kết quả. Quá {hours} giờ: tô đỏ, nhắc tutor. Quá {expire} giờ: thành Không hoàn thành, không tính lương (sửa được ở cột admin_action: Hoàn thành, Vắng học viên, Vắng tutor).', 'Lessons that took place but the tutor has not chosen a result. After {hours} hours: red, remind the tutor. After {expire} hours: Not completed, unpaid (fix in the admin_action column: Completed, Student absent, Tutor absent).', 'Dòng chú thích dưới tiêu đề. {hours}, {expire}: CONFIG RESULT_NOTICE_AFTER_HOURS, RESULT_EXPIRE_AFTER_HOURS', 'Danh sách Chờ tutor xác nhận'],
+  'ad.waiting_note': ['Buổi đã diễn ra mà tutor chưa chọn kết quả. Quá {hours} giờ: nhắc tutor, ghi số giờ còn lại (đỏ khi sắp hết hạn). Quá {expire} giờ: buổi tính là đã học, tutor không lương, không còn là việc của admin.', 'Lessons that took place but the tutor has not chosen a result. After {hours} hours: remind the tutor and show the hours left (red close to the deadline). After {expire} hours: the lesson counts for the student, the tutor is unpaid and nothing is left for the admin.', 'Dòng chú thích dưới tiêu đề. {hours}, {expire}: CONFIG RESULT_NOTICE_AFTER_HOURS, RESULT_EXPIRE_AFTER_HOURS', 'Danh sách Chờ tutor xác nhận'],
   'ad.reason.STUDENT': ['Học viên huỷ', 'Cancelled by the student', 'Lý do huỷ trong hộp chi tiết buổi (hệ thống tự ghi)', 'Học viên tự huỷ buổi'],
   'ad.reason.TUTOR_NO_SUB': ['Tutor huỷ, admin chọn không dạy thay', 'Tutor cancelled, admin chose no substitute', 'Lý do huỷ trong hộp chi tiết buổi', 'Admin duyệt tutor huỷ và chọn huỷ buổi'],
   'ad.reason.TUTOR_LOCKED': ['Tutor nghỉ (bị khoá), không có tutor thay', 'Tutor left (locked), no substitute available', 'Lý do huỷ trong hộp chi tiết buổi', 'Admin khoá tutor mà buổi không còn ai dạy thay (5L)'],
@@ -6423,17 +6724,17 @@ var DEFAULT_CONTENT_ = {
   'ad.left_of': ['còn {n}/{total}', '{n}/{total} left', 'Số buổi còn của gói', 'Gói tính theo số buổi'],
   'ad.pkg_next': ['Bắt đầu từ buổi đầu tiên đặt bằng gói này, khi gói trước đã hết lượt', 'Starts from the first lesson booked with this package, once the earlier one has no lessons left', 'Dòng nhỏ dưới tên gói ở trang một học viên', 'Gói mua thêm chưa có ngày vì đang chờ gói trước'],
   'ad.slots_title': ['Lịch dạy', 'Teaching slots', 'Tiêu đề mục ở trang một tutor', 'Trang một tutor'],
-  'ad.slots_note': ['Mở hoặc đóng giờ cho tutor, kể cả sau hạn chốt. Chọn các ô rồi bấm Lưu một lần. Giờ có học viên không đóng được ở đây: dùng Đổi tutor hoặc Huỷ buổi.', 'Open or close slots for the tutor, also after the deadline. Pick the cells, then Save once. A slot with a student cannot be closed here: use Change tutor or Cancel lesson.', 'Dòng dưới tiêu đề Lịch dạy', 'Trang một tutor'],
+  'ad.slots_note': ['Mở hoặc đóng giờ cho tutor, kể cả sau hạn chốt. Chọn các ô rồi bấm Xác nhận một lần. Giờ có học viên không đóng được ở đây: dùng Đổi tutor hoặc Huỷ buổi.', 'Open or close slots for the tutor, also after the deadline. Pick the cells, then Confirm once. A slot with a student cannot be closed here: use Change tutor or Cancel lesson.', 'Dòng dưới tiêu đề Lịch dạy', 'Trang một tutor'],
   'ad.slots_legend': ['Trống|Đang mở|Có học viên|Chờ duyệt huỷ|Khoá', 'Off|Open|Booked|Cancel pending|Blocked', 'Chú thích màu lưới Lịch dạy, đúng 5 chữ cách nhau dấu |', 'Trang một tutor'],
   'ad.slots_inactive': ['Tài khoản tutor này không còn hoạt động nên không mở, đóng giờ được.', 'This tutor account is not active, so slots cannot be changed.', 'Hộp báo trên lưới', 'Tutor đã DISABLED'],
   'ad.slots_count': ['{n} giờ', '{n} slot(s)', 'Nhãn mỗi ngày', 'Ngày có giờ'],
   'ad.slots_changes': ['{n} thay đổi', '{n} change(s)', 'Thanh dưới cùng', 'Có thay đổi chưa lưu'],
-  'ad.slots_save': ['Lưu', 'Save', 'Nút ở thanh dưới cùng', 'Có thay đổi chưa lưu'],
-  'ad.slots_confirm': ['Đổi lịch dạy của {name}?', 'Change the teaching slots of {name}?', 'Tiêu đề hộp xác nhận', 'Bấm Lưu'],
+  'ad.slots_save': ['Xác nhận', 'Confirm', 'Nút ở thanh dưới cùng', 'Có thay đổi chưa lưu'],
+  'ad.slots_confirm': ['Đổi lịch dạy của {name}?', 'Change the teaching slots of {name}?', 'Tiêu đề hộp xác nhận', 'Bấm Xác nhận'],
   'ad.slots_open_n': ['Mở {n} giờ', 'Open {n} slot(s)', 'Đầu danh sách trong hộp xác nhận', 'Có giờ sẽ mở'],
   'ad.slots_close_n': ['Đóng {n} giờ', 'Close {n} slot(s)', 'Đầu danh sách trong hộp xác nhận', 'Có giờ sẽ đóng'],
-  'ad.slots_confirm_note': ['Tutor nhận một email liệt kê các thay đổi.', 'The tutor gets one email listing the changes.', 'Dòng cuối hộp xác nhận', 'Bấm Lưu'],
-  'ad.slots_confirm_yes': ['Lưu thay đổi', 'Save changes', 'Nút chính trong hộp xác nhận', 'Bấm Lưu'],
+  'ad.slots_confirm_note': ['Tutor nhận một email liệt kê các thay đổi.', 'The tutor gets one email listing the changes.', 'Dòng cuối hộp xác nhận', 'Bấm Xác nhận'],
+  'ad.slots_confirm_yes': ['Xác nhận', 'Confirm', 'Nút chính trong hộp xác nhận', 'Bấm Xác nhận'],
   'ad.slots_saved': ['Đã lưu {n} thay đổi.', 'Saved {n} change(s).', 'Thông báo nhỏ', 'Sau khi lưu'],
   'ad.slots_failed': ['{n} ô chưa đổi được:', '{n} slot(s) not changed:', 'Hộp đỏ trên lưới', 'Sau khi lưu, có ô bị từ chối'],
   'ad.slots_booked_hint': ['Giờ này có học viên: dùng Đổi tutor hoặc Huỷ buổi ở mục Buổi sắp tới.', 'A student is booked: use Change tutor or Cancel lesson under upcoming lessons.', 'Thông báo nhỏ', 'Chạm ô có học viên'],
@@ -6452,8 +6753,10 @@ var DEFAULT_CONTENT_ = {
   'ad.kicked_n': ['Đã thoát {n} thiết bị', 'Signed out {n} device(s)', 'Thông báo nhỏ', 'Sau khi thoát mọi thiết bị'],
   'ad.st.awaiting': ['Chờ tutor xác nhận', 'Waiting for tutor', 'Nhãn tròn ở mỗi buổi (trang admin)', 'Buổi đã diễn ra, tutor chưa chọn kết quả'],
   'ad.st.CONFIRMED': ['Xác nhận', 'Confirmed', 'Nhãn tròn ở mỗi buổi', 'Buổi đã đặt'], 'ad.st.PENDING_REASSIGN': ['Chờ đổi tutor', 'Pending reassignment', 'Nhãn tròn ở mỗi buổi', 'Tutor xin huỷ, chờ admin xếp người thay'],
-  'ad.st.COMPLETED': ['Hoàn thành', 'Completed', 'Nhãn tròn ở mỗi buổi', 'Buổi đã học'], 'ad.st.STUDENT_ABSENT': ['Vắng học viên', 'Student absent', 'Nhãn tròn ở mỗi buổi', 'Tutor báo học viên vắng'],
-  'ad.st.TECH_ISSUE': ['Vấn đề kỹ thuật', 'Technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo lỗi kỹ thuật'], 'ad.st.TUTOR_ABSENT': ['Vắng tutor', 'Tutor absent', 'Nhãn tròn ở mỗi buổi', 'Admin ghi tutor vắng'],
+  'ad.st.COMPLETED': ['Hoàn thành', 'Completed', 'Nhãn tròn ở mỗi buổi', 'Buổi đã học'], 'ad.st.STUDENT_ABSENT': ['Vắng học viên / Lỗi kỹ thuật học viên', 'Student absent / student technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo học viên vắng hoặc lỗi kỹ thuật phía học viên'],
+  'ad.st.TECH_ISSUE': ['Vấn đề kỹ thuật', 'Technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor báo lỗi kỹ thuật'], 'ad.st.TUTOR_ABSENT': ['Vắng tutor / Lỗi kỹ thuật tutor', 'Tutor absent / tutor technical issue', 'Nhãn tròn ở mỗi buổi', 'Tutor, học viên hoặc admin ghi lỗi phía tutor'],
+  'ad.st.DISPUTED': ['Đang xem xét', 'Under review', 'Nhãn tròn ở mỗi buổi (trang admin)', 'Học viên và tutor ghi khác nhau, chờ admin quyết định'],
+  'ad.st.AUTO_DONE': ['Hoàn thành, không lương: không cập nhật kết quả', 'Completed, unpaid: result not updated', 'Nhãn tròn ở mỗi buổi (trang admin)', 'Hết hạn tutor chọn kết quả'],
   'ad.st.CANCELLED_STUDENT': ['Huỷ bởi học viên', 'Cancelled by student', 'Nhãn tròn ở mỗi buổi', 'Học viên huỷ'], 'ad.st.CANCELLED_TUTOR': ['Huỷ bởi tutor', 'Cancelled by tutor', 'Nhãn tròn ở mỗi buổi', 'Tutor huỷ được duyệt'],
   'ad.st.CANCELLED_ADMIN': ['Huỷ bởi admin', 'Cancelled by admin', 'Nhãn tròn ở mỗi buổi', 'Admin huỷ'],
   'ad.st.NOT_COMPLETED': ['Không hoàn thành', 'Not completed', 'Nhãn tròn ở mỗi buổi', 'Tutor không chọn kết quả quá RESULT_EXPIRE_AFTER_HOURS giờ: không lương'],
@@ -6506,17 +6809,19 @@ var DEFAULT_CONTENT_ = {
   'ad.task.TECH': ['Buổi kỹ thuật chưa chọn lỗi', 'Technical issue without a fault', 'Tiêu đề thẻ việc', 'Buổi Vấn đề kỹ thuật chưa chọn lỗi'],
   'ad.task.WAITING': ['Buổi xong chưa có kết quả', 'Finished lesson without a result', 'Tiêu đề thẻ việc', 'Tutor chưa chọn kết quả'],
   'ad.task.NOT_COMPLETED': ['Buổi Không hoàn thành', 'Not completed lesson', 'Tiêu đề thẻ việc', 'Buổi Không hoàn thành chưa xử lý'],
+  'ad.task.DISPUTE': ['Buổi đang xem xét', 'Lesson under review', 'Tiêu đề thẻ việc', 'Học viên và tutor ghi khác nhau, lương tạm giữ'],
   'ad.do.REGISTRATION': ['Duyệt trong Sheets', 'Approve in Sheets', 'Nút chính trên thẻ việc', 'Thẻ đăng ký'],
   'ad.do.TUTOR_CANCEL': ['Quyết định', 'Decide', 'Nút chính trên thẻ việc và trong thông báo xin huỷ', 'Yêu cầu xin huỷ'],
   'ad.do.STUCK': ['Đổi tutor', 'Change tutor', 'Nút chính trên thẻ việc', 'Buổi chưa có tutor'],
   'ad.do.TECH': ['Chọn lỗi', 'Choose fault', 'Nút chính trên thẻ việc', 'Buổi kỹ thuật'],
   'ad.do.WAITING': ['Chọn kết quả', 'Set result', 'Nút chính trên thẻ việc và dòng buổi hôm nay', 'Buổi chưa có kết quả'],
   'ad.do.NOT_COMPLETED': ['Xử lý', 'Resolve', 'Nút chính trên thẻ việc', 'Buổi Không hoàn thành'],
+  'ad.do.DISPUTE': ['Quyết định', 'Decide', 'Nút chính trên thẻ việc', 'Buổi đang xem xét'],
   'ad.urg.overdue': ['Quá hạn', 'Overdue', 'Nhãn độ gấp trên thẻ việc', 'Đã quá hạn chót'],
   'ad.urg.today': ['Trong 24 giờ', 'Within 24 h', 'Nhãn độ gấp trên thẻ việc', 'Hạn chót trong 24 giờ tới'],
   'ad.due.auto_reject': ['Tự từ chối lúc {t}', 'Auto rejected at {t}', 'Dòng hạn chót trên thẻ việc', 'Yêu cầu xin huỷ'],
   'ad.due.lesson': ['Giờ học {t}', 'Lesson at {t}', 'Dòng hạn chót trên thẻ việc', 'Buổi chưa có tutor'],
-  'ad.due.result': ['Thành Không hoàn thành lúc {t}', 'Becomes Not completed at {t}', 'Dòng hạn chót trên thẻ việc', 'Buổi chưa có kết quả'],
+  'ad.due.result': ['Hạn tutor chọn kết quả: {t}', 'Tutor result deadline: {t}', 'Dòng hạn chót trên thẻ việc', 'Buổi chưa có kết quả'],
   'ad.due.tech': ['Chốt tạm lỗi tutor lúc {t}', 'Defaults to tutor fault at {t}', 'Dòng hạn chót trên thẻ việc', 'Buổi kỹ thuật'],
   'ad.since': ['Chờ từ {t}', 'Waiting since {t}', 'Dòng dưới thẻ việc', 'Đăng ký, buổi chưa có kết quả'],
   'ad.details_short': ['Chi tiết', 'Details', 'Nút trên thẻ việc', 'Thẻ việc về một buổi'],
@@ -6563,9 +6868,9 @@ var DEFAULT_CONTENT_ = {
   'ad.confirm_change_yes': ['Đổi kết quả', 'Change the result', 'Nút ở hộp xác nhận lần hai', 'Đổi kết quả của buổi đã có kết quả'],
   'ad.confirm_again_yes': ['Ghi đè, tutor mất lương buổi này', 'Overwrite, the tutor loses this pay', 'Nút trong hộp xác nhận lần hai', 'Ghi Vắng tutor đè lên kết quả'],
   'ad.ch.COMPLETE': ['Hoàn thành', 'Completed', 'Lựa chọn xử lý', 'Buổi đã bắt đầu, chưa có kết quả'],
-  'ad.ch.ABSENT_STUDENT': ['Vắng học viên', 'Student absent', 'Lựa chọn xử lý', 'Buổi đã bắt đầu, chưa có kết quả'],
-  'ad.ch.TECH': ['Vấn đề kỹ thuật', 'Technical issue', 'Lựa chọn xử lý', 'Buổi đã bắt đầu, chưa có kết quả'],
-  'ad.ch.ABSENT_TUTOR': ['Vắng tutor', 'Tutor absent', 'Lựa chọn xử lý', 'Buổi đã bắt đầu'],
+  'ad.ch.ABSENT_STUDENT': ['Vắng học viên / Lỗi kỹ thuật học viên', 'Student absent / student technical issue', 'Lựa chọn xử lý', 'Buổi đã bắt đầu, chưa có kết quả'],
+  'ad.ch.TECH': ['Vấn đề kỹ thuật (chưa rõ lỗi, quyết sau)', 'Technical issue (fault to be decided)', 'Lựa chọn xử lý', 'Buổi đã bắt đầu, chưa có kết quả'],
+  'ad.ch.ABSENT_TUTOR': ['Vắng tutor / Lỗi kỹ thuật tutor', 'Tutor absent / tutor technical issue', 'Lựa chọn xử lý', 'Buổi đã bắt đầu'],
   'ad.ch.REASSIGN': ['Đổi tutor', 'Change tutor', 'Lựa chọn xử lý', 'Buổi chưa bắt đầu'],
   'ad.ch.MARK_DONE': ['Đã xử lý (giữ nguyên)', 'Handled (keep as is)', 'Lựa chọn xử lý', 'Buổi đã có kết quả cần admin xem'],
   'ad.ch.FAULT_TUTOR': ['Lỗi tutor (không tính lương)', 'Tutor fault (unpaid)', 'Lựa chọn xử lý', 'Buổi kỹ thuật'],
@@ -6602,6 +6907,53 @@ var DEFAULT_CONTENT_ = {
   'ad.cq.reject': ['Tutor vẫn dạy như cũ, giờ mở lại bình thường. Lương và lượt không đổi.', 'The tutor still teaches and the slot reopens. Pay and counts do not change.', 'Hộp xác nhận', 'Từ chối yêu cầu xin huỷ'],
   'ad.cq.tech_next': ['Sau đó cần chọn lỗi (tutor, học viên, khách quan). Chưa chọn thì tạm tính lỗi tutor.', 'You then need to choose the fault (tutor, student, objective). Until then it counts as tutor fault.', 'Hộp xác nhận', 'Chọn Vấn đề kỹ thuật'],
   'ad.cq.mark_done': ['Chỉ đánh dấu đã xem: trạng thái, lương và lượt không đổi.', 'Only marks it as seen: status, pay and counts do not change.', 'Hộp xác nhận', 'Đã xử lý (giữ nguyên)'],
+  'ad.cq.dispute_keep': ['Giữ nguyên trạng thái và lượt, hết tạm giữ lương buổi này.', 'Keeps the status and the lesson count, and releases the pay held for this lesson.', 'Hộp xác nhận', 'Đã xử lý (giữ nguyên) ở buổi đang xem xét'],
+  'ad.open_sheet': ['Mở Google Sheet', 'Open Google Sheet', 'Cuối thanh trái (máy tính)', 'Luôn hiện'],
+  'ad.role_admin': ['Quản trị', 'Admin', 'Dòng dưới tên ở góc trên', 'Màn hình máy tính'],
+  'ad.hero_eyebrow': ['Việc đang chờ', 'Waiting for you', 'Khung lớn đầu Tổng quan', 'Luôn hiện'],
+  'ad.hero_title': ['{n} việc cần bạn xử lý', '{n} task(s) need you', 'Khung lớn đầu Tổng quan', 'Còn việc'],
+  'ad.hero_none': ['Không còn việc nào chờ bạn', 'Nothing is waiting for you', 'Khung lớn đầu Tổng quan', 'Hết việc'],
+  'ad.hero_first': ['Xử lý việc đầu tiên', 'Handle the first one', 'Nút trong khung lớn', 'Còn việc'],
+  'ad.hero_regs': ['Mở tab đăng ký', 'Open sign-up tab', 'Ô đăng ký chờ duyệt', 'Luôn hiện'],
+  'ad.hero_cancels': ['Mở tab giờ dạy', 'Open slots tab', 'Ô tutor xin huỷ', 'Luôn hiện'],
+  'ad.kpi.done': ['Hoàn thành tháng {m}', 'Completed in month {m}', 'Ô số liệu', 'Luôn hiện'],
+  'ad.dispute_item': ['Hai bên báo khác nhau', 'The two sides disagree', 'Tiêu đề thẻ việc', 'Buổi đang xem xét'],
+  'ad.see_all': ['Xem tất cả', 'See all', 'Nút ở khối Buổi hôm nay', 'Hôm nay có buổi'],
+  'ad.with_tutor': ['với {name}', 'with {name}', 'Dòng dưới tên học viên ở buổi hôm nay', 'Hôm nay có buổi'],
+  'ad.m_pay': ['Lương tạm tính · {n} buổi tính lương', 'Estimated pay · {n} payable lesson(s)', 'Khối số liệu tháng', 'Luôn hiện'],
+  'ad.said_title': ['Hai bên đã ghi', 'What each side recorded', 'Hộp chi tiết và hộp xử lý buổi', 'Học viên có báo buổi đó'],
+  'ad.said_student': ['Học viên: {x}', 'Student: {x}', 'Hộp chi tiết và hộp xử lý buổi', 'Học viên có báo'],
+  'ad.said_tutor': ['Tutor: {x}', 'Tutor: {x}', 'Hộp chi tiết và hộp xử lý buổi', 'Học viên có báo'],
+  'ad.said.TUTOR_FAULT': ['Vắng tutor / Lỗi kỹ thuật tutor', 'Tutor absent / tutor technical issue', 'Câu học viên hoặc tutor đã ghi', 'Ghi lỗi phía tutor'],
+  'ad.said.STUDENT_FAULT': ['Vắng học viên / Lỗi kỹ thuật học viên', 'Student absent / student technical issue', 'Câu học viên hoặc tutor đã ghi', 'Ghi lỗi phía học viên'],
+  'ad.said.APPEAL': ['Kháng cáo: không phải lỗi học viên', 'Appeal: not the student side', 'Câu học viên đã ghi', 'Học viên kháng cáo'],
+  'ad.said.COMPLETED': ['Hoàn thành', 'Completed', 'Câu tutor đã ghi', 'Tutor chọn Hoàn thành'],
+  'ad.said.none': ['chưa trả lời', 'no answer yet', 'Câu của tutor', 'Tutor chưa chọn'],
+  'ad.people_sub': ['{n} người, xếp theo tên', '{n} people, sorted by name', 'Dòng dưới tiêu đề Tutor, Học viên', 'Đã tải danh sách'],
+  'ad.people_badge': ['số vàng ở góc ô là buổi chờ xác nhận', 'the yellow number is lessons awaiting a result', 'Dòng dưới tiêu đề Tutor', 'Đã tải danh sách'],
+  'ad.f_waiting': ['Chờ xác nhận', 'Awaiting result', 'Nút lọc danh sách tutor', 'Luôn hiện'],
+  'ad.f_low': ['Sắp hết gói', 'Package ending', 'Nút lọc và nhãn ô học viên', 'Gói sắp hết'],
+  'ad.aria_state': ['Lọc theo trạng thái', 'Filter by status', 'Trình đọc màn hình', 'Danh sách người'],
+  'ad.jump_aria': ['Nhảy tới nhóm tên', 'Jump to a name group', 'Trình đọc màn hình', 'Có từ 2 nhóm chữ cái'],
+  'ad.range_n': ['{n} người', '{n} people', 'Đầu mỗi nhóm chữ cái', 'Danh sách người'],
+  'ad.tile_up': ['{n} buổi sắp tới', '{n} upcoming', 'Ô một tutor', 'Có buổi sắp tới'],
+  'ad.tile_none': ['Chưa có buổi', 'No lessons yet', 'Ô một tutor', 'Không có buổi sắp tới'],
+  'ad.tile_left': ['Còn {n} buổi', '{n} left', 'Ô một học viên', 'Gói đang dùng'],
+  'ad.tile_sessions': ['{n} buổi', '{n} lessons', 'Ô một học viên', 'Gói chưa bắt đầu hoặc chờ'],
+  'ad.tile_used_up': ['Hết buổi', 'No lessons left', 'Ô một học viên', 'Gói hết hạn hoặc hết lượt'],
+  'ad.export_title': ['Dữ liệu thô theo tháng', 'Raw monthly data', 'Tab Báo cáo', 'Luôn hiện'],
+  'ad.export_note': ['Xuất ra một file Sheets riêng, không định dạng màu, để chép sang bảng khác.', 'Writes a separate spreadsheet without colours, ready to copy elsewhere.', 'Tab Báo cáo', 'Luôn hiện'],
+  'ad.export_btn': ['Xuất dữ liệu tháng {m}', 'Export data of {m}', 'Nút ở tab Báo cáo', 'Luôn hiện'],
+  'ad.export_busy': ['Đang xuất...', 'Exporting...', 'Chữ trên nút xuất', 'Đang xuất'],
+  'ad.export_done': ['Đã xuất: {name}.', 'Exported: {name}.', 'Tab Báo cáo', 'Xuất xong'],
+  'ad.export_open': ['Mở file đã xuất', 'Open the file', 'Liên kết sau khi xuất', 'Xuất xong'],
+  'ad.tab_feed_short': ['Thông báo', 'Alerts', 'Nhãn tab Thông báo trên điện thoại', 'Màn hình dưới 600px'],
+  'ad.tab_log_short': ['Nhật ký', 'Log', 'Nhãn tab Nhật ký trên điện thoại', 'Màn hình dưới 600px'],
+  'ad.kpi.other': ['Buổi cần xử lý khác', 'Other lessons to handle', 'Ô thứ tư trong khung lớn', 'Có buổi kẹt, buổi kỹ thuật hoặc Không hoàn thành cũ'],
+  'ad.hero_other': ['Xem trong danh sách', 'See in the list', 'Ô thứ tư trong khung lớn', 'Có buổi cần xử lý khác'],
+  'ad.slots_more': ['Hiện mọi ngày, mọi giờ', 'Show all days and hours', 'Nút trên lưới Lịch dạy (máy tính)', 'Lưới đang thu gọn'],
+  'ad.slots_less': ['Thu gọn lưới', 'Show fewer', 'Nút trên lưới Lịch dạy (máy tính)', 'Lưới đang hiện đủ'],
+  'ad.st.hours_left': ['Còn {n} giờ', '{n} hours left', 'Nhãn ở buổi chờ tutor chọn kết quả', 'Quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ học, còn trong hạn'],
   'ad.cq.mail.none': ['Không gửi email cho học viên hay tutor.', 'No email to the student or the tutor.', 'Hộp xác nhận', 'Lựa chọn không gửi email'],
   'ad.cq.mail.comp': ['Học viên nhận email nếu gói được cộng ngày bù. Tutor không nhận email.', 'The student gets an email if days are added. The tutor gets no email.', 'Hộp xác nhận', 'Kết quả được bù'],
   'ad.cq.mail.comp_back': ['Học viên nhận email báo hạn gói mới. Tutor không nhận email.', 'The student gets an email with the new package end date. The tutor gets no email.', 'Hộp xác nhận', 'Kết quả làm đổi hạn gói'],
@@ -6631,12 +6983,12 @@ var DEFAULT_CONTENT_ = {
   'ad.all_notifs': ['Xem tất cả trong tab Thông báo', 'See all in Notifications', 'Trang một người', 'Luôn hiện'],
   'ad.report_title': ['Bảng lương theo tháng', 'Monthly payroll', 'Tiêu đề tab Báo cáo', 'Luôn hiện'],
   'ad.rp_month': ['Tháng', 'Month', 'Ô chọn tháng', 'Tab Báo cáo'],
-  'ad.rp_open_payroll': ['Mở REPORT_PAYROLL', 'Open REPORT_PAYROLL', 'Nút mở tab Sheets', 'Tab đã có'],
   'ad.rp_open_month': ['Mở REPORT_MONTH', 'Open REPORT_MONTH', 'Nút mở tab Sheets', 'Tab đã có'],
-  'ad.rp_no_sheet': ['Chưa có tab REPORT_PAYROLL: trong Sheets chọn menu thaiput, Báo cáo, rồi tạo báo cáo tháng.', 'No REPORT_PAYROLL tab yet: in Sheets use the thaiput menu, Reports, to create it.', 'Tab Báo cáo', 'Chưa tạo báo cáo'],
+  // chữ đổi; ad.rp_open_payroll đã bỏ
+  'ad.rp_no_sheet': ['Chưa có tab REPORT_MONTH: trong Sheets chạy menu 1, rồi chọn menu thaiput, Báo cáo.', 'No REPORT_MONTH tab yet: in Sheets run menu 1, then use the thaiput menu, Reports.', 'Tab Báo cáo', 'Chưa tạo báo cáo'],
   'ad.rp_sheet_note': ['Trang này tính ngay từ dữ liệu hiện tại. Tab Sheets là bản chụp lúc chọn mục Báo cáo trong menu thaiput, không tự cập nhật: làm payslip thì tạo lại hoặc xem trang này.', 'This page is computed from current data. The Sheets tabs are a snapshot taken when a report menu item was run; they do not update by themselves: rebuild them or use this page before payslips.', 'Tab Báo cáo', 'Luôn hiện'],
   'ad.rp_archived': ['Buổi của tháng này đã chuyển (một phần) sang file lưu trữ: số dưới đây KHÔNG đủ.', 'Lessons of this month were (partly) archived: the figures below are NOT complete.', 'Tab Báo cáo', 'Tháng đã lưu trữ'],
-  'ad.rp_warn': ['Chưa nên chốt lương: {w} buổi chưa có kết quả hoặc chưa có tutor, {u} buổi kỹ thuật chưa chọn lỗi.', 'Do not close payroll yet: {w} lesson(s) without a result or tutor, {u} technical issue(s) without a fault.', 'Tab Báo cáo', 'Còn buổi chưa xong'],
+  'ad.rp_warn': ['Chưa nên chốt lương: {w} buổi chưa có kết quả, chưa có tutor hoặc đang xem xét, {u} buổi kỹ thuật chưa chọn lỗi.', 'Do not close payroll yet: {w} lesson(s) without a result or tutor, or under review, {u} technical issue(s) without a fault.', 'Tab Báo cáo', 'Còn buổi chưa xong'],
   'ad.rp_total_lessons': ['Buổi tính lương', 'Payable lessons', 'Tổng tháng', 'Tab Báo cáo'],
   'ad.rp_total_amount': ['Tổng tiền lương', 'Total pay', 'Tổng tháng', 'Tab Báo cáo'],
   'ad.rp_total_special': ['Buổi đặc biệt', 'Special lessons', 'Tổng tháng', 'Tab Báo cáo'],
@@ -6729,10 +7081,16 @@ var DEFAULT_CONTENT_ = {
   'ad.ev.PACKAGE_PASTE_UNSAFE': ['Dán đè ô gói không tự lành', 'Package paste needs restore', 'Dòng nhỏ dưới thông báo', 'Sự kiện PACKAGE_PASTE_UNSAFE'],
   'ad.ev.BOOKING_OUT_OF_RANGE': ['Buổi nằm ngoài hạn gói', 'Lesson outside package dates', 'Dòng nhỏ dưới thông báo', 'Sự kiện BOOKING_OUT_OF_RANGE'],
   'ad.ev.TRIAL_OVER_LIMIT': ['Gói quá số lượt', 'Package over lesson limit', 'Dòng nhỏ dưới thông báo', 'Sự kiện TRIAL_OVER_LIMIT'],
-  'ad.ev.RESULT_OVERDUE': ['Tutor quá hạn chọn kết quả', 'Tutor result overdue', 'Dòng nhỏ dưới thông báo', 'Sự kiện RESULT_OVERDUE'],
+  'ad.ev.RESULT_OVERDUE': ['Sau 24 giờ tutor chưa chọn kết quả', 'Tutor has not chosen a result after 24 hours', 'Dòng nhỏ dưới thông báo', 'Sự kiện RESULT_OVERDUE'],
   'ad.ev.RELEASE_NOTES': ['Tóm tắt cập nhật phiên bản', 'Update summary', 'Dòng nhỏ dưới thông báo', 'Sự kiện RELEASE_NOTES'],
   'ad.ev.REASSIGN_STUCK': ['Buổi kẹt chờ đổi tutor', 'Lesson stuck waiting for a tutor', 'Dòng nhỏ dưới thông báo', 'Sự kiện REASSIGN_STUCK'],
   'ad.ev.RESULT_NOT_COMPLETED': ['Buổi Không hoàn thành', 'Lesson not completed', 'Dòng nhỏ dưới thông báo', 'Sự kiện RESULT_NOT_COMPLETED'],
+  'ad.ev.RESULT_AUTO_DONE': ['Hết hạn chọn kết quả', 'Result deadline passed', 'Dòng nhỏ dưới thông báo', 'Sự kiện RESULT_AUTO_DONE'],
+  'ad.ev.RESULT_TUTOR_ABSENT': ['Vắng tutor (tutor ghi)', 'Tutor absent (recorded by tutor)', 'Dòng nhỏ dưới thông báo', 'Sự kiện RESULT_TUTOR_ABSENT'],
+  'ad.ev.STUDENT_REPORT': ['Học viên báo buổi học', 'Student lesson report', 'Dòng nhỏ dưới thông báo', 'Sự kiện STUDENT_REPORT'],
+  'ad.ev.STUDENT_APPEAL': ['Học viên kháng cáo', 'Student appeal', 'Dòng nhỏ dưới thông báo', 'Sự kiện STUDENT_APPEAL'],
+  'ad.ev.DISPUTE_OPENED': ['Buổi đang xem xét', 'Lesson under review', 'Dòng nhỏ dưới thông báo', 'Sự kiện DISPUTE_OPENED'],
+  'ad.ev.DISPUTE_CLOSED': ['Đã quyết định buổi đang xem xét', 'Review decided', 'Dòng nhỏ dưới thông báo', 'Sự kiện DISPUTE_CLOSED'],
   'ad.ev.TECH_MIGRATED': ['Chuyển buổi kỹ thuật cũ', 'Old technical lessons moved', 'Dòng nhỏ dưới thông báo', 'Sự kiện TECH_MIGRATED'],
   // Tên hành động trong nhật ký (chữ đậm ở mỗi dòng). Mã gốc là cột action của ACTIVITY_LOG.
   'ad.act.LOGIN': ['Đăng nhập', 'Signed in', 'Chữ đậm ở dòng nhật ký', 'Hành động LOGIN'],
@@ -6785,10 +7143,15 @@ var DEFAULT_CONTENT_ = {
   'ad.act.TECH_FAULT': ['Chọn lỗi buổi kỹ thuật', 'Technical fault chosen', 'Chữ đậm ở dòng nhật ký', 'Hành động TECH_FAULT'],
   'ad.act.COMP_TO_NEXT': ['Bù ngày vào gói sau', 'Make up days moved to next package', 'Chữ đậm ở dòng nhật ký', 'Hành động COMP_TO_NEXT'],
   'ad.act.BOOKING_OUT_OF_RANGE': ['Buổi nằm ngoài hạn gói', 'Lesson outside package dates', 'Chữ đậm ở dòng nhật ký', 'Hành động BOOKING_OUT_OF_RANGE'],
-  'ad.act.RESULT_OVERDUE': ['Báo tutor quá hạn chọn kết quả', 'Result overdue alert', 'Chữ đậm ở dòng nhật ký', 'Hành động RESULT_OVERDUE'],
+  'ad.act.RESULT_OVERDUE': ['Nhắc tutor chưa chọn kết quả sau 24 giờ', 'Reminder: no result from the tutor after 24 hours', 'Chữ đậm ở dòng nhật ký', 'Hành động RESULT_OVERDUE'],
   'ad.act.REASSIGN_STUCK': ['Báo buổi kẹt chờ đổi tutor', 'Stuck reassignment alert', 'Chữ đậm ở dòng nhật ký', 'Hành động REASSIGN_STUCK'],
   'ad.act.ADMIN_MARK_DONE': ['Admin đánh dấu đã xử lý', 'Admin marked as handled', 'Chữ đậm ở dòng nhật ký', 'Hành động ADMIN_MARK_DONE (cột admin_action: Đã xử lý (giữ nguyên))'],
   'ad.act.RESULT_NOT_COMPLETED': ['Buổi thành Không hoàn thành', 'Lesson became Not completed', 'Chữ đậm ở dòng nhật ký', 'Hành động RESULT_NOT_COMPLETED'],
+  'ad.act.RESULT_AUTO_DONE': ['Hết hạn chọn kết quả buổi', 'Result deadline passed', 'Chữ đậm ở dòng nhật ký', 'Hành động RESULT_AUTO_DONE'],
+  'ad.act.STUDENT_REPORT': ['Học viên báo buổi học', 'Student lesson report', 'Chữ đậm ở dòng nhật ký', 'Hành động STUDENT_REPORT'],
+  'ad.act.STUDENT_APPEAL': ['Học viên kháng cáo', 'Student appeal', 'Chữ đậm ở dòng nhật ký', 'Hành động STUDENT_APPEAL'],
+  'ad.act.DISPUTE_OPENED': ['Buổi chuyển sang đang xem xét', 'Lesson put under review', 'Chữ đậm ở dòng nhật ký', 'Hành động DISPUTE_OPENED'],
+  'ad.act.DISPUTE_CLOSED': ['Admin quyết định buổi đang xem xét', 'Admin decided a review', 'Chữ đậm ở dòng nhật ký', 'Hành động DISPUTE_CLOSED'],
   'ad.act.ADMIN_RESULT': ['Admin chọn kết quả buổi', 'Admin set lesson result', 'Chữ đậm ở dòng nhật ký', 'Hành động ADMIN_RESULT'],
   'ad.act.COMP_DRY_RUN': ['Xem trước luật bù buổi', 'Make up rules preview', 'Chữ đậm ở dòng nhật ký', 'Hành động COMP_DRY_RUN'],
   'ad.act.TUTOR_DISABLED': ['Khoá tutor', 'Tutor locked', 'Chữ đậm ở dòng nhật ký', 'Hành động TUTOR_DISABLED (menu Khoá tutor, 5L)'],
@@ -6843,6 +7206,36 @@ var DEFAULT_CONTENT_ = {
   'ad.act.JOB_SLOW': ['Job chạy chậm', 'Slow job', 'Chữ đậm ở dòng nhật ký', 'Hành động JOB_SLOW (job chạy quá 20 giây)'],
   'ad.act.LOADTEST_SEED': ['Thử tải: tạo dữ liệu giả', 'Load test data created', 'Chữ đậm ở dòng nhật ký', 'Hành động LOADTEST_SEED (chỉ STAGING)'],
   'ad.act.LOADTEST_ON': ['Thử tải: bật cổng', 'Load test gate on', 'Chữ đậm ở dòng nhật ký', 'Hành động LOADTEST_ON (chỉ STAGING)'],
+  'un.BOOKED': ['Đã đặt {count} buổi, buổi đầu {date} {slot} với {name}.', '{count} lesson(s) booked, the first on {date} {slot} with {name}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện BOOKED'],
+  'un.STUDENT_CANCELLED': ['Học viên đã huỷ buổi {date} {slot} ({name}).', 'The student cancelled the lesson on {date} {slot} ({name}).', 'Mục Thông báo của học viên, tutor', 'Sự kiện STUDENT_CANCELLED'],
+  'un.ADMIN_CANCELLED': ['Buổi {date} {slot} với {name} đã bị admin huỷ.', 'The lesson on {date} {slot} with {name} was cancelled by the admin.', 'Mục Thông báo của học viên, tutor', 'Sự kiện ADMIN_CANCELLED'],
+  'un.TUTOR_CANCELLED': ['Buổi {date} {slot} với {name} đã bị huỷ vì tutor không dạy được.', 'The lesson on {date} {slot} with {name} was cancelled because the tutor cannot teach.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCELLED'],
+  'un.REASSIGNED': ['Buổi {date} {slot} đã đổi tutor, nay là buổi với {name}.', 'The tutor of the lesson on {date} {slot} changed. It is now with {name}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện REASSIGNED'],
+  'un.RESULT_COMPLETED': ['Buổi {date} {slot} với {name}: Hoàn thành.', 'Lesson on {date} {slot} with {name}: completed.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_COMPLETED'],
+  'un.RESULT_STUDENT_ABSENT': ['Buổi {date} {slot} với {name}: vắng học viên hoặc lỗi kỹ thuật học viên.', 'Lesson on {date} {slot} with {name}: student absent or student technical issue.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_STUDENT_ABSENT'],
+  'un.RESULT_TUTOR_ABSENT': ['Buổi {date} {slot} với {name}: vắng tutor hoặc lỗi kỹ thuật tutor.', 'Lesson on {date} {slot} with {name}: tutor absent or tutor technical issue.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_TUTOR_ABSENT'],
+  'un.RESULT_TECH_ISSUE': ['Buổi {date} {slot} với {name}: có vấn đề kỹ thuật.', 'Lesson on {date} {slot} with {name}: technical issue.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_TECH_ISSUE'],
+  'un.TUTOR_ABSENT': ['Buổi {date} {slot} với {name}: vắng tutor hoặc lỗi kỹ thuật tutor.', 'Lesson on {date} {slot} with {name}: tutor absent or tutor technical issue.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_ABSENT'],
+  'un.ADMIN_RESULT': ['Admin đã ghi kết quả buổi {date} {slot} với {name}. Xem ở lịch sử.', 'The admin set the result of the lesson on {date} {slot} with {name}. See your history.', 'Mục Thông báo của học viên, tutor', 'Sự kiện ADMIN_RESULT'],
+  'un.TECH_FAULT_SET': ['Admin đã cập nhật buổi có vấn đề kỹ thuật {date} {slot} với {name}.', 'The admin updated the technical issue lesson on {date} {slot} with {name}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TECH_FAULT_SET'],
+  'un.DISPUTED': ['Buổi {date} {slot} với {name} đang được xem xét.', 'The lesson on {date} {slot} with {name} is under review.', 'Mục Thông báo của học viên, tutor', 'Sự kiện DISPUTED'],
+  'un.STUDENT_REPORT': ['Đã ghi báo cáo của học viên cho buổi {date} {slot} với {name}.', 'The student report for the lesson on {date} {slot} with {name} was recorded.', 'Mục Thông báo của học viên, tutor', 'Sự kiện STUDENT_REPORT'],
+  'un.STUDENT_APPEAL': ['Đã ghi kháng cáo của học viên cho buổi {date} {slot} với {name}.', 'The student appeal for the lesson on {date} {slot} with {name} was recorded.', 'Mục Thông báo của học viên, tutor', 'Sự kiện STUDENT_APPEAL'],
+  'un.DISPUTE_OPENED': ['Buổi {date} {slot} với {name} đã được chuyển cho admin xem xét.', 'The lesson on {date} {slot} with {name} was sent to the admin for review.', 'Mục Thông báo của học viên, tutor', 'Sự kiện DISPUTE_OPENED'],
+  'un.DISPUTE_CLOSED': ['Admin đã xem xét xong buổi {date} {slot} với {name}. Xem kết quả ở lịch sử.', 'The admin finished reviewing the lesson on {date} {slot} with {name}. See the result in your history.', 'Mục Thông báo của học viên, tutor', 'Sự kiện DISPUTE_CLOSED'],
+  'un.RESULT_OVERDUE': ['Cần xác nhận kết quả buổi {date} {slot} với {name}.', 'Please confirm the result of the lesson on {date} {slot} with {name}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_OVERDUE'],
+  'un.RESULT_AUTO_DONE': ['Buổi {date} {slot} với {name}: Không tính lương vì không cập nhật kết quả buổi học.', 'Lesson on {date} {slot} with {name}: not paid because the lesson result was not updated.', 'Mục Thông báo của học viên, tutor', 'Sự kiện RESULT_AUTO_DONE'],
+  'un.REG_APPROVED': ['Đăng ký đã được duyệt: {package}.', 'Your registration for {package} was approved.', 'Mục Thông báo của học viên, tutor', 'Sự kiện REG_APPROVED'],
+  'un.PACKAGE_STATUS': ['Cập nhật gói học: {package}.', 'Your package {package} was updated.', 'Mục Thông báo của học viên, tutor', 'Sự kiện PACKAGE_STATUS'],
+  'un.COMP_EXTENDED': ['{package}: được cộng thêm ngày bù.', 'Days were added to your package {package}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện COMP_EXTENDED'],
+  'un.COMP_RETRACTED': ['{package}: ngày bù đã được điều chỉnh.', 'The added days of your package {package} were adjusted.', 'Mục Thông báo của học viên, tutor', 'Sự kiện COMP_RETRACTED'],
+  'un.STUDENT_SUSPENSION': ['Trạng thái tạm khoá tài khoản vừa thay đổi.', 'Your account suspension status changed.', 'Mục Thông báo của học viên, tutor', 'Sự kiện STUDENT_SUSPENSION'],
+  'un.TUTOR_CANCEL_REQUEST': ['Đã gửi yêu cầu huỷ giờ {date} {slot}, chờ admin duyệt.', 'Your request to cancel {date} {slot} was sent and awaits the admin.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCEL_REQUEST'],
+  'un.TUTOR_CANCEL_DECIDED': ['Admin đã quyết định yêu cầu huỷ giờ {date} {slot}.', 'The admin decided on your cancel request for {date} {slot}.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCEL_DECIDED'],
+  'un.TUTOR_CANCEL_AUTO_REJECTED': ['Yêu cầu huỷ giờ {date} {slot} chưa được duyệt kịp nên bị từ chối: bạn vẫn dạy.', 'Your cancel request for {date} {slot} was not approved in time, so it was rejected: you still teach.', 'Mục Thông báo của học viên, tutor', 'Sự kiện TUTOR_CANCEL_AUTO_REJECTED'],
+  'un.SLOTS_ADMIN': ['Admin đã mở hoặc đóng giờ dạy của bạn. Xem lại lịch.', 'The admin opened or closed some of your teaching hours. Please check your schedule.', 'Mục Thông báo của học viên, tutor', 'Sự kiện SLOTS_ADMIN'],
+  'ad.act.USERS_DELETED': ['Admin xoá users', 'Users deleted by admin', 'Chữ đậm ở dòng nhật ký', 'Hành động USERS_DELETED'],
+  'ad.act.MONTH_EXPORTED': ['Xuất dữ liệu thô tháng', 'Monthly raw data exported', 'Chữ đậm ở dòng nhật ký', 'Hành động MONTH_EXPORTED'],
 };
 
 // ── Câu báo lỗi từ máy chủ: r.MÃ, cột vi và en. Tiếng Việt lấy từ REASON_TEXT_VI (Config.gs) trừ khi có REASON_VI_OVERRIDE_. ──
@@ -6893,7 +7286,10 @@ var REASON_TEXT_EN_ = {
   CANCEL_UNDECIDED: 'Your cancel request for this slot is still waiting for admin. Confirm the result after admin decides.',
   SLOT_HAS_STUDENT: 'A student is booked in this slot, so it cannot be closed here. Use Change tutor or Cancel lesson.',
   SLOT_CANCEL_PENDING: 'The tutor has a pending cancel request for this slot. Approve or reject that request first.',
-  TUTOR_INACTIVE: 'This tutor account is not active.'
+  TUTOR_INACTIVE: 'This tutor account is not active.',
+  NEED_CONFIRM: 'Please confirm once more: choose this only if you have clear evidence.',
+  RESULT_CLOSED: 'The time to set the result of this lesson has passed.',
+  REPORT_CLOSED: 'The time to report this lesson has passed.'
 };
 var REASON_VI_OVERRIDE_ = {
   GLOGIN_INVALID: 'Không xác minh được đăng nhập Google. Bấm lại nút đăng nhập Google.',
@@ -6919,7 +7315,8 @@ var REASON_WHEN_ = {
   SLOT_STARTED: 'Admin đổi tutor cho buổi đã qua giờ bắt đầu',
   LINK_COOLDOWN: 'Xin link lần hai trong LOGIN_LINK_COOLDOWN_MINUTES phút (email có hay không có tài khoản đều thấy câu này). {sent}, {next}: giờ',
   TUTOR_WEEK_LOCKED: 'Tutor thêm giờ của tuần đã qua hạn chốt TUTOR_DEADLINE_AT', CANCEL_UNDECIDED: 'Tutor chọn kết quả khi yêu cầu huỷ giờ đó còn chờ duyệt',
-  SLOT_HAS_STUDENT: 'Admin đóng giờ đang có học viên', SLOT_CANCEL_PENDING: 'Admin mở hoặc đóng giờ đang có yêu cầu huỷ chờ duyệt', TUTOR_INACTIVE: 'Admin mở, đóng giờ của tutor đã DISABLED'
+  SLOT_HAS_STUDENT: 'Admin đóng giờ đang có học viên', SLOT_CANCEL_PENDING: 'Admin mở hoặc đóng giờ đang có yêu cầu huỷ chờ duyệt', TUTOR_INACTIVE: 'Admin mở, đóng giờ của tutor đã DISABLED',
+  NEED_CONFIRM: 'Tutor chọn lỗi phía học viên, hoặc học viên báo, mà chưa xác nhận lần hai', RESULT_CLOSED: 'Tutor chọn kết quả sau hạn', REPORT_CLOSED: 'Học viên báo sau hạn STUDENT_REPORT_HOURS'
 };
 
 /**
@@ -7156,6 +7553,9 @@ function ensureRows_(sheet, tableName, lastNeeded) {
   var add = Math.max(DB_GROW_ROWS_, lastNeeded - max);
   sheet.insertRowsAfter(max, add);
   applyDropdowns_(sheet, tableName, max + 1, add);
+  // Cột chữ của hàng vừa thêm cũng định dạng chữ ngay (như menu 1), để chạy lại menu 1 không đổi gì (CONTENT vượt 1.000 hàng từ 8.2.0).
+  var head = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+  SCHEMA[tableName].text && SCHEMA[tableName].text.forEach(function (c) { var i = head.indexOf(c); if (i !== -1) sheet.getRange(max + 1, i + 1, add, 1).setNumberFormat('@'); });
   // Chunk 5N: luật tô màu có vùng cố định (hàng 2 tới hết tab lúc đặt): nới vùng để phủ cả hàng vừa thêm (giữ luật admin tự thêm).
   // Lỗi tô màu không được làm hỏng lượt ghi dữ liệu (luật 39): chỉ ghi log.
   try { extendHighlightRanges_(sheet, max, max + add); } catch (e) { Logger.log('Nới vùng tô màu ' + tableName + ' lỗi: ' + e.message); }
@@ -7396,10 +7796,11 @@ function purgeRows_(name, keepFn, opts) {
   schema.cols.forEach(function (c) { colIdx[c] = header.indexOf(c); if (colIdx[c] !== -1) knownCol[colIdx[c]] = true; });
   schema.cols.forEach(function (c) { if (colIdx[c] !== -1 && (schema.text || []).indexOf(c) === -1 && (schema.formulas || []).indexOf(c) === -1) plainCol[colIdx[c]] = true; });
   var keepRows = [], keepVals = [], removed = 0, rowMap = {};
+  var movedFrom = 0;   // hàng đầu tiên sẽ đổi nội dung
   for (var i = 0; i < raw.length; i++) {
     var line = raw[i], empty = true;
     for (var q = 0; q < line.length; q++) { if (line[q] !== '' && line[q] !== null && line[q] !== false) { empty = false; break; } }
-    if (empty) continue;   // hàng trống giữa tab: bỏ luôn (gọn tab), không tính là dòng bị bỏ
+    if (empty) { movedFrom = movedFrom || i + 2; continue; }   // hàng trống giữa tab: bỏ luôn (gọn tab), không tính là dòng bị bỏ
     var obj = { _row: i + 2 };
     schema.cols.forEach(function (c) { obj[c] = colIdx[c] === -1 ? '' : normalizeCell_(schema, c, line[colIdx[c]]); });
     // getValues trả kết quả hiển thị của công thức (ví dụ HYPERLINK cột contact_link): ghi lại công thức gốc, không ghi chữ.
@@ -7411,7 +7812,9 @@ function purgeRows_(name, keepFn, opts) {
       else if (plainCol[j] || !knownCol[j]) out[j] = safeCellText_(line[j]);
     }
     if (keepFn(obj)) { rowMap[i + 2] = keepRows.length + 2; keepRows.push(out); keepVals.push(line); }
-    else { removed++; if (opts && opts.removed) opts.removed.push(obj); }
+    else { removed++; if (opts && opts.removed) opts.removed.push(obj);
+      movedFrom = movedFrom || i + 2;
+    }
   }
   if (!removed) return 0;   // không bỏ dòng nào (hàng trống giữa tab để nguyên)
   if (name === 'BOOKINGS' || name === 'AVAILABILITY') markSlotsDirty_();
@@ -7419,6 +7822,8 @@ function purgeRows_(name, keepFn, opts) {
   var props = props_(), key = 'PURGE_OPEN_' + name, k = keepRows.length;
   props.setProperty(key, JSON.stringify({ keep: k, last: last, width: width,
     all: purgeHash_(raw), kept: purgeHash_(keepVals), tail: purgeHash_(raw.slice(k)) }));
+  // 8.2.0: hàng ẩn đứng yên theo vị trí, nội dung thì dời lên: hiện lại phần sắp dời (lượt ẩn kế tiếp ẩn lại đúng dòng cũ).
+  try { rowsShowFrom_(name, sh, movedFrom); } catch (he) { Logger.log('Hiện lại hàng ẩn ' + name + ' lỗi: ' + he.message); }
   if (k) sh.getRange(2, 1, k, width).setValues(keepRows);
   if (last > k + 1) purgeClearTail_(sh, schema, header, k + 2, last - k - 1, width);
   props.deleteProperty(key);
@@ -7644,9 +8049,10 @@ function withLock_(fn, waitMs) {
  * Hai lượt mỗi ngày: trưa (DIGEST_NOON_HOUR) và tối (DIGEST_HOUR), -1 = tắt lượt đó. Khoảng của mỗi lượt cắt ĐÚNG ở giờ cấu hình,
  * không theo lúc job chạy: trưa = sau 21:00 hôm trước đến 12:00, tối = sau 12:00 đến 21:00; sự kiện sau mốc thuộc lượt kế. Mỗi mốc
  * tối đa MỘT email, gồm:
- *   1. Việc cần xử lý (adminPendingTasks_), kèm chỗ bấm và cách xử lý (luôn đủ);
- *   2. Số liệu, sự kiện QUAN TRỌNG (mọi mức Khẩn, Cần xử lý và mọi loại không nằm trong DIGEST_ROUTINE_EVENTS), dòng gộp từ ACTIVITY_LOG;
- *   3. Việc thường gộp MỘT dòng đếm kèm link. Chỉ có việc thường thì không gửi.
+ *   1. Việc cần xử lý (adminPendingTasks_);
+ *   2. Sự kiện QUAN TRỌNG (mọi mức Khẩn, Cần xử lý và mọi loại không nằm trong DIGEST_ROUTINE_EVENTS), cảnh báo thư bị bỏ, sửa tay tiền lương.
+ * Mỗi sự kiện MỘT dòng: <việc> • <thứ ngày giờ> · <tutor> · <học viên> — <mã BK có link>; không có BK thì mã khác. Việc thường không vào thư.
+ * Chỉ tiếng Việt (D14), một nút mở trang quản trị.
  * Cột digest_at đánh dấu dòng đã vào email (kể cả dòng chỉ được đếm), chỉ ghi SAU khi thư gửi được: gửi hỏng thì giờ sau gửi lại.
  * Đánh dấu theo dòng nên dòng ghi muộn sau lúc gửi vẫn vào lượt kế, đổi giờ hay tắt một lượt không tạo khoảng hở hay chồng.
  * Script Property DIGEST_FLOOR (ghi một lần): không gửi sự kiện cũ hơn email tổng hợp trước hoặc 24 giờ trước lần chạy đầu.
@@ -7668,9 +8074,10 @@ var DIGEST_IMPORTANT_EVENTS_ = ['SYSTEM_ERROR', 'CALENDAR_FAILED', 'DATA_INVARIA
   'COMP_RETRACT_BLOCKED', 'TRIAL_LEFT_UNUSED', 'COMP_QUEUE_CONFLICT', 'PACKAGE_EDIT_DENIED', 'PACKAGE_HEALED', 'PACKAGE_ROW_MISSING', 'PACKAGE_PASTE_UNSAFE',
   'BOOKING_OUT_OF_RANGE', 'TRIAL_OVER_LIMIT', 'RESULT_OVERDUE', 'RESULT_NOT_COMPLETED', 'REASSIGN_STUCK', 'TUTOR_CANCELLED', 'TUTOR_CANCEL_DECIDED',
   'ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT_SET', 'SLOTS_ADMIN', 'REG_APPROVED', 'REG_REJECTED', 'COMP_RETRACTED', 'STUDENT_SUSPENSION', 'USER_ACCOUNT',
-  'MAINTENANCE_CHANGED', 'TECH_MIGRATED'];
+  'MAINTENANCE_CHANGED', 'TECH_MIGRATED',
+  'RESULT_AUTO_DONE', 'RESULT_TUTOR_ABSENT', 'STUDENT_REPORT', 'STUDENT_APPEAL', 'DISPUTE_OPENED', 'DISPUTE_CLOSED'];
 /** D16: sửa tay những cột này (hoặc bất kỳ ô nào của PAYMENTS, khoá CONFIG về tiền) là quan trọng. */
-var DIGEST_MONEY_COLS_ = ['status', 'tech_fault', 'payroll_override', 'tutor_id', 'date', 'slot', 'result_at', 'result_by', 'tech_decided_at', 'rate_vnd', 'price_vnd',
+var DIGEST_MONEY_COLS_ = ['status', 'tech_fault', 'payroll_override', 'tutor_id', 'date', 'slot', 'result_at', 'result_by', 'tech_decided_at', 'dispute', 'rate_vnd', 'price_vnd',
   'amount_vnd', 'comp_days', 'comp_days_admin', 'comp_gap', 'end_date', 'sessions_total', 'days', 'sessions', 'sp_id', 'student_id', 'package_code', 'type'];
 /** Khoá CONFIG đổi lương, ngày bù, hạn gói, tiền hay người được sửa các thứ đó. */
 var DIGEST_MONEY_CONFIG_ = ['PAYROLL_STATUSES', 'RESULT_NOTICE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_NOTICE_HOURS', 'TECH_DECIDE_HOURS',
@@ -7682,42 +8089,43 @@ var DIGEST_PKG_MARKS_ = ['expiry_notice_at', 'low_notice_at'];
 var DIGEST_UNREAD_DETAIL_DAYS_ = 7;
 
 var DIGEST_SLOTS_ = {
-  AM: { done: 'DIGESTNOON', vi: 'trưa', en: 'noon' },
-  PM: { done: 'DIGEST', vi: 'tối', en: 'evening' }   // khoá DONE_DIGEST_<ngày> giữ như bản cũ: nâng cấp sau 21:00 không gửi lại trong ngày
+  AM: { done: 'DIGESTNOON', vi: 'trưa', title: 'Trưa' },
+  PM: { done: 'DIGEST', vi: 'tối', title: 'Tối' }   // khoá DONE_DIGEST_<ngày> giữ như bản cũ: nâng cấp sau 21:00 không gửi lại trong ngày
 };
 
-/** Nhóm sự kiện trong email: [tiêu đề vi, tiêu đề en, mã sự kiện]. Mã không có trong danh sách vào nhóm "Khác". */
+/** Nhóm sự kiện trong email: [tiêu đề, mã sự kiện]. Mã không có trong danh sách vào nhóm "Khác". */
 var DIGEST_GROUPS_ = [
-  ['Lỗi hệ thống và dữ liệu', 'System and data', ['SYSTEM_ERROR', 'CALENDAR_FAILED', 'DATA_INVARIANT', 'CALENDAR_LATE', 'CALENDAR_BATCH_FAILED', 'CALENDAR_NIGHTLY', 'CALENDAR_NIGHTLY_PROBLEM',
+  ['Lỗi hệ thống và dữ liệu', ['SYSTEM_ERROR', 'CALENDAR_FAILED', 'DATA_INVARIANT', 'CALENDAR_LATE', 'CALENDAR_BATCH_FAILED', 'CALENDAR_NIGHTLY', 'CALENDAR_NIGHTLY_PROBLEM',
     'SHEET_REMOVED', 'PURGE_CHECK', 'ARCHIVE_FAILED', 'MAIL_FAILED', 'PACKAGE_PASTE_UNSAFE', 'PACKAGE_ROW_MISSING', 'PACKAGE_EDIT_DENIED', 'PACKAGE_HEALED', 'TECH_MIGRATED', 'RELEASE_NOTES', 'MAINTENANCE_CHANGED']],
-  ['Buổi học: đặt, huỷ, đổi tutor', 'Bookings', ['BOOKED', 'STUDENT_CANCELLED', 'ADMIN_CANCELLED', 'TUTOR_CANCELLED', 'REASSIGNED', 'REASSIGN_STUCK']],
-  ['Kết quả buổi học', 'Lesson results', ['RESULT_COMPLETED', 'RESULT_STUDENT_ABSENT', 'RESULT_TECH_ISSUE', 'RESULT_OVERDUE', 'RESULT_NOT_COMPLETED', 'AUTO_COMPLETED', 'ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT_SET']],
-  ['Tutor: lịch dạy và xin huỷ', 'Tutors', ['TUTOR_CANCEL_REQUEST', 'TUTOR_CANCEL_DECIDED', 'TUTOR_CANCEL_AUTO_REJECTED', 'TUTOR_NO_AVAILABILITY', 'SLOTS_ADMIN', 'USER_ACCOUNT']],
-  ['Đăng ký và thanh toán', 'Registrations and payments', ['NEW_REGISTRATION', 'REG_APPROVED', 'REG_REJECTED']],
-  ['Gói học và bù ngày', 'Packages and compensation', ['PACKAGE_STATUS', 'STUDENT_SUSPENSION', 'COMP_EXTENDED', 'COMP_RETRACTED', 'COMP_ON_EXPIRED', 'COMP_RETRACT_BLOCKED', 'COMP_QUEUE_CONFLICT',
+  ['Buổi học: đặt, huỷ, đổi tutor', ['BOOKED', 'STUDENT_CANCELLED', 'ADMIN_CANCELLED', 'TUTOR_CANCELLED', 'REASSIGNED', 'REASSIGN_STUCK']],
+  ['Kết quả buổi học', ['RESULT_COMPLETED', 'RESULT_STUDENT_ABSENT', 'RESULT_TECH_ISSUE', 'RESULT_OVERDUE', 'RESULT_NOT_COMPLETED', 'AUTO_COMPLETED', 'ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT_SET',
+    'RESULT_AUTO_DONE', 'RESULT_TUTOR_ABSENT', 'STUDENT_REPORT', 'STUDENT_APPEAL', 'DISPUTE_OPENED', 'DISPUTE_CLOSED']],
+  ['Tutor: lịch dạy và xin huỷ', ['TUTOR_CANCEL_REQUEST', 'TUTOR_CANCEL_DECIDED', 'TUTOR_CANCEL_AUTO_REJECTED', 'TUTOR_NO_AVAILABILITY', 'SLOTS_ADMIN', 'USER_ACCOUNT']],
+  ['Đăng ký và thanh toán', ['NEW_REGISTRATION', 'REG_APPROVED', 'REG_REJECTED']],
+  ['Gói học và bù ngày', ['PACKAGE_STATUS', 'STUDENT_SUSPENSION', 'COMP_EXTENDED', 'COMP_RETRACTED', 'COMP_ON_EXPIRED', 'COMP_RETRACT_BLOCKED', 'COMP_QUEUE_CONFLICT',
     'TRIAL_LEFT_UNUSED', 'TRIAL_OVER_LIMIT', 'BOOKING_OUT_OF_RANGE']],
-  ['Khác', 'Other', []]
+  ['Khác', []]
 ];
 
 /** Thông báo cùng chuyện với một việc trong danh sách việc chờ: không liệt kê lần hai ở phần "chưa đọc". */
-var DIGEST_TASK_EVENTS_ = { NEW_REGISTRATION: true, TUTOR_CANCEL_REQUEST: true, RESULT_OVERDUE: true, RESULT_TECH_ISSUE: true, REASSIGN_STUCK: true, RESULT_NOT_COMPLETED: true };
+var DIGEST_TASK_EVENTS_ = { NEW_REGISTRATION: true, TUTOR_CANCEL_REQUEST: true, RESULT_OVERDUE: true, RESULT_TECH_ISSUE: true, REASSIGN_STUCK: true, RESULT_NOT_COMPLETED: true, DISPUTE_OPENED: true, STUDENT_APPEAL: true };
 
 /** Tab để xử lý từng loại việc (link khi danh sách việc phải rút gọn). */
-var DIGEST_TASK_TABS_ = { STUCK: 'BOOKINGS', TUTOR_CANCEL: 'AVAILABILITY', REGISTRATION: 'REGISTRATIONS', TECH: 'BOOKINGS', WAITING: 'BOOKINGS', NOT_COMPLETED: 'BOOKINGS' };
+var DIGEST_TASK_TABS_ = { STUCK: 'BOOKINGS', TUTOR_CANCEL: 'AVAILABILITY', REGISTRATION: 'REGISTRATIONS', TECH: 'BOOKINGS', NOT_COMPLETED: 'BOOKINGS', DISPUTE: 'BOOKINGS' };
 
 /** Loại "việc" chỉ là thông báo chưa đọc: một mình không đủ để gửi email (D9). Mọi loại khác là việc chờ thật. */
 var DIGEST_UNREAD_KINDS_ = { CRITICAL: true, WARNING: true };
 
-/** Loại việc chờ: [tiêu đề, cách xử lý]. Thứ tự là thứ tự trong email. */
+/** Loại việc chờ: tên hiện ở đầu dòng. Thứ tự là thứ tự trong email. */
 var DIGEST_TASKS_ = {
-  CRITICAL: ['Thông báo Khẩn chưa đọc', 'Mở đúng dòng để xử lý; xong thì bấm "Đã đọc" ở tab Thông báo của trang quản trị (hoặc tick cột read).'],
-  STUCK: ['Buổi kẹt ở Chờ đổi tutor (chưa có ai dạy)', 'BOOKINGS, cột admin_action: Đổi tutor hoặc Huỷ bởi admin; đã qua giờ học thì Vắng tutor.'],
-  TUTOR_CANCEL: ['Tutor xin huỷ, chờ quyết định', 'Trang quản trị hoặc AVAILABILITY, cột admin_decision, trước giờ học (quá hạn hệ thống tự từ chối).'],
-  REGISTRATION: ['Đăng ký chờ duyệt', 'Kiểm tiền đã vào tài khoản, rồi REGISTRATIONS, cột admin_action: Duyệt hoặc Từ chối.'],
-  TECH: ['Buổi kỹ thuật chưa xác định lỗi (đang tạm tính lỗi tutor: không lương)', 'BOOKINGS, cột admin_action: chọn một trong ba lựa chọn lỗi (hoặc trên trang quản trị).'],
-  WAITING: ['Buổi đã xong, tutor chưa chọn kết quả', 'Nhắc tutor; hoặc chọn kết quả thay ở BOOKINGS, cột admin_action (hoặc trang quản trị).'],
-  NOT_COMPLETED: ['Buổi Không hoàn thành chưa xử lý (không tính lương)', 'BOOKINGS, cột admin_action: chọn kết quả đúng, Vắng tutor, hoặc Đã xử lý (giữ nguyên).'],
-  WARNING: ['Thông báo Cần xử lý chưa đọc', 'Xem từng dòng; xong thì bấm "Đã đọc" ở trang quản trị (hoặc tick cột read).']
+  CRITICAL: 'Thông báo Khẩn chưa đọc',
+  STUCK: 'Buổi kẹt ở Chờ đổi tutor (chưa có ai dạy)',
+  DISPUTE: 'Buổi đang xem xét, tạm giữ lương',
+  TUTOR_CANCEL: 'Tutor xin huỷ, chờ quyết định',
+  REGISTRATION: 'Đăng ký chờ duyệt',
+  TECH: 'Buổi kỹ thuật chưa xác định lỗi (đang tạm tính lỗi tutor: không lương)',
+  NOT_COMPLETED: 'Buổi Không hoàn thành chưa xử lý (không tính lương)',
+  WARNING: 'Thông báo Cần xử lý chưa đọc'
 };
 
 /** Hàm thuần: lượt tổng hợp đến hạn lúc giờ hour. noon, evening < 0 = tắt. Trả { key: 'AM'|'PM', last, hour: giờ mốc, prevHour, prevDay (0 hoặc -1) } hoặc null. */
@@ -7779,24 +8187,31 @@ function digestFloor_(now) {
  *   NOTIFIED: có thông báo ở NOTIFICATIONS, email liệt kê từ đó; COUNTED: không có thông báo, email gộp một dòng từ nhật ký;
  *   SKIPPED: cố ý không đưa vào email, kèm lý do (liệt kê lại ở HUONG_DAN_VAN_HANH.md Phần O).
  */
-var DIGEST_LOG_NOTIFIED_ = ['ADMIN_ADDED', 'ADMIN_RESULT', 'AVAIL_ADMIN_CLOSE', 'AVAIL_ADMIN_OPEN', 'AVAIL_CANCEL_APPROVED', 'AVAIL_CANCEL_REJECTED', 'AVAIL_CANCEL_REQUEST', 'BOOKED',
+var DIGEST_LOG_NOTIFIED_ = ['ADMIN_ADDED', 'ADMIN_RESULT', 'DISPUTE_CLOSED', 'DISPUTE_OPENED', 'RESULT_AUTO_DONE', 'STUDENT_APPEAL', 'STUDENT_REPORT', 'AVAIL_ADMIN_CLOSE', 'AVAIL_ADMIN_OPEN', 'AVAIL_CANCEL_APPROVED', 'AVAIL_CANCEL_REJECTED', 'AVAIL_CANCEL_REQUEST', 'BOOKED',
   'BOOKING_OUT_OF_RANGE', 'CANCELLED', 'COMP_EXTENDED', 'COMP_ON_EXPIRED', 'COMP_RETRACTED', 'COMP_RETRACT_BLOCKED', 'COMP_TO_NEXT', 'MAIL_FAILED', 'MAINTENANCE_CLOSED', 'MAINTENANCE_OFF',
   'MAINTENANCE_READONLY', 'PACKAGE_ACTIVE', 'PACKAGE_ADMIN_EDIT', 'PACKAGE_EDIT_DENIED', 'PACKAGE_EXPIRED', 'PACKAGE_INACTIVE', 'PACKAGE_QUEUED', 'PACKAGE_START_LOCKED', 'REASSIGNED',
-  'REASSIGN_STUCK', 'REG_APPROVED', 'REG_CREATED', 'REG_REJECTED', 'RELEASE', 'RESULT_NOT_COMPLETED', 'RESULT_OVERDUE', 'SESSION_RESULT', 'STUDENT_SUSPENDED', 'STUDENT_UNSUSPENDED',
+  'REASSIGN_STUCK', 'REG_APPROVED', 'REG_CREATED', 'REG_REJECTED', 'RELEASE', 'RESULT_OVERDUE', 'SESSION_RESULT', 'STUDENT_SUSPENDED', 'STUDENT_UNSUSPENDED',
   'TECH_FAULT', 'TUTOR_ABSENT', 'TUTOR_ADDED', 'TUTOR_DISABLED', 'TUTOR_ENABLED', 'USER_CREATED'];
 
-/** true: một mình đủ để gửi email; false: chỉ đi kèm email đã có lý do gửi (D10 và việc kỹ thuật). */
+/** 8.2.0: hai hành động duy nhất email đọc thẳng từ nhật ký (digestActivity_), kèm phần được đưa vào. Mọi hành động khác ở SKIPPED. */
 var DIGEST_LOG_COUNTED_ = {
-  MAIL_SKIPPED_LOW_QUOTA: true, PACKAGE_ADDED: true, PACKAGE_REMOVED: true, MARKETING_SENT: true, ADMIN_MARK_DONE: true, DATA_RESET: true, DATA_RESET_STARTED: true,
-  AVAIL_OPEN: false, AVAIL_CLOSE: false, SHEET_EDIT: false, SHEET_CHANGE: false, ARCHIVED: false, ARCHIVE_FILE_CREATED: false, ARCHIVE_FOLDER_CREATED: false, ARCHIVE_RECOVER: false,
-  BANK_QR_REFRESH: false, BOOKING_MOVED_PKG: false, CALENDAR_ADMIN_GUEST_FAILED: false, CALENDAR_CREATE_FAILED: false, CALENDAR_PATCH_FAILED: false, CALENDAR_REMOVE_FAILED: false,
-  COMP_NO_DAYS: false, CONTENT_REFRESHED: false, ENV_PRODUCTION: false, EVENTS_DETACHED: false, EVENTS_RECREATED: false, FORBIDDEN_CANCEL_ATTEMPT: false, FORBIDDEN_RESULT_ATTEMPT: false,
-  FORBIDDEN_ROLE: false, GOOGLE_LOGIN_DENIED: false, GOOGLE_LOGIN_SECRET_CREATED: false, LOADTEST_OFF: false, LOADTEST_ON: false, LOADTEST_SEED: false, MAIL_FALLBACK: false,
-  MAIL_TEMPLATE_OFF: false, PACKAGE_MIGRATED: false, PROFILE_UPDATED: false, PURGE_RECOVERED: false, RELEASE_BACKUP: false, SETUP_RUN: false, SIM_NOW: false, SYSTEM_IMPORTED: false,
-  SYSTEM_MOVE_PREPARED: false, TEMPLATE_DEDUPE: false, TRIGGERS_CREATED: false, TRIGGERS_STOPPED: false, TUTOR_DEADLINE_MOVED: false
+  MAIL_SKIPPED_LOW_QUOTA: 'thư bị bỏ vì gần hết hạn mức gửi', SHEET_EDIT: 'ô sửa tay ảnh hưởng tiền, lương'
 };
 
 var DIGEST_LOG_SKIPPED_ = {
+  PACKAGE_ADDED: 'thêm gói bán', PACKAGE_REMOVED: 'bỏ gói bán', MARKETING_SENT: 'gửi email marketing', ADMIN_MARK_DONE: 'admin đánh dấu giữ nguyên',
+  DATA_RESET: 'xoá dữ liệu test (menu đã báo kết quả)', DATA_RESET_STARTED: 'bắt đầu xoá dữ liệu test', USERS_DELETED: 'admin xoá users (menu đã báo kết quả)',
+  MONTH_EXPORTED: 'xuất dữ liệu tháng', AVAIL_OPEN: 'tutor mở giờ', AVAIL_CLOSE: 'tutor đóng giờ', SHEET_CHANGE: 'đổi cấu trúc tab (tab hệ thống bị xoá thì có thông báo riêng)',
+  ARCHIVED: 'lưu trữ', ARCHIVE_FILE_CREATED: 'tạo file lưu trữ', ARCHIVE_FOLDER_CREATED: 'tạo thư mục lưu trữ', ARCHIVE_RECOVER: 'làm nốt lô lưu trữ dở',
+  BANK_QR_REFRESH: 'làm mới ảnh QR', BOOKING_MOVED_PKG: 'chuyển buổi sang gói khác sau một việc đã liệt kê', CALENDAR_ADMIN_GUEST_FAILED: 'lỗi thêm khách Meet',
+  CALENDAR_CREATE_FAILED: 'lỗi lịch (có thông báo riêng)', CALENDAR_PATCH_FAILED: 'lỗi lịch (hàng đợi làm lại)', CALENDAR_REMOVE_FAILED: 'lỗi lịch (hàng đợi làm lại)',
+  COMP_NO_DAYS: 'buổi bù không cộng thêm ngày', CONTENT_REFRESHED: 'làm mới chữ web', ENV_PRODUCTION: 'chuyển môi trường', EVENTS_DETACHED: 'gỡ sự kiện lịch khi chuyển hệ thống',
+  EVENTS_RECREATED: 'tạo lại sự kiện lịch', FORBIDDEN_CANCEL_ATTEMPT: 'bị từ chối huỷ buổi của người khác', FORBIDDEN_RESULT_ATTEMPT: 'bị từ chối ghi buổi của người khác',
+  FORBIDDEN_ROLE: 'bị từ chối vì sai vai trò', GOOGLE_LOGIN_DENIED: 'đăng nhập Google bị từ chối', GOOGLE_LOGIN_SECRET_CREATED: 'tạo khoá đăng nhập Google',
+  LOADTEST_OFF: 'thử tải', LOADTEST_ON: 'thử tải', LOADTEST_SEED: 'thử tải', MAIL_FALLBACK: 'gửi lại bằng đường Google (có thông báo lỗi riêng)', MAIL_TEMPLATE_OFF: 'mẫu email đang tắt',
+  PACKAGE_MIGRATED: 'chuyển dữ liệu gói', PROFILE_UPDATED: 'người dùng đổi hồ sơ', PURGE_RECOVERED: 'làm nốt lần bỏ dòng dở', RELEASE_BACKUP: 'sao lưu trước nâng cấp',
+  SETUP_RUN: 'chạy menu 1', SIM_NOW: 'giờ giả lập (STAGING)', SYSTEM_IMPORTED: 'chép sang hệ thống mới', SYSTEM_MOVE_PREPARED: 'chuẩn bị chuyển hệ thống',
+  TEMPLATE_DEDUPE: 'gộp key trùng', TRIGGERS_CREATED: 'tạo trigger', TRIGGERS_STOPPED: 'tắt trigger', TUTOR_DEADLINE_MOVED: 'đổi hạn chốt lịch tutor',
   LOGIN: 'đăng nhập', LOGOUT: 'thoát', LOGOUT_ALL: 'thoát mọi thiết bị', LOGIN_LINK_SENT: 'xin link đăng nhập', LOGIN_LINK_RESENT: 'gửi lại link đăng nhập',
   SESSIONS_REVOKED_DISABLED: 'thoát phiên của tài khoản đã khoá (việc khoá đã có ở trên)', NOTIF_READ: 'đánh dấu đã đọc thông báo', REPORT_REFRESHED: 'tạo lại tab báo cáo (chỉ đọc dữ liệu)',
   COMP_DRY_RUN: 'xem thử ngày bù (chỉ đọc)', MAIL_PREVIEW: 'xem thử một mẫu thư', MAIL_TEST: 'thư kiểm tra của admin', MARKETING_TEST: 'thư marketing gửi thử cho admin',
@@ -7810,16 +8225,16 @@ var DIGEST_CODE_TABS_ = { BK: 'BOOKINGS', SP: 'STUDENT_PACKAGES', AV: 'AVAILABIL
 
 /** Trả hàm url(mã): link tới đúng dòng hiện tại; '' nếu dòng không còn (đã lưu trữ, đã xoá). Mỗi tab đọc một lần. */
 function codeLinker_() {
-  var tabs = {};
+  var tabs = {}, link = rowLinker_();
   return function (code) {
     var m = String(code).match(/^(BK|SP|AV|PM|R|S|T|A|N)\d+$/);
     if (!m) return '';
-    var name = DIGEST_CODE_TABS_[m[1]], tab = tabs[name];
-    if (!tab) {
-      tab = tabs[name] = { base: rowLink_(name), rows: {} };
-      try { var t = table_(name), key = t.schema.id; t.all().forEach(function (r) { tab.rows[r[key]] = r._row; }); } catch (e) { Logger.log('codeLinker_ ' + name + ': ' + e.message); }
+    var name = DIGEST_CODE_TABS_[m[1]], rows = tabs[name];
+    if (!rows) {
+      rows = tabs[name] = {};
+      try { var t = table_(name), key = t.schema.id; t.all().forEach(function (r) { rows[r[key]] = r._row; }); } catch (e) { Logger.log('codeLinker_ ' + name + ': ' + e.message); }
     }
-    return tab.rows[code] && tab.base ? tab.base + '&range=A' + tab.rows[code] : '';
+    return rows[code] ? link(name, rows[code]) : '';
   };
 }
 
@@ -7847,7 +8262,7 @@ function adminPendingTasks_(now) {
   table_('USERS').all().forEach(function (u) { names[u.user_id] = u.name; });
   var who = function (id) { return names[id] || id; };
   // ref: dữ liệu có cấu trúc của việc đó (trang Tổng quan quản trị dùng, AdminWeb.gs). late: đã quá hạn (email dùng).
-  var add = function (kind, codes, vi, ref, late) { codes.forEach(function (c) { if (/^(BK|R|AV)/.test(c)) covered[c] = true; }); out.push({ kind: kind, codes: codes, vi: vi, ref: ref, late: !!late }); };
+  var add = function (kind, codes, vi, ref) { codes.forEach(function (c) { if (/^(BK|R|AV)/.test(c)) covered[c] = true; }); out.push({ kind: kind, codes: codes, vi: vi, ref: ref }); };
 
   table_('REGISTRATIONS').all().forEach(function (r) {
     if (r.processed_at || !r.reg_id) return;
@@ -7858,66 +8273,102 @@ function adminPendingTasks_(now) {
     var b = bookingAtSlot_(a.tutor_id, a.date, a.slot);
     add('TUTOR_CANCEL', [a.avail_id, a.tutor_id].concat(b ? [b.booking_id, b.student_id] : []), who(a.tutor_id) + ' · ' + fmtDayVi_(a.date) + ' ' + a.slot + (b ? ' · học viên ' + who(b.student_id) : ' · chưa có học viên'), { tab: 'AVAILABILITY', row: a, booking: b });
   });
-  var notice = Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) * 3600000, oldest = addDays_(toMidnight_(now), -ADMIN_NOT_COMPLETED_DAYS_);
+  var oldest = addDays_(toMidnight_(now), -ADMIN_NOT_COMPLETED_DAYS_);
   table_('BOOKINGS').all().forEach(function (b) {
     if (!(b.date instanceof Date)) return;
-    var st = b.status, kind = '', extra = '';
-    if (st === BOOKING_STATUS.PENDING_REASSIGN) kind = 'STUCK';
+    var st = b.status, kind = '';
+    if (b.dispute === DISPUTE.OPEN) kind = 'DISPUTE';
+    else if (st === BOOKING_STATUS.PENDING_REASSIGN) kind = 'STUCK';
     else if (st === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at) kind = 'TECH';
     else if (st === BOOKING_STATUS.NOT_COMPLETED && b.date >= oldest && !adminHandled_(b)) kind = 'NOT_COMPLETED';
-    else if (st === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) <= now) { kind = 'WAITING'; if (now.getTime() - slotEnd_(b.date, b.slot).getTime() >= notice) extra = ' · QUÁ HẠN'; }
-    if (kind) add(kind, [b.booking_id, b.tutor_id, b.student_id], fmtDayVi_(b.date) + ' ' + b.slot + ' · ' + who(b.tutor_id) + ' · ' + who(b.student_id) + extra, { tab: 'BOOKINGS', row: b }, !!extra);
+    // 8.2.0: buổi chờ tutor chọn kết quả không phải việc của admin; chỉ ghi nhận mã để thông báo quá hạn của buổi đó không bị đếm thành việc.
+    else if (st === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) <= now) covered[b.booking_id] = true;
+    if (kind) add(kind, [b.booking_id, b.tutor_id, b.student_id], fmtDayVi_(b.date) + ' ' + b.slot + ' · ' + who(b.tutor_id) + ' · ' + who(b.student_id), { tab: 'BOOKINGS', row: b });
   });
-  table_('NOTIFICATIONS').all().forEach(function (n) {
+  liveNotices_().forEach(function (n) {
     if (isRead_(n) || (n.level !== NOTIFY_LEVEL.CRITICAL && n.level !== NOTIFY_LEVEL.WARNING)) return;
     var ids = codesIn_(n.entity_id);
     if (DIGEST_TASK_EVENTS_[n.event] && ids.length && ids.every(function (c) { return covered[c]; })) return;
-    out.push({ kind: n.level, codes: codesIn_(n.entity_id, n.student_id, n.tutor_id, n.message), vi: String(n.message || n.event), notif: n.notif_id, event: n.event, time: new Date(n.time) });
+    out.push({ kind: n.level, codes: codesIn_(n.entity_id, n.student_id, n.tutor_id, n.message), vi: String(n.message || n.event), notif: n.notif_id, event: n.event, time: new Date(n.time), row: n });
   });
   var order = Object.keys(DIGEST_TASKS_);
   return out.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return order.indexOf(a[0].kind) - order.indexOf(b[0].kind) || a[1] - b[1]; }).map(function (p) { return p[0]; });
 }
 
+/** Việc admin phải làm (bỏ thông báo chưa đọc): đúng con số "Việc đang chờ" của trang quản trị, và của tiêu đề email. */
+function digestTodo_(tasks) { return tasks.filter(function (x) { return !x.notif; }); }
+
 // ── Dựng email ──
 
-var DIGEST_LEVEL_HTML_ = { CRITICAL: '<b style="color:#b00020">Khẩn</b>', WARNING: '<b style="color:#8a5300">Cần xử lý</b>', INFO: 'Thông tin' };
-var DIGEST_TABLE_OPEN_ = '<table border="1" bordercolor="#e5e5e5" cellpadding="4" style="border-collapse:collapse;font-size:13px;width:100%">';
+/** Chấm màu theo mức, đứng đầu dòng. */
+var DIGEST_DOTS_ = { CRITICAL: '#A81F17', WARNING: '#E58A00', INFO: '#BDB6A6' };
+/** Câu thông báo làm tên việc (khi không có buổi học) dài tối đa chừng này. */
+var DIGEST_WHAT_MAX_ = 110;
 
 function digestShortTime_(d) { return isNaN(d.getTime()) ? '' : fmtDateTime_(d).replace(/\/\d{4} /, ' '); }
 
-/**
- * Một dòng sự kiện. full: câu tiếng Anh đầy đủ và link cho mọi mã. Rút gọn (email dài): tên sự kiện tiếng Anh, link cho mã của đối tượng
- * (các mã khác ghi chữ, vẫn đủ câu tiếng Việt).
- */
-function digestEventHtml_(n, url, full) {
+/** Trả { name(mã người), booking(mã BK) }; mỗi tab đọc một lần. */
+function digestLookup_() {
+  var names = {}, books = {};
+  table_('USERS').all().forEach(function (u) { names[u.user_id] = u.name; });
+  table_('BOOKINGS').all().forEach(function (b) { books[b.booking_id] = b; });
+  return { name: function (id) { return names[id] || id; }, booking: function (id) { return books[id]; } };
+}
+
+/** Một dòng của thư. links: HTML đã dựng. notif: mã thông báo, ghi ẩn ở data-n để tra thư đã gồm dòng nào (dòng có mã buổi không hiện mã này). */
+function digestLine_(level, what, parts, links, notif) {
+  return '<div' + (notif ? ' data-n="' + esc_(notif) + '"' : '') + ' style="margin:0 0 7px"><span style="color:' + (DIGEST_DOTS_[level] || DIGEST_DOTS_.INFO) + '">●</span> ' +
+    esc_(what) + (parts.length ? ' • ' + esc_(parts.join(' · ')) : '') + (links ? ' — ' + links : '') + '</div>';
+}
+
+/** Sự kiện → mỗi buổi học một dòng; không gắn buổi nào thì một dòng với câu thông báo và một mã. */
+/** repeat: thông báo đã vào email trước, nhắc lại vì chưa đọc: không lặp mã thông báo, chỉ link. */
+function digestEventHtml_(n, url, look, repeat) {
+  var books = codesIn_(n.entity_id).filter(function (c) { return /^BK/.test(c); });
+  if (!books.length) books = codesIn_(n.message).filter(function (c) { return /^BK/.test(c); });
+  var label = contentText_('ad.ev.' + n.event, null, 'vi'), at = digestShortTime_(new Date(n.time));
+  if (books.length) return books.map(function (code) {
+    var b = look.booking(code);
+    var parts = b && b.date instanceof Date ? [fmtDayVi_(b.date) + ' ' + b.slot, look.name(b.tutor_id), look.name(b.student_id)] : [at];
+    return digestLine_(n.level, label, parts, digestLinks_([code], url), repeat ? '' : n.notif_id);
+  }).join('');
   var codes = codesIn_(n.entity_id, n.student_id, n.tutor_id, n.message);
-  var linked = full ? codes : codesIn_(n.entity_id);
-  if (!linked.length) linked = codes.slice(0, 1);
-  var plain = codes.filter(function (c) { return linked.indexOf(c) === -1; });
-  var en = full && n.message_en ? n.message_en : contentText_('ad.ev.' + n.event, null, 'en');
-  // Mã thông báo có link khi dòng không có mã nào khác (mỗi dòng luôn có ít nhất một link).
-  var self = linked.length ? '' : url(n.notif_id), id = self ? '<a href="' + esc_(self) + '">' + esc_(n.notif_id) + '</a>' : esc_(n.notif_id);
-  return '<tr valign="top"><td nowrap>' + digestShortTime_(new Date(n.time)) + '<br>' + (DIGEST_LEVEL_HTML_[n.level] || esc_(n.level)) + '</td><td>' +
-    esc_(n.message || n.event) + '<br><font color="#63635d">' + esc_(en) + '</font><br>' + (linked.length ? digestLinks_(linked, url) + ' · ' : '') +
-    '<font color="#63635d">' + (plain.length ? plain.join(' ') + ' · ' : '') + id + '</font></td></tr>';
+  var what = String(n.message || label).replace(/\s+/g, ' ');
+  if (what.length > DIGEST_WHAT_MAX_) what = what.substring(0, DIGEST_WHAT_MAX_).replace(/\s+\S*$/, '') + '…';
+  var self = codes.length ? '' : url(n.notif_id);
+  var links = codes.length ? digestLinks_(codes.slice(0, 1), url) + (codes.length > 1 ? ' (+' + (codes.length - 1) + ')' : '')
+    : self ? '<a href="' + esc_(self) + '">' + (repeat ? 'Mở thông báo' : esc_(n.notif_id)) + '</a>' : repeat ? '' : esc_(n.notif_id);
+  return digestLine_(n.level, what, [at], links, repeat ? '' : n.notif_id);
+}
+
+/** Một việc chờ (không phải thông báo): một dòng, mã buổi nếu có, không thì mã đầu tiên. */
+function digestTaskLine_(x, url) {
+  var code = x.codes.filter(function (c) { return /^BK/.test(c); })[0] || x.codes[0];
+  return digestLine_(x.kind === 'STUCK' ? 'CRITICAL' : 'WARNING', DIGEST_TASKS_[x.kind], [x.vi], code ? digestLinks_([code], url) : '');
 }
 
 /**
- * Khối "Việc cần xử lý" (mọi việc đều có mặt). mode 0: mỗi việc một dòng kèm link; 1: thông báo chưa đọc gộp theo loại, chỉ mã; 2: mọi loại chỉ mã.
- * inMail: mã thông báo có đủ câu ở phần sự kiện bên dưới. cap: trần byte cho danh sách mã (mode 2), dư thì ghi rõ còn bao nhiêu việc.
+ * Khối "Việc cần xử lý" (mọi việc đều có mặt). mode 0: mỗi việc một dòng; 1: thông báo chưa đọc gộp theo loại, chỉ mã; 2: mọi loại chỉ mã.
+ * inMail: mã thông báo thuộc kỳ này (luôn đủ dòng). cap: trần byte cho danh sách mã (mode 2), dư thì ghi rõ còn bao nhiêu việc.
  */
-function digestTasksHtml_(tasks, url, now, inMail, mode, cap) {
-  if (!tasks.length) return '<p><b>Việc cần xử lý: không có.</b></p>';
-  var out = '<h3 style="margin:8px 0 4px;font-size:16px">Việc cần xử lý (' + tasks.length + ')</h3>', left = cap || 1e9;
+function digestTasksHtml_(tasks, url, now, inMail, mode, cap, look) {
+  var real = digestTodo_(tasks).length, notes = tasks.length - real;
+  var head = function (title) { return '<h3 style="margin:8px 0 8px;font-size:16px">' + title + '</h3>'; };
+  var out = real ? head('Việc cần xử lý (' + real + ')') : '<p><b>Việc cần xử lý: không có.</b></p>';
+  if (!tasks.length) return out;
+  look = look || digestLookup_();
+  var left = cap || 1e9, noteHead = false;
+  var titleNotes = function () { if (noteHead) return ''; noteHead = true; return head('Thông báo chưa đọc (' + notes + ')'); };
   var cut = now.getTime() - DIGEST_UNREAD_DETAIL_DAYS_ * 86400000, old = {}, oldCount = 0;
   var kinds = {};
   tasks.forEach(function (x) {
     if (DIGEST_UNREAD_KINDS_[x.kind] && !inMail[x.notif] && x.time.getTime() < cut) { (old[x.kind] = old[x.kind] || {})[x.event] = (old[x.kind][x.event] || 0) + 1; oldCount++; return; }
     (kinds[x.kind] = kinds[x.kind] || []).push(x);
   });
-  Object.keys(DIGEST_TASKS_).filter(function (k) { return kinds[k]; }).forEach(function (k) {
-    var def = DIGEST_TASKS_[k], list = kinds[k];
-    out += '<p style="margin:10px 0 2px"><b>' + esc_(def[0]) + '</b><br><span style="color:#63635d">' + esc_(def[1]) + '</span></p>';
+  var unread = function (k) { return DIGEST_UNREAD_KINDS_[k] ? 1 : 0; };
+  Object.keys(DIGEST_TASKS_).filter(function (k) { return kinds[k]; }).sort(function (a, b) { return unread(a) - unread(b); }).forEach(function (k) {
+    var list = kinds[k];
+    if (DIGEST_UNREAD_KINDS_[k]) out += titleNotes();
     if (mode === 2 || (mode === 1 && DIGEST_UNREAD_KINDS_[k])) {
       var codes = [];
       for (var i = 0; i < list.length; i++) {
@@ -7925,39 +8376,29 @@ function digestTasksHtml_(tasks, url, now, inMail, mode, cap) {
         if (left < c.length + 3) break;
         left -= c.length + 3; codes.push(c);
       }
-      out += '<div style="margin:2px 0 2px 10px">• ' + list.length + ' việc: ' + esc_(codes.join(' · ')) + (codes.length < list.length ? ' · còn ' + (list.length - codes.length) + ' việc chưa liệt kê mã' : '') +
-        ' — <a href="' + esc_(rowLink_(DIGEST_TASK_TABS_[k] || 'NOTIFICATIONS')) + '">Mở tab ' + (DIGEST_TASK_TABS_[k] || 'NOTIFICATIONS') + '</a></div>';
+      out += '<div style="margin:0 0 7px">• ' + esc_(DIGEST_TASKS_[k]) + ': ' + list.length + ' việc: ' + esc_(codes.join(' · ')) + (codes.length < list.length ? ' · còn ' + (list.length - codes.length) + ' việc chưa liệt kê mã' : '') + '</div>';
       return;
     }
-    list.forEach(function (x) {
-      // Thông báo có đủ câu ở phần dưới của chính email này thì ở đây chỉ ghi tên sự kiện, không lặp cả câu.
-      var text = x.notif ? (digestShortTime_(x.time) + ' · ' + (inMail[x.notif] ? contentText_('ad.ev.' + x.event, null, 'vi') + ' (chi tiết bên dưới)' : x.vi)) : x.vi;
-      var link = x.codes.length ? digestLinks_(x.codes, url) : (url(x.notif) ? '<a href="' + esc_(url(x.notif)) + '">Mở thông báo</a>' : '');
-      out += '<div style="margin:2px 0 2px 10px">• ' + esc_(text) + (link ? ' — ' + link : '') + '</div>';
-    });
+    list.forEach(function (x) { out += x.row ? digestEventHtml_(x.row, url, look, !inMail[x.notif]) : digestTaskLine_(x, url); });
   });
-  if (oldCount) out += '<p style="margin:8px 0">Thêm ' + oldCount + ' thông báo chưa đọc cũ hơn ' + DIGEST_UNREAD_DETAIL_DAYS_ + ' ngày: ' +
+  if (oldCount) out += titleNotes() + '<p style="margin:8px 0">Thêm ' + oldCount + ' thông báo chưa đọc cũ hơn ' + DIGEST_UNREAD_DETAIL_DAYS_ + ' ngày: ' +
     esc_([['CRITICAL', 'Khẩn'], ['WARNING', 'Cần xử lý']].filter(function (k) { return old[k[0]]; }).map(function (k) {
       return k[1] + ' (' + digestEventCounts_(old[k[0]]) + ')';
     }).join('; ')) +
-    '. <a href="' + esc_(rowLink_('NOTIFICATIONS')) + '">Mở tab NOTIFICATIONS</a>; đã xử lý hết thì bấm "Đã đọc hết" ở trang quản trị.</p>';
+    '. <a href="' + esc_(rowLink_('NOTIFICATIONS')) + '">Mở tab NOTIFICATIONS</a></p>';
   return out;
 }
 /** "Tên sự kiện ×n, ..." từ { MÃ: n }. */
 function digestEventCounts_(count) { return Object.keys(count).map(function (e) { return contentText_('ad.ev.' + e, null, 'vi') + ' ×' + count[e]; }).join(', '); }
 
-/** Số liệu của kỳ: buổi học hôm nay và số sự kiện theo loại. */
-function digestStatsHtml_(rows, now) {
+/** Một dòng số liệu: buổi học hôm nay. */
+function digestStatsHtml_(now) {
   var today = dateKey_(now), lessons = 0, done = 0;
   table_('BOOKINGS').all().forEach(function (b) {
     if (!(b.date instanceof Date) || dateKey_(b.date) !== today || /^CANCELLED/.test(b.status)) return;
     lessons++; if (b.status !== BOOKING_STATUS.CONFIRMED && b.status !== BOOKING_STATUS.PENDING_REASSIGN) done++;
   });
-  var count = {};
-  rows.forEach(function (n) { count[n.event] = (count[n.event] || 0) + 1; });
-  var list = Object.keys(count).map(function (e) { return '<li>' + esc_(contentText_('ad.ev.' + e, null, 'vi')) + ': <b>' + count[e] + '</b></li>'; }).join('');
-  return '<h3 style="margin:14px 0 4px;font-size:16px">Số liệu</h3><p style="margin:2px 0">Buổi học hôm nay: <b>' + lessons + '</b> (đã có kết quả ' + done + '). Sự kiện quan trọng của kỳ: <b>' + rows.length + '</b>.</p>' +
-    (list ? '<ul style="margin:4px 0">' + list + '</ul>' : '');
+  return '<p style="margin:12px 0;color:#625B4F">Số liệu: hôm nay ' + lessons + ' buổi học, ' + done + ' buổi đã có kết quả.</p>';
 }
 
 /**
@@ -7976,34 +8417,21 @@ function digestJson_(s) { try { var o = JSON.parse(s); return o && typeof o === 
 function digestList_(items, max) { return items.slice(0, max).join(', ') + (items.length > max ? ' (+' + (items.length - max) + ')' : ''); }
 
 /**
- * Việc không có thông báo riêng (DIGEST_LOG_COUNTED_), lấy từ ACTIVITY_LOG trong khoảng (from, to]. Quan trọng: mỗi loại một dòng (thư bị
- * bỏ trước tiên, ô sửa tay ảnh hưởng tiền, lương gộp theo tab và người sửa). Thường: chỉ đếm vào routine { nhãn: số }.
- * Trả { lines: dòng HTML quan trọng, loud: số việc đủ lý do để gửi thư, routine, first: giờ việc thường sớm nhất (ms) }.
+ * Cảnh báo lấy từ ACTIVITY_LOG trong khoảng (from, to], mỗi loại một dòng: thư bị bỏ vì hạn mức (trước tiên), ô sửa tay ảnh hưởng tiền,
+ * lương gộp theo tab và người sửa. Trả { lines: dòng HTML, loud: số việc đủ lý do để gửi thư }.
  */
-function digestActivity_(from, to, url) {
-  var edits = {}, dropped = [], acts = {}, loud = 0, routine = {}, first = 0;
-  var quiet = function (label, n, at) { routine[label] = (routine[label] || 0) + n; if (!first || at < first) first = at; };
+function digestActivity_(from, to) {
+  var edits = {}, dropped = [], loud = 0;
   table_('ACTIVITY_LOG').all().forEach(function (l) {
     var at = new Date(l.time).getTime();
-    if (!(at > from && at <= to) || DIGEST_LOG_COUNTED_[l.action] === undefined) return;
-    if (l.action === 'AVAIL_OPEN' || l.action === 'AVAIL_CLOSE') return quiet('Tutor tự mở, đóng giờ dạy', 1, at);
-    if (l.action === 'SHEET_EDIT') {
-      var m = String(l.detail).match(/^\S+ ×(\d+)/), cells = m ? Number(m[1]) : 1;
-      if (!digestMoneyEdit_(l)) return quiet('Ô sửa tay không ảnh hưởng tiền, lương', cells, at);
-      var k = l.entity + '|' + l.actor, e = edits[k] || (edits[k] = { tab: l.entity, actor: l.actor, cells: 0, cols: [], keys: [], row: l._row });
-      e.cells += cells; loud++;
-      if (l.entity === 'CONFIG' && l.entity_id && e.keys.indexOf(String(l.entity_id)) === -1) e.keys.push(String(l.entity_id));
-      sheetEditCols_(l.entity, l.detail).forEach(function (c) { if (c && e.cols.indexOf(c) === -1) e.cols.push(c); });
-      return;
-    }
-    if (!DIGEST_LOG_COUNTED_[l.action]) return quiet(contentText_('ad.act.' + l.action, null, 'vi'), 1, at);
+    if (!(at > from && at <= to)) return;
     if (l.action === 'MAIL_SKIPPED_LOW_QUOTA') return dropped.push({ d: digestJson_(l.detail), at: at });
-    loud++;
-    var a = acts[l.action] || (acts[l.action] = { n: 0, who: [], ids: [], sent: 0, failed: 0, row: l._row });
-    a.n++;
-    if (a.who.indexOf(l.actor) === -1) a.who.push(l.actor);
-    String(l.entity_id || '').split(',').forEach(function (id) { if (id && a.ids.indexOf(id) === -1) a.ids.push(id); });
-    if (l.action === 'MARKETING_SENT') { var d = digestJson_(l.detail); a.sent += Number(d.sent || 0); a.failed += Number(d.failed || 0); }
+    if (l.action !== 'SHEET_EDIT' || !digestMoneyEdit_(l)) return;
+    var m = String(l.detail).match(/^\S+ ×(\d+)/), cells = m ? Number(m[1]) : 1;
+    var k = l.entity + '|' + l.actor, e = edits[k] || (edits[k] = { tab: l.entity, actor: l.actor, cells: 0, cols: [], keys: [], row: l._row });
+    e.cells += cells; loud++;
+    if (l.entity === 'CONFIG' && l.entity_id && e.keys.indexOf(String(l.entity_id)) === -1) e.keys.push(String(l.entity_id));
+    sheetEditCols_(l.entity, l.detail).forEach(function (c) { if (c && e.cols.indexOf(c) === -1) e.cols.push(c); });
   });
   var lines = [], mail = digestDropped_(dropped);
   loud += mail.lost.length + mail.waiting.length;
@@ -8011,7 +8439,7 @@ function digestActivity_(from, to, url) {
     if (!list.length) return;
     var kinds = {}, to0 = [];
     list.forEach(function (d) { kinds[d.kind] = (kinds[d.kind] || 0) + 1; if (d.to && to0.indexOf(d.to) === -1) to0.push(d.to); });
-    lines.push('<b style="color:#8a5300">' + title + ': ' + list.length + ' thư</b> · loại ' + esc_(Object.keys(kinds).map(function (k) { return k + ' ×' + kinds[k]; }).join(', ')) +
+    lines.push('<b style="color:#7A4A00">' + title + ': ' + list.length + ' thư</b> · loại ' + esc_(Object.keys(kinds).map(function (k) { return k + ' ×' + kinds[k]; }).join(', ')) +
       ' · tới ' + esc_(digestList_(to0, 10)) + ' — <a href="' + esc_(rowLink_('MAIL_LOG')) + '">Mở MAIL_LOG</a>');
   };
   dropLine('Thư BỊ BỎ vì gần hết hạn mức gửi trong ngày (người nhận KHÔNG nhận được)', mail.lost);
@@ -8021,16 +8449,11 @@ function digestActivity_(from, to, url) {
     lines.push(esc_('Sửa tay ảnh hưởng tiền, lương · tab ' + e.tab + ' · ' + e.actor + ': ' + e.cells + ' ô' + (e.keys.length ? ' (' + digestList_(e.keys, 8) + ')' : e.cols.length ? ' (cột ' + digestList_(e.cols, 8) + ')' : '')) +
       ' — <a href="' + esc_(rowLink_('ACTIVITY_LOG', e.row)) + '">Mở ACTIVITY_LOG</a>');
   });
-  Object.keys(acts).sort().forEach(function (k) {
-    var a = acts[k], codes = a.ids.slice(0, 10).map(function (c) { var u = url(c); return u ? '<a href="' + esc_(u) + '">' + esc_(c) + '</a>' : esc_(c); }).join(' · ');
-    lines.push(esc_(contentText_('ad.act.' + k, null, 'vi') + ': ' + a.n + ' lần' + (k === 'MARKETING_SENT' ? ' (đã gửi ' + a.sent + ', lỗi ' + a.failed + ')' : '') + ' · bởi ' + digestList_(a.who, 3)) +
-      (codes ? ' · ' + codes + (a.ids.length > 10 ? ' (+' + (a.ids.length - 10) + ')' : '') : '') + ' — <a href="' + esc_(rowLink_('ACTIVITY_LOG', a.row)) + '">Mở ACTIVITY_LOG</a>');
-  });
-  return { lines: lines, loud: loud, routine: routine, first: first };
+  return { lines: lines, loud: loud };
 }
 
-/** Dấu đã gửi theo tiền tố mã việc của thư: [tab, cột]. R, U: thư tutor; L, E: nhắc gói; M: nhắc buổi học. */
-var DIGEST_MAIL_MARKS_ = { R: ['BOOKINGS', 'result_mail_at'], U: ['BOOKINGS', 'unpaid_mail_at'], M: ['BOOKINGS', 'reminder_sent_at'],
+/** Dấu đã gửi theo tiền tố mã việc của thư: [tab, cột]. P, Q: thư học viên báo lỗi tutor; R, F, U: thư tutor (F: lần nhắc cuối); L, E: nhắc gói; M: nhắc buổi học. */
+var DIGEST_MAIL_MARKS_ = { P: ['BOOKINGS', 'report_mail_at'], Q: ['BOOKINGS', 'report_mail2_at'], R: ['BOOKINGS', 'result_mail_at'], F: ['BOOKINGS', 'result_mail2_at'], U: ['BOOKINGS', 'unpaid_mail_at'], M: ['BOOKINGS', 'reminder_sent_at'],
   L: ['STUDENT_PACKAGES', 'low_notice_at'], E: ['STUDENT_PACKAGES', 'expiry_notice_at'] };
 /**
  * Soát F5: thư bị hoãn vì hạn mức. Thư có mã việc (ref) thì lần sau được thử lại: việc đã có dấu gửi SAU lúc bị hoãn là đã tới nơi, bỏ
@@ -8041,7 +8464,7 @@ var DIGEST_MAIL_MARKS_ = { R: ['BOOKINGS', 'result_mail_at'], U: ['BOOKINGS', 'u
 function digestDropped_(dropped) {
   var lost = [], groups = {}, marks = {};
   // Trạng thái buổi làm thư nhắc tutor hết ý nghĩa: đã có kết quả (R), hoặc không còn Không hoàn thành (U).
-  var need = { R: BOOKING_STATUS.CONFIRMED, U: BOOKING_STATUS.NOT_COMPLETED };
+  var need = { P: BOOKING_STATUS.TUTOR_ABSENT, Q: BOOKING_STATUS.TUTOR_ABSENT, R: BOOKING_STATUS.CONFIRMED, F: BOOKING_STATUS.CONFIRMED, U: BOOKING_STATUS.NOT_COMPLETED };
   var sentAt = function (ref) {
     var m = String(ref).split(':'), def = DIGEST_MAIL_MARKS_[m[0]];
     if (!def) return 0;
@@ -8057,7 +8480,7 @@ function digestDropped_(dropped) {
     refs.forEach(function (ref) {
       if (sentAt(ref) > x.at) return;
       var lesson = /^M:/.test(ref);
-      groups[x.d.to + '|' + (lesson ? ref : /^[RU]:/.test(ref) ? 'tutor' : 'package')] = { d: x.d, lesson: lesson };
+      groups[x.d.to + '|' + (lesson ? ref : /^[PQRFU]:/.test(ref) ? 'tutor' : 'package')] = { d: x.d, lesson: lesson };
     });
   });
   var waiting = [];
@@ -8065,65 +8488,77 @@ function digestDropped_(dropped) {
   return { lost: lost, waiting: waiting };
 }
 
-/** Dòng gộp việc thường: số việc theo loại, từ lúc nào tới lúc nào, link tra cứu. '' khi không có. */
-function digestRoutineHtml_(counts, first, upTo) {
-  var keys = Object.keys(counts).sort(), total = keys.reduce(function (n, k) { return n + counts[k]; }, 0);
-  if (!total) return '';
-  return '<p style="margin:14px 0 4px"><b>Việc thường, không cần xử lý: ' + total + '</b> (từ ' + digestShortTime_(new Date(first)) + ' đến ' + digestShortTime_(upTo) + ') · ' +
-    esc_(keys.map(function (k) { return k + ' ×' + counts[k]; }).join(', ')) + ' — <a href="' + esc_(rowLink_('NOTIFICATIONS')) + '">Mở tab NOTIFICATIONS</a> · <a href="' + esc_(rowLink_('ACTIVITY_LOG')) + '">Mở ACTIVITY_LOG</a></p>';
-}
-
 /** Bảng sự kiện theo nhóm, trong nhóm theo giờ. */
-function digestEventsHtml_(rows, url, full) {
+function digestEventsHtml_(rows, url, look) {
   var groups = DIGEST_GROUPS_.map(function () { return []; }), other = DIGEST_GROUPS_.length - 1;
   rows.forEach(function (n) {
     var g = other;
-    DIGEST_GROUPS_.forEach(function (x, i) { if (x[2].indexOf(n.event) !== -1) g = i; });
+    DIGEST_GROUPS_.forEach(function (x, i) { if (x[1].indexOf(n.event) !== -1) g = i; });
     groups[g].push(n);
   });
   return groups.map(function (list, i) {
     if (!list.length) return '';
     list.sort(function (a, b) { return (new Date(a.time) - new Date(b.time)) || (a.notif_id < b.notif_id ? -1 : 1); });
-    return '<h3 style="margin:14px 0 4px;font-size:15px">' + esc_(DIGEST_GROUPS_[i][0] + ' · ' + DIGEST_GROUPS_[i][1]) + ' (' + list.length + ')</h3>' + DIGEST_TABLE_OPEN_ +
-      list.map(function (n) { return digestEventHtml_(n, url, full); }).join('') + '</table>';
+    return '<h3 style="margin:14px 0 8px;font-size:15px">' + esc_(DIGEST_GROUPS_[i][0]) + ' (' + list.length + ')</h3>' +
+      list.map(function (n) { return digestEventHtml_(n, url, look); }).join('');
   }).join('');
 }
 
 var DIGEST_LEVEL_RANK_ = { CRITICAL: 0, WARNING: 1, INFO: 2 };
 
 /**
- * D15: dựng { summary, table } không quá limit byte. c: { window, tasks, rows (sự kiện quan trọng), other (số liệu, dòng gộp, việc thường), url, now }.
- * Thử lần lượt: đầy đủ; rút gọn mỗi dòng; xếp mức nặng trước và cắt, phần còn lại đếm theo loại kèm link (không bỏ âm thầm).
+ * Sự kiện đã có dòng ở "Việc cần xử lý" (thông báo chưa đọc, hoặc cùng chuyện với một việc chờ) thì không liệt kê lần hai.
+ */
+function digestUnlisted_(rows, tasks) {
+  var notif = {}, covered = {};
+  tasks.forEach(function (x) { if (x.notif) notif[x.notif] = true; else x.codes.forEach(function (c) { if (/^(BK|R|AV)/.test(c)) covered[c] = true; }); });
+  return rows.filter(function (n) {
+    if (notif[n.notif_id]) return false;
+    var ids = codesIn_(n.entity_id);
+    return !(DIGEST_TASK_EVENTS_[n.event] && ids.length && ids.every(function (c) { return covered[c]; }));
+  });
+}
+
+/**
+ * D15: dựng { summary, table } không quá limit byte. c: { window, tasks, rows (sự kiện quan trọng), other (số liệu, cảnh báo), url, now }.
+ * Đủ chỗ thì mỗi sự kiện một dòng; không thì xếp mức nặng trước và cắt, phần còn lại đếm theo loại kèm link (không bỏ âm thầm).
  */
 function digestCompose_(c, limit) {
-  var all = {};
+  var all = {}, look = digestLookup_(), rows = digestUnlisted_(c.rows, c.tasks);
   c.rows.forEach(function (n) { all[n.notif_id] = true; });
-  var tasks = digestTasksHtml_(c.tasks, c.url, c.now, all, 0);
-  for (var level = 0; level < 2; level++) {
-    var out = { summary: c.window + tasks + c.other, table: digestEventsHtml_(c.rows, c.url, level === 0) };
-    if (utf8Len_(out.summary) + utf8Len_(out.table) <= limit) return out;
-  }
+  var full = { summary: c.window + digestTasksHtml_(c.tasks, c.url, c.now, all, 0, 0, look) + c.other, table: digestEventsHtml_(rows, c.url, look) };
+  if (utf8Len_(full.summary) + utf8Len_(full.table) <= limit) return full;
   var reserve = 6000;   // chỗ cho phần "còn N sự kiện" và thẻ bảng
   var summary = '';
+  // Thư dài: thông báo của kỳ này nằm ở phần sự kiện (mức nặng trước), "Việc cần xử lý" chỉ còn việc chờ và thông báo cũ.
+  var tasks = c.tasks.filter(function (x) { return !(x.notif && all[x.notif]); });
+  rows = digestUnlisted_(c.rows, tasks);
   for (var mode = 0; mode < 3; mode++) {
-    summary = c.window + digestTasksHtml_(c.tasks, c.url, c.now, {}, mode, Math.max(0, limit - reserve - utf8Len_(c.window + c.other) - 3000)) + c.other;
+    summary = c.window + (tasks.length || !c.tasks.length ? digestTasksHtml_(tasks, c.url, c.now, {}, mode, Math.max(0, limit - reserve - utf8Len_(c.window + c.other) - 3000), look) : '') + c.other;
     // Việc cần xử lý đi trước, nhưng chừa ít nhất một phần tư thư cho sự kiện mức nặng.
     if (utf8Len_(summary) <= limit * 0.75) break;
   }
-  var sorted = c.rows.slice().sort(function (a, b) {
+  var sorted = rows.slice().sort(function (a, b) {
     return ((DIGEST_LEVEL_RANK_[a.level] === undefined ? 2 : DIGEST_LEVEL_RANK_[a.level]) - (DIGEST_LEVEL_RANK_[b.level] === undefined ? 2 : DIGEST_LEVEL_RANK_[b.level])) || (new Date(a.time) - new Date(b.time)) || (a.notif_id < b.notif_id ? -1 : 1);
   });
   var room = limit - utf8Len_(summary) - reserve, body = '', i = 0;
   for (; i < sorted.length; i++) {
-    var row = digestEventHtml_(sorted[i], c.url, false), size = utf8Len_(row);
+    var row = digestEventHtml_(sorted[i], c.url, look), size = utf8Len_(row);
     if (size > room) break;
     room -= size; body += row;
   }
   var rest = {};
   sorted.slice(i).forEach(function (n) { rest[n.event] = (rest[n.event] || 0) + 1; });
   var more = sorted.length - i;
-  return { summary: summary, table: (body ? '<h3 style="margin:14px 0 4px;font-size:15px">Sự kiện, mức nặng trước</h3>' + DIGEST_TABLE_OPEN_ + body + '</table>' : '') +
+  return { summary: summary, table: (body ? '<h3 style="margin:14px 0 8px;font-size:15px">Sự kiện, mức nặng trước</h3>' + body : '') +
     (more ? '<p style="margin:10px 0"><b>Còn ' + more + ' sự kiện</b> không liệt kê hết trong thư: ' + esc_(digestEventCounts_(rest)) + '. <a href="' + esc_(rowLink_('NOTIFICATIONS')) + '">Mở tab NOTIFICATIONS</a> để xem đủ.</p>' : '') };
+}
+
+/** Phần đổi theo nội dung của tiêu đề: nói con số quan trọng nhất. */
+function digestHeadline_(urgent, todo, events) {
+  if (urgent) return urgent + ' thông báo khẩn, xem ngay' + (todo ? ' (' + todo + ' việc đang chờ)' : '');
+  if (todo) return todo + ' việc đang chờ bạn' + (events ? ', ' + events + ' tin mới' : '');
+  return events + ' tin mới, không còn việc chờ';
 }
 
 /**
@@ -8143,37 +8578,36 @@ function digestInLock_(now, drained) {
   var upTo = new Date(now.getFullYear(), now.getMonth(), now.getDate(), slot.hour), end = upTo.getTime() + 999;
   var since = new Date(now.getFullYear(), now.getMonth(), now.getDate() + slot.prevDay, slot.prevHour);
   var t = table_('NOTIFICATIONS');
-  var rows = t.filter(function (n) { var at = new Date(n.time).getTime(); return n.notif_id && !n.digest_at && !(at < floor) && !(at > end); });
-  var routine = digestRoutine_(), main = [], counts = {}, first = 0, earlier = 0;
+  var rows = liveNotices_().filter(function (n) { var at = new Date(n.time).getTime(); return n.notif_id && !n.digest_at && !(at < floor) && !(at > end); });
+  var routine = digestRoutine_(), main = [], earlier = 0;
   rows.forEach(function (n) {
-    var at = new Date(n.time).getTime();
-    if (digestImportant_(n, routine)) { main.push(n); if (at <= since.getTime() + 999) earlier++; return; }
-    var label = contentText_('ad.ev.' + n.event, null, 'vi');
-    counts[label] = (counts[label] || 0) + 1;
-    if (!first || at < first) first = at;
+    if (!digestImportant_(n, routine)) return;
+    main.push(n); if (new Date(n.time).getTime() <= since.getTime() + 999) earlier++;
   });
   var url = codeLinker_();
   var logAt = Number(props.getProperty('DIGEST_LOG_AT')), from = logAt > floor && logAt <= now.getTime() ? logAt : floor;
   var cut = Math.max(from, Math.min(digestLogCutoff_(now, drained), end));
-  var activity = digestActivity_(from, cut, url);
+  var activity = digestActivity_(from, cut);
   var loud = main.length + activity.loud;
-  // Không có gì quan trọng: chỉ lượt cuối ngày nhắc việc chờ thật (D9). Thông báo chưa đọc và buổi mới xong chưa quá hạn không tính.
+  // Không có gì quan trọng: chỉ lượt cuối ngày nhắc việc chờ thật (D9). Thông báo chưa đọc không tính.
   var tasks = loud || slot.last ? adminPendingTasks_(now) : [];
-  if (!loud && !tasks.some(function (x) { return !DIGEST_UNREAD_KINDS_[x.kind] && !(x.kind === 'WAITING' && !x.late); })) { props.setProperty(doneKey, '1'); return 0; }
+  if (!loud && !tasks.some(function (x) { return !DIGEST_UNREAD_KINDS_[x.kind]; })) { props.setProperty(doneKey, '1'); return 0; }
 
-  Object.keys(activity.routine).forEach(function (k) { counts[k] = (counts[k] || 0) + activity.routine[k]; });
-  if (activity.first && (!first || activity.first < first)) first = activity.first;
-  var other = digestStatsHtml_(main, now) +
-    (activity.lines.length ? '<h3 style="margin:14px 0 4px;font-size:15px">Hoạt động khác</h3>' + activity.lines.map(function (x) { return '<div style="margin:2px 0 2px 10px">• ' + x + '</div>'; }).join('') : '') +
-    digestRoutineHtml_(counts, first, upTo);
+  var other = digestStatsHtml_(now) +
+    (activity.lines.length ? '<h3 style="margin:14px 0 8px;font-size:15px">Cảnh báo</h3>' + activity.lines.map(function (x) { return '<div style="margin:0 0 7px">• ' + x + '</div>'; }).join('') : '');
+  var urgentIds = {};
+  // Buổi chờ tutor chọn kết quả (RESULT_OVERDUE) không phải việc của admin: không làm tiêu đề báo khẩn.
+  main.forEach(function (n) { if (n.level === NOTIFY_LEVEL.CRITICAL && n.event !== 'RESULT_OVERDUE') urgentIds[n.notif_id] = true; });
+  tasks.forEach(function (x) { if (x.kind === 'CRITICAL') urgentIds[x.notif] = true; });
+  var todo = digestTodo_(tasks).length, headline = digestHeadline_(Object.keys(urgentIds).length, todo, loud);
   var window = '<p style="margin:0 0 8px;color:#63635d">Sự kiện từ sau ' + digestShortTime_(since) + ' đến ' + digestShortTime_(upTo) +
     (earlier ? ' (kèm ' + earlier + ' sự kiện sớm hơn chưa có trong email nào)' : '') + '.</p>';
   var period = DIGEST_SLOTS_[slot.key], limit = DIGEST_MAIL_BYTES_ - 8000, ok = false;
   // Cỡ thật gồm khung và chữ mẫu (admin sửa được): quá trần thì dựng lại với phần thân nhỏ hơn.
   for (var tries = 0; tries < 4 && !ok; tries++) {
     var body = digestCompose_({ window: window, tasks: tasks, rows: main, other: other, url: url, now: now }, limit), big = 0;
-    ok = sendTpl_('ADMIN_DIGEST', adminEmails_().join(','), { date: fmtDate_(now), count: loud, todo_count: tasks.length, period: period.vi, period_en: period.en,
-      summary_html: body.summary, table_html: body.table, sheet_link: rowLink_('NOTIFICATIONS') },
+    ok = sendTpl_('ADMIN_DIGEST', adminEmails_().join(','), { date: fmtDate_(now), day: fmtDate_(now).substring(0, 5), count: loud, todo_count: todo, headline: headline,
+      period: period.vi, period_title: period.title, summary_html: body.summary, table_html: body.table, sheet_link: rowLink_('NOTIFICATIONS') },
       { kind: 'ADMIN_DIGEST', beforeSend: function (m) { var n = utf8Len_(m.html); if (n > DIGEST_MAIL_BYTES_ && tries < 3) { big = n; return false; } } });
     if (!ok && !big) break;
     if (big) limit = Math.floor(limit * DIGEST_MAIL_BYTES_ / big * 0.9);
@@ -8189,8 +8623,8 @@ function digestInLock_(now, drained) {
 /**
  * EmailTemplates.gs · Mẫu email song ngữ chỉnh trên tab EMAIL_TEMPLATES (chunk 5C)
  *
- * Mỗi email: nửa trên tiếng Việt, nửa dưới tiếng Anh, cùng khung emailWrap_ (thiết kế 5O đen trắng, gạch vàng thương hiệu).
- * Tiêu đề: tiếng Việt trước rồi tiếng Anh; email cho tutor để tiếng Anh trước (dễ đọc trong hộp thư của tutor).
+ * 8.2.0 (D14): thứ tiếng theo người nhận (mailLang_): admin chỉ tiếng Việt, tutor chỉ tiếng Anh, học viên vẫn đủ hai thứ tiếng.
+ * Mọi thư dùng chung khung nhẹ emailWrap_ (Notify.gs). Ô của thứ tiếng không dùng tới vẫn giữ trong tab, chỉ không gửi.
  * Ô trống trong tab = dùng mẫu gốc dưới đây. Ô chỉ có dấu - = cố ý để trống (ví dụ bỏ tiêu đề tiếng Anh).
  * Cột active = FALSE thì không gửi mẫu đó.
  * Cú pháp: xem đầu file Content.gs.
@@ -8315,22 +8749,45 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
     'Please submit your availability for the week of {{week}}', 'Submit next week\'s availability',
     'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **{{deadline}}**. After the deadline you can no longer add slots (only admin can); removing a slot needs admin approval.\n\n{{button:portal_url|Open availability}}',
     'name, week, deadline, portal_url'],
-  // 8.1.12 (D20): nhắc tutor ghi kết quả sau RESULT_NOTICE_AFTER_HOURS giờ, và báo buổi vừa thành Không hoàn thành. Mỗi tutor một thư mỗi lượt.
+  // 8.1.12 (D20): nhắc tutor ghi kết quả sau RESULT_NOTICE_AFTER_HOURS giờ, và báo buổi vừa hết hạn chọn kết quả. Mỗi tutor một thư mỗi lượt.
   TUTOR_RESULT_DUE: ['TUTOR', 'Nhắc ghi kết quả buổi đã dạy ({{count}})', 'Chưa ghi kết quả buổi học',
-    'Chào {{name}},\n\nCác buổi dưới đây đã xong hơn {{notice}} giờ mà bạn chưa chọn kết quả:\n\n{{lessons_html}}\n\nHãy chọn kết quả **trước mốc ghi ở từng buổi**. Từ mốc đó hệ thống đánh dấu buổi **Không hoàn thành** và **không tính lương**. Nếu hệ thống bảo trì thì mốc được lùi; trang tutor luôn hiện giờ đúng.\n\n{{button:portal_url|Chọn kết quả}}',
+    'Chào {{name}},\n\nCác buổi dưới đây đã xong hơn {{notice}} giờ mà bạn chưa chọn kết quả:\n\n{{lessons_html}}\n\nHãy chọn kết quả **trước mốc ghi ở từng buổi**. Từ mốc đó buổi được tính là đã học cho học viên và bạn **không được tính lương**. Nếu hệ thống bảo trì thì mốc được lùi; trang tutor luôn hiện giờ đúng.\n\n{{button:portal_url|Chọn kết quả}}',
     'Please record your lesson results ({{count}})', 'Lesson result missing',
-    'Hi {{name}},\n\nThese lessons ended more than {{notice}} hours ago and have no result yet:\n\n{{lessons_html}}\n\nPlease choose a result **before the time shown for each lesson**. From that time the system marks the lesson **Not completed** and it is **not paid**. If the system is under maintenance the time moves later; the portal always shows the current one.\n\n{{button:portal_url|Choose results}}',
+    'Hi {{name}},\n\nThese lessons ended more than {{notice}} hours ago and have no result yet:\n\n{{lessons_html}}\n\nPlease choose a result **before the time shown for each lesson**. After that the lesson is **not paid because the lesson result was not updated**.\n\n{{button:portal_url|Confirm lessons}}',
     'name, count, notice, lessons_html, portal_url'],
-  TUTOR_RESULT_EXPIRED: ['TUTOR', 'Buổi không tính lương vì chưa ghi kết quả ({{count}})', 'Buổi đã thành Không hoàn thành',
-    'Chào {{name}},\n\nQuá hạn chọn kết quả, các buổi dưới đây được đánh dấu **Không hoàn thành** và **không tính lương**:\n\n{{expired_html}}\n\nNếu bạn đã dạy, hãy nhắn admin kèm mã buổi để được kiểm lại.\n\n{{button:zalo_url|Nhắn Zalo admin}}',
-    'Unpaid lessons: no result was recorded ({{count}})', 'Lessons marked Not completed',
-    'Hi {{name}},\n\nThe result deadline has passed, so these lessons are marked **Not completed** and are **not paid**:\n\n{{expired_html}}\n\nIf you did teach, message admin with the lesson code so it can be checked.\n\n{{button:zalo_url|Message admin on Zalo}}',
+  TUTOR_RESULT_EXPIRED: ['TUTOR', 'Buổi không tính lương vì chưa ghi kết quả ({{count}})', 'Buổi không được tính lương',
+    'Chào {{name}},\n\nQuá hạn chọn kết quả, các buổi dưới đây được tính là đã học cho học viên và bạn **không được tính lương**:\n\n{{expired_html}}\n\nNếu bạn đã dạy, hãy nhắn admin kèm mã buổi để được kiểm lại.\n\n{{button:zalo_url|Nhắn Zalo admin}}',
+    'Not paid: lesson result was not updated ({{count}})', 'Lessons not paid',
+    'Hi {{name}},\n\nThese lessons are **not paid because the lesson result was not updated** before the deadline:\n\n{{expired_html}}\n\nIf you did teach, message admin with the lesson code so it can be checked.\n\n{{button:zalo_url|Message admin on Zalo}}',
     'name, count, expired_html, zalo_url'],
   TUTOR_RESULT_BOTH: ['TUTOR', 'Kết quả buổi dạy: cần ghi ngay, và buổi không tính lương ({{count}})', 'Kết quả buổi học',
-    'Chào {{name}},\n\n**Cần chọn kết quả.** Chọn trước mốc ghi ở từng buổi, nếu không buổi thành **Không hoàn thành** và **không tính lương**:\n\n{{lessons_html}}\n\n{{button:portal_url|Chọn kết quả}}\n\n**Đã quá hạn.** Các buổi sau được đánh dấu **Không hoàn thành**, **không tính lương**:\n\n{{expired_html}}\n\nNếu bạn đã dạy, hãy nhắn admin kèm mã buổi.\n\n{{button:zalo_url|Nhắn Zalo admin}}',
+    'Chào {{name}},\n\n**Cần chọn kết quả.** Chọn trước mốc ghi ở từng buổi, nếu không buổi được tính là đã học cho học viên và bạn **không được tính lương**:\n\n{{lessons_html}}\n\n{{button:portal_url|Chọn kết quả}}\n\n**Đã quá hạn.** Các buổi sau được tính là đã học cho học viên, bạn **không được tính lương**:\n\n{{expired_html}}\n\nNếu bạn đã dạy, hãy nhắn admin kèm mã buổi.\n\n{{button:zalo_url|Nhắn Zalo admin}}',
     'Lesson results: action needed, and unpaid lessons ({{count}})', 'Lesson results',
-    'Hi {{name}},\n\n**Action needed.** Choose a result before the time shown, or the lesson becomes **Not completed** and is **not paid**:\n\n{{lessons_html}}\n\n{{button:portal_url|Choose results}}\n\n**Deadline passed.** These lessons are marked **Not completed** and are **not paid**:\n\n{{expired_html}}\n\nIf you did teach, message admin with the lesson code.\n\n{{button:zalo_url|Message admin on Zalo}}',
+    'Hi {{name}},\n\n**Action needed.** Choose a result before the time shown, or the lesson is not paid:\n\n{{lessons_html}}\n\n{{button:portal_url|Confirm lessons}}\n\n**Not paid because the lesson result was not updated:**\n\n{{expired_html}}\n\nIf you did teach, message admin with the lesson code.\n\n{{button:zalo_url|Message admin on Zalo}}',
     'name, count, lessons_html, expired_html, portal_url, zalo_url'],
+  // 8.2.0: nhắc lần cuối (RESULT_LAST_CALL_HOURS trước hạn). Thư cho tutor chỉ gửi phần tiếng Anh.
+  TUTOR_RESULT_LAST: ['TUTOR', 'Sắp hết hạn chọn kết quả ({{count}})', 'Lần nhắc cuối',
+    'Chào {{name}},\n\nCòn chưa tới {{hours}} giờ để chọn kết quả:\n\n{{lessons_html}}\n\nQuá hạn thì **không tính lương vì không cập nhật kết quả buổi học**.\n\n{{button:portal_url|Chọn kết quả}}',
+    'Last call: record your lesson results ({{count}})', 'Last call: record your lesson results',
+    'Hi {{name}},\n\nLess than {{hours}} hours left to choose a result:\n\n{{lessons_html}}\n\nAfter the deadline the lesson is **not paid because the lesson result was not updated**.\n\n{{button:portal_url|Confirm lessons}}',
+    'name, count, hours, lessons_html, portal_url'],
+  // 8.2.0 (D26): học viên báo lỗi phía tutor ở buổi tutor chưa chọn kết quả. Một thư lúc báo, một thư nhắc trước hạn.
+  TUTOR_STUDENT_REPORT: ['TUTOR', 'Học viên báo lỗi phía bạn: trả lời trước {{deadline}}', 'Học viên báo lỗi phía tutor',
+    'Chào {{name}},\n\nHọc viên báo bạn vắng hoặc gặp lỗi kỹ thuật ở buổi dưới đây:\n\n{{lesson_html}}\n\nHãy trả lời **trước {{deadline}}** bằng cách chọn kết quả trên trang tutor. Không trả lời kịp thì buổi này **không tính lương**.\n\n{{button:portal_url|Trả lời ngay}}',
+    '{{prefix}}Answer a student report by {{deadline}}', '{{prefix}}A student reported a problem',
+    'Hi {{name}},\n\nA student reported that you were absent or had a technical issue in this lesson:\n\n{{lesson_html}}\n\nPlease answer **before {{deadline}}** by choosing the lesson result on your portal. If you do not answer in time, this lesson is **not paid**.\n\n{{button:portal_url|Answer now}}',
+    'name, prefix, lesson_html, deadline, portal_url'],
+  // 8.2.0: admin đã giải quyết một buổi Đang xem xét: báo cả học viên và tutor.
+  DISPUTE_RESULT_STUDENT: ['STUDENT', 'Kết quả xem xét buổi {{date}} {{slot}}', 'Buổi học đã được xem xét',
+    'Chào {{name}},\n\nAdmin đã xem xét buổi học dưới đây:\n\n{{lesson_html}}\n\nKết quả: **{{result}}**.\n\n{{button:portal_url|Xem lịch của tôi}}',
+    'Review result: {{date}} {{slot}}', 'Your lesson has been reviewed',
+    'Hi {{name}},\n\nAdmin has reviewed this lesson:\n\n{{lesson_html}}\n\nResult: **{{result}}**.\n\n{{button:portal_url|My lessons}}',
+    'name, date, slot, lesson_html, result, portal_url'],
+  DISPUTE_RESULT_TUTOR: ['TUTOR', 'Kết quả xem xét buổi {{date}} {{slot}}', 'Buổi học đã được xem xét',
+    'Chào {{name}},\n\nAdmin đã xem xét buổi học dưới đây:\n\n{{lesson_html}}\n\nKết quả: **{{result}}**. {{pay}}\n\n{{button:portal_url|Xem lịch dạy}}',
+    'Review result: {{date}} {{slot}}', 'Your lesson has been reviewed',
+    'Hi {{name}},\n\nAdmin has reviewed this lesson:\n\n{{lesson_html}}\n\nResult: **{{result}}**. {{pay}}\n\n{{button:portal_url|Open my schedule}}',
+    'name, date, slot, lesson_html, result, pay, portal_url'],
   TUTOR_SLOTS_CHANGED: ['TUTOR', 'Lịch dạy của bạn vừa được cập nhật', 'Admin cập nhật giờ dạy',
     'Chào {{name}},\n\nAdmin vừa cập nhật giờ dạy của bạn.\n\n**Giờ mở thêm ({{opened_count}}):**\n\n{{opened_html}}\n\n**Giờ đóng ({{closed_count}}):**\n\n{{closed_html}}\n\n{{button:portal_url|Xem giờ rảnh}}',
     'Your teaching slots were updated', 'Admin updated your slots',
@@ -8352,15 +8809,15 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
     'Tutor **{{tutor}}** asks to cancel **{{lesson}}**.\n\n{{booked_note}}\n\nDecide in the AVAILABILITY tab, admin_decision column, at least {{hours}} hours before the lesson; otherwise the system rejects it automatically.\n\n{{button:sheet_link|Open the row in Sheets}}',
     'tutor, lesson, booked_note, options, hours, sheet_link'],
   ADMIN_NOTICE: ['ADMIN', '[{{tag}}] {{message}}', '{{tag}}',
-    '{{message}}\n\n{{button:sheet_link|Mở trong Sheets}}\n\nSự kiện {{event}} · {{time}}',
+    '{{message}}\n\n{{button:sheet_link|Mở trong Sheets}}\n\n{{button:admin_url|Mở trang quản trị}}\n\nSự kiện {{event}} · {{time}}',
     '[{{tag}}] {{message}}', '{{tag}}',
     '{{message}}\n\n{{button:sheet_link|Open in Sheets}}\n\nEvent {{event}} · {{time}}',
-    'tag, message, event, time, sheet_link'],
-  ADMIN_DIGEST: ['ADMIN', '[Tổng hợp {{period}} {{date}}] {{count}} sự kiện · {{todo_count}} việc cần xử lý', 'Tổng hợp {{period}}',
-    '{{summary_html}}\n\n{{table_html}}\n\n{{button:sheet_link|Mở tab NOTIFICATIONS}}',
+    'tag, message, event, time, sheet_link, admin_url'],
+  ADMIN_DIGEST: ['ADMIN', '{{period_title}} {{day}}: {{headline}}', 'Tổng hợp {{period}}',
+    '{{summary_html}}\n\n{{table_html}}\n\n{{button:admin_url|Mở trang quản trị}}',
     '[Summary {{period}} {{date}}] {{count}} events · {{todo_count}} to do', 'Summary ({{period}})',
     '{{count}} events and {{todo_count}} items to handle. Details are above and in the NOTIFICATIONS tab.',
-    'date, count, todo_count, period, summary_html, table_html, sheet_link'],
+    'date, day, count, todo_count, headline, period, period_title, summary_html, table_html, sheet_link, admin_url'],
   // Chunk 5R: gửi một lần sau menu 1 khi phiên bản code đổi (Release.gs, releaseDeliver_). {{summary_html}} do code dựng, hai thứ tiếng (summary_html_en cho nửa tiếng Anh).
   ADMIN_RELEASE_NOTES: ['ADMIN', 'thaiput đã cập nhật lên bản {{to}}', 'Tóm tắt cập nhật lên bản {{to}}',
     'Hệ thống vừa cập nhật từ bản **{{from}}** lên bản **{{to}}** ({{date}}). Dưới đây là thay đổi của từng bản và những gì lượt chạy menu 1 vừa làm (đo thật).\n\n{{summary_html}}\n\n{{button:sheet_link|Mở tab RELEASE_LOG}}\n\nEmail này chỉ gửi một lần mỗi lần đổi phiên bản.',
@@ -8390,9 +8847,15 @@ DEFAULT_EMAIL_TEMPLATES_.MARKETING_FOOTER = ['MARKETING', 'Chân email marketing
 // key → cột → các chữ gốc cũ (một chữ hoặc danh sách).
 var TEMPLATE_UPGRADES_ = {
   // 8.1.11: email tổng hợp trưa và tối.
-  ADMIN_DIGEST: { subject_vi: '[Tổng hợp {{date}}] {{count}} thông báo', title_vi: 'Tổng hợp trong ngày', subject_en: '[Daily summary {{date}}] {{count}} notifications', title_en: 'Daily summary',
-    body_en: '{{count}} notifications today. Full list above and in the NOTIFICATIONS tab.', variables: 'date, count, summary_html, table_html, sheet_link' },
-  ADMIN_NOTICE: { subject_en: '[{{tag}}] {{event}}', body_en: 'Event {{event}} at {{time}}. Details are in Vietnamese above and in the NOTIFICATIONS tab.' },
+  // 8.2.0: tiêu đề theo nội dung, một nút mở trang quản trị.
+  ADMIN_DIGEST: { subject_vi: ['[Tổng hợp {{date}}] {{count}} thông báo', '[Tổng hợp {{period}} {{date}}] {{count}} sự kiện · {{todo_count}} việc cần xử lý'],
+    body_vi: '{{summary_html}}\n\n{{table_html}}\n\n{{button:sheet_link|Mở tab NOTIFICATIONS}}', title_vi: 'Tổng hợp trong ngày', subject_en: '[Daily summary {{date}}] {{count}} notifications', title_en: 'Daily summary',
+    body_en: '{{count}} notifications today. Full list above and in the NOTIFICATIONS tab.', variables: ['date, count, summary_html, table_html, sheet_link', 'date, count, todo_count, period, summary_html, table_html, sheet_link'] },
+  ADMIN_NOTICE: { body_vi: '{{message}}\n\n{{button:sheet_link|Mở trong Sheets}}\n\nSự kiện {{event}} · {{time}}', variables: 'tag, message, event, time, sheet_link', subject_en: '[{{tag}}] {{event}}', body_en: 'Event {{event}} at {{time}}. Details are in Vietnamese above and in the NOTIFICATIONS tab.' },
+  // 8.2.0: hạn 72 giờ, buổi hết hạn tính là đã học, chữ "not paid because the lesson result was not updated" (D5).
+  TUTOR_RESULT_DUE: { body_vi: 'Chào {{name}},\n\nCác buổi dưới đây đã xong hơn {{notice}} giờ mà bạn chưa chọn kết quả:\n\n{{lessons_html}}\n\nHãy chọn kết quả **trước mốc ghi ở từng buổi**. Từ mốc đó hệ thống đánh dấu buổi **Không hoàn thành** và **không tính lương**. Nếu hệ thống bảo trì thì mốc được lùi; trang tutor luôn hiện giờ đúng.\n\n{{button:portal_url|Chọn kết quả}}', body_en: 'Hi {{name}},\n\nThese lessons ended more than {{notice}} hours ago and have no result yet:\n\n{{lessons_html}}\n\nPlease choose a result **before the time shown for each lesson**. From that time the system marks the lesson **Not completed** and it is **not paid**. If the system is under maintenance the time moves later; the portal always shows the current one.\n\n{{button:portal_url|Choose results}}' },
+  TUTOR_RESULT_EXPIRED: { title_vi: 'Buổi đã thành Không hoàn thành', body_vi: 'Chào {{name}},\n\nQuá hạn chọn kết quả, các buổi dưới đây được đánh dấu **Không hoàn thành** và **không tính lương**:\n\n{{expired_html}}\n\nNếu bạn đã dạy, hãy nhắn admin kèm mã buổi để được kiểm lại.\n\n{{button:zalo_url|Nhắn Zalo admin}}', subject_en: 'Unpaid lessons: no result was recorded ({{count}})', title_en: 'Lessons marked Not completed', body_en: 'Hi {{name}},\n\nThe result deadline has passed, so these lessons are marked **Not completed** and are **not paid**:\n\n{{expired_html}}\n\nIf you did teach, message admin with the lesson code so it can be checked.\n\n{{button:zalo_url|Message admin on Zalo}}' },
+  TUTOR_RESULT_BOTH: { body_vi: 'Chào {{name}},\n\n**Cần chọn kết quả.** Chọn trước mốc ghi ở từng buổi, nếu không buổi thành **Không hoàn thành** và **không tính lương**:\n\n{{lessons_html}}\n\n{{button:portal_url|Chọn kết quả}}\n\n**Đã quá hạn.** Các buổi sau được đánh dấu **Không hoàn thành**, **không tính lương**:\n\n{{expired_html}}\n\nNếu bạn đã dạy, hãy nhắn admin kèm mã buổi.\n\n{{button:zalo_url|Nhắn Zalo admin}}', body_en: 'Hi {{name}},\n\n**Action needed.** Choose a result before the time shown, or the lesson becomes **Not completed** and is **not paid**:\n\n{{lessons_html}}\n\n{{button:portal_url|Choose results}}\n\n**Deadline passed.** These lessons are marked **Not completed** and are **not paid**:\n\n{{expired_html}}\n\nIf you did teach, message admin with the lesson code.\n\n{{button:zalo_url|Message admin on Zalo}}' },
   // Chunk 5J: nhắc thứ Sáu nên không còn "hôm nay". Chunk 5S: sau hạn chốt không còn thêm giờ được.
   TUTOR_REMIND: { body_vi: ['Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn: **hôm nay {{deadline}}**.\n\n{{button:portal_url|Mở lịch rảnh}}',
       'Chào {{name}},\n\nBạn chưa mở slot nào cho tuần bắt đầu **{{week}}**. Hạn mở lịch: **{{deadline}}**. Sau hạn vẫn thêm giờ được; bớt giờ thì phải chờ admin duyệt.\n\n{{button:portal_url|Mở lịch rảnh}}'],
@@ -8477,13 +8940,49 @@ function renderBody_(text, vars, lang) {
   }).join('');
 }
 
-/** Khung email song ngữ (khung 5O trong emailWrap_). Mặc định tiếng Việt trên, tiếng Anh dưới; enFirst (email cho tutor) thì đảo lại. */
+/** Khung email song ngữ (khung nhẹ emailWrap_). Mặc định tiếng Việt trên, tiếng Anh dưới; enFirst thì đảo lại. */
 function emailWrapBi_(titleVi, htmlVi, titleEn, htmlEn, enFirst) {
   var first = enFirst && htmlEn ? [titleEn, htmlEn, titleVi, htmlVi, 'Tiếng Việt'] : [titleVi, htmlVi, titleEn, htmlEn, 'English'];
-  var second = first[3] ? '<div style="margin-top:22px;padding-top:18px;border-top:1px dashed #d6d6d1">' +
-    '<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#63635d;margin-bottom:8px">' + first[4] + '</div>' +
-    '<h2 style="margin:0 0 14px;font-size:19px;color:#141414">' + esc_(first[2]) + '</h2>' + first[3] + '</div>' : '';
+  var second = first[3] ? '<div style="margin-top:20px;padding-top:14px;border-top:1px solid #E8E1CF">' +
+    '<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#625B4F">' + first[4] + '</div>' +
+    '<h2 style="margin:4px 0 12px;font-size:18px">' + esc_(first[2]) + '</h2>' + first[3] + '</div>' : '';
   return emailWrap_(first[0], first[1] + second, 'bi');
+}
+
+/**
+ * D14: thứ tiếng của một thư: 'vi' (admin), 'en' (tutor), 'bi' (học viên). Mẫu gắn một vai trò thì theo vai trò đó; mẫu dùng chung
+ * (LOGIN_LINK, STAFF_NEW_LOGIN, MAIL_TEST) theo người nhận: địa chỉ ADMIN_EMAIL hay tài khoản ADMIN, TUTOR; còn lại hai thứ tiếng.
+ */
+function mailLang_(key, to) {
+  var d = DEFAULT_EMAIL_TEMPLATES_[key], aud = d ? d[0] : (emailTemplate_(key) || {}).audience;
+  var byRole = { ADMIN: 'vi', TUTOR: 'en', STUDENT: 'bi' };
+  if (byRole[aud]) return byRole[aud];
+  var list = mailAddressList_(String(to || '').toLowerCase()), admins = adminEmails_();
+  if (list.length && list.every(function (e) { return admins.indexOf(e) !== -1; })) return 'vi';
+  var u = list.length ? userByEmail_(list[0]) : null;
+  return (u && byRole[u.role]) || 'bi';
+}
+
+/** D22: thư admin: mỗi mã buổi thành liên kết; thư khác giữ nguyên. */
+function linkWhenAdmin_(lang, html) { return lang === 'vi' ? linkBookingCodes_(html, DIGEST_MAIL_BYTES_) : html; }
+
+/**
+ * D22: mỗi mã BK trong chữ (ngoài thẻ và ngoài liên kết sẵn có) thành liên kết tới đúng dòng BOOKINGS lúc gửi (tab đọc một lần).
+ * Không còn dòng (đã lưu trữ, đã xoá), hoặc thêm liên kết làm thư quá maxBytes, thì để chữ thường.
+ */
+function linkBookingCodes_(html, maxBytes) {
+  if (!/\bBK\d/.test(html)) return html;
+  var url = codeLinker_(), room = maxBytes - utf8Len_(html), inLink = false;
+  return html.split(/(<[^>]*>)/).map(function (part) {
+    if (part.charAt(0) === '<') { if (/^<a\s/i.test(part)) inLink = true; else if (/^<\/a>/i.test(part)) inLink = false; return part; }
+    return inLink ? part : part.replace(/\bBK\d{2,}\b/g, function (code) {
+      var u = url(code);
+      if (!u) return code;
+      var link = '<a href="' + esc_(u) + '">' + code + '</a>', cost = utf8Len_(link) - code.length;
+      if (cost > room) return code;
+      room -= cost; return link;
+    });
+  }).join('');
 }
 
 /**
@@ -8509,14 +9008,22 @@ function tplRender_(key, to, vars, opts) {
   if (!t) throw new Error('Không có mẫu email ' + key);
   if (!t.active) { logActivity_('SYSTEM', 'MAIL_TEMPLATE_OFF', 'MAIL', key, to); return null; }
   vars = vars || {};
-  // Chunk 5H: người nhận đã chọn ngôn ngữ (USERS.lang) thì thứ tiếng đó ở trên; chưa chọn thì theo mặc định của nơi gọi
-  // (tutor tiếng Anh trước, còn lại tiếng Việt trước). Email vẫn luôn có cả hai thứ tiếng.
+  var lang = mailLang_(key, to), d = DEFAULT_EMAIL_TEMPLATES_[key];
+  // Thư admin nào cũng dùng được nút mở trang quản trị.
+  if (lang === 'vi') vars = Object.assign({ admin_url: portalUrl_('admin') }, vars);
+  if (lang !== 'bi') {
+    // Ô của thứ tiếng phải gửi bị để trống bằng dấu - thì dùng chữ gốc: thư một thứ tiếng không được rỗng.
+    var cell = function (name) { var col = name + '_' + lang; return t[col] || (d ? d[TEMPLATE_COLS_.indexOf(col)] : ''); };
+    return { subject: mailSubject_(renderPlain_(cell('subject'), vars, lang).trim()),
+      html: linkWhenAdmin_(lang, emailWrap_(renderPlain_(cell('title'), vars, lang), renderBody_(cell('body'), vars, lang), lang)) };
+  }
+  // Chunk 5H: người nhận đã chọn ngôn ngữ (USERS.lang) thì thứ tiếng đó ở trên; chưa chọn thì theo nơi gọi.
   var pref = userLangByEmail_(to), enFirst = pref ? pref === 'en' : !!opts.enFirst;
   var sVi = renderPlain_(t.subject_vi, vars, 'vi').trim(), sEn = renderPlain_(t.subject_en, vars, 'en').trim();
   var subject = sVi && sEn ? (enFirst ? sEn + ' | ' + sVi : sVi + ' | ' + sEn) : (sVi || sEn);
   var html = emailWrapBi_(renderPlain_(t.title_vi, vars, 'vi'), renderBody_(t.body_vi, vars, 'vi'),
     renderPlain_(t.title_en, vars, 'en'), t.body_en ? renderBody_(t.body_en, vars, 'en') : '', enFirst);
-  return { subject: subject, html: html };
+  return { subject: mailSubject_(subject), html: html };
 }
 
 /** Dữ liệu mẫu để gửi thử (menu "Gửi thử một mẫu email cho tôi"): mọi biến có giá trị minh hoạ. */
@@ -8529,12 +9036,12 @@ function sampleTplVars_(key) {
     note: '', count: 2, s: 's', opened_count: 2, opened_html: '<ul><li><b>Thứ 4 14/10</b> · 19:00, 19:30</li></ul>', closed_count: 1, closed_html: '<ul><li><b>Thứ 5 15/10</b> · 20:00</li></ul>', lessons_html: lesson, lesson_html: lesson, failed_html: '', cancel_rule: 'Huỷ buổi trước 15:00 hôm trước trong mục "Lịch của tôi".',
     cancel_rule_en: 'Cancel before 15:00 the day before in "My lessons".', portal_url: url, renew_url: url, meet_url: 'https://meet.google.com/', date: '14/10', slot: '19:00',
     lesson: 'Thứ 4 14/10 19:00', reason: 'bạn đã huỷ', reason_en: 'you cancelled', rebook_html: '', new_tutor: 'Ánh', end_date: '03/11/2026', week: '19/10/2026', deadline: '22:00 Thứ 7 17/10', deadline_en: '22:00 Sat 17/10',
-    kind: 'Đăng ký mới', email: 'minhanh@example.com', phone: '0912 345 678', price: '1.790.000đ', screenshot_url: url, sheet_link: url,
-    tutor: 'Vân', booked_note: 'Slot đã có học viên: Minh Anh.', booked_note_en: 'A student is booked: Minh Anh.', options: 'Duyệt, tự chọn tutor thay; Duyệt, chỉ định tutor thay; Duyệt, huỷ buổi; Từ chối', hours: 3,
+    kind: 'Đăng ký mới', prefix: '', email: 'minhanh@example.com', phone: '0912 345 678', price: '1.790.000đ', screenshot_url: url, sheet_link: url,
+    tutor: 'Vân', booked_note: 'Slot đã có học viên: Minh Anh.', booked_note_en: 'A student is booked: Minh Anh.', options: 'Duyệt, tự chọn tutor thay; Duyệt, chỉ định tutor thay; Duyệt, huỷ buổi; Từ chối',
     device: 'Chrome · Windows', via: 'link email', via_en: 'email link',
     tag: 'Cần xử lý', tag_en: 'Action needed', message: 'Ví dụ thông báo', message_en: 'Sample notification', code: 'MT0000', sender: 'admin@example.com', event: 'STUDENT_CANCELLED', time: fmtDateTime_(getNow_()),
     lesson_date: 'Thứ 2 20/10', lesson_slot: '19:00', days: 3, old_end: '20/10/2026', left: 2, total: 10, notice: 24, expired_html: lesson, zalo_url: url,
-    summary_html: '<ul><li>RESULT_COMPLETED: <b>5</b></li></ul>', todo_count: 2, period: 'tối', period_en: 'evening', from: '8.1.4', to: '8.1.9', table_html: '', subject: 'Ví dụ lỗi', detail_html: '<pre>Ví dụ chi tiết lỗi</pre>'
+    summary_html: '<ul><li>RESULT_COMPLETED: <b>5</b></li></ul>', todo_count: 2, period: 'tối', period_en: 'evening', period_title: 'Tối', day: '14/10', headline: '2 việc đang chờ bạn', admin_url: url, hours: 24, result: 'Hoàn thành', result_en: 'Completed', pay: 'Buổi này được tính lương.', pay_en: 'This lesson is paid.', from: '8.1.4', to: '8.1.9', table_html: '', subject: 'Ví dụ lỗi', detail_html: '<pre>Ví dụ chi tiết lỗi</pre>'
   };
 }
 
@@ -8845,8 +9352,9 @@ function hourlyJob(e) { requireOperator_(e);
     var now = getNow_(), limitMs = cfg_('TUTOR_CANCEL_DECIDE_BEFORE_HOURS') * 3600000, rejected = 0;
     table_('AVAILABILITY').filter(function (a) { return a.status === AVAIL_STATUS.CANCEL_PENDING; }).forEach(function (a) {
       if (slotStart_(a.date, a.slot).getTime() - now.getTime() <= limitMs) {
+        var held = bookingAtSlot_(a.tutor_id, a.date, a.slot);
         decideTutorCancelInLock_(a.avail_id, ADMIN_DECISION.REJECT, 'SYSTEM');
-        notify_('TUTOR_CANCEL_AUTO_REJECTED', { tutor_id: a.tutor_id, entity: 'AVAILABILITY', entity_id: a.avail_id, link: rowLink_('AVAILABILITY', a._row),
+        notify_('TUTOR_CANCEL_AUTO_REJECTED', { tutor_id: a.tutor_id, booking_id: held ? held.booking_id : '', entity: 'AVAILABILITY', entity_id: a.avail_id, link: rowLink_('AVAILABILITY', a._row),
           message: 'Tự từ chối yêu cầu huỷ của ' + a.tutor_id + ' (' + fmtDayVi_(a.date) + ' ' + a.slot + ') vì quá hạn duyệt',
           message_en: 'Auto rejected the cancel request of ' + a.tutor_id + ' (' + fmtDayEn_(a.date) + ' ' + a.slot + ') because the decision deadline passed' });
         rejected++;
@@ -8875,16 +9383,20 @@ function hourlyJob(e) { requireOperator_(e);
     // 8.1.12 (D20): thư nhắc tutor ghi kết quả và thư báo buổi vừa không lương. SAU email tổng hợp: lúc tổng hợp đọc dấu gửi, mọi dấu
     // đều của lượt trước (đã gửi xong hoặc đã bỏ dấu), không phải việc vừa nhận của lượt này (soát F5).
     var resultMail = 0; try { resultMail = tutorResultMailInLock_(now); } catch (rm) { Logger.log('Nhắc tutor ghi kết quả lỗi: ' + rm.message); mailAdminError_('Nhắc tutor ghi kết quả (hourlyJob)', (rm && rm.stack) || String(rm)); }
+    // 8.2.0: xoá lời nhắc đã xong việc (UserNotices.gs) TRƯỚC khi ẩn dòng cũ (RowHide.gs): xoá dòng làm hiện lại hàng phía dưới.
+    // D26: tutor chưa trả lời học viên báo lỗi: thư lúc báo (nếu chưa gửi được) và thư nhắc trước hạn.
+    try { tutorReportMailInLock_(now); } catch (rp) { Logger.log('Thư học viên báo lỗi tutor: ' + rp.message); mailAdminError_('Báo tutor về báo cáo của học viên (hourlyJob)', (rp && rp.stack) || String(rp)); }
+    var purged = 0; try { purged = purgeSettledNoticesInLock_(now); } catch (pn) { Logger.log('Xoá lời nhắc cũ lỗi: ' + pn.message); mailAdminError_('Xoá lời nhắc đã xong (hourlyJob)', (pn && pn.stack) || String(pn)); }
+    var hidden = 0; try { hidden = hideOldRowsInLock_(now); } catch (hr) { Logger.log('Ẩn dòng cũ lỗi: ' + hr.message); mailAdminError_('Ẩn dòng cũ (hourlyJob)', (hr && hr.stack) || String(hr)); }
     // Chunk 5G: dọn khoá DONE_ cũ hơn 7 ngày (soát R1 L8, R2 T23); dọn lần bỏ dòng dở (purgeRows_ bị cắt).
     onceAfterHour_('PROPCLEAN', 3, now, function () { return cleanDoneProps_(now); });
 
-    return { rejected: rejected, completed: completed, resultMail: resultMail, stuck: stuck, packages: heal, morning: morning, noAvailability: noAvail, tutorRemind: tutorRemind, digest: digest, authPurged: authPurged, revoked: revoked, issues: issues, metrics: metrics, calendarNight: night };
+    return { rejected: rejected, completed: completed, resultMail: resultMail, stuck: stuck, packages: heal, morning: morning, noAvailability: noAvail, tutorRemind: tutorRemind, digest: digest, authPurged: authPurged, revoked: revoked, issues: issues, metrics: metrics, calendarNight: night, hidden: hidden, purgedNotices: purged };
   });
   if (res) forgetLogQueue_(logQueued);   // dữ liệu đã ghi khi ra khỏi khoá: mới xoá hàng chờ nhật ký
   if (res && res.revoked) { forgetSessions_(res.revoked.hashes, res.revoked.users); res.revoked = res.revoked.hashes.length; }
   // Chunk 5G: lưu trữ hằng tháng, 1 lần mỗi ngày từ ARCHIVE_HOUR, mỗi tab một khoá ngắn riêng (ngoài khoá của hourlyJob).
   if (res) { try { res.archive = archiveIfDue_(getNow_()); } catch (ae) { mailAdminError_('Lưu trữ lỗi', (ae && ae.stack) || String(ae)); } }
-  if (res) res.report = reportAutoRefresh_();   // 8.1.13: báo cáo tháng đang hiện theo kịp kết quả mới, sửa tay, buổi vừa tới giờ
   return res;
 }
 
@@ -9333,6 +9845,17 @@ function isMailPermissionError_(e) {
 /** 'a@x, b@y' → ['a@x', 'b@y']. */
 function mailAddressList_(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x; }); }
 
+/** Gmail từ chối tiêu đề quá 250 ký tự ("Argument too large: subject"). Mọi tiêu đề cắt ở ranh giới từ, tối đa chừng này ký tự. */
+var MAIL_SUBJECT_MAX_ = 200;
+function mailSubject_(s) {
+  s = String(s || '').replace(/[\r\n]+/g, ' ');
+  if (s.length <= MAIL_SUBJECT_MAX_) return s;
+  var cut = s.substring(0, MAIL_SUBJECT_MAX_), space = cut.lastIndexOf(' ');
+  // Không còn ranh giới từ ở nửa sau (chuỗi mã dài): cắt cứng, không để nửa ký tự emoji.
+  cut = space > MAIL_SUBJECT_MAX_ / 2 ? cut.substring(0, space) : cut.substring(0, MAIL_SUBJECT_MAX_ - 1).replace(/[\uD800-\uDBFF]$/, '');
+  return cut.replace(/[\s,;:·|(\[]+$/, '') + '…';
+}
+
 /**
  * Gửi một thư. msg = { to, subject, htmlBody, name, replyTo, cc, bcc }. Ném lỗi khi mọi đường đều từ chối (sendMail_ bắt và ghi MAIL_FAILED).
  * Trả tên đường đã gửi ('RESEND', 'GMAILAPP' hoặc 'MAILAPP').
@@ -9340,7 +9863,7 @@ function mailAddressList_(s) { return String(s || '').split(',').map(function (x
 function mailDeliver_(msg) {
   var to = String(msg.to || '').trim();
   if (!to) throw new Error('Thiếu người nhận email');
-  var subject = String(msg.subject || '').replace(/[\r\n]+/g, ' ');
+  var subject = mailSubject_(msg.subject);
   var opts = {};
   ['htmlBody', 'name', 'replyTo', 'cc', 'bcc'].forEach(function (k) {
     if (msg[k] !== undefined && msg[k] !== null && String(msg[k]) !== '') opts[k] = msg[k];
@@ -9497,13 +10020,16 @@ function resendCountMailLog_() {
  */
 
 var MAINT_WRITE_APIS_ = { apiStudentBook: 1, apiStudentCancel: 1, apiStudentUpdateProfile: 1, apiStudentRenew: 1,
-  apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1, apiSubmitRegistration: 1,
+  apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1, apiSubmitRegistration: 1, apiStudentReport: 1,
+  apiMyNoticesSeen: 1, apiSetAvatar: 1,   // 8.2.0
   apiSetLanguage: 1 };   // chunk 5H: bảo trì thì trang vẫn đổi ngôn ngữ tại chỗ, chỉ không lưu vào Sheets
 
 /** Chunk 5I: API cả admin dùng: bảo trì kiểm bên trong hàm, sau khi biết vai trò (admin không bao giờ bị chặn). */
-var MAINT_ROLE_APIS_ = { apiSetLanguage: 1 };
+var MAINT_ROLE_APIS_ = { apiSetLanguage: 1, apiSetAvatar: 1 };
+/** 8.2.0: API của cổng học viên, tutor mà tên không bắt đầu bằng apiStudent, apiTutor: CLOSED cũng đóng. */
+var MAINT_PORTAL_APIS_ = { apiHistory: 1, apiMyNotices: 1, apiMyNoticesSeen: 1 };
 /** API ghi có mã lần bấm (idem_): bảo trì chặn bên trong idem_, sau bước trả lại kết quả cũ (Api.gs). */
-var MAINT_IDEM_APIS_ = { apiStudentBook: 1, apiStudentCancel: 1, apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1 };
+var MAINT_IDEM_APIS_ = { apiStudentBook: 1, apiStudentCancel: 1, apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1, apiStudentReport: 1, apiMyNoticesSeen: 1 };
 
 function maintMode_() {
   var m = String(cfg_('MAINTENANCE_MODE') || 'OFF').trim().toUpperCase();
@@ -9521,7 +10047,7 @@ function maintBlock_(name) {
   var info = maintInfo_();
   if (info.mode === 'OFF' || /^apiAdmin/.test(name)) return null;
   var vars = { until: info.until ? ' (' + info.until + ')' : '' };
-  if (info.mode === 'CLOSED' && (/^api(Student|Tutor)/.test(name) || name === 'apiSubmitRegistration')) return { ok: false, reason: REASONS.MAINT_CLOSED, vars: vars };
+  if (info.mode === 'CLOSED' && (/^api(Student|Tutor)/.test(name) || MAINT_PORTAL_APIS_[name] || name === 'apiSubmitRegistration')) return { ok: false, reason: REASONS.MAINT_CLOSED, vars: vars };
   if (MAINT_WRITE_APIS_[name]) return { ok: false, reason: REASONS.MAINT_READONLY, vars: vars };
   return null;
 }
@@ -9555,6 +10081,7 @@ function menuMaintOff(e) { requireOperator_(e); setMaintMode_('OFF'); alert_('Đ
  *   audience      nhóm nhận, xem MARKETING_AUDIENCES_
  *   subject_vi, title_vi, body_vi, subject_en, title_en, body_en: chữ email, cùng cú pháp với EMAIL_TEMPLATES
  *                 ({{name}}, **đậm**, {{button:portal_url|Chữ nút}}). Bỏ trống cả 3 ô một thứ tiếng = email chỉ một thứ tiếng.
+ *                 Tutor chỉ nhận tiếng Anh (D14): không có body_en thì chiến dịch không gửi cho tutor.
  *   sent_count, last_sent_at, last_result: code ghi sau mỗi lần gửi.
  * Menu thaiput > Email marketing: "Gửi thử cho tôi" (mọi status) và "Gửi chiến dịch" (READY, SENDING; hỏi lại kèm số người).
  *
@@ -9618,6 +10145,15 @@ function marketingRecipients_(audience) {
   });
 }
 
+/** D14: tutor chỉ nhận email tiếng Anh, nên chiến dịch không có body_en thì người nhận này (tutor) bị loại. */
+function marketingNoEnglishFor_(row, u) { return u.role === 'TUTOR' && marketingCell_(row, 'body_en').trim() === ''; }
+/** Người nhận của một chiến dịch: nhóm của nó, trừ tutor khi chưa có chữ tiếng Anh. Trả { list, noEn: số tutor bị loại }. */
+function marketingList_(row) {
+  var all = marketingRecipients_(String(row.audience).trim().toUpperCase());
+  var list = all.filter(function (u) { return !marketingNoEnglishFor_(row, u); });
+  return { list: list, noEn: all.length - list.length };
+}
+
 /** Kiểm chiến dịch trước khi gửi. forTest: gửi thử được ở mọi status. Trả { ok, errors[], warnings[] }. */
 function marketingCheck_(row, forTest) {
   var errors = [], warnings = [];
@@ -9649,13 +10185,14 @@ function marketingCheck_(row, forTest) {
 }
 
 function marketingCell_(row, c) { var v = String(row[c] === undefined || row[c] === null ? '' : row[c]); return v.trim() === '-' ? '' : v; }
-/** Dựng tiêu đề và thân email cho một người. Ngôn ngữ người đó đã chọn ở trên; chưa chọn: tutor tiếng Anh trước. */
+/** Dựng tiêu đề và thân email cho một người. Tutor chỉ tiếng Anh (D14); học viên hai thứ tiếng, ngôn ngữ của người nhận ở trên. */
 function marketingRender_(row, u, testTag) {
   var role = u && u.role, page = role === 'TUTOR' ? 'tutor' : 'student';
   var vars = { name: (u && u.name) || '', portal_url: portalUrl_(page), renew_url: portalUrl_(role === 'TUTOR' ? 'tutor' : 'renew'), home_url: portalUrl_(''),
     zalo_url: cfg_('ADMIN_ZALO_URL'), site_url: cfg_('SCHOOL_SITE_URL') };
-  var pref = userLang_(u), enFirst = pref ? pref === 'en' : role === 'TUTOR';
-  var sVi = renderPlain_(marketingCell_(row, 'subject_vi'), vars, 'vi').trim(), sEn = renderPlain_(marketingCell_(row, 'subject_en'), vars, 'en').trim();
+  var enOnly = role === 'TUTOR', viOf = function (c) { return enOnly ? '' : marketingCell_(row, c); };
+  var enFirst = userLang_(u) === 'en';
+  var sVi = renderPlain_(viOf('subject_vi'), vars, 'vi').trim(), sEn = renderPlain_(marketingCell_(row, 'subject_en'), vars, 'en').trim();
   var subject = sVi && sEn ? (enFirst ? sEn + ' | ' + sVi : sVi + ' | ' + sEn) : (sVi || sEn);
   // Chân từ chối nhận luôn có (luật 51): mẫu bị tắt hoặc để trống thì dùng chữ gốc.
   var foot = emailTemplate_('MARKETING_FOOTER'), fd = DEFAULT_EMAIL_TEMPLATES_.MARKETING_FOOTER, footHtml = function (lang) {
@@ -9664,11 +10201,11 @@ function marketingRender_(row, u, testTag) {
     if (!h.replace(/<[^>]*>/g, '').trim()) h = renderBody_(fd[lang === 'en' ? 6 : 3], vars, lang);   // chữ admin sửa ra rỗng: dùng chữ gốc (soát 5H B6)
     return h ? '<div style="margin-top:18px;font-size:12px;color:#63635d">' + h + '</div>' : '';
   };
-  var bVi = marketingCell_(row, 'body_vi'), bEn = marketingCell_(row, 'body_en');
+  var bVi = viOf('body_vi'), bEn = marketingCell_(row, 'body_en');
   var htmlVi = bVi ? renderBody_(bVi, vars, 'vi') + footHtml('vi') : '', htmlEn = bEn ? renderBody_(bEn, vars, 'en') + footHtml('en') : '';
-  var tVi = renderPlain_(marketingCell_(row, 'title_vi'), vars, 'vi'), tEn = renderPlain_(marketingCell_(row, 'title_en'), vars, 'en');
+  var tVi = renderPlain_(viOf('title_vi'), vars, 'vi'), tEn = renderPlain_(marketingCell_(row, 'title_en'), vars, 'en');
   // Một thứ tiếng: đưa thứ tiếng đó lên phần chính của khung.
-  var html = htmlVi ? emailWrapBi_(tVi, htmlVi, tEn, htmlEn, enFirst && !!htmlEn) : emailWrapBi_(tEn, htmlEn, '', '', false);
+  var html = htmlVi ? emailWrapBi_(tVi, htmlVi, tEn, htmlEn, enFirst && !!htmlEn) : enOnly ? emailWrap_(tEn, htmlEn, 'en') : emailWrapBi_(tEn, htmlEn, '', '', false);
   return { subject: (testTag ? testTag + ' ' : '') + subject, html: html };
 }
 
@@ -9684,12 +10221,14 @@ function marketingPlan_(id) {
   clearDbCache_();
   var row = marketingRow_(id), chk = marketingCheck_(row, false);
   if (!chk.ok) return { ok: false, errors: chk.errors };
-  var rec = marketingRecipients_(String(row.audience).trim().toUpperCase()), sent = marketingSentSet_(row.campaign_id);
+  var picked = marketingList_(row), rec = picked.list, sent = marketingSentSet_(row.campaign_id);
+  var noEn = picked.noEn ? picked.noEn + ' tutor không nhận: chiến dịch chưa có chữ tiếng Anh (subject_en, body_en), mà tutor chỉ nhận email tiếng Anh' : '';
+  if (noEn && !rec.length) return { ok: false, errors: [noEn] };
   var todo = rec.filter(function (u) { return !sent[String(u.email).trim().toLowerCase()]; });
   var quota = Math.max(0, mailBudget_());
   var reserve = Number(cfg_('MARKETING_QUOTA_RESERVE')) || 0;
   return { ok: true, id: String(row.campaign_id).trim().toUpperCase(), audience: String(row.audience).trim().toUpperCase(), total: rec.length,
-    already: rec.length - todo.length, todo: todo.length, quota: quota, reserve: reserve, canSend: Math.max(0, Math.min(todo.length, quota - reserve)), warnings: chk.warnings };
+    already: rec.length - todo.length, todo: todo.length, quota: quota, reserve: reserve, canSend: Math.max(0, Math.min(todo.length, quota - reserve)), tutorsNoEn: picked.noEn, warnings: chk.warnings.concat(noEn ? [noEn] : []) };
 }
 
 /**
@@ -9714,7 +10253,7 @@ function marketingSend_(id, actor, startedMs) {
   var nSent = 0, nFail = 0, stopped = '', todo = [], plain = '', keepMark = false;
   try {
     var sent = marketingSentSet_(plan.id), kind = 'MKT:' + plan.id, i = 0;
-    todo = marketingRecipients_(plan.audience).filter(function (u) { return !sent[String(u.email).trim().toLowerCase()]; });
+    todo = marketingList_(marketingRow_(plan.id)).list.filter(function (u) { return !sent[String(u.email).trim().toLowerCase()]; });
     var budget = plan.quota - plan.reserve;
     while (i < todo.length && !stopped) {
       // Trước mỗi lô: admin đổi status (ví dụ về DRAFT để dừng) thì dừng; đọc lại hạn mức (email hệ thống gửi song song cũng tốn).
@@ -9728,6 +10267,7 @@ function marketingSend_(id, actor, startedMs) {
           if (budget <= 0) { stopped = 'QUOTA'; break; }
           if (realNowMs_() - t0 > MARKETING_TIME_LIMIT_MS_) { stopped = 'TIME'; break; }
           // Chữ đọc lại mỗi lô: admin sửa lỗi chính tả khi còn READY thì phần còn lại dùng chữ mới (soát 5H B5).
+          if (marketingNoEnglishFor_(fresh, chunk[j])) { i++; continue; }   // admin xoá chữ tiếng Anh giữa lượt gửi
           var m = marketingRender_(fresh, chunk[j], '');
           if (sendMail_(chunk[j].email, m.subject, m.html, kind, 'high', { collect: logRows })) nSent++; else nFail++;
           budget--; i++;
@@ -9783,6 +10323,7 @@ function marketingTest_(id, to) {
   var row = marketingRow_(id), chk = marketingCheck_(row, true);
   if (!chk.ok) return { ok: false, errors: chk.errors };
   var me = userByEmail_(to) || { name: 'Minh Anh', role: 'STUDENT', email: to };
+  if (marketingNoEnglishFor_(row, me)) return { ok: false, errors: ['địa chỉ thử là của tutor, mà chiến dịch chưa có chữ tiếng Anh (tutor chỉ nhận email tiếng Anh)'] };
   var m = marketingRender_(row, me, '[THỬ · TEST]');
   var ok = sendMail_(to, m.subject, m.html, 'MKT_TEST:' + String(row.campaign_id).trim().toUpperCase(), 'high');
   return ok ? { ok: true, to: to, warnings: chk.warnings } : { ok: false, errors: ['gửi email không thành công'] };
@@ -9807,7 +10348,7 @@ function menuMarketingSend(e) { requireOperator_(e);
   var id = marketingAskId_('Email marketing: gửi chiến dịch'); if (!id) return;
   var p = marketingPlan_(id);
   if (!p.ok) return alert_('Chưa gửi được:\n' + p.errors.join('\n'));
-  if (!p.todo) return alert_('Chiến dịch ' + p.id + ': mọi người trong nhóm ' + p.audience + ' (' + p.total + ' người) đã nhận. Không có gì để gửi.');
+  if (!p.todo) return alert_('Chiến dịch ' + p.id + ': mọi người trong nhóm ' + p.audience + ' (' + p.total + ' người) đã nhận. Không có gì để gửi.' + (p.tutorsNoEn ? '\nLưu ý: ' + p.warnings.join('; ') : ''));
   var ui = SpreadsheetApp.getUi();
   var msg = 'Nhóm ' + p.audience + ': ' + p.total + ' người, đã nhận trước ' + p.already + ', còn ' + p.todo + '.\n' +
     'Hạn mức email còn lại hôm nay: ' + mailBudgetText_(p.quota) + ', giữ lại ' + p.reserve + ' cho email hệ thống.\nLượt này gửi tối đa ' + p.canSend + ' email.' +
@@ -9931,6 +10472,155 @@ function menuSpeedTest(e) { requireOperator_(e);
   return rows;
 }
 
+// ── MonthExport.gs ──
+/**
+ * MonthExport.gs · Xuất dữ liệu thô từng tháng (8.2.0, hợp đồng mục 4, D10)
+ *
+ * Mỗi tháng một file Sheets trong thư mục Export (CONFIG EXPORT_FOLDER_ID); xuất lại thì ghi đè đúng file đó (Script Property
+ * EXPORT_MONTH_<môi trường>_<yyyy-mm>). Bốn tab phẳng BUOI_HOC, TUTOR, DOANH_THU, GOI_HOC: một dòng tiêu đề, ngày và số là giá trị
+ * thật, không gộp ô, không màu, không công thức, để chép sang file khác dựng dashboard. Tổng khớp REPORT_MONTH (cùng hàm tính).
+ */
+
+/** Cột chữ (định dạng '@', để Sheets không đổi mã, giờ, chữ người dùng gõ thành số, giờ hay công thức). Cột khác: số hoặc ngày. */
+var EXPORT_TEXT_ = 1, EXPORT_NUMBER_ = 0, EXPORT_DATE_ = 'yyyy-mm-dd', EXPORT_TIME_ = 'yyyy-mm-dd hh:mm';
+
+/** Một tab: cột là [tên, loại, hàm lấy giá trị từ một dòng nguồn]. */
+function exportTable_(name, cols, list) {
+  return { name: name, head: cols.map(function (c) { return c[0]; }), types: cols.map(function (c) { return c[1]; }),
+    rows: list.map(function (item) { return cols.map(function (c) { var v = c[2](item); return v === undefined || v === null ? '' : v; }); }) };
+}
+
+/** Dựng dữ liệu bốn tab của một tháng (chỉ đọc). Trả { tabs, archived }. */
+function monthExportData_(year, month) {
+  var data = payrollFor_(year, month), rep = data.rep, detail = data.detail, payStatuses = cfgList_('PAYROLL_STATUSES');
+  var from = new Date(year, month - 1, 1), to = new Date(year, month, 0);
+  var inMonth = function (d) { return d instanceof Date && toMidnight_(d) >= from && toMidnight_(d) <= to; };
+  var users = {}; table_('USERS').all().forEach(function (u) { users[u.user_id] = u; });
+  var name = function (id) { return users[id] ? users[id].name : ''; };
+  var packages = table_('STUDENT_PACKAGES').all(), codeOf = {}; packages.forEach(function (sp) { codeOf[sp.sp_id] = sp.package_code; });
+  var reason = {}; detail.lines.forEach(function (l) { if (!l.former) reason[l.bookingId] = l.reasonVi; });
+  var time = function (v) { if (!v) return ''; var d = new Date(v); return isNaN(d.getTime()) ? '' : d; };
+
+  var bookings = table_('BOOKINGS').all().filter(function (b) { return inMonth(b.date); })
+    .sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot) || String(a.booking_id).localeCompare(String(b.booking_id)); });
+  // Số buổi tính lương của từng buổi lấy từ chính countPayroll_ (cộng lại đúng bằng REPORT_MONTH).
+  var units = function (b) { var c = { COMPLETED: 0, STUDENT_ABSENT: 0, TUTOR_ABSENT: 0, TECH_PAID: 0, TECH_UNPAID: 0, payable: 0 }; countPayroll_(rep.tutors[b.tutor_id] ? c : null, b, payStatuses); return c.payable + c.TECH_PAID; };
+  var rate = function (b) { return rep.tutors[b.tutor_id] ? rep.tutors[b.tutor_id].rate : 0; };
+  var field = function (key) { return function (x) { return x[key]; }; };
+  var lessons = exportTable_('BUOI_HOC', [
+    ['booking_id', EXPORT_TEXT_, field('booking_id')], ['date', EXPORT_DATE_, field('date')], ['slot', EXPORT_TEXT_, field('slot')],
+    ['student_id', EXPORT_TEXT_, field('student_id')], ['student_name', EXPORT_TEXT_, function (b) { return name(b.student_id); }],
+    ['tutor_id', EXPORT_TEXT_, field('tutor_id')], ['tutor_name', EXPORT_TEXT_, function (b) { return name(b.tutor_id); }],
+    ['sp_id', EXPORT_TEXT_, field('sp_id')], ['package_code', EXPORT_TEXT_, function (b) { return codeOf[b.sp_id]; }],
+    ['status', EXPORT_TEXT_, field('status')], ['status_label', EXPORT_TEXT_, function (b) { return bookingStatusLabel_(b); }],
+    ['tech_fault', EXPORT_TEXT_, field('tech_fault')], ['student_report', EXPORT_TEXT_, field('student_report')], ['dispute', EXPORT_TEXT_, field('dispute')],
+    ['payable_units', EXPORT_NUMBER_, units], ['rate_vnd', EXPORT_NUMBER_, rate], ['pay_vnd', EXPORT_NUMBER_, function (b) { return units(b) * rate(b); }],
+    ['pay_reason', EXPORT_TEXT_, function (b) { return reason[b.booking_id]; }],
+    ['created_at', EXPORT_TIME_, function (b) { return time(b.created_at); }], ['cancelled_at', EXPORT_TIME_, function (b) { return time(b.cancelled_at); }],
+    ['result_at', EXPORT_TIME_, function (b) { return time(b.result_at); }], ['result_by', EXPORT_TEXT_, field('result_by')],
+    ['admin_note', EXPORT_TEXT_, field('admin_note')]
+  ], bookings);
+
+  var count = function (key) { return function (t) { return t[key]; }; };
+  var extra = function (key) { return function (t) { return detail.tutors[t.id] ? detail.tutors[t.id][key] : 0; }; };
+  var tutors = exportTable_('TUTOR', [
+    ['tutor_id', EXPORT_TEXT_, field('id')], ['tutor_name', EXPORT_TEXT_, field('name')], ['completed', EXPORT_NUMBER_, count('COMPLETED')],
+    ['student_absent', EXPORT_NUMBER_, count('STUDENT_ABSENT')], ['tech_paid', EXPORT_NUMBER_, count('TECH_PAID')], ['tech_unpaid', EXPORT_NUMBER_, count('TECH_UNPAID')],
+    ['tutor_absent', EXPORT_NUMBER_, count('TUTOR_ABSENT')], ['payable_units', EXPORT_NUMBER_, count('payable')], ['rate_vnd', EXPORT_NUMBER_, count('rate')],
+    ['pay_vnd', EXPORT_NUMBER_, count('amount')], ['cancelled_late', EXPORT_NUMBER_, count('CANCELLED_LATE')], ['not_completed', EXPORT_NUMBER_, count('NOT_COMPLETED')],
+    ['waiting_result', EXPORT_NUMBER_, count('WAITING')], ['substitute', EXPORT_NUMBER_, extra('substitute')], ['lost_by_request', EXPORT_NUMBER_, extra('lost')]
+  ], Object.keys(rep.tutors).sort().map(function (id) { return rep.tutors[id]; }));
+
+  var defs = pkgDefs_();
+  var revenue = exportTable_('DOANH_THU', [
+    ['payment_id', EXPORT_TEXT_, field('payment_id')], ['date', EXPORT_DATE_, field('date')], ['student_id', EXPORT_TEXT_, field('student_id')],
+    ['student_name', EXPORT_TEXT_, function (p) { return name(p.student_id); }], ['package_code', EXPORT_TEXT_, field('package_code')],
+    ['package_name', EXPORT_TEXT_, function (p) { return defs[p.package_code] ? defs[p.package_code].name : ''; }],
+    ['amount_vnd', EXPORT_NUMBER_, function (p) { return Number(p.amount_vnd || 0); }], ['reg_id', EXPORT_TEXT_, field('reg_id')], ['recorded_by', EXPORT_TEXT_, field('recorded_by')]
+  ], table_('PAYMENTS').all().filter(function (p) { return inMonth(p.date); }));
+
+  // Gói liên quan tới tháng: mua trong tháng, còn hạn trong tháng, hoặc có buổi trong tháng.
+  var lessonsBySp = {}; bookings.forEach(function (b) { if (b.sp_id && isConsuming_(b.status)) lessonsBySp[b.sp_id] = (lessonsBySp[b.sp_id] || 0) + 1; });
+  var booked = {}; bookings.forEach(function (b) { booked[b.sp_id] = true; });
+  var plans = exportTable_('GOI_HOC', [
+    ['sp_id', EXPORT_TEXT_, field('sp_id')], ['student_id', EXPORT_TEXT_, field('student_id')], ['student_name', EXPORT_TEXT_, function (sp) { return name(sp.student_id); }],
+    ['package_code', EXPORT_TEXT_, field('package_code')], ['status', EXPORT_TEXT_, field('status')], ['purchased_at', EXPORT_TIME_, function (sp) { return time(sp.purchased_at); }],
+    ['start_date', EXPORT_DATE_, field('start_date')], ['end_date', EXPORT_DATE_, field('end_date')],
+    ['sessions_total', EXPORT_NUMBER_, function (sp) { return sp.sessions_total === '' ? '' : Number(sp.sessions_total); }],
+    ['lessons_counted_in_month', EXPORT_NUMBER_, function (sp) { return lessonsBySp[sp.sp_id] || 0; }],
+    ['comp_days', EXPORT_NUMBER_, function (sp) { return Number(sp.comp_days || 0); }], ['comp_days_admin', EXPORT_NUMBER_, function (sp) { return Number(sp.comp_days_admin || 0); }]
+  ], packages.filter(function (sp) {
+    return booked[sp.sp_id] || inMonth(time(sp.purchased_at)) ||
+      (sp.start_date instanceof Date && sp.end_date instanceof Date && sp.start_date <= to && sp.end_date >= from);
+  }));
+  return { tabs: [lessons, tutors, revenue, plans], archived: rep.archived };
+}
+
+/** File của một tháng: mở lại file đã tạo (còn và không ở thùng rác), không thì tạo mới trong thư mục Export. Gọi trong withLock_. */
+function monthExportFile_(monthKey) {
+  var key = 'EXPORT_MONTH_' + getEnv_() + '_' + monthKey, id = props_().getProperty(key);
+  if (id) {
+    try { if (!DriveApp.getFileById(id).isTrashed()) return SpreadsheetApp.openById(id); }
+    catch (e) { Logger.log('File xuất ' + monthKey + ' không mở được, tạo file mới: ' + e.message); }
+  }
+  var folder = DriveApp.getFolderById(cfg_('EXPORT_FOLDER_ID'));
+  var ss = SpreadsheetApp.create('THAIPUT · Dữ liệu tháng ' + monthKey + ' · ' + getEnv_());
+  try { ss.setSpreadsheetTimeZone(APP.TIMEZONE); } catch (e) { }
+  DriveApp.getFileById(ss.getId()).moveTo(folder);
+  props_().setProperty(key, ss.getId());
+  return ss;
+}
+
+/** Ghi đè một tab: một dòng tiêu đề rồi dữ liệu. */
+function writeExportTab_(ss, t) {
+  var sh = ss.getSheetByName(t.name) || ss.insertSheet(t.name), n = t.rows.length, width = t.head.length;
+  sh.clear();
+  if (sh.getMaxRows() < n + 1) sh.insertRowsAfter(sh.getMaxRows(), n + 1 - sh.getMaxRows());
+  if (sh.getMaxColumns() < width) sh.insertColumnsAfter(sh.getMaxColumns(), width - sh.getMaxColumns());
+  if (n) t.types.forEach(function (type, i) {
+    if (type !== EXPORT_NUMBER_) sh.getRange(2, i + 1, n, 1).setNumberFormat(type === EXPORT_TEXT_ ? '@' : type);
+  });
+  sh.getRange(1, 1, n + 1, width).setValues([t.head].concat(t.rows));
+  sh.setFrozenRows(1);
+}
+
+/** Xuất một tháng 'yyyy-mm' (trống: tháng này). Trả { ok, data: { url, name }, archived }. */
+function exportMonth_(monthKey, actor) {
+  var m = String(monthKey || dateKey_(getNow_()).substring(0, 7)).match(/^(20\d\d)-(0[1-9]|1[0-2])$/);
+  if (!m) return { ok: false, reason: REASONS.INVALID_INPUT };
+  var data = monthExportData_(Number(m[1]), Number(m[2]));
+  var out = withLock_(function () {
+    var ss = monthExportFile_(m[0]);
+    data.tabs.forEach(function (t) { writeExportTab_(ss, t); });
+    // Tab trống Google tạo sẵn trong file mới.
+    var blank = ss.getSheetByName('Sheet1') || ss.getSheetByName('Trang tính1');
+    if (blank && blank.getLastRow() === 0) ss.deleteSheet(blank);
+    logActivity_(actor, 'MONTH_EXPORTED', 'DRIVE', m[0], ss.getId());
+    return { url: ss.getUrl(), name: ss.getName() };
+  });
+  return { ok: true, data: out, archived: data.archived };
+}
+
+/** month: 'yyyy-mm'. data: { url, name } của file vừa xuất. */
+function apiAdminExportMonth(token, month, rid) {
+  return apiWrap_('apiAdminExportMonth', function () {
+    var u = requireRole_(token, 'ADMIN');
+    return idem_(u.user_id + '|exportMonth', rid, function () {
+      var r = exportMonth_(str_(month), u.email);
+      return r.ok ? { ok: true, data: r.data } : r;
+    });
+  });
+}
+
+function menuExportMonth_(e, monthsBack) {
+  var key = dateKey_(monthStartBack_(getNow_(), monthsBack)).substring(0, 7), r = exportMonth_(key, adminActor_(e));
+  alert_('Đã xuất dữ liệu tháng ' + key + ' vào file "' + r.data.name + '" (thư mục Export):\n' + r.data.url +
+    (r.archived ? '\n\nCHÚ Ý: buổi của tháng này đã chuyển (một phần) sang file lưu trữ, số trong file KHÔNG đủ.' : ''));
+  return r;
+}
+function menuExportThisMonth(e) { requireOperator_(e); return menuExportMonth_(e, 0); }
+function menuExportLastMonth(e) { requireOperator_(e); return menuExportMonth_(e, 1); }
+
 // ── Notifications.gs ──
 /**
  * Notifications.gs · Thông báo cho admin theo mức độ (chunk 5B)
@@ -9961,7 +10651,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   TUTOR_CANCEL_REQUEST: ['WARNING', 'EMAIL', 'Tutor xin huỷ slot, cần duyệt trước giờ học'],
   STUDENT_CANCELLED: ['WARNING', 'EMAIL', 'Học viên huỷ buổi'],
   RESULT_TECH_ISSUE: ['WARNING', 'EMAIL', 'Tutor báo buổi học gặp vấn đề kỹ thuật (không trừ buổi, xem có tính lương không)'],
-  RESULT_STUDENT_ABSENT: ['WARNING', 'DIGEST', 'Tutor báo học viên vắng (vẫn trừ buổi)'],
+  RESULT_STUDENT_ABSENT: ['INFO', 'DIGEST', 'Tutor báo học viên vắng (vẫn trừ buổi)'],
   TUTOR_NO_AVAILABILITY: ['WARNING', 'EMAIL', 'Quá hạn mở lịch (TUTOR_DEADLINE_AT) mà tutor chưa mở giờ nào cho tuần sau'],
   RESULT_COMPLETED: ['INFO', 'DIGEST', 'Tutor xác nhận buổi hoàn thành'],
   AUTO_COMPLETED: ['INFO', 'DIGEST', 'Bản cũ tới 8.1.0: buổi tự chuyển Hoàn thành. Từ 8.1.1 không còn (xem RESULT_OVERDUE, RESULT_NOT_COMPLETED)'],
@@ -9983,8 +10673,15 @@ var DEFAULT_NOTIFY_RULES_ = {
   BOOKING_OUT_OF_RANGE: ['WARNING', 'EMAIL', 'Ngày bắt đầu khoá sớm hơn làm buổi đã đặt nằm ngoài hạn gói: huỷ buổi hoặc cộng ngày ở comp_days_admin'],
   TRIAL_OVER_LIMIT: ['WARNING', 'EMAIL', 'Gói có số buổi (Trial, 10, 20 buổi) dùng quá số lượt sau khi đổi lỗi buổi kỹ thuật sang học viên: admin quyết định, hệ thống không tự huỷ'],
   // Chunk 5J (câu 29 đổi 01/11): báo đỏ trên trang quản trị, không email (đổi kênh ở tab NOTIFY_RULES nếu muốn).
-  RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Tutor quá RESULT_NOTICE_AFTER_HOURS giờ chưa chọn kết quả buổi: nhắc tutor trước khi buổi thành Không hoàn thành'],
-  RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Buổi thành Không hoàn thành vì tutor không chọn kết quả (không tính lương)'],
+  RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Sau 24 giờ (RESULT_NOTICE_AFTER_HOURS) tutor chưa chọn kết quả buổi: nhắc tutor. Hết hạn chốt: buổi tính là đã học, tutor không lương'],
+  RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Bản cũ tới 8.1.14: buổi thành Không hoàn thành vì tutor không chọn kết quả. Từ 8.2.0 xem RESULT_AUTO_DONE'],
+  // 8.2.0: kết quả buổi học. Mỗi buổi một dòng có student_id, tutor_id (mục Thông báo của học viên, tutor đọc từ đây).
+  RESULT_AUTO_DONE: ['INFO', 'DIGEST', 'Hết hạn chọn kết quả: buổi tính là Hoàn thành, tutor không lương'],
+  RESULT_TUTOR_ABSENT: ['INFO', 'DIGEST', 'Tutor ghi Vắng tutor / Lỗi kỹ thuật tutor'],
+  STUDENT_REPORT: ['INFO', 'DIGEST', 'Học viên báo vắng, lỗi kỹ thuật phía tutor hoặc phía mình (không mở tranh chấp)'],
+  STUDENT_APPEAL: ['WARNING', 'EMAIL', 'Học viên kháng cáo buổi bị ghi vắng học viên: admin quyết định, lương tạm giữ'],
+  DISPUTE_OPENED: ['WARNING', 'EMAIL', 'Học viên và tutor ghi khác nhau: admin quyết định, lương tạm giữ'],
+  DISPUTE_CLOSED: ['INFO', 'LOG', 'Admin đã quyết định buổi đang xem xét'],
   // Chunk 5N: buổi kẹt Chờ đổi tutor (PENDING_REASSIGN) quá REASSIGN_STUCK_HOURS giờ: chưa có tutor dạy, admin phải đổi tutor hoặc huỷ.
   REASSIGN_STUCK: ['CRITICAL', 'EMAIL', 'Buổi kẹt ở Chờ đổi tutor quá REASSIGN_STUCK_HOURS giờ: chọn Đổi tutor hoặc Huỷ bởi admin ở cột admin_action'],
   // Chunk 5R: một lần sau menu 1 khi phiên bản code đổi (Release.gs): tổng hợp thay đổi và những gì lượt chạy đã làm.
@@ -10006,6 +10703,9 @@ var DEFAULT_NOTIFY_RULES_ = {
   TECH_MIGRATED: ['WARNING', 'EMAIL', 'Bản 8.1.0 chuyển buổi kỹ thuật cũ "Tính lương" sang Lỗi khách quan: admin xem lại từng buổi và chọn đúng lỗi']
 };
 
+/** 8.2.0: mức mặc định CŨ của sự kiện nay là kết quả cuối, không cần admin quyết. Menu 1 chỉ đổi dòng còn đúng mặc định cũ. */
+var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: 'WARNING' };
+
 var NOTIFY_RULES_CACHE_ = null;
 
 /** Luật của một sự kiện: { level, channel }. Tab NOTIFY_RULES ghi đè mặc định; giá trị sai thì dùng mặc định. */
@@ -10019,12 +10719,31 @@ function notifyRule_(event) {
   return { level: NOTIFY_LEVEL[level] ? level : d[0], channel: NOTIFY_CHANNEL[channel] ? channel : d[1] };
 }
 
+/** Mọi dòng NOTIFICATIONS còn hiệu lực: bỏ lời nhắc xác nhận của buổi đã có kết quả (8.2.0; nơi nào hiện, đếm thông báo đều đọc qua đây). */
+function liveNotices_() {
+  var byId = null;
+  return table_('NOTIFICATIONS').filter(function (n) {
+    if (n.event !== 'RESULT_OVERDUE') return true;
+    if (!byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { byId[b.booking_id] = b; }); }
+    return overdueLive_(byId[n.entity_id]);
+  });
+}
+
 /** Link mở thẳng đúng tab và đúng dòng trong file Sheets (cho email admin và cột link của NOTIFICATIONS). */
 function rowLink_(tableName, row) {
   try {
     var ss = dbSpreadsheet_(), sh = ss.getSheetByName(tableName);
     return ss.getUrl() + '#gid=' + sh.getSheetId() + (row ? '&range=A' + row : '');
   } catch (e) { return ''; }
+}
+
+/** link(tab, row) cho một lượt tải nhiều dòng: mỗi tab chỉ hỏi Sheets một lần. */
+function rowLinker_() {
+  var bases = {};
+  return function (tableName, row) {
+    if (bases[tableName] === undefined) bases[tableName] = rowLink_(tableName);
+    return bases[tableName] ? bases[tableName] + '&range=A' + row : '';
+  };
 }
 
 /**
@@ -10039,7 +10758,7 @@ function notify_(event, info, emailFn) {
     holder.row = table_('NOTIFICATIONS').insert({
       notif_id: nextId_('NOTIFICATIONS'), time: now, level: rule.level, event: event, channel: rule.channel,
       actor: info.actor || 'SYSTEM', student_id: info.student_id || '', tutor_id: info.tutor_id || '',
-      entity: info.entity || '', entity_id: info.entity_id || '', message: String(info.message || '').substring(0, 500), message_en: String(info.message_en || '').substring(0, 500),
+      entity: info.entity || '', entity_id: info.entity_id || '', message: noticeText_(info.message, info, 500), message_en: noticeText_(info.message_en, info, 500),
       link: info.link || '', read: false
     });
     return holder.row;
@@ -10072,11 +10791,22 @@ function notify_(event, info, emailFn) {
   return holder.row;
 }
 
+/**
+ * Mọi thư, dòng thông báo về một buổi học phải có mã BK (D22): thêm mã còn thiếu vào cuối câu, cắt câu cũ để mã không bị mất.
+ * Mã lấy từ entity_id (entity BOOKING) hoặc info.booking_id (một mã hay mảng mã, cho sự kiện của gói, giờ rảnh, lịch).
+ */
+function noticeText_(text, info, max) {
+  var ids = info.entity === 'BOOKING' ? noticeIds_(info.entity_id) : [].concat(info.booking_id || []);
+  var out = String(text || ''), missing = ids.filter(function (id) { return id && out.indexOf(id) === -1; }).slice(0, 20);
+  var tail = missing.length ? ' · ' + missing.join(', ') : '';
+  return out.substring(0, max - tail.length) + tail;
+}
+
 /** Email chung cho admin: mức, nội dung, nút mở đúng dòng trong Sheets (mẫu ADMIN_NOTICE). */
 function mailAdminNotice_(level, event, info) {
   var tag = { CRITICAL: ['Khẩn', 'Urgent'], WARNING: ['Cần xử lý', 'Action needed'], INFO: ['Thông tin', 'Info'] }[level] || [level, level];
-  return sendTpl_('ADMIN_NOTICE', adminEmails_().join(','), { tag: tag[0], tag_en: tag[1], message: String(info.message || event).substring(0, 300),
-    message_en: String(info.message_en || info.message || event).substring(0, 300),
+  return sendTpl_('ADMIN_NOTICE', adminEmails_().join(','), { tag: tag[0], tag_en: tag[1], message: noticeText_(info.message || event, info, 300),
+    message_en: noticeText_(info.message_en || info.message || event, info, 300),
     event: event, time: fmtDateTime_(getNow_()), sheet_link: info.link || '' }, { kind: 'ADMIN_' + event });
 }
 
@@ -10114,7 +10844,7 @@ function notePackage_(sp, before, locked, actor) {
  *   ghi MAIL_LOG để đếm số email mỗi ngày
  *   ưu tiên: 'high' luôn gửi; 'low' (nhắc buổi, sắp hết hạn) bị tạm bỏ khi hạn mức còn lại thấp,
  *   để Gmail thường (khoảng 100 người nhận/ngày) vẫn đủ cho email quan trọng
- * Tiếng Việt cho học viên và admin, tiếng Anh cho tutor (câu 37).
+ * D14 (8.2.0): admin chỉ tiếng Việt, tutor chỉ tiếng Anh, học viên hai thứ tiếng (mailLang_, EmailTemplates.gs).
  */
 
 var MAIL_FAIL_NOTIFYING_ = false;
@@ -10131,6 +10861,7 @@ function sendMail_(to, subject, html, kind, priority, opts) {
   // Email gửi sau khi dữ liệu đã ghi (đặt lịch, huỷ...). Gửi lỗi (hết hạn mức, địa chỉ hỏng) thì ghi log và báo false,
   // không ném lỗi, để trang web không báo "có lỗi" cho một thao tác đã thành công.
   var transport = '';
+  subject = mailSubject_(subject);
   try {
     // Chunk 5G: địa chỉ thử tải (@loadtest.invalid, tên miền không bao giờ có thật) không gửi thật, nhưng vẫn ghi MAIL_LOG
     // như email thật để lượt thử tải đo đúng phần ghi Sheets.
@@ -10170,30 +10901,36 @@ function esc_(s) {
 }
 function portalUrl_(page) { var u = cfg_('WEBAPP_URL') || cfg_('SCHOOL_SITE_URL'); return u + (page ? (u.indexOf('?') === -1 ? '?' : '&') + 'page=' + page : ''); }
 
-/** Khung email dùng chung, có chân trang liên hệ Zalo và điện thoại admin (câu 42). */
+/**
+ * Khung email dùng chung (.orch/T4/DESIGN.md): đầu vàng, thân trắng, chân liên hệ Zalo và website (câu 42). Không ảnh, khung rỗng dưới 3 KB.
+ * lang: 'vi', 'en' hoặc 'bi' (chỉ đổi chữ liên kết Zalo).
+ */
 function emailWrap_(title, inner, lang) {
-  var en = lang === 'en';
-  var zalo = cfg_('ADMIN_ZALO_URL');
-  var contact = [];
-  if (zalo) contact.push('<a href="' + esc_(zalo) + '" style="color:#0068ff;text-decoration:none;font-weight:600">' + (lang === 'bi' ? 'Nhắn Zalo admin · Message admin on Zalo' : en ? 'Message admin on Zalo' : 'Nhắn Zalo admin') + '</a>');
-  // Thiết kế 5O (05/11): đen trắng, gạch vàng thương hiệu #ffc933 dưới đầu trang; ứng dụng thư không hỗ trợ CSS thì vẫn là bản phẳng đọc được.
-  return '<div style="background:#f6f6f3;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#141414">' +
-    '<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #ececea">' +
-    '<div style="background:#141414;color:#fff;padding:18px 22px;font-size:18px;font-weight:700;letter-spacing:.3px;border-bottom:3px solid #ffc933">' + esc_(cfg_('SCHOOL_NAME')) + '</div>' +
-    '<div style="padding:22px">' +
-    '<h2 style="margin:0 0 14px;font-size:19px;color:#141414">' + esc_(title) + '</h2>' + inner + '</div>' +
-    '<div style="padding:14px 22px;background:#f6f6f3;font-size:13px;color:#63635d;border-top:1px solid #ececea">' +
-    (contact.length ? contact.join(' &nbsp;·&nbsp; ') + '<br>' : '') +
-    '<a href="' + esc_(cfg_('SCHOOL_SITE_URL')) + '" style="color:#63635d">' + esc_(cfg_('SCHOOL_SITE_URL')) + '</a></div></div></div>';
+  var zalo = cfg_('ADMIN_ZALO_URL'), site = cfg_('SCHOOL_SITE_URL');
+  var zaloText = { vi: 'Nhắn Zalo admin', en: 'Message admin on Zalo', bi: 'Nhắn Zalo admin · Message admin on Zalo' }[lang] || 'Nhắn Zalo admin';
+  return '<div style="background:#F8F4EA;padding:20px 10px;font-family:\'Be Vietnam Pro\',\'Segoe UI\',Roboto,Arial,sans-serif;color:#17140F">' +
+    '<div style="max-width:520px;margin:0 auto;background:#ffffff;border:2px solid #17140F;border-radius:16px;overflow:hidden">' +
+    '<div style="background:#FFCC01;border-bottom:2px solid #17140F;padding:16px 22px">' +
+    '<div style="font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">' + esc_(cfg_('SCHOOL_NAME')) + '</div>' +
+    '<h2 style="margin:5px 0 0;font-size:22px;line-height:1.3">' + esc_(title) + '</h2></div>' +
+    '<div style="padding:18px 22px;font-size:14px;line-height:1.55">' + inner + '</div>' +
+    '<div style="padding:12px 22px;background:#F5F1E6;font-size:12px;color:#625B4F">' +
+    (zalo ? '<a href="' + esc_(zalo) + '" style="color:#0057D6;font-weight:700;text-decoration:none">' + zaloText + '</a> · ' : '') +
+    '<a href="' + esc_(site) + '" style="color:#0B6B62">' + esc_(site) + '</a></div></div></div>';
 }
 function btn_(href, label) {
-  return '<p style="margin:18px 0"><a href="' + esc_(href) + '" style="background:#141414;color:#fff;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:700;display:inline-block">' + esc_(label) + '</a></p>';
+  return '<p style="margin:16px 0"><a href="' + esc_(href) + '" style="display:block;text-align:center;background:#17140F;color:#ffffff;padding:13px 20px;border-radius:999px;text-decoration:none;font-weight:800;font-size:15px">' + esc_(label) + '</a></p>';
 }
-function lessonLineVi_(b, extra) {
-  return '<li style="margin:6px 0"><b>' + esc_(fmtDayVi_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : '') + '</li>';
+/** Một buổi học là một thẻ. urgent (sắp hết hạn): nền và viền đỏ. */
+function lessonItem_(html, urgent) {
+  return '<li style="list-style:none;margin:0 0 8px;padding:10px 12px;border:1px solid ' + (urgent ? '#A81F17;background:#FDE2DE' : '#CFC6AE') + ';border-radius:12px">' + html + '</li>';
 }
-function lessonLineEn_(b, extra) {
-  return '<li style="margin:6px 0"><b>' + esc_(fmtDayEn_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : '') + '</li>';
+function lessonList_(items) { return '<ul style="padding:0;margin:0 0 12px">' + items.join('') + '</ul>'; }
+function lessonLineVi_(b, extra, urgent) {
+  return lessonItem_('<b>' + esc_(fmtDayVi_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : ''), urgent);
+}
+function lessonLineEn_(b, extra, urgent) {
+  return lessonItem_('<b>' + esc_(fmtDayEn_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : ''), urgent);
 }
 /** Link Meet trong email. Chưa có (sự kiện Calendar đang chờ hàng đợi, chunk 5F): nói rõ link đến cùng lời mời lịch. */
 function meetA_(link, lang, when) {
@@ -10206,7 +10943,7 @@ function inviteWhenSafe_(b) { try { return calendarInviteWhen_(b, getNow_()); } 
 // ── Dựng sẵn khối HTML cho mẫu email (danh sách buổi học) ──
 
 function lessonsHtml_(items, lang) {
-  return '<ul style="padding-left:18px;margin:0 0 12px">' + items.map(function (it) { return (lang === 'en' ? lessonLineEn_ : lessonLineVi_)(it.booking, it[lang] || ''); }).join('') + '</ul>';
+  return lessonList_(items.map(function (it) { return (lang === 'en' ? lessonLineEn_ : lessonLineVi_)(it.booking, it[lang] || '', it.urgent); }));
 }
 function isTutorUser_(u) { return u && u.role === 'TUTOR'; }
 function bookingRuleText_(lang) {
@@ -10291,8 +11028,8 @@ function mailAdminTutorCancelRequest_(tutor, avail, booking, student) {
   return sendTpl_('ADMIN_TUTOR_CANCEL', adminEmails_().join(','), {
     tutor: tutor.name, lesson: fmtDayVi_(avail.date) + ' ' + slotLabel_(avail.slot), lesson_en: fmtDayEn_(avail.date) + ' ' + slotLabel_(avail.slot),
     // Chunk 5J: hạn theo TUTOR_DEADLINE_AT (không còn viết cứng "Chủ nhật").
-    booked_note: booking ? 'Slot đã có học viên: ' + (student ? student.name : booking.student_id) + '.' : 'Slot chưa có học viên (xin huỷ sau hạn ' + fmtDowTimeVi_(tutorWeekDeadline_(avail.date)) + ').',
-    booked_note_en: booking ? 'A student is booked: ' + (student ? student.name : booking.student_id) + '.' : 'No student booked yet (request after the ' + fmtDowTimeEn_(tutorWeekDeadline_(avail.date)) + ' deadline).',
+    booked_note: booking ? 'Slot đã có học viên: ' + (student ? student.name : booking.student_id) + ', buổi ' + booking.booking_id + '.' : 'Slot chưa có học viên (xin huỷ sau hạn ' + fmtDowTimeVi_(tutorWeekDeadline_(avail.date)) + ').',
+    booked_note_en: booking ? 'A student is booked: ' + (student ? student.name : booking.student_id) + ', lesson ' + booking.booking_id + '.' : 'No student booked yet (request after the ' + fmtDowTimeEn_(tutorWeekDeadline_(avail.date)) + ' deadline).',
     options: '"' + D.AUTO + '", "' + D.ASSIGN + '" (ghi mã tutor ở cột admin_note trước), "' + D.CANCEL + '", "' + D.REJECT + '"',
     hours: cfg_('TUTOR_CANCEL_DECIDE_BEFORE_HOURS'), sheet_link: rowLink_('AVAILABILITY', avail._row)
   }, { kind: 'ADMIN_TUTOR_CANCEL' });
@@ -10309,8 +11046,8 @@ function mailTutorSlotsChanged_(tutor, opened, closed) {
     slots.slice().sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); }).forEach(function (s) {
       var k = (lang === 'en' ? fmtDayEn_ : fmtDayVi_)(s.date); (days[k] = days[k] || []).push(s.slot);
     });
-    var rows = Object.keys(days).map(function (k) { return '<li style="margin:6px 0"><b>' + esc_(k) + '</b> · ' + esc_(days[k].join(', ')) + '</li>'; });
-    return rows.length ? '<ul style="padding-left:18px;margin:0 0 12px">' + rows.join('') + '</ul>' : '';
+    var rows = Object.keys(days).map(function (k) { return lessonItem_('<b>' + esc_(k) + '</b> · ' + esc_(days[k].join(', '))); });
+    return rows.length ? lessonList_(rows) : '';
   };
   return sendTpl_('TUTOR_SLOTS_CHANGED', tutor.email, { name: tutor.name, opened_count: opened.length, closed_count: closed.length, portal_url: portalUrl_('tutor'),
     opened_html_vi: list(opened, 'vi'), opened_html_en: list(opened, 'en'), closed_html_vi: list(closed, 'vi'), closed_html_en: list(closed, 'en') }, { enFirst: true, kind: 'TUTOR_SLOTS_CHANGED' });
@@ -10345,20 +11082,48 @@ function mailPackageNotice_(key, student, sp, def, n) {
     left: n.left, total: n.total, renew_url: portalUrl_('renew') }, { kind: key, priority: 'low',
     ref: (key === 'EXPIRY_SOON' ? [] : ['L:' + sp.sp_id]).concat(key === 'LESSONS_LOW' ? [] : ['E:' + sp.sp_id]) });
 }
-/** 8.1.12 (D20): một thư cho một tutor: due = [{ booking, student, expireAt }] cần ghi kết quả, expired = [{ booking, student }] vừa không lương. */
-function mailTutorResults_(tutor, due, expired) {
-  var key = due.length && expired.length ? 'TUTOR_RESULT_BOTH' : due.length ? 'TUTOR_RESULT_DUE' : 'TUTOR_RESULT_EXPIRED';
-  var items = function (list) {
+/**
+ * 8.1.12 (D20), 8.2.0: một thư cho một tutor mỗi lượt. due, last = [{ booking, student, expireAt }] cần ghi kết quả (last: lần nhắc cuối
+ * trước hạn); expired = [{ booking, student }] vừa không lương.
+ */
+function mailTutorResults_(tutor, due, last, expired) {
+  due = due || []; last = last || []; expired = expired || [];
+  var open = last.length + due.length;
+  var key = open && expired.length ? 'TUTOR_RESULT_BOTH' : last.length ? 'TUTOR_RESULT_LAST' : due.length ? 'TUTOR_RESULT_DUE' : 'TUTOR_RESULT_EXPIRED';
+  var items = function (list, urgent) {
     return list.map(function (x) {
       var head = esc_(x.student) + ' · ' + esc_(x.booking.booking_id), at = x.expireAt ? esc_(fmtDateTime_(x.expireAt)) : '';
-      return { booking: x.booking, vi: head + (at ? ' · <b>hạn ' + at + '</b>' : ''), en: head + (at ? ' · <b>deadline ' + at + '</b>' : '') };
+      return { booking: x.booking, urgent: urgent, vi: head + (at ? ' · <b>hạn ' + at + '</b>' : ''), en: head + (at ? ' · <b>deadline ' + at + '</b>' : '') };
     });
   };
-  var d = items(due), e = items(expired);
-  return sendTpl_(key, tutor.email, { name: tutor.name, count: due.length + expired.length, notice: cfg_('RESULT_NOTICE_AFTER_HOURS'),
+  var d = items(last, true).concat(items(due)), e = items(expired);
+  var ref = function (prefix) { return function (x) { return prefix + x.booking.booking_id; }; };
+  return sendTpl_(key, tutor.email, { name: tutor.name, count: open + expired.length, notice: cfg_('RESULT_NOTICE_AFTER_HOURS'), hours: cfg_('RESULT_LAST_CALL_HOURS'),
     lessons_html_vi: lessonsHtml_(d, 'vi'), lessons_html_en: lessonsHtml_(d, 'en'), expired_html_vi: lessonsHtml_(e, 'vi'), expired_html_en: lessonsHtml_(e, 'en'),
-    portal_url: portalUrl_('tutor'), zalo_url: cfg_('ADMIN_ZALO_URL') }, { enFirst: true, kind: key, priority: 'low',
-    ref: due.map(function (x) { return 'R:' + x.booking.booking_id; }).concat(expired.map(function (x) { return 'U:' + x.booking.booking_id; })) });
+    portal_url: portalUrl_('tutor'), zalo_url: cfg_('ADMIN_ZALO_URL') }, { kind: key, priority: last.length ? 'high' : 'low',
+    ref: due.map(ref('R:')).concat(last.map(ref('F:')), expired.map(ref('U:'))) });
+}
+/** D26: thư cho tutor (tiếng Anh) khi học viên báo lỗi phía tutor; reminder: thư nhắc trước hạn. due: hạn trả lời, đúng giờ trang tutor hiện. */
+function mailTutorReport_(tutor, booking, student, due, reminder) {
+  var line = esc_(student) + ' · ' + esc_(booking.booking_id), one = [{ booking: booking, vi: line, en: line }];
+  return sendTpl_('TUTOR_STUDENT_REPORT', tutor.email, { name: tutor.name, prefix: reminder ? 'Reminder: ' : '', deadline: fmtDateTime_(due),
+    lesson_html_vi: lessonsHtml_(one, 'vi'), lesson_html_en: lessonsHtml_(one, 'en'), portal_url: portalUrl_('tutor') },
+    { kind: 'TUTOR_STUDENT_REPORT', ref: [(reminder ? 'Q:' : 'P:') + booking.booking_id] });
+}
+/** 8.2.0: admin đã giải quyết buổi Đang xem xét: báo học viên (hai thứ tiếng) và tutor (tiếng Anh). booking là dòng SAU khi giải quyết. */
+function mailDisputeResult_(booking, student, tutor) {
+  var one = [{ booking: booking }], paid = payUnits_(booking, cfgList_('PAYROLL_STATUSES')) > 0;
+  var send = function (key, person, other, label, pageName, extra) {
+    if (!person || !person.email) return false;
+    var list = [{ booking: booking, vi: label + esc_(other ? other.name : ''), en: label + esc_(other ? other.name : '') }];
+    var status = isAutoDone_(booking) ? BOOKING_STATUS.COMPLETED : booking.status;
+    return sendTpl_(key, person.email, Object.assign({ name: person.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: booking.slot,
+      lesson_html_vi: lessonsHtml_(list, 'vi'), lesson_html_en: lessonsHtml_(list, 'en'), result: contentText_('st.' + status, null, 'vi'), result_en: contentText_('st.' + status, null, 'en'),
+      portal_url: portalUrl_(pageName) }, extra), { kind: key });
+  };
+  var s = send('DISPUTE_RESULT_STUDENT', student, tutor, 'Tutor: ', 'student', {});
+  var t = send('DISPUTE_RESULT_TUTOR', tutor, student, 'Student: ', 'tutor', { pay: paid ? 'Buổi này được tính lương.' : 'Buổi này không tính lương.', pay_en: paid ? 'This lesson is paid.' : 'This lesson is not paid.' });
+  return s && t;
 }
 function mailTutorRemindAvailability_(tutor, weekStart, deadline) {
   var dl = deadline || tutorWeekDeadline_(weekStart);
@@ -10790,6 +11555,12 @@ function pkgUnsuspendPatch_(sp, def, suspendedFrom, unsuspendOn) {
 }
 
 /** Thông tin gói để hiển thị trên cổng học viên. */
+/** Số ngày còn lại của gói đang dùng (0 = hết hạn hôm nay); null: chưa dùng, không có hạn, hoặc gói tính theo lượt. */
+function pkgDaysLeft_(sp, def, today) {
+  var t = toMidnight_(today), end = sp.end_date instanceof Date ? toMidnight_(sp.end_date) : null;
+  return def.type !== 'SESSIONS' && sp.status === PKG_STATUS.ACTIVE && end && !(end < t) ? diffDays_(t, end) : null;
+}
+
 function pkgSummary_(sp, def, bookings) {
   var limit = pkgSessionLimit_(sp, def);
   var used = spConsumingBookings_(sp, bookings).length;
@@ -10797,7 +11568,7 @@ function pkgSummary_(sp, def, bookings) {
   return {
     sp_id: sp.sp_id, code: sp.package_code, name: def.name || sp.package_code, nameEn: def.name_en || def.name || sp.package_code, status: sp.status,
     start: sp.start_date ? dateKey_(sp.start_date) : '', end: sp.end_date ? dateKey_(sp.end_date) : '',
-    sessionLimit: limit, sessionsUsed: used, sessionsLeft: limit > 0 ? Math.max(0, limit - used) : null,
+    sessionLimit: limit, sessionsUsed: used, sessionsLeft: limit > 0 ? Math.max(0, limit - used) : null, daysLeft: pkgDaysLeft_(sp, def, getNow_()),
     // Chunk 5M: ngày bắt đầu còn tạm tính (chưa có buổi hoàn chỉnh đầu tiên) và tổng ngày bù đã cộng.
     startPending: def.type !== 'SESSIONS' && (src === 'BOOKING' || src === 'NEXT'), compDays: comp > 0 ? comp : 0,
     // Chunk 5S: gói đang chờ gói trước (hoặc gói trước đã hết lượt): bắt đầu từ buổi đầu tiên đặt bằng nó.
@@ -10826,7 +11597,8 @@ function pkgNotice_(sp, sps, defsByCode, bookings, today, limits) {
   var out = { left: null, total: pkgSessionLimit_(sp, def), daysLeft: null }, used = spConsumingBookings_(sp, bookings).length;
   var low = sp.package_code === 'TRIAL' ? Math.min(1, limits.low) : limits.low;
   if (out.total > 0 && used > 0 && limits.low >= 0 && out.total - used <= low) out.left = Math.max(0, out.total - used);
-  if (limits.days >= 0 && def.type !== 'SESSIONS' && sp.status === PKG_STATUS.ACTIVE && end && diffDays_(t, end) <= limits.days) out.daysLeft = diffDays_(t, end);
+  var days = pkgDaysLeft_(sp, def, t);
+  if (limits.days >= 0 && days !== null && days <= limits.days) out.daysLeft = days;
   return out.left === null && out.daysLeft === null ? null : out;
 }
 function pkgNoticeLimits_() { return { low: Number(cfg_('LOW_SESSIONS_NOTICE')), days: Number(cfg_('EXPIRY_NOTICE_DAYS')) }; }
@@ -10853,7 +11625,11 @@ function techFault_(b) {
  * (Setup.gs highlightSpecs_: chưa xử lý = admin_done_at trống hoặc < result_at) và danh sách chờ kết quả của trang quản trị.
  */
 function adminHandled_(b) {
-  if (!b || !b.admin_done_at) return false;
+  if (!b) return false;
+  // 8.2.0: đang tranh chấp thì luôn chờ admin; hết hạn chọn kết quả là kết quả cuối, không có việc cho admin.
+  if (b.dispute === DISPUTE.OPEN) return false;
+  if (isAutoDone_(b)) return true;
+  if (!b.admin_done_at) return false;
   var d = new Date(b.admin_done_at).getTime();
   if (isNaN(d)) return false;
   if (!b.result_at) return true;
@@ -10867,11 +11643,11 @@ function bookingDeducts_(b) {
   return b.status === BOOKING_STATUS.TECH_ISSUE && techFault_(b) === TECH_FAULT.STUDENT;
 }
 /** Buổi làm mốc khoá ngày bắt đầu: học xong, học viên vắng, huỷ muộn, kỹ thuật lỗi học viên.
- *  Không hoàn thành (5J) KHÔNG làm mốc và chưa là kết quả cuối: vẫn trừ lượt, giữ ngày tạm tính, nhưng chờ admin làm rõ mới khoá
- *  (soát 5J H1: khoá theo buổi chưa chắc đã diễn ra thì admin sửa sau sẽ làm học viên mất ngày). */
+ *  Không hoàn thành kiểu cũ (auto_reason trống) KHÔNG làm mốc và chưa là kết quả cuối: vẫn trừ lượt, giữ ngày tạm tính, nhưng chờ
+ *  admin làm rõ mới khoá (soát 5J H1). Hết hạn chọn kết quả (8.2.0, isAutoDone_) là kết quả cuối như Hoàn thành. */
 function bookingAnchors_(b) {
   var s = String(b.status);
-  return s === 'COMPLETED' || s === 'STUDENT_ABSENT' || s === 'CANCELLED_LATE' || (s === 'TECH_ISSUE' && techFault_(b) === TECH_FAULT.STUDENT);
+  return s === 'COMPLETED' || s === 'STUDENT_ABSENT' || s === 'CANCELLED_LATE' || (s === 'TECH_ISSUE' && techFault_(b) === TECH_FAULT.STUDENT) || isAutoDone_(b);
 }
 /** Buổi lỗi phía trường: không trừ lượt, được bù ngày khi ngày bắt đầu đã khoá. */
 function bookingCompensable_(b) {
@@ -10880,7 +11656,7 @@ function bookingCompensable_(b) {
 }
 /** Buổi đã có kết quả cuối. Kỹ thuật mà admin chưa chọn lỗi: cuối khi đã quá techHours giờ (giữ mặc định lỗi tutor). */
 function bookingFinal_(b, now, techHours) {
-  if (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN || b.status === BOOKING_STATUS.NOT_COMPLETED) return false;
+  if (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN || (b.status === BOOKING_STATUS.NOT_COMPLETED && !isAutoDone_(b))) return false;
   if (b.status === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at) {
     var from = b.result_at ? new Date(b.result_at) : null;
     if (!from || isNaN(from.getTime())) from = slotEnd_(b.date, b.slot);
@@ -11213,7 +11989,7 @@ function addPackage_(o, actor) {
  * Payroll.gs · Chi tiết chấm công từng buổi để làm payslip và đối chiếu (8.1.11)
  *
  * payrollLines_ là hàm thuần (luật 7): nhận dữ liệu đã đọc, trả từng buổi kèm mã lý do và câu vi, en. Dùng chung cho tab
- * REPORT_MONTH (mục "Buổi đặc biệt"), tab REPORT_PAYROLL và trang quản trị (payrollFor_).
+ * REPORT_MONTH (mục "Buổi đặc biệt"), trang quản trị và xuất dữ liệu thô (payrollFor_).
  * KHÔNG có luật lương riêng ở đây: số lượt tính lương của một buổi lấy từ countPayroll_ (payUnits_), nên tổng các dòng luôn
  * bằng bảng tổng. Thông tin tutor cũ, người quyết, thời điểm chỉ lấy từ BOOKINGS, AVAILABILITY, ACTIVITY_LOG; không có thì ghi
  * "không còn nhật ký" hoặc "không ghi", không đoán.
@@ -11244,6 +12020,8 @@ var PAY_REASONS_ = {
   CANCELLED_TUTOR_REQUEST: ['TUTOR', 'Mất buổi do tutor xin huỷ (admin duyệt), không có người dạy thay hoặc admin chọn không dạy thay.', 'Lost because the tutor asked to cancel (approved), with no substitute.'],
   CANCELLED_TUTOR_LOCK: ['SCHOOL', 'Buổi huỷ vì tài khoản tutor bị khoá và không có người dạy thay.', 'Cancelled because the tutor account was disabled and nobody could substitute.'],
   CANCELLED_TUTOR_OTHER: ['UNKNOWN', 'Huỷ vì không có tutor dạy (lý do ghi: {reason}); không thấy yêu cầu xin huỷ của tutor, admin kiểm lại.', 'Cancelled with no tutor (recorded reason: {reason}); no cancel request by the tutor was found, please check.'],
+  DISPUTED: ['UNKNOWN', 'Đang xem xét: học viên và tutor ghi khác nhau, tạm giữ lương buổi này tới khi admin quyết định.', 'Under review: the student and the tutor disagree, pay for this lesson is on hold until the admin decides.'],
+  AUTO_DONE: ['TUTOR', 'Hoàn thành, không lương: tutor không cập nhật kết quả buổi học đúng hạn.', 'Completed, unpaid: the tutor did not record the lesson result in time.'],
   WAITING_RESULT: ['UNKNOWN', 'Đã tới giờ học nhưng CHƯA có kết quả: chưa nên chốt lương.', 'The lesson time has passed but there is NO result yet: do not close payroll.'],
   UPCOMING: ['NONE', 'Chưa tới giờ học.', 'Not started yet.'],
   PENDING_REASSIGN: ['UNKNOWN', 'Buổi đang chờ đổi tutor, chưa có ai dạy: xử lý trước khi chốt lương.', 'Waiting for a new tutor: resolve before closing payroll.'],
@@ -11254,8 +12032,12 @@ var PAY_REASONS_ = {
 
 /** Trạng thái luôn vào mục "Buổi đặc biệt". */
 var PAY_SPECIAL_STATUSES_ = ['STUDENT_ABSENT', 'TUTOR_ABSENT', 'TECH_ISSUE', 'NOT_COMPLETED', 'CANCELLED_LATE', 'CANCELLED_ADMIN', 'CANCELLED_TUTOR', 'PENDING_REASSIGN'];
+/** Mã lý do còn treo: buổi chưa nên chốt lương. */
+var PAY_HOLD_CODES_ = ['WAITING_RESULT', 'PENDING_REASSIGN', 'DISPUTED'];
+/** Hành động nhật ký ghi hay đổi kết quả, lỗi của buổi (để biết buổi tháng trước có bị đổi trong tháng này). */
+var PAY_RESULT_LOGS_ = ['ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT', 'SESSION_RESULT', 'RESULT_NOT_COMPLETED', 'RESULT_AUTO_DONE', 'STUDENT_REPORT', 'STUDENT_APPEAL', 'DISPUTE_OPENED', 'DISPUTE_CLOSED'];
 /** Cột BOOKINGS mà sửa tay trong Sheets có thể đổi lương. */
-var PAY_HAND_EDIT_COLS_ = ['status', 'tutor_id', 'tech_fault', 'payroll_override', 'date', 'slot', 'result_at', 'result_by', 'tech_decided_at'];
+var PAY_HAND_EDIT_COLS_ = ['status', 'tutor_id', 'tech_fault', 'payroll_override', 'date', 'slot', 'result_at', 'result_by', 'tech_decided_at', 'dispute'];
 
 /**
  * Hàm thuần: phạm vi một dòng SHEET_EDIT của BOOKINGS. Chi tiết: "G2 (status): ..." (một ô), "G2:H4 ×6 (status,tutor_id) [BK000001-BK000003]: ..."
@@ -11273,7 +12055,7 @@ function payEditScope_(detail) {
 /** Số lượt tính lương của một buổi theo đúng countPayroll_ (0 hoặc 1; 2 chỉ khi CONFIG PAYROLL_STATUSES ghi cả TECH_ISSUE). */
 function payUnits_(b, payStatuses) {
   var c = { COMPLETED: 0, STUDENT_ABSENT: 0, TECH_PAID: 0, TECH_UNPAID: 0, TUTOR_ABSENT: 0, CANCELLED_LATE: 0, NOT_COMPLETED: 0, payable: 0 };
-  countPayroll_(c, b, payStatuses);
+  countPayroll_(c, b, payStatuses || cfgList_('PAYROLL_STATUSES'));
   return c.payable + c.TECH_PAID;
 }
 
@@ -11338,7 +12120,7 @@ function payrollLines_(input) {
     var paidVi = units > 1 ? ' CÓ tính lương ' + units + ' lượt (CONFIG PAYROLL_STATUSES đang tính trùng).' : units ? ' CÓ tính lương.' : ' KHÔNG tính lương.';
     var paidEn = units ? ' Paid.' : ' Not paid.';
     return { tutorId: tutorId, tutorName: tutor.name || tutorId, bookingId: b.booking_id, row: b._row, date: b.date, slot: b.slot, studentId: b.student_id, studentName: student.name || b.student_id,
-      status: b.status, fault: def[0], faultVi: fault[0], faultEn: fault[1], paid: units > 0, units: units, rate: rate, amount: units * rate,
+      status: b.status, statusVi: bookingStatusLabel_(b), fault: def[0], faultVi: fault[0], faultEn: fault[1], paid: units > 0, units: units, rate: rate, amount: units * rate,
       reasonCode: code, reasonVi: fill(def[1], 'không ghi lý do riêng') + paidVi, reasonEn: fill(def[2], 'no specific reason') + paidEn, decidedBy: '', decidedAt: null, adminNote: noteText_(b.admin_note), flags: [], special: false, former: !!extra.former };
   };
   var flag = function (line, code, vi, en) { line.flags.push(code); line.special = true; line.reasonVi += ' ' + vi; line.reasonEn += ' ' + en; };
@@ -11346,6 +12128,8 @@ function payrollLines_(input) {
   /** Mã lý do của buổi ở tutor hiện tại. */
   var codeOf = function (b) {
     var s = String(b.status);
+    if (b.dispute === DISPUTE.OPEN) return 'DISPUTED';
+    if (isAutoDone_(b)) return 'AUTO_DONE';
     if (s === BOOKING_STATUS.CANCELLED_LATE) {
       var by = lastLog(logs[b.booking_id] || [], 'CANCELLED'), stu = users[b.student_id] || {};
       return !by ? 'CANCELLED_LATE_UNKNOWN' : stu.email && String(by.actor).toLowerCase() === String(stu.email).toLowerCase() ? 'CANCELLED_LATE' : 'CANCELLED_LATE_ADMIN';
@@ -11384,7 +12168,7 @@ function payrollLines_(input) {
     else if (code !== 'UPCOMING' && code !== 'WAITING_RESULT' && code !== 'PENDING_REASSIGN') { at = payTime_(b.result_at); actor = b.result_by || ''; }
     if (at || actor) { line.decidedBy = actor ? who(actor) : missing(b); line.decidedAt = at; }
 
-    if (PAY_SPECIAL_STATUSES_.indexOf(s) !== -1 || code === 'WAITING_RESULT') line.special = true;
+    if (PAY_SPECIAL_STATUSES_.indexOf(s) !== -1 || PAY_HOLD_CODES_.indexOf(code) !== -1) line.special = true;
     if (code === 'CANCELLED_TUTOR_REQUEST') { var asked = requestAt(b.tutor_id, b); if (!noteHuman_(b.admin_note) && asked.admin_note) line.adminNote = noteText_(asked.admin_note); }
     if (line.units && (!b.result_by || !payTime_(b.result_at))) flag(line, 'NO_RESULT_RECORD', 'Buổi được lương nhưng thiếu người ghi hoặc giờ ghi kết quả (result_by, result_at): CẦN ĐỐI CHIẾU.',
       'Paid lesson with no record of who set the result or when: please check.');
@@ -11396,7 +12180,7 @@ function payrollLines_(input) {
     // Nhật ký SESSION_RESULT chỉ do tutor tự bấm: người ghi là tutor dù email ở USERS đã đổi sau đó (8.1.13).
     var selfDone = list.some(function (l) { return l.action === 'SESSION_RESULT' && l.actor === b.result_by; });
     var resultAdmin = !selfDone && b.result_by && b.result_by !== 'SYSTEM' && /^(COMPLETED|STUDENT_ABSENT|TECH_ISSUE|TUTOR_ABSENT)$/.test(s) &&
-      !(emails[String(b.result_by).toLowerCase()] && emails[String(b.result_by).toLowerCase()].role === 'TUTOR');
+      !(emails[String(b.result_by).toLowerCase()] && /^(TUTOR|STUDENT)$/.test(emails[String(b.result_by).toLowerCase()].role));
     var chosen = lastLog(list, 'ADMIN_RESULT'), absent = s === BOOKING_STATUS.TUTOR_ABSENT ? lastLog(list, 'TUTOR_ABSENT') : null;
     if (resultAdmin || chosen || absent) {
       // Kết quả ngay trước lần đổi cuối cùng (buổi có thể bị đổi nhiều lần).
@@ -11441,7 +12225,7 @@ function payrollLines_(input) {
   var changedInMonth = function (b) {
     var times = [payTime_(b.result_at), payTime_(b.tech_decided_at), payTime_(b.cancelled_at)];
     (logs[b.booking_id] || []).forEach(function (l) {
-      if (['ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT', 'SESSION_RESULT', 'RESULT_NOT_COMPLETED', 'CANCELLED', 'SHEET_EDIT'].indexOf(l.action) !== -1) times.push(payTime_(l.time));
+      if (PAY_RESULT_LOGS_.indexOf(l.action) !== -1 || l.action === 'CANCELLED' || l.action === 'SHEET_EDIT') times.push(payTime_(l.time));
     });
     var hit = times.filter(inRange).sort(function (a, c) { return c - a; });
     return hit[0] || null;
@@ -11449,13 +12233,15 @@ function payrollLines_(input) {
 
   /** Buổi tháng trước: kết quả và lương lúc đầu tháng này (trước lần đổi đầu tiên trong tháng), để so với payslip cũ. null khi không có nhật ký. */
   var monthStart = function (b) {
-    var list = (logs[b.booking_id] || []).filter(function (l) { return ['ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT', 'SESSION_RESULT', 'RESULT_NOT_COMPLETED'].indexOf(l.action) !== -1; });
+    var list = (logs[b.booking_id] || []).filter(function (l) { return PAY_RESULT_LOGS_.indexOf(l.action) !== -1; });
     var i = list.map(function (l) { return inRange(payTime_(l.time)); }).indexOf(true);
     if (i === -1) return null;
     var s = list[i].action === 'TECH_FAULT' ? BOOKING_STATUS.TECH_ISSUE : payJson_(list[i].detail).from || BOOKING_STATUS.CONFIRMED;
     var fault = '';
     list.slice(0, i).forEach(function (l) { fault = l.action === 'TECH_FAULT' ? String(l.detail) : ''; });
-    return { status: s, paid: payUnits_(Object.assign({}, b, { status: s, tech_fault: fault, payroll_override: '' }), input.payStatuses) > 0 };
+    // Tranh chấp đóng trong tháng mà không mở trong tháng: đầu tháng lương đang bị giữ.
+    var held = list.slice(i).filter(function (l) { return inRange(payTime_(l.time)) && /^DISPUTE_/.test(l.action); })[0];
+    return { status: s, paid: !(held && held.action === 'DISPUTE_CLOSED') && payUnits_(Object.assign({}, b, { status: s, tech_fault: fault, payroll_override: '', dispute: '' }), input.payStatuses) > 0 };
   };
 
   var lines = [], prior = [];
@@ -11843,7 +12629,7 @@ var ADMIN_PAGE_KEYS_8111_ = [
   'ad.cq.tech_next', 'ad.cq.mark_done', 'ad.cq.mail.none', 'ad.cq.mail.comp', 'ad.cq.mail.reassign', 'ad.cq.mail.cancel_lesson', 'ad.cq.mail.tutor', 'ad.r.STALE',
   'ad.r.NEED_CONFIRM', 'ad.r.NOT_FOUND', 'ad.r.INVALID_INPUT', 'ad.mark_one', 'ad.read_day', 'ad.read_day_q', 'ad.notif_search', 'ad.more_filters',
   'ad.f_type', 'ad.f_person', 'ad.f_from', 'ad.f_to', 'ad.f_level', 'ad.f_search', 'ad.f_any', 'ad.f_clear',
-  'ad.no_match', 'ad.feed_count', 'ad.all_notifs', 'ad.report_title', 'ad.rp_month', 'ad.rp_open_payroll', 'ad.rp_open_month', 'ad.rp_no_sheet',
+  'ad.no_match', 'ad.feed_count', 'ad.all_notifs', 'ad.report_title', 'ad.rp_month', 'ad.rp_open_month', 'ad.rp_no_sheet',
   'ad.rp_sheet_note', 'ad.rp_archived', 'ad.rp_warn', 'ad.rp_total_lessons', 'ad.rp_total_amount', 'ad.rp_total_special', 'ad.rp_chart', 'ad.rp_rate',
   'ad.rp_lessons', 'ad.rp_special_n', 'ad.rp_counts', 'ad.rp_no_special', 'ad.rp_paid', 'ad.rp_unpaid', 'ad.rp_former', 'ad.rp_by',
   'ad.rp_note', 'ad.rp_prior', 'ad.rp_prior_note', 'ad.rp_log_from',
@@ -12129,10 +12915,87 @@ var RELEASE_NOTES_ = [
     content: [
       { keys: CHANGE_KEYS_8114_, label: 'chữ hộp đổi kết quả buổi (8.1.14)', kind: 'ADDED', vi: 'Chữ mới của hộp xác nhận khi đổi kết quả buổi (ad.cq.*, ad.confirm_change_yes, ad.r.CHANGE_CONFIRM). Hai câu cũ ad.confirm_again_yes, ad.r.NEED_CONFIRM giữ nguyên trong Sheets, không còn dùng.', en: 'New texts of the box that changes a lesson result (ad.cq.*, ad.confirm_change_yes, ad.r.CHANGE_CONFIRM). The old ad.confirm_again_yes and ad.r.NEED_CONFIRM stay in the sheet unused.' }
     ]
+  },
+  { version: '8.2.0', date: '25/12/2026',
+    users: [
+      { vi: 'Ba lựa chọn kết quả buổi học đổi tên: Hoàn thành; Vắng học viên / Lỗi kỹ thuật học viên; Vắng tutor / Lỗi kỹ thuật tutor. Tutor có 72 giờ sau buổi để chọn.', en: 'The three lesson results are renamed: Completed; Student absent / student technical issue; Tutor absent / tutor technical issue. The tutor has 72 hours after the lesson to choose.' },
+      { vi: 'Hết 72 giờ tutor chưa chọn: buổi tính là đã học (trừ lượt, chốt ngày bắt đầu gói), tutor không lương. Học viên và tutor ghi khác nhau: buổi "Đang xem xét", tạm giữ lương tới khi admin chọn kết quả hoặc "Đã xử lý (giữ nguyên)".', en: 'No result after 72 hours: the lesson counts for the student (deducted, fixes the package start), unpaid for the tutor. When student and tutor disagree the lesson is under review and pay is held until the admin picks a result or "keep as is".' },
+      { vi: 'Menu mới Người dùng, Admin xóa users: xoá mọi dữ liệu của user đang chọn (xem trước, sao lưu, xác nhận 2 lần). Tutor còn buổi với học viên không được chọn thì bị chặn.', en: 'New menu, Users, Admin delete users: removes all data of the selected users (preview, backup, two confirmations). A tutor with lessons of unselected students is blocked.' },
+      { vi: 'Sheets tự ẩn (không xoá) dòng cũ: BOOKINGS đang hiện đủ 500 dòng thì ẩn 200 dòng đầu; AVAILABILITY, NOTIFICATIONS, ACTIVITY_LOG, AUTH, MAIL_LOG, RELEASE_LOG ẩn dòng tháng trước. Dòng còn việc chờ không bị ẩn.', en: 'Sheets hides (never deletes) old rows: when BOOKINGS shows 500 rows the first 200 are hidden; other log tabs hide earlier months. Rows with pending work stay visible.' },
+      { vi: 'Tab REPORT_PAYROLL đã bỏ (menu 1 sao lưu rồi xoá). REPORT_MONTH chỉ làm mới khi bấm menu Báo cáo. Menu mới xuất dữ liệu thô từng tháng ra file Sheets riêng.', en: 'The REPORT_PAYROLL tab is removed (setup backs up, then deletes it). REPORT_MONTH updates only from the report menus. New menu exports monthly raw data to a separate spreadsheet.' },
+      { vi: 'METRICS: dòng của tháng trước được chuyển sang file lưu trữ. Lời nhắc xác nhận buổi tự xoá khi buổi đã có kết quả.', en: 'METRICS rows of earlier months move to the archive file. Lesson confirmation reminders are removed once the lesson has a result.' },
+      { vi: 'Học viên có hai nút báo trên buổi đã học: Vắng tutor / Lỗi kỹ thuật tutor, và Vắng học viên / Lỗi kỹ thuật học viên (đều xác nhận 2 lần). Buổi bị ghi Vắng học viên mà không do học viên tự báo thì học viên kháng cáo được.', en: 'Students have two report buttons on a past lesson: tutor absent / tutor technical issue, and student absent / student technical issue (both confirmed twice). A lesson recorded as student absent, unless the student reported it, can be appealed.' },
+      { vi: 'Email gửi tutor chỉ tiếng Anh, email gửi admin chỉ tiếng Việt, email gửi học viên vẫn đủ hai thứ tiếng. Mã buổi trong email admin là liên kết tới dòng BOOKINGS. Chiến dịch marketing chưa có chữ tiếng Anh thì không gửi cho tutor.', en: 'Tutor emails are English only, admin emails Vietnamese only, student emails stay bilingual. Lesson codes in admin emails link to their BOOKINGS row. A marketing campaign without English text is not sent to tutors.' },
+      { vi: 'Giao diện mới cho trang chủ, đăng ký, đăng nhập, học viên, tutor và quản trị. Lịch sử của tutor tải 60 buổi mỗi lần; mã buổi ở trang quản trị mở đúng dòng trên Sheets.', en: 'New look for the home, sign-up, login, student, tutor and admin pages. The tutor history loads 60 lessons at a time; lesson codes on the admin page open their row in Sheets.' },
+      { vi: 'Học viên, tutor có mục Thông báo và ảnh đại diện tuỳ chọn.', en: 'Students and tutors have a Notifications section and an optional profile picture.' },
+      { vi: 'Học viên báo lỗi phía tutor ở buổi tutor chưa chọn kết quả: tutor nhận thư tiếng Anh ngay, và một thư nhắc trước hạn nếu chưa trả lời. Dải đỏ và số đếm trên trang tutor chỉ tính buổi đã kết thúc.', en: 'When a student reports a tutor fault on a lesson the tutor has not answered, the tutor gets an English email at once and one reminder before the deadline. The tutor page counts only lessons that have ended.' }
+    ],
+    config: [
+      { key: 'RESULT_EXPIRE_AFTER_HOURS', kind: 'CHANGED', value: '72', vi: 'Hạn tutor chọn kết quả buổi đổi từ 48 thành 72 giờ. Menu 1 đổi ô còn đúng 48; giá trị admin tự đặt khác được giữ.', en: 'The tutor result deadline changes from 48 to 72 hours. Menu 1 updates a cell that still says 48; other values you set are kept.' },
+      { key: 'RESULT_LAST_CALL_HOURS', kind: 'ADDED', value: '24', vi: 'Email nhắc tutor lần cuối trước hạn chừng này giờ.', en: 'Last reminder email to the tutor this many hours before the deadline.' },
+      { key: 'STUDENT_REPORT_HOURS', kind: 'ADDED', value: '72', vi: 'Số giờ học viên còn được báo vắng, lỗi kỹ thuật (phía tutor hoặc phía mình) hoặc kháng cáo.', en: 'Hours a student has to report an absence or technical issue (tutor side or their own), or to appeal.' },
+      { key: 'HISTORY_SHOW_DAYS', kind: 'ADDED', value: '60', vi: 'Lịch sử trên web chỉ hiện buổi trong chừng này ngày.', en: 'The web history only shows lessons of this many days.' },
+      { key: 'HISTORY_PAGE', kind: 'ADDED', value: '30', vi: 'Số buổi lịch sử trang học viên tải mỗi lần.', en: 'History lessons the student page loads at a time.' },
+      { key: 'HISTORY_PAGE_TUTOR', kind: 'ADDED', value: '60', vi: 'Số buổi lịch sử trang tutor tải mỗi lần.', en: 'History lessons the tutor page loads at a time.' },
+      { key: 'HIDE_BOOKINGS_AT', kind: 'ADDED', value: '500', vi: 'Tab BOOKINGS đủ chừng này dòng đang hiện thì ẩn bớt dòng đầu.', en: 'When BOOKINGS shows this many rows, the oldest are hidden.' },
+      { key: 'HIDE_BOOKINGS_COUNT', kind: 'ADDED', value: '200', vi: 'Số dòng đầu của BOOKINGS ẩn mỗi lần.', en: 'BOOKINGS rows hidden each time.' }
+    ],
+    templates: [
+      { key: 'ADMIN_DIGEST', kind: 'CHANGED', vi: 'Email tổng hợp: tiêu đề theo nội dung, mỗi sự kiện một dòng, một nút mở trang quản trị.', en: 'Admin summary: subject follows the content, one line per event, one button to the admin page.' },
+      { key: 'ADMIN_NOTICE', kind: 'CHANGED', vi: 'Thư sự kiện cho admin có thêm nút mở trang quản trị; mã buổi là liên kết tới dòng BOOKINGS.', en: 'Admin event mail: a button to the admin page; lesson codes link to their BOOKINGS row.' },
+      { key: 'TUTOR_RESULT_LAST', kind: 'ADDED', vi: 'Mẫu nhắc tutor lần cuối trước hạn.', en: 'Last reminder before the result deadline.' },
+      { key: 'DISPUTE_RESULT_STUDENT', kind: 'ADDED', vi: 'Mẫu báo học viên kết quả xem xét.', en: 'Review result for the student.' },
+      { key: 'DISPUTE_RESULT_TUTOR', kind: 'ADDED', vi: 'Mẫu báo tutor kết quả xem xét.', en: 'Review result for the tutor.' },
+      { key: 'TUTOR_STUDENT_REPORT', kind: 'ADDED', vi: 'Mẫu báo tutor khi học viên báo lỗi phía tutor (gửi lúc báo và nhắc trước hạn).', en: 'Tells the tutor about a student report of a tutor fault (at the report and before the deadline).' },
+      { keys: ['TUTOR_RESULT_DUE', 'TUTOR_RESULT_EXPIRED', 'TUTOR_RESULT_BOTH'], label: 'thư tutor về kết quả buổi (8.2.0)', kind: 'CHANGED', vi: 'Hết hạn thì buổi tính là đã học, tutor không lương (không còn ghi Không hoàn thành). Ô đã sửa được giữ.', en: 'Past the deadline the lesson counts and the tutor is not paid (no longer "Not completed"). Edited cells are kept.' }
+    ],
+    content: [
+      { keys: ['t.copy_short', 'a.more', 'a.confirm', 'a.back', 'a.hi', 'a.role_student', 'a.role_tutor', 'a.logout', 'a.language', 'a.help', 'a.notices', 'a.notices_all', 'a.notices_high', 'a.notices_new', 'a.notices_read', 'a.notices_see_all', 'a.notices_empty', 'a.prio_high', 'a.prio_normal', 'a.prio_low', 'a.yesterday', 'a.live', 'a.in_time', 'a.tomorrow', 'a.in_days', 'a.avatar_change', 'a.avatar_remove', 'a.avatar_remove_q', 'a.avatar_preview', 'a.avatar_saved', 'a.avatar_fail', 'h.step_pkg', 'h.step_info', 'h.step_pay', 'h.bank_name', 'h.bank_account', 'h.bank_holder', 'h.copy', 'h.copied', 's.my_package', 's.left_unit', 's.days_unit', 's.left_word', 's.days_n', 's.days_left', 's.book_next', 's.learned', 's.booked_n', 's.free_n', 's.history_recent', 's.meet_ready', 's.cancel_until', 's.report_q', 's.report_tutor', 's.report_student', 's.report_title', 's.report_tutor_note', 's.report_student_note', 's.appeal', 's.appeal_q', 's.appeal_title', 's.appeal_note', 's.report_done', 's.disputed_note', 's.no_deduct', 't.tab_history', 't.hist_title', 't.hist_sub', 't.hist_empty', 't.col_time', 't.col_code', 't.col_student', 't.col_sid', 't.col_result', 't.month', 't.month_n', 't.choose', 't.due', 't.due_left', 't.pick_first', 't.res_completed_note', 't.res_sf_note', 't.res_tf_note', 't.sf_confirm_title', 't.sf_evidence', 't.student_says', 't.student_says_note', 't.level_label', 't.need_now', 't.banner_wait', 't.banner_wait_sub', 't.banner_go', 't.banner_next_eyebrow', 't.banner_next', 't.banner_next_sub', 't.banner_none', 't.banner_none_sub', 't.banner_week', 't.banner_open'],
+        label: 'chữ giao diện mới của trang chủ, học viên, tutor (8.2.0)', kind: 'ADDED', vi: 'Chữ của giao diện mới: Thông báo, ảnh đại diện, báo lỗi, chọn kết quả, chuyển khoản.', en: 'Texts of the new pages: notifications, profile photo, reports, lesson results, bank transfer.' },
+      { keys: ['t.save', 't.saving', 't.saved', 't.copied', 't.save_results', 't.btn_save_confirm', 't.review_title', 't.review_note', 't.saved_results', 't.saved_some_bad', 's.me_save', 't.upcoming', 't.confirm_note', 't.overdue', 't.stats_note', 't.not_done_note'],
+        label: 'chữ đổi ở trang tutor, học viên (8.2.0)', kind: 'CHANGED', vi: 'Nút Lưu đổi thành Xác nhận; câu nhắc kết quả theo hạn mới.', en: 'Save buttons are now Confirm; result reminders follow the new deadline.' },
+      { keys: ['ad.ev.RESULT_OVERDUE', 'ad.act.RESULT_OVERDUE'], label: 'tên lời nhắc tutor chọn kết quả (8.2.0)', kind: 'CHANGED', vi: 'Trang quản trị ghi rõ: sau 24 giờ tutor chưa chọn kết quả (không còn ghi "quá hạn").', en: 'The admin page now says the tutor has not chosen a result after 24 hours (no longer "overdue").' },
+      { key: 'ad.rp_warn', kind: 'CHANGED', vi: 'Cảnh báo ở tab Báo cáo ghi rõ số buổi gồm cả buổi đang xem xét.', en: 'The Report tab warning now says its count includes lessons under review.' },
+      { key: 'st.STUDENT_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới: Vắng học viên / Lỗi kỹ thuật học viên.', en: 'New label: Student absent / student technical issue.' },
+      { key: 'st.TUTOR_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới: Vắng tutor / Lỗi kỹ thuật tutor.', en: 'New label: Tutor absent / tutor technical issue.' },
+      { key: 'ad.st.STUDENT_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới ở trang quản trị.', en: 'New admin page label.' },
+      { key: 'ad.st.TUTOR_ABSENT', kind: 'CHANGED', vi: 'Nhãn mới ở trang quản trị.', en: 'New admin page label.' },
+      { keys: ['st.DISPUTED', 'st.AUTO_DONE', 't.st.AUTO_DONE', 't.st.NOT_COMPLETED', 't.st.CANCELLED_STUDENT', 't.st.CANCELLED_TUTOR', 'ad.st.DISPUTED', 'ad.st.AUTO_DONE'], label: 'nhãn trạng thái buổi mới (8.2.0)', kind: 'ADDED', vi: 'Nhãn mới: Đang xem xét, và nhãn cho buổi hết hạn chọn kết quả.', en: 'New labels: Under review, and lessons whose result deadline passed.' },
+      { keys: ['r.NEED_CONFIRM', 'r.RESULT_CLOSED', 'r.REPORT_CLOSED'], label: 'câu báo lỗi mới (8.2.0)', kind: 'ADDED', vi: 'Câu báo: cần xác nhận lần nữa, quá hạn chọn kết quả, quá hạn báo.', en: 'Messages: confirm again, result deadline passed, report deadline passed.' },
+      { keys: ['ad.ev.RESULT_AUTO_DONE', 'ad.ev.RESULT_TUTOR_ABSENT', 'ad.ev.STUDENT_REPORT', 'ad.ev.STUDENT_APPEAL', 'ad.ev.DISPUTE_OPENED', 'ad.ev.DISPUTE_CLOSED', 'ad.act.RESULT_AUTO_DONE',
+        'ad.act.STUDENT_REPORT', 'ad.act.STUDENT_APPEAL', 'ad.act.DISPUTE_OPENED', 'ad.act.DISPUTE_CLOSED', 'ad.task.DISPUTE', 'ad.do.DISPUTE', 'ad.cq.dispute_keep'], label: 'chữ trang quản trị về báo cáo, xem xét, hết hạn (8.2.0)', kind: 'ADDED',
+        vi: 'Tên sự kiện, hành động nhật ký, thẻ việc và câu hậu quả mới ở trang quản trị.', en: 'New admin page event, log action, task and consequence texts.' },
+      { keys: ['un.BOOKED', 'un.STUDENT_CANCELLED', 'un.ADMIN_CANCELLED', 'un.TUTOR_CANCELLED', 'un.REASSIGNED', 'un.RESULT_COMPLETED', 'un.RESULT_STUDENT_ABSENT', 'un.RESULT_TECH_ISSUE', 'un.TUTOR_ABSENT', 'un.ADMIN_RESULT', 'un.TECH_FAULT_SET', 'un.DISPUTED', 'un.RESULT_OVERDUE', 'un.REG_APPROVED', 'un.PACKAGE_STATUS', 'un.COMP_EXTENDED', 'un.COMP_RETRACTED', 'un.STUDENT_SUSPENSION', 'un.TUTOR_CANCEL_REQUEST', 'un.TUTOR_CANCEL_DECIDED', 'un.TUTOR_CANCEL_AUTO_REJECTED', 'un.SLOTS_ADMIN', 'un.RESULT_AUTO_DONE', 'un.RESULT_TUTOR_ABSENT', 'un.STUDENT_REPORT', 'un.STUDENT_APPEAL', 'un.DISPUTE_OPENED', 'un.DISPUTE_CLOSED'],
+        label: 'câu mục Thông báo của học viên, tutor (8.2.0)', kind: 'ADDED', vi: 'Câu trong mục Thông báo của học viên, tutor.', en: 'Texts of the student and tutor Notifications section.' },
+      { keys: ['ad.act.USERS_DELETED', 'ad.act.MONTH_EXPORTED'], label: 'tên hành động nhật ký mới (8.2.0)', kind: 'ADDED', vi: 'Tên nhật ký: admin xoá users, xuất dữ liệu tháng.', en: 'Log names: users deleted, monthly data exported.' },
+      { keys: ['ad.open_sheet', 'ad.role_admin', 'ad.hero_eyebrow', 'ad.hero_title', 'ad.hero_none', 'ad.hero_first', 'ad.hero_regs', 'ad.hero_cancels', 'ad.kpi.done', 'ad.dispute_item', 'ad.see_all', 'ad.with_tutor', 'ad.m_pay', 'ad.said_title', 'ad.said_student', 'ad.said_tutor', 'ad.said.TUTOR_FAULT', 'ad.said.STUDENT_FAULT', 'ad.said.APPEAL', 'ad.said.COMPLETED', 'ad.said.none', 'ad.people_sub', 'ad.people_badge', 'ad.f_waiting', 'ad.f_low', 'ad.aria_state', 'ad.jump_aria', 'ad.range_n', 'ad.tile_up', 'ad.tile_none', 'ad.tile_left', 'ad.tile_sessions', 'ad.tile_used_up', 'ad.export_title', 'ad.export_note', 'ad.export_btn', 'ad.export_busy', 'ad.export_done', 'ad.export_open', 'ad.tab_feed_short', 'ad.tab_log_short', 'ad.kpi.other', 'ad.hero_other', 'ad.slots_more', 'ad.slots_less', 'ad.st.hours_left'],
+        label: 'chữ trang quản trị mới (8.2.0)', kind: 'ADDED', vi: 'Trang quản trị làm lại: Tổng quan, danh sách ô theo nhóm chữ cái, buổi đang xem xét, xuất dữ liệu thô.', en: 'Redesigned admin page: overview, name-group card lists, lessons under review, raw data export.' },
+      { keys: ['t.banner_next_sub_open', 't.banner_none_sub_open'], label: 'câu banner tutor khi còn buổi chờ (8.2.0)', kind: 'ADDED', vi: 'Banner tutor không nói đã xác nhận hết khi còn buổi chờ trả lời.', en: 'The tutor banner no longer says everything is confirmed while a lesson still waits.' },
+      { keys: ['ad.waiting_note'], label: 'câu ở danh sách chờ kết quả (8.2.0)', kind: 'CHANGED', vi: 'Danh sách buổi chờ kết quả: buổi quá hạn tính là đã học, tutor không lương, không còn là việc của admin.', en: 'Waiting list: past the deadline the lesson counts, the tutor is unpaid and nothing is left for the admin.' }
+    ],
+    notify: [
+      { key: 'RESULT_AUTO_DONE', kind: 'ADDED', vi: 'Hết hạn chọn kết quả (một dòng mỗi buổi).', en: 'Result deadline passed (one row per lesson).' },
+      { key: 'RESULT_TUTOR_ABSENT', kind: 'ADDED', vi: 'Tutor ghi Vắng tutor.', en: 'Tutor records Tutor absent.' },
+      { key: 'STUDENT_REPORT', kind: 'ADDED', vi: 'Học viên báo vắng, lỗi kỹ thuật phía tutor hoặc phía mình.', en: 'Student reports an absence or technical issue, tutor side or their own.' },
+      { key: 'STUDENT_APPEAL', kind: 'ADDED', vi: 'Học viên kháng cáo (email admin).', en: 'Student appeal (email to admin).' },
+      { key: 'DISPUTE_OPENED', kind: 'ADDED', vi: 'Buổi đang xem xét (email admin).', en: 'Lesson under review (email to admin).' },
+      { key: 'DISPUTE_CLOSED', kind: 'ADDED', vi: 'Admin đã quyết định buổi đang xem xét.', en: 'Admin decided a lesson under review.' },
+      { key: 'RESULT_OVERDUE', kind: 'CHANGED', vi: 'Ghi chú của luật đổi lời: sau 24 giờ tutor chưa chọn kết quả; hết hạn chốt thì buổi tính là đã học, tutor không lương. Dòng đã có trong NOTIFY_RULES giữ nguyên.', en: 'Rule note reworded: no result from the tutor after 24 hours; past the deadline the lesson counts and the tutor is unpaid. An existing NOTIFY_RULES row is left as it is.' },
+      { key: 'RESULT_NOT_COMPLETED', kind: 'CHANGED', vi: 'Chỉ còn cho dữ liệu cũ.', en: 'Only kept for old data.' },
+      { key: 'RESULT_STUDENT_ABSENT', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi dòng còn đúng mặc định cũ; dòng admin đã sửa giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes a row that still holds the old default; rows you edited are kept.' }
+    ],
+    data: [
+      { key: 'AVATARS', kind: 'ADDED', vi: 'Tab mới AVATARS: ảnh đại diện tuỳ chọn.', en: 'New AVATARS tab: optional profile pictures.' },
+      { keys: ['USERS.avatar_at', 'USERS.notif_seen_at', 'BOOKINGS.student_report', 'BOOKINGS.student_report_at', 'BOOKINGS.tutor_claim', 'BOOKINGS.dispute', 'BOOKINGS.auto_reason', 'BOOKINGS.result_mail2_at', 'BOOKINGS.report_mail_at', 'BOOKINGS.report_mail2_at'],
+        label: 'cột mới của USERS, BOOKINGS (8.2.0)', kind: 'ADDED', vi: 'Cột mới: giờ đổi ảnh và giờ xem Thông báo (USERS); học viên báo, lựa chọn của tutor khi tranh chấp, lý do tự chốt, giờ nhắc lần cuối, giờ báo tutor về báo cáo (BOOKINGS).', en: 'New columns: picture and notification times (USERS); student report, tutor claim on disputes, automatic reason, last reminder time (BOOKINGS).' }
+    ],
+    admin: [
+      { vi: 'Sau menu 1: triển khai phiên bản web mới, chạy menu 2.', en: 'After menu 1: deploy a new web version and run menu 2.' }
+    ]
   }
 ];
 
-var RELEASE_LOG_MAX_ROWS_ = 420;
+var RELEASE_LOG_MAX_ROWS_ = 500;   // 8.2.0 (D16): nâng từ 420. Đo thật: nâng từ 8.1.4 ghi 356 dòng, thêm 120 ô chữ phải thêm lại (I187) gần 480; chừa ít chỗ cho giao diện
 /** Khoá chữ được ghi chú theo nhóm (mục có keys): số đo của menu 1 gộp thành một dòng. */
 function releaseGroupedKeys_() {
   var out = {};
@@ -12757,10 +13620,8 @@ function menuReleaseNotes(e) { requireOperator_(e);
  * Tab REPORT_MONTH là bảng kết quả do script ghi (admin chỉ xem), nên ghi thẳng giá trị thay vì công thức:
  * số liệu khớp đúng luật trong code, không lệch khi admin chèn cột ở tab khác.
  * REPORT_MONTH: buổi dạy và lương theo tutor, buổi đặc biệt từng buổi (8.1.11), doanh thu theo gói, số email mỗi ngày.
- * REPORT_PAYROLL (8.1.11): mọi buổi của tháng theo tutor để làm payslip, tự kiểm tổng với REPORT_MONTH (Payroll.gs).
- * 8.1.13: hai tab tự làm mới khi kết quả buổi đổi (reportAutoRefresh_): vài phút sau khi ghi kết quả trên web, mỗi giờ với
- * mọi thay đổi khác (so nội dung dựng ra với lần ghi trước, nên không sót loại dữ liệu nào). Ghi chú của admin ở cột bên phải được giữ theo dòng.
- * 8.1.12 (D17): menu 1 cũng dựng lại hai tab (giữ tháng đang hiện); đầu mỗi tutor có khối tóm tắt; định dạng tiền, màu, độ rộng cột, bộ lọc.
+ * 8.2.0 (D10): chỉ còn tab này (REPORT_PAYROLL đã bỏ) và chỉ ghi khi admin bấm menu Báo cáo (tháng này, tháng trước); menu 1, job và sửa tay
+ * không ghi. Ghi chú của admin ở cột bên phải được giữ theo dòng. Dữ liệu thô từng buổi: MonthExport.gs.
  */
 
 /** Luật tính lương cho một buổi, dùng chung cho báo cáo tháng và trang tutor (tutorMonthStats_). t: bộ đếm của tutor. */
@@ -12771,7 +13632,8 @@ function countPayroll_(t, b, payStatuses) {
   if (b.status === 'TECH_ISSUE') { if (techFault_(b) !== TECH_FAULT.TUTOR) t.TECH_PAID++; else t.TECH_UNPAID++; }
   if (b.status === 'CANCELLED_LATE' && t.CANCELLED_LATE !== undefined) t.CANCELLED_LATE++;
   if (b.status === 'NOT_COMPLETED' && t.NOT_COMPLETED !== undefined) t.NOT_COMPLETED++;
-  if (payStatuses.indexOf(b.status) !== -1) t.payable++;
+  // 8.2.0: buổi đang tranh chấp tạm giữ lương tới khi admin quyết.
+  if (payStatuses.indexOf(b.status) !== -1 && b.dispute !== DISPUTE.OPEN) t.payable++;
 }
 
 function computeMonthReport_(year, month) {
@@ -12813,15 +13675,14 @@ var REPORT_STYLE_ = {
   title: { bold: true }, warn: { bg: '#f8d7da', fc: '#842029', bold: true }, head: { bg: '#141414', fc: '#ffffff', bold: true },
   tutor: { bg: '#cfe2f3', bold: true }, total: { bold: true, bg: '#f6f6f3' }, check: { bg: '#fff3cd' }, paid: { bg: '#d1e7dd' }, unpaid: { bg: '#e9ecef' }
 };
-var REPORT_OVERWRITE_NOTE_ = 'Tab này do hệ thống ghi và TỰ LÀM MỚI khi kết quả buổi đổi (vài phút tới một giờ; cần ngay: menu Báo cáo): chữ gõ trong bảng bị GHI ĐÈ. Chỉ ghi chú ở cột "Ghi chú của admin" bên phải bảng (giữ theo dòng, tới khi đổi sang tháng khác; công thức thành số), hoặc cột admin_note của buổi (tab BOOKINGS).';
+var REPORT_OVERWRITE_NOTE_ = 'Tab này do hệ thống ghi khi bấm menu Báo cáo (không tự làm mới): chữ gõ trong bảng bị GHI ĐÈ ở lần bấm sau. Chỉ ghi chú ở cột "Ghi chú của admin" bên phải bảng (giữ theo dòng, tới khi đổi sang tháng khác; công thức thành số), hoặc cột admin_note của buổi (tab BOOKINGS).';
 var REPORT_NOTE_HEAD_ = 'Ghi chú của admin';
 var REPORT_LOST_TITLE_ = 'GHI CHÚ ADMIN CỦA DÒNG KHÔNG CÒN TRONG BÁO CÁO (xoá ô ghi chú là dòng này mất ở lần làm mới sau)';
 
 /** Gom các dòng của một tab báo cáo kèm kiểu trình bày. style: tên trong REPORT_STYLE_; money: các cột (từ 0) là tiền. */
 function reportSheet_() {
-  var out = { rows: [], styles: [], loud: [] };
-  // quiet: dòng đổi mà không cần làm mới tab ngay (buổi sắp tới, số email, giờ cập nhật).
-  out.add = function (row, style, money, quiet) { out.rows.push(row); out.styles.push({ style: REPORT_STYLE_[style] || {}, money: money || [] }); if (!quiet) out.loud.push(row); };
+  var out = { rows: [], styles: [] };
+  out.add = function (row, style, money) { out.rows.push(row); out.styles.push({ style: REPORT_STYLE_[style] || {}, money: money || [] }); };
   return out;
 }
 
@@ -12847,8 +13708,7 @@ function reportRowKeys_(rows) {
     if (code) label = code[0] + ' · ' + (section === 'SPECIAL' ? sub : first);
     else if (section === 'TOP') label = first.substring(0, 14);
     else label = (section === 'SPECIAL' ? first.replace(/:[^:]*$/, '') : first) + (typeof r[2] === 'string' && r[2] ? ' · ' + cell(2) : '');
-    var tutor = /^T\d+$/.test(cell(1)) ? ' (' + cell(1) + ')' : '';   // REPORT_PAYROLL: hai tutor trùng tên không chung khoá
-    var key = section + '|' + label + tutor;
+    var key = section + '|' + label;
     seen[key] = (seen[key] || 0) + 1;
     return seen[key] > 1 ? key + '#' + seen[key] : key;
   });
@@ -12911,7 +13771,7 @@ function writeReportTab_(name, page, width, heads) {
 
 /**
  * Trình bày tab báo cáo, mỗi thuộc tính một lệnh cho cả vùng (nhanh với nhiều dữ liệu). layout: { widths, wrap: [cột], frozen: số dòng
- * cố định, filter: dòng tiêu đề của bộ lọc }. Chỉ là định dạng: lỗi ở đây ghi log, số liệu đã ghi vẫn còn.
+ * cố định }. Chỉ là định dạng: lỗi ở đây ghi log, số liệu đã ghi vẫn còn.
  */
 function formatReportTab_(sh, page, width, layout) {
   try {
@@ -12926,20 +13786,13 @@ function formatReportTab_(sh, page, width, layout) {
     layout.wrap.forEach(function (c) { sh.getRange(1 + layout.frozen, c + 1, Math.max(1, n - layout.frozen), 1).setWrap(true); });
     sh.setFrozenRows(layout.frozen);
     sh.setColumnWidth(width + 1, 240);
-    if (layout.filter && n > layout.filter) {
-      // Bộ lọc cũ không theo số dòng mới nên phải tạo lại; tiêu chí admin đang lọc được đặt lại.
-      var old = sh.getFilter(), keep = [];
-      if (old) { cols.forEach(function (c) { keep.push(old.getColumnFilterCriteria(c + 1)); }); old.remove(); }
-      var fresh = sh.getRange(layout.filter, 1, n - layout.filter + 1, width).createFilter();
-      keep.forEach(function (x, i) { if (x) fresh.setColumnFilterCriteria(i + 1, x); });
-    }
   } catch (e) { Logger.log('Trình bày tab ' + sh.getName() + ' lỗi: ' + e.message); }
 }
 
 var REPORT_MONTH_HEAD_ = ['Tutor', 'Hoàn thành', 'Vắng học viên', 'Kỹ thuật (tính lương)', 'Kỹ thuật (không tính)', 'Vắng tutor', 'Buổi tính lương', 'Đơn giá (VND)', 'Thành tiền (VND)', 'Huỷ muộn', 'Không hoàn thành', 'Đang chờ kết quả (tutor chưa xác nhận)', 'Dạy thay (có lương)', 'Mất do xin huỷ'];
 var REPORT_SPECIAL_HEAD_ = ['Mã buổi', 'Ngày', 'Giờ', 'Học viên', 'Trạng thái', 'Loại lỗi', 'Tính lương', 'Số tiền (VND)', 'Lý do', 'Ai quyết', 'Lúc nào', 'Ghi chú admin'];
 function reportSpecialRow_(base, l) {
-  return [reportBookingCell_(base, l), reportText_(fmtDate_(l.date)), reportText_(l.slot), safeCellText_(l.studentName + ' (' + l.studentId + ')'), BOOKING_STATUS_VI[l.status] || l.status, l.faultVi,
+  return [reportBookingCell_(base, l), reportText_(fmtDate_(l.date)), reportText_(l.slot), safeCellText_(l.studentName + ' (' + l.studentId + ')'), l.statusVi, l.faultVi,
     l.paid ? 'CÓ' : 'KHÔNG', l.amount, safeCellText_(l.reasonVi), safeCellText_(l.decidedBy), l.decidedAt ? reportText_(fmtDateTime_(l.decidedAt)) : '', safeCellText_(l.adminNote)];
 }
 
@@ -12949,154 +13802,38 @@ function payNeedsCheck_(l) {
   return l.fault === 'UNKNOWN' || l.reasonCode === 'NOT_COMPLETED' || l.flags.some(function (f) { return PAY_CHECK_FLAGS_.indexOf(f) !== -1; });
 }
 
-/** Khối tóm tắt đầu mỗi tutor: số buổi có lương theo loại, đơn giá, thành tiền, số buổi cần đối chiếu, buổi còn chờ kết quả. */
-function payrollSummary_(page, name, id, list, rate) {
-  var kinds = {}, order = [], units = 0, amount = 0, check = 0, waiting = 0;
-  list.forEach(function (l) {
-    if (payNeedsCheck_(l)) check++;
-    if (l.reasonCode === 'WAITING_RESULT' || l.reasonCode === 'PENDING_REASSIGN') waiting++;
-    if (!l.units) return;
-    var label = (BOOKING_STATUS_VI[l.status] || l.status) + (l.status === BOOKING_STATUS.TECH_ISSUE && l.faultVi ? ' (lỗi: ' + l.faultVi.toLowerCase() + ')' : '');
-    if (!kinds[label]) { kinds[label] = { units: 0, amount: 0 }; order.push(label); }
-    kinds[label].units += l.units; kinds[label].amount += l.amount;
-    units += l.units; amount += l.amount;
-  });
-  var row = function (label, n, money) { return [name, id, label, '', '', '', '', '', '', n, money === undefined ? '' : rate, money === undefined ? '' : money]; };
-  page.add([name, id, '▸ TÓM TẮT: ' + name + ' (' + id + ')', '', '', '', '', '', '', 'Số buổi', 'Đơn giá', 'Thành tiền'], 'tutor');
-  order.sort().forEach(function (k) { page.add(row('Có lương · ' + k, kinds[k].units, kinds[k].amount), '', [10, 11]); });
-  page.add(row('Tổng buổi có lương', units, amount), 'total', [10, 11]);
-  page.add(row('Buổi cần đối chiếu (dòng tô vàng)', check), check ? 'check' : '');
-  page.add(row('Buổi còn chờ kết quả hoặc chờ đổi tutor', waiting), waiting ? 'warn' : '');
-}
-
-var PAYROLL_HEAD_ = ['Tutor', 'Mã tutor', 'Mã buổi', 'Ngày', 'Giờ', 'Học viên', 'Mã HV', 'Trạng thái', 'Loại lỗi', 'Tính lương', 'Đơn giá (VND)', 'Tiền (VND)', 'Lý do', 'Ai quyết', 'Lúc nào', 'Ghi chú admin', 'Cần đối chiếu'];
-var PAYROLL_WIDTHS_ = [90, 65, 105, 85, 55, 130, 60, 130, 100, 75, 95, 110, 420, 90, 120, 180, 120];
-
-/** Nội dung tab REPORT_PAYROLL (chưa ghi): theo tutor, tóm tắt rồi mọi buổi của tháng; tổng từng tutor tự kiểm với bảng tổng (KHỚP hoặc LỆCH). */
-function payrollPage_(rep, detail, head, base) {
-  var W = PAYROLL_HEAD_.length, page = reportSheet_(), mismatch = [];
-  head.forEach(function (h) { page.add(h.row, h.style, null, h.quiet); });
-  var row = function (l) {
-    return [safeCellText_(l.tutorName), l.tutorId, reportBookingCell_(base, l), reportText_(fmtDate_(l.date)), reportText_(l.slot), safeCellText_(l.studentName), l.studentId,
-      (BOOKING_STATUS_VI[l.status] || l.status) + (l.former ? ' (tutor cũ)' : ''), l.faultVi, l.paid ? 'CÓ' : 'KHÔNG', l.rate, l.amount, safeCellText_(l.reasonVi), safeCellText_(l.decidedBy),
-      l.decidedAt ? reportText_(fmtDateTime_(l.decidedAt)) : '', safeCellText_(l.adminNote), payNeedsCheck_(l) ? 'CẦN ĐỐI CHIẾU' : ''];
-  };
-  var lesson = function (l) { page.add(row(l), payNeedsCheck_(l) ? 'check' : l.paid ? 'paid' : 'unpaid', [10, 11], l.reasonCode === 'UPCOMING'); };
-  page.add(PAYROLL_HEAD_, 'head');
-  var headRow = page.rows.length, byTutor = {};
-  Object.keys(rep.tutors).forEach(function (k) { byTutor[k] = []; });
-  detail.lines.forEach(function (l) { (byTutor[l.tutorId] = byTutor[l.tutorId] || []).push(l); });
-  Object.keys(byTutor).sort().forEach(function (id) {
-    var list = byTutor[id], t = rep.tutors[id], sum = detail.tutors[id] || { units: 0, amount: 0 };
-    var name = safeCellText_(t ? t.name : list[0].tutorName);
-    payrollSummary_(page, name, id, list, t ? t.rate : (list[0] || {}).rate || 0);
-    list.forEach(lesson);
-    var check = !t ? 'KHÔNG CÓ trong bảng tổng (USERS không còn vai trò TUTOR): trả lương thì tính tay' : sum.units === t.payable && sum.amount === t.amount ? 'KHỚP REPORT_MONTH' : 'LỆCH REPORT_MONTH (' + t.payable + ' buổi, ' + t.amount + ')';
-    if (t && check.indexOf('LỆCH') === 0) mismatch.push(id);
-    page.add(['TỔNG ' + (t ? t.name : id), id, '', '', '', '', '', '', '', sum.units, t ? t.rate : '', sum.amount, check], 'total', [10, 11]);
-    page.add([]);
-  });
-  if (detail.prior.length) {
-    page.add(['BUỔI THÁNG TRƯỚC ĐƯỢC GHI HOẶC ĐỔI KẾT QUẢ TRONG THÁNG NÀY (không cộng vào tổng tháng này; kiểm lại payslip đã làm)'], 'warn');
-    page.add(PAYROLL_HEAD_, 'head');
-    detail.prior.forEach(lesson);
-  }
-  return { page: page, headRow: headRow, mismatch: mismatch };
-}
-
-/** Tháng đang hiện trên tab báo cáo (ô A1 "... THÁNG mm/yyyy"), null khi chưa có báo cáo. */
-function reportTabMonth_() {
-  var ss = dbSpreadsheet_(), names = ['REPORT_PAYROLL', 'REPORT_MONTH'];
-  for (var i = 0; i < names.length; i++) {
-    var sh = ss.getSheetByName(names[i]);
-    if (!sh || sh.getLastRow() < 1) continue;
-    var m = String(sh.getRange(1, 1).getValue()).match(/THÁNG (0?[1-9]|1[0-2])\/(20\d\d)/);
-    if (m) return { year: Number(m[2]), month: Number(m[1]) };
-  }
-  return null;
-}
-/** D17: tháng đang hiện, không đọc được thì tháng này. Trả { year, month }. */
-function reportShownMonth_() {
-  var now = getNow_();
-  return reportTabMonth_() || { year: now.getFullYear(), month: now.getMonth() + 1 };
-}
-
-// ── 8.1.13: tự làm mới ──
-var REPORT_DIRTY_KEY_ = 'report_dirty', REPORT_BUSY_KEY_ = 'report_busy';
-/** Admin gõ vào trong bảng của tab báo cáo (không phải cột ghi chú): quên dấu để lượt tự làm mới sau ghi lại số đúng. */
-function reportEdited_(name, col) {
-  var w = { REPORT_MONTH: REPORT_MONTH_HEAD_.length, REPORT_PAYROLL: PAYROLL_HEAD_.length }[name];
-  if (!w || col > w) return;
-  props_().deleteProperty('REPORT_SIG'); reportTouch_();
-}
-/** Có buổi vừa đổi: job 5 phút (calendarJob) kiểm báo cáo. Mất dấu thì hourlyJob vẫn kiểm mỗi giờ. */
-function reportTouch_() { try { CacheService.getScriptCache().put(REPORT_DIRTY_KEY_, '1', 21600); } catch (e) { } }
-
-/** Dấu của nội dung hai tab (trừ các dòng quiet): khác dấu lần ghi trước là báo cáo đang hiện đã cũ, bất kể dữ liệu nào đổi. */
-function reportHash_(pages) {
-  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, JSON.stringify(pages.map(function (p) { return p.loud; })), Utilities.Charset.UTF_8));
-}
-
 /**
- * Dựng lại báo cáo đang hiện nếu nội dung đã khác. Trả true khi có ghi. Chưa từng tạo báo cáo thì không tự tạo. Lỗi không làm hỏng job:
- * lần đầu chỉ ghi log (lượt sau thử lại), hỏng hai lượt liền thì báo admin một lần.
+ * 8.2.0 (D10): menu 1 bỏ tab REPORT_PAYROLL của bản cũ. Sao lưu trước; sao lưu hỏng thì giữ tab. Trả dòng thông báo ('' khi không còn tab).
  */
-function reportAutoRefresh_() {
-  var p = props_();
-  try {
-    if (CacheService.getScriptCache().get(REPORT_BUSY_KEY_)) { reportTouch_(); return false; }   // lượt khác đang ghi: để lượt sau
-    clearDbCache_();
-    var m = reportTabMonth_(), done = !!m && !!refreshReportMonth_(m.year, m.month, true);
-    if (p.getProperty('REPORT_FAILS')) p.deleteProperty('REPORT_FAILS');
-    return done;
-  } catch (e) {
-    Logger.log('Tự làm mới báo cáo lỗi: ' + ((e && e.stack) || e));
-    try {
-      var n = Number(p.getProperty('REPORT_FAILS') || 0) + 1; p.setProperty('REPORT_FAILS', String(n)); reportTouch_();
-      if (n === 2) mailAdminError_('Tự làm mới báo cáo tháng lỗi', 'REPORT_MONTH, REPORT_PAYROLL có thể đang cũ. Chạy menu Báo cáo để dựng lại.\n' + ((e && e.stack) || e));
-    } catch (e2) { Logger.log('Báo lỗi báo cáo hỏng: ' + e2); }
-    return false;
-  }
-}
-/** Từ calendarJob (5 phút): chỉ kiểm khi vừa có buổi đổi. */
-function reportRefreshIfTouched_() {
-  try { var c = CacheService.getScriptCache(); if (!c.get(REPORT_DIRTY_KEY_)) return false; c.remove(REPORT_DIRTY_KEY_); } catch (e) { return false; }
-  return reportAutoRefresh_();
+function reportDropPayrollTab_() {
+  var ss = dbSpreadsheet_(), sh = ss.getSheetByName('REPORT_PAYROLL');
+  if (!sh) return '';
+  var backup;
+  try { backup = backupDbCopy_('TRUOC_KHI_BO_REPORT_PAYROLL'); }
+  catch (e) { return 'LƯU Ý: chưa bỏ tab REPORT_PAYROLL vì không sao lưu được (' + ((e && e.message) || e) + '). Chạy lại menu 1 sau khi kiểm BACKUP_FOLDER_ID.'; }
+  ss.deleteSheet(sh);
+  return 'Đã bỏ tab REPORT_PAYROLL (bản sao trước khi bỏ: ' + backup + ')';
 }
 
-/** Menu 1 (D17): dựng lại hai tab báo cáo. Trả dòng thông báo; báo cáo hỏng không làm hỏng menu 1. */
-function reportRebuildLine_() {
-  try {
-    clearDbCache_();
-    var m = reportShownMonth_();
-    refreshReportMonth_(m.year, m.month);
-    return 'Dựng lại báo cáo tháng ' + pad2_(m.month) + '/' + m.year + ' (tab REPORT_MONTH, REPORT_PAYROLL)';
-  } catch (e) {
-    Logger.log('Dựng lại báo cáo lỗi: ' + ((e && e.stack) || e));
-    return 'LƯU Ý: chưa dựng lại được báo cáo (' + ((e && e.message) || e) + '). Các bước khác đã xong; thử menu Báo cáo.';
-  }
-}
-
-/**
- * Ghi báo cáo tháng vào tab REPORT_MONTH và REPORT_PAYROLL. Mặc định tháng hiện tại. Chỉ đọc dữ liệu.
- * onlyIfChanged: nội dung giống lần ghi trước thì không ghi, trả null.
- */
-function refreshReportMonth_(year, month, onlyIfChanged) {
+/** Ghi báo cáo tháng vào tab REPORT_MONTH (chỉ gọi từ menu Báo cáo). Mặc định tháng hiện tại. Chỉ đọc dữ liệu. */
+function refreshReportMonth_(year, month) {
   var now = getNow_();
   year = year || now.getFullYear(); month = month || now.getMonth() + 1;
   var data = payrollFor_(year, month), rep = data.rep, detail = data.detail, W = 14, page = reportSheet_();
-  var line = function (arr, style, money, quiet) { page.add(arr, style, money, quiet); };
+  var line = page.add;
   var base = rowLink_('BOOKINGS');
   var title = ['BÁO CÁO THÁNG ' + pad2_(month) + '/' + year, 'Cập nhật', reportText_(fmtDateTime_(now)), REPORT_OVERWRITE_NOTE_];
   var archived = rep.archived ? ['CHÚ Ý: buổi của tháng này đã chuyển (một phần) sang file lưu trữ "' + archiveFileName_(year) + '". Số dưới đây KHÔNG đủ; xem file lưu trữ.'] : [];
   var waiting = [], undecided = 0;
-  detail.lines.forEach(function (l) { if (l.reasonCode === 'WAITING_RESULT' || l.reasonCode === 'PENDING_REASSIGN') waiting.push(l.bookingId + ' (' + l.tutorName + ')'); if (l.reasonCode === 'TECH_UNDECIDED') undecided++; });
-  var warn = waiting.length || undecided ? ['CHƯA NÊN CHỐT LƯƠNG: ' + waiting.length + ' buổi chưa có kết quả hoặc chưa có tutor' +
-    (waiting.length ? ' [' + waiting.slice(0, 20).join(', ') + (waiting.length > 20 ? ', và ' + (waiting.length - 20) + ' buổi nữa' : '') + ']' : '') + ', ' + undecided + ' buổi kỹ thuật chưa chọn lỗi.'] : [];
+  var disputed = 0;
+  detail.lines.forEach(function (l) { if (PAY_HOLD_CODES_.indexOf(l.reasonCode) !== -1 && l.reasonCode !== 'DISPUTED') waiting.push(l.bookingId + ' (' + l.tutorName + ')'); if (l.reasonCode === 'DISPUTED') disputed++; if (l.reasonCode === 'TECH_UNDECIDED') undecided++; });
+  var warn = waiting.length || undecided || disputed ? ['CHƯA NÊN CHỐT LƯƠNG: ' + waiting.length + ' buổi chưa có kết quả hoặc chưa có tutor' +
+    (waiting.length ? ' [' + waiting.slice(0, 20).join(', ') + (waiting.length > 20 ? ', và ' + (waiting.length - 20) + ' buổi nữa' : '') + ']' : '') + ', ' + undecided + ' buổi kỹ thuật chưa chọn lỗi' +
+    (disputed ? ', ' + disputed + ' buổi đang xem xét (tạm giữ lương)' : '') + '.'] : [];
   var noRate = Object.keys(rep.tutors).filter(function (k) { return rep.tutors[k].payable && !(rep.tutors[k].rate > 0); }).map(function (k) { return rep.tutors[k].name + ' (' + k + ')'; });
   var rateWarn = noRate.length ? ['CHƯA CÓ ĐƠN GIÁ nên thành tiền là 0: ' + noRate.join(', ') + '. Điền cột rate_vnd ở tab USERS.'] : [];
   var cut = detail.minLog ? 'Nhật ký còn từ ' + fmtDate_(detail.minLog) + ': đổi tutor hoặc sửa trước ngày đó có thể không hiện đủ.' : '';
-  line(title, 'title', null, true);
+  line(title, 'title');
   line(warn, warn.length ? 'warn' : '');
   line(archived, archived.length ? 'warn' : '');
   if (rateWarn.length) line(rateWarn, 'warn');
@@ -13110,7 +13847,7 @@ function refreshReportMonth_(year, month, onlyIfChanged) {
   });
   line(['TỔNG', '', '', '', '', '', sum.payable, '', sum.amount], 'total', [8]);
   line([]);
-  line(['Buổi đặc biệt (đối chiếu khi làm payslip; mọi buổi ở tab REPORT_PAYROLL)', '', '', '', '', '', '', '', cut], 'title');
+  line(['Buổi đặc biệt (đối chiếu khi làm payslip; dữ liệu mọi buổi: menu Báo cáo, Xuất dữ liệu thô)', '', '', '', '', '', '', '', cut], 'title');
   var special = detail.lines.filter(function (l) { return l.special; }), last = null;
   if (!special.length) line(['Không có.']);
   else line(REPORT_SPECIAL_HEAD_, 'head');
@@ -13130,22 +13867,10 @@ function refreshReportMonth_(year, month, onlyIfChanged) {
   line(['TỔNG', rep.paymentCount, rep.revenueTotal], 'total', [2]);
   line([]);
   line(['Email theo ngày', 'Số email'].concat(rep.mailArchived ? ['CHÚ Ý: MAIL_LOG tháng này đã chuyển (một phần) sang file lưu trữ, số dưới đây không đủ'] : []), 'head');
-  Object.keys(rep.mailsByDay).sort().forEach(function (k) { line([reportText_(k), rep.mailsByDay[k]], '', null, true); });
+  Object.keys(rep.mailsByDay).sort().forEach(function (k) { line([reportText_(k), rep.mailsByDay[k]]); });
 
-  var pay = payrollPage_(rep, detail, [{ row: title, style: 'title', quiet: true }, { row: warn, style: warn.length ? 'warn' : '' }, { row: archived, style: archived.length ? 'warn' : '' }, { row: [cut] }]
-    .concat(rateWarn.length ? [{ row: rateWarn, style: 'warn' }] : []), base), mismatch = pay.mismatch;
-  var sig = year + '-' + month + ' ' + reportHash_([page, pay.page]);
-  if (onlyIfChanged && props_().getProperty('REPORT_SIG') === sig) return null;
-  var busy = null; try { busy = CacheService.getScriptCache(); busy.put(REPORT_BUSY_KEY_, '1', 300); } catch (e) { busy = null; }
-  try {
-    if (props_().getProperty('REPORT_SIG')) props_().deleteProperty('REPORT_SIG');   // hỏng giữa hai tab: lượt tự làm mới sau phải dựng lại
-    var sh = writeReportTab_('REPORT_MONTH', page, W, REPORT_MONTH_HEAD_);
-    formatReportTab_(sh, page, W, { widths: [190, 95, 95, 130, 130, 130, 100, 110, 260, 110, 130, 170, 125, 110], wrap: [8], frozen: 1 });
-    var sp = writeReportTab_('REPORT_PAYROLL', pay.page, PAYROLL_HEAD_.length, PAYROLL_HEAD_);
-    formatReportTab_(sp, pay.page, PAYROLL_HEAD_.length, { widths: PAYROLL_WIDTHS_, wrap: [12, 15], frozen: pay.headRow, filter: pay.headRow });
-    props_().setProperty('REPORT_SIG', sig);
-  } finally { if (busy) try { busy.remove(REPORT_BUSY_KEY_); } catch (e) { } }
-  if (mismatch.length) mailAdminError_('Báo cáo lương lệch', 'REPORT_PAYROLL và REPORT_MONTH lệch nhau ở tutor ' + mismatch.join(', ') + ', tháng ' + month + '/' + year);
+  var sh = writeReportTab_('REPORT_MONTH', page, W, REPORT_MONTH_HEAD_);
+  formatReportTab_(sh, page, W, { widths: [190, 95, 95, 130, 130, 130, 100, 110, 260, 110, 130, 170, 125, 110], wrap: [8], frozen: 1 });
   return rep;
 }
 
@@ -13212,6 +13937,10 @@ function resetTestData_(mode, phrase, actor) {
     flushDb_();
     RESET_DATA_TABS_.filter(function (t) { return t !== 'ACTIVITY_LOG'; }).forEach(function (t) { removed[t] = purgeRows_(t, function () { return false; }); });
     removed.USERS = purgeRows_('USERS', function (u) { return u.role === 'ADMIN' || (mode === 'KEEP_TUTORS' && u.role === 'TUTOR'); });
+    // 8.2.0: ảnh đại diện đi cùng tài khoản; lần xoá users dở (USERDEL_OPEN) hết ý nghĩa.
+    var kept = {}; table_('USERS').all().forEach(function (u) { kept[u.user_id] = true; });
+    if (archiveTabExists_('AVATARS')) removed.AVATARS = purgeRows_('AVATARS', function (a) { return !!kept[a.user_id]; });
+    props_().deleteProperty(USERDEL_KEY_);
     ['REPORT_MONTH', 'REPORT_PAYROLL'].forEach(function (n) { try { var rep = dbSpreadsheet_().getSheetByName(n); if (rep) rep.clear(); } catch (e) { } });
     logActivity_(actor, 'DATA_RESET', 'DB', mode, { backup: backup, removed: removed, eventsPending: eventIds.length });
   }); } finally {
@@ -13258,16 +13987,258 @@ function menuResetTestData(e) { requireOperator_(e);
     '\n\nẢnh chuyển khoản trong Drive không bị xoá. Giờ giả lập (nếu đang bật) giữ nguyên.');
 }
 
+// ── RowHide.gs ──
+/**
+ * RowHide.gs · Ẩn (không xoá) dòng cũ trong các tab lớn (8.2.0, DECISIONS D8)
+ *
+ * BOOKINGS: đang hiện đủ HIDE_BOOKINGS_AT dòng thì ẩn HIDE_BOOKINGS_COUNT dòng đầu (tính từ trên xuống).
+ * AVAILABILITY, NOTIFICATIONS, ACTIVITY_LOG, AUTH, MAIL_LOG, RELEASE_LOG: ẩn dòng của các tháng trước tháng hiện tại.
+ * Dòng còn việc chờ (hidePending_) không bao giờ bị ẩn; đang ẩn mà sinh việc chờ thì hiện lại.
+ *
+ * Code đọc dữ liệu không bị ảnh hưởng (getValues đọc cả hàng ẩn). Dải hàng hệ thống đã ẩn ghi ở Script Property HIDDEN_<môi trường>_<tab>,
+ * nên lượt sau không gọi lại hideRows cho hàng cũ, không phải hỏi Sheets từng hàng, và hàng admin tự bỏ ẩn được để nguyên.
+ * purgeRows_ (Db.gs) dời nội dung lên trên mà hàng ẩn thì đứng yên theo vị trí: rowsShowFrom_ hiện lại phần bị dời, lượt sau ẩn lại.
+ */
+
+var HIDE_MONTH_COL_ = { AVAILABILITY: 'date', NOTIFICATIONS: 'time', ACTIVITY_LOG: 'time', AUTH: 'created_at', MAIL_LOG: 'time', RELEASE_LOG: 'at' };
+/** Script Property tối đa 9 KB: dải không ghi được thì lượt sau ẩn lại (hideRows trên hàng đã ẩn không đổi gì). */
+var HIDE_STATE_MAX_ = 8000;
+
+/** Hàm thuần: dòng còn việc chờ xử lý. Tab không có luật: không có việc chờ. */
+function hidePending_(tab, r) {
+  if (tab === 'BOOKINGS') {
+    var st = String(r.status || '');
+    if (!st || st === BOOKING_STATUS.CONFIRMED || st === BOOKING_STATUS.PENDING_REASSIGN) return true;
+    if (r.dispute === DISPUTE.OPEN || String(r.cal_state || '') === CAL_STATE.CANCEL_PENDING) return true;
+    if (adminHandled_(r)) return false;
+    if (String(r.admin_action || '').trim()) return true;
+    if (st === BOOKING_STATUS.NOT_COMPLETED) return !isAutoDone_(r);
+    return st === BOOKING_STATUS.TECH_ISSUE && !r.tech_decided_at;
+  }
+  if (tab === 'AVAILABILITY') return r.status === AVAIL_STATUS.CANCEL_PENDING || r.admin_decision === TUTOR_CANCEL_DECISION.PENDING;
+  if (tab === 'NOTIFICATIONS') return !isRead_(r) && r.level !== NOTIFY_LEVEL.INFO;
+  return false;
+}
+
+/** Hàm thuần: [2,3,4,9] thành [[2,4],[9,9]] (rows đã sắp tăng dần). */
+function rowRanges_(rows) {
+  var out = [];
+  rows.forEach(function (r) {
+    var last = out[out.length - 1];
+    if (last && last[1] === r - 1) last[1] = r; else out.push([r, r]);
+  });
+  return out;
+}
+function hideStateKey_(tab) { return 'HIDDEN_' + getEnv_() + '_' + tab; }
+/** Các hàng hệ thống đã ẩn của tab: { số hàng: true }. */
+function hiddenRows_(tab) {
+  var out = {};
+  String(props_().getProperty(hideStateKey_(tab)) || '').split(',').forEach(function (part) {
+    var m = part.match(/^(\d+)-(\d+)$/);
+    if (m) for (var r = Number(m[1]); r <= Number(m[2]); r++) out[r] = true;
+  });
+  return out;
+}
+function saveHiddenRows_(tab, set) {
+  var text = rowRanges_(Object.keys(set).map(Number).sort(function (a, b) { return a - b; })).map(function (x) { return x[0] + '-' + x[1]; }).join(',');
+  if (text.length > HIDE_STATE_MAX_) text = text.substring(0, text.lastIndexOf(',', HIDE_STATE_MAX_));
+  if (text) props_().setProperty(hideStateKey_(tab), text); else props_().deleteProperty(hideStateKey_(tab));
+}
+
+/** Từ hàng `from` trở xuống: hiện lại các hàng hệ thống đã ẩn (nội dung sắp bị dời). Gọi trong withLock_, trước khi ghi. */
+function rowsShowFrom_(tab, sheet, from) {
+  var set = hiddenRows_(tab), rows = Object.keys(set).map(Number).filter(function (r) { return r >= from; });
+  if (!rows.length) return;
+  var end = Math.min(sheet.getMaxRows(), Math.max.apply(null, rows));
+  if (end >= from) sheet.showRows(from, end - from + 1);
+  rows.forEach(function (r) { delete set[r]; });
+  saveHiddenRows_(tab, set);
+}
+
+/** Ẩn một tab. Trả số hàng vừa ẩn. */
+function hideTabRows_(tab, now) {
+  var sh = dbSpreadsheet_().getSheetByName(tab);
+  if (!sh) return 0;
+  var last = sh.getLastRow(), dateCol = HIDE_MONTH_COL_[tab];
+  if (last < 2) return 0;
+  var width = sh.getLastColumn(), header = sh.getRange(1, 1, 1, width).getValues()[0].map(function (h) { return String(h).trim(); });
+  // Nhật ký, email, AUTH, RELEASE_LOG không có việc chờ: chỉ đọc cột ngày (các tab này dài).
+  var onlyDate = !!dateCol && tab !== 'AVAILABILITY' && tab !== 'NOTIFICATIONS';
+  if (onlyDate && header.indexOf(dateCol) === -1) return 0;
+  var first = onlyDate ? header.indexOf(dateCol) + 1 : 1, names = onlyDate ? [dateCol] : header;
+  var rows = sh.getRange(2, first, last - 1, names.length).getValues().map(function (line, i) {
+    var o = { _row: i + 2, _empty: line.every(function (v) { return v === '' || v === false; }) };
+    names.forEach(function (n, j) { o[n] = line[j]; });
+    return o;
+  }).filter(function (o) { return !o._empty; });
+
+  var hidden = hiddenRows_(tab), shown = [], pick = [];
+  rows.forEach(function (r) { if (hidden[r._row] && hidePending_(tab, r)) shown.push(r._row); });
+  shown.forEach(function (r) { delete hidden[r]; });
+  var free = function (r) { return !hidden[r._row] && !hidePending_(tab, r); };
+  if (dateCol) {
+    var monthStart = monthStartBack_(now, 0);
+    pick = rows.filter(function (r) { var d = r[dateCol] ? new Date(r[dateCol]) : null; return !!d && d < monthStart && free(r); });
+  } else {
+    var at = Number(cfg_('HIDE_BOOKINGS_AT')), count = Number(cfg_('HIDE_BOOKINGS_COUNT'));
+    var visible = rows.filter(function (r) { return !hidden[r._row]; }).length, candidates = rows.filter(free);
+    while (at > 0 && count > 0 && visible >= at && pick.length < candidates.length) {
+      var batch = candidates.slice(pick.length, pick.length + count);
+      pick = pick.concat(batch); visible -= batch.length;
+    }
+  }
+  var list = pick.map(function (r) { return r._row; });
+  // Google không cho ẩn hết mọi hàng ngoài hàng tiêu đề.
+  if (list.length && list.length + Object.keys(hidden).length >= sh.getMaxRows() - 1) list.pop();
+  rowRanges_(shown).forEach(function (x) { sh.showRows(x[0], x[1] - x[0] + 1); });
+  rowRanges_(list).forEach(function (x) { sh.hideRows(x[0], x[1] - x[0] + 1); });
+  if (list.length || shown.length) { list.forEach(function (r) { hidden[r] = true; }); saveHiddenRows_(tab, hidden); }
+  return list.length;
+}
+
+/** Job mỗi giờ, trong withLock_. Một tab lỗi không chặn tab khác (lỗi đầu tiên được ném lại để job báo admin). Trả số dòng vừa ẩn. */
+function hideOldRowsInLock_(now) {
+  flushDb_();
+  var n = 0, failed = null;
+  ['BOOKINGS'].concat(Object.keys(HIDE_MONTH_COL_)).forEach(function (tab) {
+    try { n += hideTabRows_(tab, now); } catch (e) { failed = failed || e; Logger.log('Ẩn dòng tab ' + tab + ' lỗi: ' + e.message); }
+  });
+  if (failed) throw failed;
+  return n;
+}
+
 // ── Sessions.gs ──
 /**
  * Sessions.gs · Kết quả sau buổi học (v8, plan mục 4.6, câu 26, 27, 29)
  */
 
-var SESSION_RESULTS = ['COMPLETED', 'STUDENT_ABSENT', 'TECH_ISSUE'];
+// ── 8.2.0: luật kết quả buổi học (hàm thuần) ──
 
-/** Tutor chọn kết quả cho buổi của mình, sau giờ bắt đầu. */
+/** Lựa chọn của tutor ứng với một trạng thái buổi ('' nếu không phải kết quả tutor chọn được). */
+function tutorChoiceOf_(status) { return Object.keys(TUTOR_CHOICE_STATUS_).filter(function (k) { return TUTOR_CHOICE_STATUS_[k] === status; })[0] || ''; }
+/** Hạn tutor chọn kết quả (mili giây): muộn hơn giữa (kết thúc + RESULT_EXPIRE_AFTER_HOURS) và (lúc báo đỏ + RESULT_EXPIRE_AFTER_NOTICE_HOURS). */
+function resultDueMs_(b, cfg) {
+  var H = 3600000, end = slotEnd_(b.date, b.slot).getTime();
+  var at = b.result_notice_at ? new Date(b.result_notice_at).getTime() : NaN;
+  if (isNaN(at)) at = end + cfg.RESULT_NOTICE_AFTER_HOURS * H;
+  return Math.max(end + cfg.RESULT_EXPIRE_AFTER_HOURS * H, at + cfg.RESULT_EXPIRE_AFTER_NOTICE_HOURS * H);
+}
+/** Hạn học viên báo (mili giây): STUDENT_REPORT_HOURS từ giờ kết thúc, hoặc từ lúc tutor chọn kết quả nếu muộn hơn. */
+function reportDueMs_(b, cfg) {
+  var end = slotEnd_(b.date, b.slot).getTime(), at = b.status !== BOOKING_STATUS.CONFIRMED && b.result_at ? new Date(b.result_at).getTime() : NaN;
+  return (at > end ? at : end) + cfg.STUDENT_REPORT_HOURS * 3600000;
+}
+/** Buổi do học viên báo (kết quả đã ghi đúng theo báo cáo) còn chờ tutor trả lời. */
+function awaitsTutorAnswer_(b, adminResult) {
+  return !!b.student_report && b.status === TUTOR_CHOICE_STATUS_[b.student_report] && !b.tutor_claim && !b.dispute && !adminResult;
+}
+/**
+ * Kết quả của một thao tác lên một buổi. Thuần: không đọc, không ghi.
+ * action: { by: 'TUTOR', choice: COMPLETED | STUDENT_FAULT | TUTOR_FAULT, confirm, actor }
+ *       | { by: 'STUDENT', choice: TUTOR_FAULT | STUDENT_FAULT | APPEAL, confirm, actor }
+ *       | { by: 'SYSTEM', choice: 'EXPIRE' } (hết hạn chọn kết quả).
+ * cfg: 3 khoá RESULT_*, STUDENT_REPORT_HOURS và adminResult (kết quả đang ghi là của admin). Xem outcomeCfg_.
+ * Trả { ok, reason, patch }: patch là các cột BOOKINGS phải ghi (null khi ok = false).
+ */
+function lessonOutcome_(b, action, now, cfg) {
+  var no = function (reason) { return { ok: false, reason: reason, patch: null }; };
+  var yes = function (patch) { return { ok: true, reason: REASONS.OK, patch: patch }; };
+  if (!b) return no(REASONS.NOT_FOUND);
+  var by = action && action.by, choice = action && action.choice, t = now.getTime();
+  if (by === 'SYSTEM') {
+    if (choice !== 'EXPIRE' || b.status !== BOOKING_STATUS.CONFIRMED) return no(REASONS.INVALID_INPUT);
+    if (t < resultDueMs_(b, cfg)) return no(REASONS.TOO_EARLY);
+    return yes({ status: BOOKING_STATUS.NOT_COMPLETED, auto_reason: AUTO_REASON.TUTOR_NO_UPDATE, result_at: now, result_by: 'SYSTEM' });
+  }
+  if (by !== 'TUTOR' && by !== 'STUDENT') return no(REASONS.INVALID_INPUT);
+  if (!(by === 'TUTOR' ? TUTOR_CHOICE_STATUS_ : STUDENT_REPORT).hasOwnProperty(choice)) return no(REASONS.INVALID_INPUT);
+  if (now < slotStart_(b.date, b.slot)) return no(REASONS.TOO_EARLY);
+  if (by === 'TUTOR') {
+    var answering = awaitsTutorAnswer_(b, cfg.adminResult);
+    if (b.status !== BOOKING_STATUS.CONFIRMED && !answering) return no(b.status === BOOKING_STATUS.NOT_COMPLETED ? REASONS.RESULT_CLOSED : REASONS.INVALID_INPUT);
+    if (!(t < resultDueMs_(b, cfg))) return no(REASONS.RESULT_CLOSED);
+    if (choice === 'STUDENT_FAULT' && action.confirm !== true) return no(REASONS.NEED_CONFIRM);
+    if (!answering) return yes({ status: TUTOR_CHOICE_STATUS_[choice], result_at: now, result_by: action.actor });
+    // Tranh chấp khi hai bên khác nhau về việc có phải lỗi tutor không (D21).
+    var agreed = (choice === 'TUTOR_FAULT') === (b.student_report === STUDENT_REPORT.TUTOR_FAULT);
+    return yes(agreed ? { tutor_claim: choice } : { tutor_claim: choice, dispute: DISPUTE.OPEN });
+  }
+  if (cfg.adminResult || b.dispute || b.student_report) return no(REASONS.INVALID_INPUT);
+  var allowed = choice === STUDENT_REPORT.APPEAL ? b.status === BOOKING_STATUS.STUDENT_ABSENT
+    : b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.COMPLETED;
+  if (!allowed) return no(REASONS.INVALID_INPUT);
+  if (!(t < reportDueMs_(b, cfg))) return no(REASONS.REPORT_CLOSED);
+  if (action.confirm !== true) return no(REASONS.NEED_CONFIRM);
+  var patch = { student_report: choice, student_report_at: now };
+  // Buổi tutor đã ghi kết quả: ghi lại điều tutor đã nói (tutor_claim) để admin xem cả hai phía.
+  if (b.status !== BOOKING_STATUS.CONFIRMED) patch.tutor_claim = tutorChoiceOf_(b.status);
+  // D21: học viên nhận phần lỗi về mình thì ghi luôn, không tranh chấp; còn lại báo ngược với tutor thì mở tranh chấp.
+  if (b.status === BOOKING_STATUS.CONFIRMED || choice === STUDENT_REPORT.STUDENT_FAULT) {
+    patch.status = TUTOR_CHOICE_STATUS_[choice]; patch.result_at = now; patch.result_by = action.actor;
+  } else patch.dispute = DISPUTE.OPEN;
+  return yes(patch);
+}
+
+/** Kết quả đang ghi do admin chọn: người ghi không phải hệ thống, học viên hay tutor (người lạ, ví dụ 'ADMIN' từ sửa tay, coi là admin). */
+function adminResult_(b) {
+  var by = String(b.result_by || '');
+  if (!by || by === 'SYSTEM') return false;
+  var u = userByEmail_(by);
+  return !u || u.role === 'ADMIN';
+}
+/** Các số giờ của luật kết quả (đọc CONFIG). */
+function outcomeHours_() {
+  var out = {};
+  ['RESULT_NOTICE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_NOTICE_HOURS', 'STUDENT_REPORT_HOURS'].forEach(function (k) { out[k] = Number(cfg_(k)); });
+  return out;
+}
+/** cfg của lessonOutcome_ cho một buổi. */
+function outcomeCfg_(b) { return Object.assign(outcomeHours_(), { adminResult: adminResult_(b) }); }
+
+// ── 8.2.0: buổi học trên trang học viên, tutor ──
+
+/** Nhãn riêng của tutor (key t.st.*): chữ của học viên nói "bạn huỷ", hoặc giấu việc không lương. */
+var TUTOR_LABEL_CODES_ = { AUTO_DONE: 1, NOT_COMPLETED: 1, CANCELLED_STUDENT: 1, CANCELLED_TUTOR: 1 };
+var VIEW_TONE_ = { CONFIRMED: 'info', COMPLETED: 'ok', AUTO_DONE: 'ok', TUTOR_ABSENT: 'bad', CANCELLED_STUDENT: 'muted', CANCELLED_TUTOR: 'muted', CANCELLED_ADMIN: 'muted', CANCELLED_LATE: 'muted' };
+/** { code, tone, labelKey } của một buổi. code: status, hoặc DISPUTED, AWAITING, AUTO_DONE. Thuần. */
+function lessonView_(b, now, forTutor) {
+  var code = b.dispute === DISPUTE.OPEN ? 'DISPUTED' : bookingAwaiting_(b, now) ? 'AWAITING' : isAutoDone_(b) ? 'AUTO_DONE' : String(b.status);
+  var tone = forTutor && (code === 'AUTO_DONE' || code === 'NOT_COMPLETED') ? 'bad' : VIEW_TONE_[code] || 'warn';
+  var key = code === 'AWAITING' ? 'st.awaiting' : (forTutor && TUTOR_LABEL_CODES_[code] ? 't.st.' : 'st.') + code;
+  return { code: code, tone: tone, labelKey: key };
+}
+/** Phần 8.2.0 của một buổi gửi ra trình duyệt: view, canReport, reportUntil, disputed, partner. forTutor: thêm studentReport, dueAt. */
+function lessonExtras_(b, now, forTutor, partner) {
+  var kinds = [], until = '', due = '';
+  // Chỉ buổi đã bắt đầu, còn có thể báo hay chờ tutor, mới cần tra cấu hình và người ghi kết quả.
+  if (!(now < slotStart_(b.date, b.slot))) {
+    var cfg = outcomeCfg_(b);
+    if (!forTutor) {
+      kinds = Object.keys(STUDENT_REPORT).filter(function (k) { return lessonOutcome_(b, { by: 'STUDENT', choice: k, confirm: true }, now, cfg).ok; });
+      if (kinds.length) until = fmtDateTime_(new Date(reportDueMs_(b, cfg)));
+    } else if (lessonOutcome_(b, { by: 'TUTOR', choice: 'COMPLETED' }, now, cfg).ok) due = fmtDateTime_(new Date(resultDueMs_(b, cfg)));
+  }
+  var p = partner || {};
+  var out = { view: lessonView_(b, now, forTutor), canReport: kinds, reportUntil: until, disputed: b.dispute === DISPUTE.OPEN,
+    partner: { id: String((forTutor ? b.student_id : b.tutor_id) || ''), name: p.name || '', avatarAt: avatarAt_(p) } };
+  if (forTutor) { out.studentReport = b.student_report || ''; out.dueAt = due; }
+  return out;
+}
+/**
+ * Một trang lịch sử: buổi trong HISTORY_SHOW_DAYS ngày gần đây, mới nhất trước, từ vị trí offset. sizeKey: khoá CONFIG số buổi mỗi
+ * trang theo vai (HISTORY_PAGE học viên, HISTORY_PAGE_TUTOR tutor). Trả { rows, more }.
+ */
+function historyPage_(bookings, offset, now, sizeKey) {
+  var from = addDays_(toMidnight_(now), -Number(cfg_('HISTORY_SHOW_DAYS'))), size = Math.max(1, Number(cfg_(sizeKey)) || DEFAULTS_[sizeKey]);
+  var off = Math.max(0, Math.floor(Number(offset) || 0));
+  var list = bookings.filter(function (b) { return b.date instanceof Date && b.date >= from; })
+    .sort(function (a, b) { return slotStart_(b.date, b.slot) - slotStart_(a.date, a.slot); });
+  return { rows: list.slice(off, off + size), more: list.length > off + size };
+}
+
+/** Tutor chọn kết quả cho buổi của mình, sau giờ bắt đầu. opts: { session, confirm }. */
 function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
-  if (SESSION_RESULTS.indexOf(result) === -1) return { ok: false, reason: REASONS.INVALID_INPUT };
+  if (!TUTOR_CHOICE_STATUS_.hasOwnProperty(result)) return { ok: false, reason: REASONS.INVALID_INPUT };
   return withLock_(function () {
     var b = table_('BOOKINGS').byId(bookingId);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
@@ -13275,28 +14246,84 @@ function submitSessionResultFor_(tutorId, bookingId, result, actor, opts) {
       logActivity_(actor, 'FORBIDDEN_RESULT_ATTEMPT', 'BOOKING', bookingId, { by: tutorId });
       return { ok: false, reason: REASONS.FORBIDDEN };
     }
-    if (b.status !== BOOKING_STATUS.CONFIRMED) return { ok: false, reason: REASONS.INVALID_INPUT };
-    if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
+    var o = lessonOutcome_(b, { by: 'TUTOR', choice: result, confirm: !!(opts && opts.confirm), actor: actor }, getNow_(), outcomeCfg_(b));
+    if (!o.ok) return { ok: false, reason: o.reason };
+    var patch = o.patch;
     // Chunk 5S: còn yêu cầu huỷ chờ duyệt thì tutor chưa tự ghi kết quả được (không thì được lương dù sau đó admin duyệt huỷ).
-    var av = availRow_(tutorId, b.date, b.slot);
+    // 8.2.0: trả lời báo cáo của học viên (tutor_claim) thì không chặn: câu trả lời không đổi trạng thái, không tự cho tutor lương.
+    var answering = !!patch.tutor_claim, av = answering ? null : availRow_(tutorId, b.date, b.slot);
     if (av && av.status === AVAIL_STATUS.CANCEL_PENDING) return { ok: false, reason: REASONS.CANCEL_UNDECIDED };
-    var patch = { status: result, result_at: getNow_(), result_by: actor };
-    // Chunk 5M: buổi kỹ thuật mặc định lỗi tutor (không trừ lượt, được bù) tới khi admin chọn lỗi khác.
-    if (result === 'TECH_ISSUE') { patch.tech_fault = TECH_FAULT.TUTOR; patch.tech_decided_at = ''; }
-    table_('BOOKINGS').update(b, patch);
-    reportTouch_();   // 8.1.13: báo cáo tháng đang hiện theo kịp trong vài phút
-    // Chunk 5M: mọi kết quả đều tính lại gói (Hoàn thành, Vắng học viên khoá ngày bắt đầu; kỹ thuật được bù).
-    recomputeStudentPackages_(b.student_id, actor);
-    overdueSettled_(bookingId);
+    var status = TUTOR_CHOICE_STATUS_[result], from = b.status, session = opts && opts.session;
+    writeOutcomeInLock_(b, patch, actor);
     // Ghi mã phiên (thiết bị) đã bấm: bằng chứng khi có tranh chấp (chunk 5D).
-    logActivity_(actor, 'SESSION_RESULT', 'BOOKING', bookingId, opts && opts.session ? { result: result, session: opts.session } : result);
-    var stu = userById_(b.student_id), tut = userById_(tutorId);
-    notify_('RESULT_' + result, { actor: actor, student_id: b.student_id, tutor_id: tutorId, entity: 'BOOKING', entity_id: bookingId, link: rowLink_('BOOKINGS', b._row),
-      message: (tut ? tut.name : tutorId) + ' xác nhận ' + (BOOKING_STATUS_VI[result] || result) + ': ' + (stu ? stu.name : b.student_id) + ' · ' + fmtDayVi_(b.date) + ' ' + b.slot,
-      message_en: (tut ? tut.name : tutorId) + ' confirmed ' + (BOOKING_STATUS_EN_[result] || result) + ': ' + (stu ? stu.name : b.student_id) + ' · ' + fmtDayEn_(b.date) + ' ' + b.slot });
+    logActivity_(actor, 'SESSION_RESULT', 'BOOKING', bookingId, answering ? { result: status, from: from, session: session } : session ? { result: status, session: session } : status);
+    if (patch.dispute === DISPUTE.OPEN) disputeOpened_(b, actor, 'DISPUTE_OPENED');
+    // Theo trạng thái đang ghi (b.status): trả lời buổi học viên tự báo bằng lựa chọn khác vẫn giữ kết quả đó (D21).
+    else notifyOutcome_('RESULT_' + b.status, b, actor, tutorId, 'xác nhận ' + BOOKING_STATUS_VI[b.status], 'confirmed ' + BOOKING_STATUS_EN_[b.status]);
     return { ok: true, reason: REASONS.OK };
   });
 }
+
+/** Câu thông báo sau tên tutor cho báo cáo không mở tranh chấp [vi, en]. Kháng cáo luôn mở tranh chấp (disputeOpened_). */
+var STUDENT_REPORT_TEXT_ = {
+  TUTOR_FAULT: ['bị học viên báo vắng hoặc lỗi kỹ thuật', 'was reported by the student as absent or having a technical issue'],
+  STUDENT_FAULT: ['có buổi học viên tự báo vắng hoặc lỗi kỹ thuật (trừ lượt, tutor có lương)', 'has a lesson where the student reported their own absence or technical issue (lesson deducted, tutor paid)']
+};
+/** Tranh chấp vừa mở (buổi đã ghi xong): nhật ký DISPUTE_OPENED và một thông báo event. */
+function disputeOpened_(b, actor, event) {
+  logActivity_(actor, 'DISPUTE_OPENED', 'BOOKING', b.booking_id, { student: b.student_report, tutor: b.tutor_claim, from: b.status });
+  var appeal = b.student_report === STUDENT_REPORT.APPEAL;
+  notifyOutcome_(event, b, actor, b.tutor_id, appeal ? 'bị học viên kháng cáo, tạm giữ lương' : 'và học viên ghi khác nhau, tạm giữ lương',
+    appeal ? 'has a student appeal, pay on hold' : 'and the student disagree, pay on hold');
+}
+/** Ô phải ghi thêm khi admin quyết một buổi đang tranh chấp. */
+function disputeClosePatch_(b) { return b.dispute === DISPUTE.OPEN ? { dispute: DISPUTE.CLOSED } : {}; }
+/** Admin vừa đóng tranh chấp (buổi đã ghi xong): nhật ký và một thông báo cho hai bên. */
+function disputeClosed_(b, actor) {
+  logActivity_(actor, 'DISPUTE_CLOSED', 'BOOKING', b.booking_id, { from: b.status });
+  noteBookingAct_('DISPUTE_CLOSED', b, actor, 'đã quyết định (' + BOOKING_STATUS_VI[b.status] + ')', 'decided (' + BOOKING_STATUS_EN_[b.status] + ')');
+  // Thư cho hai bên (Notify.gs), nhận dòng buổi SAU khi quyết.
+  afterLock_(function () { mailDisputeResult_(b, userById_(b.student_id), userById_(b.tutor_id)); });
+}
+
+/** Học viên báo lỗi phía tutor, lỗi phía mình, hoặc kháng cáo (lessonOutcome_). */
+function reportLessonFor_(studentId, bookingId, kind, confirm, actor, opts) {
+  return withLock_(function () {
+    var b = table_('BOOKINGS').byId(bookingId);
+    if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
+    if (b.student_id !== studentId) {
+      logActivity_(actor, 'FORBIDDEN_RESULT_ATTEMPT', 'BOOKING', bookingId, { by: studentId });
+      return { ok: false, reason: REASONS.FORBIDDEN };
+    }
+    var o = lessonOutcome_(b, { by: 'STUDENT', choice: kind, confirm: confirm, actor: actor }, getNow_(), outcomeCfg_(b));
+    if (!o.ok) return { ok: false, reason: o.reason };
+    var from = b.status, appeal = kind === STUDENT_REPORT.APPEAL;
+    writeOutcomeInLock_(b, o.patch, actor);
+    try { tutorReportMailInLock_(getNow_()); } catch (e) { Logger.log('Thư báo tutor lỗi (hourlyJob gửi lại): ' + e.message); }
+    logActivity_(actor, appeal ? 'STUDENT_APPEAL' : 'STUDENT_REPORT', 'BOOKING', bookingId, { report: kind, from: from, session: opts && opts.session });
+    // Một thao tác một thông báo: kháng cáo và báo ngược với tutor mở tranh chấp; còn lại chỉ là báo cáo.
+    if (o.patch.dispute === DISPUTE.OPEN) disputeOpened_(b, actor, appeal ? 'STUDENT_APPEAL' : 'DISPUTE_OPENED');
+    else notifyOutcome_('STUDENT_REPORT', b, actor, b.tutor_id, STUDENT_REPORT_TEXT_[kind][0], STUDENT_REPORT_TEXT_[kind][1]);
+    return { ok: true, reason: REASONS.OK };
+  });
+}
+
+/** Ghi kết quả đã quyết định, tính lại gói, đóng lời nhắc. Gọi trong withLock_. */
+function writeOutcomeInLock_(b, patch, actor) {
+  table_('BOOKINGS').update(b, patch);
+  // Chunk 5M: mọi kết quả đều tính lại gói (Hoàn thành, Vắng học viên khoá ngày bắt đầu; kỹ thuật, vắng tutor được bù).
+  recomputeStudentPackages_(b.student_id, actor);
+  overdueSettled_(b.booking_id);
+}
+function notifyOutcome_(event, b, actor, tutorId, verbVi, verbEn) {
+  var stu = userById_(b.student_id), tut = userById_(tutorId), who = tut ? tut.name : tutorId, name = stu ? stu.name : b.student_id;
+  notify_(event, { actor: actor, student_id: b.student_id, tutor_id: tutorId, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
+    message: who + ' ' + verbVi + ': ' + name + ' · ' + fmtDayVi_(b.date) + ' ' + b.slot,
+    message_en: who + ' ' + verbEn + ': ' + name + ' · ' + fmtDayEn_(b.date) + ' ' + b.slot });
+}
+
+/** Lời nhắc xác nhận (RESULT_OVERDUE) của buổi còn hiệu lực không: chỉ khi buổi còn chưa có kết quả. Mọi nơi đọc bỏ qua theo hàm này. */
+function overdueLive_(booking) { return !!booking && booking.status === BOOKING_STATUS.CONFIRMED; }
 
 /** 8.1.13: buổi đã có kết quả thì thông báo Khẩn "quá hạn chọn kết quả" của nó đã xong việc: đánh dấu đã đọc. Gọi trong withLock_. */
 function overdueSettled_(bookingId) {
@@ -13308,13 +14335,14 @@ function overdueSettled_(bookingId) {
  * Job mỗi giờ (câu 29, đổi 01/11 chunk 5J). Phải gọi trong withLock_. Không còn tự Hoàn thành.
  *   1. Buổi CONFIRMED quá RESULT_NOTICE_AFTER_HOURS giờ sau giờ kết thúc: ghi result_notice_at, báo đỏ (RESULT_OVERDUE, mức Khẩn)
  *      trên trang quản trị; trang tutor tô đỏ buổi đó.
- *   2. Quá RESULT_EXPIRE_AFTER_HOURS giờ sau giờ kết thúc VÀ đã báo được RESULT_EXPIRE_AFTER_NOTICE_HOURS giờ: NOT_COMPLETED
- *      (không tính lương), báo admin (RESULT_NOT_COMPLETED), tính lại gói. allowExpire false (bảo trì): chỉ báo, không chuyển.
+ *   2. Quá RESULT_EXPIRE_AFTER_HOURS giờ sau giờ kết thúc VÀ đã báo được RESULT_EXPIRE_AFTER_NOTICE_HOURS giờ: NOT_COMPLETED,
+ *      auto_reason TUTOR_NO_UPDATE (8.2.0: kết quả cuối, trừ lượt, không lương), mỗi buổi một thông báo RESULT_AUTO_DONE, tính lại
+ *      gói. allowExpire false (bảo trì): chỉ báo, không chuyển.
  * Trả số buổi chuyển NOT_COMPLETED.
  */
 function resultOverdueInLock_(now, allowExpire) {
   var t = table_('BOOKINGS'), hasCol = 'result_notice_at' in t.colIndex, H = 3600000;
-  var notice = Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) * H, expire = Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) * H, after = Number(cfg_('RESULT_EXPIRE_AFTER_NOTICE_HOURS')) * H;
+  var hours = outcomeHours_(), notice = hours.RESULT_NOTICE_AFTER_HOURS * H, expire = hours.RESULT_EXPIRE_AFTER_HOURS * H, after = hours.RESULT_EXPIRE_AFTER_NOTICE_HOURS * H;
   var noticed = [], done = [];
   t.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && b.date instanceof Date; }).forEach(function (b) {
     var late = now.getTime() - slotEnd_(b.date, b.slot).getTime();
@@ -13329,9 +14357,10 @@ function resultOverdueInLock_(now, allowExpire) {
     // Soát 5J M2: đang bảo trì (tutor không chọn được kết quả) thì dời mốc báo đỏ theo giờ hiện tại: mở lại xong tutor còn đủ
     // RESULT_EXPIRE_AFTER_NOTICE_HOURS giờ. Thiếu cột (chưa chạy menu 1) thì không dời được.
     if (!allowExpire && hasCol && at.getTime() < now.getTime()) { t.update(b, { result_notice_at: now }); at = now; }
-    if (allowExpire && late >= expire && now.getTime() - at.getTime() >= after) {
-      t.update(b, { status: BOOKING_STATUS.NOT_COMPLETED, result_at: now, result_by: 'SYSTEM' });
-      logActivity_('SYSTEM', 'RESULT_NOT_COMPLETED', 'BOOKING', b.booking_id, { tutor: b.tutor_id });
+    var o = allowExpire ? lessonOutcome_(b, { by: 'SYSTEM', choice: 'EXPIRE' }, now, hours) : null;
+    if (o && o.ok) {
+      t.update(b, o.patch);
+      logActivity_('SYSTEM', 'RESULT_AUTO_DONE', 'BOOKING', b.booking_id, { tutor: b.tutor_id });
       done.push(b);
     }
   });
@@ -13340,12 +14369,13 @@ function resultOverdueInLock_(now, allowExpire) {
     var exp = new Date(Math.max(slotEnd_(b.date, b.slot).getTime() + expire, now.getTime() + after));
     logActivity_('SYSTEM', 'RESULT_OVERDUE', 'BOOKING', b.booking_id, { tutor: b.tutor_id, expire: fmtDateTime_(exp) });
     notify_('RESULT_OVERDUE', { student_id: b.student_id, tutor_id: b.tutor_id, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
-      message: (names[b.tutor_id] || b.tutor_id) + ' chưa chọn kết quả buổi ' + fmtDayVi_(b.date) + ' ' + b.slot + ' (' + (names[b.student_id] || b.student_id) + '). Nhắc tutor; tới ' + fmtDateTime_(exp) + ' chưa chọn thì buổi thành Không hoàn thành, không tính lương.',
-      message_en: (names[b.tutor_id] || b.tutor_id) + ' has not chosen the result of ' + fmtDayEn_(b.date) + ' ' + b.slot + ' (' + (names[b.student_id] || b.student_id) + '). Remind the tutor; by ' + fmtDateTime_(exp) + ' it becomes Not completed, unpaid.' });
+      message: (names[b.tutor_id] || b.tutor_id) + ' chưa chọn kết quả buổi ' + fmtDayVi_(b.date) + ' ' + b.slot + ' (' + (names[b.student_id] || b.student_id) + '). Nhắc tutor; tới ' + fmtDateTime_(exp) + ' chưa chọn thì buổi tính là Hoàn thành, tutor không lương.',
+      message_en: (names[b.tutor_id] || b.tutor_id) + ' has not chosen the result of ' + fmtDayEn_(b.date) + ' ' + b.slot + ' (' + (names[b.student_id] || b.student_id) + '). Remind the tutor; by ' + fmtDateTime_(exp) + ' it counts as Completed, unpaid.' });
   });
-  if (done.length) notify_('RESULT_NOT_COMPLETED', { entity: 'BOOKING', entity_id: done.map(function (b) { return b.booking_id; }).join(','), link: rowLink_('BOOKINGS'),
-    message: done.length + ' buổi thành Không hoàn thành (tutor không chọn kết quả, không tính lương): ' + done.map(function (b) { return b.booking_id + ' (' + (names[b.tutor_id] || b.tutor_id) + ')'; }).join(', ') + '. Buổi không diễn ra thì chọn Vắng tutor; đã học thì chọn Hoàn thành.',
-    message_en: done.length + ' lesson(s) became Not completed (no result from the tutor, unpaid): ' + done.map(function (b) { return b.booking_id + ' (' + (names[b.tutor_id] || b.tutor_id) + ')'; }).join(', ') + '. If it did not happen pick Tutor absent; if it happened pick Completed.' });
+  done.forEach(function (b) {
+    overdueSettled_(b.booking_id);
+    notifyOutcome_('RESULT_AUTO_DONE', b, 'SYSTEM', b.tutor_id, 'không cập nhật kết quả: buổi tính là Hoàn thành, không lương', 'did not record the result: the lesson counts as Completed, unpaid');
+  });
   var sids = {}; done.forEach(function (b) { sids[b.student_id] = true; });
   Object.keys(sids).forEach(function (sid) { recomputeStudentPackages_(sid, 'SYSTEM'); });
   return done.length;
@@ -13354,26 +14384,30 @@ function resultOverdueInLock_(now, allowExpire) {
 /** Thư "không tính lương" chỉ cho buổi vừa chuyển trong khoảng này (nâng cấp không dồn thư cho buổi cũ). */
 var UNPAID_MAIL_MAX_HOURS_ = 48;
 /**
- * 8.1.12 (D20): sau resultOverdueInLock_. Buổi quá RESULT_NOTICE_AFTER_HOURS chưa có kết quả: nhắc tutor kèm giờ thật sẽ chuyển
- * (resultDeadlineInfo_). Buổi SYSTEM vừa chuyển Không hoàn thành: báo không tính lương. Mỗi tutor một thư mỗi lượt. Không nhắc khi
- * đang bảo trì (tutor không chọn được, mốc còn dời), khi còn yêu cầu huỷ treo (tutor không chọn được), tutor đã khoá, hay khi
- * PAYROLL_STATUSES vẫn tính lương buổi Không hoàn thành (câu trong thư sẽ sai). Đánh dấu trong khoá, gửi sau khi nhả khoá; gửi hỏng
- * thì bỏ dấu để giờ sau gửi lại. Trả số buổi đưa vào thư.
+ * 8.1.12 (D20), 8.2.0: sau resultOverdueInLock_. Buổi chưa có kết quả được nhắc hai lần: sau RESULT_NOTICE_AFTER_HOURS (result_mail_at)
+ * và khi còn không quá RESULT_LAST_CALL_HOURS tới hạn (result_mail2_at); tới cả hai mốc cùng lượt thì chỉ gửi thư lần cuối. Buổi SYSTEM
+ * vừa chốt: báo không tính lương. Mỗi tutor một lần gọi mailTutorResults_ mỗi lượt. Không nhắc khi đang bảo trì (tutor không chọn được,
+ * mốc còn dời), khi còn yêu cầu huỷ treo (tutor không chọn được), tutor đã khoá, hay khi PAYROLL_STATUSES vẫn tính lương buổi
+ * NOT_COMPLETED (câu trong thư sẽ sai). Đánh dấu trong khoá, gửi sau khi nhả khoá; gửi hỏng thì bỏ dấu để giờ sau gửi lại.
+ * Trả số buổi đưa vào thư.
  */
 function tutorResultMailInLock_(now) {
   var t = table_('BOOKINGS');
   if (!('result_mail_at' in t.colIndex) || !('unpaid_mail_at' in t.colIndex)) return 0;   // chưa chạy menu 1: không chống trùng được
   var active = {};
-  ['TUTOR_RESULT_DUE', 'TUTOR_RESULT_EXPIRED', 'TUTOR_RESULT_BOTH'].forEach(function (k) { var tpl = emailTemplate_(k); active[k] = !!tpl && tpl.active; });
+  ['TUTOR_RESULT_DUE', 'TUTOR_RESULT_LAST', 'TUTOR_RESULT_EXPIRED', 'TUTOR_RESULT_BOTH'].forEach(function (k) { var tpl = emailTemplate_(k); active[k] = !!tpl && tpl.active; });
   var unpaid = cfgList_('PAYROLL_STATUSES').indexOf(BOOKING_STATUS.NOT_COMPLETED) === -1, open = maintMode_() === 'OFF', per = {}, n = 0;
-  var of = function (b) { return per[b.tutor_id] || (per[b.tutor_id] = { due: [], expired: [] }); };
+  var lastCall = 'result_mail2_at' in t.colIndex && active.TUTOR_RESULT_LAST ? Number(cfg_('RESULT_LAST_CALL_HOURS')) * 3600000 : 0;
+  var of = function (b) { return per[b.tutor_id] || (per[b.tutor_id] = { due: [], last: [], expired: [] }); };
   t.all().forEach(function (b) {
     if (!(b.date instanceof Date) || !unpaid) return;
-    if (b.status === BOOKING_STATUS.CONFIRMED && !b.result_mail_at && open) {
+    if (b.status === BOOKING_STATUS.CONFIRMED && open && slotEnd_(b.date, b.slot) <= now) {
       var info = resultDeadlineInfo_(b, now);
-      if (!info.overdue || !(info.expireAt > now)) return;
+      if (!(info.expireAt > now)) return;
+      var last = lastCall > 0 && !b.result_mail2_at && info.expireAt.getTime() - now.getTime() <= lastCall;
+      if (!last && !(active.TUTOR_RESULT_DUE && info.overdue && !b.result_mail_at)) return;
       var av = availRow_(b.tutor_id, b.date, b.slot);
-      if (!av || av.status !== AVAIL_STATUS.CANCEL_PENDING) of(b).due.push({ booking: b, expireAt: info.expireAt });
+      if (!av || av.status !== AVAIL_STATUS.CANCEL_PENDING) of(b)[last ? 'last' : 'due'].push({ booking: b, expireAt: info.expireAt, mailedAt: b.result_mail_at || '' });
     } else if (b.status === BOOKING_STATUS.NOT_COMPLETED && b.result_by === 'SYSTEM' && !b.unpaid_mail_at && b.result_at &&
       now.getTime() - new Date(b.result_at).getTime() < UNPAID_MAIL_MAX_HOURS_ * 3600000) {
       of(b).expired.push({ booking: b });
@@ -13385,27 +14419,29 @@ function tutorResultMailInLock_(now) {
     if (!tutor || tutor.status === USER_STATUS.DISABLED || !tutor.email) return;
     // Admin tắt mẫu nào thì thôi loại thư đó (không đánh dấu, không thử lại mỗi giờ). Tắt mẫu gộp (soát F6): lời nhắc 24 giờ đi trước,
     // buổi không lương chưa đánh dấu nên đi ở lượt sau: vẫn một thư mỗi lượt.
-    if (!active.TUTOR_RESULT_DUE) x.due = [];
     if (!active.TUTOR_RESULT_EXPIRED) x.expired = [];
-    if (x.due.length && x.expired.length && !active.TUTOR_RESULT_BOTH) x.expired = [];
-    if (!x.due.length && !x.expired.length) return;
-    x.due.concat(x.expired).forEach(function (it) { var s = userById_(it.booking.student_id); it.student = s ? s.name : it.booking.student_id; });
+    if ((x.due.length || x.last.length) && x.expired.length && !active.TUTOR_RESULT_BOTH) x.expired = [];
+    var all = x.due.concat(x.last, x.expired);
+    if (!all.length) return;
+    all.forEach(function (it) { var s = userById_(it.booking.student_id); it.student = s ? s.name : it.booking.student_id; });
     x.due.forEach(function (it) { t.update(it.booking, { result_mail_at: now }); });
+    x.last.forEach(function (it) { t.update(it.booking, { result_mail_at: it.mailedAt || now, result_mail2_at: now }); });
     x.expired.forEach(function (it) { t.update(it.booking, { unpaid_mail_at: now }); });
-    n += x.due.length + x.expired.length;
-    jobs.push({ tutor: tutor, due: x.due, expired: x.expired });
+    n += all.length;
+    jobs.push({ tutor: tutor, due: x.due, last: x.last, expired: x.expired });
   });
   if (jobs.length) afterLock_(function () {
     var failed = [];
     jobs.forEach(function (j) {
       var ok = false;
-      try { ok = mailTutorResults_(j.tutor, j.due, j.expired); } catch (e) { afterLockError_(e); }
+      try { ok = mailTutorResults_(j.tutor, j.due, j.last, j.expired); } catch (e) { afterLockError_(e); }
       if (!ok) failed.push(j);
     });
     if (failed.length) deferWrite_(function () {
       var tb = table_('BOOKINGS');
       failed.forEach(function (j) {
         j.due.forEach(function (it) { var r = tb.byId(it.booking.booking_id); if (r) tb.update(r, { result_mail_at: '' }); });
+        j.last.forEach(function (it) { var r = tb.byId(it.booking.booking_id); if (r) tb.update(r, { result_mail_at: it.mailedAt, result_mail2_at: '' }); });
         j.expired.forEach(function (it) { var r = tb.byId(it.booking.booking_id); if (r) tb.update(r, { unpaid_mail_at: '' }); });
       });
     });
@@ -13413,13 +14449,41 @@ function tutorResultMailInLock_(now) {
   return n;
 }
 
+/**
+ * D26: học viên báo lỗi phía tutor ở buổi tutor chưa chọn kết quả: thư cho tutor ngay lúc báo, và một thư nhắc khi còn không quá
+ * RESULT_LAST_CALL_HOURS tới hạn mà chưa trả lời (báo sát hạn thì một thư). Hạn là đúng hạn trang tutor hiện (resultDueMs_). Gọi trong
+ * withLock_ (lúc học viên báo và mỗi giờ): đánh dấu report_mail_at, report_mail2_at, gửi sau khoá, gửi hỏng thì bỏ dấu để giờ sau gửi lại.
+ */
+function tutorReportMailInLock_(now) {
+  var t = table_('BOOKINGS'), tpl = emailTemplate_('TUTOR_STUDENT_REPORT');
+  if (!('report_mail_at' in t.colIndex) || maintMode_() !== 'OFF' || !tpl || !tpl.active) return 0;
+  var hours = outcomeHours_(), soon = Number(cfg_('RESULT_LAST_CALL_HOURS')) * 3600000, pay = cfgList_('PAYROLL_STATUSES'), jobs = [];
+  t.filter(function (b) { return b.student_report === STUDENT_REPORT.TUTOR_FAULT && !b.tutor_claim && !b.report_mail2_at && b.date instanceof Date; }).forEach(function (b) {
+    var due = resultDueMs_(b, hours), left = due - now.getTime();
+    if (left <= 0 || !awaitsTutorAnswer_(b, adminResult_(b)) || payUnits_(b, pay)) return;
+    var sent = b.report_mail_at || '', last = soon > 0 && left <= soon;
+    if (sent && !last) return;
+    var tutor = userById_(b.tutor_id);
+    if (!tutor || tutor.status === USER_STATUS.DISABLED || !tutor.email) return;
+    t.update(b, last ? { report_mail_at: sent || now, report_mail2_at: now } : { report_mail_at: now });
+    jobs.push({ booking: b, tutor: tutor, student: userName_(b.student_id), due: new Date(due), sent: sent });
+  });
+  if (jobs.length) afterLock_(function () {
+    var failed = jobs.filter(function (j) {
+      try { return !mailTutorReport_(j.tutor, j.booking, j.student, j.due, !!j.sent); } catch (e) { afterLockError_(e); return true; }
+    });
+    if (failed.length) deferWrite_(function () {
+      var tb = table_('BOOKINGS');
+      failed.forEach(function (j) { var r = tb.byId(j.booking.booking_id); if (r) tb.update(r, { report_mail_at: j.sent, report_mail2_at: '' }); });
+    });
+  });
+  return jobs.length;
+}
+
 /** Hạn xác nhận của một buổi chưa có kết quả: { overdue, expireAt } để trang tutor, admin hiện (chunk 5J). */
 function resultDeadlineInfo_(b, now) {
-  var H = 3600000, end = slotEnd_(b.date, b.slot).getTime(), notice = Number(cfg_('RESULT_NOTICE_AFTER_HOURS')) * H;
-  var at = b.result_notice_at ? new Date(b.result_notice_at).getTime() : end + notice;
-  if (isNaN(at)) at = end + notice;
-  var exp = Math.max(end + Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) * H, at + Number(cfg_('RESULT_EXPIRE_AFTER_NOTICE_HOURS')) * H);
-  return { overdue: now.getTime() - end >= notice, expireAt: new Date(exp) };
+  var hours = outcomeHours_();
+  return { overdue: now.getTime() - slotEnd_(b.date, b.slot).getTime() >= hours.RESULT_NOTICE_AFTER_HOURS * 3600000, expireAt: new Date(resultDueMs_(b, hours)) };
 }
 
 /**
@@ -13435,11 +14499,13 @@ function adminSetResult_(bookingId, actor, result, opts) {
     var b = table_('BOOKINGS').byId(bookingId);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
     var over = RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1;
-    if (b.status === result || (!over && b.status !== BOOKING_STATUS.CONFIRMED && b.status !== BOOKING_STATUS.NOT_COMPLETED)) return { ok: false, reason: REASONS.INVALID_INPUT };
+    // 8.2.0: buổi đang tranh chấp thì chọn lại đúng kết quả đang có cũng là quyết định (đóng tranh chấp).
+    var disputed = b.dispute === DISPUTE.OPEN;
+    if ((b.status === result && !disputed) || (!over && b.status !== BOOKING_STATUS.CONFIRMED && b.status !== BOOKING_STATUS.NOT_COMPLETED)) return { ok: false, reason: REASONS.INVALID_INPUT };
     if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
     if (over && !(opts && opts.confirm)) return { ok: false, reason: 'NEED_CONFIRM', status: b.status };
     var prev = b.status;
-    var patch = Object.assign(resultReset_(b), { status: result, result_at: getNow_(), result_by: actor });
+    var patch = Object.assign(resultReset_(b), disputeClosePatch_(b), { status: result, result_at: getNow_(), result_by: actor });
     if (result === 'TECH_ISSUE') patch.payroll_override = false;   // dấu TRUE cũ sẽ bị hiểu là lỗi khách quan (techFault_)
     if (result === 'TECH_ISSUE' && 'tech_fault' in table_('BOOKINGS').colIndex) { patch.tech_fault = ''; patch.tech_decided_at = ''; }
     table_('BOOKINGS').update(b, patch);
@@ -13448,28 +14514,70 @@ function adminSetResult_(bookingId, actor, result, opts) {
     logActivity_(actor, 'ADMIN_RESULT', 'BOOKING', bookingId, { result: result, from: prev });
     noteBookingAct_('ADMIN_RESULT', b, actor, over ? 'đổi kết quả từ ' + (BOOKING_STATUS_VI[prev] || prev) + ' sang ' + (BOOKING_STATUS_VI[result] || result) : 'chọn kết quả ' + (BOOKING_STATUS_VI[result] || result),
       over ? 'changed the result from ' + (BOOKING_STATUS_EN_[prev] || prev) + ' to ' + (BOOKING_STATUS_EN_[result] || result) : 'chose the result ' + (BOOKING_STATUS_EN_[result] || result));
+    if (disputed) disputeClosed_(b, actor);
     return { ok: true };
+  });
+}
+
+function tutorBookings_(tutorId) { return table_('BOOKINGS').filter(function (b) { return b.tutor_id === tutorId; }); }
+/** Buổi còn ở lịch sắp tới hoặc danh sách cần xác nhận: CONFIRMED, hoặc học viên đã báo mà tutor còn trả lời được. */
+function tutorOpen_(b, now) {
+  if (b.status === BOOKING_STATUS.CONFIRMED) return true;
+  if (!b.student_report) return false;
+  var cfg = outcomeCfg_(b);
+  return awaitsTutorAnswer_(b, cfg.adminResult) && now.getTime() < resultDueMs_(b, cfg);
+}
+/** Buổi chưa có kết quả đang chờ duyệt yêu cầu huỷ của tutor (chưa ghi kết quả được). */
+function pendingCancel_(b) {
+  var av = b.status === BOOKING_STATUS.CONFIRMED ? availRow_(b.tutor_id, b.date, b.slot) : null;
+  return !!av && av.status === AVAIL_STATUS.CANCEL_PENDING;
+}
+/**
+ * Một trang lịch sử của tutor: mọi buổi trừ buổi chờ đổi tutor và buổi còn ở lịch sắp tới. Buổi đã bắt đầu còn chờ kết quả cũng nằm đây;
+ * canChoose: máy chủ đang nhận kết quả cho buổi đó (còn hạn, không kẹt yêu cầu huỷ). Trả { items, more }.
+ */
+function tutorHistory_(tutorId, offset) {
+  var now = getNow_();
+  var page = historyPage_(tutorBookings_(tutorId).filter(function (b) {
+    return b.status !== BOOKING_STATUS.PENDING_REASSIGN && !(now < slotStart_(b.date, b.slot) && tutorOpen_(b, now));
+  }), offset, now, 'HISTORY_PAGE_TUTOR');
+  return { more: page.more, items: page.rows.map(function (b) {
+    var s = userById_(b.student_id) || {};
+    var item = Object.assign({ bookingId: b.booking_id, date: dateKey_(b.date), slot: b.slot, status: b.status, student: s.name || '', ended: slotEnd_(b.date, b.slot) <= now }, lessonExtras_(b, now, true, s));
+    item.canChoose = item.dueAt !== '' && !pendingCancel_(b);
+    return item;
+  }) };
+}
+/**
+ * Khung nhắc đầu trang tutor: mọi buổi ĐÃ KẾT THÚC chưa xác nhận (D27). urgent: còn không quá RESULT_LAST_CALL_HOURS giờ. Buổi học viên tự báo (STUDENT_FAULT)
+ * đã ghi và đã có lương nên không nhắc (vẫn trả lời được ở toConfirm); học viên báo lỗi tutor thì còn nhắc tới khi trả lời hoặc hết hạn.
+ */
+function tutorBanners_(toConfirm, now) {
+  var soon = Number(cfg_('RESULT_LAST_CALL_HOURS')) * 3600000, hours = outcomeHours_(), t = table_('BOOKINGS');
+  return toConfirm.filter(function (x) { return x.ended && x.studentReport !== STUDENT_REPORT.STUDENT_FAULT; }).map(function (x) {
+    var left = resultDueMs_(t.byId(x.bookingId), hours) - now.getTime();
+    return { kind: 'RESULT_DUE', bookingId: x.bookingId, date: x.date, slot: x.slot, student: x.student.name, dueAt: x.dueAt, urgent: left <= soon };
   });
 }
 
 /** Lịch dạy của chính tutor: sắp tới và chờ xác nhận. Chỉ tên, level, ghi chú học viên (câu 35). */
 function tutorScheduleFor_(tutorId) {
   var now = getNow_(), out = { upcoming: [], toConfirm: [], notDone: [] }, pay = cfgList_('PAYROLL_STATUSES'), week = now.getTime() - 7 * 86400000;
-  var mine = table_('BOOKINGS').filter(function (b) { return b.tutor_id === tutorId; });
+  var mine = tutorBookings_(tutorId);
   // 8.1.12 (D20): buổi vừa thành Không hoàn thành trong 7 ngày (không lương), để tutor kịp báo admin.
   mine.filter(function (b) { return b.status === BOOKING_STATUS.NOT_COMPLETED && b.result_at && new Date(b.result_at).getTime() >= week && !payUnits_(b, pay); })
     .sort(function (a, b) { return slotStart_(b.date, b.slot) - slotStart_(a.date, a.slot); })
-    .forEach(function (b) { var s = userById_(b.student_id) || {}; out.notDone.push({ bookingId: b.booking_id, date: dateKey_(b.date), slot: b.slot, student: s.name || '' }); });
-  mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED; })
+    .forEach(function (b) { var s = userById_(b.student_id) || {}; out.notDone.push(Object.assign({ bookingId: b.booking_id, date: dateKey_(b.date), slot: b.slot, student: s.name || '' }, lessonExtras_(b, now, true, s))); });
+  mine.filter(function (b) { return tutorOpen_(b, now); })
     .sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); })
     .forEach(function (b) {
       var s = userById_(b.student_id) || {};
       // Chunk 5J: quá hạn xác nhận thì tô đỏ, kèm giờ sẽ thành Không hoàn thành (chuỗi, không gửi Date ra trình duyệt).
       var dlInfo = slotStart_(b.date, b.slot) <= now ? resultDeadlineInfo_(b, now) : null;
-      var av = dlInfo ? availRow_(tutorId, b.date, b.slot) : null;
-      var item = { ended: !!dlInfo && slotEnd_(b.date, b.slot) <= now, pendingCancel: !!av && av.status === AVAIL_STATUS.CANCEL_PENDING, bookingId: b.booking_id, date: dateKey_(b.date), label: fmtDayEn_(b.date), slot: b.slot, meetLink: b.meet_link, inviteWhen: calendarInviteWhen_(b, now),
+      var item = { ended: !!dlInfo && slotEnd_(b.date, b.slot) <= now, pendingCancel: !!dlInfo && pendingCancel_(b), bookingId: b.booking_id, date: dateKey_(b.date), label: fmtDayEn_(b.date), slot: b.slot, meetLink: b.meet_link, inviteWhen: calendarInviteWhen_(b, now),
         overdue: !!(dlInfo && dlInfo.overdue), expireAt: dlInfo ? fmtDateTime_(dlInfo.expireAt) : '',
         student: { name: s.name || '', level: s.level || '', note: s.note || '' } };
+      Object.assign(item, lessonExtras_(b, now, true, s));
       if (slotStart_(b.date, b.slot) <= now) out.toConfirm.push(item); else out.upcoming.push(item);
     });
   return out;
@@ -13477,7 +14585,7 @@ function tutorScheduleFor_(tutorId) {
 
 /**
  * Số buổi của một tutor theo tháng (tháng này và tháng trước), dùng đúng luật của báo cáo lương computeMonthReport_.
- * toConfirm: buổi đã diễn ra trong tháng mà tutor chưa xác nhận (quá RESULT_EXPIRE_AFTER_HOURS giờ thì thành Không hoàn thành, 5J).
+ * toConfirm: buổi đã diễn ra trong tháng mà tutor chưa xác nhận (quá RESULT_EXPIRE_AFTER_HOURS giờ thì hệ thống chốt không lương).
  */
 function tutorMonthStats_(tutorId) {
   var now = getNow_(), out = [];
@@ -13485,14 +14593,15 @@ function tutorMonthStats_(tutorId) {
     var d = new Date(now.getFullYear(), now.getMonth() - back, 1), y = d.getFullYear(), m = d.getMonth() + 1;
     // Cùng luật với báo cáo lương (countPayroll_), nhưng chỉ đọc BOOKINGS của tutor này (không đọc PAYMENTS, MAIL_LOG).
     var from = new Date(y, m - 1, 1), to = new Date(y, m, 0), pay = cfgList_('PAYROLL_STATUSES');
-    var t = { COMPLETED: 0, STUDENT_ABSENT: 0, TECH_PAID: 0, TECH_UNPAID: 0, TUTOR_ABSENT: 0, NOT_COMPLETED: 0, payable: 0 }, waiting = 0;
+    var t = { COMPLETED: 0, STUDENT_ABSENT: 0, TECH_PAID: 0, TECH_UNPAID: 0, TUTOR_ABSENT: 0, NOT_COMPLETED: 0, payable: 0 }, waiting = 0, disputed = 0;
     table_('BOOKINGS').filter(function (b) { return b.tutor_id === tutorId && b.date >= from && b.date <= to; }).forEach(function (b) {
-      countPayroll_(t, b, pay);
+      // Buổi đang xem xét đếm riêng, không nằm trong dòng kết quả nào (lương tạm giữ nên không đổi số buổi được trả).
+      if (b.dispute === DISPUTE.OPEN) disputed++; else countPayroll_(t, b, pay);
       if (b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now) waiting++;
     });
     t.payable += t.TECH_PAID;
     out.push({ month: pad2_(m) + '/' + y, completed: t.COMPLETED, studentAbsent: t.STUDENT_ABSENT, techPaid: t.TECH_PAID, techUnpaid: t.TECH_UNPAID,
-      tutorAbsent: t.TUTOR_ABSENT, notCompleted: t.NOT_COMPLETED, payable: t.payable, toConfirm: waiting });
+      tutorAbsent: t.TUTOR_ABSENT, notCompleted: t.NOT_COMPLETED, payable: t.payable, toConfirm: waiting, disputed: disputed });
   });
   return { months: out };
 }
@@ -13586,7 +14695,7 @@ function setupCore_(ss) {
     var rows = sh.getMaxRows() - 1;
     (SCHEMA[name].text || []).forEach(function (c) { sh.getRange(2, full.indexOf(c) + 1, rows, 1).setNumberFormat('@'); });
   });
-  ['REPORT_MONTH', 'REPORT_PAYROLL'].forEach(function (n) { if (!ss.getSheetByName(n)) ss.insertSheet(n); });
+  ['REPORT_MONTH'].forEach(function (n) { if (!ss.getSheetByName(n)) ss.insertSheet(n); });
 
   // 2. Dropdown cho admin
   Object.keys(dropdownSpec_()).forEach(function (n) { var sh = ss.getSheetByName(n); applyDropdowns_(sh, n, 2, sh.getMaxRows() - 1); });
@@ -13715,7 +14824,30 @@ function setupCore_(ss) {
     props_().setProperty('MIG_TUTOR_SAT15', '1');
   }
 
+  // 8.2.0: hạn tutor chọn kết quả từ 48 lên 72 giờ. Đổi đúng 1 lần, chỉ khi ô còn đúng 48; giá trị admin tự đặt khác được giữ.
+  if (!props_().getProperty('MIG_RESULT_72')) {
+    var exRow = have.RESULT_EXPIRE_AFTER_HOURS;
+    if (exRow && String(exRow.value).trim() === '48') {
+      cfgT.update(exRow, { value: String(DEFAULTS_.RESULT_EXPIRE_AFTER_HOURS) }); clearConfigCache_();
+      lines.push('Đổi hạn tutor chọn kết quả RESULT_EXPIRE_AFTER_HOURS từ 48 sang ' + DEFAULTS_.RESULT_EXPIRE_AFTER_HOURS + ' giờ');
+    }
+    props_().setProperty('MIG_RESULT_72', '1');
+  }
+
   releasePersist_();
+  // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú).
+  if (!props_().getProperty('MIG_NOTIFY_INFO')) {
+    var nrOld = table_('NOTIFY_RULES');
+    Object.keys(NOTIFY_OLD_LEVELS_).forEach(function (ev) {
+      var r = nrOld.byId(ev), d = DEFAULT_NOTIFY_RULES_[ev];
+      if (!r || String(r.level).trim().toUpperCase() !== NOTIFY_OLD_LEVELS_[ev] || String(r.channel).trim().toUpperCase() !== d[1] || String(r.note).trim() !== d[2]) return;
+      nrOld.update(r, { level: d[0] });
+      lines.push('Đổi mức thông báo ' + ev + ' ở NOTIFY_RULES từ ' + NOTIFY_OLD_LEVELS_[ev] + ' sang ' + d[0] + ' (không cần admin xử lý)');
+    });
+    NOTIFY_RULES_CACHE_ = null;
+    props_().setProperty('MIG_NOTIFY_INFO', '1');
+  }
+
   // 3b. Luật thông báo cho admin (chunk 5B): thêm sự kiện còn thiếu, không ghi đè dòng admin đã sửa.
   // Soát X2 (FIX B): lập kế hoạch và ghi bền số đo (luật thông báo, chữ web, mẫu email) TRƯỚC khi ghi (seedContent_ chạy khô trước, không ghi gì).
   var nr = table_('NOTIFY_RULES'), nAdded = 0, rulePlan = Object.keys(DEFAULT_NOTIFY_RULES_).filter(function (ev) { return !nr.byId(ev); });
@@ -13787,8 +14919,8 @@ function setupCore_(ss) {
   releasePersist_();
   // 6. Trigger
   lines.push('Trigger: ' + createTriggers_(ss) + ' cái');
-  // 8.1.12 (D17): dựng lại REPORT_MONTH, REPORT_PAYROLL (giữ tháng đang hiện); lỗi báo cáo không làm hỏng menu 1.
-  lines.push(reportRebuildLine_());
+  // 8.2.0 (D10): bỏ tab REPORT_PAYROLL (sao lưu trước). Menu 1 không ghi REPORT_MONTH.
+  var dropped = reportDropPayrollTab_(); if (dropped) lines.push(dropped);
   SpreadsheetApp.flush();
   var recLine = releaseRecord_(); if (recLine) lines.push(recLine);
   RELEASE_SUMMARY_LINES_.forEach(function (l) { lines.push(l); });   // 5R: tóm tắt cập nhật (chỉ có khi phiên bản đổi trên file đã có dữ liệu)
@@ -13835,7 +14967,9 @@ function highlightSpecs_(ss, name) {
     var open = has('admin_done_at') ? 'OR({admin_done_at}="",{admin_done_at}<{result_at})' : 'TRUE';
     var red = [];
     if (has('result_notice_at')) red.push('AND({status}="CONFIRMED",{result_notice_at}<>"")');
-    red.push('AND({status}="NOT_COMPLETED",' + open + ')');
+    // 8.2.0: hết hạn chọn kết quả là kết quả cuối (không tô); buổi đang tranh chấp tô đỏ tới khi admin quyết.
+    if (has('dispute')) red.push('{dispute}="OPEN"');
+    red.push('AND({status}="NOT_COMPLETED",' + (has('auto_reason') ? '{auto_reason}<>"TUTOR_NO_UPDATE",' : '') + open + ')');
     return [
       ['=OR(' + red.join(',') + ')', HL_.RED],
       ['={status}="PENDING_REASSIGN"', HL_.ORANGE],
@@ -14472,6 +15606,7 @@ function removeLegacyPackage_(lines) { return withLock_(function () {
 var MOVE_TABS_ = [
   { tab: 'PACKAGES', mode: 'upsert' },
   { tab: 'USERS', mode: 'insert' },
+  { tab: 'AVATARS', mode: 'upsert' },
   { tab: 'STUDENT_PACKAGES', mode: 'insert' },
   { tab: 'REGISTRATIONS', mode: 'insert' },
   { tab: 'PAYMENTS', mode: 'insert' },
@@ -14533,7 +15668,9 @@ var MIGRATION_STEPS_ = [
   { id: 'MIG_MORNING_OFF', label: 'Tắt email nhắc buổi sáng (bản 8.0.x)' },
   { id: 'MIG_1610', label: 'Calendar QUEUE, phiên tutor 30 ngày (16/10)' },
   { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
-  { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' }
+  { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
+  { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
+  { id: 'MIG_NOTIFY_INFO', label: 'Tutor báo học viên vắng thành thông báo mức Thông tin (bản 8.2.0)' }
 ];
 function migrationStatus_() {
   var props = props_();
@@ -14876,5 +16013,421 @@ function menuUnlockTutor(e) { requireOperator_(e);
   var r = unlockTutor_(id, adminActor_(e));
   alert_(r.ok ? 'Đã mở khoá ' + u.name + '. Giờ rảnh đã huỷ không tự mở lại: tutor mở lại trên trang tutor, rồi gửi link đăng nhập (menu Người dùng).' : (r.already ? u.name + ' đang hoạt động.' : 'Không mở khoá được: ' + r.reason));
   return r;
+}
+
+// ── UserDelete.gs ──
+/**
+ * UserDelete.gs · Menu "Admin xóa users" (8.2.0, DECISIONS D3): xoá mọi dữ liệu của các user đang chọn ở USERS.
+ *
+ * Thứ tự: lập kế hoạch bằng hàm thuần (userDeletePlan_) → xem trước, xác nhận 2 lần → sao lưu (hỏng thì dừng) →
+ * khoá tài khoản và ghi việc đang làm (Script Property USERDEL_OPEN) → bỏ ảnh chuyển khoản vào thùng rác, gỡ sự kiện Calendar
+ * sắp tới (không gửi thư) → xoá dòng (USERS xoá cuối) → một dòng nhật ký không chứa email.
+ * Bị cắt giữa chừng: chạy menu lại là làm tiếp; mọi bước chạy lại được. Nhật ký, email, thông báo xoá TRƯỚC các dòng mà chúng
+ * trỏ tới, nên lần chạy tiếp vẫn suy ra được những gì còn phải xoá.
+ * Chặn: admin; email dùng chung với tài khoản không được chọn; tutor có buổi với học viên không được chọn xoá cùng (D3).
+ * Không sửa: file lưu trữ (luật 46), bản sao lưu, file CSV và file xuất dữ liệu đã tạo trước đó.
+ * Đây là ngoại lệ của CLAUDE.md luật 10.
+ */
+
+var USERDEL_KEY_ = 'USERDEL_OPEN';
+/** Thứ tự xoá. USERS cuối cùng. */
+var USERDEL_TABS_ = ['ACTIVITY_LOG', 'NOTIFICATIONS', 'MAIL_LOG', 'AUTH', 'AVATARS', 'AVAILABILITY', 'BOOKINGS', 'PAYMENTS', 'STUDENT_PACKAGES', 'REGISTRATIONS', 'USERS'];
+
+function userDeleteSet_(list) { var o = {}; list.forEach(function (x) { if (x) o[String(x)] = true; }); return o; }
+/** Mã (S0001, BK000001...) và email nằm trong một ô chữ. */
+function userDeleteTokens_(text) { return String(text || '').match(/\b(?:S|T|A|BK|SP|R|PM|AV)\d+\b/g) || []; }
+function userDeleteEmails_(text) { return (String(text || '').toLowerCase().match(/[^\s,;:"'<>()\[\]{}|=]+@[a-z0-9.\-]+[a-z0-9]/g) || []); }
+/** Mã file Drive trong link ảnh. */
+function userDeleteFileId_(url) { var m = String(url || '').match(/\/d\/([A-Za-z0-9_\-]+)|[?&]id=([A-Za-z0-9_\-]+)/); return m ? m[1] || m[2] : ''; }
+
+/**
+ * Hàm thuần: toàn bộ kế hoạch xoá, chưa đụng gì.
+ * data: { <TÊN TAB>: các dòng } cho mọi tab trong USERDEL_TABS_. ids: mã user chọn xoá.
+ * opts: { adminEmails, now, resume, regs: email và mã đăng ký của lượt dở (null khi chạy mới) }.
+ * D28: đăng ký, ảnh, thư gắn với người bị xoá qua mọi liên kết: email hiện tại, reg_id ở gói và thanh toán, email ghi trong các đăng ký đó.
+ * Đăng ký, địa chỉ đang gắn với người ở lại thì giữ; thứ không gắn được nêu ở unlinked để admin kiểm.
+ * Trả { ok, errors (câu chặn), ids, emails, regs, unlinked (câu), people, match: { tab: dòng có bị xoá không }, entity: { mã bị xoá: true }, counts, files: [{ id, regId }],
+ *       events: [mã sự kiện], upcoming (buổi sắp tới sẽ biến mất khỏi lịch của tutor không bị xoá) }.
+ */
+function userDeletePlan_(data, ids, opts) {
+  var idSet = userDeleteSet_(ids), errors = [];
+  var people = data.USERS.filter(function (u) { return idSet[u.user_id]; });
+  var norm = function (x) { return String(x || '').trim().toLowerCase(); };
+  var current = userDeleteSet_(people.map(function (u) { return norm(u.email); }));
+  if (!ids.length) errors.push('Chưa chọn user nào.');
+  if (!opts.resume) ids.forEach(function (id) { if (!people.some(function (u) { return u.user_id === id; })) errors.push('Không thấy user ' + id + ' trong tab USERS.'); });
+  var admins = userDeleteSet_((opts.adminEmails || []).map(norm));
+  people.forEach(function (u) {
+    if (u.role === 'ADMIN' || admins[String(u.email || '').trim().toLowerCase()]) errors.push(u.name + ' (' + u.user_id + ') là admin hoặc dùng email admin: không xoá được.');
+  });
+  data.USERS.forEach(function (u) {
+    var e = norm(u.email);
+    if (e && current[e] && !idSet[u.user_id]) errors.push(u.name + ' (' + u.user_id + ') dùng chung email với user đang xoá: chọn cả hai hoặc sửa email trước.');
+  });
+  var names = {}; data.USERS.forEach(function (u) { names[u.user_id] = u.name; });
+  people.filter(function (u) { return u.role === 'TUTOR'; }).forEach(function (t) {
+    var others = {};
+    data.BOOKINGS.forEach(function (b) { if (b.tutor_id === t.user_id && !idSet[b.student_id]) others[b.student_id] = (others[b.student_id] || 0) + 1; });
+    var list = Object.keys(others).sort().map(function (s) { return (names[s] || '?') + ' (' + s + ', ' + others[s] + ' buổi)'; });
+    if (list.length) errors.push('Tutor ' + t.name + ' (' + t.user_id + ') có buổi với học viên không được chọn xoá cùng: ' + list.join(', ') + '.');
+  });
+
+  // Đăng ký gắn qua reg_id với người bị xoá (mine) và với người ở lại (theirs).
+  var mine = userDeleteSet_(opts.regs || []), theirs = {};
+  ['STUDENT_PACKAGES', 'PAYMENTS'].forEach(function (t) { data[t].forEach(function (r) { if (r.reg_id) (idSet[r.student_id] ? mine : theirs)[r.reg_id] = true; }); });
+  // Địa chỉ đang thuộc người khác (tài khoản, đăng ký của người ở lại, admin): không xoá gì theo địa chỉ đó.
+  var taken = userDeleteSet_(Object.keys(admins).concat(data.USERS.filter(function (u) { return !idSet[u.user_id]; }).map(function (u) { return norm(u.email); }),
+    data.REGISTRATIONS.filter(function (r) { return theirs[r.reg_id] && !mine[r.reg_id]; }).map(function (r) { return norm(r.email); })));
+  var found = data.REGISTRATIONS.filter(function (r) { return mine[r.reg_id]; }).map(function (r) { return norm(r.email); }).concat(opts.resume || []);
+  var emails = userDeleteSet_(Object.keys(current).concat(found.filter(function (e) { return !taken[e]; })));
+  var shared = userDeleteSet_(found.filter(function (e) { return taken[e] && !current[e]; }));
+
+  var match = {
+    USERS: function (r) { return !!idSet[r.user_id]; },
+    AUTH: function (r) { return !!idSet[r.user_id]; },
+    AVATARS: function (r) { return !!idSet[r.user_id]; },
+    AVAILABILITY: function (r) { return !!idSet[r.tutor_id]; },
+    BOOKINGS: function (r) { return !!(idSet[r.student_id] || idSet[r.tutor_id]); },
+    PAYMENTS: function (r) { return !!idSet[r.student_id]; },
+    STUDENT_PACKAGES: function (r) { return !!idSet[r.student_id]; },
+    REGISTRATIONS: function (r) { return !theirs[r.reg_id] && !!(mine[r.reg_id] || emails[norm(r.email)]); }
+  };
+  // Mọi mã thuộc về người bị xoá (user, buổi, gói, đăng ký, khoản thu, giờ rảnh): để tìm nhật ký, thông báo liên quan.
+  var entity = userDeleteSet_(ids), gone = {};
+  [['BOOKINGS', 'booking_id'], ['STUDENT_PACKAGES', 'sp_id'], ['REGISTRATIONS', 'reg_id'], ['PAYMENTS', 'payment_id'], ['AVAILABILITY', 'avail_id']].forEach(function (x) {
+    gone[x[0]] = data[x[0]].filter(match[x[0]]);
+    gone[x[0]].forEach(function (r) { entity[r[x[1]]] = true; });
+  });
+  var mentions = function () {
+    return Array.prototype.some.call(arguments, function (text) {
+      return userDeleteTokens_(text).some(function (t) { return entity[t]; }) || userDeleteEmails_(text).some(function (e) { return emails[e]; });
+    });
+  };
+  // Dòng USERS_DELETED của đúng lượt này (bị cắt sau khi đã ghi) được ghi lại; của lượt khác giữ nguyên.
+  match.ACTIVITY_LOG = function (r) { return r.action === 'USERS_DELETED' ? r.entity_id === ids.join(',') : mentions(r.actor, r.entity_id, r.detail); };
+  match.NOTIFICATIONS = function (r) { return mentions(r.actor, r.student_id, r.tutor_id, r.entity_id, r.message, r.message_en); };
+  match.MAIL_LOG = function (r) { return mentions(r.to, r.subject); };
+
+  var counts = {}; USERDEL_TABS_.forEach(function (t) { counts[t] = data[t].filter(match[t]).length; });
+  // Ảnh chuyển khoản: chỉ file mà không dòng nào ở lại còn trỏ tới.
+  var kept = {}, files = [], seen = {};
+  ['REGISTRATIONS', 'PAYMENTS'].forEach(function (t) { data[t].forEach(function (r) { if (!match[t](r)) kept[userDeleteFileId_(r.screenshot_url)] = true; }); });
+  gone.REGISTRATIONS.concat(data.PAYMENTS.filter(match.PAYMENTS)).forEach(function (r) {
+    var id = userDeleteFileId_(r.screenshot_url);
+    if (id && !kept[id] && !seen[id]) { seen[id] = true; files.push({ id: id, regId: r.reg_id }); }
+  });
+  var events = [], upcoming = 0;
+  gone.BOOKINGS.forEach(function (b) {
+    var future = b.date instanceof Date && slotStart_(b.date, b.slot) > opts.now;
+    if (future && !idSet[b.tutor_id] && isHolding_(b.status)) upcoming++;
+    if (calState_(b) !== CAL_STATE.CANCEL_PENDING && !(future && (b.event_id || Number(b.cal_attempts || 0) > 0))) return;
+    events.push(b.event_id || lessonEventId_(b));
+  });
+  // Không gắn được: đăng ký ở lại có cùng tên, số điện thoại hay địa chỉ cũ nay của người khác; thư tới địa chỉ cũ đó.
+  var phoneOf = function (x) { return String(normalizePhone_(x.phone).phone || ''); }, person = people.concat(gone.REGISTRATIONS);
+  var phones = userDeleteSet_(person.map(phoneOf)), fullNames = userDeleteSet_(person.map(function (x) { return norm(x.name); }));
+  var unlinked = data.REGISTRATIONS.filter(function (r) {
+    return !match.REGISTRATIONS(r) && (mine[r.reg_id] || (!theirs[r.reg_id] && !!(phones[phoneOf(r)] || fullNames[norm(r.name)] || shared[norm(r.email)])));
+  }).map(function (r) { return 'Đăng ký ' + r.reg_id + ' (' + r.name + ', ' + r.email + ')'; });
+  Object.keys(shared).forEach(function (e) {
+    var n = data.MAIL_LOG.filter(function (r) { return norm(r.to) === e && !match.MAIL_LOG(r); }).length;
+    if (n) unlinked.push(n + ' thư trong MAIL_LOG gửi tới ' + e + ' (địa chỉ cũ, nay gắn với người khác)');
+  });
+  return { ok: !errors.length, errors: errors, ids: ids, emails: Object.keys(emails), regs: Object.keys(mine), unlinked: unlinked, people: people.map(function (u) { return { id: u.user_id, name: u.name, role: u.role }; }),
+    match: match, entity: entity, counts: counts, files: files, events: events, upcoming: upcoming };
+}
+
+function userDeleteData_() {
+  var data = {};
+  USERDEL_TABS_.forEach(function (t) { data[t] = archiveTabExists_(t) ? table_(t).all() : []; });
+  return data;
+}
+/** Việc xoá đang dở: { ids, emails, regs } hoặc null. */
+function userDeleteOpen_() { var v = props_().getProperty(USERDEL_KEY_); return v ? JSON.parse(v) : null; }
+/** Kế hoạch từ dữ liệu hiện tại; có lượt dở thì theo đúng danh sách của lượt đó. */
+function userDeleteCurrentPlan_(ids) {
+  var open = userDeleteOpen_();
+  return userDeletePlan_(userDeleteData_(), open ? open.ids : ids, { adminEmails: adminEmails_(), now: getNow_(), resume: open ? open.emails : null, regs: open ? open.regs : null });
+}
+function userDeletePhrase_(ids) { return 'XOA ' + ids.length + ' USER ' + getEnv_(); }
+
+/** Ảnh vào thùng rác. Chỉ file trong thư mục Uploads hoặc đúng tên ảnh của đăng ký (link sửa tay không kéo theo file khác). */
+function userDeleteTrashFiles_(files) {
+  var out = { trashed: 0, failed: [] }, uploads = String(cfg_('UPLOADS_FOLDER_ID') || '');
+  files.forEach(function (f) {
+    try {
+      var file = DriveApp.getFileById(f.id), ours = !!f.regId && file.getName().indexOf(f.regId + '_') === 0;
+      for (var it = file.getParents(); !ours && it.hasNext();) ours = it.next().getId() === uploads;
+      if (!ours) { out.failed.push(f.id); return; }
+      file.setTrashed(true); out.trashed++;
+    } catch (e) { Logger.log('Không bỏ được ảnh ' + f.id + ' vào thùng rác: ' + e.message); out.failed.push(f.id); }
+  });
+  return out;
+}
+/** Gỡ sự kiện, không gửi thư. Đã gỡ rồi thì coi là xong. Trả { removed, failed }. */
+function userDeleteRemoveEvents_(events) {
+  var out = { removed: 0, failed: [] };
+  events.forEach(function (id) {
+    try { Calendar.Events.remove(lessonCalendarId_(), id, { sendUpdates: 'none' }); out.removed++; }
+    catch (e) { if (!isGoneError_(e)) { Logger.log('Gỡ sự kiện ' + id + ' lỗi: ' + e.message); out.failed.push(id); } }
+  });
+  return out;
+}
+/** Script Property theo mã (COMPNEXT_BK..., PKGADM_SP..., STUCK_BK...): xoá khoá có đoạn đúng bằng một mã đã xoá. */
+function userDeleteProps_(entityIds) {
+  var p = props_();
+  Object.keys(p.getProperties()).forEach(function (k) {
+    if (!/^(ID_FLOOR|HIDDEN|PURGE_OPEN|ARCH_)/.test(k) && k.split(/[_,]/).some(function (part) { return entityIds[part]; })) p.deleteProperty(k);
+  });
+}
+
+/**
+ * Xoá dòng của mọi tab theo kế hoạch. Gọi trong withLock_. Trả { tab: số dòng đã xoá }.
+ * Mốc mã và Script Property làm TRƯỚC khi xoá dòng: bị cắt giữa chừng thì lượt sau không còn dòng để suy ra mã.
+ */
+function userDeleteRowsInLock_(plan) {
+  var tabs = USERDEL_TABS_.filter(archiveTabExists_), counts = {};
+  // Mã đã xoá không cấp lại (sự kiện Calendar, bộ đệm trang của người khác không nhận nhầm).
+  tabs.forEach(function (tab) {
+    var gone = table_(tab).filter(plan.match[tab]);
+    if (tab !== 'USERS') { bumpIdFloor_(tab, gone); return; }
+    var top = gone.reduce(function (m, u) { return Math.max(m, Number(String(u.user_id).replace(/\D/g, '')) || 0); }, idFloor_('USERS'));
+    props_().setProperty('ID_FLOOR_USERS', String(top)); ID_FLOOR_MEMO_ = {};
+  });
+  userDeleteProps_(plan.entity);
+  tabs.forEach(function (tab) {
+    var rowMap = {};
+    counts[tab] = purgeRows_(tab, function (r) { return !plan.match[tab](r); }, { rowMap: rowMap });
+    if (counts[tab]) shiftRowLinksInLock_(tab, rowMap);
+  });
+  return counts;
+}
+
+/**
+ * Xoá users (bước xác nhận đã qua: phrase phải đúng userDeletePhrase_). ids bỏ qua khi đang có lượt dở.
+ * Trả { ok, backup, counts, files, events } hoặc { ok: false, error }.
+ */
+function deleteUsers_(ids, phrase, actor) {
+  var open = userDeleteOpen_();
+  if (open) ids = open.ids;
+  if (String(phrase || '').trim() !== userDeletePhrase_(ids)) return { ok: false, error: 'Câu xác nhận không đúng. Không xoá gì.' };
+  var backup;
+  try { backup = backupDbCopy_('TRUOC_KHI_XOA_USER'); }
+  catch (e) { return { ok: false, error: 'Không sao lưu được (' + e.message + '). Không xoá gì. Kiểm tra CONFIG BACKUP_FOLDER_ID.' }; }
+  try { props_().setProperty('CAL_PAUSED_UNTIL', String(realNowMs_() + 600000)); } catch (e) { }
+  var actorId = (userByEmail_(actor) || {}).user_id || 'ADMIN', sessions = [], userIds = ids.slice(), plan, counts, files, events;
+  try {
+    var blocked = withLock_(function () {
+      purgeRecoverAll_();
+      plan = userDeleteCurrentPlan_(ids);
+      if (!plan.ok) { props_().deleteProperty(USERDEL_KEY_); return plan.errors.join('\n'); }
+      props_().setProperty(USERDEL_KEY_, JSON.stringify({ ids: plan.ids, emails: plan.emails, regs: plan.regs }));
+      var users = table_('USERS');
+      users.filter(plan.match.USERS).forEach(function (u) { if (u.status !== USER_STATUS.DISABLED) users.update(u, { status: USER_STATUS.DISABLED }); });
+      table_('AUTH').filter(plan.match.AUTH).forEach(function (a) { sessions.push(a.token_hash); });
+      return '';
+    });
+    if (blocked) return { ok: false, error: blocked + '\nKhông xoá gì thêm.' };
+    forgetSessions_(sessions, userIds);
+    files = userDeleteTrashFiles_(plan.files);
+    events = userDeleteRemoveEvents_(plan.events);
+    if (events.failed.length) return { ok: false, error: 'Gỡ sự kiện Calendar lỗi (' + events.failed.length + '). Tài khoản đã khoá, chưa xoá dòng nào: chạy lại menu để làm tiếp.' };
+    var queued = [];
+    var late = withLock_(function () {
+      queued = drainLogQueue_(true);
+      flushDb_();
+      var fresh = userDeleteCurrentPlan_(ids);
+      if (!fresh.ok) return fresh.errors.join('\n');
+      counts = userDeleteRowsInLock_(fresh);
+      markSlotsDirty_();
+      logActivity_(actorId, 'USERS_DELETED', 'USER', fresh.ids.join(','), { rows: counts, files: files.trashed, events: events.removed, backup: backup });
+      flushDb_();
+      SpreadsheetApp.flush();
+      props_().deleteProperty(USERDEL_KEY_);
+      return '';
+    });
+    if (late) return { ok: false, error: late + '\nTài khoản đã khoá, chưa xoá dòng nào.' };
+    forgetLogQueue_(queued);
+  } finally { forgetSessions_(sessions, userIds); }
+  return { ok: true, backup: backup, counts: counts, files: files, events: events };
+}
+
+function userDeletePreview_(plan) {
+  return 'Sẽ XOÁ HẲN:\n' + plan.people.map(function (u) { return '  ' + u.name + ' (' + u.id + ', ' + u.role + ')'; }).join('\n') + '\n\nSố dòng từng tab:\n' +
+    USERDEL_TABS_.map(function (t) { return '  ' + t + ': ' + plan.counts[t]; }).join('\n') +
+    '\n\nẢnh chuyển khoản vào thùng rác: ' + plan.files.length + '\nSự kiện Calendar sắp tới bị gỡ (không gửi thư): ' + plan.events.length +
+    (plan.upcoming ? '\nCHÚ Ý: ' + plan.upcoming + ' buổi sắp tới sẽ biến mất khỏi lịch của tutor ở lại, tutor KHÔNG nhận thư: báo tutor nếu cần.' : '') +
+    (plan.unlinked.length ? '\n\nCHƯA GẮN ĐƯỢC với người bị xoá nên KHÔNG xoá (kiểm tay):\n  ' + plan.unlinked.join('\n  ') : '') +
+    '\n\nKHÔNG đụng tới: file lưu trữ, bản sao lưu, file CSV và file xuất dữ liệu đã có.';
+}
+
+/** Menu Người dùng: xem trước, xác nhận 2 lần (lần hai gõ câu). Lượt trước bị cắt giữa chừng thì làm tiếp lượt đó. */
+function menuDeleteUsers(e) { requireOperator_(e);
+  var ui = SpreadsheetApp.getUi(), open = userDeleteOpen_(), ids = [];
+  if (!open) { try { ids = selectedUserIds_(); } catch (x) { alert_(x.message); return null; } }
+  var plan = userDeleteCurrentPlan_(ids);
+  if (!plan.ok) {
+    if (open) props_().deleteProperty(USERDEL_KEY_);
+    alert_('Không xoá được:\n\n' + plan.errors.join('\n') + (open ? '\n\nĐã bỏ lượt xoá dở. Chọn lại dòng ở tab USERS rồi chạy lại.' : ''));
+    return null;
+  }
+  var title = open ? 'Admin xóa users: LÀM TIẾP lượt trước bị dở' : 'Admin xóa users: xem trước';
+  if (ui.alert(title, userDeletePreview_(plan) + '\n\nTiếp tục?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return null;
+  var r2 = ui.prompt('Xác nhận lần 2', 'KHÔNG HOÀN TÁC TRÊN SHEETS (chỉ khôi phục bằng bản sao lưu).\n\nGõ chính xác:  ' + userDeletePhrase_(plan.ids), ui.ButtonSet.OK_CANCEL);
+  if (r2.getSelectedButton() !== ui.Button.OK) return null;
+  var r = deleteUsers_(plan.ids, r2.getResponseText(), adminActor_(e));
+  if (!r.ok) { alert_(r.error); return r; }
+  alert_('Đã xoá ' + plan.ids.join(', ') + '. Bản sao lưu: ' + r.backup + '\nẢnh vào thùng rác: ' + r.files.trashed +
+    (r.files.failed.length ? ' (không bỏ được ' + r.files.failed.length + ' file, xoá tay: ' + r.files.failed.join(', ') + ')' : '') +
+    '\nSự kiện đã gỡ: ' + r.events.removed + '\n\nTab REPORT_MONTH không tự làm mới: bấm menu Báo cáo để số liệu không còn người đã xoá.');
+  return r;
+}
+
+// ── UserNotices.gs ──
+/**
+ * UserNotices.gs · Mục Thông báo của học viên, tutor và việc xoá lời nhắc đã xong (8.2.0, hợp đồng mục 4, D6, D11)
+ *
+ * Nguồn: tab NOTIFICATIONS, chỉ dòng của người đang đăng nhập (student_id, tutor_id) và sự kiện cho phép theo vai trò.
+ * Không bao giờ gửi cột message (viết cho admin): trang dựng câu từ key un.<EVENT> với vars lấy từ buổi, gói của chính người đó.
+ */
+
+/** Sự kiện mỗi vai trò được thấy: [mức ưu tiên (high, normal, low), biểu tượng]. */
+var USER_NOTICE_EVENTS_ = {
+  STUDENT: {
+    BOOKED: ['low', 'calendar'], STUDENT_CANCELLED: ['low', 'cancel'], ADMIN_CANCELLED: ['high', 'cancel'], TUTOR_CANCELLED: ['high', 'cancel'], REASSIGNED: ['high', 'swap'],
+    RESULT_COMPLETED: ['low', 'check'], RESULT_STUDENT_ABSENT: ['normal', 'alert'], RESULT_TUTOR_ABSENT: ['normal', 'alert'], RESULT_TECH_ISSUE: ['normal', 'alert'], TUTOR_ABSENT: ['normal', 'alert'],
+    ADMIN_RESULT: ['normal', 'check'], TECH_FAULT_SET: ['low', 'check'], RESULT_AUTO_DONE: ['low', 'check'],
+    STUDENT_REPORT: ['low', 'alert'], STUDENT_APPEAL: ['low', 'alert'], DISPUTE_OPENED: ['normal', 'alert'], DISPUTE_CLOSED: ['normal', 'check'],
+    REG_APPROVED: ['normal', 'package'], PACKAGE_STATUS: ['low', 'package'], COMP_EXTENDED: ['normal', 'package'], COMP_RETRACTED: ['normal', 'package'], STUDENT_SUSPENSION: ['high', 'alert']
+  },
+  TUTOR: {
+    RESULT_OVERDUE: ['high', 'alert'], RESULT_AUTO_DONE: ['high', 'alert'], BOOKED: ['normal', 'calendar'], STUDENT_CANCELLED: ['normal', 'cancel'],
+    ADMIN_CANCELLED: ['high', 'cancel'], TUTOR_CANCELLED: ['normal', 'cancel'], REASSIGNED: ['high', 'swap'],
+    RESULT_COMPLETED: ['low', 'check'], RESULT_STUDENT_ABSENT: ['low', 'check'], RESULT_TUTOR_ABSENT: ['normal', 'alert'], RESULT_TECH_ISSUE: ['low', 'check'], TUTOR_ABSENT: ['normal', 'alert'],
+    ADMIN_RESULT: ['normal', 'check'], TECH_FAULT_SET: ['low', 'check'],
+    STUDENT_REPORT: ['high', 'alert'], STUDENT_APPEAL: ['normal', 'alert'], DISPUTE_OPENED: ['normal', 'alert'], DISPUTE_CLOSED: ['normal', 'check'],
+    TUTOR_CANCEL_REQUEST: ['low', 'calendar'], TUTOR_CANCEL_DECIDED: ['normal', 'calendar'], TUTOR_CANCEL_AUTO_REJECTED: ['normal', 'calendar'], SLOTS_ADMIN: ['low', 'calendar']
+  }
+};
+/** Sự kiện kết quả: buổi còn tranh chấp thì chỉ nói "đang xem xét", không nói kết quả. */
+var USER_NOTICE_RESULTS_ = ['RESULT_COMPLETED', 'RESULT_STUDENT_ABSENT', 'RESULT_TUTOR_ABSENT', 'RESULT_TECH_ISSUE', 'TUTOR_ABSENT', 'ADMIN_RESULT', 'TECH_FAULT_SET'];
+
+function noticeIds_(cell) { return String(cell || '').split(',').map(function (x) { return x.trim(); }).filter(String); }
+
+/**
+ * Hàm thuần: danh sách thông báo của một người, việc cần làm lên đầu rồi mới tới mới nhất.
+ * d: { notifications, bookings, availability, packages (dòng STUDENT_PACKAGES), defs (gói theo mã), registrations, names (mã → tên) }.
+ */
+function userNotices_(user, d, since) {
+  var role = user.role, me = user.user_id, events = USER_NOTICE_EVENTS_[role] || {}, out = [], seen = {};
+  var byKey = function (rows, key) { var m = {}; rows.forEach(function (r) { m[r[key]] = r; }); return m; };
+  var bookings = byKey(d.bookings, 'booking_id'), slots = byKey(d.availability, 'avail_id'), packages = byKey(d.packages, 'sp_id'), regs = byKey(d.registrations, 'reg_id');
+  var mineCol = role === 'TUTOR' ? 'tutor_id' : 'student_id';
+  var partner = function (b) { return d.names[role === 'TUTOR' ? b.student_id : b.tutor_id] || ''; };
+  var lesson = function (b) { return { date: dateKey_(b.date), slot: b.slot, name: partner(b) }; };
+  var pkg = function (code) { var def = d.defs[code] || {}; return { package: def.name || code || '', package_en: def.name_en || def.name || code || '' }; };
+  var add = function (n, event, vars, extra) {
+    var rule = events[n.event];
+    out.push(Object.assign({ id: n.notif_id, time: new Date(n.time).getTime(), level: rule[0], icon: rule[1], key: 'un.' + event, vars: vars, bookingId: '', action: '' }, extra || {}));
+  };
+
+  d.notifications.forEach(function (n) {
+    if (!events[n.event] || !n.time) return;
+    var recent = new Date(n.time) >= since;
+    if (noticeIds_(n[mineCol]).indexOf(me) === -1) return;
+    if (n.event === 'RESULT_OVERDUE') {
+      var due = bookings[n.entity_id];
+      if (seen[n.entity_id] || !overdueLive_(due) || due.tutor_id !== me || !(due.date instanceof Date)) return;
+      seen[n.entity_id] = true;
+      return add(n, n.event, lesson(due), { bookingId: n.entity_id, action: 'CONFIRM_RESULT' });
+    }
+    if (!recent) return;
+    if (n.entity === 'BOOKING') {
+      var mine = noticeIds_(n.entity_id).map(function (id) { return bookings[id]; })
+        .filter(function (b) { return b && b.date instanceof Date && (role === 'TUTOR' || b.student_id === me); })
+        .sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); });
+      // Buổi đặt nhiều tutor: tutor chỉ đếm buổi của mình.
+      if (n.event === 'BOOKED') mine = mine.filter(function (b) { return b[mineCol] === me; });
+      if (!mine.length) return;
+      var b = mine[0], event = n.event;
+      // Hết hạn chọn kết quả: admin đổi kết quả rồi thì câu cũ thôi đúng. D5: học viên chỉ thấy "Hoàn thành", không thấy chuyện lương.
+      if (event === 'RESULT_AUTO_DONE') { if (!isAutoDone_(b)) return; if (role === 'STUDENT') event = 'RESULT_COMPLETED'; }
+      var disputed = b.dispute === DISPUTE.OPEN && USER_NOTICE_RESULTS_.indexOf(n.event) !== -1;
+      var vars = lesson(b); if (n.event === 'BOOKED') vars.count = mine.length;
+      var cancelled = role === 'STUDENT' && (n.event === 'ADMIN_CANCELLED' || n.event === 'TUTOR_CANCELLED');
+      return add(n, disputed ? 'DISPUTED' : event, vars, { bookingId: b.booking_id, action: cancelled ? 'BOOK' : '' });
+    }
+    if (n.entity === 'AVAILABILITY') {
+      var a = slots[n.entity_id];
+      return a && a.date instanceof Date ? add(n, n.event, { date: dateKey_(a.date), slot: a.slot }) : undefined;
+    }
+    if (n.entity === 'STUDENT_PACKAGE') { var sp = packages[n.entity_id]; return sp && sp.student_id === me ? add(n, n.event, pkg(sp.package_code)) : undefined; }
+    if (n.entity === 'REGISTRATION') return add(n, n.event, pkg((regs[n.entity_id] || {}).package_code));
+    add(n, n.event, {});
+  });
+  var urgent = function (x) { return x.action === 'CONFIRM_RESULT' ? 1 : 0; };
+  return out.sort(function (a, b) { return urgent(b) - urgent(a) || b.time - a.time || String(b.id).localeCompare(String(a.id)); });
+}
+
+/** Chưa từng mở mục Thông báo (ngay sau nâng cấp): chỉ tính là chưa đọc những gì trong chừng này ngày. */
+var NOTICE_UNSEEN_DAYS_ = 3;
+/**
+ * Hàm thuần: gắn unread (true/false) cho từng thông báo, trả số chưa đọc. seenAt: mốc đã xem (mili giây), 0 = chưa từng xem.
+ * Chưa từng xem: chỉ thông báo mới trong NOTICE_UNSEEN_DAYS_ ngày, cộng lời nhắc ưu tiên cao còn mở (còn buổi chờ xác nhận).
+ */
+function markUnread_(items, seenAt, now) {
+  var from = seenAt || now - NOTICE_UNSEEN_DAYS_ * 86400000;
+  return items.filter(function (x) {
+    x.unread = x.time > from || (!seenAt && x.level === 'high' && x.action === 'CONFIRM_RESULT');
+    return x.unread;
+  }).length;
+}
+
+/** data: { items: [{ id, time, level: high|normal|low, icon, key, vars, bookingId, action, unread }], unread, more }. */
+function apiMyNotices(token, offset) {
+  return apiWrap_('apiMyNotices', function () {
+    var u = requireRole_(token, null);
+    if (u.role !== 'STUDENT' && u.role !== 'TUTOR') return { ok: false, reason: REASONS.FORBIDDEN };
+    var names = {}; table_('USERS').all().forEach(function (x) { names[x.user_id] = x.name; });
+    var all = userNotices_(u, { notifications: table_('NOTIFICATIONS').all(), bookings: table_('BOOKINGS').all(), availability: table_('AVAILABILITY').all(),
+      packages: table_('STUDENT_PACKAGES').all(), registrations: table_('REGISTRATIONS').all(), defs: pkgDefs_(), names: names },
+      addDays_(toMidnight_(getNow_()), -Number(cfg_('HISTORY_SHOW_DAYS'))));
+    var from = Math.max(0, Math.floor(Number(offset) || 0)), size = Math.max(1, Number(cfg_('HISTORY_PAGE')) || 30);
+    var me = userById_(u.user_id), seenAt = me && me.notif_seen_at ? new Date(me.notif_seen_at).getTime() : 0;
+    var unread = markUnread_(all, seenAt, getNow_().getTime());
+    return { ok: true, data: { items: all.slice(from, from + size), unread: unread, more: all.length > from + size } };
+  });
+}
+
+/** Đánh dấu đã xem (USERS.notif_seen_at). */
+function apiMyNoticesSeen(token, rid) {
+  return apiWrap_('apiMyNoticesSeen', function () {
+    var u = requireRole_(token, null);
+    if (u.role !== 'STUDENT' && u.role !== 'TUTOR') return { ok: false, reason: REASONS.FORBIDDEN };
+    return idem_(u.user_id + '|noticesSeen', rid, function () {
+      withLock_(function () { var t = table_('USERS'); t.update(t.byId(u.user_id), { notif_seen_at: getNow_() }); });
+      return { ok: true, data: {} };
+    });
+  });
+}
+
+/**
+ * Job mỗi giờ, trong withLock_: xoá lời nhắc xác nhận (RESULT_OVERDUE) của buổi đã có kết quả, và dòng nhắc thừa của cùng một buổi
+ * (D11: vết còn ở nhật ký). Trả số dòng đã xoá.
+ */
+function purgeSettledNoticesInLock_(now) {
+  var isReminder = function (n) { return n.event === 'RESULT_OVERDUE'; };
+  var reminders = table_('NOTIFICATIONS').filter(isReminder);
+  if (!reminders.length) return 0;
+  var bookings = {}; table_('BOOKINGS').all().forEach(function (b) { bookings[b.booking_id] = b; });
+  var drop = {}, live = {}, any = false;
+  reminders.forEach(function (n) {
+    if (overdueLive_(bookings[n.entity_id]) && !live[n.entity_id]) live[n.entity_id] = true;
+    else { drop[n.notif_id] = true; any = true; }
+  });
+  if (!any) return 0;
+  var removed = [], n = purgeRows_('NOTIFICATIONS', function (r) { return !(isReminder(r) && drop[r.notif_id]); }, { removed: removed });
+  bumpIdFloor_('NOTIFICATIONS', removed);   // không cấp lại mã đã xoá
+  return n;
 }
 

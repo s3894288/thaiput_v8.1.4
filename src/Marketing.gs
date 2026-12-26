@@ -8,6 +8,7 @@
  *   audience      nhóm nhận, xem MARKETING_AUDIENCES_
  *   subject_vi, title_vi, body_vi, subject_en, title_en, body_en: chữ email, cùng cú pháp với EMAIL_TEMPLATES
  *                 ({{name}}, **đậm**, {{button:portal_url|Chữ nút}}). Bỏ trống cả 3 ô một thứ tiếng = email chỉ một thứ tiếng.
+ *                 Tutor chỉ nhận tiếng Anh (D14): không có body_en thì chiến dịch không gửi cho tutor.
  *   sent_count, last_sent_at, last_result: code ghi sau mỗi lần gửi.
  * Menu thaiput > Email marketing: "Gửi thử cho tôi" (mọi status) và "Gửi chiến dịch" (READY, SENDING; hỏi lại kèm số người).
  *
@@ -71,6 +72,15 @@ function marketingRecipients_(audience) {
   });
 }
 
+/** D14: tutor chỉ nhận email tiếng Anh, nên chiến dịch không có body_en thì người nhận này (tutor) bị loại. */
+function marketingNoEnglishFor_(row, u) { return u.role === 'TUTOR' && marketingCell_(row, 'body_en').trim() === ''; }
+/** Người nhận của một chiến dịch: nhóm của nó, trừ tutor khi chưa có chữ tiếng Anh. Trả { list, noEn: số tutor bị loại }. */
+function marketingList_(row) {
+  var all = marketingRecipients_(String(row.audience).trim().toUpperCase());
+  var list = all.filter(function (u) { return !marketingNoEnglishFor_(row, u); });
+  return { list: list, noEn: all.length - list.length };
+}
+
 /** Kiểm chiến dịch trước khi gửi. forTest: gửi thử được ở mọi status. Trả { ok, errors[], warnings[] }. */
 function marketingCheck_(row, forTest) {
   var errors = [], warnings = [];
@@ -102,13 +112,14 @@ function marketingCheck_(row, forTest) {
 }
 
 function marketingCell_(row, c) { var v = String(row[c] === undefined || row[c] === null ? '' : row[c]); return v.trim() === '-' ? '' : v; }
-/** Dựng tiêu đề và thân email cho một người. Ngôn ngữ người đó đã chọn ở trên; chưa chọn: tutor tiếng Anh trước. */
+/** Dựng tiêu đề và thân email cho một người. Tutor chỉ tiếng Anh (D14); học viên hai thứ tiếng, ngôn ngữ của người nhận ở trên. */
 function marketingRender_(row, u, testTag) {
   var role = u && u.role, page = role === 'TUTOR' ? 'tutor' : 'student';
   var vars = { name: (u && u.name) || '', portal_url: portalUrl_(page), renew_url: portalUrl_(role === 'TUTOR' ? 'tutor' : 'renew'), home_url: portalUrl_(''),
     zalo_url: cfg_('ADMIN_ZALO_URL'), site_url: cfg_('SCHOOL_SITE_URL') };
-  var pref = userLang_(u), enFirst = pref ? pref === 'en' : role === 'TUTOR';
-  var sVi = renderPlain_(marketingCell_(row, 'subject_vi'), vars, 'vi').trim(), sEn = renderPlain_(marketingCell_(row, 'subject_en'), vars, 'en').trim();
+  var enOnly = role === 'TUTOR', viOf = function (c) { return enOnly ? '' : marketingCell_(row, c); };
+  var enFirst = userLang_(u) === 'en';
+  var sVi = renderPlain_(viOf('subject_vi'), vars, 'vi').trim(), sEn = renderPlain_(marketingCell_(row, 'subject_en'), vars, 'en').trim();
   var subject = sVi && sEn ? (enFirst ? sEn + ' | ' + sVi : sVi + ' | ' + sEn) : (sVi || sEn);
   // Chân từ chối nhận luôn có (luật 51): mẫu bị tắt hoặc để trống thì dùng chữ gốc.
   var foot = emailTemplate_('MARKETING_FOOTER'), fd = DEFAULT_EMAIL_TEMPLATES_.MARKETING_FOOTER, footHtml = function (lang) {
@@ -117,11 +128,11 @@ function marketingRender_(row, u, testTag) {
     if (!h.replace(/<[^>]*>/g, '').trim()) h = renderBody_(fd[lang === 'en' ? 6 : 3], vars, lang);   // chữ admin sửa ra rỗng: dùng chữ gốc (soát 5H B6)
     return h ? '<div style="margin-top:18px;font-size:12px;color:#63635d">' + h + '</div>' : '';
   };
-  var bVi = marketingCell_(row, 'body_vi'), bEn = marketingCell_(row, 'body_en');
+  var bVi = viOf('body_vi'), bEn = marketingCell_(row, 'body_en');
   var htmlVi = bVi ? renderBody_(bVi, vars, 'vi') + footHtml('vi') : '', htmlEn = bEn ? renderBody_(bEn, vars, 'en') + footHtml('en') : '';
-  var tVi = renderPlain_(marketingCell_(row, 'title_vi'), vars, 'vi'), tEn = renderPlain_(marketingCell_(row, 'title_en'), vars, 'en');
+  var tVi = renderPlain_(viOf('title_vi'), vars, 'vi'), tEn = renderPlain_(marketingCell_(row, 'title_en'), vars, 'en');
   // Một thứ tiếng: đưa thứ tiếng đó lên phần chính của khung.
-  var html = htmlVi ? emailWrapBi_(tVi, htmlVi, tEn, htmlEn, enFirst && !!htmlEn) : emailWrapBi_(tEn, htmlEn, '', '', false);
+  var html = htmlVi ? emailWrapBi_(tVi, htmlVi, tEn, htmlEn, enFirst && !!htmlEn) : enOnly ? emailWrap_(tEn, htmlEn, 'en') : emailWrapBi_(tEn, htmlEn, '', '', false);
   return { subject: (testTag ? testTag + ' ' : '') + subject, html: html };
 }
 
@@ -137,12 +148,14 @@ function marketingPlan_(id) {
   clearDbCache_();
   var row = marketingRow_(id), chk = marketingCheck_(row, false);
   if (!chk.ok) return { ok: false, errors: chk.errors };
-  var rec = marketingRecipients_(String(row.audience).trim().toUpperCase()), sent = marketingSentSet_(row.campaign_id);
+  var picked = marketingList_(row), rec = picked.list, sent = marketingSentSet_(row.campaign_id);
+  var noEn = picked.noEn ? picked.noEn + ' tutor không nhận: chiến dịch chưa có chữ tiếng Anh (subject_en, body_en), mà tutor chỉ nhận email tiếng Anh' : '';
+  if (noEn && !rec.length) return { ok: false, errors: [noEn] };
   var todo = rec.filter(function (u) { return !sent[String(u.email).trim().toLowerCase()]; });
   var quota = Math.max(0, mailBudget_());
   var reserve = Number(cfg_('MARKETING_QUOTA_RESERVE')) || 0;
   return { ok: true, id: String(row.campaign_id).trim().toUpperCase(), audience: String(row.audience).trim().toUpperCase(), total: rec.length,
-    already: rec.length - todo.length, todo: todo.length, quota: quota, reserve: reserve, canSend: Math.max(0, Math.min(todo.length, quota - reserve)), warnings: chk.warnings };
+    already: rec.length - todo.length, todo: todo.length, quota: quota, reserve: reserve, canSend: Math.max(0, Math.min(todo.length, quota - reserve)), tutorsNoEn: picked.noEn, warnings: chk.warnings.concat(noEn ? [noEn] : []) };
 }
 
 /**
@@ -167,7 +180,7 @@ function marketingSend_(id, actor, startedMs) {
   var nSent = 0, nFail = 0, stopped = '', todo = [], plain = '', keepMark = false;
   try {
     var sent = marketingSentSet_(plan.id), kind = 'MKT:' + plan.id, i = 0;
-    todo = marketingRecipients_(plan.audience).filter(function (u) { return !sent[String(u.email).trim().toLowerCase()]; });
+    todo = marketingList_(marketingRow_(plan.id)).list.filter(function (u) { return !sent[String(u.email).trim().toLowerCase()]; });
     var budget = plan.quota - plan.reserve;
     while (i < todo.length && !stopped) {
       // Trước mỗi lô: admin đổi status (ví dụ về DRAFT để dừng) thì dừng; đọc lại hạn mức (email hệ thống gửi song song cũng tốn).
@@ -181,6 +194,7 @@ function marketingSend_(id, actor, startedMs) {
           if (budget <= 0) { stopped = 'QUOTA'; break; }
           if (realNowMs_() - t0 > MARKETING_TIME_LIMIT_MS_) { stopped = 'TIME'; break; }
           // Chữ đọc lại mỗi lô: admin sửa lỗi chính tả khi còn READY thì phần còn lại dùng chữ mới (soát 5H B5).
+          if (marketingNoEnglishFor_(fresh, chunk[j])) { i++; continue; }   // admin xoá chữ tiếng Anh giữa lượt gửi
           var m = marketingRender_(fresh, chunk[j], '');
           if (sendMail_(chunk[j].email, m.subject, m.html, kind, 'high', { collect: logRows })) nSent++; else nFail++;
           budget--; i++;
@@ -236,6 +250,7 @@ function marketingTest_(id, to) {
   var row = marketingRow_(id), chk = marketingCheck_(row, true);
   if (!chk.ok) return { ok: false, errors: chk.errors };
   var me = userByEmail_(to) || { name: 'Minh Anh', role: 'STUDENT', email: to };
+  if (marketingNoEnglishFor_(row, me)) return { ok: false, errors: ['địa chỉ thử là của tutor, mà chiến dịch chưa có chữ tiếng Anh (tutor chỉ nhận email tiếng Anh)'] };
   var m = marketingRender_(row, me, '[THỬ · TEST]');
   var ok = sendMail_(to, m.subject, m.html, 'MKT_TEST:' + String(row.campaign_id).trim().toUpperCase(), 'high');
   return ok ? { ok: true, to: to, warnings: chk.warnings } : { ok: false, errors: ['gửi email không thành công'] };
@@ -260,7 +275,7 @@ function menuMarketingSend(e) { requireOperator_(e);
   var id = marketingAskId_('Email marketing: gửi chiến dịch'); if (!id) return;
   var p = marketingPlan_(id);
   if (!p.ok) return alert_('Chưa gửi được:\n' + p.errors.join('\n'));
-  if (!p.todo) return alert_('Chiến dịch ' + p.id + ': mọi người trong nhóm ' + p.audience + ' (' + p.total + ' người) đã nhận. Không có gì để gửi.');
+  if (!p.todo) return alert_('Chiến dịch ' + p.id + ': mọi người trong nhóm ' + p.audience + ' (' + p.total + ' người) đã nhận. Không có gì để gửi.' + (p.tutorsNoEn ? '\nLưu ý: ' + p.warnings.join('; ') : ''));
   var ui = SpreadsheetApp.getUi();
   var msg = 'Nhóm ' + p.audience + ': ' + p.total + ' người, đã nhận trước ' + p.already + ', còn ' + p.todo + '.\n' +
     'Hạn mức email còn lại hôm nay: ' + mailBudgetText_(p.quota) + ', giữ lại ' + p.reserve + ' cho email hệ thống.\nLượt này gửi tối đa ' + p.canSend + ' email.' +

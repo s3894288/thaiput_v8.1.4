@@ -14,10 +14,10 @@ const fxio = require('./tools/fixture_io');
 const ADMIN = 'admin.karn@gmail.com';
 const ADMIN_TO = 'admin@thaiput.vn';
 
-const isDigest = (m) => m.subject.indexOf('[Tổng hợp') === 0 || m.subject.indexOf('[Summary') === 0;
+const isDigest = (m) => /^(Trưa|Tối) \d\d\/\d\d: /.test(m.subject);
 const digests = (c) => c.env.state.mails.filter(isDigest);
 /** Mọi mã thông báo xuất hiện trong các email tổng hợp (mỗi lần xuất hiện một phần tử). */
-const idsIn = (mails) => mails.reduce((all, m) => all.concat(m.htmlBody.match(/N\d{7}(?!\d)/g) || []), []);
+const idsIn = (mails) => mails.reduce((all, m) => all.concat([...new Set((m.htmlBody.match(/data-n="N\d{7}"/g) || []))].map(x => x.slice(8, 16))), []);
 const notifs = (c) => c.rows('NOTIFICATIONS');
 const job = (c, at) => { c.at(at); return c.api.hourlyJob(); };
 const say = (c, at, msg, event, extra) => { c.at(at); c.api.notify_(event || 'ADMIN_CANCELLED', Object.assign({ message: msg, message_en: 'en ' + msg }, extra || {})); };
@@ -50,12 +50,13 @@ module.exports = function (t) {
     job(c, '2026-10-12 12:00:00');
     assert.strictEqual(digests(c).length, 1, 'email trưa');
     assert.ok(/sáng/.test(digests(c)[0].htmlBody) && /đúng mười hai giờ/.test(digests(c)[0].htmlBody), 'trưa gồm tới đúng 12:00:00');
-    assert.ok(/\[Tổng hợp trưa 12\/10\/2026\]/.test(digests(c)[0].subject) && /\[Summary noon 12/.test(digests(c)[0].subject), digests(c)[0].subject);
+    // Thông báo chưa đọc không phải "việc đang chờ": tiêu đề đếm đúng như trang quản trị.
+    assert.ok(/^Trưa 12\/10: 2 tin mới, không còn việc chờ/.test(digests(c)[0].subject) && !/\|/.test(digests(c)[0].subject), digests(c)[0].subject);
     say(c, '2026-10-12 12:00:01', 'sau trưa', 'ADMIN_RESULT');
     say(c, '2026-10-12 21:00:00', 'đúng hai mốt giờ', 'ADMIN_RESULT');
     job(c, '2026-10-12 21:00:00');
     const pm = digests(c)[1];
-    assert.ok(pm && /sau trưa/.test(pm.htmlBody) && /đúng hai mốt giờ/.test(pm.htmlBody) && !/>sáng</.test(pm.htmlBody) && /Tổng hợp tối/.test(pm.subject));
+    assert.ok(pm && /sau trưa/.test(pm.htmlBody) && /đúng hai mốt giờ/.test(pm.htmlBody) && !/>sáng</.test(pm.htmlBody) && /^Tối 12\/10: /.test(pm.subject));
     say(c, '2026-10-12 21:00:01', 'đêm một', 'ADMIN_CANCELLED');
     say(c, '2026-10-12 23:30', 'đêm hai', 'MAIL_FAILED');
     job(c, '2026-10-12 23:35');
@@ -84,7 +85,7 @@ module.exports = function (t) {
     job(c, '2026-10-13 08:05'); assert.strictEqual(digests(c).length, 1);
     env.state.lockBusy = true; assert.strictEqual(job(c, '2026-10-13 12:05'), null); env.state.lockBusy = false;
     assert.strictEqual(digests(c).length, 1, 'khoá bận: chưa gửi');
-    const restore = breakMail(c, (m) => /Tổng hợp/.test(m.subject));
+    const restore = breakMail(c, (m) => isDigest(m));
     job(c, '2026-10-13 13:05');
     restore();
     assert.strictEqual(digests(c).length, 1);
@@ -124,7 +125,7 @@ module.exports = function (t) {
     assert.strictEqual(digests(c).length, 0, 'chỉ sự kiện kỹ thuật: không gửi');
     say(c, '2026-10-13 15:00', 'có huỷ buổi', 'ADMIN_CANCELLED');
     job(c, '2026-10-13 21:05');
-    assert.ok(digests(c).length === 1 && /Việc thường, không cần xử lý: 1<\/b>/.test(digests(c)[0].htmlBody) && !/>tổng kết đêm</.test(digests(c)[0].htmlBody), 'việc thường chỉ được đếm khi có thư');
+    assert.ok(digests(c).length === 1 && !/Việc thường|tổng kết đêm|Hoạt động khác/.test(digests(c)[0].htmlBody), '8.2.0: việc thường không vào thư');
     exactlyOnce(c, notifs(c));
     // Việc chờ cũ: một đăng ký chờ duyệt, không có sự kiện mới.
     const r = c.api.submitRegistration_(c.form());
@@ -136,8 +137,8 @@ module.exports = function (t) {
     job(c, '2026-10-15 12:05'); assert.strictEqual(digests(c).length, n, 'việc chờ cũ: không nhắc ở lượt trưa');
     job(c, '2026-10-15 21:05'); assert.strictEqual(digests(c).length, n + 1, 'nhắc ở lượt tối');
     const last = digests(c).pop();
-    assert.ok(last.htmlBody.indexOf(r.regId) !== -1 && /Đăng ký chờ duyệt/.test(last.htmlBody) && /admin_action: Duyệt hoặc Từ chối/.test(last.htmlBody));
-    assert.ok(/0 sự kiện · \d+ việc cần xử lý/.test(last.subject), last.subject);
+    assert.ok(last.htmlBody.indexOf(r.regId) !== -1 && /Đăng ký chờ duyệt/.test(last.htmlBody) && !/admin_action/.test(last.htmlBody), '8.2.0: không ghi cách xử lý');
+    assert.ok(/\d+ việc (đang chờ bạn|khẩn)/.test(last.subject) && !/tin mới/.test(last.subject), last.subject);
   });
 
   t('I304', '8.1.12 D15: 2.000 sự kiện trong một khoảng vẫn đúng MỘT email, dưới 100.000 byte; mọi việc cần xử lý còn đủ; mức nặng xếp trước; phần còn lại ghi "Còn N sự kiện" theo loại kèm link; gửi hỏng thì giờ sau gửi lại, vẫn một email', () => {
@@ -151,7 +152,7 @@ module.exports = function (t) {
     });
     c.at('2026-10-12 10:05');
     c.api.withLock_(() => { c.api.notify_('DATA_INVARIANT', { message: 'việc nặng nhất nằm cuối theo giờ', message_en: 'x' }); });
-    const restore = breakMail(c, (m) => /Tổng hợp/.test(m.subject));
+    const restore = breakMail(c, (m) => isDigest(m));
     job(c, '2026-10-12 12:05');
     restore();
     assert.strictEqual(digests(c).length, 0);
@@ -165,8 +166,8 @@ module.exports = function (t) {
     const shown = (h.match(/Sự kiện số \d+ của/g) || []).length, more = h.match(/Còn (\d+) sự kiện<\/b> không liệt kê hết trong thư: ([^<]+)\./);
     assert.ok(more, 'ghi rõ số còn lại');
     const important = notifs(c).filter(n => +n.time <= +new Date(2026, 9, 12, 12) && c.api.digestImportant_(n, c.api.digestRoutine_()));
-    const listed = (h.match(/N\d{7}<\/a>|N\d{7}<\/font>/g) || []).length;
-    assert.ok(Number(more[1]) > 1000 && listed + Number(more[1]) === important.length, 'không bỏ âm thầm: liệt kê ' + listed + ' + còn ' + more[1] + ' = ' + important.length + ' (' + shown + ')');
+    const listed = (h.match(/data-n="/g) || []).length + (h.match(/: \d+ việc: [^<]+/g) || []).reduce((n, x) => n + x.split(': ')[2].split(' · ').length, 0);
+    assert.ok(Number(more[1]) > 1000 && listed + Number(more[1]) === important.length - regs.length, 'không bỏ âm thầm: liệt kê ' + listed + ' + còn ' + more[1] + ' = ' + important.length + ' (' + shown + ')');
     assert.strictEqual(more[2].split(', ').reduce((n, x) => n + Number(x.split('×')[1]), 0), Number(more[1]), 'đếm theo loại cộng đúng');
     assert.ok(/#gid=NOTIFICATIONS">Mở tab NOTIFICATIONS<\/a> để xem đủ/.test(h));
     assert.ok(notifs(c).filter(n => +n.time <= +new Date(2026, 9, 12, 12)).every(n => n.digest_at), 'mọi dòng của kỳ đã tính vào email này, không dồn sang lượt sau');
@@ -225,7 +226,7 @@ module.exports = function (t) {
     job(c, '2026-10-22 12:05'); job(c, '2026-10-22 21:05');
     exactlyOnce(c, notifs(c));
     const perDay = {};
-    digests(c).forEach(m => { const k = m.subject.match(/\[Tổng hợp \S+ (\d\d\/\d\d\/\d{4})\]/)[1]; perDay[k] = (perDay[k] || 0) + 1; });
+    digests(c).forEach(m => { const k = m.subject.match(/^\S+ (\d\d\/\d\d): /)[1]; perDay[k] = (perDay[k] || 0) + 1; });
     assert.ok(Object.keys(perDay).every(k => perDay[k] <= 2), JSON.stringify(perDay));
   });
 
@@ -259,7 +260,7 @@ module.exports = function (t) {
     job(c, '2026-10-13 12:05');
     assert.strictEqual(digests(c).length, 1);
     const h = digests(c)[0].htmlBody;
-    assert.ok(/nay là quan trọng<br><font/.test(h) && /huỷ của học viên<br><font/.test(h) && !/>đặt buổi<br>/.test(h), 'CONFIG đổi nhóm; mức Cần xử lý vẫn là dòng sự kiện');
+    assert.ok(/nay là quan trọng • /.test(h) && /huỷ của học viên • /.test(h) && !/đặt buổi • /.test(h), 'CONFIG đổi nhóm; mức Cần xử lý vẫn là dòng sự kiện');
     api.clearDbCache_();
     const r = api.testSystem(), text = JSON.stringify(r);
     assert.ok(/DIGEST_ROUTINE_EVENTS có tên không phải loại thông báo nào: ADMIN_CANCELED/.test(text) && /STUDENT_CANCELLED đang ở mức Khẩn hoặc Cần xử lý/.test(text), text.substring(0, 600));
@@ -300,7 +301,7 @@ module.exports = function (t) {
     c.api.clearDbCache_();
     job(c, '2026-10-13 12:05'); job(c, '2026-10-13 21:05');
     assert.strictEqual(digests(c).length, 1, 'đặt buổi và buổi mới xong là việc thường');
-    job(c, '2026-10-14 21:05');
+    job(c, '2026-10-14 20:00'); job(c, '2026-10-14 21:05');   // 8.2.0: quá mốc nhắc đi vào email bằng sự kiện RESULT_OVERDUE, không còn là việc chờ
     assert.ok(digests(c).length === 2 && digests(c)[1].htmlBody.indexOf(b.bookingId) !== -1, 'quá hạn chọn kết quả: có trong email');
     // Soát F10: sửa CONFIG thì email nêu tên khoá.
     c.at('2026-10-15 09:00'); api.logMenu_({ user: { getEmail: () => ADMIN } }, 'SHEET_EDIT', 'CONFIG', 'COMP_DAYS_PER_SESSION', 'B2 (value): "1" → "2"');
@@ -319,7 +320,7 @@ module.exports = function (t) {
     assert.strictEqual(c.keyOf(rows.find(n => n.notif_id === 'N0000002').digest_at), '2026-10-11', 'mốc cũ giữ nguyên');
     // Gửi hỏng nhiều ngày thì sự kiện vẫn không rơi khỏi kỳ (mốc ghi một lần).
     say(c, '2026-10-13 09:00', 'kẹt thư');
-    const restore = breakMail(c, (m) => /Tổng hợp/.test(m.subject));
+    const restore = breakMail(c, (m) => isDigest(m));
     job(c, '2026-10-13 12:05'); job(c, '2026-10-13 21:05'); job(c, '2026-10-14 12:05');
     restore();
     job(c, '2026-10-16 12:05');
@@ -348,14 +349,14 @@ module.exports = function (t) {
     const m = env.state.mails.filter(x => /^MẪU RIÊNG/.test(x.subject));
     assert.strictEqual(m.length, 1, 'mẫu admin sửa được dùng');
     const h = m[0].htmlBody;
-    assert.ok(h.indexOf('<img src=x') === -1 && h.indexOf('<script>') === -1 && h.indexOf('&lt;script&gt;') !== -1, 'thoát HTML');
+    assert.ok(h.indexOf('<img src=x') === -1 && h.indexOf('<script>') === -1 && h.indexOf('&lt;img src=x') !== -1, 'thoát HTML');
     const rowOf = (id) => api.table_('BOOKINGS').byId(id)._row;
     [a.bookingId, b.bookingId, d.bookingId].forEach(id => assert.ok(h.indexOf('#gid=BOOKINGS&amp;range=A' + rowOf(id) + '">' + id + '</a>') !== -1, 'link đúng dòng hiện tại của ' + id));
     assert.ok(h.indexOf('BK777777 (không còn trong bảng)') !== -1);
-    assert.ok(/#gid=USERS&amp;range=A\d+">S003</.test(h), 'link học viên');
     assert.ok(/#gid=NOTIFICATIONS&amp;range=A\d+">N\d{7}</.test(h), 'sự kiện không có mã nào thì link tới chính thông báo');
-    ['Buổi kỹ thuật chưa xác định lỗi', 'Buổi kẹt ở Chờ đổi tutor', 'Buổi đã xong, tutor chưa chọn kết quả', 'Thông báo Khẩn chưa đọc'].forEach(x => assert.ok(h.indexOf(x) !== -1, 'thiếu việc: ' + x));
-    assert.ok(h.indexOf('Việc cần xử lý') < h.indexOf('Số liệu') && h.indexOf('Số liệu') < h.indexOf('Lỗi hệ thống và dữ liệu'), 'thứ tự: việc, số liệu, sự kiện');
+    ['Buổi kỹ thuật chưa xác định lỗi', 'Buổi kẹt ở Chờ đổi tutor'].forEach(x => assert.ok(h.indexOf(x) !== -1, 'thiếu việc: ' + x));
+    assert.ok(h.indexOf('Buổi đã xong, tutor chưa chọn kết quả') === -1, '8.2.0: buổi chờ tutor không phải việc của admin');
+    assert.ok(h.indexOf('Việc cần xử lý') < h.indexOf('Số liệu') && h.indexOf('lỗi không mã') < h.indexOf('Số liệu'), 'thứ tự: việc, số liệu, sự kiện');
   });
 
   t('I307', '8.1.11 A2: mọi việc làm thay đổi buổi, gói, tiền, tài khoản đều có thông báo (kênh LOG: không thêm email rời cho admin)', () => {
@@ -418,14 +419,14 @@ module.exports = function (t) {
     api.setSimNow_('2026-11-19 09:00');
     assert.ok(api.setupFirstRun().ok);
     const after = snap();
-    names.forEach((n, i) => before[i].forEach((row, j) => { if (!(n === 'CONFIG' && /DIGEST_NOON_HOUR/.test(row))) if (j === 0) assert.ok(after[i][j].indexOf(row.slice(0, -1)) === 0, n + ': cột cũ giữ nguyên, cột mới ở cuối'); else assert.deepStrictEqual(JSON.parse(after[i][j]).slice(0, JSON.parse(row).length), JSON.parse(row), n + ' dòng ' + (j + 1)); }));
+    names.forEach((n, i) => before[i].forEach((row, j) => { if (!(n === 'CONFIG' && /DIGEST_NOON_HOUR/.test(row))) if (j === 0) assert.ok(after[i][j].indexOf(row.slice(0, -1)) === 0, n + ': cột cũ giữ nguyên, cột mới ở cuối'); else { const want = JSON.parse(row); if (n === 'CONFIG' && want[0] === 'RESULT_EXPIRE_AFTER_HOURS') want[1] = '72';   /* 8.2.0: MIG_RESULT_72 */ assert.deepStrictEqual(JSON.parse(after[i][j]).slice(0, want.length), want, n + ' dòng ' + (j + 1)); } }));
     api.clearDbCache_();
     const old = api.table_('NOTIFICATIONS').all().filter(n => +n.time < prevDigest).map(n => n.notif_id);
     api.setSimNow_('2026-11-19 12:05'); api.hourlyJob();
     const mails = env.state.mails.filter(isDigest);
     assert.strictEqual(mails.length, 1);
     const sent = idsIn(mails);
-    assert.ok(sent.length >= 1 && old.length >= 1 && sent.every(id => old.indexOf(id) === -1), 'không gửi lại sự kiện cũ');
+    assert.ok(old.length >= 1 && sent.every(id => old.indexOf(id) === -1), 'không gửi lại sự kiện cũ');
     const fresh = api.table_('NOTIFICATIONS').all().filter(n => +n.time > prevDigest && +n.time <= +new Date(2026, 10, 19, 12));
     assert.ok(fresh.length >= 1 && fresh.every(n => n.digest_at), 'sự kiện sau email cũ đã tính vào email đầu tiên');
     assert.ok(fresh.filter(n => api.digestImportant_(n, api.digestRoutine_())).every(n => sent.indexOf(n.notif_id) !== -1), 'sự kiện quan trọng được liệt kê');
@@ -461,12 +462,12 @@ module.exports = function (t) {
     assert.strictEqual(digests(c).length, 0, 'một mình không làm gửi thư');
     say(c, '2026-10-13 09:00', 'có việc');
     edit('BOOKINGS', 'G5 (status): "a" → "b"'); edit('BOOKINGS', 'B2:C4 ×6 (student_id,tutor_id): B2="x"');
-    const restore = breakMail(c, (m) => /Tổng hợp/.test(m.subject));
+    const restore = breakMail(c, (m) => isDigest(m));
     job(c, '2026-10-13 12:05'); restore();
     job(c, '2026-10-13 13:05');
     assert.strictEqual(digests(c).length, 1);
     const h = digests(c)[0].htmlBody;
-    assert.ok(/Tutor tự mở, đóng giờ dạy ×5/.test(h) && /Ô sửa tay không ảnh hưởng tiền, lương ×1/.test(h) && /Việc thường, không cần xử lý: 6<\/b>/.test(h), 'việc thường gộp một dòng đếm (D16): ' + h.substring(h.indexOf('Việc thường'), h.indexOf('Việc thường') + 300));
+    assert.ok(!/Tutor tự mở|không ảnh hưởng tiền|Việc thường/.test(h), '8.2.0: việc thường không vào thư: ' + h.substring(h.indexOf('Việc thường'), h.indexOf('Việc thường') + 300));
     assert.ok(h.indexOf('Sửa tay ảnh hưởng tiền, lương · tab BOOKINGS · ' + ADMIN + ': 7 ô (cột status, student_id, tutor_id)') !== -1 && h.indexOf('tab USERS') === -1, 'ô tiền, lương liệt kê theo tab và người sửa');
     assert.ok(/#gid=ACTIVITY_LOG&amp;range=A\d+">Mở ACTIVITY_LOG/.test(h));
     say(c, '2026-10-13 15:00', 'việc nữa');
@@ -487,7 +488,7 @@ module.exports = function (t) {
       ['-', "AM 12<21'", "AM 12<21'", 'PM* 21<12', '-', "AM* 12<12'", '-', "PM* 21<21'"]);
     const now = new Date(2026, 9, 12, 12, 5), rows = [], tasks = [];
     for (let i = 0; i < 300; i++) rows.push({ notif_id: 'N' + (1000000 + i), time: new Date(2026, 9, 12, 8), level: i === 299 ? 'CRITICAL' : 'INFO', event: 'ADMIN_CANCELLED', message: 'sự kiện ' + i + ';', entity_id: '' });
-    for (let i = 0; i < 4000; i++) tasks.push({ kind: 'WAITING', codes: ['BK' + (100000 + i), 'T001', 'S003'], vi: 'buổi ' + i });
+    for (let i = 0; i < 4000; i++) tasks.push({ kind: 'NOT_COMPLETED', codes: ['BK' + (100000 + i), 'T001', 'S003'], vi: 'buổi ' + i });
     const out = api.digestCompose_({ window: '', tasks, rows, other: '', url: () => '', now }, 60000);
     assert.ok(Buffer.byteLength(out.summary + out.table, 'utf8') <= 60000);
     assert.ok(/4000 việc: /.test(out.summary), 'vẫn đếm đủ việc');
@@ -545,8 +546,8 @@ module.exports = function (t) {
     let m = digests(c).slice(n0);
     assert.strictEqual(m.length, 1, 'chỉ riêng thư bị bỏ đã đủ để gửi');
     assert.ok(/Thư BỊ BỎ[^<]*: 2 thư/.test(m[0].htmlBody) && m[0].htmlBody.indexOf('REMINDER ×2') !== -1 && m[0].htmlBody.indexOf('s003@student.test, van@tutor.test') !== -1, m[0].htmlBody);
-    assert.ok(/\] 2 sự kiện · /.test(m[0].subject), 'tiêu đề đếm cả việc chỉ có trong nhật ký: ' + m[0].subject);
-    assert.ok(/Việc thường, không cần xử lý:/.test(m[0].htmlBody), 'việc nền đi kèm thư có lý do gửi, chỉ đếm');
+    assert.ok(/: 2 tin mới, không còn việc chờ$/.test(m[0].subject), 'tiêu đề đếm cả việc chỉ có trong nhật ký: ' + m[0].subject);
+    assert.ok(!/Việc thường|Hoạt động khác/.test(m[0].htmlBody));
     assert.ok(!/LOGIN|Đăng nhập ×/.test(m[0].htmlBody), 'đăng nhập cố ý bỏ');
     c.at('2026-10-14 15:00');
     assert.ok(api.addPackage_({ code: 'PASS_X', name: 'Gói X', name_en: 'Pack X', type: 'DAYS', days: 30, price_vnd: 100000 }, ADMIN).ok); api.clearDbCache_();
@@ -557,10 +558,8 @@ module.exports = function (t) {
     api.clearDbCache_();
     job(c, '2026-10-14 21:05');
     m = digests(c).slice(n0 + 1);
-    assert.strictEqual(m.length, 1);
-    const h = m[0].htmlBody;
-    assert.ok(h.indexOf('PASS_X') !== -1 && h.indexOf('(đã gửi 7, lỗi 1)') !== -1 && h.indexOf('BK000123') !== -1 && h.indexOf('#gid=ACTIVITY_LOG') !== -1, h);
-    assert.ok(h.indexOf('Thư BỊ BỎ') === -1, 'mỗi việc một lần');
+    // 8.2.0: gói thêm, chiến dịch marketing, "Đã xử lý" chỉ nằm ở ACTIVITY_LOG: một mình không gửi thư, không vào thư.
+    assert.strictEqual(m.length, 0);
   });
 
 };
