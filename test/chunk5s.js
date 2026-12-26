@@ -8,7 +8,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { load } = require('./load');
-const { mk, K, EMAIL, oldTechResult } = require('./scenarios');
+const { mk, K, EMAIL, oldTechResult, oldAdminTech, oldTechFault } = require('./scenarios');
 const { D } = require('./fixtures');
 
 const ADMIN = 'admin.karn@gmail.com';
@@ -181,9 +181,9 @@ module.exports = function (t) {
     // Kỹ thuật: mặc định lỗi tutor (bù), admin đổi sang lỗi học viên thì rút và trừ lượt, đổi lại thì bù lại
     c.at(key(8) + ' 10:05'); c.result(res[7].bookingId, 'TECH_ISSUE');
     assert.strictEqual(c.endOf(sp), '30/11'); assert.strictEqual(c.used(s, sp), 1);
-    api.clearDbCache_(); assert.ok(api.adminSetTechFault_(res[7].bookingId, ADMIN, 'STUDENT').ok);
+    api.clearDbCache_(); assert.ok(oldTechFault(api, res[7].bookingId, 'STUDENT', ADMIN).ok);
     assert.strictEqual(c.endOf(sp), '27/11'); assert.strictEqual(c.used(s, sp), 2);
-    api.clearDbCache_(); assert.ok(api.adminSetTechFault_(res[7].bookingId, ADMIN, 'TUTOR').ok);
+    api.clearDbCache_(); assert.ok(oldTechFault(api, res[7].bookingId, 'TUTOR', ADMIN).ok);
     assert.strictEqual(c.endOf(sp), '30/11');
     // CONFIG đổi số ngày bù của gói có số buổi (buổi đã ghi không tính lại)
     c.cfgSet('COMP_DAYS_COUNTED', 5);
@@ -234,7 +234,7 @@ module.exports = function (t) {
     c.at(key(1) + ' 10:05'); c.result(r[0].bookingId, 'COMPLETED');
     c.at(key(2) + ' 10:05'); c.result(r[1].bookingId, 'TECH_ISSUE');
     c.at(key(2) + ' 11:00'); c.ok(c.bookDays(s, [11]));
-    api.clearDbCache_(); assert.ok(api.adminSetTechFault_(r[1].bookingId, ADMIN, 'STUDENT').ok);
+    api.clearDbCache_(); assert.ok(oldTechFault(api, r[1].bookingId, 'STUDENT', ADMIN).ok);
     const n = c.rows('NOTIFICATIONS').filter(x => x.event === 'TRIAL_OVER_LIMIT');
     assert.strictEqual(n.length, 1);
     assert.ok(/Gói 10 buổi trong 30 ngày/.test(n[0].message) && !/Trial/.test(n[0].message), n[0].message);
@@ -555,7 +555,7 @@ module.exports = function (t) {
 
   t('I287', '5S A8h: dòng cũ (gói mua sau còn trống start_source, gói trước chưa bắt đầu hay đang chạy): menu 1 không ghi lại, xem trang không ghi gì, job sau đó áp luật; không tự chạy theo lịch', () => {
     const c = env5s(), { api } = c, a = c.student(), b = c.student();
-    const rowsOf = () => JSON.stringify(c.rows('STUDENT_PACKAGES'));
+    const rowsOf = () => JSON.stringify(c.rows('STUDENT_PACKAGES').map(r => Object.assign({}, r, { id_backup: undefined })));   // 8.2.2: menu 1 điền bản sao mã
     /** Đưa dòng gói sau về đúng dạng bản trước ghi: INACTIVE, không ngày, start_source trống. */
     const old = (id) => { api.clearDbCache_(); api.withLock_(() => { const tb = api.table_('STUDENT_PACKAGES'); tb.update(tb.byId(id), { status: 'INACTIVE', start_date: '', end_date: '', start_source: '', start_date_locked: '' }); }); };
     const a1 = c.buy(a, 'PASS_10'), a2 = c.buy(a, 'PASS_20'), b1 = c.buy(b, 'PASS_10'), b2 = c.buy(b, 'PASS_10');
@@ -813,7 +813,7 @@ module.exports = function (t) {
     assert.strictEqual(api1.ok + ' ' + api1.reason, 'false CANCEL_UNDECIDED');
     assert.ok(api1.msg.vi && api1.msg.en);
     ['COMPLETED', 'STUDENT_ABSENT', 'TECH_ISSUE'].forEach(res => {
-      const x = asked(['T002']); x.at('2026-10-16 20:05'); x.api.clearDbCache_(); assert.ok(x.api.adminSetResult_(x.id, ADMIN, res).ok);
+      const x = asked(['T002']); x.at('2026-10-16 20:05'); x.api.clearDbCache_(); assert.ok((res === 'TECH_ISSUE' ? oldAdminTech(x.api, x.id, ADMIN) : x.api.adminSetResult_(x.id, ADMIN, res)).ok);
       ['Duyệt, tự chọn tutor thay', 'Duyệt, huỷ buổi', 'Duyệt'].forEach(d => assert.strictEqual(x.decide(d).ok, false, res + ' ' + d));
       assert.strictEqual(x.av().status + '|' + x.av().admin_decision, 'CANCEL_PENDING|Chờ duyệt');
       assert.ok(/đã có kết quả/.test(x.av().outcome), x.av().outcome);

@@ -6,7 +6,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { attach } = require('./load');
-const { mk, K, EMAIL } = require('./scenarios');
+const { mk, K, EMAIL, oldAdminTech, oldTechFault } = require('./scenarios');
 
 const ADMIN = 'admin.karn@gmail.com';
 const ADMIN_TO = 'admin@thaiput.vn';
@@ -90,7 +90,7 @@ module.exports = (t) => {
     const home = api.apiTutorHome(tt).data, due = home.schedule.toConfirm.find(x => x.bookingId === a).dueAt;
     const m = sent()[0];
     assert.ok(due && m.subject.indexOf(due) !== -1 && m.htmlBody.indexOf(due) !== -1, 'cùng hạn với trang: ' + due + ' · ' + m.subject);
-    assert.ok(m.htmlBody.indexOf(a) !== -1 && /not paid/.test(m.htmlBody) && !/Chào |Buổi /.test(m.htmlBody), m.htmlBody);
+    assert.ok(m.htmlBody.indexOf(a) !== -1 && /unpaid/.test(m.htmlBody) && !/Chào |Buổi /.test(m.htmlBody), m.htmlBody);
     job('2026-10-14 10:00'); assert.strictEqual(sent().length, 1, 'chưa tới mốc 24 giờ');
     job('2026-10-15 20:00'); job('2026-10-15 21:00');
     assert.strictEqual(sent().length, 2, 'đúng một thư nhắc');
@@ -186,10 +186,9 @@ module.exports = (t) => {
     c.at('2026-10-16 19:30');
     assert.ok(api.apiStudentReport(st, e, 'TUTOR_FAULT', true, 'r4000007').ok);
     assert.ok(api.apiTutorSubmitResult(tt, e, 'COMPLETED', false, 'r4000008').ok);
-    assert.ok(adminPick(c, b, 'Đã xử lý (giữ nguyên)').ok);
-    adminPick(c, d, 'Hoàn thành (admin chọn)'); assert.ok(adminPick(c, d, 'Hoàn thành (admin chọn)').ok);
-    adminPick(c, a, 'Vấn đề kỹ thuật (admin chọn)'); assert.ok(adminPick(c, a, 'Vấn đề kỹ thuật (admin chọn)').ok);
-    assert.ok(adminPick(c, a, 'Tính lương buổi kỹ thuật').ok);
+    assert.ok(adminPick(c, b, 'Vắng học viên / Lỗi kỹ thuật học viên').ok);
+    adminPick(c, d, 'Hoàn thành'); assert.ok(adminPick(c, d, 'Hoàn thành').ok);
+    assert.ok(oldAdminTech(api, a).ok); assert.ok(oldTechFault(api, a, 'STUDENT').ok);
     c.setSlot('T002', K(17, 10), '19:00', 'OPEN');
     assert.ok(adminPick(c, f, 'Đổi tutor').ok);
     assert.ok(adminPick(c, i, 'Huỷ bởi admin').ok);

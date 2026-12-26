@@ -47,7 +47,7 @@ function adminOverviewTasks_(now, byId) {
       t.bookingId = bk ? bk.booking_id : ''; t.bookingLink = bk ? link('BOOKINGS', bk._row) : ''; t.tutor = name(r.tutor_id); t.student = bk ? name(bk.student_id) : '';
       if (k === 'TUTOR_CANCEL') { deadline = new Date(slotStart_(r.date, r.slot).getTime() - Number(cfg_('TUTOR_CANCEL_DECIDE_BEFORE_HOURS')) * 3600000); why = 'auto_reject'; }
       else if (k === 'STUCK') { deadline = slotStart_(r.date, r.slot); why = 'lesson'; }
-      else if (k === 'TECH') { var from = r.result_at ? new Date(r.result_at) : slotEnd_(r.date, r.slot); deadline = new Date(from.getTime() + Number(cfg_('TECH_DECIDE_HOURS')) * 3600000); why = 'tech'; }
+      else if (k === 'TECH') { deadline = techTaskDue_(r); why = 'tech'; }
     }
     var dl = deadline && !isNaN(deadline.getTime()) ? deadline.getTime() : 0;
     t.deadline = dl ? fmtDateTime_(deadline) : ''; t.deadlineKind = dl ? why : '';
@@ -126,20 +126,19 @@ function apiAdminStats(token, days) {
 
 // ── Xử lý ngay trên web ──
 
-var ADMIN_CHOICE_STATUS_ = { COMPLETE: 'COMPLETED', ABSENT_STUDENT: 'STUDENT_ABSENT', TECH: 'TECH_ISSUE', ABSENT_TUTOR: 'TUTOR_ABSENT' };
+var ADMIN_CHOICE_STATUS_ = { COMPLETE: 'COMPLETED', ABSENT_STUDENT: 'STUDENT_ABSENT', ABSENT_TUTOR: 'TUTOR_ABSENT' };
 /** Hàm thuần: lựa chọn làm được với một buổi lúc now (đúng những lựa chọn mà dropdown admin_action chạy thành công). */
 function adminBookingChoices_(b, now) {
   if (!(b.date instanceof Date)) return [];
   var s = String(b.status), started = !(now < slotStart_(b.date, b.slot)), out = [];
-  var results = ['COMPLETE', 'ABSENT_STUDENT', 'TECH', 'ABSENT_TUTOR'];
-  // 8.2.0: đang tranh chấp thì mọi kết quả (kể cả kết quả đang có) hoặc giữ nguyên đều đóng tranh chấp.
-  if (b.dispute === DISPUTE.OPEN) return results.concat('MARK_DONE');
+  var results = Object.keys(ADMIN_CHOICE_STATUS_);
+  // 8.2.0: đang xem xét thì kết quả nào (kể cả kết quả đang có) cũng đóng xem xét.
+  if (b.dispute === DISPUTE.OPEN) return results;
   if (s === BOOKING_STATUS.CONFIRMED) out = started ? results : ['REASSIGN'];
   else if (s === BOOKING_STATUS.PENDING_REASSIGN) out = started ? ['ABSENT_TUTOR'] : ['REASSIGN'];
-  else if (s === BOOKING_STATUS.NOT_COMPLETED) out = results.concat(adminHandled_(b) ? [] : ['MARK_DONE']);
-  else if (s === BOOKING_STATUS.TECH_ISSUE) out = ['FAULT_TUTOR', 'FAULT_STUDENT', 'FAULT_OBJECTIVE'].concat(started ? ['COMPLETE', 'ABSENT_STUDENT', 'ABSENT_TUTOR'] : [], b.tech_decided_at && !adminHandled_(b) ? ['MARK_DONE'] : []);
-  // 8.1.14: buổi đã có kết quả vẫn duyệt lại được: mọi kết quả khác kết quả đang có.
-  else if (RESULT_OVERWRITE_.indexOf(s) !== -1) out = (started ? results.filter(function (k) { return ADMIN_CHOICE_STATUS_[k] !== s; }) : []).concat(s === BOOKING_STATUS.STUDENT_ABSENT && !adminHandled_(b) ? ['MARK_DONE'] : []);
+  else if (s === BOOKING_STATUS.NOT_COMPLETED) out = results;
+  // 8.1.14: buổi đã có kết quả vẫn duyệt lại được. 8.2.2 (E5): buổi Vắng học viên chưa ai xem thì có thêm chính kết quả đó (giữ nguyên).
+  else if (RESULT_OVERWRITE_.indexOf(s) !== -1 && started) out = results.filter(function (k) { return ADMIN_CHOICE_STATUS_[k] !== s || (s === BOOKING_STATUS.STUDENT_ABSENT && !adminHandled_(b)); });
   return out;
 }
 
@@ -150,16 +149,15 @@ function adminNeedsAction_(b, now) {
   if (s === BOOKING_STATUS.CONFIRMED) return slotStart_(b.date, b.slot) <= now;
   if (s === BOOKING_STATUS.PENDING_REASSIGN || b.dispute === DISPUTE.OPEN) return true;
   if (s === BOOKING_STATUS.NOT_COMPLETED) return !adminHandled_(b);
-  return s === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at;
+  return techTaskOpen_(b, now);
 }
 
 /** Mã lựa chọn trên web → đúng chữ của dropdown trong Sheets. */
 function adminSheetValue_(kind, choice) {
   var keyOf = function (map, v) { return Object.keys(map).filter(function (k) { return map[k] === v; })[0] || ''; };
   if (kind === 'cancel') return { AUTO: TUTOR_CANCEL_DECISION.AUTO, ASSIGN: TUTOR_CANCEL_DECISION.ASSIGN, CANCEL: TUTOR_CANCEL_DECISION.CANCEL, REJECT: TUTOR_CANCEL_DECISION.REJECT }[choice] || '';
-  return { COMPLETE: keyOf(ADMIN_RESULT_ACTIONS_, 'COMPLETED'), ABSENT_STUDENT: keyOf(ADMIN_RESULT_ACTIONS_, 'STUDENT_ABSENT'), TECH: keyOf(ADMIN_RESULT_ACTIONS_, 'TECH_ISSUE'),
-    ABSENT_TUTOR: BOOKING_ADMIN_ACTIONS[2], REASSIGN: BOOKING_ADMIN_ACTIONS[1], MARK_DONE: ADMIN_MARK_DONE_ACTION_,
-    FAULT_TUTOR: keyOf(TECH_FAULT_ACTIONS_, 'TUTOR'), FAULT_STUDENT: keyOf(TECH_FAULT_ACTIONS_, 'STUDENT'), FAULT_OBJECTIVE: keyOf(TECH_FAULT_ACTIONS_, 'OBJECTIVE') }[choice] || '';
+  if (ADMIN_CHOICE_STATUS_[choice]) return keyOf(ADMIN_RESULT_ACTIONS_, ADMIN_CHOICE_STATUS_[choice]);
+  return choice === 'REASSIGN' ? BOOKING_ADMIN_ACTIONS[1] : '';
 }
 
 function adminMs_(v) { if (!v) return ''; var t = new Date(v).getTime(); return isNaN(t) ? String(v) : String(t); }
@@ -244,7 +242,7 @@ function resultChangeText_(b, target) {
     say(o.wasDeducts, o.deducts, 'học viên BỊ trừ lượt', 'học viên được trả lại lượt', 'học viên vẫn bị trừ lượt', 'học viên vẫn không bị trừ lượt'),
     say(o.wasComp, o.comp, 'được bù', lost, 'vẫn được bù', 'không bù')]
     .concat(resultDatesText_(f))
-    .concat(o.over ? ['gói VƯỢT ' + o.over + ' buổi so với số lượt'] : [], target === 'TECH_ISSUE' ? ['sau đó chọn lỗi (tutor, học viên, khách quan)'] : []).join(', ');
+    .concat(o.over ? ['gói VƯỢT ' + o.over + ' buổi so với số lượt'] : []).join(', ');
 }
 
 function adminBookingInfo_(b) {
@@ -252,21 +250,18 @@ function adminBookingInfo_(b) {
   var keys = adminBookingChoices_(b, now), tutors = keys.indexOf('REASSIGN') !== -1 ? adminFreeTutors_(b, byId) : [];
   var S = BOOKING_STATUS;
   var choices = keys.map(function (key) {
-    var c = { key: key }, fault = key.indexOf('FAULT_') === 0 ? key.substring(6) : '';
-    var patch = ADMIN_CHOICE_STATUS_[key] ? adminResultPatch_(ADMIN_CHOICE_STATUS_[key])
-      : fault ? { tech_fault: fault, tech_decided_at: now, payroll_override: fault !== TECH_FAULT.TUTOR } : null;
+    var c = { key: key };
+    // E5: chính kết quả đang có = giữ nguyên, không đổi gì ngoài việc đóng xem xét.
+    var keeps = ADMIN_CHOICE_STATUS_[key] === String(b.status) || (key === 'COMPLETE' && b.dispute === DISPUTE.OPEN && isAutoDone_(b));
+    var patch = keeps ? (b.dispute === DISPUTE.OPEN ? { dispute: DISPUTE.CLOSED } : null) : ADMIN_CHOICE_STATUS_[key] ? adminResultPatch_(ADMIN_CHOICE_STATUS_[key]) : null;
     if (patch) { c.out = adminOutcome_(b, patch, rate, pays); c.out.facts = adminResultFacts_(b, patch); }
-    if (b.dispute === DISPUTE.OPEN) {
-      c.closesDispute = true;
-      // Giữ nguyên: trạng thái không đổi, lương hết tạm giữ.
-      if (key === 'MARK_DONE') c.out = adminOutcome_(b, { dispute: DISPUTE.CLOSED }, rate, pays);
-    }
+    if (b.dispute === DISPUTE.OPEN) c.closesDispute = true;
+    if (keeps) { c.current = true; if (!c.closesDispute) c.mail = 'none'; }
     if (key === 'REASSIGN') {
       c.mail = tutors.length ? 'reassign' : 'cancel_lesson';
       if (!tutors.length) c.out = adminOutcome_(b, { status: S.CANCELLED_TUTOR }, rate, pays);
     }
-    if (fault) c.current = !!b.tech_decided_at && techFault_(b) === fault;
-    if (ADMIN_CHOICE_STATUS_[key]) c.overwrite = RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1;
+    if (ADMIN_CHOICE_STATUS_[key] && !keeps) c.overwrite = RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1;
     return c;
   });
   var v = adminBookingView_(b, byId, rowLinker_());
@@ -297,7 +292,10 @@ function adminCancelInfo_(a) {
 function apiAdminActionInfo(token, kind, id) {
   return apiWrap_('apiAdminActionInfo', function () {
     requireRole_(token, 'ADMIN');
-    var cancel = kind === 'cancel', row = table_(cancel ? 'AVAILABILITY' : 'BOOKINGS').byId(String(id || ''));
+    var cancel = kind === 'cancel', tab = cancel ? 'AVAILABILITY' : 'BOOKINGS';
+    // 8.2.2 (E4): mã đang trùng thì tách rồi bảo tải lại: hộp thoại không được hiện nhầm buổi.
+    if (withLock_(function () { return ownRowId_(tab, String(id || ''), function () { return false; }) === null; })) return adminFail_('STALE', 'ad.r.STALE');
+    var row = table_(tab).byId(String(id || ''));
     if (!row) return adminFail_(REASONS.NOT_FOUND, 'ad.r.NOT_FOUND');
     if (cancel && (row.status !== AVAIL_STATUS.CANCEL_PENDING || !(row.date instanceof Date))) return adminFail_('STALE', 'ad.r.STALE');
     var info = cancel ? adminCancelInfo_(row) : adminBookingInfo_(row);
@@ -315,7 +313,10 @@ function adminWebAct_(user, kind, id, choice, tutorId, state, note) {
   var value = adminSheetValue_(cancel ? 'cancel' : 'booking', String(choice || ''));
   if (!value) return adminFail_(REASONS.INVALID_INPUT, 'ad.r.INVALID_INPUT');
   return withLock_(function () {
-    var t = table_(tab), row = t.byId(String(id || ''));
+    var stateOf = cancel ? adminCancelState_ : adminBookingState_;
+    var key = ownRowId_(tab, String(id || ''), function (x) { return stateOf(x) === String(state || ''); });
+    if (key === null) return adminFail_('STALE', 'ad.r.STALE');
+    var t = table_(tab), row = t.byId(key);
     if (!row) return adminFail_(REASONS.NOT_FOUND, 'ad.r.NOT_FOUND');
     if ((cancel ? adminCancelState_(row) : adminBookingState_(row)) !== String(state || '')) return adminFail_('STALE', 'ad.r.STALE');
     // Lựa chọn không nằm trong danh sách hiện tại (trang cũ, gọi tay): không ghi gì.

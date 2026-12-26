@@ -72,7 +72,7 @@ function submitRegistration_(form) {
     logActivity_(email, 'REG_CREATED', 'REGISTRATION', regId, { package: def.code, kind: reg.kind });
     notify_('NEW_REGISTRATION', { actor: email, entity: 'REGISTRATION', entity_id: regId, link: rowLink_('REGISTRATIONS', reg._row),
       message: (reg.kind === 'RENEW' ? 'Gia hạn' : 'Đăng ký mới') + ': ' + reg.name + ' · ' + def.name + ' · ' + code,
-      message_en: (reg.kind === 'RENEW' ? 'Renewal' : 'New registration') + ': ' + reg.name + ' · ' + (def.name_en || def.name) + ' · ' + code }, function () { return mailAdminNewRegistration_(reg, def); });
+      message_en: (reg.kind === 'RENEW' ? 'Renewal' : 'New sign-up') + ': ' + reg.name + ' · ' + (def.name_en || def.name) + ' · ' + code }, function () { return mailAdminNewRegistration_(reg, def); });
     mailRegistrationReceived_(reg, def);
     return { ok: true, reasons: [], regId: regId, transferCode: code };
   });
@@ -147,7 +147,7 @@ function rejectRegistration_(regId, actor, note) {
     logActivity_(actor, 'REG_REJECTED', 'REGISTRATION', regId, note || '');
     note_('REG_REJECTED', actor, function () {
       var who = actorName_(actor), tail = regId + ': ' + reg.name + ', ' + reg.package_code + (note ? ' · ' + note : '');
-      return { entity: 'REGISTRATION', entity_id: regId, link: rowLink_('REGISTRATIONS', reg._row), message: who + ' từ chối ' + tail, message_en: who + ' rejected ' + tail };
+      return { entity: 'REGISTRATION', entity_id: regId, link: rowLink_('REGISTRATIONS', reg._row), message: who + ' từ chối ' + tail, message_en: who + ' declined ' + tail };
     });
     mailRegistrationRejected_(reg, note);
     return { ok: true };

@@ -162,7 +162,7 @@ function bookSessionsFor_(studentId, requests, actor, opts) {
     notify_('BOOKED', { actor: actor, student_id: studentId, tutor_id: accepted.map(function (r) { return r._booking.tutor_id; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(','),
       entity: 'BOOKING', entity_id: accepted.map(function (r) { return r.bookingId; }).join(','),
       message: (override ? 'Admin ' + actor + ' đặt thay ' + student.name + ' ' : student.name + ' đặt ') + accepted.length + ' buổi: ' + accepted.map(function (r) { return fmtDayVi_(parseDateKey_(r.date)) + ' ' + r.slot + ' (' + r.tutorName + ')'; }).join(', '),
-      message_en: (override ? 'Admin ' + actor + ' booked for ' + student.name + ' ' : student.name + ' booked ') + accepted.length + ' lesson(s): ' + accepted.map(function (r) { return fmtDayEn_(parseDateKey_(r.date)) + ' ' + r.slot + ' (' + r.tutorName + ')'; }).join(', ') });
+      message_en: (override ? 'Admin ' + actor + ' made a booking for ' + student.name : student.name + ' made a booking') + ' (' + accepted.length + '): ' + accepted.map(function (r) { return fmtDayEn_(parseDateKey_(r.date)) + ' ' + r.slot + ' (' + r.tutorName + ')'; }).join(', ') });
     // Calendar: buổi gấp tạo ngay sau khi nhả khoá; buổi khác chờ hàng đợi (CalendarQueue.gs).
     var urgent = calendarOnBooked_(accepted.map(function (r) { return r._booking; }), now);
     afterLock_(function () {
@@ -192,7 +192,9 @@ function validRequestId_(rid) { rid = typeof rid === 'string' ? rid : ''; return
 /** Huỷ của học viên: chỉ booking của chính mình, trước 15:00 hôm trước (câu 12). */
 function cancelBookingFor_(studentId, bookingId, actor) {
   return withLock_(function () {
-    var b = table_('BOOKINGS').byId(bookingId);
+    var id = ownRowId_('BOOKINGS', bookingId, function (x) { return x.student_id === studentId; });
+    if (id === null) return { ok: false, reason: REASONS.DUPLICATE_ID };
+    var b = table_('BOOKINGS').byId(bookingId = id);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
     if (b.student_id !== studentId) {
       logActivity_(actor, 'FORBIDDEN_CANCEL_ATTEMPT', 'BOOKING', bookingId, { by: studentId, owner: b.student_id });

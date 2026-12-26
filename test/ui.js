@@ -13,7 +13,7 @@
 'use strict';
 const assert = require('assert');
 const { JSDOM, VirtualConsole } = require('jsdom');
-const { mk, EMAIL } = require('./scenarios');
+const { mk, EMAIL, oldTechFault } = require('./scenarios');
 
 const results = [];
 const tests = [];
@@ -366,12 +366,12 @@ t('U13', 'Tutor mở slot tuần sau từ trang: ghi AVAILABILITY OPEN, hộp th
   p.click('.chip[data-key="2026-10-19|10:00"]');
   p.click('.chip[data-key="2026-10-19|10:30"]');
   p.click('.chip[data-key="2026-10-19|10:30"]'); // bấm lại thì bỏ
-  assert.ok(/1 change/.test(p.text('#actionbar')));
+  assert.ok(/1 change(?!s)/.test(p.text('#actionbar')));
   p.click('#ab-go'); await p.flush(60);
   p.clean();
   const rows = c.rows('AVAILABILITY').filter(a => a.tutor_id === 'T001' && c.keyOf(a.date) === '2026-10-19');
   assert.deepStrictEqual(rows.map(a => a.slot + ' ' + a.status), ['10:00 OPEN']);
-  assert.ok(/1 slot\(s\) opened/.test(p.text('.sheet')));
+  assert.ok(/1 slot opened/.test(p.text('.sheet')));
 });
 
 t('U14', 'Tutor bấm slot đã có học viên: hỏi xác nhận, gửi yêu cầu huỷ chờ admin duyệt', async () => {
@@ -387,18 +387,18 @@ t('U14', 'Tutor bấm slot đã có học viên: hỏi xác nhận, gửi yêu c
   const chip = p.$('.chip[data-key="2026-10-14|20:00"]');
   assert.ok(chip.classList.contains('booked'));
   p.click(chip);
-  assert.ok(/Request to cancel/.test(p.text('.sheet')));
+  assert.ok(/Ask to cancel/.test(p.text('.sheet')));
   p.sheetBtn('Keep slot'); await p.flush();
   assert.ok(p.$('#actionbar').hidden, 'giữ slot thì không có thay đổi');
   p.click(chip);
-  p.sheetBtn('Request cancellation'); await p.flush();
-  assert.ok(/1 change/.test(p.text('#actionbar')));
+  p.sheetBtn('Send request'); await p.flush();
+  assert.ok(/1 change(?!s)/.test(p.text('#actionbar')));
   p.click('#ab-go'); await p.flush(60);
   p.clean();
   const av = c.rows('AVAILABILITY').find(a => a.tutor_id === 'T001' && c.keyOf(a.date) === '2026-10-14' && a.slot === '20:00');
   assert.strictEqual(av.status, 'CANCEL_PENDING');
   assert.strictEqual(c.rows('BOOKINGS')[0].status, 'CONFIRMED', 'buổi học giữ nguyên tới khi admin duyệt');
-  assert.ok(/sent to admin/.test(p.text('.sheet')));
+  assert.ok(/waiting for our approval/.test(p.text('.sheet')));
 });
 
 t('U15', 'Tutor xác nhận kết quả (8.2.0): chọn chưa ghi gì; lỗi học viên phải qua hộp bằng chứng (Quay lại thì không ghi); chọn 2 buổi thì xem lại cả lô rồi mới gửi; xong là dải đỏ mất ngay, không tải lại trang', async () => {
@@ -412,7 +412,7 @@ t('U15', 'Tutor xác nhận kết quả (8.2.0): chọn chưa ghi gì; lỗi h�
   const status = (id) => c.rows('BOOKINGS').find(x => x.booking_id === id).status;
   const res = (id, code) => '[data-res="' + code + '"][data-id="' + id + '"]';
   assert.ok(/Confirm\s*2/.test(p.text('.tabbar')), p.text('.tabbar'));   // điện thoại: nhãn tab ngắn
-  assert.ok(p.$('.ticker') && /Lessons waiting for your confirmation: 2/.test(p.text('.ticker')), 'dải đỏ ở đầu trang');
+  assert.ok(p.$('.ticker') && /2 lessons to confirm/.test(p.text('.ticker')), 'dải đỏ ở đầu trang');
   p.click('.tab[data-tab="account"]'); await p.flush(40);
   assert.ok(p.$('.ticker'), 'dải đỏ ở mọi tab');
   p.click('.tab[data-tab="confirm"]'); await p.flush();
@@ -424,15 +424,15 @@ t('U15', 'Tutor xác nhận kết quả (8.2.0): chọn chưa ghi gì; lỗi h�
   assert.strictEqual(p.$(res(a.bookingId, 'STUDENT_FAULT')).getAttribute('aria-checked'), 'true');
   assert.ok(p.$('#actionbar').hidden, 'một buổi: chỉ nút Xác nhận ở thẻ');
   p.click('[data-send="' + a.bookingId + '"]'); await p.flush();
-  assert.ok(p.$('.sheet .evidence.bad') && /evidence/i.test(p.text('.sheet')), 'thêm bước bằng chứng');
+  assert.ok(p.$('.sheet .evidence.bad') && /clear proof/i.test(p.text('.sheet')), 'thêm bước bằng chứng');
   p.sheetBtn('Back'); await p.flush(60);
   assert.strictEqual(status(a.bookingId), 'CONFIRMED', 'Quay lại: không ghi');
   assert.strictEqual(p.calls.filter(x => x.name === 'apiTutorSubmitResults').length, 0);
   // Hai buổi đã chọn: thanh dưới, xem lại cả lô
   p.click(res(a.bookingId, 'COMPLETED')); p.click(res(b.bookingId, 'TUTOR_FAULT')); await p.flush();
-  assert.ok(!p.$('#actionbar').hidden && /Confirm 2 lesson/.test(p.text('#actionbar')), p.text('#actionbar'));
+  assert.ok(!p.$('#actionbar').hidden && /Confirm 2 results/.test(p.text('#actionbar')), p.text('#actionbar'));
   p.click('#ab-go'); await p.flush();
-  assert.ok(/Check before confirming/.test(p.text('.sheet')) && /Học viên 3/.test(p.text('.sheet')) && /Completed/.test(p.text('.sheet')), 'bước xem lại');
+  assert.ok(/Check before you confirm/.test(p.text('.sheet')) && /Học viên 3/.test(p.text('.sheet')) && /Completed/.test(p.text('.sheet')), 'bước xem lại');
   p.sheetBtn('Back'); await p.flush(60);
   assert.strictEqual(status(a.bookingId), 'CONFIRMED', 'Quay lại: không ghi');
   p.click('#ab-go'); await p.flush();
@@ -520,7 +520,7 @@ t('U20', 'Admin sửa chữ trong tab CONTENT, bấm cập nhật, tải lại t
   t.click('.tab[data-tab="avail"]'); await t.flush(60); t.clean();
   assert.ok(/My slots/.test(t.text('.tab[data-tab="avail"]')));
   assert.ok(/Free\s*Taken\s*Waiting\s*Locked\s*Closed/.test(t.text('#tab-body')), t.text('#tab-body').slice(0, 300));
-  assert.strictEqual(t.win.T.t('a.network_error'), 'Cannot connect. Check your network and try again.', 'chữ chung trên cổng tutor là tiếng Anh');
+  assert.strictEqual(t.win.T.t('a.network_error'), 'Can\'t connect. Check your internet and try again.', 'chữ chung trên cổng tutor là tiếng Anh');
   assert.strictEqual(s.win.T.t('a.network_error'), 'Không kết nối được. Kiểm tra mạng rồi thử lại.');
 });
 
@@ -628,7 +628,7 @@ t('U24', 'Trang đăng nhập Google: chữ ký hợp lệ vào cổng admin; ch
   // Soát 5I B14: đăng nhập Google mà tài khoản chưa chọn ngôn ngữ cũng được hỏi
   assert.ok(p.$('[data-lang-pick]'), 'hỏi ngôn ngữ sau khi đăng nhập Google');
   p.sheetBtn('English'); await p.flush(80);
-  assert.ok(p.$('.kpis') && /Urgent unread/.test(p.text('.kpis')), 'vào giao diện admin tiếng Anh: ' + p.text().slice(0, 200));
+  assert.ok(p.$('.kpis') && /Urgent, unread/.test(p.text('.kpis')), 'vào giao diện admin tiếng Anh: ' + p.text().slice(0, 200));
   assert.strictEqual(c.row('USERS', 'A01').lang, 'en');
   assert.strictEqual(p.session().role, 'ADMIN');
   const q = open(c, { page: 'gauth', ge: 'admin.karn@gmail.com', gts: ts, gs: 'x'.repeat(43) });
@@ -789,15 +789,15 @@ t('U31', '16/10: tab Tài khoản học viên không còn mục thiết bị; 5G
   p = open(c, { page: 'home' }, {});
   await p.flush(80);
   assert.ok(!p.$('#reg-msg').hidden && /bảo trì/.test(p.text('#reg-msg')) && p.$('#reg-submit').disabled, 'form đăng ký báo bảo trì và khoá nút Gửi');
-  assert.ok(/Đang bảo trì/.test(p.text('#tp-maint')) && !/Under maintenance/.test(p.text('#tp-maint')), 'trang chủ: thanh báo theo ngôn ngữ đang chọn');
+  assert.ok(/Đang bảo trì/.test(p.text('#tp-maint')) && !/We're/.test(p.text('#tp-maint')), 'trang chủ: thanh báo theo ngôn ngữ đang chọn');
   p.click('[data-langsw]'); await p.flush(20);
-  assert.ok(/Under maintenance/.test(p.text('#tp-maint')), 'bấm EN: thanh báo đổi sang tiếng Anh');
+  assert.ok(/We're (doing some|down for) maintenance/.test(p.text('#tp-maint')), 'bấm EN: thanh báo đổi sang tiếng Anh');
   p.click('[data-langsw]'); await p.flush(20);
   p.clean();
   const { session: ts } = await uiLogin(c, 'T001');
   p = open(c, { page: 'tutor' }, { session: ts });
   await p.flush(80);
-  assert.ok(p.$('#maint-screen') && /Under maintenance/.test(p.text('#maint-screen')), 'tutor tiếng Anh: ' + p.text('#app'));
+  assert.ok(p.$('#maint-screen') && /Down for maintenance/.test(p.text('#maint-screen')), 'tutor tiếng Anh: ' + p.text('#app'));
   p.clean();
   c.api.setMaintMode_('OFF', 'test');
   p = open(c, { page: 'student' }, { session });
@@ -827,13 +827,13 @@ t('U32', 'Trang chủ: bấm EN đổi mọi chữ sang tiếng Anh, giữ chữ
   assert.strictEqual(p.win.document.documentElement.lang, 'en');
   assert.strictEqual(p.$('#f-name').value, 'Lan Anh', 'giữ chữ đã nhập');
   assert.strictEqual(p.$('#f-level').selectedIndex, 1);
-  assert.deepStrictEqual(p.$$('#f-level option').map(o => o.textContent), ['Beginner', 'Elementary', 'Intermediate', 'Advanced']);
+  assert.deepStrictEqual(p.$$('#f-level option').map(o => o.textContent), ['Beginner', 'Elementary', 'Intermediate', 'Upper intermediate']);
   assert.ok(/Selected: ck\.pdf/.test(p.text('#f-file-box')), 'giữ ảnh đã chọn');
-  assert.ok(/Send registration/.test(p.text('#reg-submit')) && /Need help/.test(p.text('main')));
+  assert.ok(/Sign up/.test(p.text('#reg-submit')) && /Need help/.test(p.text('main')));
   assert.strictEqual(p.win.localStorage.getItem('thaiput_lang'), 'en');
   p.click('#f-consent');
   p.submit('#reg'); await p.flush(80);
-  assert.ok(/Registration received/.test(p.text('.sheet')), p.text('.sheet') + p.text('#reg-msg'));
+  assert.ok(/Thanks for signing up/.test(p.text('.sheet')), p.text('.sheet') + p.text('#reg-msg'));
   const reg = c.rows('REGISTRATIONS').find(r => r.email === 'lananh@test.vn');
   assert.strictEqual(reg.level_self, 'Sơ cấp', 'Sheets lưu bản tiếng Việt');
   p.clean();
@@ -876,15 +876,15 @@ t('U33', 'Lần đầu đăng nhập bằng link: hỏi chọn ngôn ngữ; ch�
   assert.ok(again.classList.contains('on') && /1 buổi đã chọn/.test(q.text('#actionbar')), 'giữ giờ đã chọn: ' + q.text('#actionbar'));
   q.click('[data-langsw]'); await q.flush(20);
   q.click('#ab-go'); await q.flush(80);
-  assert.ok(/1 lesson\(s\) booked/.test(q.text('.sheet')), q.text('.sheet'));
-  q.sheetBtn('See my lessons'); await q.flush(80);
+  assert.ok(/1 lesson booked/.test(q.text('.sheet')), q.text('.sheet'));
+  q.sheetBtn('View my lessons'); await q.flush(80);
   assert.ok(/Upcoming/.test(q.text('#tab-body')) && /BK\d+/.test(q.text('#tab-body .next')), q.text('#tab-body'));
   // Câu báo lỗi của máy chủ hiện theo ngôn ngữ đang chọn
   c.api.setMaintMode_('READONLY', 'test');
   q.click('.tab[data-tab="book"]'); await q.flush(80);
   q.click(q.$$('.chip').find(x => !x.disabled)); await q.flush();
   q.click('#ab-go'); await q.flush(80);
-  assert.ok(/under maintenance/.test(q.text('#tp-toast')), q.text('#tp-toast'));
+  assert.ok(/doing some maintenance/.test(q.text('#tp-toast')), q.text('#tp-toast'));
   c.api.setMaintMode_('OFF', 'test');
   q.clean();
   const q2 = await linkOpen(c, 'S005');
@@ -918,7 +918,7 @@ t('U34', 'Tutor đổi ngôn ngữ giữa chừng: giờ rảnh chưa lưu và t
   const free = p.$$('.chip[data-key]').find(x => !x.disabled && !x.classList.contains('on') && !x.classList.contains('booked'));
   const key = free.getAttribute('data-key');
   p.click(free); await p.flush();
-  assert.ok(/1 change/.test(p.text('#actionbar')));
+  assert.ok(/1 change(?!s)/.test(p.text('#actionbar')));
   p.click('[data-langsw]'); await p.flush(60);
   assert.ok(/Giờ rảnh/.test(p.text('.tab[data-tab="avail"]')) && /Rảnh/.test(p.text('.legend')), p.text('#tab-body').slice(0, 200));
   assert.ok(!p.$('#actionbar').hidden && /1 thay đổi/.test(p.text('#actionbar')), 'giữ thay đổi chưa lưu: ' + p.text('#actionbar'));
@@ -1014,7 +1014,7 @@ t('U36', 'Soát 5H giao diện: bấm VI | EN khi đang gửi thì không vẽ l
   const homeCalls = () => m.calls.filter(x => x.name !== 'apiSetLanguage').length, nCalls = homeCalls();
   assert.ok(m.$('#maint-screen') && /Đang bảo trì/.test(m.text('#maint-screen')));
   m.click('[data-langsw]'); await m.flush(20);
-  assert.ok(m.$('#maint-screen') && /Under maintenance/.test(m.text('#maint-screen')) && !m.$('.pass'), m.text('#app').slice(0, 200));
+  assert.ok(m.$('#maint-screen') && /Down for maintenance/.test(m.text('#maint-screen')) && !m.$('.pass'), m.text('#app').slice(0, 200));
   assert.strictEqual(homeCalls(), nCalls, 'đổi ngôn ngữ trên trang bảo trì không gọi máy chủ, không hiện lại cổng cũ');
   m.clean();
   c.api.setMaintMode_('OFF', 'test');
@@ -1174,7 +1174,7 @@ t('U39', 'Trang quản trị song ngữ (5I): bấm EN đổi ô số liệu, ta
   await p.flush(80);
   assert.strictEqual(c.row('USERS', 'A01').lang, 'en', 'lưu USERS.lang');
   p.click('.tab[data-tab="overview"]'); await p.flush(60);
-  assert.ok(/Urgent unread/.test(p.text('.kpis')) && /Lessons today/.test(p.text('.kpis')), p.text('.kpis'));
+  assert.ok(/Urgent, unread/.test(p.text('.kpis')) && /Lessons today/.test(p.text('.kpis')), p.text('.kpis'));
   // Trang học viên: tên gói tiếng Anh, nhãn trạng thái tiếng Anh; đổi ngôn ngữ giữ trang
   p.click('.tab[data-tab="students"]'); await p.flush(60);
   assert.ok(/1 month pass/.test(p.text('#people')) && /Active/.test(p.text('#people')), p.text('#people'));
@@ -1184,24 +1184,24 @@ t('U39', 'Trang quản trị song ngữ (5I): bấm EN đổi ô số liệu, ta
   assert.ok(/Gói học/.test(p.text('#tab-body')) && /Gói 1 tháng/.test(p.text('#tab-body')), 'đổi về tiếng Việt vẫn ở trang học viên');
   assert.strictEqual(p.calls.filter(x => x.name === 'apiAdminPerson').length, kp, 'không tải lại trang học viên');
   p.click('[data-langsw]'); await p.flush(40);
-  assert.ok(/Packages/.test(p.text('#tab-body')) && /Cancelled by student|Confirmed|Waiting for tutor/.test(p.text('#tab-body')), p.text('#tab-body').slice(0, 300));
+  assert.ok(/Packages/.test(p.text('#tab-body')) && /Cancelled by student|Confirmed|Awaiting tutor/.test(p.text('#tab-body')), p.text('#tab-body').slice(0, 300));
   // Đặt thay: chọn giờ rồi đổi ngôn ngữ, giờ đã chọn còn nguyên
   p.click('#book-for'); await p.flush(80);
   const chip = p.$('.chip[data-date]:not([disabled])'), dk = chip.getAttribute('data-date'), sl = chip.getAttribute('data-slot');
   p.click(chip); await p.flush();
-  assert.ok(/Book 1 lesson\(s\)/.test(p.text('#do-book')), p.text('#do-book'));
+  assert.ok(/Book 1 lesson(?!s)/.test(p.text('#do-book')), p.text('#do-book'));
   p.click('[data-langsw]'); await p.flush(40);
   assert.ok(p.$('.chip[data-date="' + dk + '"][data-slot="' + sl + '"]').classList.contains('on') && /Đặt 1 buổi/.test(p.text('#do-book')), 'giữ giờ đã chọn: ' + p.text('#pick'));
   p.click('[data-langsw]'); await p.flush(40);
   // Hộp thoại huỷ, câu báo máy chủ tiếng Anh
   p.click('#back'); await p.flush(60);
   const cancelBtn = p.$('#tab-body [data-cancel]');
-  if (cancelBtn) { p.click(cancelBtn); await p.flush(); assert.ok(/Cancel lesson/.test(p.text('.sheet')) && p.$('#c-reason').value === 'Cancelled by admin'); p.sheetBtn('Keep it'); await p.flush(); }
+  if (cancelBtn) { p.click(cancelBtn); await p.flush(); assert.ok(/Cancel lesson/.test(p.text('.sheet')) && p.$('#c-reason').value === 'Cancelled by admin'); p.sheetBtn('Keep lesson'); await p.flush(); }
   p.clean();
   // Mở lại: tiếng Anh (USERS.lang en), không hỏi lại
   const p3 = open(c, { page: 'admin' }, { session: Object.assign({}, session, { lang: 'en' }) });
   await p3.flush(80);
-  assert.ok(/Urgent unread/.test(p3.text('.kpis')));
+  assert.ok(/Urgent, unread/.test(p3.text('.kpis')));
   p3.clean();
 });
 
@@ -1298,7 +1298,7 @@ t('U45', 'Bù buổi (5M): thẻ gói học viên hiện "bắt đầu tính t�
   assert.ok(/Đã cộng 3 ngày bù\. Hạn mới: 23\/10\/2026/.test(txt) && !/hoàn chỉnh đầu tiên/.test(txt), txt);
   const calls = c.env.state.runCalls ? c.env.state.runCalls.length : 0;
   p.click('[data-langsw]'); await p.flush(40);
-  assert.ok(/3 make up days added\. New end date: 23\/10\/2026/.test(p.text('.pass')), p.text('.pass'));
+  assert.ok(/3 extra days added\. Your package now ends on 23\/10\/2026/.test(p.text('.pass')), p.text('.pass'));
   if (c.env.state.runCalls) assert.ok(c.env.state.runCalls.length - calls <= 1, 'đổi ngôn ngữ: tối đa 1 lượt lưu ngôn ngữ');
   p.clean();
 });
@@ -1311,7 +1311,7 @@ t('U46', '5J (câu 29): trang tutor tô đỏ buổi quá hạn chọn kết qu�
   api.setSimNow_('2026-10-15 20:05'); api.hourlyJob();
   const { session } = await uiLogin(c, 'T001');
   const p = open(c, { page: 'tutor' }, { session }); await p.flush(80);
-  assert.ok(/Buổi gấp nhất còn|most urgent one has/.test(p.text('#banner')) && !/buổi quá hạn|overdue/i.test(p.text('#banner')), p.text('#banner'));
+  assert.ok(/Buổi gấp nhất còn|next deadline is in/.test(p.text('#banner')) && !/buổi quá hạn|overdue/i.test(p.text('#banner')), p.text('#banner'));
   p.click('#banner [data-go="confirm"]'); await p.flush(40);
   const box = p.text('.alert.due-note');   // mới quá mốc nhắc, còn hơn 24 giờ: chưa gọi là quá hạn, chưa đỏ
   assert.ok(/(Còn .* để chọn kết quả|You have .* left)/.test(box) && !/Quá hạn chọn|overdue/i.test(box) && !p.$('.alert.due-note.bad') && !p.$('.pending.is-urgent'), box);
@@ -1413,7 +1413,7 @@ t('U44', 'Soát 5I vòng 2 giao diện (hồi quy): bấm tab lấy thông báo,
   await p.flush(120);
   assert.strictEqual(p.$('#retry').textContent.trim(), 'Thử lại', 'nút Thử lại không hiện mã');
   p.click('[data-langsw]'); await p.flush(40);
-  assert.ok(p.$('#retry').textContent.trim() === 'Try again' && /Cannot connect/.test(p.text('main')), p.text('main'));
+  assert.ok(p.$('#retry').textContent.trim() === 'Try again' && /Can't connect/.test(p.text('main')), p.text('main'));
   p.click('[data-langsw]'); await p.flush(40);
   p.clean();
   p = open(c, { page: 'admin' }, { session });
@@ -1466,7 +1466,7 @@ t('U44', 'Soát 5I vòng 2 giao diện (hồi quy): bấm tab lấy thông báo,
   p.click('[data-kpi="lessons:today"]'); await p.flush(60);
   p.click('#tab-body [data-cancel]'); await p.flush();
   assert.strictEqual(p.$('#c-reason').value, 'Cancelled by admin');
-  p.sheetBtn('Cancel this lesson'); await p.flush(120);
+  p.sheetBtn('Cancel lesson'); await p.flush(120);
   const cc = p.calls.filter(x => x.name === 'apiAdminCancel').pop();
   assert.strictEqual(cc.args[2], '', 'lý do mặc định gửi rỗng: ' + JSON.stringify(cc.args));
   p.click('[data-langsw]'); await p.flush(40);
@@ -1478,7 +1478,7 @@ t('U44', 'Soát 5I vòng 2 giao diện (hồi quy): bấm tab lấy thông báo,
   p.click('[data-person="S003"]'); await p.flush(60);
   const bf = p.$$('#tab-body button').find(x => /Đặt thay/.test(x.textContent)); assert.ok(bf, 'có nút Đặt thay');
   p.click(bf); p.click('[data-langsw]'); await p.flush(120);
-  assert.ok(p.$('#tab-body .alert.bad') && /Cannot connect/.test(p.text('#tab-body')), 'lỗi đặt thay hiện trong khung mới: ' + p.text('#tab-body').slice(0, 160));
+  assert.ok(p.$('#tab-body .alert.bad') && /Can't connect/.test(p.text('#tab-body')), 'lỗi đặt thay hiện trong khung mới: ' + p.text('#tab-body').slice(0, 160));
   p.click('[data-langsw]'); await p.flush(40);
   p.clean();
 });
@@ -1643,7 +1643,7 @@ t('U51', 'T2: khung chuyển khoản. Không QR: một cột, không ô trống,
   assert.strictEqual(p.calls.filter(x => x.name === 'apiBankQr').length, 1, 'đổi ngôn ngữ không gọi lại ảnh');
   assert.ok(p.$('.bank-qr img'), 'ảnh vẫn còn sau khi đổi ngôn ngữ');
   assert.strictEqual(p.text('.bank-note'), 'Transfer reference: Please enter only your phone number.');
-  assert.strictEqual(p.$('.bank-qr img').getAttribute('alt'), 'Bank transfer QR code');
+  assert.strictEqual(p.$('.bank-qr img').getAttribute('alt'), 'QR code for bank transfer');
   p.clean();
 
   // File hỏng (quá lớn): server trả ảnh rỗng, trang gỡ khung, panel về một cột
@@ -1849,11 +1849,11 @@ t('U61', 'Soát X2: phản hồi apiBankQr tới CHẬM (sau khi đổi ngôn ng
   // phản hồi CŨ tới muộn
   p.release('apiBankQr'); await p.flush(30); p.clean();
   assert.strictEqual(p.$$('.bank-qr img').length, 1, 'đúng một ảnh'); assert.strictEqual(p.$('.bank-qr img').getAttribute('src'), img2, 'ảnh cũ tới muộn KHÔNG đè ảnh của khung hiện tại');
-  assert.strictEqual(p.$('.bank-qr').getAttribute('data-qr'), m2); assert.strictEqual(p.$('.bank-qr img').getAttribute('alt'), 'Bank transfer QR code', 'chữ thay thế theo ngôn ngữ hiện tại');
+  assert.strictEqual(p.$('.bank-qr').getAttribute('data-qr'), m2); assert.strictEqual(p.$('.bank-qr img').getAttribute('alt'), 'QR code for bank transfer', 'chữ thay thế theo ngôn ngữ hiện tại');
   // (c) chỉ đổi ngôn ngữ (cùng dấu), phản hồi tới muộn: vẽ đúng vào khung hiện tại, một ảnh
   const c2 = mk(); qrSetup(c2); const q = open(c2, { page: 'home' }, { hold: { apiBankQr: 1 } }); await q.flush(40);
   q.click('[data-langsw]'); await q.flush(30); q.release('apiBankQr'); await q.flush(30); q.clean();
-  assert.strictEqual(q.$$('.bank-qr img').length, 1); assert.strictEqual(q.$('.bank-qr img').getAttribute('alt'), 'Bank transfer QR code');
+  assert.strictEqual(q.$$('.bank-qr img').length, 1); assert.strictEqual(q.$('.bank-qr img').getAttribute('alt'), 'QR code for bank transfer');
 });
 
 t('U62', 'Soát X2: giờ rảnh tutor tải trước (hoặc tải cho lần mở tab trước) tới CHẬM, sau khi tutor đã mở lại tab và chọn giờ chưa lưu: không bao giờ ghi đè giờ đang sửa, thanh lưu vẫn đếm đúng và lưu đúng thay đổi', async () => {
@@ -2014,23 +2014,23 @@ t('U71', 'Hồi quy (T1, lỗi nhỏ): apiBankQr trả {ok:false} (lỗi mạng 
     const p = open(c, { page: 'tutor' }, { session, wide });
     await p.flush(60);
     p.click('.tab[data-tab="avail"]'); await p.flush(60);
-    assert.ok(/This week is locked/.test(p.text('#deadline-note')) && /only admin can/.test(p.text('#deadline-note')) && /not paid/.test(p.text('#deadline-note')), p.text('#deadline-note'));
+    assert.ok(/This week is now locked/.test(p.text('#deadline-note')) && /Only we can add slots/.test(p.text('#deadline-note')) && /won't be paid/.test(p.text('#deadline-note')), p.text('#deadline-note'));
     const chip = (k) => p.$('.chip[data-key="' + k + '"]');
     assert.ok(chip('2026-10-14|10:00').disabled, 'ô trống không bấm thêm được');
     assert.ok(!chip('2026-10-14|19:00').disabled && !chip('2026-10-14|20:00').disabled);
     assert.strictEqual(p.$$('[data-copy]').length, 0, 'không có nút chép ngày');
     if (wide) assert.ok(p.$$('.week-grid details.day').every(d => d.open));
     p.click(chip('2026-10-14|19:00'));
-    assert.ok(/This week is locked/.test(p.text('.sheet')) && /you are not paid/.test(p.text('.sheet')), p.text('.sheet'));
+    assert.ok(/This week is locked/.test(p.text('.sheet')) && /you won't be paid/.test(p.text('.sheet')), p.text('.sheet'));
     p.sheetBtn('Keep slot'); await p.flush();
     assert.ok(p.$('#actionbar').hidden, 'giữ giờ: không có gì để gửi');
-    p.click(chip('2026-10-14|19:00')); p.sheetBtn('Request cancellation'); await p.flush();
+    p.click(chip('2026-10-14|19:00')); p.sheetBtn('Send request'); await p.flush();
     assert.ok(chip('2026-10-14|19:00').classList.contains('pending'));
     p.click(chip('2026-10-14|20:00'));
-    assert.ok(/A student is booked/.test(p.text('.sheet')) && /you are not paid/.test(p.text('.sheet')), p.text('.sheet'));
-    p.sheetBtn('Request cancellation'); await p.flush();
+    assert.ok(/A student has booked/.test(p.text('.sheet')) && /you won't be paid/.test(p.text('.sheet')), p.text('.sheet'));
+    p.sheetBtn('Send request'); await p.flush();
     p.click('#ab-go'); await p.flush(60);
-    assert.ok(/2 removal\(s\) sent to admin/.test(p.text('.sheet')), p.text('.sheet'));
+    assert.ok(/2 removals waiting for our approval/.test(p.text('.sheet')), p.text('.sheet'));
     const av = (slot) => c.rows('AVAILABILITY').find(a => a.tutor_id === 'T001' && c.keyOf(a.date) === '2026-10-14' && a.slot === slot);
     assert.deepStrictEqual([av('19:00').status, av('20:00').status], ['CANCEL_PENDING', 'CANCEL_PENDING']);
     p.$$('.sheet button').pop().click(); await p.flush(60);
@@ -2056,7 +2056,7 @@ t('U74', '5S B4: trang mở trước hạn, lưu sau hạn: máy chủ từ ch�
   p.click('.chip[data-key="2026-10-14|10:00"]');
   c.at('2026-10-10 15:00');
   p.click('#ab-go'); await p.flush(60);
-  assert.ok(/week is locked: only admin can add/.test(p.text('.sheet')), p.text('.sheet'));
+  assert.ok(/1 slot wasn\'t opened because the week is locked/.test(p.text('.sheet')), p.text('.sheet'));
   assert.ok(!c.rows('AVAILABILITY').some(a => a.slot === '10:00'));
   p.clean();
 });
@@ -2093,10 +2093,10 @@ t('U74', '5S B4: trang mở trước hạn, lưu sau hạn: máy chủ từ ch�
     // đổi ngôn ngữ giữ ô đang chọn, không tải lại
     const loads = () => p.calls.filter(x => x.name === 'apiAdminTutorSlots').length, n0 = loads();
     p.click('[data-langsw]'); await p.flush(60);
-    assert.ok(/Teaching slots/.test(p.text('#tslots')) && /3 change/.test(p.text('#actionbar')) && chip('2026-10-14|10:00').classList.contains('dirty'), p.text('#actionbar'));
+    assert.ok(/Availability/.test(p.text('#tslots')) && /3 changes/.test(p.text('#actionbar')) && chip('2026-10-14|10:00').classList.contains('dirty'), p.text('#actionbar'));
     assert.strictEqual(loads(), n0);
     p.click('#ts-go'); await p.flush();
-    assert.ok(/Open 2 slot\(s\)/.test(p.text('.sheet')) && /Close 1 slot\(s\)/.test(p.text('.sheet')) && /20:00/.test(p.text('.sheet')), p.text('.sheet'));
+    assert.ok(/2 slots to open/.test(p.text('.sheet')) && /1 slot to close/.test(p.text('.sheet')) && /20:00/.test(p.text('.sheet')), p.text('.sheet'));
     p.sheetBtn('Cancel'); await p.flush();
     assert.strictEqual(p.calls.filter(x => x.name === 'apiAdminSetTutorSlots').length, 0);
     // trong lúc đang chọn, học viên đặt mất ô 20:00: máy chủ từ chối đúng ô đó
@@ -2107,9 +2107,9 @@ t('U74', '5S B4: trang mở trước hạn, lưu sau hạn: máy chủ từ ch�
     assert.strictEqual(p.calls.filter(x => x.name === 'apiAdminSetTutorSlots').length, 1, 'một lượt gọi');
     const av = (date, slot) => (c.rows('AVAILABILITY').find(a => a.tutor_id === 'T001' && c.keyOf(a.date) === date && a.slot === slot) || {}).status;
     assert.deepStrictEqual([av('2026-10-14', '10:00'), av('2026-10-14', '20:00'), av('2026-10-16', '19:00')], ['OPEN', 'OPEN', 'OPEN']);
-    assert.ok(/1 slot\(s\) not changed/.test(p.text('#ts-errors')) && /20:00/.test(p.text('#ts-errors')) && /student is booked/.test(p.text('#ts-errors')), p.text('#ts-errors'));
+    assert.ok(/1 slot we couldn't change/.test(p.text('#ts-errors')) && /20:00/.test(p.text('#ts-errors')) && /student has booked/.test(p.text('#ts-errors')), p.text('#ts-errors'));
     assert.ok(chip('2026-10-14|20:00').classList.contains('failed') && chip('2026-10-14|20:00').classList.contains('booked'));
-    assert.strictEqual(c.mailsTo(EMAIL.T001).filter(m => /slots were updated/.test(m.subject)).length, 1);
+    assert.strictEqual(c.mailsTo(EMAIL.T001).filter(m => /availability has been updated/.test(m.subject)).length, 1);
     p.click('[data-tsweek="1"]'); await p.flush();
     assert.ok(chip('2026-10-19|10:00') && !chip('2026-10-19|10:00').disabled);
     p.clean();
@@ -2127,7 +2127,7 @@ t('U77', '5S A8g: gói trước hết lượt: trang học viên và trang quả
   await p.flush(60);
   assert.ok(/gói này bắt đầu từ buổi đầu tiên bạn đặt bằng gói này/.test(p.text('main')), p.text('main').substring(0, 500));
   p.click('[data-langsw]'); await p.flush(60);
-  assert.ok(/this package starts from the first lesson you book with it/.test(p.text('main')));
+  assert.ok(/it starts with the first lesson you book on it/.test(p.text('main')));
   const adm = await uiLoginEmail(c, 'admin.karn@gmail.com');
   const q = open(c, { page: 'admin' }, { session: adm.session });
   await q.flush(80);
@@ -2175,14 +2175,14 @@ t('U80', '8.1.11: trang đầu Tổng quan: việc theo độ gấp có hạn ch
   assert.ok(/Buổi ngày Thứ 3 13\/10 \(4\)/.test(p.text('#tab-body h2')), p.text('#tab-body').slice(0, 200));
   p.click('#back'); await p.flush(60);
   p.click('[data-langsw]'); await p.flush(60);
-  assert.ok(/Waiting for you/.test(p.text('#ov-todo')) && /Lessons by day/.test(p.text('#ov-chart')) && p.$$('.chart .col').length === 14, 'đổi ngôn ngữ giữ khoảng 14 ngày');
+  assert.ok(/To do/.test(p.text('#ov-todo')) && /Lessons by day/.test(p.text('#ov-chart')) && p.$$('.chart .col').length === 14, 'đổi ngôn ngữ giữ khoảng 14 ngày');
   p.clean();
 });
 
 t('U81', '8.1.11: xử lý ngay trên trang: chọn kết quả có hộp hậu quả; chỉ định tutor thay từ danh sách trống; lỗi kỹ thuật; dòng đã đổi trong Sheets thì báo, không ghi đè', async () => {
   const c = actFixture(), p = await openAdmin(c), ids = c.ids;
   await actWaiting(p, ids.w);
-  assert.deepStrictEqual(p.$$('.sheet button').map(x => x.textContent.trim()), ['Hoàn thành', 'Vắng học viên / Lỗi kỹ thuật học viên', 'Vấn đề kỹ thuật (chưa rõ lỗi, quyết sau)', 'Vắng tutor / Lỗi kỹ thuật tutor', 'Đóng']);
+  assert.deepStrictEqual(p.$$('.sheet button').map(x => x.textContent.trim()), ['Hoàn thành', 'Vắng học viên / Lỗi kỹ thuật học viên', 'Vắng tutor / Lỗi kỹ thuật tutor', 'Đóng']);
   p.sheetBtn('Vắng tutor / Lỗi kỹ thuật tutor'); await p.flush();
   assert.ok(/không được tính lương/.test(confirmText(p)) && /không bị trừ lượt/.test(confirmText(p)) && /được cộng ngày/.test(confirmText(p)) && /Tutor không nhận email/.test(confirmText(p)), confirmText(p));
   p.sheetBtn('Huỷ'); await p.flush();
@@ -2204,10 +2204,10 @@ t('U81', '8.1.11: xử lý ngay trên trang: chọn kết quả có hộp hậu 
   p.sheetBtn('Xác nhận'); await p.flush(150);
   assert.strictEqual(c.row('BOOKINGS', ids.cancel).tutor_id, opts[opts.length - 1]);
   assert.ok(/Đã đổi sang/.test(c.row('AVAILABILITY', ids.av).outcome));
-  // Lỗi kỹ thuật nhưng dòng đã đổi trong Sheets sau khi mở hộp
+  // Buổi kỹ thuật cũ nhưng dòng đã đổi trong Sheets sau khi mở hộp
   p.click('.task [data-act="booking:' + ids.tech + '"]'); await p.flush(60);
-  p.sheetBtn('Lỗi khách quan (tính lương và bù)'); await p.flush();
-  assert.ok(c.api.adminSetTechFault_(ids.tech, 'admin@thaiput.vn', 'TUTOR').ok);
+  p.sheetBtn('Vắng học viên / Lỗi kỹ thuật học viên'); await p.flush();
+  assert.ok(oldTechFault(c.api, ids.tech, 'TUTOR', 'admin@thaiput.vn').ok);
   p.sheetBtn('Xác nhận'); await p.flush(150);
   assert.ok(/đã thay đổi/.test(p.text('#tp-toast')), p.text('#tp-toast'));
   assert.strictEqual(c.row('BOOKINGS', ids.tech).tech_fault, 'TUTOR', 'không ghi đè');
@@ -2304,7 +2304,7 @@ t('U83', '8.1.11: tab Thông báo mặc định Tất cả (kể cả đã đọ
   p.click('[data-fl="CRITICAL"]'); await p.flush(60);
   assert.ok(/Không có thông báo nào khớp bộ lọc: Mức: Khẩn, Người: Minh, Chữ tìm: "tin cũ 12"/.test(p.text('#feed')), p.text('#feed'));
   p.click('[data-langsw]'); await p.flush(60);
-  assert.ok(p.$('#nf-q').value === 'tin cũ 12' && p.$('#nf-person').value === 'T004' && /No notices match these filters/.test(p.text('#feed')), p.text('#feed'));
+  assert.ok(p.$('#nf-q').value === 'tin cũ 12' && p.$('#nf-person').value === 'T004' && /No notifications match these filters/.test(p.text('#feed')), p.text('#feed'));
   p.click('#nf-reset'); await p.flush(60);
   assert.ok(p.$$('#feed .nrow').length === 50 && p.$('#nf-q').value === '');
   p.clean();
@@ -2367,7 +2367,7 @@ t('U86', '8.1.12 D3: khung nhắc gói đầu cổng học viên (còn mấy lư
     assert.strictEqual(p.$$('.pkg-notice').length, 1);
     assert.ok(/Còn 1 trên 2 lượt chưa đặt\./.test(p.text('.pkg-notice')) && /Hết hạn ngày 14\/10\/2026, còn 2 ngày\./.test(p.text('.pkg-notice')), p.text('.pkg-notice'));
     p.click('[data-langsw]'); await p.flush(40);
-    assert.ok(/Lessons left to book: 1 of 2\./.test(p.text('.pkg-notice')) && /Ends on 14\/10\/2026\. Days left: 2\./.test(p.text('.pkg-notice')), p.text('.pkg-notice'));
+    assert.ok(/You have 1 of 2 lessons left to book\./.test(p.text('.pkg-notice')) && /Ends on 14\/10\/2026, 2 days left\./.test(p.text('.pkg-notice')), p.text('.pkg-notice'));
     p.click('.pkg-notice [data-renew]'); await p.flush(60);
     assert.ok(p.$('#renew') && p.$('.tab[data-tab="account"].on'), 'nút gia hạn mở form gia hạn');
     c.putRows('STUDENT_PACKAGES', [{ sp_id: 'SP70001', student_id: 'S001', package_code: 'PASS_1M', status: 'INACTIVE', start_source: 'NEXT', purchased_at: new Date(2026, 9, 12, 11) }]);
@@ -2387,7 +2387,7 @@ t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm
     const see = async () => { const p = open(c, { page: 'tutor' }, { session, wide }); await p.flush(80); return p; };
     c.at('2026-10-13 21:00');
     let p = await see();
-    assert.ok(/2 lesson\(s\) waiting for you/.test(p.text('#banner')) && !p.$('.alert.due-note') && !p.$('#not-done'), p.text('#banner'));
+    assert.ok(/2 lessons to confirm/.test(p.text('#banner')) && !p.$('.alert.due-note') && !p.$('#not-done'), p.text('#banner'));
     assert.strictEqual(p.text('.tab[data-tab="confirm"] .count'), '2');
     p.click('#banner [data-go="confirm"]'); await p.flush(30);
     assert.ok(p.$('[data-res]'), 'nút mở tab Cần xác nhận');
@@ -2396,7 +2396,7 @@ t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm
     p = await see();
     assert.ok(!/overdue|buổi quá hạn/i.test(p.text('#banner')), p.text('#banner'));
     p.click('#banner [data-go="confirm"]'); await p.flush(30);
-    assert.ok(/left to choose the result/.test(p.text('.alert.due-note')) && !p.$('.alert.due-note.bad'), p.text('.alert.due-note'));
+    assert.ok(/left to confirm/.test(p.text('.alert.due-note')) && !p.$('.alert.due-note.bad'), p.text('.alert.due-note'));
     p.click('[data-langsw]'); await p.flush(40);
     assert.ok(/Còn .* để chọn kết quả.*không được tính lương/.test(p.text('.alert.due-note')), p.text('.alert.due-note'));
     p.clean();
@@ -2411,7 +2411,7 @@ t('U87', '8.1.12 E3: trang tutor hiện nhắc ngay khi xong buổi (số đếm
     p = await see();
     assert.ok(p.$('#not-done') && p.text('#not-done').indexOf(a.bookingId) !== -1 && p.text('#not-done').indexOf(b.bookingId) !== -1, p.text('#tab-body').substring(0, 300));
     assert.ok(p.$('#not-done a[href*="zalo.me"]'), 'cách liên hệ admin');
-    assert.ok(/Not paid in the last 7 days|Không tính lương trong 7 ngày qua/.test(p.text('#not-done h3')));
+    assert.ok(/Unpaid in the last 7 days|Không tính lương trong 7 ngày qua/.test(p.text('#not-done h3')));
     p.click('.tab[data-tab="confirm"]'); await p.flush(40);
     assert.ok(p.$('#not-done'), 'cũng ở tab Cần xác nhận');
     p.clean();
@@ -2538,7 +2538,7 @@ t('U104', '8.2.0 F4: số buổi tháng của tutor dùng tên kết quả đang
   p.click('.tab[data-tab="account"]'); await p.flush(60);
   const cards = p.$$('#stats .card').map(x => x.textContent);
   assert.ok(/10\/2026/.test(cards[0]) && /Completed1/.test(cards[0]) && /Under review1/.test(cards[0]), cards[0]);
-  assert.ok(!/Student absent|Tutor absent|Technical|Not paid|Waiting/.test(cards[0]), 'dòng bằng 0 ẩn: ' + cards[0]);
+  assert.ok(!/no-show|Tech issue|Unpaid|To confirm|Awaiting/i.test(cards[0]), 'dòng bằng 0 ẩn: ' + cards[0]);
   assert.ok(/09\/2026No lessons yet/.test(cards[1]), cards[1]);
   p.clean();
 });
@@ -2593,7 +2593,7 @@ t('U141', 'Soát F10, F11 (D27): buổi đang học chưa lên dải đỏ, khô
   const { session } = await uiLogin(c, 'T001');
   const p = open(c, { page: 'tutor' }, { session, wide: true }); await p.flush(80);
   assert.ok(!p.$('.ticker') && p.$('#banner').getAttribute('data-state') === 'next', p.text('#banner'));
-  assert.ok(!/All taught lessons are confirmed/.test(p.text('#banner')), p.text('#banner'));
+  assert.ok(!/all caught up on past lessons/.test(p.text('#banner')), p.text('#banner'));
   assert.ok(!p.$('.tab[data-tab="confirm"] .count, .tab[data-tab="confirm"] b'), 'không đếm buổi đang học');
   const card = p.$('[data-card="' + x + '"]');
   assert.ok(card && card.querySelector('a[href="https://meet.google.com/abc"]') && card.querySelector('[data-open], [data-send]'), card && card.innerHTML);
@@ -2603,8 +2603,116 @@ t('U141', 'Soát F10, F11 (D27): buổi đang học chưa lên dải đỏ, khô
   const st = await uiLogin(c, 'S003');
   assert.ok(c.api.apiStudentReport(st.session.token, x, 'STUDENT_FAULT', true, 'r5000001').ok);
   const q = open(c, { page: 'tutor' }, { session, wide: true }); await q.flush(80);
-  assert.ok(!q.$('.ticker') && !/All taught lessons are confirmed/.test(q.text('#banner')), q.text('#banner'));
+  assert.ok(!q.$('.ticker') && !/all caught up on past lessons/.test(q.text('#banner')), q.text('#banner'));
   q.clean();
+});
+
+// ═══ 8.2.2: lưới giờ dùng chung, số ít số nhiều, lưới người, hộp kết quả, nút báo ═══
+const ptr = (p, el, type, buttons) => el.dispatchEvent(new p.win.MouseEvent(type, { bubbles: true, cancelable: true, buttons: buttons === undefined ? 1 : buttons }));
+
+t('U150', '8.2.2: số ít, số nhiều: "{n:một|nhiều}" và "(s)" chọn theo số; chữ được chèn vào không bị đổi', async () => {
+  const p = open(mk(), { page: 'home' }); await p.flush();
+  const T = p.win.T;
+  T.boot.content.x = ['{n} buổi', '{n} {n:task needs|tasks need} you · {d} day(s) · {who}'];
+  assert.strictEqual(T.t('x', { n: 1, d: 1, who: 'A (s)' }, 'en'), '1 task needs you · 1 day · A (s)');
+  assert.strictEqual(T.t('x', { n: 3, d: 2, who: '{n}' }, 'en'), '3 tasks need you · 2 days · {n}');
+  assert.strictEqual(T.t('x', { n: 0 }, 'vi'), '0 buổi');
+  p.clean();
+});
+
+t('U151', '8.2.2 E11: lưới giờ của tutor trên máy tính: đủ 7 hàng 32 ô, chú giải giờ và tình trạng; kéo chuột, Shift+bấm, Shift+mũi tên chọn cả khối, bỏ qua ô có học viên', async () => {
+  const c = mk();
+  c.onlyOpen('2026-10-20', '10:30', ['T001']);
+  c.book('S003', [['2026-10-20', '10:30']]);
+  const { session } = await uiLogin(c, 'T001');
+  const p = open(c, { page: 'tutor' }, { session, wide: true }); await p.flush(60);
+  p.click('.tab[data-tab="avail"]'); await p.flush(60);
+  p.click('[data-week="1"]'); await p.flush();
+  assert.strictEqual(p.$$('.sb details.day[open]').length, 7);
+  assert.strictEqual(p.$$('.sb .chip[data-key]').length, 7 * 32);
+  assert.strictEqual(p.$$('[data-copy]').length, 7);
+  const cell = (d, s) => p.$('[data-key="2026-10-' + d + '|' + s + '"]');
+  assert.strictEqual(cell(20, '10:30').title, 'Tue 20/10 10:30–11:00 · Booked');
+  assert.strictEqual(cell(19, '23:30').getAttribute('aria-label'), 'Mon 19/10 23:30–00:00 · Off');
+  const dirty = () => p.$$('.chip.dirty').map(x => x.getAttribute('data-key').slice(8)).sort();
+  // Kéo từ thứ Hai 10:00 tới thứ Ba 11:00: khối 2 ngày × 3 giờ, ô có học viên giữ nguyên.
+  ptr(p, cell(19, '10:00'), 'pointerdown'); ptr(p, cell(20, '11:00'), 'pointerover'); ptr(p, cell(20, '11:00'), 'pointerup', 0); await p.flush();
+  assert.deepStrictEqual(dirty(), ['19|10:00', '19|10:30', '19|11:00', '20|10:00', '20|11:00']);
+  assert.ok(cell(20, '10:30').classList.contains('booked') && cell(19, '10:00').title.endsWith('Open · not saved'), cell(19, '10:00').title);
+  assert.ok(/5 changes/.test(p.text('#actionbar')), p.text('#actionbar'));
+  // Kéo trên ô đang mở thì đóng; kéo ngược lại trong cùng lượt thì khối thu nhỏ.
+  ptr(p, cell(19, '10:00'), 'pointerdown'); ptr(p, cell(19, '11:00'), 'pointerover'); ptr(p, cell(19, '10:30'), 'pointerover'); ptr(p, cell(19, '10:30'), 'pointerup', 0); await p.flush();
+  assert.deepStrictEqual(dirty(), ['19|11:00', '20|10:00', '20|11:00']);
+  // Bấm một ô rồi Shift+bấm ô khác: cả khoảng.
+  p.click(cell(21, '14:00'));
+  cell(21, '15:30').dispatchEvent(new p.win.MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: true }));
+  assert.deepStrictEqual(dirty().filter(k => k.startsWith('21|')), ['21|14:00', '21|14:30', '21|15:00', '21|15:30']);
+  // Mũi tên đi giữa các ô; Shift+mũi tên kéo dài lựa chọn.
+  const key = (el, name, shift) => el.dispatchEvent(new p.win.KeyboardEvent('keydown', { key: name, shiftKey: !!shift, bubbles: true, cancelable: true }));
+  cell(22, '09:00').focus();
+  key(cell(22, '09:00'), 'ArrowDown');
+  assert.strictEqual(p.doc.activeElement.getAttribute('data-key'), '2026-10-23|09:00');
+  key(cell(23, '09:00'), 'ArrowUp');
+  p.click(cell(22, '09:00'));
+  key(cell(22, '09:00'), 'ArrowRight', true);
+  key(cell(22, '09:30'), 'ArrowRight', true);
+  assert.deepStrictEqual(dirty().filter(k => k.startsWith('22|')), ['22|09:00', '22|09:30', '22|10:00']);
+  // Chép sang ngày sau vẫn chạy.
+  p.click('[data-copy="2026-10-22"]'); await p.flush();
+  assert.ok(cell(25, '09:30').classList.contains('on') && /3 open/.test(cell(25, '09:30').closest('details').querySelector('[data-count]').textContent));
+  p.clean();
+});
+
+t('U152', '8.2.2 E10: ô người ở trang quản trị ghi mã; học viên Active là tài khoản mở và còn buổi đặt được, còn lại Inactive', async () => {
+  const c = mk();
+  const { session } = await uiLoginEmail(c, 'admin.karn@gmail.com');
+  const p = open(c, { page: 'admin' }, { session, wide: true }); await p.flush(80);
+  p.click('.tab[data-tab="tutors"]'); await p.flush(60);
+  assert.strictEqual(p.text('.ptile[data-person="T001"] .pid'), 'T001');
+  p.click('.tab[data-tab="students"]'); await p.flush(60);
+  const people = c.api.apiAdminPeople(session.token).data.students;
+  const can = (x) => x.active === true;
+  assert.ok(people.some(x => x.status === 'ACTIVE' && !can(x)), 'bộ mẫu có tài khoản mở mà hết buổi');
+  p.click('[data-state="on"]');
+  assert.deepStrictEqual(p.$$('.ptile').map(x => x.getAttribute('data-person')).sort(), people.filter(can).map(x => x.id).sort());
+  p.click('[data-state="off"]');
+  assert.deepStrictEqual(p.$$('.ptile').map(x => x.getAttribute('data-person')).sort(), people.filter(x => !can(x)).map(x => x.id).sort());
+  assert.ok(p.$$('.ptile').every(x => x.classList.contains('off') && x.querySelector('.pid')));
+  p.clean();
+});
+
+t('U153', '8.2.2 E5: hộp xử lý buổi chỉ hiện lựa chọn máy chủ gửi, không có nút vàng gợi ý, kết quả đang có là nút giữ nguyên', async () => {
+  const c = adminFixture('2026-10-14 21:40');
+  const info = c.api.apiAdminActionInfo;
+  c.api.apiAdminActionInfo = function () { const r = info.apply(this, arguments); r.data.choices = r.data.choices.filter(x => /COMPLETE|ABSENT/.test(x.key)); r.data.choices[0].current = true; return r; };
+  const { session } = await uiLoginEmail(c, 'admin.karn@gmail.com');
+  const p = open(c, { page: 'admin' }, { session }); await p.flush(80);
+  p.click('[data-kpi="lessons:waiting"]'); await p.flush(60);
+  p.click('#tab-body [data-booking]'); await p.flush(60);
+  p.sheetBtn(p.$$('.sheet button').map(x => x.textContent).find(x => /^Xử lý/.test(x))); await p.flush(60);
+  const btns = p.$$('.sheet button');
+  assert.strictEqual(btns.length, 4, p.text('.sheet'));
+  assert.ok(btns[0].classList.contains('btn-soft') && /\(giữ nguyên\)/.test(btns[0].textContent), btns[0].outerHTML);
+  assert.ok(!p.$('.sheet .btn-primary') && btns[1].classList.contains('btn-line'));
+  p.clean();
+});
+
+t('U154', '8.2.2 E8: buổi đã hoàn thành trong lịch sử học viên có nút báo khi canReport cho phép, xác nhận lần hai rồi mới gửi', async () => {
+  const c = mk();
+  const home = c.api.apiStudentHome;
+  c.api.apiStudentHome = function () {
+    const r = home.apply(this, arguments);
+    r.data.history = [{ bookingId: 'BK999999', date: '2026-10-11', slot: '20:00', tutorName: 'Vân', partner: {}, view: { code: 'AUTO_DONE', tone: 'ok', labelKey: 'st.AUTO_DONE' }, canReport: ['TUTOR_FAULT'], reportUntil: '14/10/2026 20:30' }];
+    return r;
+  };
+  const { session } = await uiLogin(c, 'S003');
+  const p = open(c, { page: 'student' }, { session }); await p.flush(80);
+  p.click('.tab[data-tab="lessons"]'); await p.flush();
+  assert.strictEqual(p.$$('[data-report][data-id="BK999999"]').length, 1);
+  p.click('[data-report="TUTOR_FAULT"]'); await p.flush();
+  assert.ok(p.$('.sheet'), 'xác nhận lần hai');
+  assert.strictEqual(p.calls.filter(x => x.name === 'apiStudentReport').length, 0);
+  p.clean();
 });
 
 require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị

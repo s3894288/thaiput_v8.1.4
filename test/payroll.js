@@ -241,7 +241,7 @@ module.exports = function (t) {
     assert.deepStrictEqual([l.reasonCode, l.fault, l.faultVi, l.paid, l.decidedBy, l.special], ['CANCELLED_LATE_ADMIN', 'UNKNOWN', 'Chưa xác định', false, 'Karn', true]);
     assert.ok(/Admin huỷ sau hạn/.test(l.reasonVi) && /Lý do ghi: Trường mất điện, lỗi phía trường\./.test(l.reasonVi) && !/[Hh]ọc viên huỷ/.test(l.reasonVi), l.reasonVi);
     assert.ok(/by admin/.test(l.reasonEn) && /Trường mất điện/.test(l.reasonEn));
-    assert.ok(/không ghi lý do riêng/.test(l2.reasonVi) && /no specific reason/.test(l2.reasonEn), l2.reasonVi);
+    assert.ok(/không ghi lý do riêng/.test(l2.reasonVi) && /Reason given: none/.test(l2.reasonEn), l2.reasonVi);
     api.refreshReportMonth_(2026, 10);
     ['REPORT_MONTH'].forEach(tab => {
       const row = sheetOf(c, tab).find(r => r.some(v => String(v).indexOf('"' + id + '")') !== -1));

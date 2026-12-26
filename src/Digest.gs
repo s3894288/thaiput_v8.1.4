@@ -29,13 +29,13 @@ var DIGEST_IMPORTANT_EVENTS_ = ['SYSTEM_ERROR', 'CALENDAR_FAILED', 'DATA_INVARIA
   'COMP_RETRACT_BLOCKED', 'TRIAL_LEFT_UNUSED', 'COMP_QUEUE_CONFLICT', 'PACKAGE_EDIT_DENIED', 'PACKAGE_HEALED', 'PACKAGE_ROW_MISSING', 'PACKAGE_PASTE_UNSAFE',
   'BOOKING_OUT_OF_RANGE', 'TRIAL_OVER_LIMIT', 'RESULT_OVERDUE', 'RESULT_NOT_COMPLETED', 'REASSIGN_STUCK', 'TUTOR_CANCELLED', 'TUTOR_CANCEL_DECIDED',
   'ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT_SET', 'SLOTS_ADMIN', 'REG_APPROVED', 'REG_REJECTED', 'COMP_RETRACTED', 'STUDENT_SUSPENSION', 'USER_ACCOUNT',
-  'MAINTENANCE_CHANGED', 'TECH_MIGRATED',
+  'MAINTENANCE_CHANGED', 'TECH_MIGRATED', 'ID_DUPLICATE',
   'RESULT_AUTO_DONE', 'RESULT_TUTOR_ABSENT', 'STUDENT_REPORT', 'STUDENT_APPEAL', 'DISPUTE_OPENED', 'DISPUTE_CLOSED'];
 /** D16: sửa tay những cột này (hoặc bất kỳ ô nào của PAYMENTS, khoá CONFIG về tiền) là quan trọng. */
 var DIGEST_MONEY_COLS_ = ['status', 'tech_fault', 'payroll_override', 'tutor_id', 'date', 'slot', 'result_at', 'result_by', 'tech_decided_at', 'dispute', 'rate_vnd', 'price_vnd',
   'amount_vnd', 'comp_days', 'comp_days_admin', 'comp_gap', 'end_date', 'sessions_total', 'days', 'sessions', 'sp_id', 'student_id', 'package_code', 'type'];
 /** Khoá CONFIG đổi lương, ngày bù, hạn gói, tiền hay người được sửa các thứ đó. */
-var DIGEST_MONEY_CONFIG_ = ['PAYROLL_STATUSES', 'RESULT_NOTICE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_NOTICE_HOURS', 'TECH_DECIDE_HOURS',
+var DIGEST_MONEY_CONFIG_ = ['PAYROLL_STATUSES', 'RESULT_NOTICE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_HOURS', 'RESULT_EXPIRE_AFTER_NOTICE_HOURS', 'TECH_DECIDE_HOURS', 'TECH_TASK_DAYS',
   'TUTOR_CANCEL_DECIDE_BEFORE_HOURS', 'CANCEL_CUTOFF_HOUR', 'COMP_DAYS_PER_SESSION', 'COMP_DAYS_COUNTED', 'COMP_DAYS_TRIAL', 'COMP_TRIAL_MAX_DAYS', 'COMP_REOPEN_DAYS',
   'INACTIVE_AUTO_ACTIVATE_DAYS', 'PKG_EDITORS', 'PRICE_MIN_VND', 'BANK_NAME', 'BANK_ACCOUNT', 'BANK_HOLDER', 'BANK_QR_IMAGE', 'ADMIN_EMAIL'];
 /** Ô của STUDENT_PACKAGES chỉ là dấu đã gửi thư nhắc; mọi ô khác của tab này đổi gói học. */
@@ -50,7 +50,7 @@ var DIGEST_SLOTS_ = {
 
 /** Nhóm sự kiện trong email: [tiêu đề, mã sự kiện]. Mã không có trong danh sách vào nhóm "Khác". */
 var DIGEST_GROUPS_ = [
-  ['Lỗi hệ thống và dữ liệu', ['SYSTEM_ERROR', 'CALENDAR_FAILED', 'DATA_INVARIANT', 'CALENDAR_LATE', 'CALENDAR_BATCH_FAILED', 'CALENDAR_NIGHTLY', 'CALENDAR_NIGHTLY_PROBLEM',
+  ['Lỗi hệ thống và dữ liệu', ['ID_DUPLICATE', 'SYSTEM_ERROR', 'CALENDAR_FAILED', 'DATA_INVARIANT', 'CALENDAR_LATE', 'CALENDAR_BATCH_FAILED', 'CALENDAR_NIGHTLY', 'CALENDAR_NIGHTLY_PROBLEM',
     'SHEET_REMOVED', 'PURGE_CHECK', 'ARCHIVE_FAILED', 'MAIL_FAILED', 'PACKAGE_PASTE_UNSAFE', 'PACKAGE_ROW_MISSING', 'PACKAGE_EDIT_DENIED', 'PACKAGE_HEALED', 'TECH_MIGRATED', 'RELEASE_NOTES', 'MAINTENANCE_CHANGED']],
   ['Buổi học: đặt, huỷ, đổi tutor', ['BOOKED', 'STUDENT_CANCELLED', 'ADMIN_CANCELLED', 'TUTOR_CANCELLED', 'REASSIGNED', 'REASSIGN_STUCK']],
   ['Kết quả buổi học', ['RESULT_COMPLETED', 'RESULT_STUDENT_ABSENT', 'RESULT_TECH_ISSUE', 'RESULT_OVERDUE', 'RESULT_NOT_COMPLETED', 'AUTO_COMPLETED', 'ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT_SET',
@@ -146,7 +146,7 @@ var DIGEST_LOG_NOTIFIED_ = ['ADMIN_ADDED', 'ADMIN_RESULT', 'DISPUTE_CLOSED', 'DI
   'BOOKING_OUT_OF_RANGE', 'CANCELLED', 'COMP_EXTENDED', 'COMP_ON_EXPIRED', 'COMP_RETRACTED', 'COMP_RETRACT_BLOCKED', 'COMP_TO_NEXT', 'MAIL_FAILED', 'MAINTENANCE_CLOSED', 'MAINTENANCE_OFF',
   'MAINTENANCE_READONLY', 'PACKAGE_ACTIVE', 'PACKAGE_ADMIN_EDIT', 'PACKAGE_EDIT_DENIED', 'PACKAGE_EXPIRED', 'PACKAGE_INACTIVE', 'PACKAGE_QUEUED', 'PACKAGE_START_LOCKED', 'REASSIGNED',
   'REASSIGN_STUCK', 'REG_APPROVED', 'REG_CREATED', 'REG_REJECTED', 'RELEASE', 'RESULT_OVERDUE', 'SESSION_RESULT', 'STUDENT_SUSPENDED', 'STUDENT_UNSUSPENDED',
-  'TECH_FAULT', 'TUTOR_ABSENT', 'TUTOR_ADDED', 'TUTOR_DISABLED', 'TUTOR_ENABLED', 'USER_CREATED'];
+  'ID_COPY_REVIVED', 'ID_REPAIRED', 'TUTOR_ABSENT', 'TUTOR_ADDED', 'TUTOR_DISABLED', 'TUTOR_ENABLED', 'USER_CREATED'];
 
 /** 8.2.0: hai hành động duy nhất email đọc thẳng từ nhật ký (digestActivity_), kèm phần được đưa vào. Mọi hành động khác ở SKIPPED. */
 var DIGEST_LOG_COUNTED_ = {
@@ -154,7 +154,7 @@ var DIGEST_LOG_COUNTED_ = {
 };
 
 var DIGEST_LOG_SKIPPED_ = {
-  PACKAGE_ADDED: 'thêm gói bán', PACKAGE_REMOVED: 'bỏ gói bán', MARKETING_SENT: 'gửi email marketing', ADMIN_MARK_DONE: 'admin đánh dấu giữ nguyên',
+  PACKAGE_ADDED: 'thêm gói bán', ID_EDIT_REVERTED: 'trả lại mã dòng bị sửa tay (toast đã báo)', ID_RESTORED: 'trả lại mã bị sửa lúc trigger không chạy', TECH_EXPIRED: 'buổi kỹ thuật cũ quá hạn tự ghi Vắng tutor', OLD_NOT_COMPLETED: 'buổi Không hoàn thành cũ quá hạn thành Hoàn thành không lương', PACKAGE_REMOVED: 'bỏ gói bán', MARKETING_SENT: 'gửi email marketing', ADMIN_MARK_DONE: 'admin đánh dấu giữ nguyên',
   DATA_RESET: 'xoá dữ liệu test (menu đã báo kết quả)', DATA_RESET_STARTED: 'bắt đầu xoá dữ liệu test', USERS_DELETED: 'admin xoá users (menu đã báo kết quả)',
   MONTH_EXPORTED: 'xuất dữ liệu tháng', AVAIL_OPEN: 'tutor mở giờ', AVAIL_CLOSE: 'tutor đóng giờ', SHEET_CHANGE: 'đổi cấu trúc tab (tab hệ thống bị xoá thì có thông báo riêng)',
   ARCHIVED: 'lưu trữ', ARCHIVE_FILE_CREATED: 'tạo file lưu trữ', ARCHIVE_FOLDER_CREATED: 'tạo thư mục lưu trữ', ARCHIVE_RECOVER: 'làm nốt lô lưu trữ dở',
@@ -215,7 +215,7 @@ function digestLinks_(codes, url) {
 function adminPendingTasks_(now) {
   var out = [], covered = {}, names = {};
   table_('USERS').all().forEach(function (u) { names[u.user_id] = u.name; });
-  var who = function (id) { return names[id] || id; };
+  var who = function (id) { return personRef_(id, names[id]); };
   // ref: dữ liệu có cấu trúc của việc đó (trang Tổng quan quản trị dùng, AdminWeb.gs). late: đã quá hạn (email dùng).
   var add = function (kind, codes, vi, ref) { codes.forEach(function (c) { if (/^(BK|R|AV)/.test(c)) covered[c] = true; }); out.push({ kind: kind, codes: codes, vi: vi, ref: ref }); };
 
@@ -234,7 +234,7 @@ function adminPendingTasks_(now) {
     var st = b.status, kind = '';
     if (b.dispute === DISPUTE.OPEN) kind = 'DISPUTE';
     else if (st === BOOKING_STATUS.PENDING_REASSIGN) kind = 'STUCK';
-    else if (st === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at) kind = 'TECH';
+    else if (techTaskOpen_(b, now)) kind = 'TECH';
     else if (st === BOOKING_STATUS.NOT_COMPLETED && b.date >= oldest && !adminHandled_(b)) kind = 'NOT_COMPLETED';
     // 8.2.0: buổi chờ tutor chọn kết quả không phải việc của admin; chỉ ghi nhận mã để thông báo quá hạn của buổi đó không bị đếm thành việc.
     else if (st === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) <= now) covered[b.booking_id] = true;

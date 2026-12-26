@@ -150,7 +150,7 @@ function apiAdminHome(token) {
       pendingTutorCancels: table_('AVAILABILITY').filter(function (a) { return a.status === AVAIL_STATUS.CANCEL_PENDING; }).length,
       lessonsToday: adminLessonsToday_(bks, now).length,
       waitingResult: adminLessonsWaiting_(bks, now).length,
-      techIssues: bks.filter(function (b) { return b.status === BOOKING_STATUS.TECH_ISSUE && b.date >= addDays_(today, -30); }).length
+      techIssues: bks.filter(function (b) { return techTaskOpen_(b, now); }).length
     };
     var byId = usersById_(), todo = adminOverviewTasks_(now, byId);
     return { ok: true, data: { me: { id: u.user_id, avatarAt: avatarAt_(byId[u.user_id]), name: u.name, email: u.email, lang: userLang_(u) }, now: fmtDateTime_(now), today: dateKey_(now), unread: unread, counts: counts,
@@ -203,6 +203,24 @@ function apiAdminLessons(token, kind) {
 }
 
 /** Danh sách tutor và học viên kèm số liệu nhanh cho tuần hiện tại. */
+/**
+ * 8.2.2 (E10): còn buổi đặt được không. Một gói chưa hết hạn, còn lượt, và (khi đã có hạn) từ ngày sớm nhất đặt được tới hạn còn
+ * ngày chưa có buổi (gói theo ngày mỗi ngày một buổi). chain: gói của một học viên sau luật nối đuôi.
+ */
+function stillBookable_(chain, defs, bookings, now) {
+  var first = firstBookableDay_(now);
+  return chain.some(function (sp) {
+    var def = defs[sp.package_code];
+    if (!def || [PKG_STATUS.ACTIVE, PKG_STATUS.INACTIVE, PKG_STATUS.QUEUED].indexOf(sp.status) === -1 || pkgUsedUp_(sp, def, bookings)) return false;
+    var end = def.type === 'SESSIONS' ? null : pkgEffective_(sp, def, bookings).end_date;
+    if (!(end instanceof Date)) return true;
+    for (var d = first; d <= end; d = addDays_(d, 1)) {
+      if (!bookings.some(function (b) { return bookingDeducts_(b) && sameDate_(b.date, d); })) return true;
+    }
+    return false;
+  });
+}
+
 function apiAdminPeople(token) {
   return apiWrap_('apiAdminPeople', function () {
     requireRole_(token, 'ADMIN');
@@ -229,6 +247,7 @@ function apiAdminPeople(token) {
           .sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ })[0];
         var sum = pk ? pkgSummary_(pk, defs[pk.package_code] || { code: pk.package_code, type: 'DAYS' }, bk) : null;
         students.push({ id: u.user_id, name: u.name, email: u.email, status: u.status, avatarAt: avatarAt_(u),
+          active: u.status === USER_STATUS.ACTIVE && stillBookable_(chain, defs, bk, now),
           left: sum ? sum.sessionsLeft : null, endDate: sum ? sum.end : '', state: sum ? sum.status : '',
           // Ô học viên: còn bao nhiêu ngày; sắp hết gói theo đúng luật nhắc (pkgNotice_).
           daysLeft: sum ? sum.daysLeft : null, low: !!(pk && pkgNotice_(pk, chain, defs, bk, now, limits)),

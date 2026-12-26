@@ -7,7 +7,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { load } = require('./load');
-const { mk, K, EMAIL } = require('./scenarios');
+const { mk, K, EMAIL, oldAdminTech, oldTechFault } = require('./scenarios');
 const { D } = require('./fixtures');
 const fxio = require('./tools/fixture_io');
 
@@ -375,8 +375,8 @@ module.exports = function (t) {
     assert.ok(api.adminCancelBooking_(d.bookingId, ADMIN, 'học viên nhờ').ok); api.clearDbCache_();
     assert.ok(api.setSlotsByAdmin_('T001', [{ date: K(17, 10), slot: '10:00', open: true }], ADMIN).ok); api.clearDbCache_();
     c.at('2026-10-13 19:40');
-    assert.ok(api.adminSetResult_(a.bookingId, ADMIN, 'TECH_ISSUE').ok); api.clearDbCache_();
-    assert.ok(api.adminSetTechFault_(a.bookingId, ADMIN, 'OBJECTIVE').ok); api.clearDbCache_();
+    assert.ok(oldAdminTech(api, a.bookingId, ADMIN).ok); api.clearDbCache_();
+    assert.ok(oldTechFault(api, a.bookingId, 'OBJECTIVE', ADMIN).ok); api.clearDbCache_();
     c.at('2026-10-14 19:40');
     assert.ok(api.adminMarkTutorAbsent_(b.bookingId, ADMIN, { confirm: true }).ok); api.clearDbCache_();
     assert.ok(api.suspendStudent_('S007', ADMIN).ok); api.clearDbCache_();

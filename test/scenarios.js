@@ -268,7 +268,7 @@ sc('B16', 'Email nhắc 60 phút gửi đúng 1 lần, đúng người', 2, () =
   api.cancelBookingFor_('S008', s8[0].bookingId, EMAIL.S008);
   c.book('S007', [[K(14, 10), '21:00']]);
   const tutorEmail = EMAIL[c.row('BOOKINGS', s3[0].bookingId).tutor_id];
-  const isReminder = m => /^Nhắc: buổi học|^Reminder: lesson/.test(m.subject);
+  const isReminder = m => /^Nhắc: buổi học|^Your lesson is at|^You're teaching at/.test(m.subject);
   c.at('2026-10-14 18:00'); api.reminderJob();
   const rem = env.state.mails.filter(isReminder);
   assert.deepStrictEqual(rem.map(m => m.to).sort(), [EMAIL.S003, tutorEmail].sort());
@@ -298,7 +298,7 @@ sc('B19', 'Ngày bắt đầu là buổi học hoàn chỉnh đầu tiên: buổ
   const c = mk(), { api } = c;
   c.onlyOpen(K(14, 10), '19:00', ['T001']); c.onlyOpen(K(20, 10), '19:00', ['T001']);
   const r = c.book('S002', [[K(14, 10), '19:00'], [K(20, 10), '19:00']]);
-  c.at('2026-10-14 21:00'); assert.ok(pick5M(c, r[0].bookingId, 'Vắng tutor').ok);
+  c.at('2026-10-14 21:00'); assert.ok(pick5M(c, r[0].bookingId, 'Vắng tutor / Lỗi kỹ thuật tutor').ok);
   let sp = c.sp('SP00002');
   assert.strictEqual([sp.start_source, c.keyOf(sp.start_date), c.keyOf(sp.end_date)].join('|'), 'BOOKING|2026-10-20|2026-11-02');
   c.at('2026-10-20 19:40'); assert.ok(api.submitSessionResultFor_('T001', r[1].bookingId, 'COMPLETED', EMAIL.T001).ok);
@@ -320,8 +320,8 @@ sc('B20', 'Chỉ khoá khi mọi buổi sớm hơn đã có kết quả: 14/10 2
   // 8.2.0: hết hạn chọn kết quả là kết quả cuối (đã học): khoá theo buổi 14/10 ngay, admin vẫn chọn lại được
   assert.deepStrictEqual([c.row('BOOKINGS', r[0].bookingId).auto_reason, c.sp('SP00002').start_source], ['TUTOR_NO_UPDATE', 'LOCKED']);
   c.at('2026-10-18 09:00');
-  api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(r[0].bookingId), { admin_action: 'Hoàn thành (admin chọn)' }));
-  assert.ok(api.handleAdminEdit_('BOOKINGS', 'admin_action', r[0].bookingId, 'Hoàn thành (admin chọn)', EMAIL.ADMIN).ok);
+  api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(r[0].bookingId), { admin_action: 'Hoàn thành' }));
+  assert.ok(api.handleAdminEdit_('BOOKINGS', 'admin_action', r[0].bookingId, 'Hoàn thành', EMAIL.ADMIN).ok);
   const sp = c.sp('SP00002');
   assert.strictEqual([sp.start_source, c.keyOf(sp.start_date_locked), sp.start_booking_id].join('|'), 'LOCKED|2026-10-14|' + r[0].bookingId);
 });
@@ -331,12 +331,12 @@ sc('B21', 'Trial: +3 ngày một lần sau khi khoá, có email; lần bù sau c
   [14, 18, 22].forEach(d => c.onlyOpen(K(d, 10), '19:00', ['T001']));
   const r = c.book('S001', [[K(14, 10), '19:00'], [K(18, 10), '19:00']]);
   c.at('2026-10-14 19:40'); api.submitSessionResultFor_('T001', r[0].bookingId, 'COMPLETED', EMAIL.T001);
-  c.at('2026-10-18 20:00'); assert.ok(pick5M(c, r[1].bookingId, 'Vắng tutor').ok);
+  c.at('2026-10-18 20:00'); assert.ok(pick5M(c, r[1].bookingId, 'Vắng tutor / Lỗi kỹ thuật tutor').ok);
   assert.strictEqual(c.keyOf(c.sp('SP00001').end_date), '2026-10-23');
   assert.strictEqual(c.mailsTo(EMAIL.S001).filter(m => /cộng 3 ngày/.test(m.subject)).length, 1);
   const [x] = c.book('S001', [[K(22, 10), '19:00']]);
   assert.ok(x.ok, JSON.stringify(x));
-  c.at('2026-10-22 20:00'); assert.ok(pick5M(c, x.bookingId, 'Vắng tutor').ok);
+  c.at('2026-10-22 20:00'); assert.ok(pick5M(c, x.bookingId, 'Vắng tutor / Lỗi kỹ thuật tutor').ok);
   assert.strictEqual(c.keyOf(c.sp('SP00001').end_date) + '|' + c.summary('S001')[0].sessionsLeft, '2026-10-23|1');
   assert.ok(c.rows('NOTIFICATIONS').some(n => n.event === 'TRIAL_LEFT_UNUSED' && n.entity_id === 'SP00001'));
 });
@@ -363,8 +363,8 @@ sc('B23', 'Buổi kỹ thuật 3 lựa chọn: lỗi tutor (mặc định) bù, 
   const st = () => { const rep = api.computeMonthReport_(2026, 10).tutors.T001; return c.keyOf(c.sp('SP00003').end_date) + '|' + rep.TECH_PAID + '/' + rep.TECH_UNPAID; };
   assert.strictEqual(st(), '2026-11-04|0/1');
   c.at('2026-10-15 09:00');
-  pick5M(c, b.bookingId, 'Tính lương buổi kỹ thuật'); assert.strictEqual(st(), '2026-11-03|1/0');
-  pick5M(c, b.bookingId, 'Lỗi khách quan: tính lương và bù'); assert.strictEqual(st(), '2026-11-04|1/0');
+  oldTechFault(c.api, b.bookingId, 'STUDENT'); assert.strictEqual(st(), '2026-11-03|1/0');
+  oldTechFault(c.api, b.bookingId, 'OBJECTIVE'); assert.strictEqual(st(), '2026-11-04|1/0');
 });
 
 sc('B24', 'Gói vừa hết hạn: buổi trong hạn được bù thì tự mở lại; hết hạn quá 7 ngày thì không tự cộng, báo admin', 5, () => {
@@ -373,7 +373,7 @@ sc('B24', 'Gói vừa hết hạn: buổi trong hạn được bù thì tự m�
   const [x] = c.book('S007', [[K(25, 10), '19:00']]);
   c.at('2026-10-26 06:00'); api.dailyJob();
   assert.strictEqual(c.sp('SP00007').status, 'EXPIRED');
-  c.at('2026-10-26 08:00'); assert.ok(pick5M(c, x.bookingId, 'Vắng tutor').ok);
+  c.at('2026-10-26 08:00'); assert.ok(pick5M(c, x.bookingId, 'Vắng tutor / Lỗi kỹ thuật tutor').ok);
   assert.strictEqual(c.sp('SP00007').status + '|' + c.keyOf(c.sp('SP00007').end_date), 'ACTIVE|2026-10-27');
   // S006 (20/09 đến 03/10, hết hạn 9 ngày trước 12/10): buổi 03/10 được ghi Vắng tutor
   api.withLock_(() => api.table_('BOOKINGS').insert({ booking_id: 'BK900001', student_id: 'S006', tutor_id: 'T001', sp_id: 'SP00006', date: D(3, 10), slot: '19:00', status: 'COMPLETED', created_at: new Date(2026, 8, 30) }));
@@ -600,7 +600,7 @@ sc('E35', 'Admin không duyệt kịp: tự từ chối, tutor vẫn dạy', 2, 
   assert.strictEqual(api.hourlyJob().rejected, 1);
   const av = c.rows('AVAILABILITY').find(a => a.tutor_id === tid && c.keyOf(a.date) === K(15, 10) && a.slot === '19:00');
   assert.strictEqual(av.status + '|' + av.admin_decision + '|' + av.decided_by, 'OPEN|Từ chối|SYSTEM');
-  assert.ok(c.mailsTo(EMAIL[tid]).some(m => m.subject.indexOf('Not approved') === 0));
+  assert.ok(c.mailsTo(EMAIL[tid]).some(m => m.subject.indexOf('Cancellation not approved') === 0));
   const b = c.row('BOOKINGS', r[0].bookingId);
   assert.strictEqual(b.status + '|' + b.tutor_id, 'CONFIRMED|' + tid);
 });
@@ -680,10 +680,10 @@ sc('F39', '5J (câu 29 đổi 01/11), 8.2.0: quá 24 giờ chưa chọn kết qu
   c.at('2026-10-17 21:05'); api.hourlyJob();
   const dg = c.mailsTo(EMAIL.ADMIN).slice(before).filter(m => /^(Trưa|Tối) \d\d\/\d\d: /.test(m.subject));
   assert.ok(dg.length === 1 && dg[0].htmlBody.indexOf(r[0].bookingId) !== -1, 'Không hoàn thành vào email tổng hợp 21:00');
-  // Admin sửa: đã học thật thì chọn Hoàn thành (admin chọn): tính lương
+  // Admin sửa: đã học thật thì chọn Hoàn thành: tính lương
   c.at('2026-10-18 09:00');
-  api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(b.booking_id), { admin_action: 'Hoàn thành (admin chọn)' }));
-  assert.ok(api.handleAdminEdit_('BOOKINGS', 'admin_action', b.booking_id, 'Hoàn thành (admin chọn)', EMAIL.ADMIN).ok);
+  api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(b.booking_id), { admin_action: 'Hoàn thành' }));
+  assert.ok(api.handleAdminEdit_('BOOKINGS', 'admin_action', b.booking_id, 'Hoàn thành', EMAIL.ADMIN).ok);
   assert.strictEqual(c.row('BOOKINGS', b.booking_id).status, 'COMPLETED');
 });
 
@@ -708,7 +708,7 @@ sc('F40', 'Admin huỷ, đổi tutor, vắng tutor; báo cáo tháng; backup gi�
   const pick = (id, v) => { api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(id), { admin_action: v })); return api.handleAdminEdit_('BOOKINGS', 'admin_action', id, v, ADMIN); };
   assert.ok(pick(toCancel, 'Huỷ bởi admin').ok);
   assert.ok(pick(toMove, 'Đổi tutor').ok);
-  assert.ok(pick(trial, 'Vắng tutor').ok);
+  assert.ok(pick(trial, 'Vắng tutor / Lỗi kỹ thuật tutor').ok);
   assert.strictEqual(api.handleAdminEdit_('BOOKINGS', 'admin_action', toMove, 'Đổi tutor', ADMIN), null, 'trigger chạy lần 2 cho cùng lần chọn: bỏ qua');
   assert.strictEqual(c.row('BOOKINGS', toCancel).status, 'CANCELLED_ADMIN');
   assert.ok(c.calls('remove').some(x => x.id === evCancel));
@@ -757,4 +757,33 @@ function oldTechResult(api, bookingId, session) {
   return { ok: true };
 }
 
-module.exports = { run, S, mk, K, EMAIL, oldTechResult };
+/**
+ * 8.2.2 (E5): admin không còn chọn Vấn đề kỹ thuật và lỗi của nó. Dữ liệu cũ đã ghi vẫn phải tính đúng: hai hàm dưới ghi đúng các ô
+ * bản 8.2.1 đã ghi (admin ghi Vấn đề kỹ thuật; admin chọn lỗi), qua đúng đường ghi và tính lại gói.
+ */
+function oldAdminTech(api, bookingId, admin) {
+  api.clearDbCache_();
+  api.withLock_(() => {
+    const t = api.table_('BOOKINGS'), b = t.byId(bookingId), from = b.status;
+    t.update(b, { status: 'TECH_ISSUE', result_at: api.getNow_(), result_by: admin || EMAIL.ADMIN, tech_fault: '', tech_decided_at: '', payroll_override: false, dispute: b.dispute === 'OPEN' ? 'CLOSED' : b.dispute });
+    api.recomputeStudentPackages_(b.student_id, admin || EMAIL.ADMIN, { restart: bookingId });
+    api.overdueSettled_(bookingId);
+    api.logActivity_(admin || EMAIL.ADMIN, 'ADMIN_RESULT', 'BOOKING', bookingId, { result: 'TECH_ISSUE', from: from });
+    api.noteBookingAct_('ADMIN_RESULT', t.byId(bookingId), admin || EMAIL.ADMIN, 'chọn kết quả Vấn đề kỹ thuật', 'chose the result Technical issue');
+  });
+  return { ok: true };
+}
+function oldTechFault(api, bookingId, fault, admin) {
+  api.clearDbCache_();
+  return api.withLock_(() => {
+    const t = api.table_('BOOKINGS'), b = t.byId(bookingId);
+    if (!b || b.status !== 'TECH_ISSUE') return { ok: false };
+    t.update(b, { tech_fault: fault, tech_decided_at: api.getNow_(), payroll_override: fault !== 'TUTOR' });
+    api.recomputeStudentPackages_(b.student_id, admin || EMAIL.ADMIN, { restart: bookingId });
+    api.logActivity_(admin || EMAIL.ADMIN, 'TECH_FAULT', 'BOOKING', bookingId, fault);
+    api.noteBookingAct_('TECH_FAULT_SET', b, admin || EMAIL.ADMIN, 'chọn lỗi ' + fault, 'chose fault ' + fault);
+    return { ok: true };
+  });
+}
+
+module.exports = { run, S, mk, K, EMAIL, oldTechResult, oldAdminTech, oldTechFault };

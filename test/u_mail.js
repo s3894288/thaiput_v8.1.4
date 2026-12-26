@@ -18,7 +18,7 @@ module.exports = (t) => {
   t('I400', '8.2.0: tiêu đề mọi mẫu với biến rất dài không quá 200 ký tự, cắt ở ranh giới từ; 40 tutor chưa mở lịch vẫn gửi được; mock Gmail từ chối quá 250', () => {
     const c = mk(), { api, env } = c;
     assert.throws(() => api.mailDeliverGoogle_('a@b.vn', 'x'.repeat(251), 'y', {}), /Argument too large: subject/);
-    const names = Array.from({ length: 40 }, (_, i) => 'Busayamas Ngamjansri Siriwattanakul ' + i + ' (T' + (100 + i) + ')').join(', ');
+    const names = Array.from({ length: 40 }, (_, i) => 'Somchaiya Rattanakosin Siriwattanakul ' + i + ' (T' + (100 + i) + ')').join(', ');
     api.notify_('TUTOR_NO_AVAILABILITY', { message: '40 tutor chưa mở lịch tuần 19/10: ' + names, message_en: '40 tutors: ' + names });
     const m = env.state.mails.filter(x => x.to === ADMIN_TO).pop();
     assert.ok(m && /chưa mở lịch/.test(m.subject) && m.subject.length <= 200 && m.subject.endsWith('…'), m && m.subject);
@@ -54,7 +54,7 @@ module.exports = (t) => {
     });
     ['LOGIN_LINK', 'STAFF_NEW_LOGIN', 'MAIL_TEST'].forEach(k => {
       assert.ok(!/>(English|Tiếng Việt)</.test(preview(c, k, ADMIN_TO).htmlBody) && !/Hi |test email/.test(lastMail(c).htmlBody), k + ' admin');
-      assert.ok(/Hi |test email|signed in/.test(preview(c, k, EMAIL.T001).htmlBody) && !/Chào /.test(lastMail(c).htmlBody), k + ' tutor');
+      assert.ok(/Hi |test email|logged in/.test(preview(c, k, EMAIL.T001).htmlBody) && !/Chào /.test(lastMail(c).htmlBody), k + ' tutor');
       assert.ok(/>(English|Tiếng Việt)</.test(preview(c, k, EMAIL.S003).htmlBody), k + ' học viên');
     });
   });
@@ -67,26 +67,26 @@ module.exports = (t) => {
     const old = api.TEMPLATE_UPGRADES_.TUTOR_RESULT_EXPIRED.body_en;
     api.withLock_(() => {
       const tb = api.table_('EMAIL_TEMPLATES');
-      tb.insert({ key: 'TUTOR_RESULT_EXPIRED', active: true, subject_en: 'My own subject', body_en: old });
+      tb.insert({ key: 'TUTOR_RESULT_EXPIRED', active: true, subject_en: 'My own subject', body_en: [].concat(old)[0] });
     });
     api.clearDbCache_(); api.clearContentCache_();
     const tpl = api.emailTemplate_('TUTOR_RESULT_EXPIRED');
     assert.strictEqual(tpl.subject_en, 'My own subject');
-    assert.ok(/not paid because the lesson result was not updated/.test(tpl.body_en), tpl.body_en);
+    assert.ok(/unpaid because the result wasn't confirmed in time/.test(tpl.body_en), tpl.body_en);
     api.seedContent_(); api.clearDbCache_(); api.clearContentCache_();   // bước của menu 1
     const row = api.table_('EMAIL_TEMPLATES').all().filter(r => r.key === 'TUTOR_RESULT_EXPIRED').pop();
-    assert.ok(row.subject_en === 'My own subject' && /result was not updated/.test(row.body_en), row.body_en);
+    assert.ok(row.subject_en === 'My own subject' && /result wasn't confirmed in time/.test(row.body_en), row.body_en);
   });
 
   t('I403', '8.2.0: mailTutorResults_ (due, last, expired) chọn đúng mẫu, một thư tiếng Anh; lần nhắc cuối tô đỏ; không có buổi nào thì không lỗi', () => {
     const c = mk(), { api } = c;
     const b = booked(c), tutor = api.userById_('T001'), it = { booking: b, student: 'Học viên 3', expireAt: new Date(2026, 9, 17, 19, 30) };
     const run = (due, last, expired) => { api.mailTutorResults_(tutor, due, last, expired); return lastMail(c); };
-    assert.ok(/^Please record your lesson results \(1\)$/.test(run([it], [], []).subject));
+    assert.ok(/^Please confirm your lesson results \(1\)$/.test(run([it], [], []).subject));
     let m = run([], [it], []);
-    assert.ok(/^Last call: record your lesson results \(1\)$/.test(m.subject) && m.htmlBody.indexOf('#A81F17') !== -1 && m.htmlBody.indexOf('deadline 17/10/2026 19:30') !== -1, m.subject);
+    assert.ok(/^Last reminder: confirm your lesson results \(1\)$/.test(m.subject) && m.htmlBody.indexOf('#A81F17') !== -1 && m.htmlBody.indexOf('deadline 17/10/2026 19:30') !== -1, m.subject);
     m = run([], [], [it]);
-    assert.ok(/^Not paid: lesson result was not updated \(1\)$/.test(m.subject) && /not paid because the lesson result was not updated/.test(m.htmlBody), m.subject);
+    assert.ok(/^Unpaid: lesson results weren't confirmed \(1\)$/.test(m.subject) && /unpaid because the result wasn't confirmed in time/.test(m.htmlBody), m.subject);
     m = run([], [it], [it]);
     assert.ok(/^Lesson results: .*\(2\)$/.test(m.subject), m.subject);
     assert.strictEqual(m.to, EMAIL.T001);
@@ -98,8 +98,8 @@ module.exports = (t) => {
     const b = booked(c), stu = api.userById_('S003'), tutor = api.userById_('T001'), n0 = env.state.mails.length;
     assert.ok(api.mailDisputeResult_(Object.assign({}, b, { status: 'TUTOR_ABSENT' }), stu, tutor));
     const [s, tm] = env.state.mails.slice(n0);
-    assert.ok(s.to === EMAIL.S003 && /Vắng tutor/.test(s.htmlBody) && /Tutor absent/.test(s.htmlBody), s.htmlBody);
-    assert.ok(tm.to === EMAIL.T001 && /^Review result: /.test(tm.subject) && /This lesson is not paid/.test(tm.htmlBody) && !/Vắng/.test(tm.htmlBody), tm.htmlBody);
+    assert.ok(s.to === EMAIL.S003 && /Vắng tutor/.test(s.htmlBody) && /Tutor no-show/.test(s.htmlBody), s.htmlBody);
+    assert.ok(tm.to === EMAIL.T001 && /^We've reviewed your lesson · /.test(tm.subject) && /This lesson is unpaid/.test(tm.htmlBody) && !/Vắng/.test(tm.htmlBody), tm.htmlBody);
     api.mailDisputeResult_(Object.assign({}, b, { status: 'NOT_COMPLETED', auto_reason: 'TUTOR_NO_UPDATE' }), stu, tutor);
     assert.ok(/Kết quả: <b>Hoàn thành<\/b>/.test(env.state.mails[n0 + 2].htmlBody));
   });

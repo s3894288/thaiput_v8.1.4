@@ -13,12 +13,12 @@
 function doGet() {
   var email = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
   var p = PropertiesService.getScriptProperties(), secret = p.getProperty('GOOGLE_LOGIN_SECRET'), main = p.getProperty('MAIN_URL');
-  if (!secret || !main) return page_('Chưa cài đặt · Not set up', 'Admin chưa điền GOOGLE_LOGIN_SECRET và MAIN_URL trong Script Properties của dự án này. / Admin has not set up this sign in page yet.', '');
-  if (!email) return page_('Không đọc được email Google · Google email not available', 'Hãy đăng nhập Google rồi mở lại link. Trình duyệt có nhiều tài khoản Google thì mở cửa sổ ẩn danh và chỉ đăng nhập một tài khoản. / Sign in to Google and open the link again. If your browser has several Google accounts, use a private window with one account.', '');
+  if (!secret || !main) return page_('Chưa cài đặt · Not ready yet', 'Admin chưa điền GOOGLE_LOGIN_SECRET và MAIN_URL trong Script Properties của dự án này. / This login page isn\'t set up yet. Please let us know.', '');
+  if (!email) return page_('Không đọc được email Google · We can\'t see your Google email', 'Hãy đăng nhập Google rồi mở lại link. Trình duyệt có nhiều tài khoản Google thì mở cửa sổ ẩn danh và chỉ đăng nhập một tài khoản. / Sign in to Google, then open the link again. If you use several Google accounts, try a private window with just one.', '');
   var ts = String(Date.now());
   var sig = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(email + '|' + ts, secret)).replace(/=+$/, '');
   var url = main + (main.indexOf('?') === -1 ? '?' : '&') + 'page=gauth&ge=' + encodeURIComponent(email) + '&gts=' + ts + '&gs=' + encodeURIComponent(sig);
-  return page_('Đăng nhập thaiput · Sign in', 'Tài khoản Google / Google account: ' + email + '. Bấm trong 2 phút / Continue within 2 minutes.', url);
+  return page_('Đăng nhập thaiput · Log in to thaiput', 'Tài khoản Google / Google account: ' + email + '. Bấm trong 2 phút / Please continue within 2 minutes.', url);
 }
 
 function page_(title, text, url) {

@@ -104,7 +104,7 @@ function tutorNoAvailabilityInLock_(now) {
   if (!missing.length) return 0;
   notify_('TUTOR_NO_AVAILABILITY', { entity: 'USER', entity_id: missing.map(function (t) { return t.user_id; }).join(','), link: rowLink_('AVAILABILITY'),
     message: missing.length + ' tutor chưa mở lịch tuần ' + fmtDate_(mon) + ' sau hạn ' + fmtDowTimeVi_(dl) + ': ' + missing.map(function (t) { return t.name + ' (' + t.user_id + ')'; }).join(', '),
-    message_en: missing.length + ' tutor(s) have not opened the week of ' + fmtDate_(mon) + ' after the ' + fmtDowTimeEn_(dl) + ' deadline: ' + missing.map(function (t) { return t.name + ' (' + t.user_id + ')'; }).join(', ') });
+    message_en: 'Tutors with no availability for the week of ' + fmtDate_(mon) + ' after the ' + fmtDowTimeEn_(dl) + ' deadline (' + missing.length + '): ' + missing.map(function (t) { return t.name + ' (' + t.user_id + ')'; }).join(', ') });
   return missing.length;
 }
 
@@ -208,7 +208,7 @@ function reconcileInLock_(now) {
       found++;
       notify_('DATA_INVARIANT', { entity: 'BOOKING', entity_id: bySlot[k].join(','), link: rowLink_('BOOKINGS'),
         message: 'Một tutor có ' + bySlot[k].length + ' học viên cùng giờ (' + k.replace(/\|/g, ' ') + '): ' + bySlot[k].join(', ') + '. Đổi tutor hoặc huỷ bớt một buổi.',
-        message_en: 'One tutor has ' + bySlot[k].length + ' students at the same time (' + k.replace(/\|/g, ' ') + '): ' + bySlot[k].join(', ') + '. Reassign or cancel one lesson.' });
+        message_en: 'One tutor has ' + bySlot[k].length + ' students at the same time (' + k.replace(/\|/g, ' ') + '): ' + bySlot[k].join(', ') + '. Change the tutor or cancel one of the lessons.' });
     }
   });
   Object.keys(byDay).forEach(function (k) {
@@ -232,13 +232,13 @@ function reconcileInLock_(now) {
       calendarHint_(now.getTime());   // nhắc hàng đợi chạy ngay lần tới
       found += late.length;
       var line = function (b) { return b.booking_id + ' (' + fmtDayVi_(b.date) + ' ' + b.slot + (calState_(b) === CAL_STATE.FAILED ? ', đã lỗi: gửi link Meet tay' : ', hệ thống đang thử lại') + ')'; };
-      var lineEn = function (b) { return b.booking_id + ' (' + fmtDayEn_(b.date) + ' ' + b.slot + (calState_(b) === CAL_STATE.FAILED ? ', failed: send the Meet link by hand' : ', the system is retrying') + ')'; };
+      var lineEn = function (b) { return b.booking_id + ' (' + fmtDayEn_(b.date) + ' ' + b.slot + (calState_(b) === CAL_STATE.FAILED ? ', failed: please send the Meet link yourself' : ', we\'re still trying') + ')'; };
       late.forEach(function (b) {
         notify_('CALENDAR_LATE', { student_id: b.student_id, tutor_id: b.tutor_id, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
           message: 'Chưa có sự kiện Calendar: ' + line(b), message_en: 'No Calendar event yet: ' + lineEn(b) }, late.length > 1 && b !== late[0] ? function () { return false; } : (late.length > 1 ? function () {
             return mailAdminNotice_('WARNING', 'CALENDAR_LATE', { message: late.length + ' buổi sắp diễn ra chưa có sự kiện Calendar: ' + late.map(line).join('; ') +
               '. Nếu 30 phút nữa vẫn chưa có: bấm menu "Calendar: tạo sự kiện đang chờ ngay" hoặc gửi link Meet tay.',
-              message_en: late.length + ' upcoming lessons have no Calendar event: ' + late.map(lineEn).join('; ') + '. If still missing in 30 minutes: use the menu "Calendar: tạo sự kiện đang chờ ngay" or send the Meet link by hand.', link: rowLink_('BOOKINGS') });
+              message_en: late.length + ' upcoming lessons don\'t have a Calendar event yet: ' + late.map(lineEn).join('; ') + '. If they\'re still missing in 30 minutes, use the menu "Calendar: tạo sự kiện đang chờ ngay" or send the Meet link yourself.', link: rowLink_('BOOKINGS') });
           } : undefined));
       });
     }
@@ -285,8 +285,8 @@ function reassignStuckInLock_(now) {
     link: due.length === 1 ? rowLink_('BOOKINGS', due[0]._row) : rowLink_('BOOKINGS'),
     message: due.length + ' buổi kẹt ở Chờ đổi tutor quá ' + hours + ' giờ, chưa có tutor dạy: ' + due.map(function (b) { return line(b, false); }).join('; ') +
       '. Chưa tới giờ học: chọn Đổi tutor hoặc Huỷ bởi admin ở cột admin_action (huỷ không trừ lượt, học viên được bù). Đã qua giờ học: chọn Vắng tutor.',
-    message_en: due.length + ' lesson(s) stuck waiting for a new tutor for over ' + hours + ' hour(s), no tutor will teach: ' + due.map(function (b) { return line(b, true); }).join('; ') +
-      '. Before the lesson: pick Đổi tutor (reassign) or Huỷ bởi admin (cancel, not deducted, compensated) in the admin_action column. After the lesson time: pick Vắng tutor (tutor absent).' });
+    message_en: 'Lessons still without a tutor after more than ' + hours + ' hr (' + due.length + '): ' + due.map(function (b) { return line(b, true); }).join('; ') +
+      '. In the admin_action column, choose Đổi tutor (change tutor) or Huỷ bởi admin (cancel, with a make-up lesson) before the lesson starts, or Vắng tutor (tutor no-show) after that.' });
   return due.length;
 }
 
@@ -296,6 +296,8 @@ function hourlyJob(e) { requireOperator_(e);
   var res = runJob_('hourlyJob', function () {
     // Chunk 5G (soát R3 N5): dọn lần bỏ dòng dở TRƯỚC mọi bước khác, để đối soát không thấy dòng trùng ở đuôi.
     try { purgeRecoverAll_(); } catch (pe) { Logger.log('Dọn lần bỏ dòng dở lỗi: ' + pe.message); }
+    // 8.2.2 (E3): mã dòng trùng hay bị sửa lúc trigger không chạy: tách trước khi các bước sau tra cứu theo mã.
+    try { repairIds_(); } catch (ie) { Logger.log('Tách mã trùng lỗi: ' + ie.message); mailAdminError_('Tách mã trùng (hourlyJob)', (ie && ie.stack) || String(ie)); }
     // Soát X2 (FIX A): tóm tắt cập nhật đã ghi nhận phiên bản nhưng giao dở (khoá bận, bị cắt, email lỗi): làm nốt phần còn thiếu, có giới hạn số lần thử (Release.gs).
     try { releaseResumeInLock_(); } catch (re) { Logger.log('Giao nốt tóm tắt cập nhật lỗi: ' + re.message); }
     logQueued = drainLogQueue_(true);   // chunk 5I: nhật ký từng gặp khoá bận; xoá hàng chờ sau khi ra khỏi khoá
@@ -308,13 +310,14 @@ function hourlyJob(e) { requireOperator_(e);
         decideTutorCancelInLock_(a.avail_id, ADMIN_DECISION.REJECT, 'SYSTEM');
         notify_('TUTOR_CANCEL_AUTO_REJECTED', { tutor_id: a.tutor_id, booking_id: held ? held.booking_id : '', entity: 'AVAILABILITY', entity_id: a.avail_id, link: rowLink_('AVAILABILITY', a._row),
           message: 'Tự từ chối yêu cầu huỷ của ' + a.tutor_id + ' (' + fmtDayVi_(a.date) + ' ' + a.slot + ') vì quá hạn duyệt',
-          message_en: 'Auto rejected the cancel request of ' + a.tutor_id + ' (' + fmtDayEn_(a.date) + ' ' + a.slot + ') because the decision deadline passed' });
+          message_en: 'We automatically declined the cancellation request from ' + a.tutor_id + ' (' + fmtDayEn_(a.date) + ' ' + a.slot + ') because no one answered it in time' });
         rejected++;
       }
     });
     // Chunk 5J (câu 29 đổi 01/11): không tự Hoàn thành. Báo đỏ khi quá hạn xác nhận; quá hạn tiếp thì Không hoàn thành.
     // Bảo trì (soát R1 L3): tutor không xác nhận được, nên tạm dừng bước chuyển Không hoàn thành (vẫn báo); hết bảo trì thì chạy tiếp.
     var completed = resultOverdueInLock_(now, maintMode_() === 'OFF');
+    try { expireOldTechInLock_(now); } catch (xe) { Logger.log('Đóng buổi kỹ thuật cũ lỗi: ' + xe.message); mailAdminError_('Đóng buổi kỹ thuật cũ (hourlyJob)', (xe && xe.stack) || String(xe)); }
     // Chunk 5N: buổi kẹt Chờ đổi tutor quá REASSIGN_STUCK_HOURS giờ: báo admin một lần.
     var stuck = 0; try { stuck = reassignStuckInLock_(now); } catch (se) { Logger.log('Báo buổi kẹt lỗi: ' + se.message); mailAdminError_('Báo buổi kẹt (hourlyJob)', (se && se.stack) || String(se)); }
     // Chunk 5M: tính lại gói còn chạy (khoá ngày bắt đầu khi buổi kỹ thuật quá TECH_DECIDE_HOURS, tự lành ô bị sửa ngoài hệ thống).

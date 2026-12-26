@@ -26,6 +26,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   NEW_REGISTRATION: ['WARNING', 'EMAIL', 'Có đăng ký hoặc gia hạn mới chờ duyệt'],
   TUTOR_CANCEL_REQUEST: ['WARNING', 'EMAIL', 'Tutor xin huỷ slot, cần duyệt trước giờ học'],
   STUDENT_CANCELLED: ['INFO', 'EMAIL', 'Học viên huỷ buổi'],
+  ID_DUPLICATE: ['CRITICAL', 'EMAIL', 'Hai dòng trùng mã (mã bị sửa tay): hệ thống đã tách, kiểm kết quả và lương'],
   RESULT_TECH_ISSUE: ['WARNING', 'EMAIL', 'Tutor báo buổi học gặp vấn đề kỹ thuật (không trừ buổi, xem có tính lương không)'],
   RESULT_STUDENT_ABSENT: ['INFO', 'DIGEST', 'Tutor báo học viên vắng (vẫn trừ buổi)'],
   TUTOR_NO_AVAILABILITY: ['WARNING', 'EMAIL', 'Quá hạn mở lịch (TUTOR_DEADLINE_AT) mà tutor chưa mở giờ nào cho tuần sau'],
@@ -173,7 +174,7 @@ function notify_(event, info, emailFn) {
  */
 function noticeText_(text, info, max) {
   var ids = info.entity === 'BOOKING' ? noticeIds_(info.entity_id) : [].concat(info.booking_id || []);
-  var full = String(text || ''), out = full, tail = '';
+  var full = noticeRefs_(String(text || ''), ids, info), out = full, tail = '';
   for (var i = 0; i < 20; i++) {   // thêm mã vào cuối làm câu ngắn lại, có thể mất thêm mã: lặp tới khi đứng yên
     out = full.substring(0, max - tail.length);
     if (out.length < full.length && /[A-Z0-9]/.test(full.charAt(out.length))) out = out.replace(/B(K\d*)?$/, '');   // không cắt giữa mã
@@ -184,9 +185,33 @@ function noticeText_(text, info, max) {
   return out + tail;
 }
 
+/**
+ * 8.2.2 (E9): trong câu thông báo, mã BK đứng cạnh giờ học và mã T, S đứng cạnh tên. Người và buổi lấy từ info và các dòng BOOKINGS
+ * của ids. Chạy lại trên câu đã có mã thì không đổi. Lỗi tra cứu không làm mất thông báo.
+ */
+function noticeRefs_(text, ids, info) {
+  var out = text;
+  try {
+    var people = String(info.student_id || '').split(',').concat(String(info.tutor_id || '').split(','));
+    var rx = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    if (ids.length) table_('BOOKINGS').filter(function (b) { return ids.indexOf(b.booking_id) !== -1 && b.date instanceof Date; }).forEach(function (b) {
+      people.push(b.student_id, b.tutor_id);
+      if (out.indexOf(b.booking_id) !== -1) return;
+      var times = [fmtDayVi_(b.date), fmtDayEn_(b.date), dateKey_(b.date)].map(function (d) { return rx(d + ' ' + b.slot); });
+      out = out.replace(new RegExp('(' + times.join('|') + ')(?! · BK)'), '$1 · ' + b.booking_id);
+    });
+    people.filter(function (id, i) { return id && people.indexOf(id) === i; }).forEach(function (id) {
+      var name = userName_(id);
+      if (name === id || out.indexOf('(' + id + ')') !== -1) return;
+      out = out.replace(new RegExp('(^|[^0-9A-Za-zÀ-ỹ])(' + rx(name) + ')(?![0-9A-Za-zÀ-ỹ]| \\([STA]\\d)', 'g'), '$1$2 (' + id + ')');
+    });
+  } catch (e) { Logger.log('Thêm mã vào thông báo lỗi: ' + e.message); }
+  return out;
+}
+
 /** Email chung cho admin: mức, nội dung, nút mở đúng dòng trong Sheets (mẫu ADMIN_NOTICE). */
 function mailAdminNotice_(level, event, info) {
-  var tag = { CRITICAL: ['Khẩn', 'Urgent'], WARNING: ['Cần xử lý', 'Action needed'], INFO: ['Thông tin', 'Info'] }[level] || [level, level];
+  var tag = { CRITICAL: ['Khẩn', 'Urgent'], WARNING: ['Cần xử lý', 'Needs action'], INFO: ['Thông tin', 'Info'] }[level] || [level, level];
   return sendTpl_('ADMIN_NOTICE', adminEmails_().join(','), { tag: tag[0], tag_en: tag[1], message: noticeText_(info.message || event, info, 300),
     message_en: noticeText_(info.message_en || info.message || event, info, 300),
     event: event, time: fmtDateTime_(getNow_()), sheet_link: info.link || '' }, { kind: 'ADMIN_' + event });
@@ -203,6 +228,11 @@ function note_(event, actor, build) {
 function actorName_(actor) { var u = userByEmail_(actor); return (u && u.name) || actor || 'SYSTEM'; }
 /** Tên theo mã người dùng, không có thì mã. */
 function userName_(id) { var u = userById_(id); return (u && u.name) || id; }
+/** 8.2.2 (E9): "Tên (T001)" cho mọi thư, thông báo về buổi học. Không có tên thì chỉ mã. */
+function personRef_(id, name) {
+  var n = name || userName_(id);
+  return id && n && n !== id ? n + ' (' + id + ')' : String(n || id || '');
+}
 
 /** Thông báo gói học đổi trạng thái hoặc được chốt ngày bắt đầu. before: trạng thái trước; locked: vừa chốt ngày bắt đầu. */
 function notePackage_(sp, before, locked, actor) {
@@ -212,6 +242,6 @@ function notePackage_(sp, before, locked, actor) {
     var vi = { ACTIVE: 'đang chạy', EXPIRED: 'hết hạn', QUEUED: 'chờ nối đuôi', INACTIVE: 'chưa bắt đầu' }, st = String(sp.status);
     return { student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
       message: 'Gói ' + sp.sp_id + ' (' + sp.package_code + ') của ' + name + ': ' + (before !== st ? (vi[st] || st) : 'đã chốt ngày bắt đầu') + span,
-      message_en: 'Package ' + sp.sp_id + ' (' + sp.package_code + ') of ' + name + ': ' + (before !== st ? st.toLowerCase() : 'start date fixed') + span };
+      message_en: 'Package ' + sp.sp_id + ' (' + sp.package_code + ') of ' + name + ': ' + (before !== st ? st.toLowerCase() : 'start date set') + span };
   });
 }

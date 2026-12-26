@@ -19,14 +19,18 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 .admin .kpis { display: flex; flex-direction: column; gap: var(--s4); }
 .admin .ov-hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; }
 .admin .ov-hero.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.admin .ov-hero .lead { grid-column: 1 / -1; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); padding: 18px 20px; background: var(--yellow); border-bottom: var(--edge); }
+.admin .ov-hero .lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: start; gap: var(--s2); padding: 18px 20px; background: var(--yellow); border-bottom: var(--edge); }
 .admin .lead .eyebrow { color: var(--ink); }
 .admin .lead h3 { font-size: 24px; font-weight: 800; max-width: 15ch; }
-.admin .lead .thai { position: absolute; right: 14px; top: 6px; font: 700 68px/1 var(--thai); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.admin .ov-hero .lead > * { grid-column: 1; min-width: 0; }
+.admin .ov-hero .lead h3 { text-wrap: balance; overflow-wrap: anywhere; }
+.admin .ov-hero .kpi .label, .admin .ov-hero .go { text-wrap: balance; }
+.admin .ov-hero .lead .btn { grid-column: 1 / -1; justify-self: start; }
+.admin .ov-hero .lead > .thai { grid-column: 2; grid-row: 1 / 3; align-self: start; margin-top: -10px; font: 700 56px/1 var(--thai); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 .admin .kpi { appearance: none; min-width: 0; border: 0; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .admin .kpi .num { display: block; font-size: 34px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 .admin .kpi .lb { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; }
-.admin .kpi.q { display: flex; flex-direction: column; justify-content: center; gap: var(--s2); padding: 14px 10px; background: none; }
+.admin .kpi.q { display: flex; flex-direction: column; justify-content: flex-start; gap: var(--s2); padding: 14px 10px; background: none; }
 .admin .kpi.q + .kpi.q { border-left: var(--edge); }
 .admin .kpi .top { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
 .admin .kpi.q .tile-ic { display: none; }
@@ -34,6 +38,8 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 .admin .ov-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
 .admin .kpi.stat { flex-direction: row; align-items: center; padding: 14px; border: 1px solid var(--line); }
 .admin .kpi.stat .lb { font-weight: 600; color: var(--muted); }
+@media (min-width: 1100px) { .admin .ov-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .admin .kpi.stat { padding: 10px; gap: 8px; } .admin .kpi.stat .tile-ic { width: 32px; height: 32px; } }
 .admin .ov-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: stretch; }
 .admin .card-head { flex-wrap: wrap; }
 .admin .card-head .row { flex-wrap: nowrap; }
@@ -111,14 +117,17 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 .admin .seg em { margin-left: 2px; }
 .admin .jump, .admin .pranges { flex: 1 0 100%; min-width: 0; }
 .admin .pranges section:first-child .range { margin-top: var(--s2); }
+.admin #tslots { gap: var(--s2); }
+.admin .tsweeks { flex-wrap: wrap; margin: 0; }
+.admin .tsweeks .chip { min-height: 32px; padding: 0 12px; }
 .admin .ptile { font: inherit; color: var(--ink); cursor: pointer; }
+.admin .ptile .pid { font-weight: 600; letter-spacing: .05em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .admin .ptile .left { display: block; font-weight: 700; color: var(--ink-2); }
 .admin .ptile .left i { font-style: normal; }
 .admin .ptile .pill { margin-top: 2px; font-size: 11px; }
 /* Danh sách buổi, trang một người */
 .admin .lesson { flex-wrap: wrap; }
 .admin .lesson .grow { flex: 1 1 170px; }
-.admin .ts-all { align-self: flex-start; }
 .admin .lmeta { margin-top: 4px; }
 .admin .lesson.is-overdue { box-shadow: inset 4px 0 0 var(--bad); }
 .admin .phead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s4); }
@@ -183,7 +192,6 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
 @media (min-width: 900px) {
   body[data-page=admin] .topbar .who { max-width: 24ch; }
   body[data-page=admin] .ov-reload span { display: inline; }
-  .admin .ov-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .admin .more-filters > summary { display: none; }
 }
 @media (min-width: 1100px) {
@@ -618,8 +626,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       if (f && f.startFrom) out.push(f.startTo ? L('cq.start_moved', { a: T.day(f.startFrom), b: T.day(f.startTo) }) : L('cq.start_cleared', { a: T.day(f.startFrom) }));
       if (f && f.startKept) out.push(L('cq.start_kept', { d: T.day(f.startKept) }));
     }
-    if (c.key === 'TECH') out.push(L('cq.tech_next'));
-    if (c.key === 'MARK_DONE') out.push(L(c.closesDispute ? 'cq.dispute_keep' : 'cq.mark_done'));
+    if (c.current) out.push(L(c.closesDispute ? 'cq.dispute_keep' : 'cq.mark_done'));   // chọn lại kết quả đang có = giữ nguyên (8.2.2)
     out.push(c.mail ? L('cq.mail.' + c.mail) : (o && o.facts ? L(o.facts.mail === 'comp' ? 'cq.mail.comp' : o.facts.mail === 'dates' ? 'cq.mail.comp_back' : 'cq.mail.none') : o && o.comp && !o.wasComp ? L('cq.mail.comp') : L('cq.mail.none')));
     return out;
   }
@@ -641,7 +648,8 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     T.authed('apiAdminActionInfo', kind, id).then(function (r) {
       if (!r.ok) { T.toast(T.m(r) || r.message); if (after) after(); return; }
       var info = r.data;
-      var btns = info.choices.map(function (c, i) { return { label: choiceLabel(info, c), kind: c.key === 'REJECT' || c.key === 'MARK_DONE' ? 'soft' : (i ? 'line' : 'primary'), value: c.key }; });
+      // Máy chủ gửi gì hiện nấy. Kết quả buổi không có nút vàng gợi ý; kết quả đang có (current) là nút giữ nguyên, kiểu nhạt.
+      var btns = info.choices.map(function (c, i) { return { label: choiceLabel(info, c), kind: c.current || c.key === 'REJECT' ? 'soft' : (i || kind === 'booking' ? 'line' : 'primary'), value: c.key }; });
       btns.push({ label: L('close'), value: null, kind: 'soft' });
       T.sheet('<h2>' + T.esc(L(kind === 'cancel' ? 'act_cancel_title' : 'act_title')) + '</h2>' + actionHead(info) + extLink(info.sheetLink, L('open_row'), 'btn-line btn-block'), btns).then(function (key) {
         var c = info.choices.filter(function (x) { return x.key === key; })[0];
@@ -1046,10 +1054,11 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var w = box ? box.clientWidth : 0;
     return w ? Math.max(3, Math.min(7, Math.floor((w + 8) / 148))) : (T.wide() ? 7 : 3);
   }
-  function isActive(p) { return p.status === 'ACTIVE'; }
+  /** E10: học viên Active = máy chủ gửi active (tài khoản mở và còn buổi đặt được); tutor Active = tài khoản mở. Một chỗ duy nhất. */
+  function isActive(p) { return st.tab === 'tutors' ? p.status === 'ACTIVE' : p.active === true; }
   function flagged(p) { return st.tab === 'tutors' ? p.toConfirm > 0 : !!p.low; }
   function tile(p) {
-    var off = !isActive(p), sub = '', tag = '';
+    var off = !isActive(p), locked = p.status !== 'ACTIVE', sub = '', tag = '';
     var line = function (icon, text) { return '<small>' + (icon ? T.icon(icon) : '') + T.esc(text) + '</small>'; };
     if (st.tab === 'tutors') sub = off ? line('lock', 'Inactive') : p.upcoming ? line('cal', L('tile_up', { n: p.upcoming })) : line('', L('tile_none'));
     else {
@@ -1060,11 +1069,11 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       if (typeof days === 'number') parts.push(L('days_n', { n: days }));
       // Mỗi phần một span: điện thoại xếp hai dòng (CSS), không ngắt giữa số và chữ.
       var left = (k ? parts : [L('no_pkg')]).map(function (x) { return '<span>' + T.esc(x) + '</span>'; }).join('<i> · </i>');
-      tag = off ? T.pill('muted', 'Inactive', 'lock') : !k ? '' : p.low ? T.pill('warn', L('f_low'), 'hourglass') : k.status !== 'ACTIVE' ? T.pill(k.status === 'EXPIRED' ? 'muted' : 'info', pkgStatus(k.status), k.status === 'EXPIRED' ? 'xc' : 'clock') : '<small>' + T.esc(pkgName(k)) + '</small>';
+      tag = locked ? T.pill('muted', 'Inactive', 'lock') : !k ? '' : p.low ? T.pill('warn', L('f_low'), 'hourglass') : k.status !== 'ACTIVE' ? T.pill(k.status === 'EXPIRED' ? 'muted' : 'info', pkgStatus(k.status), k.status === 'EXPIRED' ? 'xc' : 'clock') : '<small>' + T.esc(pkgName(k)) + '</small>';
       sub = (left ? '<small class="left">' + left + '</small>' : '') + tag;
     }
     return '<button type="button" class="ptile' + (off ? ' off' : '') + '" data-person="' + T.esc(p.id) + '">' + (st.tab === 'tutors' && p.toConfirm ? '<span class="badge">' + p.toConfirm + '</span>' : '') +
-      T.avatar(p) + '<b>' + T.esc(p.name) + '</b>' + sub + '</button>';
+      T.avatar(p) + '<b>' + T.esc(p.name) + '</b><small class="pid">' + T.esc(p.id) + '</small>' + sub + '</button>';
   }
   function paintPeople(root) {
     var box = T.$('#people', root);
@@ -1198,7 +1207,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function slotLabel(key) { var p = key.split('|'); return T.day(p[0]) + ' ' + p[1]; }
   function drawSlots(body, p, v) {
     var box = T.$('#tslots', body); if (!box) return;
-    var s = v.slots || (v.slots = { res: null, loading: false, week: 0, dirty: {}, fail: [], map: {}, all: false });
+    var s = v.slots || (v.slots = { res: null, loading: false, week: 0, dirty: {}, fail: [], map: {} });
     var head = '<div class="sec-head"><h3>' + T.esc(L('slots_title')) + '</h3></div>';
     if (!s.res) {
       box.innerHTML = head + T.skeleton(2);
@@ -1216,42 +1225,29 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var weeks = []; for (var mon = d.from; mon <= d.last && weeks.length * 7 < d.days; mon = addKey(mon, 7)) weeks.push(mon);
     if (s.week >= weeks.length) s.week = 0;
     var days = []; for (var i = 0; i < 7; i++) days.push(addKey(weeks[s.week], i));
-    var legend = ['', ' on', ' booked', ' pending', ' blocked'];
-    // Máy tính: giờ tutor thường dùng = từ giờ sớm nhất tới giờ muộn nhất có mở, đặt, chờ hoặc khoá trong mọi tuần đã tải (kể cả ô vừa chọn).
-    var used = Object.keys(s.map).concat(Object.keys(s.dirty)).map(function (k) { return k.split('|')[1]; }).sort();
-    var short = T.wide() && !s.all, lo = used[0], hi = used[used.length - 1];
-    var cut = function (sl) { return short && used.length && (sl < lo || sl > hi); };
-    box.innerHTML = head + '<p class="note">' + T.esc(L('slots_note')) + '</p>' + (d.active ? '' : alertBad(L('slots_inactive'))) +
-      '<div class="row">' + weeks.map(function (w, i) { return '<button type="button" class="chip' + (i === s.week ? ' on' : '') + '" data-tsweek="' + i + '">' + T.esc(L('range', { from: T.ddmm(w), to: T.ddmm(addKey(w, 6)) })) + '</button>'; }).join('') + '</div>' +
-      '<div class="legend">' + L('slots_legend').split('|').map(function (x, i) { return '<span class="chip' + (legend[i] || '') + '" aria-hidden="true">' + T.esc(x.trim()) + '</span>'; }).join('') + '</div>' +
+    var weekChips = weeks.map(function (w, i) { return '<button type="button" class="chip' + (i === s.week ? ' on' : '') + '" data-tsweek="' + i + '">' + T.esc(L('range', { from: T.ddmm(w), to: T.ddmm(addKey(w, 6)) })) + '</button>'; }).join('');
+    box.innerHTML = '<div class="sec-head tsweeks"><h3>' + T.esc(L('slots_title')) + '</h3><div class="row wrap">' + weekChips + '</div></div>' + '<small class="muted">' + T.esc(L('slots_note')) + '</small>' + (d.active ? '' : alertBad(L('slots_inactive'))) +
+      T.slotLegend(slotWords()) +
       (s.fail.length ? '<div class="alert bad" id="ts-errors"><b>' + T.esc(L('slots_failed', { n: s.fail.length })) + '</b><ul style="margin:6px 0 0;padding-left:18px">' + s.fail.map(function (x) { return '<li>' + T.esc(slotLabel(x.date + '|' + x.slot)) + ': ' + T.esc(T.m(x) || x.reason) + (T.safeUrl(x.link) ? ' <a href="' + T.esc(T.safeUrl(x.link)) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
-      (T.wide() ? '<button type="button" class="btn btn-line btn-sm ts-all" id="ts-all" aria-pressed="' + !!s.all + '">' + T.esc(s.all ? L('slots_less') : L('slots_more')) + '</button>' : '') +
-      '<div class="week-grid">' + days.map(function (k, i) {
-        var past = k < today, far = k > d.last;
-        return '<details class="day"' + (s.all && T.wide() || !past && (T.wide() || !far && (k === today || i === 0)) ? ' open' : '') + '><summary><b>' + T.esc(T.dow(k, true)) + ' ' + T.ddmm(k) + '</b><span class="muted" style="font-size:.82rem" data-tscount="' + k + '"></span></summary><div class="slots">' +
-          d.slots.map(function (sl) {
-            var dis = past || far || (k === today && sl <= hm) || !d.active;
-            return '<button type="button" class="chip" data-tskey="' + k + '|' + sl + '"' + (dis ? ' disabled' : '') + (cut(sl) ? ' hidden' : '') + '>' + sl + '</button>';
-          }).join('') + '</div></details>';
-      }).join('') + '</div>' +
+      T.slotGrid({ attr: 'data-tskey', days: days, slots: d.slots, today: today,
+        open: function (k, i) { return k >= today && k <= d.last && (k === today || i === 0); },
+        disabled: function (k, sl) { return k < today || k > d.last || (k === today && sl <= hm) || !d.active; } }) +
       '<div class="actionbar" id="actionbar" hidden><div class="inner"><span id="ts-n"></span><button class="btn btn-primary btn-sm" type="button" id="ts-go">' + T.esc(L('slots_save')) + '</button></div></div>';
-    var all = T.$('#ts-all', box); if (all) all.onclick = function () { s.all = !s.all; drawSlots(body, p, v); focusOn(T.root(), '#ts-all'); };
     paintSlots(box, s);
     T.$$('[data-tsweek]', box).forEach(function (b) { b.onclick = function () { s.week = Number(b.getAttribute('data-tsweek')); drawSlots(body, p, v); }; });
     T.$$('[data-tskey]', box).forEach(function (c) { c.onclick = function () { tapSlot(box, s, c.getAttribute('data-tskey')); }; });
+    T.slotRange(box, { attr: 'data-tskey', days: days, slots: d.slots, dirty: function () { return s.dirty; },
+      orig: function (k) { var it = s.map[k]; return !it ? false : it.booked || it.status !== 'OPEN' ? null : true; },
+      done: function () { paintSlots(box, s); } });
     T.$('#ts-go', box).onclick = function () { saveSlots(body, p, v); };
   }
+  /** Tên trạng thái ô giờ theo thứ tự của ad.slots_legend: trống, đang mở, có học viên, chờ duyệt huỷ, khoá. */
+  function slotWords() { var w = L('slots_legend').split('|').map(function (x) { return x.trim(); }); return { off: w[0], on: w[1], booked: w[2], pending: w[3], blocked: w[4] }; }
   function paintSlots(box, s) {
-    var counts = {}, bad = {};
+    var bad = {};
     s.fail.forEach(function (x) { bad[x.date + '|' + x.slot] = true; });
-    T.$$('[data-tskey]', box).forEach(function (c) {
-      var key = c.getAttribute('data-tskey'), st0 = slotState(s, key);
-      c.className = 'chip' + (st0 === 'off' ? '' : ' ' + st0) + (key in s.dirty ? ' dirty' : '') + (bad[key] ? ' failed' : '');
-      c.setAttribute('aria-pressed', st0 === 'off' || st0 === 'blocked' ? 'false' : 'true');
-      var day = key.split('|')[0];
-      if (st0 !== 'off' && st0 !== 'blocked') counts[day] = (counts[day] || 0) + 1;
-    });
-    T.$$('[data-tscount]', box).forEach(function (el) { var n = counts[el.getAttribute('data-tscount')] || 0; el.textContent = n ? L('slots_count', { n: n }) : ''; });
+    T.slotPaint(box, 'data-tskey', function (key) { return { s: slotState(s, key), dirty: key in s.dirty, failed: bad[key] }; }, slotWords(),
+      function (n) { return n ? L('slots_count', { n: n }) : ''; });
     var n = Object.keys(s.dirty).length;
     T.$('#actionbar', box).hidden = !n;
     T.$('#ts-n', box).textContent = L('slots_changes', { n: n });

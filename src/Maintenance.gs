@@ -55,7 +55,7 @@ function setMaintMode_(mode, actor) {
     logActivity_(who, 'MAINTENANCE_' + mode, 'CONFIG', 'MAINTENANCE_MODE', '');
     note_('MAINTENANCE_CHANGED', who, function () {
       var vi = { OFF: 'tắt bảo trì', READONLY: 'bật bảo trì chỉ xem', CLOSED: 'đóng cổng học viên và tutor' };
-      return { entity: 'CONFIG', entity_id: 'MAINTENANCE_MODE', link: rowLink_('CONFIG'), message: actorName_(who) + ' ' + (vi[mode] || mode), message_en: actorName_(who) + ' set maintenance ' + mode };
+      return { entity: 'CONFIG', entity_id: 'MAINTENANCE_MODE', link: rowLink_('CONFIG'), message: actorName_(who) + ' ' + (vi[mode] || mode), message_en: actorName_(who) + ' changed maintenance mode to ' + mode };
     });
   });
   clearConfigCache_();

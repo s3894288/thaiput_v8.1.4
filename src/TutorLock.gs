@@ -51,7 +51,7 @@ function lockTutor_(tutorId, actor) {
       .forEach(function (a) { av.update(a, { status: AVAIL_STATUS.CANCELLED, outcome: 'Tutor bị khoá · ' + fmtDateTime_(now) }); out.slots++; });
     bumpSlotsVersion_();
     logActivity_(actor, 'TUTOR_DISABLED', 'USER', tutorId, { reassigned: out.reassigned.length, cancelled: out.cancelled.length, slots: out.slots });
-    noteAccount_(tutorId, actor, 'khoá (đổi tutor ' + out.reassigned.length + ' buổi, huỷ ' + out.cancelled.length + ' buổi)', 'disabled (' + out.reassigned.length + ' reassigned, ' + out.cancelled.length + ' cancelled)');
+    noteAccount_(tutorId, actor, 'khoá (đổi tutor ' + out.reassigned.length + ' buổi, huỷ ' + out.cancelled.length + ' buổi)', 'disabled (' + out.reassigned.length + ' lessons covered, ' + out.cancelled.length + ' cancelled)');
     return out;
   });
   if (res.ok) { var u2 = userById_(tutorId); if (u2) logoutAll_(u2, actor); }

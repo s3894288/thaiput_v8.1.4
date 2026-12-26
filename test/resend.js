@@ -96,7 +96,7 @@ module.exports = function (t) {
     assert.strictEqual(fallbacks(c).length, 1, 'một lần mỗi giờ');
     const d = JSON.parse(fallbacks(c)[0].detail);
     assert.ok(d.from === 'RESEND' && d.used === 'GMAILAPP' && /400/.test(d.error), fallbacks(c)[0].detail);
-    const notes = () => rows(c, 'NOTIFICATIONS').filter(n => /^Resend không gửi được/.test(n.message) && /^Resend failed/.test(n.message_en));
+    const notes = () => rows(c, 'NOTIFICATIONS').filter(n => /^Resend không gửi được/.test(n.message) && /^Resend didn't work/.test(n.message_en));
     assert.strictEqual(notes().length, 1);
     st.cacheClockMs += 3601 * 1000; server(c, { code: 500, body: 'x' }); viaGoogle('giờ sau', 1);
     assert.strictEqual(fallbacks(c).length, 2, 'qua 1 giờ báo lại');

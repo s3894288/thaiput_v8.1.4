@@ -5,18 +5,15 @@
  *   1. Dropdown ngay trên dòng dữ liệu (trigger onEditInstallable bắt thay đổi):
  *        REGISTRATIONS.admin_action   Duyệt | Từ chối          (ghi lý do từ chối ở cột note trước)
  *        AVAILABILITY.admin_decision  Duyệt | Từ chối
- *        BOOKINGS.admin_action        Huỷ bởi admin | Đổi tutor | Vắng tutor | 3 lựa chọn lỗi buổi kỹ thuật (chunk 5M)
- *                                     | Đã xử lý (giữ nguyên) (chunk 5N: chỉ ghi admin_done_at, hết tô màu)
+ *        BOOKINGS.admin_action        Huỷ bởi admin | Đổi tutor | 3 kết quả (ADMIN_RESULT_ACTIONS_, 8.2.2)
  *                                     (Đổi tutor: ghi mã tutor muốn chọn vào admin_note, để trống thì hệ thống tự chọn)
  *        STUDENT_PACKAGES             ô hệ thống bị trả lại; end_date, comp_days_admin chỉ PKG_EDITORS sửa (chunk 5M)
  *   2. Menu "thaiput" trên thanh công cụ.
  * Mọi thao tác gọi lớp dịch vụ (AdminOps.gs, Registration.gs, Availability.gs); file này chỉ là phần nối.
  */
 
-var BOOKING_ADMIN_ACTIONS = ['Huỷ bởi admin', 'Đổi tutor', 'Vắng tutor', 'Không tính lương buổi kỹ thuật', 'Tính lương buổi kỹ thuật', 'Lỗi khách quan: tính lương và bù',
-  'Hoàn thành (admin chọn)', 'Vắng học viên (admin chọn)', 'Vấn đề kỹ thuật (admin chọn)', 'Đã xử lý (giữ nguyên)'];
+var BOOKING_ADMIN_ACTIONS = ['Huỷ bởi admin', 'Đổi tutor', 'Vắng tutor / Lỗi kỹ thuật tutor', 'Hoàn thành', 'Vắng học viên / Lỗi kỹ thuật học viên'];
 /** Chunk 5N: lựa chọn chỉ đánh dấu admin đã xem (ghi admin_done_at), không đổi dữ liệu buổi. */
-var ADMIN_MARK_DONE_ACTION_ = 'Đã xử lý (giữ nguyên)';
 /**
  * Soát 5Q: đăng ký đã xử lý mà admin chọn lại (ô đã bị Sheets ghi giá trị mới): trả ô về kết quả thật (có gói từ đăng ký này
  * = Duyệt, không có = Từ chối) và báo rõ là không đổi gì.
@@ -32,9 +29,8 @@ function regAlreadyDone_(id) {
   });
 }
 /** Chunk 5J: admin chọn kết quả thay tutor (buổi đã bắt đầu còn chờ, hoặc đã Không hoàn thành). */
-var ADMIN_RESULT_ACTIONS_ = { 'Hoàn thành (admin chọn)': 'COMPLETED', 'Vắng học viên (admin chọn)': 'STUDENT_ABSENT', 'Vấn đề kỹ thuật (admin chọn)': 'TECH_ISSUE' };
-/** Chunk 5M: lựa chọn ở admin_action cho buổi Vấn đề kỹ thuật → tech_fault. */
-var TECH_FAULT_ACTIONS_ = { 'Không tính lương buổi kỹ thuật': 'TUTOR', 'Tính lương buổi kỹ thuật': 'STUDENT', 'Lỗi khách quan: tính lương và bù': 'OBJECTIVE' };
+/** 8.2.2 (E5): admin chỉ có ba kết quả; chọn lại đúng kết quả đang có = giữ nguyên (đóng xem xét). */
+var ADMIN_RESULT_ACTIONS_ = { 'Hoàn thành': 'COMPLETED', 'Vắng học viên / Lỗi kỹ thuật học viên': 'STUDENT_ABSENT', 'Vắng tutor / Lỗi kỹ thuật tutor': 'TUTOR_ABSENT' };
 /** Chọn lại cùng lựa chọn trong số phút này để xác nhận đổi kết quả của buổi đã có kết quả. */
 var RESULT_CONFIRM_MIN_ = 10;
 
@@ -141,6 +137,18 @@ function onEditInstallable(e) { requireOperator_(e);
   if (/^REPORT_/.test(name)) return;   // tab do script ghi: không nhật ký, không tự ghi lại (8.2.0, D10)
   // Chunk 5I: nhật ký ghi mọi sửa tay trong Sheets (tab, ô, giá trị cũ và mới). Lỗi ghi nhật ký không chặn việc xử lý bên dưới.
   try { logSheetEdit_(e, sh, name); } catch (x) { Logger.log('Không ghi được nhật ký sửa tay: ' + x.message); }
+  // 8.2.2 (E1): mã dòng không sửa tay được: trả lại trước mọi bước khác. Sửa một ô thì dừng ở đây.
+  var guard = null;
+  try { guard = guardIdEdit_(e, sh, name, adminActor_(e)); } catch (ge) { mailAdminError_('Trả lại mã dòng ' + name, (ge && ge.stack) || String(ge)); }
+  if (guard) {
+    try { SpreadsheetApp.getActive().toast(guard.message, 'thaiput', 10); } catch (x) { }
+    if (e.range.getNumRows() === 1 && e.range.getNumColumns() === 1) return guard;
+  }
+  // 8.2.2 (E14): dòng chép đã huỷ mà admin đổi sang buổi khác thì trở lại hiệu lực.
+  if (name === 'BOOKINGS') try {
+    var revived = reviveCopy_(e, sh, adminActor_(e));
+    if (revived) SpreadsheetApp.getActive().toast(revived, 'thaiput', 10);
+  } catch (re) { mailAdminError_('Dòng chép đã đổi ở BOOKINGS', (re && re.stack) || String(re)); }
   // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).
   if (name === 'PACKAGES') {
     var bad = priceEditIssues_(e.range);
@@ -154,11 +162,10 @@ function onEditInstallable(e) { requireOperator_(e);
     return pr;
   }
   if (['REGISTRATIONS', 'AVAILABILITY', 'BOOKINGS', 'USERS'].indexOf(name) === -1) return;
-  if (e.range.getNumRows() !== 1 || e.range.getNumColumns() !== 1) return;
+  if (e.range.getNumRows() !== 1 || e.range.getNumColumns() !== 1) return guard || undefined;
   var header = sh.getRange(1, e.range.getColumn()).getValue();
   var value = String(e.value === undefined ? e.range.getValue() : e.value).trim();
-  var idCol = SCHEMA[name].cols.indexOf(SCHEMA[name].id) + 1;
-  var id = String(sh.getRange(e.range.getRow(), idCol).getValue());
+  var id = editedRowId_(name, sh, e.range.getRow());   // E4: đúng hàng đang sửa, kể cả khi mã đang trùng
   var res = handleAdminEdit_(name, String(header), id, value, adminActor_(e), { at: editedAt });
   if (res && res.message) { try { SpreadsheetApp.getActive().toast(res.message, 'thaiput', 8); } catch (x) { } }
   return res;
@@ -325,7 +332,7 @@ function onChangeInstallable(e) {
   if (sys.length) {
     try { notify_('SHEET_REMOVED', { actor: adminActor_(e), entity: 'SHEET', entity_id: sys.join(','),
       message: 'Tab ' + sys.join(', ') + ' vừa bị xoá hoặc đổi tên trong Sheets. Hệ thống cần đúng tên tab này: khôi phục ngay (Tệp → Nhật ký phiên bản, hoặc đổi lại tên).',
-      message_en: 'Tab ' + sys.join(', ') + ' was just deleted or renamed in Sheets. The system needs this exact tab name: restore it now (File → Version history, or rename it back).' }); } catch (x) { }
+      message_en: 'Tab ' + sys.join(', ') + ' was just deleted or renamed in Sheets. thaiput needs this exact tab name, so please restore it now (File → Version history) or rename it back.' }); } catch (x) { }
   }
   if (/BOOKINGS|AVAILABILITY|USERS/.test(name + ',' + touched.join(','))) bumpSlotsVersion_();
   return true;
@@ -378,10 +385,9 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
         // Soát 5Q: admin_note thường còn chữ cũ ("Đã: ...", "Lỗi: ..."): chỉ lấy đúng một mã tutor, không có thì tự chọn.
         out = adminReassignBooking_(id, actor, tutorCode);
         if (out.ok && out.outcome === 'CANCELLED_TUTOR') note = ' (không còn tutor trống: buổi đã HUỶ, không trừ buổi của học viên)';
-      }
-      else if (value === 'Vắng tutor' || ADMIN_RESULT_ACTIONS_[value]) {
+      } else {
         // Buổi đã có kết quả: đổi kết quả làm đổi lương, lượt, ngày bù, nên phải chọn lại đúng lựa chọn đó lần hai trong RESULT_CONFIRM_MIN_ phút.
-        var target = ADMIN_RESULT_ACTIONS_[value] || BOOKING_STATUS.TUTOR_ABSENT, cur = table_('BOOKINGS').byId(id) || {};
+        var target = ADMIN_RESULT_ACTIONS_[value], cur = table_('BOOKINGS').byId(id) || {};
         var sec = function (v) { return Math.floor((Number(adminMs_(v)) || 0) / 1000); };
         // Khoá mang cả giờ ghi kết quả và giờ chọn lỗi: buổi đổi gì ở giữa thì câu đã báo hết đúng, phải hỏi lại.
         var ck = 'TA_CONFIRM_' + [id, cur.status, sec(cur.result_at), sec(cur.tech_decided_at), target].join('_'), pv = Number(props_().getProperty(ck) || 0), confirmed = !!pv && getNow_().getTime() - pv <= RESULT_CONFIRM_MIN_ * 60000;
@@ -396,16 +402,6 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
           return { ok: false, reason: 'NEED_CONFIRM', status: out.status, message: 'Buổi đã có kết quả (' + nowVi + '). ' + ask };
         }
         if (out.ok) props_().deleteProperty(ck);
-      } else if (value === ADMIN_MARK_DONE_ACTION_) {
-        out = adminMarkDone_(id, actor);
-        if (out.block === 'OPEN') note = ' (buổi đang ' + (BOOKING_STATUS_VI[out.status] || out.status) + ': chưa có gì để giữ nguyên. ' + (out.status === BOOKING_STATUS.PENDING_REASSIGN ? 'Chưa tới giờ học: chọn Đổi tutor hoặc Huỷ bởi admin (không trừ lượt); đã qua giờ học: chọn Vắng tutor' : 'Chờ tutor chọn kết quả, hoặc chọn kết quả thay tutor') + ')';
-        if (out.block === 'TECH') note = ' (buổi kỹ thuật chưa chọn lỗi: chọn 1 trong 3 lựa chọn lỗi kỹ thuật)';
-      } else {
-        // Chọn lỗi cũng có thể làm đổi hạn, ngày bắt đầu gói: tính trước khi ghi, nêu ở admin_note.
-        var fault = TECH_FAULT_ACTIONS_[value], fb = table_('BOOKINGS').byId(id);
-        var dates = fb && fb.status === BOOKING_STATUS.TECH_ISSUE ? resultDatesText_(adminResultFacts_(fb, { tech_fault: fault, tech_decided_at: getNow_(), payroll_override: fault !== TECH_FAULT.TUTOR })) : [];
-        out = adminSetTechFault_(id, actor, fault);
-        if (out.ok && dates.length) note = ' (' + dates.join(', ') + ')';
       }
       withLock_(function () {
         var done = (out.ok ? 'Đã: ' : 'Lỗi: ') + value + note + (out.ok ? '' : ' (' + (REASON_TEXT_VI[out.reason] || out.reason) + ')') + ' · ' + fmtDateTime_(getNow_()) + ' · ' + actor;
@@ -429,6 +425,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
 function selectedUserIds_() {
   var sh = SpreadsheetApp.getActiveSheet();
   if (sh.getName() !== 'USERS') throw new Error('Hãy chọn các dòng trong tab USERS.');
+  repairIfDuplicated_('USERS');   // đọc mã theo dòng được chọn: mã trùng phải tách trước
   var col = SCHEMA.USERS.cols.indexOf('user_id') + 1, ids = [];
   sh.getActiveRangeList().getRanges().forEach(function (rg) {
     for (var r = rg.getRow(); r < rg.getRow() + rg.getNumRows(); r++) {
@@ -444,6 +441,7 @@ function selectedUserIds_() {
 function selectedUserRow_() {
   var sh = SpreadsheetApp.getActiveSheet();
   if (sh.getName() !== 'USERS') throw new Error('Hãy chọn một dòng trong tab USERS.');
+  repairIfDuplicated_('USERS');
   var row = sh.getActiveRange().getRow();
   if (row < 2) throw new Error('Hãy chọn dòng dữ liệu, không chọn dòng tiêu đề.');
   return String(sh.getRange(row, SCHEMA.USERS.cols.indexOf('user_id') + 1).getValue());
@@ -495,7 +493,7 @@ function addAdmin_(o, actor) {
     if (userByEmail_(o.email)) return { ok: false, reason: REASONS.INVALID_INPUT };
     var u = table_('USERS').insert({ user_id: nextId_('USERS_ADMIN'), role: 'ADMIN', email: String(o.email).trim().toLowerCase(), name: String(o.name).trim(), status: USER_STATUS.ACTIVE, created_at: getNow_() });
     logActivity_(actor, 'ADMIN_ADDED', 'USER', u.user_id, u.email);
-    noteAccount_(u.user_id, actor, 'thêm tài khoản', 'added account');
+    noteAccount_(u.user_id, actor, 'thêm tài khoản', 'added the account of');
     return { ok: true, userId: u.user_id };
   });
 }
@@ -509,7 +507,7 @@ function addTutor_(o, actor) {
     var u = table_('USERS').insert({ user_id: nextId_('USERS_TUTOR'), role: 'TUTOR', email: String(o.email).trim().toLowerCase(), name: String(o.name).trim(),
       phone: ph.phone, contact_link: contactFormula_(ph.phone), status: USER_STATUS.ACTIVE, rate_vnd: Number(o.rate_vnd || 0), color_id: String((table_('USERS').filter(function (x) { return x.role === 'TUTOR'; }).length % 11) + 1), created_at: getNow_() });
     logActivity_(actor, 'TUTOR_ADDED', 'USER', u.user_id, u.email);
-    noteAccount_(u.user_id, actor, 'thêm tài khoản', 'added account');
+    noteAccount_(u.user_id, actor, 'thêm tài khoản', 'added the account of');
     return { ok: true, userId: u.user_id };
   });
 }
@@ -620,7 +618,7 @@ function refreshContent_() {
     var allowed = String(t.variables || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x; });
     ['subject_vi', 'title_vi', 'body_vi', 'subject_en', 'title_en', 'body_en'].forEach(function (c) {
       String(t[c] || '').replace(/\{\{\s*([^}]+?)\s*\}\}/g, function (m, k) {
-        var name = /^button:/.test(k) ? k.substring(7).split('|')[0].trim() : k;
+        var name = /^button:/.test(k) ? k.substring(7).split('|')[0].trim() : k.split(':')[0].trim();
         if (allowed.length && allowed.indexOf(name) === -1) warnings.push('EMAIL_TEMPLATES ' + r.key + ' (' + c + '): biến {{' + name + '}} không có trong cột variables, sẽ để trống');
         return m;
       });

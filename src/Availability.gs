@@ -75,7 +75,7 @@ function setAvailabilityFor_(tutorId, changes, actor) {
         if (withdrawn) note_('TUTOR_CANCEL_DECIDED', actor, function () {
           var held = bookingAtSlot_(tutorId, x.date, x.slot);
           return { tutor_id: tutorId, booking_id: held ? held.booking_id : '', entity: 'AVAILABILITY', entity_id: row.avail_id, link: rowLink_('AVAILABILITY', row._row),
-            message: tutor.name + ' rút yêu cầu huỷ ' + fmtDayVi_(x.date) + ' ' + x.slot + ' (vẫn dạy)', message_en: tutor.name + ' withdrew the cancel request for ' + fmtDayEn_(x.date) + ' ' + x.slot };
+            message: tutor.name + ' rút yêu cầu huỷ ' + fmtDayVi_(x.date) + ' ' + x.slot + ' (vẫn dạy)', message_en: tutor.name + ' withdrew their request to cancel ' + fmtDayEn_(x.date) + ' ' + x.slot };
         });
         res.ok = true; res.state = AVAIL_STATUS.OPEN; return;
       }
@@ -96,7 +96,7 @@ function setAvailabilityFor_(tutorId, changes, actor) {
       var stu = p.booking ? userById_(p.booking.student_id) : null;
       notify_('TUTOR_CANCEL_REQUEST', { actor: actor, tutor_id: tutorId, student_id: p.booking ? p.booking.student_id : '', booking_id: p.booking ? p.booking.booking_id : '', entity: 'AVAILABILITY', entity_id: p.row.avail_id, link: rowLink_('AVAILABILITY', p.row._row),
         message: tutor.name + ' xin huỷ ' + fmtDayVi_(p.row.date) + ' ' + p.row.slot + (stu ? ' (đã có học viên ' + stu.name + ')' : ' (chưa có học viên)'),
-        message_en: tutor.name + ' asks to cancel ' + fmtDayEn_(p.row.date) + ' ' + p.row.slot + (stu ? ' (student booked: ' + stu.name + ')' : ' (no student yet)') },
+        message_en: tutor.name + ' wants to cancel ' + fmtDayEn_(p.row.date) + ' ' + p.row.slot + (stu ? ' (booked by ' + stu.name + ')' : ' (no student yet)') },
         function () { return mailAdminTutorCancelRequest_(tutor, p.row, p.booking, stu); });
     });
     return out;
@@ -138,7 +138,7 @@ function setSlotsByAdmin_(tutorId, changes, actor) {
         var who = actorName_(actor);
         return { tutor_id: tutorId, entity: 'USER', entity_id: tutorId, link: rowLink_('AVAILABILITY'),
           message: who + ' đổi giờ của ' + tutor.name + ': mở ' + opened.length + (opened.length ? ' (' + list(opened, fmtDayVi_) + ')' : '') + ', đóng ' + closed.length + (closed.length ? ' (' + list(closed, fmtDayVi_) + ')' : ''),
-          message_en: who + ' changed slots of ' + tutor.name + ': opened ' + opened.length + ', closed ' + closed.length };
+          message_en: who + ' updated the availability of ' + tutor.name + ': opened ' + opened.length + ', closed ' + closed.length };
       });
       afterLock_(function () { mailTutorSlotsChanged_(tutor, opened, closed); });
     }
@@ -180,7 +180,7 @@ function decideTutorCancelInLock_(availId, decision, actor) {
       var who = actorName_(actor), what = userName_(row.tutor_id) + ' ', bk = booking ? ' · buổi ' + booking.booking_id : '';
       return { tutor_id: row.tutor_id, student_id: booking ? booking.student_id : '', booking_id: booking ? booking.booking_id : '', entity: 'AVAILABILITY', entity_id: availId, link: rowLink_('AVAILABILITY', row._row),
         message: who + ' quyết định yêu cầu huỷ của ' + what + '(' + fmtDayVi_(row.date) + ' ' + row.slot + bk + '): ' + vi,
-        message_en: who + ' decided the cancel request of ' + what + '(' + fmtDayEn_(row.date) + ' ' + row.slot + (booking ? ' · lesson ' + booking.booking_id : '') + '): ' + en };
+        message_en: who + ' answered the cancellation request from ' + what + '(' + fmtDayEn_(row.date) + ' ' + row.slot + (booking ? ' · lesson ' + booking.booking_id : '') + '): ' + en };
     });
   };
 
@@ -193,14 +193,14 @@ function decideTutorCancelInLock_(availId, decision, actor) {
   if (decision === D.REJECT) {
     done(AVAIL_STATUS.OPEN, 'Từ chối, tutor vẫn dạy');
     logActivity_(actor, 'AVAIL_CANCEL_REJECTED', 'AVAILABILITY', availId, '');
-    told('Từ chối, tutor vẫn dạy', 'rejected, the tutor still teaches');
-    afterLock_(function () { mailTutorDecision_(tutor, row, false); });
+    told('Từ chối, tutor vẫn dạy', 'declined, the tutor still teaches');
+    afterLock_(function () { mailTutorDecision_(tutor, row, false, booking); });
     return { ok: true, outcome: 'REJECTED' };
   }
   if (!booking) {
     done(AVAIL_STATUS.CANCELLED, 'Đã huỷ slot (chưa có học viên)');
     logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, '');
-    told('Duyệt, huỷ giờ (chưa có học viên)', 'approved, slot cancelled (no student)');
+    told('Duyệt, huỷ giờ (chưa có học viên)', 'approved, slot removed (no student)');
     afterLock_(function () { mailTutorDecision_(tutor, row, true); });
     return { ok: true, outcome: 'SLOT_CANCELLED' };
   }
@@ -211,7 +211,7 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     if (!r.ok) { t.update(row, { admin_decision: D.PENDING, outcome: 'Không chỉ định được ' + want + ': tutor này không mở hoặc đã bận giờ đó · ' + fmtDateTime_(now) }); return r; }
     done(AVAIL_STATUS.BLOCKED, 'Đã đổi sang ' + want + ' (admin chỉ định)');
     logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, 'BLOCKED, giao ' + want);
-    told('Duyệt, giao ' + want, 'approved, assigned to ' + want);
+    told('Duyệt, giao ' + want, 'approved, covered by ' + want);
     return r;
   }
   // Slot đang có học viên mà duyệt huỷ: tutor bận giờ đó, khoá hẳn (BLOCKED), không ai đặt hay tự mở lại được.
@@ -220,13 +220,13 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, JSON.stringify({ status: 'BLOCKED', booking: 'CANCELLED' }));
     cancelBookingInternal_(booking, BOOKING_STATUS.CANCELLED_TUTOR, actor, 'Tutor huỷ, admin chọn không dạy thay', 'TUTOR');
     told('Duyệt, huỷ buổi', 'approved, lesson cancelled');
-    afterLock_(function () { mailTutorDecision_(tutor, row, true); });
+    afterLock_(function () { mailTutorDecision_(tutor, row, true, booking); });
     return { ok: true, outcome: 'CANCELLED_TUTOR' };
   }
   done(AVAIL_STATUS.BLOCKED, 'Đang tìm tutor thay');
   logActivity_(actor, 'AVAIL_CANCEL_APPROVED', 'AVAILABILITY', availId, 'BLOCKED');
   var out = reassignBookingInLock_(booking, [row.tutor_id], actor, 'TUTOR', null);
-  told(out.outcome === 'REASSIGNED' ? 'Duyệt, giao ' + out.tutorId : 'Duyệt, không ai trống: huỷ buổi', out.outcome === 'REASSIGNED' ? 'approved, assigned to ' + out.tutorId : 'approved, nobody free: lesson cancelled');
+  told(out.outcome === 'REASSIGNED' ? 'Duyệt, giao ' + out.tutorId : 'Duyệt, không ai trống: huỷ buổi', out.outcome === 'REASSIGNED' ? 'approved, covered by ' + out.tutorId : 'approved, but no one was free, so the lesson was cancelled');
   t.update(row, { outcome: (out.outcome === 'REASSIGNED' ? 'Đã đổi sang ' + out.tutorId + ' (tự chọn)' : 'Không có tutor trống: đã huỷ buổi, học viên không bị trừ buổi') + ' · ' + fmtDateTime_(now) });
   return out;
 }
@@ -248,7 +248,7 @@ function reassignBookingInLock_(booking, excludeIds, actor, cause, forcedTutorId
     // 5L (soát): khoá tutor: lý do riêng, không gửi thư huỷ cho tutor bị khoá.
     if (cause === 'LOCK') cancelBookingInternal_(booking, BOOKING_STATUS.CANCELLED_TUTOR, actor, 'Tutor nghỉ, không có tutor thay', 'TUTOR_LOCK');
     else cancelBookingInternal_(booking, BOOKING_STATUS.CANCELLED_TUTOR, actor, 'Tutor huỷ, không có tutor thay', 'TUTOR');
-    if (cause === 'TUTOR') afterLock_(function () { mailTutorDecision_(oldTutor, { date: booking.date, slot: booking.slot }, true); });
+    if (cause === 'TUTOR') afterLock_(function () { mailTutorDecision_(oldTutor, { date: booking.date, slot: booking.slot }, true, booking); });
     return { ok: true, outcome: 'CANCELLED_TUTOR' };
   }
   var newTutor = userById_(newId);
@@ -260,8 +260,8 @@ function reassignBookingInLock_(booking, excludeIds, actor, cause, forcedTutorId
   logActivity_(actor, 'REASSIGNED', 'BOOKING', booking.booking_id, { from: oldTutor.user_id, to: newId });
   afterLock_(function () { mailReassigned_(booking, student, oldTutor, newTutor, { skipOld: cause === 'LOCK' }); });   // 5L: khoá tutor thì không thư cho tutor bị khoá
   notify_('REASSIGNED', { actor: actor, student_id: booking.student_id, tutor_id: newId, entity: 'BOOKING', entity_id: booking.booking_id, link: rowLink_('BOOKINGS', booking._row),
-    message: 'Buổi ' + fmtDayVi_(booking.date) + ' ' + booking.slot + ' của ' + student.name + ': ' + oldTutor.name + ' sang ' + newTutor.name,
-    message_en: 'Lesson ' + fmtDayEn_(booking.date) + ' ' + booking.slot + ' of ' + student.name + ': ' + oldTutor.name + ' to ' + newTutor.name });
+    message: 'Buổi ' + fmtDayVi_(booking.date) + ' ' + booking.slot + ' của ' + student.name + ': ' + personRef_(oldTutor.user_id, oldTutor.name) + ' sang ' + personRef_(newId, newTutor.name),
+    message_en: 'Lesson ' + fmtDayEn_(booking.date) + ' ' + booking.slot + ' of ' + student.name + ': ' + personRef_(oldTutor.user_id, oldTutor.name) + ' to ' + personRef_(newId, newTutor.name) });
   return { ok: true, outcome: 'REASSIGNED', tutorId: newId };
 }
 

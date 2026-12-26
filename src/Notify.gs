@@ -33,7 +33,7 @@ function sendMail_(to, subject, html, kind, priority, opts) {
     logActivity_('SYSTEM', 'MAIL_FAILED', 'MAIL', '', { to: to, kind: kind, error: String((e && e.message) || e) });
     if (!MAIL_FAIL_NOTIFYING_) {
       MAIL_FAIL_NOTIFYING_ = true;
-      try { var r = notifyRule_('MAIL_FAILED'); if (r.channel !== NOTIFY_CHANNEL.EMAIL) notify_('MAIL_FAILED', { message: 'Không gửi được email ' + kind + ' tới ' + to + ': ' + String((e && e.message) || e), message_en: 'Could not send email ' + kind + ' to ' + to + ': ' + String((e && e.message) || e) }); } catch (x) { }
+      try { var r = notifyRule_('MAIL_FAILED'); if (r.channel !== NOTIFY_CHANNEL.EMAIL) notify_('MAIL_FAILED', { message: 'Không gửi được email ' + kind + ' tới ' + to + ': ' + String((e && e.message) || e), message_en: 'We couldn\'t send the ' + kind + ' email to ' + to + ': ' + String((e && e.message) || e) }); } catch (x) { }
       MAIL_FAIL_NOTIFYING_ = false;
     }
     return false;
@@ -70,7 +70,7 @@ function portalUrl_(page) { var u = cfg_('WEBAPP_URL') || cfg_('SCHOOL_SITE_URL'
  */
 function emailWrap_(title, inner, lang) {
   var zalo = cfg_('ADMIN_ZALO_URL'), site = cfg_('SCHOOL_SITE_URL');
-  var zaloText = { vi: 'Nhắn Zalo admin', en: 'Message admin on Zalo', bi: 'Nhắn Zalo admin · Message admin on Zalo' }[lang] || 'Nhắn Zalo admin';
+  var zaloText = { vi: 'Nhắn Zalo admin', en: 'Message us on Zalo', bi: 'Nhắn Zalo admin · Message us on Zalo' }[lang] || 'Nhắn Zalo admin';
   return '<div style="background:#F8F4EA;padding:20px 10px;font-family:\'Be Vietnam Pro\',\'Segoe UI\',Roboto,Arial,sans-serif;color:#17140F">' +
     '<div style="max-width:520px;margin:0 auto;background:#ffffff;border:2px solid #17140F;border-radius:16px;overflow:hidden">' +
     '<div style="background:#FFCC01;border-bottom:2px solid #17140F;padding:16px 22px">' +
@@ -89,29 +89,36 @@ function lessonItem_(html, urgent) {
   return '<li style="list-style:none;margin:0 0 8px;padding:10px 12px;border:1px solid ' + (urgent ? '#A81F17;background:#FDE2DE' : '#CFC6AE') + ';border-radius:12px">' + html + '</li>';
 }
 function lessonList_(items) { return '<ul style="padding:0;margin:0 0 12px">' + items.join('') + '</ul>'; }
-function lessonLineVi_(b, extra, urgent) {
-  return lessonItem_('<b>' + esc_(fmtDayVi_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : ''), urgent);
+/**
+ * Thẻ một buổi (8.2.2, E9): mã BK cạnh giờ; tutor và học viên kèm mã. extra: phần riêng của từng thư; người nào extra chưa nêu
+ * (chưa có "(mã)") thì thêm ở cuối.
+ */
+function lessonLine_(b, extra, urgent, lang) {
+  var people = [['Tutor', b.tutor_id], [lang === 'en' ? 'Student' : 'Học viên', b.student_id]].filter(function (p) { return p[1] && extra.indexOf('(' + p[1] + ')') === -1; })
+    .map(function (p) { return p[0] + ': ' + esc_(personRef_(p[1])); });
+  return lessonItem_(['<b>' + esc_((lang === 'en' ? fmtDayEn_ : fmtDayVi_)(b.date)) + '</b>', esc_(slotCode_(b))].concat(extra ? [extra] : [], people).join(' · '), urgent);
 }
-function lessonLineEn_(b, extra, urgent) {
-  return lessonItem_('<b>' + esc_(fmtDayEn_(b.date)) + '</b> · ' + esc_(slotLabel_(b.slot)) + (extra ? ' · ' + extra : ''), urgent);
-}
+/** Giờ học kèm mã buổi: "19:00 - 19:30 · BK000001". */
+function slotCode_(b) { return slotLabel_(b.slot) + (b.booking_id ? ' · ' + b.booking_id : ''); }
+/** Biến {{slot}} của thư một buổi (cả ở tiêu đề): "19:00 (BK000001)". */
+function slotVar_(b) { return b.slot + (b.booking_id ? ' (' + b.booking_id + ')' : ''); }
 /** Link Meet trong email. Chưa có (sự kiện Calendar đang chờ hàng đợi, chunk 5F): nói rõ link đến cùng lời mời lịch. */
 function meetA_(link, lang, when) {
   if (link) return '<a href="' + esc_(link) + '">Google Meet</a>';
-  if (when) return lang === 'en' ? 'Meet link comes with the Google Calendar invite (around ' + esc_(when) + ')' : 'link Meet đến cùng lời mời Google Calendar (khoảng ' + esc_(when) + ')';
-  return lang === 'en' ? 'Meet link comes with the Google Calendar invite' : 'link Meet đến cùng lời mời Google Calendar';
+  if (when) return lang === 'en' ? 'the Meet link will arrive with your Google Calendar invite (around ' + esc_(when) + ')' : 'link Meet đến cùng lời mời Google Calendar (khoảng ' + esc_(when) + ')';
+  return lang === 'en' ? 'the Meet link will arrive with your Google Calendar invite' : 'link Meet đến cùng lời mời Google Calendar';
 }
 function inviteWhenSafe_(b) { try { return calendarInviteWhen_(b, getNow_()); } catch (e) { return ''; } }
 
 // ── Dựng sẵn khối HTML cho mẫu email (danh sách buổi học) ──
 
 function lessonsHtml_(items, lang) {
-  return lessonList_(items.map(function (it) { return (lang === 'en' ? lessonLineEn_ : lessonLineVi_)(it.booking, it[lang] || '', it.urgent); }));
+  return lessonList_(items.map(function (it) { return lessonLine_(it.booking, it[lang] || '', it.urgent, lang); }));
 }
 function isTutorUser_(u) { return u && u.role === 'TUTOR'; }
 function bookingRuleText_(lang) {
   var lead = bookingLeadHours_(), k = cfg_('CANCEL_CUTOFF_HOUR') + ':00';
-  if (lang === 'en') return lead < 0 ? 'book tomorrow\'s lessons before ' + cfg_('BOOKING_CUTOFF_HOUR') + ':00 today; cancel before ' + k + ' the day before.' : 'book at least ' + lead + ' hour(s) before the lesson; cancel before ' + k + ' the day before.';
+  if (lang === 'en') return lead < 0 ? 'book tomorrow\'s lessons by ' + cfg_('BOOKING_CUTOFF_HOUR') + ':00 today. You can cancel until ' + k + ' the day before.' : (lead ? 'book at least ' + lead + ' hr ahead' : 'book any time before the lesson starts') + '. You can cancel until ' + k + ' the day before.';
   return lead < 0 ? 'đặt buổi cho ngày mai trước ' + cfg_('BOOKING_CUTOFF_HOUR') + ':00 hôm nay; huỷ cũng phải trước ' + k + ' hôm trước.' : 'đặt trước giờ học ít nhất ' + lead + ' tiếng; huỷ phải trước ' + k + ' hôm trước.';
 }
 
@@ -142,19 +149,19 @@ function mailBookingSummary_(student, results) {
   var ok = results.filter(function (r) { return r.ok; }), bad = results.filter(function (r) { return !r.ok; });
   var failed = function (lang) {
     if (!bad.length) return '';
-    return '<p style="margin:0 0 6px">' + (lang === 'en' ? 'Not booked:' : 'Các buổi chưa đặt được:') + '</p><ul style="padding-left:18px;margin:0 0 12px">' +
+    return '<p style="margin:0 0 6px">' + (lang === 'en' ? 'We couldn\'t book:' : 'Các buổi chưa đặt được:') + '</p><ul style="padding-left:18px;margin:0 0 12px">' +
       bad.map(function (r) { return '<li>' + esc_(r.date) + ' ' + esc_(r.slot) + ': ' + esc_(reasonText_(r.reason, lang === 'en' ? 'en' : 'vi')) + '</li>'; }).join('') + '</ul>';
   };
-  var items = ok.map(function (r) { var w = r.meetLink ? '' : inviteWhenSafe_(r._booking); return { booking: r._booking, vi: 'Tutor ' + esc_(r.tutorName) + ' · ' + meetA_(r.meetLink, 'vi', w), en: 'Tutor ' + esc_(r.tutorName) + ' · ' + meetA_(r.meetLink, 'en', w) }; });
+  var items = ok.map(function (r) { var w = r.meetLink ? '' : inviteWhenSafe_(r._booking); var who = 'Tutor ' + esc_(personRef_(r._booking.tutor_id, r.tutorName)) + ' · '; return { booking: r._booking, vi: who + meetA_(r.meetLink, 'vi', w), en: who + meetA_(r.meetLink, 'en', w) }; });
   var vars = { name: student.name, count: ok.length, lessons_html_vi: lessonsHtml_(items, 'vi'), lessons_html_en: lessonsHtml_(items, 'en'),
     failed_html_vi: failed('vi'), failed_html_en: failed('en'), portal_url: portalUrl_('student'),
-    cancel_rule: 'Huỷ buổi trước ' + cfg_('CANCEL_CUTOFF_HOUR') + ':00 hôm trước trong mục "Lịch của tôi".', cancel_rule_en: 'Cancel before ' + cfg_('CANCEL_CUTOFF_HOUR') + ':00 the day before in "My lessons".' };
+    cancel_rule: 'Huỷ buổi trước ' + cfg_('CANCEL_CUTOFF_HOUR') + ':00 hôm trước trong mục "Lịch của tôi".', cancel_rule_en: 'Need to cancel? You can do it under "My lessons" until ' + cfg_('CANCEL_CUTOFF_HOUR') + ':00 the day before.' };
   vars.lessons_html = vars.lessons_html_vi; vars.failed_html = vars.failed_html_vi;
   return sendTpl_(ok.length ? 'BOOKING_CONFIRM' : 'BOOKING_NONE', student.email, vars, { kind: 'BOOKING_CONFIRM' });
 }
 function mailTutorNewLessons_(tutor, items) {
   var list = items.map(function (it) {
-    var who = esc_(it.student.name) + (it.student.level ? ' (' + esc_(it.student.level) + ')' : '') + ' · ';
+    var who = esc_(personRef_(it.booking.student_id, it.student.name)) + (it.student.level ? ' (' + esc_(it.student.level) + ')' : '') + ' · ';
     var w = it.booking.meet_link ? '' : inviteWhenSafe_(it.booking);
     return { booking: it.booking, vi: 'Học viên: ' + who + meetA_(it.booking.meet_link, 'vi', w), en: 'Student: ' + who + meetA_(it.booking.meet_link, 'en', w) };
   });
@@ -162,44 +169,47 @@ function mailTutorNewLessons_(tutor, items) {
     lessons_html_vi: lessonsHtml_(list, 'vi'), lessons_html_en: lessonsHtml_(list, 'en'), portal_url: portalUrl_('tutor') }, { enFirst: true, kind: 'TUTOR_NEW' });
 }
 function mailCancelled_(booking, student, tutor, byWhom) {
-  var reason = { STUDENT: ['bạn đã huỷ', 'you cancelled'], ADMIN: ['admin đã huỷ', 'admin cancelled it'], TUTOR: ['tutor không thể dạy và không có tutor thay', 'the tutor cannot teach and no other tutor is free'], TUTOR_LOCK: ['tutor không thể dạy và không có tutor thay', 'the tutor cannot teach and no other tutor is free'] }[byWhom] || ['đã huỷ', 'cancelled'];
+  var reason = { STUDENT: ['bạn đã huỷ', 'you cancelled it'], ADMIN: ['admin đã huỷ', 'we had to cancel it'], TUTOR: ['tutor không thể dạy và không có tutor thay', 'your tutor can\'t make it and no one else is free'], TUTOR_LOCK: ['tutor không thể dạy và không có tutor thay', 'your tutor can\'t make it and no one else is free'] }[byWhom] || ['đã huỷ', 'cancelled'];
   // Chunk 5M: admin huỷ từ CANCEL_CUTOFF_HOUR hôm trước (học viên xin huỷ muộn): buổi vẫn được tính (câu 12, BL46).
-  if (booking.status === BOOKING_STATUS.CANCELLED_LATE) { var hh = cfg_('CANCEL_CUTOFF_HOUR') + ':00'; reason = ['admin đã huỷ theo yêu cầu huỷ muộn (từ ' + hh + ' hôm trước), buổi vẫn được tính là đã học', 'admin cancelled it on a late request (from ' + hh + ' the day before), so the lesson is still counted']; }
+  if (booking.status === BOOKING_STATUS.CANCELLED_LATE) { var hh = cfg_('CANCEL_CUTOFF_HOUR') + ':00'; reason = ['admin đã huỷ theo yêu cầu huỷ muộn (từ ' + hh + ' hôm trước), buổi vẫn được tính là đã học', 'we cancelled it at your request after the ' + hh + ' cut-off the day before, so it still counts towards your package']; }
   var one = [{ booking: booking }];
   var rebook = byWhom === 'TUTOR' || byWhom === 'TUTOR_LOCK';
-  sendTpl_('CANCEL_STUDENT', student.email, { name: student.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: booking.slot,
+  sendTpl_('CANCEL_STUDENT', student.email, { name: student.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: slotVar_(booking),
     lesson_html_vi: lessonsHtml_(one, 'vi'), lesson_html_en: lessonsHtml_(one, 'en'), reason: reason[0], reason_en: reason[1],
     rebook_html_vi: rebook ? '<p>Buổi này không bị trừ. Bạn có thể đặt lại khung giờ khác.</p>' + btn_(portalUrl_('student'), 'Đặt lại') : '',
-    rebook_html_en: rebook ? '<p>This lesson is not counted. You can book another time.</p>' + btn_(portalUrl_('student'), 'Book again') : '' }, { kind: 'CANCEL_STUDENT' });
+    rebook_html_en: rebook ? '<p>This lesson won\'t count towards your package. Pick another time that suits you.</p>' + btn_(portalUrl_('student'), 'Book another lesson') : '' }, { kind: 'CANCEL_STUDENT' });
   if (tutor && byWhom !== 'TUTOR_LOCK') {   // 5L: tutor bị khoá không nhận thư huỷ
-    var withStudent = [{ booking: booking, vi: 'Học viên: ' + esc_(student.name), en: 'Student: ' + esc_(student.name) }];
-    sendTpl_('CANCEL_TUTOR', tutor.email, { name: tutor.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: booking.slot,
+    var ref = esc_(personRef_(booking.student_id, student.name));
+    var withStudent = [{ booking: booking, vi: 'Học viên: ' + ref, en: 'Student: ' + ref }];
+    sendTpl_('CANCEL_TUTOR', tutor.email, { name: tutor.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: slotVar_(booking),
       lesson_html_vi: lessonsHtml_(withStudent, 'vi'), lesson_html_en: lessonsHtml_(withStudent, 'en') }, { enFirst: true, kind: 'CANCEL_TUTOR' });
   }
 }
 function mailReassigned_(booking, student, oldTutor, newTutor, opts) {
-  var item = [{ booking: booking, vi: 'Tutor mới: <b>' + esc_(newTutor.name) + '</b> · ' + meetA_(booking.meet_link, 'vi'), en: 'New tutor: <b>' + esc_(newTutor.name) + '</b> · ' + meetA_(booking.meet_link, 'en') }];
-  sendTpl_('REASSIGN_STUDENT', student.email, { name: student.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: booking.slot, new_tutor: newTutor.name,
+  var fresh = '<b>' + esc_(personRef_(booking.tutor_id, newTutor.name)) + '</b> · ';
+  var item = [{ booking: booking, vi: 'Tutor mới: ' + fresh + meetA_(booking.meet_link, 'vi'), en: 'New tutor: ' + fresh + meetA_(booking.meet_link, 'en') }];
+  sendTpl_('REASSIGN_STUDENT', student.email, { name: student.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: slotVar_(booking), new_tutor: newTutor.name,
     lesson_html_vi: lessonsHtml_(item, 'vi'), lesson_html_en: lessonsHtml_(item, 'en') }, { kind: 'REASSIGN_STUDENT' });
-  var plain = [{ booking: booking }];
-  if (!(opts && opts.skipOld)) sendTpl_('REASSIGN_OLD', oldTutor.email, { name: oldTutor.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: booking.slot,
+  var plain = [{ booking: Object.assign({}, booking, { tutor_id: oldTutor && oldTutor.user_id }) }];   // thư cho tutor cũ nêu đúng tutor cũ
+  if (!(opts && opts.skipOld)) sendTpl_('REASSIGN_OLD', oldTutor.email, { name: oldTutor.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: slotVar_(booking),
     lesson_html_vi: lessonsHtml_(plain, 'vi'), lesson_html_en: lessonsHtml_(plain, 'en') }, { enFirst: true, kind: 'REASSIGN_OLD' });
   mailTutorNewLessons_(newTutor, [{ booking: booking, student: student }]);
 }
 function mailAdminTutorCancelRequest_(tutor, avail, booking, student) {
   var D = TUTOR_CANCEL_DECISION;
   return sendTpl_('ADMIN_TUTOR_CANCEL', adminEmails_().join(','), {
-    tutor: tutor.name, lesson: fmtDayVi_(avail.date) + ' ' + slotLabel_(avail.slot), lesson_en: fmtDayEn_(avail.date) + ' ' + slotLabel_(avail.slot),
+    tutor: personRef_(tutor.user_id, tutor.name), lesson: fmtDayVi_(avail.date) + ' ' + slotLabel_(avail.slot) + (booking ? ' · ' + booking.booking_id : ''), lesson_en: fmtDayEn_(avail.date) + ' ' + slotLabel_(avail.slot) + (booking ? ' · ' + booking.booking_id : ''),
     // Chunk 5J: hạn theo TUTOR_DEADLINE_AT (không còn viết cứng "Chủ nhật").
-    booked_note: booking ? 'Slot đã có học viên: ' + (student ? student.name : booking.student_id) + ', buổi ' + booking.booking_id + '.' : 'Slot chưa có học viên (xin huỷ sau hạn ' + fmtDowTimeVi_(tutorWeekDeadline_(avail.date)) + ').',
-    booked_note_en: booking ? 'A student is booked: ' + (student ? student.name : booking.student_id) + ', lesson ' + booking.booking_id + '.' : 'No student booked yet (request after the ' + fmtDowTimeEn_(tutorWeekDeadline_(avail.date)) + ' deadline).',
+    booked_note: booking ? 'Slot đã có học viên: ' + personRef_(booking.student_id, student && student.name) + ', buổi ' + booking.booking_id + '.' : 'Slot chưa có học viên (xin huỷ sau hạn ' + fmtDowTimeVi_(tutorWeekDeadline_(avail.date)) + ').',
+    booked_note_en: booking ? 'Booked by: ' + personRef_(booking.student_id, student && student.name) + ', lesson ' + booking.booking_id + '.' : 'No student has booked this slot yet (requested after the ' + fmtDowTimeEn_(tutorWeekDeadline_(avail.date)) + ' deadline).',
     options: '"' + D.AUTO + '", "' + D.ASSIGN + '" (ghi mã tutor ở cột admin_note trước), "' + D.CANCEL + '", "' + D.REJECT + '"',
     hours: cfg_('TUTOR_CANCEL_DECIDE_BEFORE_HOURS'), sheet_link: rowLink_('AVAILABILITY', avail._row)
   }, { kind: 'ADMIN_TUTOR_CANCEL' });
 }
-function mailTutorDecision_(tutor, avail, approved) {
+function mailTutorDecision_(tutor, avail, approved, booking) {
+  var tail = booking ? ' · ' + booking.booking_id + ' · ' + personRef_(booking.student_id) : '';
   return sendTpl_(approved ? 'TUTOR_DECISION_APPROVED' : 'TUTOR_DECISION_REJECTED', tutor.email, { name: tutor.name, date: fmtDayVi_(avail.date), date_en: fmtDayEn_(avail.date),
-    slot: avail.slot, lesson: fmtDayVi_(avail.date) + ' ' + slotLabel_(avail.slot), lesson_en: fmtDayEn_(avail.date) + ' ' + slotLabel_(avail.slot) }, { enFirst: true, kind: 'TUTOR_DECISION' });
+    slot: avail.slot + (booking ? ' (' + booking.booking_id + ')' : ''), lesson: fmtDayVi_(avail.date) + ' ' + slotLabel_(avail.slot) + tail, lesson_en: fmtDayEn_(avail.date) + ' ' + slotLabel_(avail.slot) + tail }, { enFirst: true, kind: 'TUTOR_DECISION' });
 }
 
 /** Chunk 5S: một email cho tutor mỗi lần admin lưu giờ rảnh: danh sách giờ mở và giờ đóng, gom theo ngày. slots: [{ date, slot }]. */
@@ -220,19 +230,20 @@ function mailTutorSlotsChanged_(tutor, opened, closed) {
 
 function mailLessonReminder_(booking, person, isTutor, other) {
   if (isTutor) {
-    var it = [{ booking: booking, vi: 'Học viên: ' + esc_(other.name) + ' · ' + meetA_(booking.meet_link, 'vi'), en: 'Student: ' + esc_(other.name) + ' · ' + meetA_(booking.meet_link, 'en') }];
-    return sendTpl_('REMINDER_TUTOR', person.email, { name: person.name, slot: booking.slot, lesson_html_vi: lessonsHtml_(it, 'vi'), lesson_html_en: lessonsHtml_(it, 'en') },
+    var sref = esc_(personRef_(booking.student_id, other.name)) + ' · ';
+    var it = [{ booking: booking, vi: 'Học viên: ' + sref + meetA_(booking.meet_link, 'vi'), en: 'Student: ' + sref + meetA_(booking.meet_link, 'en') }];
+    return sendTpl_('REMINDER_TUTOR', person.email, { name: person.name, slot: slotVar_(booking), lesson_html_vi: lessonsHtml_(it, 'vi'), lesson_html_en: lessonsHtml_(it, 'en') },
       { enFirst: true, kind: 'REMINDER_TUTOR', priority: 'low', ref: ['M:' + booking.booking_id] });
   }
-  var st = [{ booking: booking, vi: 'Tutor ' + esc_(other.name), en: 'Tutor ' + esc_(other.name) }];
-  return sendTpl_('REMINDER_STUDENT', person.email, { name: person.name, slot: booking.slot, lesson_html_vi: lessonsHtml_(st, 'vi'), lesson_html_en: lessonsHtml_(st, 'en'),
+  var tref = 'Tutor ' + esc_(personRef_(booking.tutor_id, other.name)), st = [{ booking: booking, vi: tref, en: tref }];
+  return sendTpl_('REMINDER_STUDENT', person.email, { name: person.name, slot: slotVar_(booking), lesson_html_vi: lessonsHtml_(st, 'vi'), lesson_html_en: lessonsHtml_(st, 'en'),
     meet_url: booking.meet_link || portalUrl_('student') }, { kind: 'REMINDER_STUDENT', priority: 'low', ref: ['M:' + booking.booking_id] });
 }
 /** Email nhắc buổi sáng: các buổi hôm nay của một người. */
 function mailMorningReminder_(person, bookings, isTutor) {
   if (!person || !person.email) return false;
   var items = bookings.map(function (b) {
-    var other = isTutor ? userById_(b.student_id) : userById_(b.tutor_id), nm = esc_(other ? other.name : ''), m = b.meet_link ? ' · ' + meetA_(b.meet_link) : '';
+    var other = isTutor ? userById_(b.student_id) : userById_(b.tutor_id), nm = esc_(personRef_(isTutor ? b.student_id : b.tutor_id, other && other.name)), m = b.meet_link ? ' · ' + meetA_(b.meet_link) : '';
     return { booking: b, vi: (isTutor ? 'Học viên: ' : 'Tutor: ') + nm + m, en: (isTutor ? 'Student: ' : 'Tutor: ') + nm + m };
   });
   return sendTpl_(isTutor ? 'MORNING_TUTOR' : 'MORNING_STUDENT', person.email, { name: person.name, count: bookings.length, s: bookings.length > 1 ? 's' : '',
@@ -255,7 +266,7 @@ function mailTutorResults_(tutor, due, last, expired) {
   var key = open && expired.length ? 'TUTOR_RESULT_BOTH' : last.length ? 'TUTOR_RESULT_LAST' : due.length ? 'TUTOR_RESULT_DUE' : 'TUTOR_RESULT_EXPIRED';
   var items = function (list, urgent) {
     return list.map(function (x) {
-      var head = esc_(x.student) + ' · ' + esc_(x.booking.booking_id), at = x.expireAt ? esc_(fmtDateTime_(x.expireAt)) : '';
+      var head = esc_(personRef_(x.booking.student_id, x.student)), at = x.expireAt ? esc_(fmtDateTime_(x.expireAt)) : '';
       return { booking: x.booking, urgent: urgent, vi: head + (at ? ' · <b>hạn ' + at + '</b>' : ''), en: head + (at ? ' · <b>deadline ' + at + '</b>' : '') };
     });
   };
@@ -268,24 +279,31 @@ function mailTutorResults_(tutor, due, last, expired) {
 }
 /** D26: thư cho tutor (tiếng Anh) khi học viên báo lỗi phía tutor; reminder: thư nhắc trước hạn. due: hạn trả lời, đúng giờ trang tutor hiện. */
 function mailTutorReport_(tutor, booking, student, due, reminder) {
-  var line = esc_(student) + ' · ' + esc_(booking.booking_id), one = [{ booking: booking, vi: line, en: line }];
+  var line = esc_(personRef_(booking.student_id, student)), one = [{ booking: booking, vi: line, en: line }];
   return sendTpl_('TUTOR_STUDENT_REPORT', tutor.email, { name: tutor.name, prefix: reminder ? 'Reminder: ' : '', deadline: fmtDateTime_(due),
     lesson_html_vi: lessonsHtml_(one, 'vi'), lesson_html_en: lessonsHtml_(one, 'en'), portal_url: portalUrl_('tutor') },
     { kind: 'TUTOR_STUDENT_REPORT', ref: [(reminder ? 'Q:' : 'P:') + booking.booking_id] });
+}
+/** 8.2.2 (E8): buổi tự hoàn thành: báo học viên, kèm hạn báo lỗi phía tutor. */
+function mailLessonAutoDone_(booking, student, tutor, deadline) {
+  if (!student || !student.email) return false;
+  var ref = 'Tutor ' + esc_(personRef_(booking.tutor_id, tutor && tutor.name)), one = [{ booking: booking, vi: ref, en: ref }];
+  return sendTpl_('LESSON_AUTO_DONE', student.email, { name: student.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: slotVar_(booking),
+    lesson_html_vi: lessonsHtml_(one, 'vi'), lesson_html_en: lessonsHtml_(one, 'en'), deadline: fmtDateTime_(deadline), portal_url: portalUrl_('student') }, { kind: 'LESSON_AUTO_DONE' });
 }
 /** 8.2.0: admin đã giải quyết buổi Đang xem xét: báo học viên (hai thứ tiếng) và tutor (tiếng Anh). booking là dòng SAU khi giải quyết. */
 function mailDisputeResult_(booking, student, tutor) {
   var one = [{ booking: booking }], paid = payUnits_(booking, cfgList_('PAYROLL_STATUSES')) > 0;
   var send = function (key, person, other, label, pageName, extra) {
     if (!person || !person.email) return false;
-    var list = [{ booking: booking, vi: label + esc_(other ? other.name : ''), en: label + esc_(other ? other.name : '') }];
+    var ref = label + esc_(other ? personRef_(other.user_id, other.name) : ''), list = [{ booking: booking, vi: ref, en: ref }];
     var status = isAutoDone_(booking) ? BOOKING_STATUS.COMPLETED : booking.status;
-    return sendTpl_(key, person.email, Object.assign({ name: person.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: booking.slot,
+    return sendTpl_(key, person.email, Object.assign({ name: person.name, date: fmtDayVi_(booking.date), date_en: fmtDayEn_(booking.date), slot: slotVar_(booking),
       lesson_html_vi: lessonsHtml_(list, 'vi'), lesson_html_en: lessonsHtml_(list, 'en'), result: contentText_('st.' + status, null, 'vi'), result_en: contentText_('st.' + status, null, 'en'),
       portal_url: portalUrl_(pageName) }, extra), { kind: key });
   };
   var s = send('DISPUTE_RESULT_STUDENT', student, tutor, 'Tutor: ', 'student', {});
-  var t = send('DISPUTE_RESULT_TUTOR', tutor, student, 'Student: ', 'tutor', { pay: paid ? 'Buổi này được tính lương.' : 'Buổi này không tính lương.', pay_en: paid ? 'This lesson is paid.' : 'This lesson is not paid.' });
+  var t = send('DISPUTE_RESULT_TUTOR', tutor, student, 'Student: ', 'tutor', { pay: paid ? 'Buổi này được tính lương.' : 'Buổi này không tính lương.', pay_en: paid ? 'This lesson is paid.' : 'This lesson is unpaid.' });
   return s && t;
 }
 function mailTutorRemindAvailability_(tutor, weekStart, deadline) {
