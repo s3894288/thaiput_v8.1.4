@@ -1,6 +1,6 @@
 # Hướng dẫn vận hành thaiput cho admin
 
-Phiên bản hệ thống: **8.2.0**
+Phiên bản hệ thống: **8.2.1**
 
 Tài liệu này dành cho người lần đầu làm admin. Không cần biết code. Đọc phần 1 đến phần 3 trong ngày đầu, các phần sau mở ra khi cần làm việc đó.
 

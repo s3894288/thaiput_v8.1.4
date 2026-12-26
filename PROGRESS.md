@@ -2,7 +2,11 @@
 
 ## Thay đổi so với bản trước
 
-Thêm mục **Bản 8.2.0** (25/12/2026). Đang ở nhánh, chưa vào main, chưa thử trên Google thật.
+Thêm mục **Bản 8.2.1** (26/12/2026): mức thông báo khi huỷ buổi, hai lỗi nhỏ. Đang ở nhánh, chờ thử trên STAGING.
+
+Trước đó:
+
+Thêm mục **Bản 8.2.0** (25/12/2026). Anh Chris thử xong trên STAGING, đã vào main 26/12 (PR 14).
 
 Trước đó:
 
@@ -23,6 +27,30 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.2.1 (26/12/2026)
+
+### Đổi gì
+
+1. **Học viên huỷ buổi** (`STUDENT_CANCELLED`) và **buổi đã huỷ xong vì tutor** (`TUTOR_CANCELLED`) thành mức Thông tin. **Tutor xin huỷ** (`TUTOR_CANCEL_REQUEST`) vẫn là Cần xử lý, có email, chờ admin duyệt. Menu 1 đổi mức một lần, kênh và ghi chú của admin giữ nguyên.
+2. Thông báo, email admin rất dài không còn cắt giữa mã BK; mã của buổi bị cắt mất được nêu ở cuối (BL219).
+3. Mục Thông báo của tutor, học viên giữ danh sách đang có khi lượt tải lại lỗi mạng (BL220).
+
+Anh Chris chốt 26/12: sau hạn tuần tutor vẫn được gửi đơn xin huỷ để admin duyệt (không đổi code).
+
+### Kết quả test
+
+Hàm thuần 34/34, kịch bản 46/46, tích hợp 360/360 (I447 mới), giao diện 102/102 (U142 mới), thử tải 2/2.
+
+### Việc của admin (đúng thứ tự, luật 38)
+
+1. Dán `dist/Code.gs` và `dist/Index.html`. `appsscript.json` không đổi.
+2. Lưu.
+3. Chạy menu 1.
+4. Chạy menu 2.
+5. Triển khai phiên bản web mới.
+
+Số câu BACKLOG còn chờ: **110** (mục A 107, mục B 3).
 
 ## Bản 8.2.0 (25/12/2026)
 
@@ -86,9 +114,8 @@ Ngoài ra: mục Thông báo cho tutor và học viên.
 * Học viên có buổi sắp tới vào thẳng Lịch của tôi.
 * Xoá user: thư gửi tới một địa chỉ cũ mà không đơn đăng ký nào ghi lại thì hệ thống không nhận ra được nên không xoá; đơn cùng tên hay số điện thoại mà không gắn được thì bản xem trước nêu ra để kiểm tay.
 * Học viên báo lỗi tutor sát hạn thì tutor chỉ còn ít giờ để trả lời (hạn không được kéo dài); đang bảo trì thì thư báo tutor chờ mở lại.
-* Học viên huỷ buổi và buổi huỷ vì tutor vẫn ở mức Cần xử lý trong tab Thông báo (không tính là việc đang chờ).
 
-Số câu BACKLOG còn chờ: **113** (mục A 110, mục B 3).
+Số câu BACKLOG còn chờ: **110** (mục A 107, mục B 3).
 
 ## Bản 8.1.14: admin đổi lại kết quả đã có (24/12/2026)
 

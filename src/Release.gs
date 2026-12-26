@@ -477,6 +477,16 @@ var RELEASE_NOTES_ = [
     admin: [
       { vi: 'Sau menu 1: triển khai phiên bản web mới, chạy menu 2.', en: 'After menu 1: deploy a new web version and run menu 2.' }
     ]
+  },
+  { version: '8.2.1', date: '26/12/2026',
+    users: [
+      { vi: 'Học viên huỷ buổi, và buổi đã huỷ xong vì tutor, nay là thông báo mức Thông tin vì admin không phải làm gì thêm. Đơn tutor xin huỷ vẫn là Cần xử lý, có email, chờ admin duyệt như trước.', en: 'A lesson cancelled by the student, and a lesson already cancelled because of the tutor, are now Info notices since no admin action is needed. A tutor cancel request is still Action needed, with an email, and waits for the admin as before.' },
+      { vi: 'Thông báo và email admin rất dài không còn cắt giữa mã BK. Mục Thông báo của tutor, học viên giữ danh sách đang có khi mạng lỗi.', en: 'Very long admin notices and emails no longer cut a BK code in half. The tutor and student Notifications list stays visible when the network fails.' }
+    ],
+    notify: [
+      { key: 'STUDENT_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' },
+      { key: 'TUTOR_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' }
+    ]
   }
 ];
 

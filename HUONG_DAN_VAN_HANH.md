@@ -1,10 +1,12 @@
-# Hướng dẫn vận hành thaiput v8 (bản 8.2.0)
+# Hướng dẫn vận hành thaiput v8 (bản 8.2.1)
 
-*Cập nhật 25/12/2026 (bản 8.2.0). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
+*Cập nhật 26/12/2026 (bản 8.2.1). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
 
 **Admin mới:** đọc `HUONG_DAN_ADMIN.md` trước (ngắn, xếp theo việc cần làm). File này là bản tra cứu đầy đủ.
 
 ## Thay đổi so với bản trước
+
+Bản 8.2.1 (26/12/2026): học viên huỷ và buổi đã huỷ xong vì tutor là thông báo mức Thông tin; đơn tutor xin huỷ vẫn là Cần xử lý.
 
 Bản 8.2.0 (25/12/2026), so với bản 8.1.14:
 
@@ -856,7 +858,7 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 |---|---|---|---|---|---|
 | `NEW_REGISTRATION` | Đăng ký mới | Cần xử lý | EMAIL | Có đăng ký hoặc gia hạn mới (email có chi tiết, ảnh chuyển khoản) | Duyệt ở REGISTRATIONS, cột `admin_action` |
 | `BOOKED` | Đặt buổi | Thông tin | LOG | Học viên đặt buổi | Không |
-| `STUDENT_CANCELLED` | Học viên huỷ | Cần xử lý | EMAIL | Học viên tự huỷ trên web (đúng hạn) | Thường không; để biết lịch tutor trống |
+| `STUDENT_CANCELLED` | Học viên huỷ | Thông tin | EMAIL | Học viên tự huỷ trên web (đúng hạn) | Thường không; để biết lịch tutor trống |
 | `ADMIN_CANCELLED` | Admin huỷ buổi | Thông tin | LOG | Admin huỷ trên trang quản trị | Không |
 
 **Tutor và lịch dạy**
@@ -916,7 +918,7 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 Sau khi đổi: không cần menu nào. Chạy menu 2 nếu đổi nhiều dòng.
 
 
-### J4b. Sự kiện thêm ở bản 8.1.11 (đều mức Thông tin, riêng `TUTOR_CANCELLED` là Cần xử lý; kênh LOG)
+### J4b. Sự kiện thêm ở bản 8.1.11 (đều mức Thông tin, kênh LOG)
 
 | Mã | Khi nào |
 |---|---|

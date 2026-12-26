@@ -112,7 +112,7 @@
   // ── Thông báo ──
   var NICON = { calendar: 'cal', cancel: 'xc', swap: 'refresh', check: 'okc', alert: 'flag', package: 'gift' };
   var N = T.notices = {};
-  function reset() { N.tok = ''; N.items = []; N.unread = 0; N.more = false; N.loaded = false; N.busy = false; N.gen = 0; N.filter = 'all'; }
+  function reset() { N.tok = ''; N.items = []; N.unread = 0; N.more = false; N.loaded = N.shown = false; N.busy = false; N.gen = 0; N.filter = 'all'; }
   reset();
   T.sessionEnd.push(reset);
   /** Trang vừa nhận dữ liệu mới của máy chủ: thông báo đã tải có thể cũ, lượt sync sau tải lại (vẫn hiện bản đang có trong lúc chờ). */
@@ -146,7 +146,7 @@
         if (N.tok !== tok) return;
         if (gen !== N.gen) return fetchFirst(tok);   // dữ liệu đổi trong lúc chờ: bản này đã cũ
         if (!r || !r.ok || !r.data || !r.data.items) return;
-        N.items = r.data.items; N.unread = r.data.unread || 0; N.more = !!r.data.more; N.loaded = true;
+        N.items = r.data.items; N.unread = r.data.unread || 0; N.more = !!r.data.more; N.loaded = N.shown = true;   // shown: đã có danh sách để giữ khi lượt tải sau lỗi
         paint();
       }, function () { N.busy = false; });
     }, 0);
@@ -185,7 +185,7 @@
       var high = N.items.filter(function (n) { return n.level === 'high'; });
       var shown = N.filter === 'high' ? high : N.filter === 'new' ? N.items.filter(function (n) { return n.unread; }) : N.items;
       var chip = function (id, key, n) { return '<button type="button" class="chip' + (N.filter === id ? ' on' : '') + '" data-nfilter="' + id + '" aria-pressed="' + (N.filter === id) + '">' + T.t(key) + ' <em>' + n + '</em></button>'; };
-      box.innerHTML = !N.loaded ? T.skeleton(3) :
+      box.innerHTML = !N.shown ? T.skeleton(3) :
         '<div class="row">' + chip('all', 'a.notices_all', N.items.length) + chip('high', 'a.notices_high', high.length) + chip('new', 'a.notices_new', N.unread) +
         (N.unread ? '<button type="button" class="btn btn-text btn-sm push" data-nread>' + T.icon('check', 'ic-sm') + T.t('a.notices_read') + '</button>' : '') + '</div>' +
         (shown.length ? '<div class="card flush list">' + shown.map(item).join('') + '</div>' : T.empty(T.t('a.notices_empty'), 'bell')) +

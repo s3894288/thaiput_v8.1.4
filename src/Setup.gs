@@ -226,17 +226,18 @@ function setupCore_(ss) {
   }
 
   releasePersist_();
-  // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú).
-  if (!props_().getProperty('MIG_NOTIFY_INFO')) {
+  // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, đợt 1 chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú); đợt 2 (lệnh anh Chris 26/12) mọi dòng huỷ còn mức cũ, giữ kênh và ghi chú.
+  var infoStep = Number(props_().getProperty('MIG_NOTIFY_INFO')) || 0;
+  if (infoStep < NOTIFY_INFO_STEP_) {
     var nrOld = table_('NOTIFY_RULES');
     Object.keys(NOTIFY_OLD_LEVELS_).forEach(function (ev) {
-      var r = nrOld.byId(ev), d = DEFAULT_NOTIFY_RULES_[ev];
-      if (!r || String(r.level).trim().toUpperCase() !== NOTIFY_OLD_LEVELS_[ev] || String(r.channel).trim().toUpperCase() !== d[1] || String(r.note).trim() !== d[2]) return;
+      var r = nrOld.byId(ev), d = DEFAULT_NOTIFY_RULES_[ev], old = NOTIFY_OLD_LEVELS_[ev];
+      if (!r || old[1] <= infoStep || String(r.level).trim().toUpperCase() !== old[0] || (old[1] === 1 && (String(r.channel).trim().toUpperCase() !== d[1] || String(r.note).trim() !== d[2]))) return;
       nrOld.update(r, { level: d[0] });
-      lines.push('Đổi mức thông báo ' + ev + ' ở NOTIFY_RULES từ ' + NOTIFY_OLD_LEVELS_[ev] + ' sang ' + d[0] + ' (không cần admin xử lý)');
+      lines.push('Đổi mức thông báo ' + ev + ' ở NOTIFY_RULES từ ' + old[0] + ' sang ' + d[0] + ' (không cần admin xử lý)');
     });
     NOTIFY_RULES_CACHE_ = null;
-    props_().setProperty('MIG_NOTIFY_INFO', '1');
+    props_().setProperty('MIG_NOTIFY_INFO', String(NOTIFY_INFO_STEP_));
   }
 
   // 3b. Luật thông báo cho admin (chunk 5B): thêm sự kiện còn thiếu, không ghi đè dòng admin đã sửa.

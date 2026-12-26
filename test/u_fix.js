@@ -155,6 +155,16 @@ module.exports = (t) => {
     assert.strictEqual(old.level(), 'WARNING', 'admin đặt lại sau bước này thì giữ');
     assert.strictEqual(run({ channel: 'EMAIL' }).level(), 'WARNING', 'dòng admin đã sửa kênh');
     assert.strictEqual(run({ note: 'ghi chú của tôi' }).level(), 'WARNING', 'dòng admin đã sửa ghi chú');
+    // Đợt 2: file đã chạy 8.2.0 lần đầu (dấu = 1, như STAGING) vẫn được đổi hai sự kiện huỷ; Học viên vắng admin đặt lại thì giữ.
+    const c = mk('2026-10-12 10:00'), { api, env } = c, lv = ev => api.table_('NOTIFY_RULES').byId(ev).level;
+    env.state.activeUserEmail = env.state.effectiveUserEmail = ADMIN; env.state.activeSpreadsheetId = 'DB_STAGING_TEST';
+    api.setupFirstRun(); api.clearDbCache_();
+    const back = () => { api.withLock_(() => ['RESULT_STUDENT_ABSENT', 'STUDENT_CANCELLED', 'TUTOR_CANCELLED'].forEach(ev => { const t2 = api.table_('NOTIFY_RULES'); t2.update(t2.byId(ev), { level: 'WARNING' }); })); api.clearDbCache_(); };
+    back(); api.withLock_(() => { const t2 = api.table_('NOTIFY_RULES'); t2.update(t2.byId('STUDENT_CANCELLED'), { channel: 'LOG', note: 'của tôi' }); }); env.state.props.MIG_NOTIFY_INFO = '1'; api.setupFirstRun(); api.clearDbCache_();
+    assert.deepStrictEqual(['RESULT_STUDENT_ABSENT', 'STUDENT_CANCELLED', 'TUTOR_CANCELLED'].map(lv), ['WARNING', 'INFO', 'INFO']);
+    assert.deepStrictEqual((r => [r.channel, r.note])(api.table_('NOTIFY_RULES').byId('STUDENT_CANCELLED')), ['LOG', 'của tôi'], 'kênh, ghi chú của admin giữ nguyên');
+    back(); api.setupFirstRun(); api.clearDbCache_();
+    assert.strictEqual(lv('STUDENT_CANCELLED'), 'WARNING', 'admin đặt lại sau đó thì giữ');
   });
 
   t('I444', 'Soát F5: mọi thư admin về một buổi học có mã BK là liên kết tới BOOKINGS; đi qua mọi sự kiện của buổi (mọi sự kiện đặt kênh EMAIL)', () => {
@@ -232,5 +242,17 @@ module.exports = (t) => {
     c.at('2026-10-13 19:30');
     home = api.apiTutorHome(tt).data;
     assert.deepStrictEqual([home.schedule.toConfirm[0].ended, home.banners.length], [true, 1]);
+  });
+
+  t('I447', '8.2.1 (BL219): cắt thông báo dài không đứt mã BK; mã của buổi bị cắt mất được nêu ở cuối; không vượt độ dài', () => {
+    const { api } = mk('2026-10-12 10:00'), id = n => 'BK' + String(n).padStart(6, '0');
+    for (let pad = 280; pad <= 300; pad++) {
+      const out = api.noticeText_('x'.repeat(pad) + ' ' + id(7) + ' còn chữ phía sau nữa', { entity: 'BOOKING', entity_id: id(7) }, 300);
+      assert.ok(out.length <= 300 && out.indexOf(id(7)) !== -1 && !/B(K\d{0,5})?(?!\w)/.test(out.replace(/BK\d{6}/g, '')), pad + ': ' + out.slice(-30));
+    }
+    const ids = Array.from({ length: 14 }, (_, i) => id(i + 1)), long = ids.map(x => x + ' Thứ Ba 13/10 19:00 của học viên').join(', ');
+    const out = api.noticeText_(long, { booking_id: ids }, 300);
+    assert.ok(out.length <= 300, String(out.length)); ids.forEach(x => assert.ok(out.indexOf(x) !== -1, x));
+    assert.strictEqual(api.noticeText_('ngắn ' + id(1), { booking_id: id(1) }, 300), 'ngắn ' + id(1));
   });
 };

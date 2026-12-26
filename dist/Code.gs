@@ -1,5 +1,5 @@
 /**
- * THAIPUT v8.2.0 (25/12/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
+ * THAIPUT v8.2.1 (26/12/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
  * Gộp từ 47 file trong src/: Config.gs, Schema.gs, Time.gs, Admin.gs, AdminApi.gs, AdminOps.gs, AdminWeb.gs, Api.gs, Archive.gs, Assign.gs, Auth.gs, Availability.gs, Avatars.gs, Backup.gs, Booking.gs, CalendarQueue.gs, CalendarSync.gs, Compensation.gs, ConfigGuide.gs, Content.gs, Db.gs, Digest.gs, EmailTemplates.gs, Jobs.gs, LoadTest.gs, Log.gs, MailTransport.gs, Maintenance.gs, Marketing.gs, Metrics.gs, MonthExport.gs, Notifications.gs, Notify.gs, Packages.gs, Payroll.gs, Phone.gs, Registration.gs, Release.gs, Report.gs, Reset.gs, RowHide.gs, Sessions.gs, Setup.gs, SystemMove.gs, TutorLock.gs, UserDelete.gs, UserNotices.gs
  * Không sửa file này: sửa src/ rồi chạy node test/build_dist.js. Hướng dẫn cập nhật: HUONG_DAN_PHAT_HANH.md.
  * Gửi email cố định từ 8.1.4 (MailTransport.gs, GmailApp): KHÔNG cần file MailFix, KHÔNG tìm và thay. Có file MailFix.gs cũ thì xoá.
@@ -21,8 +21,8 @@
  */
 
 var APP = {
-  VERSION: '8.2.0',
-  VERSION_DATE: '25/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
+  VERSION: '8.2.1',
+  VERSION_DATE: '26/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
 };
@@ -10649,7 +10649,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   CALENDAR_NIGHTLY_PROBLEM: ['WARNING', 'EMAIL', 'Tổng kết lô Calendar đêm qua còn lỗi hoặc còn buổi sắp tới chưa có sự kiện'],
   NEW_REGISTRATION: ['WARNING', 'EMAIL', 'Có đăng ký hoặc gia hạn mới chờ duyệt'],
   TUTOR_CANCEL_REQUEST: ['WARNING', 'EMAIL', 'Tutor xin huỷ slot, cần duyệt trước giờ học'],
-  STUDENT_CANCELLED: ['WARNING', 'EMAIL', 'Học viên huỷ buổi'],
+  STUDENT_CANCELLED: ['INFO', 'EMAIL', 'Học viên huỷ buổi'],
   RESULT_TECH_ISSUE: ['WARNING', 'EMAIL', 'Tutor báo buổi học gặp vấn đề kỹ thuật (không trừ buổi, xem có tính lương không)'],
   RESULT_STUDENT_ABSENT: ['INFO', 'DIGEST', 'Tutor báo học viên vắng (vẫn trừ buổi)'],
   TUTOR_NO_AVAILABILITY: ['WARNING', 'EMAIL', 'Quá hạn mở lịch (TUTOR_DEADLINE_AT) mà tutor chưa mở giờ nào cho tuần sau'],
@@ -10686,7 +10686,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   REASSIGN_STUCK: ['CRITICAL', 'EMAIL', 'Buổi kẹt ở Chờ đổi tutor quá REASSIGN_STUCK_HOURS giờ: chọn Đổi tutor hoặc Huỷ bởi admin ở cột admin_action'],
   // Chunk 5R: một lần sau menu 1 khi phiên bản code đổi (Release.gs): tổng hợp thay đổi và những gì lượt chạy đã làm.
   // 8.1.11: việc làm thay đổi buổi, gói, tiền, tài khoản mà trước đây chỉ có ở ACTIVITY_LOG. Kênh LOG: không thêm email rời.
-  TUTOR_CANCELLED: ['WARNING', 'LOG', 'Buổi bị huỷ vì tutor (không có người thay, admin chọn huỷ, khoá tutor)'],
+  TUTOR_CANCELLED: ['INFO', 'LOG', 'Buổi bị huỷ vì tutor (không có người thay, admin chọn huỷ, khoá tutor)'],
   TUTOR_CANCEL_DECIDED: ['INFO', 'LOG', 'Admin quyết định yêu cầu huỷ của tutor'],
   ADMIN_RESULT: ['INFO', 'LOG', 'Admin chọn kết quả buổi thay tutor'],
   TUTOR_ABSENT: ['INFO', 'LOG', 'Admin ghi Vắng tutor'],
@@ -10703,8 +10703,8 @@ var DEFAULT_NOTIFY_RULES_ = {
   TECH_MIGRATED: ['WARNING', 'EMAIL', 'Bản 8.1.0 chuyển buổi kỹ thuật cũ "Tính lương" sang Lỗi khách quan: admin xem lại từng buổi và chọn đúng lỗi']
 };
 
-/** 8.2.0: mức mặc định CŨ của sự kiện nay là kết quả cuối, không cần admin quyết. Menu 1 chỉ đổi dòng còn đúng mặc định cũ. */
-var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: 'WARNING' };
+/** 8.2.0: [mức mặc định CŨ, đợt] của sự kiện không cần admin quyết. Menu 1 đổi dòng còn mức cũ, mỗi đợt một lần (MIG_NOTIFY_INFO giữ số đợt đã chạy). */
+var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: ['WARNING', 1], STUDENT_CANCELLED: ['WARNING', 2], TUTOR_CANCELLED: ['WARNING', 2] }, NOTIFY_INFO_STEP_ = 2;
 
 var NOTIFY_RULES_CACHE_ = null;
 
@@ -10797,9 +10797,15 @@ function notify_(event, info, emailFn) {
  */
 function noticeText_(text, info, max) {
   var ids = info.entity === 'BOOKING' ? noticeIds_(info.entity_id) : [].concat(info.booking_id || []);
-  var out = String(text || ''), missing = ids.filter(function (id) { return id && out.indexOf(id) === -1; }).slice(0, 20);
-  var tail = missing.length ? ' · ' + missing.join(', ') : '';
-  return out.substring(0, max - tail.length) + tail;
+  var full = String(text || ''), out = full, tail = '';
+  for (var i = 0; i < 20; i++) {   // thêm mã vào cuối làm câu ngắn lại, có thể mất thêm mã: lặp tới khi đứng yên
+    out = full.substring(0, max - tail.length);
+    if (out.length < full.length && /[A-Z0-9]/.test(full.charAt(out.length))) out = out.replace(/B(K\d*)?$/, '');   // không cắt giữa mã
+    var missing = ids.filter(function (id) { return id && out.indexOf(id) === -1; }).slice(0, 20), next = missing.length ? ' · ' + missing.join(', ') : '';
+    if (next === tail) break;
+    tail = next;
+  }
+  return out + tail;
 }
 
 /** Email chung cho admin: mức, nội dung, nút mở đúng dòng trong Sheets (mẫu ADMIN_NOTICE). */
@@ -12992,6 +12998,16 @@ var RELEASE_NOTES_ = [
     admin: [
       { vi: 'Sau menu 1: triển khai phiên bản web mới, chạy menu 2.', en: 'After menu 1: deploy a new web version and run menu 2.' }
     ]
+  },
+  { version: '8.2.1', date: '26/12/2026',
+    users: [
+      { vi: 'Học viên huỷ buổi, và buổi đã huỷ xong vì tutor, nay là thông báo mức Thông tin vì admin không phải làm gì thêm. Đơn tutor xin huỷ vẫn là Cần xử lý, có email, chờ admin duyệt như trước.', en: 'A lesson cancelled by the student, and a lesson already cancelled because of the tutor, are now Info notices since no admin action is needed. A tutor cancel request is still Action needed, with an email, and waits for the admin as before.' },
+      { vi: 'Thông báo và email admin rất dài không còn cắt giữa mã BK. Mục Thông báo của tutor, học viên giữ danh sách đang có khi mạng lỗi.', en: 'Very long admin notices and emails no longer cut a BK code in half. The tutor and student Notifications list stays visible when the network fails.' }
+    ],
+    notify: [
+      { key: 'STUDENT_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' },
+      { key: 'TUTOR_CANCELLED', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (không cần admin xử lý). Menu 1 đổi một lần nếu dòng còn ở Cần xử lý; kênh và ghi chú giữ nguyên.', en: 'Level is now Info (no admin action). Setup changes the level once if it is still Action needed; channel and note are kept.' }
+    ]
   }
 ];
 
@@ -14835,17 +14851,18 @@ function setupCore_(ss) {
   }
 
   releasePersist_();
-  // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú).
-  if (!props_().getProperty('MIG_NOTIFY_INFO')) {
+  // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, đợt 1 chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú); đợt 2 (lệnh anh Chris 26/12) mọi dòng huỷ còn mức cũ, giữ kênh và ghi chú.
+  var infoStep = Number(props_().getProperty('MIG_NOTIFY_INFO')) || 0;
+  if (infoStep < NOTIFY_INFO_STEP_) {
     var nrOld = table_('NOTIFY_RULES');
     Object.keys(NOTIFY_OLD_LEVELS_).forEach(function (ev) {
-      var r = nrOld.byId(ev), d = DEFAULT_NOTIFY_RULES_[ev];
-      if (!r || String(r.level).trim().toUpperCase() !== NOTIFY_OLD_LEVELS_[ev] || String(r.channel).trim().toUpperCase() !== d[1] || String(r.note).trim() !== d[2]) return;
+      var r = nrOld.byId(ev), d = DEFAULT_NOTIFY_RULES_[ev], old = NOTIFY_OLD_LEVELS_[ev];
+      if (!r || old[1] <= infoStep || String(r.level).trim().toUpperCase() !== old[0] || (old[1] === 1 && (String(r.channel).trim().toUpperCase() !== d[1] || String(r.note).trim() !== d[2]))) return;
       nrOld.update(r, { level: d[0] });
-      lines.push('Đổi mức thông báo ' + ev + ' ở NOTIFY_RULES từ ' + NOTIFY_OLD_LEVELS_[ev] + ' sang ' + d[0] + ' (không cần admin xử lý)');
+      lines.push('Đổi mức thông báo ' + ev + ' ở NOTIFY_RULES từ ' + old[0] + ' sang ' + d[0] + ' (không cần admin xử lý)');
     });
     NOTIFY_RULES_CACHE_ = null;
-    props_().setProperty('MIG_NOTIFY_INFO', '1');
+    props_().setProperty('MIG_NOTIFY_INFO', String(NOTIFY_INFO_STEP_));
   }
 
   // 3b. Luật thông báo cho admin (chunk 5B): thêm sự kiện còn thiếu, không ghi đè dòng admin đã sửa.
@@ -15670,7 +15687,7 @@ var MIGRATION_STEPS_ = [
   { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
   { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
   { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
-  { id: 'MIG_NOTIFY_INFO', label: 'Tutor báo học viên vắng thành thông báo mức Thông tin (bản 8.2.0)' }
+  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor thành thông báo mức Thông tin (bản 8.2.0, 8.2.1)' }
 ];
 function migrationStatus_() {
   var props = props_();
