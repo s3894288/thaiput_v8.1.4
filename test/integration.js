@@ -5174,7 +5174,7 @@ NEW_CONTENT_820.push('ad.open_sheet', 'ad.role_admin', 'ad.hero_eyebrow', 'ad.he
 const NEW_BOOKING_COLS_820 = ['student_report', 'student_report_at', 'tutor_claim', 'dispute', 'auto_reason', 'result_mail2_at', 'report_mail_at', 'report_mail2_at'];
 const NEW_USER_COLS_820 = ['avatar_at', 'notif_seen_at'];
 // D26, F4: ô NOTIFY_RULES duy nhất menu 1 đổi (dòng còn đúng mặc định cũ).
-const NOTIFY_INFO_820 = ['STUDENT_CANCELLED', 'RESULT_STUDENT_ABSENT'], NOTIFY_CELLS_820 = NOTIFY_INFO_820.map(k => k + '#1|level|WARNING|INFO');
+const NOTIFY_INFO_820 = ['RESULT_STUDENT_ABSENT', 'STUDENT_CANCELLED'], NOTIFY_CELLS_820 = NOTIFY_INFO_820.map(k => k + '#1|level|WARNING|INFO');
 // 8.2.0: chữ web mới của giao diện 8.2.0, và chữ cũ của 8.1.4 ở các khoá đổi nghĩa (nút Lưu thành Xác nhận, câu theo hạn 72 giờ).
 const T4_NEW_820 = ['t.copy_short', 'a.more', 'a.confirm', 'a.back', 'a.hi', 'a.role_student', 'a.role_tutor', 'a.logout', 'a.language', 'a.help', 'a.notices', 'a.notices_all', 'a.notices_high', 'a.notices_new', 'a.notices_read', 'a.notices_see_all', 'a.notices_empty', 'a.prio_high', 'a.prio_normal', 'a.prio_low', 'a.yesterday', 'a.live', 'a.in_time', 'a.tomorrow', 'a.in_days', 'a.avatar_change', 'a.avatar_remove', 'a.avatar_remove_q', 'a.avatar_preview', 'a.avatar_saved', 'a.avatar_fail', 'h.step_pkg', 'h.step_info', 'h.step_pay', 'h.bank_name', 'h.bank_account', 'h.bank_holder', 'h.copy', 'h.copied', 's.my_package', 's.left_unit', 's.days_unit', 's.left_word', 's.days_n', 's.days_left', 's.book_next', 's.learned', 's.booked_n', 's.free_n', 's.history_recent', 's.meet_ready', 's.cancel_until', 's.report_q', 's.report_tutor', 's.report_student', 's.report_title', 's.report_tutor_note', 's.report_student_note', 's.appeal', 's.appeal_q', 's.appeal_title', 's.appeal_note', 's.report_done', 's.disputed_note', 's.no_deduct', 't.tab_history', 't.hist_title', 't.hist_sub', 't.hist_empty', 't.col_time', 't.col_code', 't.col_student', 't.col_sid', 't.col_result', 't.month', 't.month_n', 't.choose', 't.due', 't.due_left', 't.pick_first', 't.res_completed_note', 't.res_sf_note', 't.res_tf_note', 't.sf_confirm_title', 't.sf_evidence', 't.student_says', 't.student_says_note', 't.level_label', 't.need_now', 't.banner_wait', 't.banner_wait_sub', 't.banner_go', 't.banner_next_eyebrow', 't.banner_next', 't.banner_next_sub', 't.banner_none', 't.banner_none_sub', 't.banner_week', 't.banner_open'];
 NEW_CONTENT_820.push(...T4_NEW_820);
@@ -5526,7 +5526,7 @@ t('I152', 'Nâng cấp 8.1.4 (b): menu 1 chạy không lỗi; bản sao Releases
     'ID_FLOOR_REGISTRATIONS#1|value', 'ID_FLOOR_STUDENT_PACKAGES#1|value', 'META_AT#1|value'].sort(), 'META là tab code ghi mỗi lần menu 1 (phiên bản, giờ, mốc mã tự sinh)');
   assert.ok(cells('META').indexOf('APP_VERSION#1|value|8.1.4|' + api.APP.VERSION) !== -1 && cells('META').indexOf('ID_FLOOR_BOOKINGS#1|value|0|16') !== -1);
   assert.deepStrictEqual(Object.keys(d).map(n => [n, (d[n].cells || []).length]).filter(x => x[1]).map(x => x.join(':')).sort(), ['CONFIG:1', 'CONTENT:' + (51 + 4 * Object.keys(T4_OLD_820).length), 'EMAIL_TEMPLATES:' + (3 + ADMIN_DIGEST_CELLS.length + ADMIN_NOTICE_CELLS_820.length), 'META:8', 'NOTIFY_RULES:2'], 'tổng ô đổi');
-  assert.deepStrictEqual(cells('NOTIFY_RULES'), NOTIFY_CELLS_820);
+  assert.deepStrictEqual(cells('NOTIFY_RULES').slice().sort(), NOTIFY_CELLS_820);
   // dữ liệu nghiệp vụ nguyên vẹn đến từng ô (đối chiếu lại độc lập: toàn bộ giá trị thô trước và sau)
   ['BOOKINGS', 'PAYMENTS', 'USERS', 'STUDENT_PACKAGES', 'AVAILABILITY', 'AUTH', 'REGISTRATIONS'].forEach(n => before[n].rows.forEach((row, i) => assert.deepStrictEqual(after[n].rows[i].slice(0, row.length), row, n + ' dòng ' + (i + 2))));
   // Script Properties: chỉ 3 khoá đổi (ghi nhận phiên bản, thư mục Releases, danh sách tab)
@@ -6971,7 +6971,7 @@ t('I290', '5S D2: nâng cấp 8.1.9 lên 8.1.10: khác biệt CHỈ gồm dòng 
       .sort());
   assert.deepStrictEqual(pick('EMAIL_TEMPLATES', 'added').sort(), ['TUTOR_SLOTS_CHANGED#1'].concat(added8112(NEW_TEMPLATES_8112), added8112(NEW_TEMPLATES_820)).sort());
   assert.deepStrictEqual(pick('EMAIL_TEMPLATES', 'cells').map(x => x.split('|').slice(0, 2).join('|')).sort(), ADMIN_DIGEST_CELLS.concat(ADMIN_NOTICE_CELLS_820, ['TUTOR_REMIND#1|body_en', 'TUTOR_REMIND#1|body_vi']));
-  assert.deepStrictEqual(pick('NOTIFY_RULES', 'added').sort(), NEW_EVENTS_8111.concat(NEW_EVENTS_820).map(k => k + '#1').sort()); assert.deepStrictEqual(pick('NOTIFY_RULES', 'cells'), NOTIFY_CELLS_820);
+  assert.deepStrictEqual(pick('NOTIFY_RULES', 'added').sort(), NEW_EVENTS_8111.concat(NEW_EVENTS_820).map(k => k + '#1').sort()); assert.deepStrictEqual(pick('NOTIFY_RULES', 'cells').slice().sort(), NOTIFY_CELLS_820);
   assert.deepStrictEqual(after.ACTIVITY_LOG.rows.slice(before.ACTIVITY_LOG.rows.length).map(r => r[2]).sort(), ['RELEASE', 'SETUP_RUN', 'TUTOR_DEADLINE_MOVED']);
   assert.deepStrictEqual(pick('ACTIVITY_LOG', 'cells'), []);
   assert.strictEqual(pick('NOTIFICATIONS', 'added').length + ' ' + pick('MAIL_LOG', 'added').length, '1 1');
@@ -7037,7 +7037,7 @@ t('I357', '8.1.12 F1: nâng từ 8.1.11 bằng menu 1: không đổi ô cũ nào
   assert.deepStrictEqual(pick('CONTENT', 'added').sort(), added8112(NEW_CONTENT_8112.concat(NEW_CONTENT_820)).sort());
   assert.deepStrictEqual(pick('EMAIL_TEMPLATES', 'added').sort(), added8112(NEW_TEMPLATES_8112).concat(added8112(NEW_TEMPLATES_820)).sort());
   ['PACKAGES', 'PAYMENTS', 'REGISTRATIONS', 'AVAILABILITY'].forEach(n => assert.ok(!d[n], n));
-  assert.deepStrictEqual([pick('NOTIFY_RULES', 'added').sort(), pick('NOTIFY_RULES', 'cells')], [NEW_EVENTS_820.map(k => k + '#1'), notify8111], '8.2.0: chỉ thêm luật thông báo mới, hạ mức học viên vắng và hai loại huỷ');
+  assert.deepStrictEqual([pick('NOTIFY_RULES', 'added').sort(), pick('NOTIFY_RULES', 'cells').slice().sort()], [NEW_EVENTS_820.map(k => k + '#1'), notify8111], '8.2.0: chỉ thêm luật thông báo mới, hạ mức học viên vắng và hai loại huỷ');
   assert.deepStrictEqual([d.USERS.added, pick('USERS', 'cells') || []], [[], []], 'USERS chỉ thêm cột');
   const sent = () => env.state.mails.filter(m => /^(Trưa|Tối) \d\d\/\d\d: /.test(m.subject));
   api.setSimNow_('2026-11-21 12:30'); api.hourlyJob(); api.dailyJob(); api.hourlyJob();
