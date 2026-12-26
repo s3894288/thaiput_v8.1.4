@@ -1524,7 +1524,7 @@ Cột **Ghi chú admin** hiện chữ người viết ở `admin_note` (hoặc g
 
 Menu **Người dùng → Admin xóa users** sau khi chọn dòng ở USERS. Xem trước số dòng từng tab, ảnh chuyển khoản và sự kiện lịch, bấm Có, gõ đúng câu xác nhận `XOA <số> USER <môi trường>`. Hệ thống sao lưu trước; sao lưu hỏng thì dừng. Xoá: tài khoản, phiên, ảnh đại diện, giờ rảnh, buổi, khoản thu, gói, đăng ký, thông báo, email, nhật ký của người đó; ảnh chuyển khoản vào thùng rác; sự kiện lịch sắp tới bị gỡ không gửi thư.
 
-Người đã đổi email vẫn được xoá đủ: đơn đăng ký tìm theo email hiện tại, theo mã đơn ghi ở gói và khoản thu, và theo các địa chỉ ghi trong những đơn đó. Địa chỉ nay thuộc người khác thì không xoá gì theo địa chỉ đó. Mục **CHƯA GẮN ĐƯỢC** ở bản xem trước liệt kê đơn và thư có thể của người này mà hệ thống không chắc: kiểm tay.
+Người đã đổi email vẫn được xoá: đơn đăng ký tìm theo email hiện tại, theo mã đơn ghi ở gói và khoản thu, và theo các địa chỉ ghi trong những đơn đó. Địa chỉ nay thuộc người khác thì không xoá gì theo địa chỉ đó. Địa chỉ cũ không có trong đơn nào (thường là tutor) thì dòng ở tab MAIL_LOG còn lại, phải tìm và xoá tay. Mục **CHƯA GẮN ĐƯỢC** ở bản xem trước liệt kê đơn và thư có thể của người này mà hệ thống không chắc: kiểm tay.
 
 Cảnh báo: không hoàn tác trên Sheets; khoản thu cũ mất nên doanh thu đổi; chặn khi là admin, khi email dùng chung, khi tutor còn buổi với học viên không được chọn; file lưu trữ, bản sao lưu, file CSV và file xuất vẫn còn dữ liệu. Bị ngắt giữa chừng: chạy lại menu. Xong thì chạy menu Báo cáo.
 

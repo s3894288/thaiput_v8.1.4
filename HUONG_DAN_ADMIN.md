@@ -447,7 +447,7 @@ Dùng khi muốn **xoá hẳn** một người và mọi dữ liệu của ngư�
 
 Xoá gì: tài khoản, phiên đăng nhập, ảnh đại diện, giờ rảnh, buổi học, khoản thu, gói, đơn đăng ký, thông báo, email, nhật ký của người đó. Ảnh chuyển khoản vào thùng rác Drive. Sự kiện lịch sắp tới bị gỡ, **không gửi thư**.
 
-Người đã đổi email vẫn được xoá cả đơn và thư dưới địa chỉ cũ. Đọc kỹ mục **CHƯA GẮN ĐƯỢC** ở bản xem trước (nếu có): đó là đơn hay thư hệ thống không dám xoá, bạn kiểm tay.
+Người đã đổi email vẫn được xoá cả đơn và thư dưới địa chỉ cũ ghi trong đơn đăng ký. Địa chỉ cũ không có trong đơn nào (thường là tutor) thì dòng nhật ký thư ở tab MAIL_LOG còn lại, bạn tìm địa chỉ đó và xoá tay. Đọc kỹ mục **CHƯA GẮN ĐƯỢC** ở bản xem trước (nếu có): đó là đơn hay thư hệ thống không dám xoá, bạn kiểm tay.
 
 Cảnh báo:
 

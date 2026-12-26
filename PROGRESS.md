@@ -88,7 +88,7 @@ Ngoài ra: mục Thông báo cho tutor và học viên.
 * Học viên báo lỗi tutor sát hạn thì tutor chỉ còn ít giờ để trả lời (hạn không được kéo dài); đang bảo trì thì thư báo tutor chờ mở lại.
 * Học viên huỷ buổi và buổi huỷ vì tutor vẫn ở mức Cần xử lý trong tab Thông báo (không tính là việc đang chờ).
 
-Số câu BACKLOG còn chờ: **110** (mục A 107, mục B 3).
+Số câu BACKLOG còn chờ: **113** (mục A 110, mục B 3).
 
 ## Bản 8.1.14: admin đổi lại kết quả đã có (24/12/2026)
 
