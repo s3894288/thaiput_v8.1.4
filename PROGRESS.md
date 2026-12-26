@@ -69,7 +69,7 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 3. Chưa làm phần tăng tốc tải trang.
 4. Chưa thử trên Google thật (cảnh báo bảo vệ cột, onEdit khi dán, email mới).
 
-Số mục BACKLOG còn chờ anh: 114 (mục A 111, mục B 3).
+Số mục BACKLOG còn chờ anh: 115 (mục A 112, mục B 3).
 
 ## Bản 8.2.1 (26/12/2026)
 
