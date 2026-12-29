@@ -3724,7 +3724,8 @@ t('I125', '5K lưu trữ: nhật ký, email, thông báo, METRICS cùng mốc 60
   // Hết giờ giữa chừng: archiveIfDue_ không đánh dấu xong, giờ sau chạy tiếp
   api.withLock_(() => { const lg = api.table_('ACTIVITY_LOG'); for (let i = 0; i < 5; i++) lg.insert({ time: new Date(2026, 6, 3), actor: 'y', action: 'LATE' + i, entity: 'E', entity_id: 'L', detail: '' }); });
   api.clearDbCache_();
-  env.state.props.BACKUP_OK_AT = String(Date.now());
+  // Mốc sao lưu lấy cùng đồng hồ giả lập (+5 phút): nếu lấy giờ thật thì test đỏ khi chạy từ 23:55 đến nửa đêm
+  env.state.props.BACKUP_OK_AT = String(api.EXEC_T0_ + 300000);
   c.at('2026-10-13 03:05');
   const realNow = Date.now; Date.now = () => api.EXEC_T0_ + 300000;
   let r1; try { r1 = api.archiveIfDue_(api.getNow_()); } finally { Date.now = realNow; }
