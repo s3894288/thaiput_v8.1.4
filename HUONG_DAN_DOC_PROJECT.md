@@ -1,8 +1,10 @@
 # Hướng dẫn đọc file trong project thaiput v8
 
-*24/12/2026. Mô tả các file trong claude.ai project sau đợt dọn dẹp ngày 27/11 (bản code 8.1.4).*
+*30/12/2026. Mô tả các file trong claude.ai project sau đợt dọn dẹp ngày 27/11 (bản code 8.1.4).*
 
 ## Thay đổi so với bản trước
+
+Bản 30/12/2026: code và main là 8.2.4 (PR 18), đã thử trên STAGING. claude.ai project vẫn giữ bản 8.1.4: code và tài liệu mới chỉ có trên GitHub (repo nay là Private). Thêm dòng tra cho 8.2.4 và bảng thuật ngữ tiếng Anh. Cỡ file ở mục 3 chưa đo lại.
 
 Bản 24/12/2026: code và main là 8.1.14 (PR 6 đến PR 10). Anh Chris thử xong 8.1.14 trên STAGING ngày 25/12/2026. Thêm dòng tra cho chunk 5S và Resend; chunk email SES đổi tên thành 5T; dòng "Thử 8.1.9 và gộp PR 1" đã xong (PR 5). Cỡ file và số file ở mục 3 là số đo ngày 12/12, chưa đo lại.
 
@@ -28,9 +30,10 @@ Chat mới không thấy chat cũ. Mọi thứ cần biết nằm trong file c�
 | Rà BACKLOG | `v8/BACKLOG.md`; `v8/plan/KE_HOACH_5J_5P.md` | BACKLOG: mục A (chờ trả lời), B (câu cũ chưa thấy trả lời), C (để sau), D (còn phải kiểm trên Google thật), "Đã chốt". Rà ở lượt cuối của chunk 5, sau 5N và 5O; coder nhắc lúc đó |
 | Go live chunk 6 | `v8/plan/KE_HOACH_5J_5P.md`; `v8/HUONG_DAN_PHAT_HANH.md`; `v8/HUONG_DAN_TRIEN_KHAI_WORKSPACE.md`; `v8/docs/04_CHECKLIST.md`; `v8/HUONG_DAN_VAN_HANH.md` | Plan: mục 5. Phát hành: mục 6. Triển khai: mục 7. Checklist: phần B, C, D. Vận hành: Phần C, nhóm "Chuyển hệ thống". Hai mục 6 và 7 chỉ là ghi chú tạm, hướng dẫn go live mới viết khi vào chunk 6 |
 | Thử tải | `v8/HUONG_DAN_THU_TAI.md`; `v8/loadtest/run.js`, `v8/loadtest/browser.js` | Mục 1 (đo gì), mục 2 (chuẩn bị), mục 3 (mỗi lượt thử), mục 4 (dọn), mục 5 (an toàn), mục 6 (khác biệt với người thật). Chỉ chạy trên STAGING |
-| Cập nhật lên 8.1.14 (đã thử xong trên STAGING 25/12) | `v8/HUONG_DAN_PHAT_HANH.md`; `v8/PROGRESS.md`; `v8/HUONG_DAN_VAN_HANH.md`; `v8/BACKLOG.md` | Phát hành: mục 3E (từ 8.1.9: 3E.3; từ 8.1.12, 8.1.13: 3E.4c). PROGRESS: mục "Bản 8.1.14". Vận hành: Phần B, I4, K3, K6, N đến Q. 8.1.14 đã ở main (PR 10) |
+| Cập nhật lên 8.2.4 (đã thử xong trên STAGING 30/12) | `HUONG_DAN_PHAT_HANH.md`; `PROGRESS.md`; `docs/KIEM_TRA_STAGING_8_2_4.md` trên GitHub | Phát hành: mục 3F (từ 8.1.9 lên 8.1.14 trước: 3E). PROGRESS: mục "Bản 8.2.0" đến "Bản 8.2.4" |
+| Viết hoặc sửa chữ tiếng Anh | `docs/THUAT_NGU_TIENG_ANH.md` trên GitHub; `CLAUDE.md` luật 76 | Bảng thuật ngữ và giọng văn |
 | Kế hoạch v9 và email SES | `v8/plan/KE_HOACH_V9.md`; `v8/plan/V9_CLAUDE_CLOUD.md`; `v8/plan/V9_CLAUDE_LOCAL_MAC.md`; `v8/plan/P0_BUOC_TUNG_BUOC.md`; `v8/AGENTS.md`; `v8/BACKLOG.md` | Kế hoạch v9 gộp: điểm nghẽn, kiến trúc, giá, sprint, điều phối Claude, Codex, Gemini; hai file riêng cho Claude Code trên cloud và trên MacBook. P0: cài SES từng bước. BACKLOG: BL70 đến BL85. Code SES chưa vào main: bản vá ở `handoff/EMAIL_SES_RESEND/` trên GitHub (không có trong project) |
-| Làm bằng Claude Code trên GitHub | `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`; `v8/CLAUDE.md`; `v8/README.md` | Hướng dẫn: mục 1 đến 4. CLAUDE.md: mục "Làm việc bằng Claude Code". README: Cấu trúc, Lệnh. Repo `s3894288/thaiput_v8.1.4`: main là 8.1.14 (PR 10). Xem `v8/PROJECT_MEMORY.md` mục 3 |
+| Làm bằng Claude Code trên GitHub | `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`; `v8/CLAUDE.md`; `v8/README.md` | Hướng dẫn: mục 1 đến 4. CLAUDE.md: mục "Làm việc bằng Claude Code". README: Cấu trúc, Lệnh. Repo `s3894288/thaiput_v8.1.4`: main là 8.2.4 (PR 18), repo Private. Xem `v8/PROJECT_MEMORY.md` mục 3 |
 | Dựng lại repo trong chat | `v8/repo/BOOTSTRAP.md`; `v8/repo/SRC_BUNDLE.txt`; `v8/repo/TEST_BUNDLE.txt` | BOOTSTRAP: mục 1 (giải bundle, cài, chạy test) và mục 4 (cuối việc: đóng lại bundle). Chỉ đưa bundle cho công cụ giải, không đọc vào chat |
 | Tra quyết định nghiệp vụ | `v8/docs/01_QUYET_DINH_50_CAU.md`; `v8/plan/TU_VAN_BU_BUOI.md`; `v8/policy/` | 01: 7 nhóm quyết định (mục 1 đến 7) và các mục "Thay đổi ngày ..." cuối file. TU_VAN_BU_BUOI: luật bù buổi, bù ngày. Policy: luật nhìn từ học viên và tutor. Lý do một thiết kế: `v8/plan/TRA_LOI_01_11.md` |
 | Tra lịch sử cũ | Thư mục `archive/` trên GitHub, repo `s3894288/thaiput_v8.1.4` | `v8/archive/` đã xoá khỏi project ngày 27/11. Đọc thư mục `archive/` trên GitHub repo `s3894288/thaiput_v8.1.4`. Lịch sử gần: tìm trong `v8/PROGRESS.md` bằng `project_search` |
@@ -50,7 +53,7 @@ Tổng cộng **41 file** trong project. Cỡ tính bằng KB (1 KB = 1.024 byte
 | `v8/AGENTS.md` | Luật làn khi Claude Code, Codex, Gemini CLI cùng làm trên repo (từ nhánh PR 2) | 2 | Khi dùng nhiều công cụ AI trên GitHub | Đọc sau CLAUDE.md |
 | `v8/CLAUDE.md` | Luật kỹ thuật đánh số, quy ước làm việc, cách làm bằng Claude Code | 29 | Trước khi sửa code | Bản trên GitHub cũng là file này |
 | `v8/README.md` | Giới thiệu repo: cấu trúc thư mục, lệnh Node, cách đưa code lên Apps Script | 5 | Lần đầu làm quen với repo |  |
-| `v8/HUONG_DAN_ADMIN.md` | Hướng dẫn ngắn cho admin mới, bản 8.1.14, xếp theo việc cần làm | 53 | Khi chỉ việc cho admin mới | Mới (25/12) |
+| `v8/HUONG_DAN_ADMIN.md` | Hướng dẫn ngắn cho admin mới, bản 8.2.4, xếp theo việc cần làm | 55 | Khi chỉ việc cho admin mới | Cập nhật 30/12 |
 | `v8/HUONG_DAN_VAN_HANH.md` | Hướng dẫn admin vận hành: CONFIG, menu, email, việc hằng ngày, tình huống, đăng nhập Google (Phần A đến M) | 102 | Khi cần chỉ admin cách làm hoặc xử lý tình huống | Rất lớn, chỉ tra theo Phần |
 | `v8/HUONG_DAN_PHAT_HANH.md` | Phát hành, cập nhật, quay lui; nâng STAGING lên 8.1.4 (mục 3) | 18 | Khi dán code lên STAGING hoặc quay lui | Mục 6 go live chưa viết lại |
 | `v8/HUONG_DAN_THU_TAI.md` | Thử tải trên STAGING: chuẩn bị, mỗi lượt thử, dọn, an toàn | 8 | Khi thử tải | Chỉ chạy trên STAGING |

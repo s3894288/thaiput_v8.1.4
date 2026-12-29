@@ -1,5 +1,7 @@
 # Danh sách thử trên STAGING cho bản 8.2.2
 
+> Đã xong: anh Chris thử trên STAGING và báo xanh, bản này đã ở main. Giữ để tra cứu.
+
 Làm đúng thứ tự. Mỗi mục ghi Đạt hoặc Lỗi (chụp màn hình, ghi giờ). Buổi sự cố là 26/12/2026 15:00, hạn chọn kết quả 29/12 15:30.
 
 ## Cài đặt

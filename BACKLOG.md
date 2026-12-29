@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-*30/12/2026 (bản 8.2.4): BL226 đã chốt: giữ nhóm A-Z theo tên, thêm nút lọc theo việc.*
+*30/12/2026 (main 8.2.4): thêm BL227 (trang Báo cáo quá dài), BL228 (chữ kỹ thuật trong hộp huỷ buổi). Đóng BL98 (repo Private), BL100 (xoá nhánh cũ), BL218 (đã thử Google thật), BL226. BL225 còn ba điểm. Câu mới bắt đầu từ BL229. **Còn 114 câu chờ anh (mục A 111, mục B 3).***
 
 *29/12/2026 (bản 8.2.3): BL225 đã sửa phần yêu cầu huỷ trùng mã AV, ba phần nhỏ còn lại để sau. Thêm BL226 (phân loại học viên khi đông).*
 
@@ -159,19 +159,19 @@
 |---|---|---|---|
 | BL215 | Link mã BK trong email đã gửi trỏ tới số dòng lúc gửi; lưu trữ hoặc xoá user làm dòng dời thì link lệch (tìm theo mã). (a) chấp nhận; (b) link qua trang quản trị theo mã | (a) | Không chặn |
 | BL216 | Xoá user không đụng file lưu trữ, bản sao lưu, file CSV và file xuất: dữ liệu người đó còn ở đó. (a) chấp nhận, ghi trong chính sách riêng tư; (b) thêm công cụ xoá trong file lưu trữ | (a) | Trước PRODUCTION |
-| BL218 | 8.2.0 chưa thử trên Google thật (ẩn dòng, xoá user, ảnh đại diện, ảnh thu nhỏ trên điện thoại, email mới). Thử theo `docs/KIEM_TRA_STAGING_8_2_0.md` | Làm trước khi gộp main | Gộp main |
 | BL221 | Chép nguyên một dòng BOOKINGS thì bản chép bị Huỷ bởi admin ngay lúc dán; dòng đó vẫn hiện trong lịch sử của học viên là buổi đã huỷ. (a) giữ; (b) ẩn dòng chép khỏi trang học viên | (a) | Không |
 | BL222 | Tên gói tiếng Anh ở PACKAGES ("2 week pass", "1 month pass") và mô tả sự kiện Calendar (chỉ tiếng Việt, tutor cũng nhận) chưa đổi theo giọng tiếng Anh mới. (a) anh tự sửa tên gói, giữ mô tả sự kiện; (b) viết thêm mô tả sự kiện hai thứ tiếng | (a) | Không |
 | BL223 | Tăng tốc tải trang chưa làm ở 8.2.2 (anh chốt để sau). (a) làm ở bản sau; (b) bỏ | (a) | Không |
 | BL224 | Màn hình rộng 900 đến 1099px mỗi ô giờ rảnh chỉ rộng khoảng 15px: dùng chuột được, chạm thì hẹp. (a) giữ; (b) màn cảm ứng cỡ này dùng kiểu điện thoại | (a) | Không |
-| BL225 | Bốn điểm nhỏ sau soát vòng 3 của 8.2.2: chữ Việt mẫu thư nhắc tutor từ 8.1.12 đến 8.1.14 không tự nâng (thư gửi tiếng Anh nên không ảnh hưởng); nhãn tiếng Anh "Not completed" ở tab Báo cáo; hai yêu cầu huỷ trùng mã AV mở có thể nhầm dòng; hai câu ghi chú phát hành lệch nhau. (a) sửa ở bản kế tiếp; (b) để nguyên | (a) | Bản kế tiếp |
+| BL225 | Còn ba điểm nhỏ sau soát vòng 3 của 8.2.2 (điểm thứ tư, hai yêu cầu huỷ trùng mã AV, đã sửa ở 8.2.3): chữ Việt mẫu thư nhắc tutor từ 8.1.12 đến 8.1.14 không tự nâng (thư gửi tiếng Anh nên không ảnh hưởng); nhãn tiếng Anh "Not completed" ở tab Báo cáo; hai câu ghi chú phát hành lệch nhau. (a) sửa ở bản kế tiếp; (b) để nguyên | (a) | Bản kế tiếp |
+| BL227 | **Trang Báo cáo (ảnh A3) quá dài khi đông tutor:** tutor 0 buổi bị liệt kê hai lần, ở biểu đồ và ở danh sách. Đề xuất: mỗi tutor hiện một lần; tutor 0 buổi gom vào một dòng "Không có buổi (n)", bấm mới mở. Chỉ đổi cách hiện, không đổi luật lương. (a) làm; (b) giữ | (a) | Bản kế tiếp |
+| BL228 | **Hộp huỷ buổi của admin (ảnh A7) còn lộ chữ kỹ thuật "CANCEL_CUTOFF_HOUR"** và nêu cả hai trường hợp. Đề xuất: chỉ nói đúng hậu quả của buổi đang huỷ, ví dụ "Huỷ bây giờ: học viên không bị trừ lượt". Chỉ đổi chữ, không đổi luật huỷ. (a) làm; (b) giữ | (a) | Bản kế tiếp |
 | BL64 | Gửi email: (a) giữ GmailApp làm đường chính lâu dài (đang chạy, giống MailFix); (b) thêm chế độ Gmail API (`MAIL_TRANSPORT = GMAIL_API`, quyền hẹp `gmail.send`, phải dựng thư MIME) và chỉ đổi sau khi qua 6 bước kiểm thư tới nơi | (a) tới khi GmailApp có vấn đề; (b) làm khi cần | Tuần sau (rà) |
 | BL65 | Quyền `https://mail.google.com/` (tài liệu Google ghi GmailApp cần; lần thử 22/10 chỉ với `gmail.send` vẫn gửi được): (a) không thêm, có tự gửi lại bằng MailApp khi thiếu quyền; (b) thêm cố định (màn hình cấp quyền ghi "đọc, soạn, gửi, xoá vĩnh viễn thư") | (a) | Tuần sau (rà) |
 | BL66 | GmailApp báo thiếu quyền: (a) tự gửi lại bằng MailApp (dễ bị trả về trên tên miền trường), ghi MAIL_FALLBACK, báo admin tối đa 1 lần mỗi giờ; (b) không gửi lại, chỉ ghi MAIL_FAILED | (a), đã làm | Tuần sau (rà) |
 | BL67 | Nút Đăng nhập Google mở thẻ mới (Google Sites có thể chặn chuyển trang trong khung nhúng); trang quản trị mở ở link `/exec`, không trong Sites. (a) giữ; (b) mở cùng thẻ | (a), đã làm | Tuần sau (rà) |
 | BL68 | Nâng 8.0.10 lên 8.1.4: ô cũ `ARCHIVE_LOG_KEEP_MONTHS` không chép sang `LOG_KEEP_DAYS`, nên email, thông báo cũ hơn 60 ngày sang file lưu trữ ở đêm đầu (không mất). (a) giữ; (b) chép (đổi tháng ra ngày) | (a) | Tuần sau (rà) |
 | BL69 | Phần còn lại của 5Q: bảng hạn mức 5 dòng ở menu 2 và ô `MAIL_DAILY_CAP`; kiểm thư tới 5 loại hộp thư (Gmail, Outlook, Yahoo, tên miền trường, Workspace khác) trên STAGING | Làm cùng 5N | Tuần sau |
-| BL98 | Repo GitHub `s3894288/thaiput_v8.1.4` đang Public (đọc được không cần đăng nhập), trong khi `HUONG_DAN_GITHUB_CLAUDE_CODE.md` mục 1 ghi bắt buộc Private vì có tài liệu nội bộ. Alex thử chuyển ngày 27/11 bằng quyền admin của repo nhưng bị chặn (proxy của phiên Claude cấm sửa cài đặt repo, lỗi 403). Anh tự làm: github.com, repo, Settings, kéo xuống Danger Zone, Change visibility, Make private | Làm ngay | Ngay |
 | BL70 | Dịch vụ email bên thứ ba cho bước 0 (5T, trước v9) để có hơn 1.500 thư mỗi ngày không chờ Workspace qua 60 ngày: (a) Resend Pro 20 USD, 50.000 thư mỗi tháng, không trần ngày; (b) Postmark; (c) Amazon SES | (a) | 5T |
 | BL71 | Làm 5T khi nào: (a) ngay sau 5N, 5O, trước chunk 6 để go live đã có hạn mức rộng; (b) sau chunk 7 | (a) | 5T |
 | BL72 | Đăng nhập v9: (a) Supabase Auth (link email hạn chung, ví dụ 15 phút; Google cho admin), bỏ hạn link theo vai trò của luật 36; (b) giữ bảng link tự viết như v8 | (a) | v9 S4 |
@@ -188,7 +188,6 @@
 | BL83 | Tách Worker "jobs" (Hono, TypeScript thuần: cron, outbox, webhook SES) khỏi Worker "web" (Next.js qua vinext hoặc OpenNext) | Có | v9 S0 |
 | BL84 | Làm P0 ngay trong tháng 11 xen kẽ chunk 6, 7: lấy lại `test/unit.js`, `.gitignore`, GitHub Actions, `AGENTS.md` dùng chung, 5T email. Ghi chú 28/11: phần repo của P0 đã có trên main (`.gitignore`, GitHub Actions, `AGENTS.md`, `.clasp.json.example`, `test/unit.js` bản gốc); phần email SES chưa (BL80). | Có | P0 |
 | BL85 | `test/unit.js` viết lại 10/11 vì bản gốc không lên repo. (a) giữ bản viết lại; (b) anh gửi `TEST_BUNDLE.txt`, coder gộp test bản gốc có mà bản mới thiếu. Ghi chú 28/11: main dùng bản GỐC `test/unit.js` (khôi phục từ project 27/11); bản viết lại chỉ còn ở `handoff/EMAIL_SES_RESEND/02_test_unit_js.patch`. Việc còn lại: so hai bản, thêm vào bản gốc test nào bản viết lại có mà bản gốc thiếu. | (b) nếu còn file, không thì (a) | Không chặn |
-| BL100 | Nhánh thừa trên repo. Đã xong: anh tự xoá `dong-bo-27-11` (PR 3, đã gộp) và `gop-814-28-11` (PR 4, đã gộp) ngày 05/12. Còn `claude/hopeful-galileo-xa1dv9` (PR 2 đã đóng; tài liệu đã gộp vào main; code SES chỉ còn trong nhánh này và `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch`). Anh chốt 12/12: giữ tới khi anh ra lệnh. Phiên Claude trên đám mây không xoá được nhánh (proxy chặn, lỗi 403); Claude Code trên máy anh thì xoá được. Nhánh đích hiện tại: `main`, `Merge-814-at-28Nov`, `claude/wizardly-gates-8xzfbn`, `backup_pr1` (bản sao PR 1 anh tạo) | Xoá sau khi quyết BL80 (SES): nếu không dùng SES thì bản vá trong `handoff/` vẫn giữ được code | Khi anh ra lệnh |
 | BL60 | Số điện thoại nước ngoài gõ không có + và mã nước (ví dụ số Thái `081 234 5678`) bị hiểu là số Việt Nam và lưu `+84812345678`, có link Zalo sai người. (a) giữ, gợi ý trên form đã ghi "số nước ngoài ghi + và mã nước"; (b) chỉ chuẩn hoá khi bắt đầu bằng 0 hoặc +84 hoặc 84 và đủ 10 hay 11 số | (a) | 5Q (rà) |
 | BL61 | Gói giá 0 chỉ đăng ký qua Zalo: nếu TRIAL để giá 0 thì Trial thành chỉ qua Zalo. Bản cài mới có giá mặc định 0, menu 2 báo LƯU Ý (không phải LỖI). (a) giữ LƯU Ý; (b) báo LỖI khi mọi gói đang bán đều giá 0 | (a) | 5Q (rà) |
 | BL62 | Khoá tutor huỷ giờ rảnh tương lai; mở khoá không tự mở lại giờ rảnh (tutor mở lại trên trang). (a) giữ; (b) mở khoá tự mở lại các giờ đã huỷ khi khoá mà còn ở tương lai | (a) | 5Q (rà) |
@@ -322,6 +321,10 @@
 
 | Ngày | Mã | Kết quả |
 |---|---|---|
+| 30/12 | BL98 | Anh đã chuyển repo GitHub sang **Private** |
+| 30/12 | BL100 | Anh đã xoá các nhánh cũ: `claude/hopeful-galileo-xa1dv9` (SES), `backup_pr1`, `Merge-814-at-28Nov`, `claude/wizardly-gates-8xzfbn`, `claude/gop-819-vao-main`, `claude/staging-8114-xong` và các nhánh bản 8.1.10 đến 8.2.3. Bản vá SES còn ở `handoff/EMAIL_SES_RESEND/`. Commit cuối của nhánh SES: `adb17af` (còn lấy lại được từ PR 2) |
+| 30/12 | BL218 | Bản 8.2.0 đến 8.2.4 đã thử trên STAGING (Google thật), anh báo "STAGING xanh", đã gộp main (PR 14, 15, 18) |
+| 30/12 | BL226 | Lưới học viên giữ nhóm A-Z theo **tên** (USERS có cột công thức `ho`, `ten`), thêm nút lọc theo việc: Sắp hết gói, Chưa đặt buổi, Chưa bắt đầu, Đang học, Hết gói. Bản 8.2.4 |
 | 24/12 | BL214 | Admin sửa kết quả của buổi quyết định ngày bắt đầu gói thì ngày bắt đầu TỰ DỜI như khi ghi đúng ngay từ đầu (bản 8.1.14). Không dời khi gói hết hạn đã lâu hoặc gói sau đã chạy. Test I374, I375 |
 | 24/12 | BL207 | Sửa ở 8.1.11: câu trong hộp Huỷ buổi của trang quản trị nói đúng luật (trước hạn huỷ hôm trước hoặc buổi Chờ đổi tutor không trừ lượt; từ mốc đó trở đi bị trừ). Ô CONTENT admin đã sửa được giữ. Test I340. Luật không đổi |
 | 24/12 | BL101 | Đã gộp 8.1.9 vào main: PR 5 (commit `1034ee4`), PR 1 đóng ở trạng thái đã gộp. Nhánh `Merge-814-at-28Nov` giữ làm bản dự phòng 8.1.4. Anh đang thử 8.1.9 trên STAGING |

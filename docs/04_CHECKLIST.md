@@ -2,6 +2,8 @@
 
 ## Thay đổi so với bản trước
 
+30/12/2026 (8.2.4): mục B24 theo ba kết quả mới, kèm số tutor còn trống và kháng cáo. Danh sách thử chi tiết từng bản: `KIEM_TRA_STAGING_8_2_0.md`, `8_2_2`, `8_2_4`.
+
 24/12/2026: mục A15 nói giá các gói đang bán của bản 8.1.10 thay cho số gói cũ. Phần khác không đổi.
 
 *Cập nhật: 05/10/2026 · Đánh dấu [x] khi xong. Mục nào không đạt: chụp màn hình, dán cho Claude, ghi số mục.*
@@ -66,7 +68,7 @@
 * [ ] B21. Đăng nhập cổng tutor: giao diện tiếng Anh, lưới lịch rảnh dùng được trên điện thoại.
 * [ ] B22. Tick và bỏ tick slot trước hạn, sau hạn (E31, E32): sau hạn thì tutor không thêm giờ được, bớt giờ thì nhóm admin nhận email yêu cầu duyệt.
 * [ ] B23. Admin duyệt huỷ một slot đã có học viên (E33): học viên nhận email đổi tutor; tutor cũ nhận thư huỷ Calendar, tutor mới nhận thư mời; link Meet giữ nguyên.
-* [ ] B24. Tutor xác nhận kết quả sau buổi (F38). Không thấy email và số điện thoại học viên.
+* [ ] B24. Tutor xác nhận kết quả sau buổi (F38). Không thấy email và số điện thoại học viên. Thử đủ ba kết quả; học viên kháng cáo một buổi Hoàn thành, admin quyết, cả hai bên nhận email.
 
 **Admin**
 * [ ] B25. Đổi tutor và huỷ booking bằng dropdown (F40): ACTIVITY_LOG có dòng ghi email admin.

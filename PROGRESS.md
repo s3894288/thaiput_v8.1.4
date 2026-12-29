@@ -2,19 +2,19 @@
 
 ## Thay đổi so với bản trước
 
-Thêm mục **Bản 8.2.4** (30/12/2026): số tutor trống, kháng cáo buổi Hoàn thành, lưới người theo việc, bỏ nhắc admin buổi chờ tutor. Đang ở nhánh, gồm cả 8.2.2, 8.2.3.
+Thêm mục **Bản 8.2.4** (30/12/2026): số tutor trống, kháng cáo buổi Hoàn thành, lưới người theo việc, bỏ nhắc admin buổi chờ tutor. Anh Chris thử xong trên STAGING, đã vào main 30/12 (PR 18, gồm cả 8.2.2, 8.2.3).
 
 Trước đó:
 
-Thêm mục **Bản 8.2.3** (29/12/2026): nhãn giờ đủ từng khung, nhóm A-Z tự tách. Đang ở nhánh, gồm cả 8.2.2.
+Thêm mục **Bản 8.2.3** (29/12/2026): nhãn giờ đủ từng khung, nhóm A-Z tự tách. Đã vào main 30/12 cùng 8.2.4 (PR 17, 18).
 
 Trước đó:
 
-Thêm mục **Bản 8.2.2** (26/12/2026): sự cố hai buổi trùng mã, ba kết quả của admin, tiếng Anh viết lại, giao diện giờ rảnh và lưới người. Đang ở nhánh, chờ thử trên STAGING.
+Thêm mục **Bản 8.2.2** (26/12/2026): sự cố hai buổi trùng mã, ba kết quả của admin, tiếng Anh viết lại, giao diện giờ rảnh và lưới người. Đã vào main 30/12 cùng 8.2.4 (PR 16, 18).
 
 Trước đó:
 
-Thêm mục **Bản 8.2.1** (26/12/2026): mức thông báo khi huỷ buổi, hai lỗi nhỏ. Đang ở nhánh, chờ thử trên STAGING.
+Thêm mục **Bản 8.2.1** (26/12/2026): mức thông báo khi huỷ buổi, hai lỗi nhỏ. Anh Chris thử xong trên STAGING, đã vào main 26/12 (PR 15).
 
 Trước đó:
 
@@ -55,7 +55,7 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 
 ### Kết quả kiểm
 
-unit 34/34, scenarios 46/46, integration 394/394, ui 110/110, loadtest 2/2. Test mới I480 đến I485; soát độc lập một vòng (3 lỗi lớn, 5 lỗi nhỏ, đã sửa hết); F39 đổi theo lệnh anh Chris 30/12. Chưa thử trên Google thật.
+unit 34/34, scenarios 46/46, integration 394/394, ui 110/110, loadtest 2/2. Test mới I480 đến I485; soát độc lập một vòng (3 lỗi lớn, 5 lỗi nhỏ, đã sửa hết); F39 đổi theo lệnh anh Chris 30/12. Lúc giao chưa thử trên Google thật; anh Chris thử trên STAGING và báo xanh ngày 30/12.
 
 ### Việc của admin (đúng thứ tự)
 
@@ -66,9 +66,9 @@ unit 34/34, scenarios 46/46, integration 394/394, ui 110/110, loadtest 2/2. Test
 
 ### Giới hạn còn lại
 
-Công thức tách tên chạy trên Google Sheets thật chưa thử; test chỉ tính lại công thức bằng bộ giả lập.
+Resend chưa từng gửi thật. Tăng tốc tải trang chưa làm (BL223). Trang Báo cáo còn dài (BL227), hộp huỷ buổi còn chữ kỹ thuật (BL228).
 
-Số mục BACKLOG còn chờ anh: 115.
+Số mục BACKLOG còn chờ anh: 114.
 
 ## Bản 8.2.3 (29/12/2026)
 

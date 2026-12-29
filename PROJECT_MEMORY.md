@@ -1,8 +1,10 @@
 # PROJECT_MEMORY · Bàn giao dự án thaiput v8 (đọc đầu tiên ở mọi chat mới)
 
-*Bản 24/12/2026 (lần 5). Dành cho Claude ở chat mới trong project "Thai Class". Lưu tại `v8/PROJECT_MEMORY.md`.*
+*Bản 30/12/2026 (lần 7). Dành cho Claude ở chat mới trong project "Thai Class". Lưu tại `v8/PROJECT_MEMORY.md`.*
 
 ## Thay đổi so với bản trước
+
+**Lần 7 (30/12):** main là 8.2.4 (PR 14 đến PR 18), anh Chris thử xong trên STAGING. Anh chuyển repo sang Private và xoá các nhánh cũ. Sửa mục 3, 5, 6, 9.
 
 **Lần 6 (24/12):** 8.1.10 đến 8.1.14 vào main bằng PR 6 đến PR 10, theo lệnh anh Chris. Anh Chris thử xong 8.1.14 trên STAGING ngày 25/12/2026. `CLAUDE.md` cập nhật luật tới 8.1.14 (PR 11).
 
@@ -41,12 +43,13 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 5. Chỉ khi sửa code: `v8/CLAUDE.md` (các luật đánh số và mục "Quy ước làm việc") và `v8/repo/BOOTSTRAP.md`.
 6. Chỉ khi cần tra: `v8/docs/01_QUYET_DINH_50_CAU.md` (quyết định nghiệp vụ), `v8/docs/03_KICH_BAN_TEST_40.md` (không tự sửa kết quả mong đợi để test qua; chỉ đổi khi anh duyệt, luật 15 trong `CLAUDE.md`), `v8/HUONG_DAN_VAN_HANH.md`. Không đọc `v8/dist/` và hai bundle trừ khi cần tra (rất lớn).
 
-## 3. Trạng thái tại 24/12/2026
+## 3. Trạng thái tại 30/12/2026
 
-* **Main: 8.1.14** (PR 10; 8.1.10 đến 8.1.13 là PR 6 đến PR 9). Trước đó 8.1.9 là commit `1034ee4` (PR 5, gộp ngày 24/12, giờ Việt Nam), PR 1 đóng ở trạng thái đã gộp. `Merge-814-at-28Nov` là bản dự phòng 8.1.4.
-* **STAGING:** Anh Chris thử xong 8.1.14 trên STAGING ngày 25/12/2026. Resend chưa gửi thật.
-* **8.1.10:** đã ở main (PR 6). Gồm chunk 5S (gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gói mua sau chờ gói trước) và gửi qua Resend (mặc định tắt, chưa gửi thật; thêm quyền nên phải cấp lại). Test: 34/34, 46/46, 268/268, 77/77, 2/2.
-* **BACKLOG:** 107 câu chờ (mục A 104, mục B 3); câu mới từ BL215.
+* **Main: 8.2.4** (PR 18, commit `5d97b80`, gồm cả 8.2.2 của PR 16 và 8.2.3 của PR 17; trước đó 8.2.1 là PR 15, 8.2.0 là PR 14). Test: hàm thuần 34/34, kịch bản 46/46, tích hợp 394/394, giao diện 110/110, thử tải 2/2.
+* **STAGING:** chạy 8.2.4, anh Chris báo xanh 30/12/2026. PRODUCTION chưa có. Resend chưa gửi thật.
+* **Repo GitHub:** Private từ 30/12. Anh đã xoá các nhánh cũ, kể cả nhánh SES `claude/hopeful-galileo-xa1dv9` (commit cuối `adb17af`, còn lấy lại được từ PR 2; bản vá ở `handoff/EMAIL_SES_RESEND/`).
+* **8.2.0 đến 8.2.4 có gì:** kết quả buổi học do tutor và học viên, xem xét khi hai bên khác nhau, hạn 72 giờ (8.2.0); mức thông báo huỷ buổi (8.2.1); mã dòng không trùng, admin còn ba kết quả, tiếng Anh viết lại (8.2.2); nhãn giờ đủ từng khung, nhóm A-Z tự tách (8.2.3); số tutor còn trống, kháng cáo buổi Hoàn thành, lưới người theo việc, cột `ho`, `ten`, buổi chờ tutor không còn là việc của admin (8.2.4). Chi tiết: `PROGRESS.md`.
+* **BACKLOG:** 114 câu chờ (mục A 111, mục B 3); câu mới từ BL229.
 
 ### 3 cũ. Trạng thái tại 12/12/2026 (lịch sử)
 
@@ -89,7 +92,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 5. Việc còn tồn, xếp theo thứ tự làm
 
-**25/12 (8.1.14 đã thử xong trên STAGING):** (1) chuyển repo sang Private (BL98, anh tự làm); (2) điền giá 2 gói mới (BL183) và `rate_vnd` của tutor nếu chưa điền; (3) go live chunk 6 (hướng dẫn chưa viết, số 7 bên dưới), chờ lệnh. Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
+**30/12 (8.2.4 ở main, STAGING xanh):** (1) bản kế tiếp: BL227 (trang Báo cáo gọn lại), BL228 (hộp huỷ buổi bỏ chữ kỹ thuật), BL225, và danh sách sửa theo mã ảnh anh sẽ gửi; (2) anh kiểm trên Sheet STAGING: `rate_vnd` của tutor (lần xem trước T002 đến T007 còn trống nên lương ra 0), `TUTOR_DEADLINE_AT` là `SAT 15`, giá 2 gói mới (BL183); (3) go live chunk 6 (hướng dẫn chưa viết, số 7 bên dưới), chờ lệnh; (4) tăng tốc tải trang (BL223), anh để sau. Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
 
 Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nhắc.
 
@@ -111,17 +114,17 @@ Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nh
 5. **BL96 và phần còn lại của 5Q** (BL69, BL51, BL64; BL65 đến BL68 chờ duyệt). BL96 không code khi chưa duyệt (đổi quyền mở giờ).
 6. **Hướng dẫn bản thử song song để cập nhật code** (anh yêu cầu 02/11, chưa làm). Nền: `HUONG_DAN_PHAT_HANH.md` mục 3.
 7. **Hướng dẫn go live chunk 6** (chưa viết). Đọc `plan/KE_HOACH_5J_5P.md` mục 5, `plan/LO_TRINH_V8_TOI_CUOI.md`, BL52. Còn 5P (soát tổng, thử tải lại) chưa làm.
-8. **GitHub:** anh chuyển repo sang Private (BL98: Settings, Danger Zone, Change visibility); lệnh xoá `claude/hopeful-galileo-xa1dv9` khi anh muốn (BL100). Đề xuất bật Settings, General, "Automatically delete head branches" và luật Restrict deletions cho `main`, `Merge-814-at-28Nov`, `backup_pr1` (chưa duyệt).
+8. **GitHub:** repo đã Private, nhánh cũ đã xoá (30/12). Đề xuất bật Settings, General, "Automatically delete head branches" và luật Restrict deletions cho `main` (chưa duyệt).
 9. **Đề xuất chờ anh duyệt từ 13/11:** sửa code trong chat bằng bundle (không qua GitHub) thì cuối việc báo anh "GitHub chưa có bản này" và gửi file đổi.
-10. **Số phiên bản:** main là 8.1.14, làm tiếp từ 8.1.15. Không dùng lại số cũ (đợt SES 5T từng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
+10. **Số phiên bản:** main là 8.2.4, làm tiếp từ 8.2.5. Không dùng lại số cũ (đợt SES 5T từng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
 
 ## 6. Khi cần sửa code
 
 Cách chia hai đường dưới đây là đề xuất, rút từ `BOOTSTRAP.md` và `CLAUDE.md`; anh chưa chốt riêng. Chọn một trong hai đường cho mỗi việc, không trộn trong cùng một việc.
 
 * **Đường 1, làm ngay trong chat bằng bundle dự phòng.** Dựng repo theo `v8/repo/BOOTSTRAP.md` mục 1: giải 2 file `v8/repo/SRC_BUNDLE.txt` và `v8/repo/TEST_BUNDLE.txt`, `npm install`, chạy `TZ=Asia/Ho_Chi_Minh node test/harness.js` (phải xanh hết), dựng `dist/` rồi so với `v8/dist/Code.gs`. Test đỏ, bundle hỏng, hoặc `dist/` không trùng: dừng, báo anh, không code tiếp. Chat không chạy được lệnh (không có môi trường chạy mã): dừng, chỉ làm việc kế hoạch hoặc tài liệu.
-* **Đường 2, làm trên repo GitHub bằng Claude Code** theo `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`. Phù hợp việc lớn. Main là 8.1.14 (24/12): làm nhánh mới từ main.
-* **Nguồn đúng của code là GitHub** theo BOOTSTRAP: bundle và GitHub lệch nhau thì tin GitHub (bundle là 8.1.4, GitHub là 8.1.14). Đề xuất chờ anh duyệt: nếu làm Đường 1, cuối việc phải nói rõ với anh "GitHub chưa có bản này", gửi từng file đã đổi để anh đưa lên GitHub, và ghi dòng đó vào PROGRESS.
+* **Đường 2, làm trên repo GitHub bằng Claude Code** theo `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`. Phù hợp việc lớn. Main là 8.2.4 (30/12): làm nhánh mới từ main.
+* **Nguồn đúng của code là GitHub** theo BOOTSTRAP: bundle và GitHub lệch nhau thì tin GitHub (bundle là 8.1.4, GitHub là 8.2.4). Đề xuất chờ anh duyệt: nếu làm Đường 1, cuối việc phải nói rõ với anh "GitHub chưa có bản này", gửi từng file đã đổi để anh đưa lên GitHub, và ghi dòng đó vào PROGRESS.
 * Mọi thay đổi code: test mới cho thay đổi đó, tăng `VERSION` trong `src/Config.gs` (số kế tiếp: xem mục 5 số 9), việc lớn soát chéo 2 agent độc lập và thử phá, việc nhỏ 1 agent. Không sửa `dist/` bằng tay (luật 28).
 
 ## 7. Cuối mỗi việc (bắt buộc, nếu không chat sau mất công)
@@ -151,7 +154,7 @@ Các bước 1, 2, 4, 5 dưới đây dành cho việc làm trong chat (Đườn
 ## 9. Chỗ tài liệu còn lệch (biết trước để khỏi vấp)
 
 * Bảng phiên bản ở `plan/KE_HOACH_5J_5P.md` mục 1 (5N 8.1.1, 5O 8.2.0, 5P 8.2.1, 5Q 8.2.2) là số cũ, 8.1.1 đã dùng cho 5J, 8.1.4 cho 5Q phần A. Nội dung 5Q trong plan là bản gốc, phần đã làm xem PROGRESS mục 5Q.
-* Project (`v8/`) phản ánh main 8.1.4. Bản mới hơn (tới 8.1.14) chỉ có ở main của GitHub, chưa đưa vào project. Cần đọc thì lấy từ GitHub, không đoán.
+* Project (`v8/`) phản ánh main 8.1.4. Bản mới hơn (tới 8.2.4) chỉ có ở main của GitHub, chưa đưa vào project. Cần đọc thì lấy từ GitHub, không đoán.
 * `plan/KE_HOACH_V9_*.md` và `plan/P0_BUOC_TUNG_BUOC.md` viết trên nhánh PR 2: lịch ngày và số phiên bản trong đó đã cũ (xem ghi chú gộp ở đầu mỗi file).
 * Memory chỉ để tham khảo, file project thắng.
 
