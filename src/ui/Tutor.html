@@ -445,7 +445,7 @@
     if (cur === 'blocked') { T.toast(T.t('t.blocked')); return; }
     // Bỏ giờ thành yêu cầu chờ duyệt (đã có học viên, hoặc tuần đã chốt): hỏi lại trước, nhắc luật lương.
     if ((cur === 'booked' || (cur === 'on' && st.locked)) && !(key in st.dirty)) {
-      T.sheet('<h2>' + T.t('t.cancel_q', { slot: T.esc(key.replace('|', ' ')) }) + '</h2><p class="muted">' + T.t(cur === 'booked' ? 't.cancel_note' : 't.cancel_note_locked') + '</p><p class="alert warn">' + T.t('t.cancel_note_pay') + '</p>',
+      T.sheet('<h2>' + T.t('t.cancel_q', { slot: T.esc(T.day(key.split('|')[0], true) + ' ' + key.split('|')[1]) }) + '</h2><p class="muted">' + T.t(cur === 'booked' ? 't.cancel_note' : 't.cancel_note_locked') + '</p><p class="alert warn">' + T.t('t.cancel_note_pay') + '</p>',
         [{ label: T.t('t.cancel_yes'), kind: 'danger', value: true }, { label: T.t('t.cancel_no'), value: false }]).then(function (yes) {
         if (yes) { st.dirty[key] = false; paint(body); updateBar(root); }
       });

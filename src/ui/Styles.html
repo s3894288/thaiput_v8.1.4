@@ -532,8 +532,10 @@ ul.review { margin: 0; padding-left: 18px; }
   .sb { --sb-day: 92px; --sb-copy: 10px; }
   .sb.has-copy { --sb-copy: 44px; }
   .sb-axis, .sb .day .slots { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 2px; }
-  .sb-axis { padding: 0 var(--sb-copy) 2px var(--sb-day); font: 700 11px var(--font); color: var(--muted); }
-  .sb-axis i { grid-column: span 2; font-style: normal; min-width: 0; white-space: nowrap; }
+  .sb-axis { padding: 0 var(--sb-copy) 0 var(--sb-day); height: 38px; font: 700 11px/1 var(--font); color: var(--ink); }
+  .sb-axis i { position: relative; min-width: 0; font-style: normal; }
+  .sb-axis i span { position: absolute; left: 50%; bottom: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; transform-origin: 0 100%; transform: rotate(-55deg); }
+  .sb-axis .half { color: var(--muted); font-weight: 600; }
   .sb .week-grid { gap: 4px; }
   .sb .day { position: relative; padding: 0 var(--sb-copy) 0 var(--sb-day); border-radius: var(--r-xs); }
   .sb .day > summary, .sb .day[open] > summary { position: absolute; left: 0; top: 0; bottom: 0; width: var(--sb-day); flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; padding: 0 0 0 9px; cursor: default; line-height: 1.25; }

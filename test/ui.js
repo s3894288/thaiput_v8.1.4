@@ -2636,6 +2636,10 @@ t('U151', '8.2.2 E11: lưới giờ của tutor trên máy tính: đủ 7 hàng 
   assert.strictEqual(p.$$('.sb details.day[open]').length, 7);
   assert.strictEqual(p.$$('.sb .chip[data-key]').length, 7 * 32);
   assert.strictEqual(p.$$('[data-copy]').length, 7);
+  // 8.2.3: hàng nhãn ghi đủ 32 khung, đúng thứ tự với ô bên dưới
+  const axis = p.$$('.sb-axis i').map(x => x.textContent);
+  assert.strictEqual(axis.length, 32); assert.deepStrictEqual(axis, p.$$('.sb details.day')[0].querySelectorAll ? Array.from(p.$$('.sb details.day')[0].querySelectorAll('.chip[data-key]')).map(x => x.getAttribute('data-key').split('|')[1]) : []);
+  assert.deepStrictEqual(axis.slice(0, 3), ['08:00', '08:30', '09:00']);
   const cell = (d, s) => p.$('[data-key="2026-10-' + d + '|' + s + '"]');
   assert.strictEqual(cell(20, '10:30').title, 'Tue 20/10 10:30–11:00 · Booked');
   assert.strictEqual(cell(19, '23:30').getAttribute('aria-label'), 'Mon 19/10 23:30–00:00 · Off');

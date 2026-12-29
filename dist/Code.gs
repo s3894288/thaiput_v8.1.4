@@ -1,5 +1,5 @@
 /**
- * THAIPUT v8.2.2 (26/12/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
+ * THAIPUT v8.2.3 (29/12/2026) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
  * Gộp từ 48 file trong src/: Config.gs, Schema.gs, Time.gs, Admin.gs, AdminApi.gs, AdminOps.gs, AdminWeb.gs, Api.gs, Archive.gs, Assign.gs, Auth.gs, Availability.gs, Avatars.gs, Backup.gs, Booking.gs, CalendarQueue.gs, CalendarSync.gs, Compensation.gs, ConfigGuide.gs, Content.gs, Db.gs, Digest.gs, EmailTemplates.gs, IdGuard.gs, Jobs.gs, LoadTest.gs, Log.gs, MailTransport.gs, Maintenance.gs, Marketing.gs, Metrics.gs, MonthExport.gs, Notifications.gs, Notify.gs, Packages.gs, Payroll.gs, Phone.gs, Registration.gs, Release.gs, Report.gs, Reset.gs, RowHide.gs, Sessions.gs, Setup.gs, SystemMove.gs, TutorLock.gs, UserDelete.gs, UserNotices.gs
  * Không sửa file này: sửa src/ rồi chạy node test/build_dist.js. Hướng dẫn cập nhật: HUONG_DAN_PHAT_HANH.md.
  * Gửi email cố định từ 8.1.4 (MailTransport.gs, GmailApp): KHÔNG cần file MailFix, KHÔNG tìm và thay. Có file MailFix.gs cũ thì xoá.
@@ -21,8 +21,8 @@
  */
 
 var APP = {
-  VERSION: '8.2.2',
-  VERSION_DATE: '26/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
+  VERSION: '8.2.3',
+  VERSION_DATE: '29/12/2026',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
 };
@@ -1652,7 +1652,7 @@ function adminNotifView_(n) {
  * dòng gửi ra trang admin. textsOf(view): các chữ có thể chứa mã. Cả lượt đọc BOOKINGS nhiều nhất một lần, chỉ khi có mã.
  */
 function adminBookingRefs_(views, textsOf) {
-  var byId = null, shared = {}, link = rowLinker_(), avail = null;
+  var byId = null, shared = {}, link = rowLinker_(), avail = null, twin = {};
   return views.map(function (v) {
     var ids = textsOf(v).join(' ').match(/\bBK\d+\b/g) || [], id = ids[0] || '';
     if (id && !byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { shared[b.booking_id] = !!byId[b.booking_id]; byId[b.booking_id] = b; }); }
@@ -1660,8 +1660,8 @@ function adminBookingRefs_(views, textsOf) {
     v.keys = {};
     ids.forEach(function (x) { if (byId[x] && !shared[x]) v.keys[x] = seenKey_('BOOKINGS', byId[x]); });
     (String(v.entityId || '').match(/\bAV\d+\b/g) || []).forEach(function (x) {
-      if (!avail) { avail = {}; table_('AVAILABILITY').all().forEach(function (a) { avail[a.avail_id] = a; }); }
-      if (avail[x]) v.keys[x] = seenKey_('AVAILABILITY', avail[x]);
+      if (!avail) { avail = {}; table_('AVAILABILITY').all().forEach(function (a) { twin[a.avail_id] = !!avail[a.avail_id]; avail[a.avail_id] = a; }); }
+      if (avail[x] && !twin[x]) v.keys[x] = seenKey_('AVAILABILITY', avail[x]);
     });
     v.bookingId = id;
     v.bookingLink = id && byId[id] ? link('BOOKINGS', byId[id]._row) : '';
@@ -13768,6 +13768,13 @@ var RELEASE_NOTES_ = [
     ],
     admin: [
       { vi: 'Dán code, chạy menu 1 (tách mã trùng, thêm cột bản sao, cột cảnh báo), rồi triển khai phiên bản web mới. Sau đó kiểm thông báo Khẩn "trùng mã" và kết quả hai buổi được nêu.', en: 'Paste the code, run menu 1 (separates duplicates, adds the copy column and edit warnings), then deploy a new web version. Then check any urgent duplicate-code notice and the two lessons it names.' }
+    ]
+  },
+  { version: '8.2.3', date: '29/12/2026',
+    users: [
+      { vi: 'Lưới giờ rảnh trên máy tính (trang tutor và trang một tutor của admin) ghi đủ từng khung 08:00, 08:30, 09:00... bằng chữ nghiêng phía trên cột. Điện thoại giữ nguyên.', en: 'On desktop, the availability grid now labels every half-hour slot (08:00, 08:30, 09:00...) above its column. Mobile stays the same.' },
+      { vi: 'Lưới tutor và học viên tự tách nhóm A-Z theo số người đang hiện: khoảng 8 người một nhóm khi còn ít, nhóm lớn dần khi đông, tối đa 12 nhóm.', en: 'Tutor and student grids now split into A-Z groups based on how many people are showing: about 8 per group at first, larger groups as you grow, 12 groups at most.' },
+      { vi: 'Hộp xin huỷ giờ của tutor ghi ngày dễ đọc (T4 14/10) thay cho 2026-10-14.', en: 'The tutor cancellation box now shows a readable date (Wed 14/10) instead of 2026-10-14.' }
     ]
   }
 ];

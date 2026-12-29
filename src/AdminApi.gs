@@ -51,7 +51,7 @@ function adminNotifView_(n) {
  * dòng gửi ra trang admin. textsOf(view): các chữ có thể chứa mã. Cả lượt đọc BOOKINGS nhiều nhất một lần, chỉ khi có mã.
  */
 function adminBookingRefs_(views, textsOf) {
-  var byId = null, shared = {}, link = rowLinker_(), avail = null;
+  var byId = null, shared = {}, link = rowLinker_(), avail = null, twin = {};
   return views.map(function (v) {
     var ids = textsOf(v).join(' ').match(/\bBK\d+\b/g) || [], id = ids[0] || '';
     if (id && !byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { shared[b.booking_id] = !!byId[b.booking_id]; byId[b.booking_id] = b; }); }
@@ -59,8 +59,8 @@ function adminBookingRefs_(views, textsOf) {
     v.keys = {};
     ids.forEach(function (x) { if (byId[x] && !shared[x]) v.keys[x] = seenKey_('BOOKINGS', byId[x]); });
     (String(v.entityId || '').match(/\bAV\d+\b/g) || []).forEach(function (x) {
-      if (!avail) { avail = {}; table_('AVAILABILITY').all().forEach(function (a) { avail[a.avail_id] = a; }); }
-      if (avail[x]) v.keys[x] = seenKey_('AVAILABILITY', avail[x]);
+      if (!avail) { avail = {}; table_('AVAILABILITY').all().forEach(function (a) { twin[a.avail_id] = !!avail[a.avail_id]; avail[a.avail_id] = a; }); }
+      if (avail[x] && !twin[x]) v.keys[x] = seenKey_('AVAILABILITY', avail[x]);
     });
     v.bookingId = id;
     v.bookingLink = id && byId[id] ? link('BOOKINGS', byId[id]._row) : '';

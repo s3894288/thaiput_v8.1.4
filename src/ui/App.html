@@ -283,7 +283,7 @@
   T.slotGrid = function (o) {
     var copy = o.copy ? T.esc(T.t('t.copy_day')) : '';
     return '<div class="sb' + (o.copy ? ' has-copy' : '') + '"><div class="sb-axis" aria-hidden="true">' +
-      o.slots.map(function (s) { return s.slice(3) === '00' ? '<i>' + s.slice(0, 2) + '</i>' : ''; }).join('') + '</div><div class="week-grid">' +
+      o.slots.map(function (s) { return '<i' + (s.slice(3) === '00' ? '' : ' class="half"') + '><span>' + s + '</span></i>'; }).join('') + '</div><div class="week-grid">' +
       o.days.map(function (k, i) {
         var day = T.esc(T.day(k, true));
         return '<details class="day' + (k === o.today ? ' today' : '') + '"' + (T.wide() || o.open(k, i) ? ' open' : '') + '><summary><b>' + day + '</b><small data-count="' + k + '"></small></summary><div class="slots">' +

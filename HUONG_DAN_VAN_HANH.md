@@ -6,6 +6,8 @@
 
 ## Thay đổi so với bản trước
 
+Bản 8.2.3 (29/12/2026): lưới giờ rảnh trên máy tính ghi đủ từng khung 08:00, 08:30...; lưới tutor, học viên tự tách nhóm A-Z theo số người đang hiện.
+
 Bản 8.2.2 (26/12/2026), so với bản 8.2.1:
 
 * Mã dòng không sửa tay được, mã đã cấp không cấp lại, mã trùng tự tách; dòng BOOKINGS chép nguyên bị huỷ (Phần K).

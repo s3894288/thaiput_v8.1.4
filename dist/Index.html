@@ -1,4 +1,4 @@
-<!-- THAIPUT v8.2.2 (26/12/2026) · Index.html -->
+<!-- THAIPUT v8.2.3 (29/12/2026) · Index.html -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -510,8 +510,10 @@ body[data-page=student] .toast, body[data-page=tutor] .toast, body[data-page=adm
 .sb { --sb-day: 92px; --sb-copy: 10px; }
 .sb.has-copy { --sb-copy: 44px; }
 .sb-axis, .sb .day .slots { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 2px; }
-.sb-axis { padding: 0 var(--sb-copy) 2px var(--sb-day); font: 700 11px var(--font); color: var(--muted); }
-.sb-axis i { grid-column: span 2; font-style: normal; min-width: 0; white-space: nowrap; }
+.sb-axis { padding: 0 var(--sb-copy) 0 var(--sb-day); height: 38px; font: 700 11px/1 var(--font); color: var(--ink); }
+.sb-axis i { position: relative; min-width: 0; font-style: normal; }
+.sb-axis i span { position: absolute; left: 50%; bottom: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; transform-origin: 0 100%; transform: rotate(-55deg); }
+.sb-axis .half { color: var(--muted); font-weight: 600; }
 .sb .week-grid { gap: 4px; }
 .sb .day { position: relative; padding: 0 var(--sb-copy) 0 var(--sb-day); border-radius: var(--r-xs); }
 .sb .day > summary, .sb .day[open] > summary { position: absolute; left: 0; top: 0; bottom: 0; width: var(--sb-day); flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; padding: 0 0 0 9px; cursor: default; line-height: 1.25; }
@@ -768,7 +770,7 @@ function slotEnd(sl) { var p = sl.split(':'), m = (Number(p[0]) * 60 + Number(p[
 T.slotGrid = function (o) {
 var copy = o.copy ? T.esc(T.t('t.copy_day')) : '';
 return '<div class="sb' + (o.copy ? ' has-copy' : '') + '"><div class="sb-axis" aria-hidden="true">' +
-o.slots.map(function (s) { return s.slice(3) === '00' ? '<i>' + s.slice(0, 2) + '</i>' : ''; }).join('') + '</div><div class="week-grid">' +
+o.slots.map(function (s) { return '<i' + (s.slice(3) === '00' ? '' : ' class="half"') + '><span>' + s + '</span></i>'; }).join('') + '</div><div class="week-grid">' +
 o.days.map(function (k, i) {
 var day = T.esc(T.day(k, true));
 return '<details class="day' + (k === o.today ? ' today' : '') + '"' + (T.wide() || o.open(k, i) ? ' open' : '') + '><summary><b>' + day + '</b><small data-count="' + k + '"></small></summary><div class="slots">' +
@@ -2370,7 +2372,7 @@ function tap(key, body, root) {
 var cur = stateOf(key);
 if (cur === 'blocked') { T.toast(T.t('t.blocked')); return; }
 if ((cur === 'booked' || (cur === 'on' && st.locked)) && !(key in st.dirty)) {
-T.sheet('<h2>' + T.t('t.cancel_q', { slot: T.esc(key.replace('|', ' ')) }) + '</h2><p class="muted">' + T.t(cur === 'booked' ? 't.cancel_note' : 't.cancel_note_locked') + '</p><p class="alert warn">' + T.t('t.cancel_note_pay') + '</p>',
+T.sheet('<h2>' + T.t('t.cancel_q', { slot: T.esc(T.day(key.split('|')[0], true) + ' ' + key.split('|')[1]) }) + '</h2><p class="muted">' + T.t(cur === 'booked' ? 't.cancel_note' : 't.cancel_note_locked') + '</p><p class="alert warn">' + T.t('t.cancel_note_pay') + '</p>',
 [{ label: T.t('t.cancel_yes'), kind: 'danger', value: true }, { label: T.t('t.cancel_no'), value: false }]).then(function (yes) {
 if (yes) { st.dirty[key] = false; paint(body); updateBar(root); }
 });
@@ -3345,18 +3347,19 @@ function letterRanges(letters, cols) {
 var runs = [], total = letters.length;
 if (!total) return [];
 letters.forEach(function (c) { var last = runs[runs.length - 1]; if (last && last.c === c) last.n++; else runs.push({ c: c, n: 1 }); });
-var m = runs.length, k = Math.max(1, Math.min(6, Math.round(total / 20), m)), ideal = total / k, sum = [0];
+var m = runs.length, most = Math.min(12, m), ideal = Math.max(8, 2 * Math.sqrt(total), total / 12), k = 1, sum = [0];
 runs.forEach(function (r) { sum.push(sum[sum.length - 1] + r.n); });
 var cost = function (n) { var gap = (cols - n % cols) % cols; return (n - ideal) * (n - ideal) + gap * gap + (gap * 2 > cols ? 4 * ideal : 0); };
 var f = [[0]], cut = [], j, i, p, x, out = [];
 for (i = 1; i <= m; i++) f[0][i] = Infinity;
-for (j = 1; j <= k; j++) {
+for (j = 1; j <= most; j++) {
 f[j] = []; cut[j] = [];
 for (i = 0; i <= m; i++) {
 f[j][i] = Infinity;
 for (p = j - 1; p < i; p++) { x = f[j - 1][p] + cost(sum[i] - sum[p]); if (x < f[j][i]) { f[j][i] = x; cut[j][i] = p; } }
 }
 }
+for (j = 2; j <= most; j++) if (f[j][m] < f[k][m]) k = j;
 for (j = k, i = m; j > 0; i = p, j--) { p = cut[j][i]; out.unshift({ from: runs[p].c, to: runs[i - 1].c, start: sum[p], count: sum[i] - sum[p] }); }
 return out;
 }

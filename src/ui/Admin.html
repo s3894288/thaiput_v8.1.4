@@ -1012,26 +1012,27 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   // ── Tutor và học viên: ô vuông, nhóm theo dải chữ cái (D17) ──
   /**
    * Hàm thuần (chép từ mẫu đã duyệt). letters: chữ xếp nhóm của từng người, đã theo thứ tự. cols: số cột đang hiện.
-   * Trả [{ from, to, start, count }]: các dải chữ liền nhau, không cắt đôi một chữ. Số dải = tròn(người / 20), 1 đến 6, không quá số
-   * chữ có người. Chọn cách cắt có tổng phạt nhỏ nhất: (lệch cỡ trung bình)² + (ô trống hàng cuối)², cộng 4 × cỡ trung bình nếu hàng
-   * cuối trống quá nửa.
+   * Trả [{ from, to, start, count }]: các dải chữ liền nhau, không cắt đôi một chữ. Cỡ dải mong muốn lớn dần theo
+   * số người đang hiện (8.2.3): 8 người khi ít, 2 × căn(số người) khi đông, tối đa 12 dải. Chọn số dải và cách cắt có tổng phạt nhỏ
+   * nhất: (lệch cỡ mong muốn)² + (ô trống hàng cuối)², cộng 4 × cỡ mong muốn nếu hàng cuối trống quá nửa.
    */
   function letterRanges(letters, cols) {
     var runs = [], total = letters.length;
     if (!total) return [];
     letters.forEach(function (c) { var last = runs[runs.length - 1]; if (last && last.c === c) last.n++; else runs.push({ c: c, n: 1 }); });
-    var m = runs.length, k = Math.max(1, Math.min(6, Math.round(total / 20), m)), ideal = total / k, sum = [0];
+    var m = runs.length, most = Math.min(12, m), ideal = Math.max(8, 2 * Math.sqrt(total), total / 12), k = 1, sum = [0];
     runs.forEach(function (r) { sum.push(sum[sum.length - 1] + r.n); });
     var cost = function (n) { var gap = (cols - n % cols) % cols; return (n - ideal) * (n - ideal) + gap * gap + (gap * 2 > cols ? 4 * ideal : 0); };
     var f = [[0]], cut = [], j, i, p, x, out = [];
     for (i = 1; i <= m; i++) f[0][i] = Infinity;
-    for (j = 1; j <= k; j++) {
+    for (j = 1; j <= most; j++) {
       f[j] = []; cut[j] = [];
       for (i = 0; i <= m; i++) {
         f[j][i] = Infinity;
         for (p = j - 1; p < i; p++) { x = f[j - 1][p] + cost(sum[i] - sum[p]); if (x < f[j][i]) { f[j][i] = x; cut[j][i] = p; } }
       }
     }
+    for (j = 2; j <= most; j++) if (f[j][m] < f[k][m]) k = j;
     for (j = k, i = m; j > 0; i = p, j--) { p = cut[j][i]; out.unshift({ from: runs[p].c, to: runs[i - 1].c, start: sum[p], count: sum[i] - sum[p] }); }
     return out;
   }

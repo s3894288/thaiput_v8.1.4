@@ -440,4 +440,14 @@ module.exports = (t) => {
       assert.ok(line && line.paid && line.tutorId === s.tutor, mode + ': buổi có lương cho tutor dạy thay: ' + JSON.stringify(line));
     });
   });
+  t('I477', '8.2.3: hai yêu cầu huỷ giờ trùng mã AV thì thông báo admin không kèm dấu dòng (không đoán dòng nào); mã riêng vẫn kèm', () => {
+    const c = mk('2026-10-13 10:00'), api = c.api;
+    const add = (avail_id, slot) => { api.withLock_(() => api.table_('AVAILABILITY').insert({ avail_id, tutor_id: 'T001', date: new Date(2026, 9, 15), slot, status: 'OPEN' })); api.clearDbCache_(); };
+    const keys = () => Object.keys(api.adminBookingRefs_([{ entityId: 'AV900001' }], v => [v.entityId])[0].keys).join();
+    add('AV900001', '10:00'); add('AV900002', '11:00');
+    assert.strictEqual(keys(), 'AV900001');
+    paste(c, 'AVAILABILITY', c.row('AVAILABILITY', 'AV900002')._row, 'avail_id', 'AV900001', false);
+    assert.strictEqual(c.rows('AVAILABILITY').filter(x => x.avail_id === 'AV900001').length, 2);
+    assert.strictEqual(keys(), '');
+  });
 };

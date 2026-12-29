@@ -33,7 +33,7 @@ module.exports = (t, helpers) => {
     c.api.clearDbCache_();
   }
 
-  t('U130', 'D17: letterRanges thuần với 0, 1, 5, 20, 60, 150 người và tên lệch: các dải liền nhau, đủ người, không cắt đôi một chữ; số dải theo số người (tối đa 6)', async () => {
+  t('U130', 'D17: letterRanges thuần với 0, 1, 5, 20, 60, 150 người và tên lệch: các dải liền nhau, đủ người, không cắt đôi một chữ; số dải theo số người (8.2.3: cỡ dải lớn dần, tối đa 12)', async () => {
     const p = await openAdmin(mk());
     const { letterRanges, sortLetter } = p.win.T.views.admin;
     const spread = (n) => Array.from({ length: n }, (_, i) => String.fromCharCode(65 + Math.floor(i * 24 / Math.max(n, 1))));
@@ -49,10 +49,10 @@ module.exports = (t, helpers) => {
       return g;
     };
     [3, 4, 7].forEach(cols => {
-      [[0, 0], [1, 1], [5, 1], [20, 1], [60, 3], [150, 6]].forEach(([n, k]) => assert.strictEqual(check(spread(n), cols).length, k, n + ' người, ' + cols + ' cột'));
+      [[0, 0, 0], [1, 1, 1], [7, 1, 1], [20, 2, 3], [48, 3, 4], [60, 3, 5], [150, 6, 7], [400, 8, 12]].forEach(([n, lo, hi]) => { const g = check(spread(n), cols), k = g.length; assert.ok(k >= lo && k <= hi, n + ' người, ' + cols + ' cột: ' + k + ' dải'); if (n >= 20) assert.ok(g.every(r => r.count >= 5), n + ' người: không có dải lẻ vài người'); });
       // Lệch: gần hết cùng một chữ; chỉ có một chữ; hai chữ lớn.
       const big = check(Array(50).fill('N').concat(['P', 'T', 'V']), cols);
-      assert.ok(big.length >= 2 && big.length <= 3 && big[0].count === 50, JSON.stringify(big));
+      assert.ok(big.length <= 3 && big[0].from === 'N' && big[0].count >= 50, JSON.stringify(big));
       assert.strictEqual(check(Array(150).fill('N'), cols).length, 1);
       check(Array(40).fill('A').concat(Array(40).fill('B'), ['C']), cols);
     });

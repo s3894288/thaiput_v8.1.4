@@ -2,6 +2,10 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.2.3** (29/12/2026): nhãn giờ đủ từng khung, nhóm A-Z tự tách. Đang ở nhánh, gồm cả 8.2.2.
+
+Trước đó:
+
 Thêm mục **Bản 8.2.2** (26/12/2026): sự cố hai buổi trùng mã, ba kết quả của admin, tiếng Anh viết lại, giao diện giờ rảnh và lưới người. Đang ở nhánh, chờ thử trên STAGING.
 
 Trước đó:
@@ -31,6 +35,25 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.2.3 (29/12/2026)
+
+### Đổi gì
+
+1. Lưới giờ rảnh trên máy tính (tutor và trang một tutor của admin): hàng nhãn ghi đủ 32 khung 08:00 đến 23:30, chữ nghiêng. Điện thoại giữ nguyên.
+2. Lưới tutor, học viên: số nhóm A-Z tự tính theo số người đang hiện (20 người thành 2 đến 3 nhóm, 48 người thành 3 đến 4 nhóm, tối đa 12).
+3. Hộp xin huỷ giờ của tutor ghi "T4 14/10 21:00" thay cho "2026-10-14 21:00".
+4. Hai yêu cầu huỷ trùng mã AV: thông báo không mở nhầm dòng (một phần BL225).
+
+### Kết quả kiểm
+
+unit 34/34, scenarios 46/46, integration 388/388, ui 110/110, loadtest 2/2. Test mới I477; sửa U130, U151, I150. Chưa thử trên Google thật.
+
+### Việc của admin
+
+Như bản 8.2.2: dán code, Lưu, menu 1, Triển khai phiên bản mới, menu 2. Đã cài 8.2.2 thì làm lại đúng các bước này.
+
+Số mục BACKLOG còn chờ anh: 116.
 
 ## Bản 8.2.2 (26/12/2026)
 

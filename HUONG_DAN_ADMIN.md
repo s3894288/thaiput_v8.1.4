@@ -1,6 +1,6 @@
 # Hướng dẫn vận hành thaiput cho admin
 
-Phiên bản hệ thống: **8.2.2**
+Phiên bản hệ thống: **8.2.3**
 
 Tài liệu này dành cho người lần đầu làm admin. Không cần biết code. Đọc phần 1 đến phần 3 trong ngày đầu, các phần sau mở ra khi cần làm việc đó.
 
@@ -179,7 +179,7 @@ Trang báo **Dòng này đã thay đổi**: có người vừa sửa cùng buổ
 |---|---|
 | **Thông báo** | Mọi thông báo, kể cả đã đọc. Lọc theo mức, loại, người, ngày. Bấm một dòng để xem chi tiết và mở đúng dòng trong Sheets |
 | **Báo cáo** | Số buổi và tiền lương từng tutor theo tháng, các buổi đặc biệt, và nút xuất dữ liệu thô |
-| **Tutor** | Ô vuông có ảnh, tên, mã T, chia nhóm theo chữ cái. Lọc Active, Inactive, Chờ xác nhận; tìm theo tên, email, mã. Số vàng ở góc ô là buổi chờ xác nhận. Bấm một ô để xem giờ rảnh (máy tính: mỗi ngày một hàng), mở và đóng giờ, thoát mọi thiết bị |
+| **Tutor** | Ô vuông có ảnh, tên, mã T, tự chia nhóm A-Z theo số người đang hiện. Lọc Active, Inactive, Chờ xác nhận; tìm theo tên, email, mã. Số vàng ở góc ô là buổi chờ xác nhận. Bấm một ô để xem giờ rảnh (máy tính: mỗi ngày một hàng, phía trên ghi đủ từng khung 30 phút), mở và đóng giờ, thoát mọi thiết bị |
 | **Học viên** | Cùng kiểu ô, có mã S. **Active** là tài khoản mở và còn đặt được buổi, **Inactive** là còn lại. Có lọc Sắp hết gói. Bấm một ô để xem gói, buổi học, đặt thay, thoát mọi thiết bị |
 | **Nhật ký** | Ai đã làm gì, lúc nào. Dùng khi có tranh chấp |
 

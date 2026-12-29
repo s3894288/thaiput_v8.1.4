@@ -543,6 +543,13 @@ var RELEASE_NOTES_ = [
     admin: [
       { vi: 'Dán code, chạy menu 1 (tách mã trùng, thêm cột bản sao, cột cảnh báo), rồi triển khai phiên bản web mới. Sau đó kiểm thông báo Khẩn "trùng mã" và kết quả hai buổi được nêu.', en: 'Paste the code, run menu 1 (separates duplicates, adds the copy column and edit warnings), then deploy a new web version. Then check any urgent duplicate-code notice and the two lessons it names.' }
     ]
+  },
+  { version: '8.2.3', date: '29/12/2026',
+    users: [
+      { vi: 'Lưới giờ rảnh trên máy tính (trang tutor và trang một tutor của admin) ghi đủ từng khung 08:00, 08:30, 09:00... bằng chữ nghiêng phía trên cột. Điện thoại giữ nguyên.', en: 'On desktop, the availability grid now labels every half-hour slot (08:00, 08:30, 09:00...) above its column. Mobile stays the same.' },
+      { vi: 'Lưới tutor và học viên tự tách nhóm A-Z theo số người đang hiện: khoảng 8 người một nhóm khi còn ít, nhóm lớn dần khi đông, tối đa 12 nhóm.', en: 'Tutor and student grids now split into A-Z groups based on how many people are showing: about 8 per group at first, larger groups as you grow, 12 groups at most.' },
+      { vi: 'Hộp xin huỷ giờ của tutor ghi ngày dễ đọc (T4 14/10) thay cho 2026-10-14.', en: 'The tutor cancellation box now shows a readable date (Wed 14/10) instead of 2026-10-14.' }
+    ]
   }
 ];
 
