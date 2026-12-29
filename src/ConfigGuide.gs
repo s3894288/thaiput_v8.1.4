@@ -19,6 +19,7 @@ var CONFIG_GUIDE_ = {
   COMP_TRIAL_MAX_DAYS: 'Trần tổng số ngày bù cho một gói Học thử. Đang bằng COMP_DAYS_TRIAL, nghĩa là chỉ cộng ngày một lần; lần sau chỉ trả lại lượt.',
   COMP_DAYS_COUNTED: 'Bù buổi cho gói 10, 20 buổi: mỗi buổi được bù trả lại 1 lượt và cộng chừng này ngày, không giới hạn số lần.',
   COMP_REOPEN_DAYS: 'Gói đã hết hạn chưa quá số ngày này mà có buổi được bù: hệ thống tự cộng ngày và mở lại gói. Quá số ngày này: chỉ báo admin để cộng tay.',
+  TECH_TASK_DAYS: 'Buổi Vấn đề kỹ thuật cũ (trước 8.2.2) chưa ai quyết: còn nằm trong việc cần xử lý của admin trong bấy nhiêu ngày sau buổi học; quá hạn hệ thống tự ghi Vắng tutor (tutor không lương, học viên được bù) và thôi nhắc. Mặc định 14.',
   TECH_DECIDE_HOURS: 'Buổi Vấn đề kỹ thuật mà admin chưa chọn lỗi: sau số giờ này coi là lỗi tutor (tutor không lương, học viên được bù). Admin vẫn đổi lại được sau đó.',
   PKG_EDITORS: 'Email được sửa end_date và comp_days_admin ở tab STUDENT_PACKAGES. Nhiều email cách nhau dấu phẩy. Trống = chỉ ADMIN_EMAIL. Sửa đúng người mà vẫn bị trả lại ô cũ: thêm chữ ADMIN vào danh sách (Google đôi khi không cho biết người sửa).',
   TRIAL_ONCE_PER_EMAIL: 'TRUE = mỗi email chỉ mua gói Học thử một lần, tính cả đơn đang chờ duyệt. FALSE = mua lại được.',

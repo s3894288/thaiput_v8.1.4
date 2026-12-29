@@ -98,7 +98,7 @@ function reportRowKeys_(rows) {
   });
 }
 /** Tên cột của mọi bản đã phát hành: để biết bảng cũ rộng tới đâu (bản trước 8.1.13 chưa có cột "Ghi chú của admin"). */
-var REPORT_OLD_HEADS_ = ['Chờ tutor chọn kết quả'];
+var REPORT_OLD_HEADS_ = ['Chờ tutor chọn kết quả', 'Không hoàn thành'];
 /**
  * Ghi chú admin đã gõ từ cột ngay sau bảng trở đi. Chỉ khi tab đang hiện đúng tháng sắp ghi. Trả { rows: { khoá: [ô, ...] }, lost: [[nhãn, ô, ...]] };
  * lost là ghi chú của các dòng đã mất từ những lần trước, còn giữ ở cuối tab.
@@ -173,7 +173,7 @@ function formatReportTab_(sh, page, width, layout) {
   } catch (e) { Logger.log('Trình bày tab ' + sh.getName() + ' lỗi: ' + e.message); }
 }
 
-var REPORT_MONTH_HEAD_ = ['Tutor', 'Hoàn thành', 'Vắng học viên', 'Kỹ thuật (tính lương)', 'Kỹ thuật (không tính)', 'Vắng tutor', 'Buổi tính lương', 'Đơn giá (VND)', 'Thành tiền (VND)', 'Huỷ muộn', 'Không hoàn thành', 'Đang chờ kết quả (tutor chưa xác nhận)', 'Dạy thay (có lương)', 'Mất do xin huỷ'];
+var REPORT_MONTH_HEAD_ = ['Tutor', 'Hoàn thành', 'Vắng học viên', 'Kỹ thuật (tính lương)', 'Kỹ thuật (không tính)', 'Vắng tutor', 'Buổi tính lương', 'Đơn giá (VND)', 'Thành tiền (VND)', 'Huỷ muộn', 'Hoàn thành, không lương', 'Đang chờ kết quả (tutor chưa xác nhận)', 'Dạy thay (có lương)', 'Mất do xin huỷ'];
 var REPORT_SPECIAL_HEAD_ = ['Mã buổi', 'Ngày', 'Giờ', 'Học viên', 'Trạng thái', 'Loại lỗi', 'Tính lương', 'Số tiền (VND)', 'Lý do', 'Ai quyết', 'Lúc nào', 'Ghi chú admin'];
 function reportSpecialRow_(base, l) {
   return [reportBookingCell_(base, l), reportText_(fmtDate_(l.date)), reportText_(l.slot), safeCellText_(l.studentName + ' (' + l.studentId + ')'), l.statusVi, l.faultVi,

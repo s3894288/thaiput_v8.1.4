@@ -253,10 +253,14 @@ function menuDeleteUsers(e) { requireOperator_(e);
     alert_('Không xoá được:\n\n' + plan.errors.join('\n') + (open ? '\n\nĐã bỏ lượt xoá dở. Chọn lại dòng ở tab USERS rồi chạy lại.' : ''));
     return null;
   }
+  var shown = plan.ids.map(function (id) { var u = userById_(id); return u ? seenKey_('USERS', u) : ''; });
   var title = open ? 'Admin xóa users: LÀM TIẾP lượt trước bị dở' : 'Admin xóa users: xem trước';
   if (ui.alert(title, userDeletePreview_(plan) + '\n\nTiếp tục?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return null;
   var r2 = ui.prompt('Xác nhận lần 2', 'KHÔNG HOÀN TÁC TRÊN SHEETS (chỉ khôi phục bằng bản sao lưu).\n\nGõ chính xác:  ' + userDeletePhrase_(plan.ids), ui.ButtonSet.OK_CANCEL);
   if (r2.getSelectedButton() !== ui.Button.OK) return null;
+  clearDbCache_();
+  var moved = shown.some(function (k, i) { if (!k) return false; var seen = seenRow_('USERS', k); return !!seen.reason || seen.id !== plan.ids[i]; });
+  if (moved) { alert_('Dữ liệu tab USERS vừa đổi trong lúc hỏi. Không xoá gì. Chạy lại menu.'); return null; }
   var r = deleteUsers_(plan.ids, r2.getResponseText(), adminActor_(e));
   if (!r.ok) { alert_(r.error); return r; }
   alert_('Đã xoá ' + plan.ids.join(', ') + '. Bản sao lưu: ' + r.backup + '\nẢnh vào thùng rác: ' + r.files.trashed +

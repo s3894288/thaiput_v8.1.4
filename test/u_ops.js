@@ -334,8 +334,8 @@ module.exports = (t) => {
     assert.ok(api.apiTutorSubmitResult(tt, e, 'STUDENT_FAULT', true, 'r4300005').ok);
     const s5 = login(api, 'S005'), ad = login(api, 'A01');
     assert.ok(api.apiStudentReport(s5, e, 'APPEAL', true, 'r4300006').ok);
-    const info = api.apiAdminActionInfo(ad, 'booking', a).data;
-    assert.ok(api.apiAdminAct(ad, 'booking', a, 'MARK_DONE', '', info.state, '', 'r4300007').ok, 'đóng xem xét, giữ nguyên');
+    const info = api.apiAdminActionInfo(ad, 'booking', a).data, keep = info.choices.find(x => x.current).key;
+    assert.ok(api.apiAdminAct(ad, 'booking', a, keep, '', info.state, '', 'r4300007').ok, 'đóng xem xét, giữ nguyên');
     // Buổi hết hạn chọn kết quả.
     c.onlyOpen(K(20, 10), '19:00', ['T001']); api.clearDbCache_();
     const f = c.book('S005', [[K(20, 10), '19:00']])[0].bookingId;

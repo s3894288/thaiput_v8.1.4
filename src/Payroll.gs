@@ -10,37 +10,37 @@
 
 /** Loại lỗi: [vi, en]. */
 var PAY_FAULTS_ = {
-  NONE: ['', ''], OBJECTIVE: ['Khách quan', 'Objective'], TUTOR: ['Chủ quan của tutor', 'Tutor fault'], STUDENT: ['Của học viên', 'Student side'],
-  SCHOOL: ['Phía trường', 'School side'], UNKNOWN: ['Chưa xác định', 'Undetermined']
+  NONE: ['', ''], OBJECTIVE: ['Khách quan', 'No one\'s fault'], TUTOR: ['Chủ quan của tutor', 'Tutor\'s side'], STUDENT: ['Của học viên', 'Student\'s side'],
+  SCHOOL: ['Phía trường', 'Our side'], UNKNOWN: ['Chưa xác định', 'Unclear']
 };
 
 /** Mã lý do: [loại lỗi, câu vi, câu en]. {x} được thay bằng dữ liệu của buổi. */
 var PAY_REASONS_ = {
   COMPLETED: ['NONE', 'Buổi hoàn thành.', 'Lesson completed.'],
-  STUDENT_ABSENT: ['STUDENT', 'Học viên vắng, vẫn trừ lượt.', 'Student absent, the lesson is still deducted.'],
-  TUTOR_ABSENT: ['TUTOR', 'Tutor vắng, học viên được bù.', 'Tutor absent, the student is compensated.'],
-  TECH_OBJECTIVE: ['OBJECTIVE', 'Sự cố kỹ thuật, lỗi khách quan.', 'Technical issue, objective fault.'],
-  TECH_STUDENT: ['STUDENT', 'Sự cố kỹ thuật, lỗi phía học viên.', 'Technical issue, student fault.'],
-  TECH_TUTOR: ['TUTOR', 'Sự cố kỹ thuật, lỗi phía tutor.', 'Technical issue, tutor fault.'],
-  TECH_UNDECIDED: ['UNKNOWN', 'Sự cố kỹ thuật CHƯA chọn lỗi (đang tạm tính lỗi tutor): chọn lỗi trước khi chốt lương.', 'Technical issue with no fault chosen yet (counted as tutor fault for now): choose the fault before closing payroll.'],
-  NOT_COMPLETED: ['TUTOR', 'Tutor không chọn kết quả đúng hạn. Nếu đã dạy thật, chọn "Hoàn thành (admin chọn)".', 'The tutor did not record a result in time. If the lesson happened, pick "Hoàn thành (admin chọn)".'],
-  CANCELLED_LATE: ['STUDENT', 'Học viên huỷ muộn, trừ lượt. Lý do ghi: {reason}.', 'Late cancel by the student, deducted. Recorded reason: {reason}.'],
+  STUDENT_ABSENT: ['STUDENT', 'Học viên vắng, vẫn trừ lượt.', 'Student no-show / tech issue. It still uses 1 lesson credit.'],
+  TUTOR_ABSENT: ['TUTOR', 'Tutor vắng, học viên được bù.', 'Tutor no-show / tech issue. The student gets a make-up lesson.'],
+  TECH_OBJECTIVE: ['OBJECTIVE', 'Sự cố kỹ thuật, lỗi khách quan.', 'Tech issue, no one\'s fault.'],
+  TECH_STUDENT: ['STUDENT', 'Sự cố kỹ thuật, lỗi phía học viên.', 'Tech issue on the student\'s side.'],
+  TECH_TUTOR: ['TUTOR', 'Sự cố kỹ thuật, lỗi phía tutor.', 'Tech issue on the tutor\'s side.'],
+  TECH_UNDECIDED: ['UNKNOWN', 'Sự cố kỹ thuật CHƯA chọn lỗi (đang tạm tính lỗi tutor): chọn lỗi trước khi chốt lương.', 'Tech issue, still to be decided (counts as the tutor\'s side for now). Decide before you close payroll.'],
+  NOT_COMPLETED: ['TUTOR', 'Tutor không chọn kết quả đúng hạn. Nếu đã dạy thật, chọn "Hoàn thành".', 'The tutor didn\'t confirm the result in time. If the lesson did happen, choose "Hoàn thành".'],
+  CANCELLED_LATE: ['STUDENT', 'Học viên huỷ muộn, trừ lượt. Lý do ghi: {reason}.', 'Late cancellation by the student. It still uses 1 lesson credit. Reason given: {reason}.'],
   // Chỉ admin huỷ được sau hạn huỷ (adminCancelBooking_): dữ liệu không nói lỗi của ai.
-  CANCELLED_LATE_ADMIN: ['UNKNOWN', 'Admin huỷ sau hạn huỷ hôm trước nên tính Huỷ muộn: trừ lượt, không cộng ngày. Lý do ghi: {reason}.', 'Cancelled by admin after the day-before cutoff, counted as a late cancellation: deducted, no extra days. Recorded reason: {reason}.'],
-  CANCELLED_LATE_UNKNOWN: ['UNKNOWN', 'Huỷ muộn, trừ lượt; không còn nhật ký người huỷ. Lý do ghi: {reason}.', 'Late cancellation, deducted; the log no longer says who cancelled. Recorded reason: {reason}.'],
-  CANCELLED_ADMIN: ['SCHOOL', 'Admin huỷ. Lý do ghi: {reason}.', 'Cancelled by admin. Recorded reason: {reason}.'],
-  CANCELLED_STUDENT: ['STUDENT', 'Học viên huỷ đúng hạn.', 'Cancelled by the student in time.'],
-  CANCELLED_TUTOR_REQUEST: ['TUTOR', 'Mất buổi do tutor xin huỷ (admin duyệt), không có người dạy thay hoặc admin chọn không dạy thay.', 'Lost because the tutor asked to cancel (approved), with no substitute.'],
-  CANCELLED_TUTOR_LOCK: ['SCHOOL', 'Buổi huỷ vì tài khoản tutor bị khoá và không có người dạy thay.', 'Cancelled because the tutor account was disabled and nobody could substitute.'],
-  CANCELLED_TUTOR_OTHER: ['UNKNOWN', 'Huỷ vì không có tutor dạy (lý do ghi: {reason}); không thấy yêu cầu xin huỷ của tutor, admin kiểm lại.', 'Cancelled with no tutor (recorded reason: {reason}); no cancel request by the tutor was found, please check.'],
-  DISPUTED: ['UNKNOWN', 'Đang xem xét: học viên và tutor ghi khác nhau, tạm giữ lương buổi này tới khi admin quyết định.', 'Under review: the student and the tutor disagree, pay for this lesson is on hold until the admin decides.'],
-  AUTO_DONE: ['TUTOR', 'Hoàn thành, không lương: tutor không cập nhật kết quả buổi học đúng hạn.', 'Completed, unpaid: the tutor did not record the lesson result in time.'],
-  WAITING_RESULT: ['UNKNOWN', 'Đã tới giờ học nhưng CHƯA có kết quả: chưa nên chốt lương.', 'The lesson time has passed but there is NO result yet: do not close payroll.'],
-  UPCOMING: ['NONE', 'Chưa tới giờ học.', 'Not started yet.'],
-  PENDING_REASSIGN: ['UNKNOWN', 'Buổi đang chờ đổi tutor, chưa có ai dạy: xử lý trước khi chốt lương.', 'Waiting for a new tutor: resolve before closing payroll.'],
-  REASSIGNED_REQUEST: ['TUTOR', 'Tutor xin huỷ (admin duyệt), buổi chuyển cho {to}. Tutor này không dạy.', 'The tutor asked to cancel (approved); the lesson moved to {to}. This tutor did not teach.'],
-  REASSIGNED_LOCK: ['SCHOOL', 'Tài khoản tutor bị khoá, buổi chuyển cho {to}. Tutor này không dạy.', 'The tutor account was disabled; the lesson moved to {to}.'],
-  REASSIGNED_ADMIN: ['SCHOOL', 'Admin đổi tutor (không thấy yêu cầu xin huỷ), buổi chuyển cho {to}. Tutor này không dạy.', 'Admin changed the tutor (no cancel request found); the lesson moved to {to}. This tutor did not teach.']
+  CANCELLED_LATE_ADMIN: ['UNKNOWN', 'Admin huỷ sau hạn huỷ hôm trước nên tính Huỷ muộn: trừ lượt, không cộng ngày. Lý do ghi: {reason}.', 'Cancelled by admin after the cut-off the day before, so it counts as a late cancellation: uses 1 lesson credit, no extra days. Reason given: {reason}.'],
+  CANCELLED_LATE_UNKNOWN: ['UNKNOWN', 'Huỷ muộn, trừ lượt; không còn nhật ký người huỷ. Lý do ghi: {reason}.', 'Late cancellation. It still uses 1 lesson credit. The log no longer shows who cancelled. Reason given: {reason}.'],
+  CANCELLED_ADMIN: ['SCHOOL', 'Admin huỷ. Lý do ghi: {reason}.', 'Cancelled by admin. Reason given: {reason}.'],
+  CANCELLED_STUDENT: ['STUDENT', 'Học viên huỷ đúng hạn.', 'Cancelled by the student before the cut-off.'],
+  CANCELLED_TUTOR_REQUEST: ['TUTOR', 'Mất buổi do tutor xin huỷ (admin duyệt), không có người dạy thay hoặc admin chọn không dạy thay.', 'Lost because the tutor asked to cancel (approved) and there was no cover.'],
+  CANCELLED_TUTOR_LOCK: ['SCHOOL', 'Buổi huỷ vì tài khoản tutor bị khoá và không có người dạy thay.', 'Cancelled because the tutor\'s account was disabled and no one could cover.'],
+  CANCELLED_TUTOR_OTHER: ['UNKNOWN', 'Huỷ vì không có tutor dạy (lý do ghi: {reason}); không thấy yêu cầu xin huỷ của tutor, admin kiểm lại.', 'Cancelled because there was no tutor (reason given: {reason}). We couldn\'t find a cancellation request from the tutor, so please check.'],
+  DISPUTED: ['UNKNOWN', 'Đang xem xét: học viên và tutor ghi khác nhau, tạm giữ lương buổi này tới khi admin quyết định.', 'Under review. The student and tutor disagree, so pay is on hold until you decide.'],
+  AUTO_DONE: ['TUTOR', 'Hoàn thành, không lương: tutor không cập nhật kết quả buổi học đúng hạn.', 'Completed, unpaid: the tutor didn\'t confirm the result in time.'],
+  WAITING_RESULT: ['UNKNOWN', 'Đã tới giờ học nhưng CHƯA có kết quả: chưa nên chốt lương.', 'This lesson has NO result yet, so don\'t close payroll.'],
+  UPCOMING: ['NONE', 'Chưa tới giờ học.', 'Hasn\'t started yet.'],
+  PENDING_REASSIGN: ['UNKNOWN', 'Buổi đang chờ đổi tutor, chưa có ai dạy: xử lý trước khi chốt lương.', 'Still needs a tutor. Sort this out before you close payroll.'],
+  REASSIGNED_REQUEST: ['TUTOR', 'Tutor xin huỷ (admin duyệt), buổi chuyển cho {to}. Tutor này không dạy.', 'The tutor asked to cancel (approved), so {to} took over. This tutor didn\'t teach.'],
+  REASSIGNED_LOCK: ['SCHOOL', 'Tài khoản tutor bị khoá, buổi chuyển cho {to}. Tutor này không dạy.', 'The tutor\'s account was disabled, so {to} took over. This tutor didn\'t teach.'],
+  REASSIGNED_ADMIN: ['SCHOOL', 'Admin đổi tutor (không thấy yêu cầu xin huỷ), buổi chuyển cho {to}. Tutor này không dạy.', 'Admin changed the tutor (no cancellation request found), so {to} took over. This tutor didn\'t teach.']
 };
 
 /** Trạng thái luôn vào mục "Buổi đặc biệt". */
@@ -131,10 +131,10 @@ function payrollLines_(input) {
     var reason = noteHuman_(b.cancel_reason), generic = !reason || reason === 'Admin huỷ';
     var fill = function (s, none) { return s.replace('{reason}', generic ? none : reason).replace('{to}', extra.to || ''); };
     var paidVi = units > 1 ? ' CÓ tính lương ' + units + ' lượt (CONFIG PAYROLL_STATUSES đang tính trùng).' : units ? ' CÓ tính lương.' : ' KHÔNG tính lương.';
-    var paidEn = units ? ' Paid.' : ' Not paid.';
+    var paidEn = units ? ' Paid.' : ' Unpaid.';
     return { tutorId: tutorId, tutorName: tutor.name || tutorId, bookingId: b.booking_id, row: b._row, date: b.date, slot: b.slot, studentId: b.student_id, studentName: student.name || b.student_id,
       status: b.status, statusVi: bookingStatusLabel_(b), fault: def[0], faultVi: fault[0], faultEn: fault[1], paid: units > 0, units: units, rate: rate, amount: units * rate,
-      reasonCode: code, reasonVi: fill(def[1], 'không ghi lý do riêng') + paidVi, reasonEn: fill(def[2], 'no specific reason') + paidEn, decidedBy: '', decidedAt: null, adminNote: noteText_(b.admin_note), flags: [], special: false, former: !!extra.former };
+      reasonCode: code, reasonVi: fill(def[1], 'không ghi lý do riêng') + paidVi, reasonEn: fill(def[2], 'none') + paidEn, decidedBy: '', decidedAt: null, adminNote: noteText_(b.admin_note), flags: [], special: false, former: !!extra.former };
   };
   var flag = function (line, code, vi, en) { line.flags.push(code); line.special = true; line.reasonVi += ' ' + vi; line.reasonEn += ' ' + en; };
 
@@ -184,12 +184,12 @@ function payrollLines_(input) {
     if (PAY_SPECIAL_STATUSES_.indexOf(s) !== -1 || PAY_HOLD_CODES_.indexOf(code) !== -1) line.special = true;
     if (code === 'CANCELLED_TUTOR_REQUEST') { var asked = requestAt(b.tutor_id, b); if (!noteHuman_(b.admin_note) && asked.admin_note) line.adminNote = noteText_(asked.admin_note); }
     if (line.units && (!b.result_by || !payTime_(b.result_at))) flag(line, 'NO_RESULT_RECORD', 'Buổi được lương nhưng thiếu người ghi hoặc giờ ghi kết quả (result_by, result_at): CẦN ĐỐI CHIẾU.',
-      'Paid lesson with no record of who set the result or when: please check.');
+      'This lesson is paid, but there\'s no record of who set the result or when. Please check.');
     var others = former.map(function (x) { return nameOf(x.id) + ' (' + x.id + ')'; }).join(', ');
     var first = list.filter(function (l) { return l.action === 'REASSIGNED'; })[0];
     // Buổi đổi đi rồi về lại tutor ban đầu: không phải dạy thay.
     if (former.length && first && payJson_(first.detail).from === b.tutor_id) flag(line, 'RETURNED', 'Buổi từng chuyển cho ' + others + ' rồi trở lại tutor này.', 'The lesson moved to ' + others + ' and came back to this tutor.');
-    else if (former.length) flag(line, 'SUBSTITUTE', 'Dạy thay cho ' + others + '.', 'Substitute for ' + others + '.');
+    else if (former.length) flag(line, 'SUBSTITUTE', 'Dạy thay cho ' + others + '.', 'Covering for ' + others + '.');
     // Nhật ký SESSION_RESULT chỉ do tutor tự bấm: người ghi là tutor dù email ở USERS đã đổi sau đó (8.1.13).
     var selfDone = list.some(function (l) { return l.action === 'SESSION_RESULT' && l.actor === b.result_by; });
     var resultAdmin = !selfDone && b.result_by && b.result_by !== 'SYSTEM' && /^(COMPLETED|STUDENT_ABSENT|TECH_ISSUE|TUTOR_ABSENT)$/.test(s) &&
@@ -200,25 +200,25 @@ function payrollLines_(input) {
       var last = absent || chosen, prev = (last && payJson_(last.detail).from) || '';
       var by = who((absent || chosen || {}).actor || b.result_by);
       flag(line, prev && prev !== 'CONFIRMED' ? 'CHANGED' : 'ADMIN_RESULT', 'Kết quả do admin chọn (' + by + ')' + (prev ? ', trước đó là ' + (BOOKING_STATUS_VI[prev] || prev) : '') + '.',
-        'Result chosen by admin (' + by + ')' + (prev ? ', previously ' + (BOOKING_STATUS_EN_[prev] || prev) : '') + '.');
+        'Result set by admin (' + by + ')' + (prev ? ', previously ' + (BOOKING_STATUS_EN_[prev] || prev) : '') + '.');
     }
     var faults = list.filter(function (l) { return l.action === 'TECH_FAULT'; });
-    if (faults.length > 1) flag(line, 'CHANGED', 'Lỗi buổi đã đổi ' + faults.length + ' lần: ' + faults.map(function (l) { return l.detail; }).join(' → ') + '.', 'The fault was changed ' + faults.length + ' times.');
+    if (faults.length > 1) flag(line, 'CHANGED', 'Lỗi buổi đã đổi ' + faults.length + ' lần: ' + faults.map(function (l) { return l.detail; }).join(' → ') + '.', 'Changes to who was responsible: ' + faults.length + '.');
     var override = b.payroll_override === true || String(b.payroll_override).toUpperCase() === 'TRUE';
     if (b.payroll_override !== '' && b.payroll_override !== undefined && b.payroll_override !== null) {
-      if (s === BOOKING_STATUS.TECH_ISSUE && !String(b.tech_fault || '').trim() && override) flag(line, 'LEGACY_OVERRIDE', 'Lỗi suy từ cột payroll_override = TRUE (dữ liệu cũ).', 'Fault taken from payroll_override = TRUE (old data).');
-      else if (override && !(s === BOOKING_STATUS.TECH_ISSUE && line.paid)) flag(line, 'OVERRIDE_IGNORED', 'Chú ý: cột payroll_override ghi TRUE nhưng KHÔNG làm đổi lương.', 'Note: payroll_override says TRUE but does not change pay.');
-      else if (!override && s === BOOKING_STATUS.TECH_ISSUE && line.paid) flag(line, 'OVERRIDE_IGNORED', 'Chú ý: cột payroll_override ghi FALSE nhưng KHÔNG làm đổi lương.', 'Note: payroll_override says FALSE but does not change pay.');
+      if (s === BOOKING_STATUS.TECH_ISSUE && !String(b.tech_fault || '').trim() && override) flag(line, 'LEGACY_OVERRIDE', 'Lỗi suy từ cột payroll_override = TRUE (dữ liệu cũ).', 'Decided by payroll_override = TRUE (older data).');
+      else if (override && !(s === BOOKING_STATUS.TECH_ISSUE && line.paid)) flag(line, 'OVERRIDE_IGNORED', 'Chú ý: cột payroll_override ghi TRUE nhưng KHÔNG làm đổi lương.', 'Note: payroll_override says TRUE, but it doesn\'t change the pay.');
+      else if (!override && s === BOOKING_STATUS.TECH_ISSUE && line.paid) flag(line, 'OVERRIDE_IGNORED', 'Chú ý: cột payroll_override ghi FALSE nhưng KHÔNG làm đổi lương.', 'Note: payroll_override says FALSE, but it doesn\'t change the pay.');
     }
     list.forEach(function (l) {
       if (l.action !== 'SHEET_EDIT') return;
       var t = payTime_(l.time), when = t ? fmtDateTime_(t) : '', sc = l.scope;
       if (!sc.multi) return flag(line, 'HAND_EDIT', 'Sửa tay trong Sheets ' + when + ' bởi ' + who(l.actor) + ': ' + l.detail + '.', 'Edited by hand in Sheets by ' + who(l.actor) + '.');
       flag(line, 'HAND_EDIT', 'Sửa nhiều ô một lần trong Sheets ' + when + ' bởi ' + who(l.actor) + ' (vùng ' + sc.a1 + ', cột ' + sc.cols.join(', ') + (sc.ids ? '' : ', suy theo số dòng lúc sửa') +
-        '): CẦN ĐỐI CHIẾU, hệ thống không biết giá trị trước đó.', 'Several cells were edited at once in Sheets by ' + who(l.actor) + ' (range ' + sc.a1 + '): please check.');
+        '): CẦN ĐỐI CHIẾU, hệ thống không biết giá trị trước đó.', 'Several cells were edited together in Sheets by ' + who(l.actor) + ' (range ' + sc.a1 + '): please check.');
     });
     var pending = availAt(b.tutor_id, b).some(function (a) { return a.status === AVAIL_STATUS.CANCEL_PENDING; });
-    if (pending && !/^CANCELLED/.test(s)) flag(line, 'CANCEL_PENDING', 'Tutor đang xin huỷ giờ này, chưa quyết định.', 'The tutor has a pending cancel request for this slot.');
+    if (pending && !/^CANCELLED/.test(s)) flag(line, 'CANCEL_PENDING', 'Tutor đang xin huỷ giờ này, chưa quyết định.', 'The tutor has asked to cancel this slot and is waiting for an answer.');
     out.push(line);
 
     former.forEach(function (x) {
@@ -268,7 +268,7 @@ function payrollLines_(input) {
     linesOf(b).filter(function (l) { return !l.former; }).forEach(function (l) {
       l.special = true; l.flags.push('PRIOR_MONTH'); l.changedAt = at;
       l.reasonVi = 'Buổi tháng ' + pad2_(b.date.getMonth() + 1) + '/' + b.date.getFullYear() + ' được ghi hoặc đổi lúc ' + fmtDateTime_(at) + ', kiểm lại payslip cũ. ' + (was ? 'Đầu tháng này buổi đang là ' + (was.status === 'CONFIRMED' ? 'chưa có kết quả' : BOOKING_STATUS_VI[was.status] || was.status) + (was.paid ? ' (CÓ lương)' : ' (KHÔNG lương)') + '. ' : '') + l.reasonVi;
-      l.reasonEn = 'Lesson of an earlier month changed at ' + fmtDateTime_(at) + ', check the old payslip. ' + (was ? 'At the start of this month it was ' + (was.status === 'CONFIRMED' ? 'without a result' : BOOKING_STATUS_EN_[was.status] || was.status) + (was.paid ? ' (paid)' : ' (unpaid)') + '. ' : '') + l.reasonEn;
+      l.reasonEn = 'This lesson is from an earlier month and was changed on ' + fmtDateTime_(at) + ', so check the old payslip. ' + (was ? 'At the start of this month it was ' + (was.status === 'CONFIRMED' ? 'without a result' : BOOKING_STATUS_EN_[was.status] || was.status) + (was.paid ? ' (paid)' : ' (unpaid)') + '. ' : '') + l.reasonEn;
       prior.push(l);
     });
   });

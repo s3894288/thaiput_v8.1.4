@@ -170,8 +170,8 @@ function calendarApplyOutcomes_(outs) {
     notify_('CALENDAR_FAILED', { student_id: b.student_id, tutor_id: b.tutor_id, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
       message: (f.kind === 'remove' ? 'Không gỡ được sự kiện Calendar của ' : f.kind === 'resync' ? 'Không cập nhật được tutor trên sự kiện Calendar của ' : 'Không tạo được sự kiện Calendar cho ') + b.booking_id + ' (' + dateKey_(b.date) + ' ' + b.slot + ') sau ' +
         max + ' lần: ' + String((f.err && f.err.message) || f.err) + (f.kind === 'remove' ? '. Xoá tay sự kiện trên lịch học.' : '. Booking vẫn giữ; gửi link Meet tay cho học viên, tutor, hoặc ghi lại cal_state = PENDING (chưa có sự kiện) hoặc RESYNC (đã có) để thử lại.'),
-      message_en: (f.kind === 'remove' ? 'Could not remove the Calendar event of ' : f.kind === 'resync' ? 'Could not update the tutor on the Calendar event of ' : 'Could not create the Calendar event for ') + b.booking_id + ' (' + dateKey_(b.date) + ' ' + b.slot + ') after ' +
-        max + ' tries: ' + String((f.err && f.err.message) || f.err) + (f.kind === 'remove' ? '. Delete the event on the lesson calendar by hand.' : '. The booking is kept; send the Meet link by hand, or set cal_state to PENDING (no event yet) or RESYNC (event exists) to retry.') });
+      message_en: (f.kind === 'remove' ? 'We couldn\'t remove the Calendar event for ' : f.kind === 'resync' ? 'We couldn\'t update the tutor on the Calendar event for ' : 'We couldn\'t create a Calendar event for ') + b.booking_id + ' (' + dateKey_(b.date) + ' ' + b.slot + ') after ' +
+        max + ' tries: ' + String((f.err && f.err.message) || f.err) + (f.kind === 'remove' ? '. Please delete it from the lesson calendar yourself.' : '. The booking is safe. Send the Meet link yourself, or set cal_state to PENDING (no event yet) or RESYNC (event exists) to try again.') });
   });
 }
 
@@ -374,8 +374,8 @@ function runCalendarTake_(take, skips, left, nextDue, now, t0, users, cache, hin
         notify_('CALENDAR_BATCH_FAILED', { booking_id: outs.filter(function (o) { return o.err; }).map(function (o) { return o.id; }), entity: 'BOOKINGS', link: rowLink_('BOOKINGS'),
           message: 'Hàng đợi Calendar: ' + res.failed + ' việc lỗi, không việc nào thành công trong lần chạy ' + fmtDateTime_(now) + '. Lỗi đầu: ' +
             String((outs.filter(function (o) { return o.err; })[0] || {}).err) + '. Kiểm tra dịch vụ Calendar, LESSON_CALENDAR_ID, hạn mức; hệ thống tự thử lại.',
-          message_en: 'Calendar queue: ' + res.failed + ' jobs failed, none succeeded in the run at ' + fmtDateTime_(now) + '. First error: ' +
-            String((outs.filter(function (o) { return o.err; })[0] || {}).err) + '. Check the Calendar service, LESSON_CALENDAR_ID and quota; the system retries automatically.' });
+          message_en: 'Calendar queue: ' + res.failed + ' updates failed and none went through in the run at ' + fmtDateTime_(now) + '. First error: ' +
+            String((outs.filter(function (o) { return o.err; })[0] || {}).err) + '. Check the Calendar service, LESSON_CALENDAR_ID and your quota. We\'ll keep retrying automatically.' });
       }
     }
   });
@@ -404,8 +404,8 @@ function calendarNightSummaryInLock_(now) {
       message: 'Lô Calendar đêm ' + k.substring(10) + ': tạo ' + (tally.created || 0) + ' sự kiện, gỡ ' + (tally.removed || 0) + ', cập nhật tutor ' + (tally.resynced || 0) +
         ', lỗi (đã thử lại) ' + (tally.failed || 0) + '. Hiện còn ' + q.pendingSoon + ' buổi trong 24 giờ tới chưa có sự kiện, ' + q.failed + ' buổi cần xử lý tay.' +
         (problem ? ' Bấm menu "Calendar: tạo sự kiện đang chờ ngay" hoặc gửi link Meet tay.' : ''),
-      message_en: 'Calendar batch of the night of ' + k.substring(10) + ': created ' + (tally.created || 0) + ' events, removed ' + (tally.removed || 0) + ', tutor updated ' + (tally.resynced || 0) +
-        ', failed (retried) ' + (tally.failed || 0) + '. Now ' + q.pendingSoon + ' lesson(s) in the next 24 hours have no event, ' + q.failed + ' need manual handling.' +
+      message_en: 'Calendar summary for the night of ' + k.substring(10) + ': events created ' + (tally.created || 0) + ', removed ' + (tally.removed || 0) + ', tutor changed ' + (tally.resynced || 0) +
+        ', failed (will retry) ' + (tally.failed || 0) + '. Lessons in the next 24 hours with no event: ' + q.pendingSoon + '. Events you need to fix yourself: ' + q.failed + '.' +
         (problem ? ' Use the menu "Calendar: tạo sự kiện đang chờ ngay" or send the Meet link by hand.' : '') });
     p.deleteProperty(k); sent++;
   });

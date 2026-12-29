@@ -42,7 +42,7 @@ function adminContent_() {
 }
 
 function adminNotifView_(n) {
-  return { id: n.notif_id, time: n.time instanceof Date ? fmtDateTime_(n.time) : String(n.time || ''), level: n.level, event: n.event, channel: n.channel,
+  return { id: n.notif_id, key: seenKey_('NOTIFICATIONS', n), time: n.time instanceof Date ? fmtDateTime_(n.time) : String(n.time || ''), level: n.level, event: n.event, channel: n.channel,
     actor: n.actor, studentId: n.student_id, tutorId: n.tutor_id, entity: n.entity, entityId: String(n.entity_id || ''), message: n.message,
     messageEn: String(n.message_en || ''), link: n.link, read: n.read === true || String(n.read).toUpperCase() === 'TRUE' };
 }
@@ -51,10 +51,17 @@ function adminNotifView_(n) {
  * dòng gửi ra trang admin. textsOf(view): các chữ có thể chứa mã. Cả lượt đọc BOOKINGS nhiều nhất một lần, chỉ khi có mã.
  */
 function adminBookingRefs_(views, textsOf) {
-  var byId = null, link = rowLinker_();
+  var byId = null, shared = {}, link = rowLinker_(), avail = null, twin = {};
   return views.map(function (v) {
-    var id = (textsOf(v).join(' ').match(/\bBK\d+\b/) || [''])[0];
-    if (id && !byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { byId[b.booking_id] = b; }); }
+    var ids = textsOf(v).join(' ').match(/\bBK\d+\b/g) || [], id = ids[0] || '';
+    if (id && !byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { shared[b.booking_id] = !!byId[b.booking_id]; byId[b.booking_id] = b; }); }
+    // Dấu của từng dòng được nhắc tới, để nút mở từ thông báo, nhật ký chỉ mở đúng dòng (F1).
+    v.keys = {};
+    ids.forEach(function (x) { if (byId[x] && !shared[x]) v.keys[x] = seenKey_('BOOKINGS', byId[x]); });
+    (String(v.entityId || '').match(/\bAV\d+\b/g) || []).forEach(function (x) {
+      if (!avail) { avail = {}; table_('AVAILABILITY').all().forEach(function (a) { twin[a.avail_id] = !!avail[a.avail_id]; avail[a.avail_id] = a; }); }
+      if (avail[x] && !twin[x]) v.keys[x] = seenKey_('AVAILABILITY', avail[x]);
+    });
     v.bookingId = id;
     v.bookingLink = id && byId[id] ? link('BOOKINGS', byId[id]._row) : '';
     return v;
@@ -150,7 +157,7 @@ function apiAdminHome(token) {
       pendingTutorCancels: table_('AVAILABILITY').filter(function (a) { return a.status === AVAIL_STATUS.CANCEL_PENDING; }).length,
       lessonsToday: adminLessonsToday_(bks, now).length,
       waitingResult: adminLessonsWaiting_(bks, now).length,
-      techIssues: bks.filter(function (b) { return b.status === BOOKING_STATUS.TECH_ISSUE && b.date >= addDays_(today, -30); }).length
+      techIssues: bks.filter(function (b) { return techTaskOpen_(b, now); }).length
     };
     var byId = usersById_(), todo = adminOverviewTasks_(now, byId);
     return { ok: true, data: { me: { id: u.user_id, avatarAt: avatarAt_(byId[u.user_id]), name: u.name, email: u.email, lang: userLang_(u) }, now: fmtDateTime_(now), today: dateKey_(now), unread: unread, counts: counts,
@@ -178,8 +185,15 @@ function apiAdminMarkRead(token, ids) {
         table_('USERS').all().forEach(function (x) { names[x.user_id] = x.name; });
         byDay = adminNotifMatch_(ids, names);
       }
-      if (!all && !byDay) (Array.isArray(ids) ? ids : []).slice(0, 500).forEach(function (x) { set[String(x)] = true; });
-      var targets = t.all().filter(function (r) { return !isRead_(r) && (all || (byDay ? byDay(r) : set[r.notif_id])); });
+      var asked = !all && !byDay && Array.isArray(ids) ? ids.slice(0, 500) : [], stale = 0;
+      if (asked.length) { repairIfDuplicated_('NOTIFICATIONS'); t = table_('NOTIFICATIONS'); }
+      asked.forEach(function (x) {
+        // F1: đúng dòng đã hiện; dòng đã đổi mã hay không còn khớp thì bỏ qua và báo.
+        var seen = seenRow_('NOTIFICATIONS', x);
+        if (seen.reason) stale++; else set[seen.id] = true;
+      });
+      if (stale && stale === asked.length) return adminFail_('STALE', 'ad.r.STALE');
+      var targets = t.all().filter(function (r) { return !isRead_(r) && r.event !== 'RESULT_OVERDUE' /* không hiện cho admin (luật 77) */ && (all || (byDay ? byDay(r) : set[r.notif_id])); });
       n = targets.length;
       if (n > 20) setColumnForRows_(t, 'read', targets, true);   // nhiều dòng: ghi một lần cả cột, không giữ khoá lâu
       else targets.forEach(function (r) { t.update(r, { read: true }); });
@@ -203,6 +217,24 @@ function apiAdminLessons(token, kind) {
 }
 
 /** Danh sách tutor và học viên kèm số liệu nhanh cho tuần hiện tại. */
+/**
+ * 8.2.2 (E10): còn buổi đặt được không. Một gói chưa hết hạn, còn lượt, và (khi đã có hạn) từ ngày sớm nhất đặt được tới hạn còn
+ * ngày chưa có buổi (gói theo ngày mỗi ngày một buổi). chain: gói của một học viên sau luật nối đuôi.
+ */
+function stillBookable_(chain, defs, bookings, now) {
+  var first = firstBookableDay_(now);
+  return chain.some(function (sp) {
+    var def = defs[sp.package_code];
+    if (!def || [PKG_STATUS.ACTIVE, PKG_STATUS.INACTIVE, PKG_STATUS.QUEUED].indexOf(sp.status) === -1 || pkgUsedUp_(sp, def, bookings)) return false;
+    var end = def.type === 'SESSIONS' ? null : pkgEffective_(sp, def, bookings).end_date;
+    if (!(end instanceof Date)) return true;
+    for (var d = first; d <= end; d = addDays_(d, 1)) {
+      if (!bookings.some(function (b) { return bookingDeducts_(b) && sameDate_(b.date, d); })) return true;
+    }
+    return false;
+  });
+}
+
 function apiAdminPeople(token) {
   return apiWrap_('apiAdminPeople', function () {
     requireRole_(token, 'ADMIN');
@@ -217,7 +249,7 @@ function apiAdminPeople(token) {
     table_('USERS').all().forEach(function (u) {
       if (u.role === 'TUTOR') {
         var mine = bks.filter(function (b) { return b.tutor_id === u.user_id; });
-        tutors.push({ id: u.user_id, name: u.name, email: u.email, status: u.status, avatarAt: avatarAt_(u),
+        tutors.push({ id: u.user_id, name: u.name, given: givenName_(u), email: u.email, status: u.status, avatarAt: avatarAt_(u),
           upcoming: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) > now; }).length,
           weekLessons: mine.filter(function (b) { return b.date >= mon && b.date <= sun && isConsuming_(b.status); }).length,
           toConfirm: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) <= now; }).length,
@@ -228,7 +260,8 @@ function apiAdminPeople(token) {
         var chain = pkgChainApply_(sps.filter(function (sp) { return sp.student_id === u.user_id; }), defs, bk, now), pk = chain.slice()
           .sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ })[0];
         var sum = pk ? pkgSummary_(pk, defs[pk.package_code] || { code: pk.package_code, type: 'DAYS' }, bk) : null;
-        students.push({ id: u.user_id, name: u.name, email: u.email, status: u.status, avatarAt: avatarAt_(u),
+        students.push({ id: u.user_id, name: u.name, given: givenName_(u), email: u.email, status: u.status, avatarAt: avatarAt_(u),
+          active: u.status === USER_STATUS.ACTIVE && stillBookable_(chain, defs, bk, now),
           left: sum ? sum.sessionsLeft : null, endDate: sum ? sum.end : '', state: sum ? sum.status : '',
           // Ô học viên: còn bao nhiêu ngày; sắp hết gói theo đúng luật nhắc (pkgNotice_).
           daysLeft: sum ? sum.daysLeft : null, low: !!(pk && pkgNotice_(pk, chain, defs, bk, now, limits)),
@@ -247,13 +280,10 @@ function adminBookingView_(b, usersById, link) {
   var s = usersById[b.student_id] || {}, t = usersById[b.tutor_id] || {}, now = getNow_();
   // Chunk 5J: quá hạn chọn kết quả thì trang quản trị tô đỏ (overdue) và ghi giờ sẽ thành Không hoàn thành.
   var dli = b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now ? resultDeadlineInfo_(b, now) : null;
-  // 8.2.0: trước hạn thì chưa phải quá hạn: trang ghi còn mấy giờ, tô đỏ khi vào khoảng nhắc lần cuối (mặc định 24 giờ cuối).
-  // Số giờ làm tròn xuống như trang tutor ("Còn 10 giờ 30 phút" thì ghi còn 10 giờ); dưới 1 giờ ghi 1.
-  var ms = dli ? dli.expireAt - now : 0, left = dli ? Math.max(ms > 0 ? 1 : 0, Math.floor(ms / 3600000)) : null;
-  return { id: b.booking_id, bookingLink: link('BOOKINGS', b._row), date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
+  return { id: b.booking_id, key: seenKey_('BOOKINGS', b), bookingLink: link('BOOKINGS', b._row), date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
     // 8.2.0: nhãn riêng của admin (ad.st.DISPUTED, ad.st.AUTO_DONE) và điều hai bên đã nói.
     disputed: b.dispute === DISPUTE.OPEN, autoDone: isAutoDone_(b), studentReport: b.student_report || '', tutorClaim: b.tutor_claim || '',
-    overdue: !!(dli && dli.overdue), expireAt: dli ? fmtDateTime_(dli.expireAt) : '', hoursLeft: left, urgent: !!(dli && dli.overdue) && ms <= (Number(cfg_('RESULT_LAST_CALL_HOURS')) || 24) * 3600000,
+    expireAt: dli ? fmtDateTime_(dli.expireAt) : '',
     student: { id: b.student_id, name: s.name || b.student_id, avatarAt: avatarAt_(s) }, tutor: { id: b.tutor_id, name: t.name || b.tutor_id, avatarAt: avatarAt_(t) },
     meetLink: b.meet_link || '', past: slotStart_(b.date, b.slot) <= now,
     // Buổi đã bắt đầu không huỷ trên web (huỷ sẽ gửi thư huỷ và mất lương tutor); xử lý ở cột admin_action của BOOKINGS.
@@ -276,7 +306,7 @@ function apiAdminPerson(token, id) {
       .sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); });
     var upcoming = bks.filter(function (b) { return (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) && slotStart_(b.date, b.slot) > now; });
     var past = bks.filter(function (b) { return upcoming.indexOf(b) === -1; }).reverse().slice(0, 30);
-    var out = { id: u.user_id, avatarAt: avatarAt_(u), role: u.role, name: u.name, email: u.email, phone: phoneDisplay_(u.phone), status: u.status, level: u.level || '', note: u.note || '', lang: userLang_(u),
+    var out = { id: u.user_id, key: seenKey_('USERS', u), avatarAt: avatarAt_(u), role: u.role, name: u.name, email: u.email, phone: phoneDisplay_(u.phone), status: u.status, level: u.level || '', note: u.note || '', lang: userLang_(u),
       sheetLink: rowLink_('USERS', u._row), upcoming: upcoming.map(function (b) { return adminBookingView_(b, byId, link); }),
       history: past.map(function (b) { return adminBookingView_(b, byId, link); }), notifications: adminNotifications_({ personId: u.user_id, limit: 30 }).items,
       sessions: listSessions_(u.user_id, '') };
@@ -292,7 +322,9 @@ function apiAdminPerson(token, id) {
 function apiAdminBooking(token, bookingId) {
   return apiWrap_('apiAdminBooking', function () {
     requireRole_(token, 'ADMIN');
-    var b = table_('BOOKINGS').byId(String(bookingId || ''));
+    var seen = seenRow_('BOOKINGS', bookingId);
+    if (seen.reason) return adminFail_('STALE', 'ad.r.STALE');
+    var b = table_('BOOKINGS').byId(seen.id);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
     var v = adminBookingView_(b, usersById_(), rowLinker_());
     v.sheetLink = v.bookingLink;
@@ -321,7 +353,7 @@ function adminSlotsFor_(studentId, fromKey, days) {
     slotList_().forEach(function (slot) {
       if (!(now < slotStart_(d, slot))) return;
       var cands = buildTutorCandidates_(d, slot, tutors, avail, bks, []);
-      if (cands.length) slots.push({ slot: slot, tutors: cands.map(function (c) { return { id: c.tutor_id, name: (byId[c.tutor_id] || {}).name || c.tutor_id, load: c.load }; }), auto: pickTutor_(cands) });
+      if (cands.length) slots.push({ slot: slot, tutors: cands.map(function (c) { var u = byId[c.tutor_id]; return { id: c.tutor_id, key: u ? seenKey_('USERS', u) : c.tutor_id, name: (u || {}).name || c.tutor_id, load: c.load }; }), auto: pickTutor_(cands) });
     });
     if (slots.length) out.push({ date: dateKey_(d), alreadyBooked: mine, slots: slots });
   }
@@ -341,17 +373,17 @@ function apiAdminSlots(token, studentId, fromKey, days) {
 }
 
 /**
- * Giờ rảnh của một tutor cho trang quản trị (chunk 5S). fromKey trống: từ thứ Hai tuần này; days trống hoặc quá lớn:
- * BOOKING_HORIZON_DAYS + 7 (đủ tới hết vùng mở được). last: ngày xa nhất còn mở, đóng được.
+ * Giờ rảnh của một tutor cho trang quản trị (chunk 5S). fromKey và days trống (8.2.4): bốn tuần n-1, n, n+1,
+ * n+2; days quá lớn: BOOKING_HORIZON_DAYS + 7. week: thứ Hai tuần này. last: ngày xa nhất còn mở, đóng được.
  */
 function apiAdminTutorSlots(token, tutorId, fromKey, days) {
   return apiWrap_('apiAdminTutorSlots', function () {
     requireRole_(token, 'ADMIN');
     var tu = userById_(String(tutorId || ''));
     if (!tu || tu.role !== 'TUTOR') return { ok: false, reason: REASONS.NOT_FOUND };
-    var now = getNow_(), from = dateKey_(mondayOf_(parseDateKey_(fromKey) || now)), horizon = Number(cfg_('BOOKING_HORIZON_DAYS'));
-    var n = Math.max(7, Math.min(Number(days) || horizon + 7, horizon + 7));
-    return { ok: true, data: { from: from, days: n, slots: slotList_(), items: availabilityFor_(tu.user_id, from, n, { links: true }),
+    var now = getNow_(), mon = mondayOf_(now), from = dateKey_(fromKey ? mondayOf_(parseDateKey_(fromKey) || now) : addDays_(mon, -7)), horizon = Number(cfg_('BOOKING_HORIZON_DAYS'));
+    var n = Math.max(7, Math.min(Number(days) || 28, Math.max(28, horizon + 7)));
+    return { ok: true, data: { from: from, week: dateKey_(mon), days: n, slots: slotList_(), items: availabilityFor_(tu.user_id, from, n, { links: true }),
       last: dateKey_(addDays_(toMidnight_(now), horizon)), now: fmtDateTime_(now), active: tu.status === USER_STATUS.ACTIVE } };
   });
 }
@@ -361,7 +393,10 @@ function apiAdminSetTutorSlots(token, tutorId, changes, rid) {
   return apiWrap_('apiAdminSetTutorSlots', function () {
     var u = requireRole_(token, 'ADMIN');
     return idem_(u.user_id + '|adminslots', rid, function () {
-      var out = setSlotsByAdmin_(String(tutorId || ''), changes, u.email);
+      var out = withLock_(function () {
+        var seen = seenRow_('USERS', tutorId);
+        return seen.reason ? { ok: false, reason: seen.reason } : setSlotsByAdmin_(seen.id, changes, u.email);
+      });
       if (!out.ok) { out.msg = adminReasonPair_(out.reason); out.message = out.msg.vi; return out; }
       out.data.forEach(function (r) { if (!r.ok) { r.msg = adminReasonPair_(r.reason); r.message = r.msg.vi; } });
       return out;
@@ -373,10 +408,19 @@ function apiAdminSetTutorSlots(token, tutorId, changes, rid) {
 function apiAdminBook(token, studentId, requests, rid) {
   return apiWrap_('apiAdminBook', function () {
     var u = requireRole_(token, 'ADMIN');
-    var s = userById_(String(studentId || ''));
-    if (!s || s.role !== 'STUDENT') return { ok: false, reason: REASONS.NOT_FOUND };
     return idem_(u.user_id + '|adminbook', rid, function () {
-      var res = bookSessionsFor_(s.user_id, Array.isArray(requests) ? requests : [], u.email, { override: true, requestId: rid });
+      // Học viên và tutor được chọn đều phải là đúng người trang đã hiện (F1).
+      var bad = null, seen = seenRow_('USERS', studentId), s = seen.reason ? null : userById_(seen.id);
+      if (seen.reason) return adminFail_(seen.reason, 'ad.r.STALE');
+      if (!s || s.role !== 'STUDENT') return { ok: false, reason: REASONS.NOT_FOUND };
+      var reqs = (Array.isArray(requests) ? requests : []).map(function (r) {
+        if (!r || !r.tutorId) return r;
+        var t = seenRow_('USERS', r.tutorId);
+        if (t.reason) bad = t.reason;
+        return { date: r.date, slot: r.slot, tutorId: t.id };
+      });
+      if (bad) return adminFail_(bad, 'ad.r.STALE');
+      var res = bookSessionsFor_(s.user_id, reqs, u.email, { override: true, requestId: rid });
       res.forEach(function (r) { if (!r.ok) { r.msg = adminReasonPair_(r.reason); r.message = r.msg.vi; } });
       return { ok: true, data: res };
     });
@@ -397,21 +441,27 @@ function adminCancelRun_(u, bookingId, reason) {
     var raw = String(reason || '').trim().substring(0, 200), low = raw.toLowerCase();
     var defs = ['Admin huỷ', 'Cancelled by admin', contentText_('ad.cancel_reason_default', null, 'vi'), contentText_('ad.cancel_reason_default', null, 'en')].map(function (x) { return String(x || '').trim().toLowerCase(); });
     var isDefault = !raw || defs.indexOf(low) !== -1, why = isDefault ? 'Admin huỷ' : raw;
-    var cur = table_('BOOKINGS').byId(String(bookingId || ''));
+    // F1: chỉ huỷ đúng buổi trang đang hiện; tra và huỷ trong cùng một lượt khoá.
+    return withLock_(function () {
+    var seen = seenRow_('BOOKINGS', bookingId);
+    if (seen.reason) return adminFail_('STALE', 'ad.r.STALE');
+    var cur = table_('BOOKINGS').byId(seen.id);
     if (cur && /^CANCELLED/.test(cur.status)) {
       var f = adminFail_(REASONS.INVALID_INPUT, 'ad.cancel_already', { id: cur.booking_id, status: contentText_('ad.st.' + cur.status, null, 'vi') });
       f.msg.en = contentText_('ad.cancel_already', { id: cur.booking_id, status: contentText_('ad.st.' + cur.status, null, 'en') }, 'en');
       return f;
     }
     if (cur && !(slotStart_(cur.date, cur.slot) > getNow_())) return adminFail_(REASONS.INVALID_INPUT, 'ad.cancel_started');
-    var r = adminCancelBooking_(String(bookingId || ''), u.email, why, at);
-    return r;
+    return adminCancelBooking_(seen.id, u.email, why, at);
+    });
 }
 
 /** Thoát mọi thiết bị của một tutor hoặc học viên (mất điện thoại, nghỉ việc). Không dùng cho tài khoản admin. */
 function apiAdminLogoutUser(token, id) {
   return apiWrap_('apiAdminLogoutUser', function () {
-    var a = requireRole_(token, 'ADMIN'), u = userById_(String(id || ''));
+    var a = requireRole_(token, 'ADMIN'), seen = seenRow_('USERS', id);
+    if (seen.reason) return adminFail_(seen.reason, 'ad.r.STALE');
+    var u = userById_(seen.id);
     if (!u || (u.role !== 'TUTOR' && u.role !== 'STUDENT')) return { ok: false, reason: REASONS.NOT_FOUND };
     var r = logoutAll_(u, a.email);
     return { ok: true, data: { count: r.count } };
@@ -432,7 +482,8 @@ function adminLogView_(l, full) {
     h: logHash_(l) };
 }
 /** Mã băm ngắn của chữ ký (trình duyệt gửi lại khi mở một dòng, để không mở nhầm dòng cùng giờ, cùng hành động). */
-function logHash_(l) { var s = logSig_(l), h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+function logHash_(l) { return shortHash_(logSig_(l)); }
+function shortHash_(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
 /** Ai làm: hệ thống (SYSTEM, job, trống) hay người (có email; ADMIN là admin sửa trong Sheets khi Google không cho biết email). */
 /** Chữ ký nội dung của một dòng nhật ký (phân biệt các dòng cùng một giây khi phân trang). */
 function logSig_(l) { return [l.action, l.actor, l.entity, l.entity_id, String(l.detail || '')].join('|'); }

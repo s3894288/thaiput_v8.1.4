@@ -53,7 +53,7 @@ function userNotices_(user, d, since) {
       var due = bookings[n.entity_id];
       if (seen[n.entity_id] || !overdueLive_(due) || due.tutor_id !== me || !(due.date instanceof Date)) return;
       seen[n.entity_id] = true;
-      return add(n, n.event, lesson(due), { bookingId: n.entity_id, action: 'CONFIRM_RESULT' });
+      return add(n, n.event, lesson(due), { bookingId: n.entity_id, row: seenKey_('BOOKINGS', due), action: 'CONFIRM_RESULT' });
     }
     if (!recent) return;
     if (n.entity === 'BOOKING') {

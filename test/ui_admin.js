@@ -33,7 +33,7 @@ module.exports = (t, helpers) => {
     c.api.clearDbCache_();
   }
 
-  t('U130', 'D17: letterRanges thuần với 0, 1, 5, 20, 60, 150 người và tên lệch: các dải liền nhau, đủ người, không cắt đôi một chữ; số dải theo số người (tối đa 6)', async () => {
+  t('U130', 'D17: letterRanges thuần với 0, 1, 5, 20, 60, 150 người và tên lệch: các dải liền nhau, đủ người, không cắt đôi một chữ; số dải theo số người (8.2.3: cỡ dải lớn dần, tối đa 12)', async () => {
     const p = await openAdmin(mk());
     const { letterRanges, sortLetter } = p.win.T.views.admin;
     const spread = (n) => Array.from({ length: n }, (_, i) => String.fromCharCode(65 + Math.floor(i * 24 / Math.max(n, 1))));
@@ -49,10 +49,10 @@ module.exports = (t, helpers) => {
       return g;
     };
     [3, 4, 7].forEach(cols => {
-      [[0, 0], [1, 1], [5, 1], [20, 1], [60, 3], [150, 6]].forEach(([n, k]) => assert.strictEqual(check(spread(n), cols).length, k, n + ' người, ' + cols + ' cột'));
+      [[0, 0, 0], [1, 1, 1], [7, 1, 1], [20, 2, 3], [48, 3, 4], [60, 3, 5], [150, 6, 7], [400, 8, 12]].forEach(([n, lo, hi]) => { const g = check(spread(n), cols), k = g.length; assert.ok(k >= lo && k <= hi, n + ' người, ' + cols + ' cột: ' + k + ' dải'); if (n >= 20) assert.ok(g.every(r => r.count >= 5), n + ' người: không có dải lẻ vài người'); });
       // Lệch: gần hết cùng một chữ; chỉ có một chữ; hai chữ lớn.
       const big = check(Array(50).fill('N').concat(['P', 'T', 'V']), cols);
-      assert.ok(big.length >= 2 && big.length <= 3 && big[0].count === 50, JSON.stringify(big));
+      assert.ok(big.length <= 3 && big[0].from === 'N' && big[0].count >= 50, JSON.stringify(big));
       assert.strictEqual(check(Array(150).fill('N'), cols).length, 1);
       check(Array(40).fill('A').concat(Array(40).fill('B'), ['C']), cols);
     });
@@ -60,7 +60,7 @@ module.exports = (t, helpers) => {
     p.clean();
   });
 
-  t('U131', 'Trang quản trị 60 tutor, 60 học viên: ô vuông theo dải chữ cái, thanh nhảy, lọc Tất cả, Active, Inactive, Chờ xác nhận, Sắp hết gói, tìm không dấu; học viên xếp theo chữ cuối; đổi bề rộng chia lại cột; bấm ô mở trang người', async () => {
+  t('U131', 'Trang quản trị 60 tutor, 60 học viên: danh sách (điện thoại) và ô vuông (máy tính) theo dải chữ cái, thanh nhảy, lọc Tất cả, Active, Inactive, lọc theo việc, tìm không dấu; học viên xếp theo chữ cuối; đổi bề rộng chia lại cột; bấm ô mở trang người', async () => {
     for (const wide of [false, true]) {
       const c = mk('2026-10-14 20:10');
       c.at('2026-10-13 10:00'); c.book('S003', [['2026-10-14', '19:00']]); c.at('2026-10-14 20:10');
@@ -68,6 +68,12 @@ module.exports = (t, helpers) => {
       const p = await openAdmin(c, wide);
       for (const tab of ['tutors', 'students']) {
         p.click('.tab[data-tab="' + tab + '"]'); await p.flush(60);
+        // 8.2.4: điện thoại mặc định mỗi người một dòng, không ảnh; đổi qua lại được và nhớ lựa chọn.
+        if (!wide && tab === 'tutors') {
+          assert.ok(p.$$('.prow').length === 60 && !p.$('.ptile') && !p.$('#people .av'), 'điện thoại: danh sách không ảnh');
+          assert.ok(p.$$('.prow').every(x => x.querySelector('b').textContent && x.querySelector('.prow-n').textContent), 'tên và số liệu');
+          p.click('[data-view="tiles"]');
+        }
         assert.strictEqual(p.$$('.ptile').length, 60, tab);
         assert.ok(p.$$('.range').length >= 2 && p.$$('.jump button').length === p.$$('.range').length, 'có dải chữ và thanh nhảy');
         assert.strictEqual(p.$('.pgrid').style.getPropertyValue('--cols'), wide ? '7' : '3');
@@ -77,10 +83,15 @@ module.exports = (t, helpers) => {
         p.click('[data-state="on"]'); assert.strictEqual(p.$$('.ptile').length, 60 - off);
         p.click('[data-state="all"]'); p.click('.jump button[data-jump="1"]');
         assert.ok(p.$('.jump button[data-jump="1"]').classList.contains('on'));
-        p.click('#p-flag');
-        assert.strictEqual(p.$$('.ptile').length, Number(p.text('#p-flag em')), 'chip ' + tab);
-        if (tab === 'tutors') assert.ok(p.$$('.ptile').length === 1 && p.$('.ptile .badge').textContent === '1', 'một tutor có buổi chờ');
-        p.click('#p-flag');
+        const jobs = p.$$('[data-job]').map(x => [x.getAttribute('data-job'), Number(x.querySelector('em').textContent)]);
+        assert.strictEqual(jobs.length, tab === 'tutors' ? 1 : 5);
+        if (tab === 'students') assert.strictEqual(jobs.reduce((n, x) => n + x[1], 0), 60, 'mỗi học viên đúng một nhóm: ' + jobs.join(' '));
+        jobs.forEach(([k, n]) => {
+          const chip = '[data-job="' + k + '"]';
+          p.click(chip); assert.ok(p.$$('.ptile').length === n && p.$(chip).classList.contains('on'), k);
+          p.click(chip);
+        });
+        assert.strictEqual(p.$$('.ptile').length, 60);
       }
       const names = p.$$('.ptile b').map(x => x.textContent.split(' ').pop());
       const at = (n) => names.indexOf(n);
@@ -91,7 +102,8 @@ module.exports = (t, helpers) => {
       // Đổi bề rộng: chia lại theo số cột mới.
       p.win.matchMedia = (q) => ({ matches: !wide && /min-width:\s*900px/.test(q), addListener() {}, removeListener() {} });
       p.win.dispatchEvent(new p.win.Event('resize'));
-      assert.strictEqual(p.$('.pgrid').style.getPropertyValue('--cols'), wide ? '3' : '7');
+      // Điện thoại đã chọn ô vuông thì giữ ô vuông; máy tính chưa chọn gì mà thu nhỏ thì thành danh sách.
+      if (wide) assert.ok(p.$('.plist') && !p.$('.pgrid')); else assert.strictEqual(p.$('.pgrid').style.getPropertyValue('--cols'), '7');
       p.click('[data-person="S003"]'); await p.flush(60);
       assert.ok(p.$('#book-for') && p.$('.lesson a.bk[target="_blank"][href*="docs.google.com"]'), 'trang học viên, mã BK là liên kết');
       p.clean();
@@ -127,7 +139,7 @@ module.exports = (t, helpers) => {
     p.clean();
   });
 
-  t('U134', 'Vòng soát T5: ô học viên ghi số buổi còn và số ngày; còn mấy giờ thay cho "Quá hạn", đỏ trong 24 giờ cuối; lưới giờ máy tính thu gọn, có nút hiện đủ', async () => {
+  t('U134', 'Vòng soát T5: ô học viên ghi số buổi còn và số ngày; buổi chờ tutor không tô đỏ; lưới giờ máy tính hiện đủ cả tuần', async () => {
     const c = mk('2026-10-14 20:10');
     c.at('2026-10-12 10:00'); c.book('S003', [['2026-10-13', '19:00']]); c.at('2026-10-14 20:10');
     // T900 chỉ dạy 19:00 đến 20:00.
@@ -139,26 +151,17 @@ module.exports = (t, helpers) => {
     const p = await openAdmin(c, true);
     p.click('.tab[data-tab="students"]'); await p.flush(60);
     assert.strictEqual(p.text('.ptile[data-person="S900"] .left'), 'Còn 20 buổi · 26 ngày');
-    const waiting = async () => {
-      p.click('.tab[data-tab="overview"]'); await p.flush(60);
-      p.click('.kpi[data-kpi="lessons:waiting"]'); await p.flush(60);
-      return p.$('#tab-body .lesson');
-    };
-    // Còn 47 giờ 20 phút: làm tròn xuống, cùng số giờ với trang tutor.
-    let row = await waiting();
-    assert.ok(/Còn 47 giờ/.test(row.textContent) && !/Quá hạn/.test(row.textContent) && !row.classList.contains('is-overdue') && !row.querySelector('.pill.bad'), row.textContent);
-    c.at('2026-10-15 20:10');
-    row = await waiting();
-    assert.ok(/Còn 23 giờ/.test(row.textContent) && row.classList.contains('is-overdue') && row.querySelector('.pill.bad'), row.textContent);
+    // 8.2.4: buổi chờ tutor không phải việc của admin: nhãn xám, không đỏ, không có nút Xử lý, kể cả sát hạn.
+    for (const at of ['2026-10-14 20:10', '2026-10-15 20:10']) {
+      c.at(at);
+      p.click('.tab[data-tab="students"]'); await p.flush(60); p.click('[data-person="S003"]'); await p.flush(80);
+      const row = p.$('#tab-body .lesson');
+      assert.ok(/Chờ tutor xác nhận/.test(row.textContent) && row.querySelector('.pill.muted') && !row.querySelector('.pill.bad, [data-act]'), row.textContent);
+    }
     p.click('.tab[data-tab="tutors"]'); await p.flush(60);
     p.click('[data-person="T900"]'); await p.flush(80);
-    const hidden = () => p.$$('#tslots [data-tskey][hidden]').length;
-    const open = () => p.$$('#tslots details.day[open]').length;
-    assert.ok(hidden() > 0 && open() < 7, 'thu gọn: ' + hidden() + ' ô ẩn, ' + open() + ' ngày mở');
-    p.click('#ts-all'); await p.flush();
-    assert.ok(hidden() === 0 && open() === 7 && p.$('#ts-all').getAttribute('aria-pressed') === 'true');
-    p.click('#ts-all'); await p.flush();
-    assert.ok(hidden() > 0);
+    // 8.2.2 (E11): mỗi ngày một hàng đủ 32 giờ, mở sẵn cả tuần: không còn thu gọn.
+    assert.ok(p.$$('#tslots details.day[open]').length === 7 && p.$$('#tslots [data-tskey]').length === 7 * 32 && !p.$('#tslots [data-tskey][hidden]') && !p.$('#ts-all'), p.$$('#tslots [data-tskey]').length);
     p.clean();
   });
 
@@ -172,24 +175,21 @@ module.exports = (t, helpers) => {
     p.clean();
   });
 
-  t('U136', 'Soát F1 (trang quản trị): ghi kết quả buổi từ một lời nhắc ở tab Thông báo thì quay lại lời nhắc đã mất, không cần tải lại', async () => {
+  t('U136', '8.2.4: tutor chưa chọn kết quả quá 24 giờ: trang quản trị không có thông báo, không có số đỏ, không có việc; admin vẫn ghi được kết quả từ Chi tiết của buổi', async () => {
     const c = mk('2026-10-12 10:00');
     c.onlyOpen('2026-10-13', '19:00', ['T001']);
     const [x] = c.book('S003', [['2026-10-13', '19:00']]).map(v => v.bookingId);
     c.at('2026-10-14 20:00'); c.api.hourlyJob();
     const note = c.rows('NOTIFICATIONS').find(n => n.event === 'RESULT_OVERDUE').notif_id;
     const p = await openAdmin(c, true);
+    assert.ok(!p.$('.task') && !p.$('.tab[data-tab="feed"] .count') && p.text('[data-kpi="feed:CRITICAL"] .num') === '0', p.text('#tab-body'));
     p.click('.tab[data-tab="feed"]'); await p.flush(80);
-    assert.ok(p.$('[data-notif="' + note + '"]'), 'có lời nhắc');
+    assert.ok(p.$('.feed') && !p.$('[data-notif="' + note + '"]'), 'không có lời nhắc');
     const press = async (re) => { const b = p.$$('.sheet button').find(v => re.test(v.textContent)); assert.ok(b, re + ' · ' + p.$$('.sheet button').map(v => v.textContent)); p.sheetBtn(b.textContent.trim()); await p.flush(80); };
-    p.click('[data-notif="' + note + '"] .nopen'); await p.flush();
-    await press(new RegExp(x));
-    await press(/^Xử lý/);
-    await press(/^Hoàn thành/);
-    await press(/^Xác nhận/);
+    p.click('.tab[data-tab="students"]'); await p.flush(60); p.click('[data-person="S003"]'); await p.flush(80);
+    p.click('#tab-body [data-booking="' + x + '"]'); await p.flush(60);
+    await press(/^Xử lý/); await press(/^Hoàn thành/); await press(/^Xác nhận/);
     assert.strictEqual(c.row('BOOKINGS', x).status, 'COMPLETED');
-    await press(/^Đóng/);
-    assert.ok(p.$('.feed') && !p.$('[data-notif="' + note + '"]'), 'lời nhắc đã mất: ' + p.text('#tab-body'));
     p.clean();
   });
 
@@ -203,7 +203,7 @@ module.exports = (t, helpers) => {
     assert.ok(call.result.ok, JSON.stringify(call.result));
     assert.ok(p.$('.export a[target="_blank"]').href.indexOf(call.result.data.url) === 0, 'có liên kết file');
     p.click('[data-langsw]'); await p.flush(40);
-    assert.ok(p.$('.export a') && /Export data of 10\/2026/.test(p.text('#rp-export')), 'đổi ngôn ngữ giữ liên kết');
+    assert.ok(p.$('.export a') && /Export 10\/2026/.test(p.text('#rp-export')), 'đổi ngôn ngữ giữ liên kết');
     p.clean();
   });
 };

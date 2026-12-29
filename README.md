@@ -10,7 +10,7 @@
 
 24/12/2026: bản 8.1.10 (chunk 5S và Resend, PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
 
-Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.2.1** (26/12/2026, đang ở nhánh, chưa thử trên Google thật; main còn 8.1.14, đã thử trên STAGING ngày 25/12/2026). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
+Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.2.4** (30/12/2026, đang ở nhánh, chờ thử trên STAGING; main là 8.2.1). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
 
 Repo này là bản đầy đủ của dự án: mã nguồn, bộ test chạy bằng Node (giả lập Google), bản dán tay, tài liệu, kế hoạch, lịch sử. Từ 05/11/2026 repo GitHub là nguồn chính; 2 file bundle trong claude.ai project (`v8/repo/`) giữ làm bản dự phòng. Bàn giao giữa các chat: `PROJECT_MEMORY.md` (đọc đầu tiên); bản đồ file: `HUONG_DAN_DOC_PROJECT.md`.
 

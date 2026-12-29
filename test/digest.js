@@ -7,7 +7,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { load } = require('./load');
-const { mk, K, EMAIL } = require('./scenarios');
+const { mk, K, EMAIL, oldAdminTech, oldTechFault } = require('./scenarios');
 const { D } = require('./fixtures');
 const fxio = require('./tools/fixture_io');
 
@@ -270,7 +270,7 @@ module.exports = function (t) {
     assert.ok(digests(c).length === 2 && /đặt buổi nữa/.test(digests(c)[1].htmlBody), 'dấu -: không có việc thường');
   });
 
-  t('I364', '8.1.12 D16: sửa tay ô ảnh hưởng tiền, lương là quan trọng và đủ để gửi; ô khác thì không; buổi vừa xong chưa quá hạn chưa đủ để gửi, quá hạn thì có', () => {
+  t('I364', '8.1.12 D16: sửa tay ô ảnh hưởng tiền, lương là quan trọng và đủ để gửi; ô khác thì không; buổi chờ tutor chọn kết quả không bao giờ đủ để gửi (8.2.4)', () => {
     const c = mk(), { api } = c;
     const money = [['BOOKINGS', 'G2 (status): "a" → "b"'], ['BOOKINGS', 'X2 (tech_fault): "" → "TUTOR"'], ['BOOKINGS', 'P2 (payroll_override): "" → "TRUE"'], ['BOOKINGS', 'C2 (tutor_id): "T001" → "T002"'],
       ['BOOKINGS', 'E2 (date): "a" → "b"'], ['USERS', 'L2 (rate_vnd): "1" → "2"'], ['PACKAGES', 'G2 (price_vnd): "1" → "2"'], ['PAYMENTS', 'H2 (recorded_by): "a" → "b"'],
@@ -302,7 +302,7 @@ module.exports = function (t) {
     job(c, '2026-10-13 12:05'); job(c, '2026-10-13 21:05');
     assert.strictEqual(digests(c).length, 1, 'đặt buổi và buổi mới xong là việc thường');
     job(c, '2026-10-14 20:00'); job(c, '2026-10-14 21:05');   // 8.2.0: quá mốc nhắc đi vào email bằng sự kiện RESULT_OVERDUE, không còn là việc chờ
-    assert.ok(digests(c).length === 2 && digests(c)[1].htmlBody.indexOf(b.bookingId) !== -1, 'quá hạn chọn kết quả: có trong email');
+    assert.strictEqual(digests(c).length, 1, '8.2.4: tutor chưa chọn kết quả không phải việc của admin: không gửi, không nêu');
     // Soát F10: sửa CONFIG thì email nêu tên khoá.
     c.at('2026-10-15 09:00'); api.logMenu_({ user: { getEmail: () => ADMIN } }, 'SHEET_EDIT', 'CONFIG', 'COMP_DAYS_PER_SESSION', 'B2 (value): "1" → "2"');
     job(c, '2026-10-15 12:05'); assert.ok(/tab CONFIG · [^:]+: 1 ô \(COMP_DAYS_PER_SESSION\)/.test(digests(c).pop().htmlBody));
@@ -375,8 +375,8 @@ module.exports = function (t) {
     assert.ok(api.adminCancelBooking_(d.bookingId, ADMIN, 'học viên nhờ').ok); api.clearDbCache_();
     assert.ok(api.setSlotsByAdmin_('T001', [{ date: K(17, 10), slot: '10:00', open: true }], ADMIN).ok); api.clearDbCache_();
     c.at('2026-10-13 19:40');
-    assert.ok(api.adminSetResult_(a.bookingId, ADMIN, 'TECH_ISSUE').ok); api.clearDbCache_();
-    assert.ok(api.adminSetTechFault_(a.bookingId, ADMIN, 'OBJECTIVE').ok); api.clearDbCache_();
+    assert.ok(oldAdminTech(api, a.bookingId, ADMIN).ok); api.clearDbCache_();
+    assert.ok(oldTechFault(api, a.bookingId, 'OBJECTIVE', ADMIN).ok); api.clearDbCache_();
     c.at('2026-10-14 19:40');
     assert.ok(api.adminMarkTutorAbsent_(b.bookingId, ADMIN, { confirm: true }).ok); api.clearDbCache_();
     assert.ok(api.suspendStudent_('S007', ADMIN).ok); api.clearDbCache_();
@@ -419,15 +419,17 @@ module.exports = function (t) {
     api.setSimNow_('2026-11-19 09:00');
     assert.ok(api.setupFirstRun().ok);
     const after = snap();
-    names.forEach((n, i) => before[i].forEach((row, j) => { if (!(n === 'CONFIG' && /DIGEST_NOON_HOUR/.test(row))) if (j === 0) assert.ok(after[i][j].indexOf(row.slice(0, -1)) === 0, n + ': cột cũ giữ nguyên, cột mới ở cuối'); else { const want = JSON.parse(row); if (n === 'CONFIG' && want[0] === 'RESULT_EXPIRE_AFTER_HOURS') want[1] = '72';   /* 8.2.0: MIG_RESULT_72 */ assert.deepStrictEqual(JSON.parse(after[i][j]).slice(0, want.length), want, n + ' dòng ' + (j + 1)); } }));
+    names.forEach((n, i) => before[i].forEach((row, j) => { if (!(n === 'CONFIG' && /DIGEST_NOON_HOUR/.test(row))) if (j === 0) assert.ok(after[i][j].indexOf(row.slice(0, -1)) === 0, n + ': cột cũ giữ nguyên, cột mới ở cuối'); else { const want = JSON.parse(row); if (n === 'CONFIG' && want[0] === 'RESULT_EXPIRE_AFTER_HOURS') want[1] = '72';   /* 8.2.0: MIG_RESULT_72 */ if (n === 'PACKAGES' && want[0] === 'PASS_1M') want[want.indexOf('1 month pass')] = '1-month package';   /* 8.2.2 F5 */ assert.deepStrictEqual(JSON.parse(after[i][j]).slice(0, want.length), want, n + ' dòng ' + (j + 1)); } }));
     api.clearDbCache_();
     const old = api.table_('NOTIFICATIONS').all().filter(n => +n.time < prevDigest).map(n => n.notif_id);
+    // 8.2.4: buổi chờ tutor không còn vào email tổng hợp, nên thêm một sự kiện quan trọng để có thư.
+    api.setSimNow_('2026-11-19 10:00'); api.withLock_(() => api.notify_('REASSIGNED', { message: 'Đổi tutor thử', message_en: 'Reassigned' }));
     api.setSimNow_('2026-11-19 12:05'); api.hourlyJob();
     const mails = env.state.mails.filter(isDigest);
     assert.strictEqual(mails.length, 1);
     const sent = idsIn(mails);
     assert.ok(old.length >= 1 && sent.every(id => old.indexOf(id) === -1), 'không gửi lại sự kiện cũ');
-    const fresh = api.table_('NOTIFICATIONS').all().filter(n => +n.time > prevDigest && +n.time <= +new Date(2026, 10, 19, 12));
+    const fresh = api.table_('NOTIFICATIONS').all().filter(n => +n.time > prevDigest && +n.time <= +new Date(2026, 10, 19, 12) && n.event !== 'RESULT_OVERDUE');
     assert.ok(fresh.length >= 1 && fresh.every(n => n.digest_at), 'sự kiện sau email cũ đã tính vào email đầu tiên');
     assert.ok(fresh.filter(n => api.digestImportant_(n, api.digestRoutine_())).every(n => sent.indexOf(n.notif_id) !== -1), 'sự kiện quan trọng được liệt kê');
   });

@@ -72,7 +72,7 @@ function submitRegistration_(form) {
     logActivity_(email, 'REG_CREATED', 'REGISTRATION', regId, { package: def.code, kind: reg.kind });
     notify_('NEW_REGISTRATION', { actor: email, entity: 'REGISTRATION', entity_id: regId, link: rowLink_('REGISTRATIONS', reg._row),
       message: (reg.kind === 'RENEW' ? 'Gia hạn' : 'Đăng ký mới') + ': ' + reg.name + ' · ' + def.name + ' · ' + code,
-      message_en: (reg.kind === 'RENEW' ? 'Renewal' : 'New registration') + ': ' + reg.name + ' · ' + (def.name_en || def.name) + ' · ' + code }, function () { return mailAdminNewRegistration_(reg, def); });
+      message_en: (reg.kind === 'RENEW' ? 'Renewal' : 'New sign-up') + ': ' + reg.name + ' · ' + (def.name_en || def.name) + ' · ' + code }, function () { return mailAdminNewRegistration_(reg, def); });
     mailRegistrationReceived_(reg, def);
     return { ok: true, reasons: [], regId: regId, transferCode: code };
   });
@@ -129,7 +129,7 @@ function approveRegistration_(regId, actor, loginUrlFn) {
     note_('REG_APPROVED', actor, function () {
       var who = actorName_(actor), money = String(Number(pay.amount_vnd || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ', codes = ' · ' + user.user_id + ' · ' + sp.sp_id + ' (' + sp.status + ') · thanh toán ' + pay.payment_id + ' ' + money;
       return { student_id: user.user_id, entity: 'REGISTRATION', entity_id: regId, link: rowLink_('PAYMENTS', pay._row),
-        message: who + ' duyệt ' + regId + ': ' + user.name + ', gói ' + def.code + codes, message_en: who + ' approved ' + regId + ': ' + user.name + ', package ' + def.code + codes.replace('thanh toán', 'payment') };
+        message: who + ' duyệt ' + regId + ': ' + personRef_(user.user_id, user.name) + ', gói ' + def.code + codes, message_en: who + ' approved ' + regId + ': ' + personRef_(user.user_id, user.name) + ', package ' + def.code + codes.replace('thanh toán', 'payment') };
     });
     // Mặc định dùng link đăng nhập thật (Auth.gs); test có thể truyền hàm khác.
     var url = typeof loginUrlFn === 'function' ? loginUrlFn(user) : createLoginLinkInLock_(user);
@@ -147,7 +147,7 @@ function rejectRegistration_(regId, actor, note) {
     logActivity_(actor, 'REG_REJECTED', 'REGISTRATION', regId, note || '');
     note_('REG_REJECTED', actor, function () {
       var who = actorName_(actor), tail = regId + ': ' + reg.name + ', ' + reg.package_code + (note ? ' · ' + note : '');
-      return { entity: 'REGISTRATION', entity_id: regId, link: rowLink_('REGISTRATIONS', reg._row), message: who + ' từ chối ' + tail, message_en: who + ' rejected ' + tail };
+      return { entity: 'REGISTRATION', entity_id: regId, link: rowLink_('REGISTRATIONS', reg._row), message: who + ' từ chối ' + tail, message_en: who + ' declined ' + tail };
     });
     mailRegistrationRejected_(reg, note);
     return { ok: true };

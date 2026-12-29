@@ -79,6 +79,19 @@ function adminReassignBooking_(bookingId, actor, tutorId) {
 
 /** Buổi đã có kết quả: admin đổi được sang kết quả khác, sau khi xác nhận lần hai (8.1.14; trước đó chỉ đổi được thành Vắng tutor). */
 var RESULT_OVERWRITE_ = ['COMPLETED', 'STUDENT_ABSENT', 'TECH_ISSUE', 'TUTOR_ABSENT'];
+/**
+ * 8.2.2 (E5): chọn lại đúng kết quả đang có = giữ nguyên: không đổi trạng thái, lương theo luật hay gói; ghi admin đã xem
+ * (admin_done_at) và đóng xem xét nếu đang mở. Buổi đã xem rồi mà không xem xét thì không còn gì để làm. Gọi trong withLock_.
+ */
+function keepResultInLock_(b, actor) {
+  var t = table_('BOOKINGS'), disputed = b.dispute === DISPUTE.OPEN;
+  if (adminHandled_(b)) return { ok: false, reason: REASONS.INVALID_INPUT };
+  logActivity_(actor, 'ADMIN_MARK_DONE', 'BOOKING', b.booking_id, { status: b.status });
+  t.update(b, Object.assign(disputeClosePatch_(b), 'admin_done_at' in t.colIndex ? { admin_done_at: getNow_() } : {}));
+  if (disputed) disputeClosed_(b, actor);
+  // E17: buổi tự hoàn thành giữ nguyên thì tutor vẫn không lương: câu trả lời phải nói ra và chỉ cách trả lương.
+  return isAutoDone_(b) ? { ok: true, unpaidKept: true } : { ok: true };
+}
 /** Buổi kỹ thuật đổi sang kết quả khác: xoá lỗi đã chọn, để dấu cũ không quyết lương nếu sau này lại thành buổi kỹ thuật. */
 function resultReset_(b) {
   if (b.status !== BOOKING_STATUS.TECH_ISSUE) return {};
@@ -96,7 +109,8 @@ function adminMarkTutorAbsent_(bookingId, actor, opts) {
     var b = table_('BOOKINGS').byId(bookingId);
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
     var disputed = b.dispute === DISPUTE.OPEN;
-    if (/^CANCELLED/.test(b.status) || (b.status === BOOKING_STATUS.TUTOR_ABSENT && !disputed)) return { ok: false, reason: REASONS.INVALID_INPUT };
+    if (/^CANCELLED/.test(b.status)) return { ok: false, reason: REASONS.INVALID_INPUT };
+    if (b.status === BOOKING_STATUS.TUTOR_ABSENT) return keepResultInLock_(b, actor);
     if (getNow_() < slotStart_(b.date, b.slot)) return { ok: false, reason: REASONS.TOO_EARLY };
     if (RESULT_OVERWRITE_.indexOf(String(b.status)) !== -1 && !opts.confirm) return { ok: false, reason: 'NEED_CONFIRM', status: b.status };
     var prev = b.status;
@@ -105,63 +119,16 @@ function adminMarkTutorAbsent_(bookingId, actor, opts) {
     overdueSettled_(bookingId);
     logActivity_(actor, 'TUTOR_ABSENT', 'BOOKING', bookingId, prev === BOOKING_STATUS.CONFIRMED ? '' : { from: prev });
     var redo = RESULT_OVERWRITE_.indexOf(String(prev)) !== -1;
-    noteBookingAct_('TUTOR_ABSENT', b, actor, redo ? 'đổi kết quả từ ' + (BOOKING_STATUS_VI[prev] || prev) + ' sang Vắng tutor' : 'ghi Vắng tutor', redo ? 'changed the result from ' + (BOOKING_STATUS_EN_[prev] || prev) + ' to Tutor absent' : 'marked Tutor absent');
+    noteBookingAct_('TUTOR_ABSENT', b, actor, redo ? 'đổi kết quả từ ' + (BOOKING_STATUS_VI[prev] || prev) + ' sang Vắng tutor' : 'ghi Vắng tutor', redo ? 'changed the result from ' + (BOOKING_STATUS_EN_[prev] || prev) + ' to Tutor no-show / tech issue' : 'marked the lesson as Tutor no-show / tech issue');
     if (disputed) disputeClosed_(b, actor);
     return { ok: true };
   });
 }
 
-/**
- * Admin chọn lỗi của buổi Vấn đề kỹ thuật (câu 25, 27; chunk 5M). Nguồn duy nhất cho lương, trừ lượt Trial, bù ngày:
- *   TUTOR: không lương, không trừ, bù; STUDENT: có lương, trừ lượt Trial, không bù; OBJECTIVE: có lương, không trừ, bù.
- * Đổi qua lại bao nhiêu lần cũng đúng: tính lại gói ngay (rút hoặc cộng ngày bù).
- */
-function adminSetTechFault_(bookingId, actor, fault) {
-  if (!TECH_FAULT[fault]) return { ok: false, reason: REASONS.INVALID_INPUT };
-  return withLock_(function () {
-    var b = table_('BOOKINGS').byId(bookingId);
-    if (!b || b.status !== BOOKING_STATUS.TECH_ISSUE) return { ok: false, reason: REASONS.INVALID_INPUT };
-    table_('BOOKINGS').update(b, { tech_fault: fault, tech_decided_at: getNow_(), payroll_override: fault !== TECH_FAULT.TUTOR });
-    recomputeStudentPackages_(b.student_id, actor, { restart: bookingId });
-    logActivity_(actor, 'TECH_FAULT', 'BOOKING', bookingId, fault);
-    var vi = { TUTOR: 'lỗi tutor (không lương)', STUDENT: 'lỗi học viên (có lương)', OBJECTIVE: 'lỗi khách quan (có lương)' };
-    var en = { TUTOR: 'tutor fault (unpaid)', STUDENT: 'student fault (paid)', OBJECTIVE: 'objective fault (paid)' };
-    noteBookingAct_('TECH_FAULT_SET', b, actor, 'chọn ' + vi[fault], 'chose ' + en[fault]);
-    return { ok: true };
-  });
-}
-
-/**
- * Chunk 5N: "Đã xử lý (giữ nguyên)" ở cột admin_action của BOOKINGS. Không đổi trạng thái, lương hay gói: chỉ ghi admin_done_at
- * (dòng hết tô vàng Vắng học viên, hết đỏ Không hoàn thành). 8.2.0: buổi đang tranh chấp thì giữ nguyên trạng thái, đóng tranh chấp
- * (lương theo trạng thái). Không cho chọn khi màu chỉ hết bằng việc thật:
- *   CONFIRMED, PENDING_REASSIGN (buổi chưa có kết quả hoặc chưa có tutor), TECH_ISSUE chưa chọn lỗi (chọn 1 trong 3 lựa chọn lỗi).
- * Trả { ok } hoặc { ok: false, reason, block: 'OPEN' | 'TECH' } để phần nối (Admin.gs) báo đúng việc cần làm.
- */
-function adminMarkDone_(bookingId, actor) {
-  return withLock_(function () {
-    var t = table_('BOOKINGS'), b = t.byId(bookingId);
-    if (!b) return { ok: false, reason: REASONS.INVALID_INPUT };
-    if (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) return { ok: false, reason: REASONS.INVALID_INPUT, block: 'OPEN', status: b.status };
-    if (b.status === BOOKING_STATUS.TECH_ISSUE && !b.tech_decided_at) return { ok: false, reason: REASONS.INVALID_INPUT, block: 'TECH', status: b.status };
-    logActivity_(actor, 'ADMIN_MARK_DONE', 'BOOKING', bookingId, { status: b.status });
-    if (b.dispute === DISPUTE.OPEN) {
-      t.update(b, disputeClosePatch_(b));
-      disputeClosed_(b, actor);
-    }
-    return { ok: true };
-  });
-}
-
-/** Bản cũ (giữ tên cho code và test cũ): "Tính lương buổi kỹ thuật" = lỗi học viên; tắt = lỗi tutor. */
-function adminPayrollOverride_(bookingId, actor, on) {
-  return adminSetTechFault_(bookingId, actor, on !== false ? TECH_FAULT.STUDENT : TECH_FAULT.TUTOR);
-}
-
 /** Thông báo "<người> <việc> cho buổi <mã> (ngày giờ, tutor, học viên)" (8.1.11). */
 function noteBookingAct_(event, b, actor, vi, en) {
   note_(event, actor, function () {
-    var who = actorName_(actor), tail = ', ' + userName_(b.tutor_id) + ', ' + userName_(b.student_id) + ')';
+    var who = actorName_(actor), tail = ', ' + personRef_(b.tutor_id) + ', ' + personRef_(b.student_id) + ')';
     return { student_id: b.student_id, tutor_id: b.tutor_id, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
       message: who + ' ' + vi + ' cho buổi ' + b.booking_id + ' (' + fmtDayVi_(b.date) + ' ' + b.slot + tail,
       message_en: who + ' ' + en + ' for lesson ' + b.booking_id + ' (' + fmtDayEn_(b.date) + ' ' + b.slot + tail };
@@ -172,7 +139,7 @@ function noteSuspension_(u, actor, on) {
   note_('STUDENT_SUSPENSION', actor, function () {
     var who = actorName_(actor);
     return { student_id: u.user_id, entity: 'USER', entity_id: u.user_id, link: rowLink_('USERS', u._row),
-      message: who + (on ? ' tạm khoá ' : ' mở khoá ') + u.name + ' (' + u.user_id + ')', message_en: who + (on ? ' suspended ' : ' unsuspended ') + u.name + ' (' + u.user_id + ')' };
+      message: who + (on ? ' tạm khoá ' : ' mở khoá ') + u.name + ' (' + u.user_id + ')', message_en: who + (on ? ' put on hold ' : ' reactivated ') + u.name + ' (' + u.user_id + ')' };
   });
 }
 

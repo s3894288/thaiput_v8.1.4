@@ -65,7 +65,11 @@ module.exports = (t) => {
       ['báo buổi tutor ghi Hoàn thành', done('COMPLETED'), student('TUTOR_FAULT', true), NOW, 'OK', rep('TUTOR_FAULT', { dispute: 'OPEN', tutor_claim: 'COMPLETED' })],
       ['hạn tính từ lúc tutor ghi', done('COMPLETED'), student('TUTOR_FAULT', true), at(17, 8), 'OK', rep('TUTOR_FAULT', { dispute: 'OPEN', tutor_claim: 'COMPLETED' })],
       ['quá hạn từ lúc tutor ghi', done('COMPLETED'), student('TUTOR_FAULT', true), at(17, 9), 'REPORT_CLOSED'],
-      ['kháng cáo buổi Hoàn thành', done('COMPLETED'), student('APPEAL', true), NOW, 'INVALID_INPUT'],
+      ['kháng cáo buổi Hoàn thành (8.2.4)', done('COMPLETED'), student('APPEAL', true), NOW, 'OK', rep('APPEAL', { dispute: 'OPEN', tutor_claim: 'COMPLETED' })],
+      ['kháng cáo buổi Hoàn thành chưa xác nhận lần hai', done('COMPLETED'), student('APPEAL', false), NOW, 'NEED_CONFIRM'],
+      ['kháng cáo buổi Hoàn thành quá hạn', done('COMPLETED'), student('APPEAL', true), at(17, 9), 'REPORT_CLOSED'],
+      ['kháng cáo buổi Hoàn thành do admin ghi', done('COMPLETED'), student('APPEAL', true), NOW, 'INVALID_INPUT', null, { adminResult: true }],
+      ['kháng cáo buổi Vắng tutor', done('TUTOR_ABSENT'), student('APPEAL', true), NOW, 'INVALID_INPUT'],
       ['kháng cáo vắng học viên', done('STUDENT_ABSENT'), student('APPEAL', true), NOW, 'OK', rep('APPEAL', { dispute: 'OPEN', tutor_claim: 'STUDENT_FAULT' })],
       ['báo lỗi tutor trên buổi vắng học viên', done('STUDENT_ABSENT'), student('TUTOR_FAULT', true), NOW, 'INVALID_INPUT'],
       ['kết quả do admin ghi', done('COMPLETED'), student('TUTOR_FAULT', true), NOW, 'INVALID_INPUT', null, { adminResult: true }],
@@ -108,7 +112,7 @@ module.exports = (t) => {
     let th = api.apiTutorHome(tt).data;
     const open = th.schedule.toConfirm.find(x => x.bookingId === a);
     assert.deepStrictEqual([open.studentReport, open.dueAt, open.partner.id], ['TUTOR_FAULT', '16/10/2026 19:30', 'S003']);
-    assert.deepStrictEqual(th.banners, [{ kind: 'RESULT_DUE', bookingId: a, date: '2026-10-13', slot: '19:00', student: 'Học viên 3', dueAt: '16/10/2026 19:30', urgent: false }]);
+    assert.deepStrictEqual(th.banners, [{ kind: 'RESULT_DUE', bookingId: a, key: open.key, date: '2026-10-13', slot: '19:00', student: 'Học viên 3', dueAt: '16/10/2026 19:30', urgent: false }]);
     assert.deepStrictEqual(th.history.map(x => [x.bookingId, x.view.labelKey, x.canChoose, x.partner.id]), [[b, 'st.STUDENT_ABSENT', false, 'S003'], [a, 'st.TUTOR_ABSENT', true, 'S003']]);
     assert.ok(api.apiTutorSubmitResults(tt, [{ bookingId: a, result: 'COMPLETED' }], 'r0000005').data.items[0].ok);
     assert.deepStrictEqual([c.row('BOOKINGS', a).status, c.row('BOOKINGS', a).tutor_claim, c.row('BOOKINGS', a).dispute], ['TUTOR_ABSENT', 'COMPLETED', 'OPEN']);
@@ -214,26 +218,25 @@ module.exports = (t) => {
     assert.ok(/^Đang xem xét/.test(line.reasonVi), line.reasonVi);
     assert.strictEqual(api.adminReport_('2026-10').totals.waiting, 3);
     let info = api.apiAdminActionInfo(at, 'booking', b).data;
-    assert.deepStrictEqual(info.choices.map(x => x.key), ['COMPLETE', 'ABSENT_STUDENT', 'TECH', 'ABSENT_TUTOR', 'MARK_DONE']);
+    assert.deepStrictEqual(info.choices.map(x => x.key), ['COMPLETE', 'ABSENT_STUDENT', 'ABSENT_TUTOR']);
     assert.deepStrictEqual([info.dispute.open, info.dispute.student, info.dispute.tutor, info.booking.disputed], [true, 'TUTOR_FAULT', 'COMPLETED', true]);
-    const keep = info.choices.find(x => x.key === 'MARK_DONE');
+    const keep = info.choices.find(x => x.current);   // 8.2.2: giữ nguyên = chọn lại kết quả đang có
     assert.deepStrictEqual([keep.closesDispute, keep.out.paid, keep.out.wasPaid, keep.out.deducts], [true, true, false, true]);
-    assert.deepStrictEqual([info.choices[0].out.wasPaid, info.choices[0].out.paid, info.choices[3].out.paid], [false, true, false]);
+    assert.deepStrictEqual([info.choices[0].out.wasPaid, info.choices[0].out.paid, info.choices[2].out.paid], [false, true, false]);
     // Trang học viên không có lý do lương; tutor và học viên thấy Đang xem xét
     const sh = api.apiStudentHome(st).data, th = api.apiTutorHome(tt).data;
     assert.ok(!/lương|AUTO_DONE|TUTOR_NO_UPDATE|unpaid|not paid/i.test(JSON.stringify(sh)));
     assert.deepStrictEqual([sh, th].map(h => h.history.find(x => x.bookingId === b).view.code), ['DISPUTED', 'DISPUTED']);
     // Admin: giữ nguyên (b), cùng kết quả đang có (d), kết quả khác (a). Đang có kết quả thì xác nhận lần hai.
     c.at('2026-10-18 09:00');
-    assert.ok(adminPick(c, b, 'Đã xử lý (giữ nguyên)').ok);
+    assert.ok(adminPick(c, b, 'Hoàn thành').ok);
     assert.deepStrictEqual(pick(b), ['COMPLETED', 'CLOSED', 'COMPLETED']);
     assert.strictEqual(paid(c), 1);
-    assert.strictEqual(adminPick(c, d, 'Vắng học viên (admin chọn)').reason, 'NEED_CONFIRM');
-    assert.ok(adminPick(c, d, 'Vắng học viên (admin chọn)').ok);
+    // 8.2.2 (E5): chọn lại đúng kết quả đang có là giữ nguyên, không hỏi xác nhận.
+    assert.ok(adminPick(c, d, 'Vắng học viên / Lỗi kỹ thuật học viên').ok);
     info = api.apiAdminActionInfo(at, 'booking', a).data;
-    // Web: buổi đã Vắng tutor vẫn chọn Vắng tutor được vì đang tranh chấp (xác nhận lần hai).
-    assert.strictEqual(api.apiAdminAct(at, 'booking', a, 'ABSENT_TUTOR', '', info.state, '', 'r1000012').reason, 'NEED_CONFIRM');
-    assert.ok(api.apiAdminAct(at, 'booking', a, 'ABSENT_TUTOR', '', info.state, '', 'r1000014').ok);
+    // Web: buổi đã Vắng tutor vẫn chọn Vắng tutor được vì đang tranh chấp (8.2.2: giữ nguyên, không hỏi lần hai).
+    assert.ok(api.apiAdminAct(at, 'booking', a, 'ABSENT_TUTOR', '', info.state, '', 'r1000012').ok);
     assert.deepStrictEqual([a, b, d].map(id => row(id).dispute), ['CLOSED', 'CLOSED', 'CLOSED']);
     assert.strictEqual(paid(c), 2, 'b, d theo trạng thái; a vắng tutor');
     [a, b, d].forEach(id => {
@@ -265,11 +268,11 @@ module.exports = (t) => {
     const now = new Date(2026, 9, 18, 20, 30), kinds = () => api.adminPendingTasks_(now).filter(x => !x.notif && x.ref.row.booking_id === a).map(x => x.kind);
     assert.deepStrictEqual([kinds(), api.adminLessonsWaiting_(c.rows('BOOKINGS'), now).length], [[], 0], 'không việc cho admin');
     assert.ok(!api.adminNeedsAction_(c.row('BOOKINGS', a), now));
-    assert.deepStrictEqual(api.adminBookingChoices_(c.row('BOOKINGS', a), now), ['COMPLETE', 'ABSENT_STUDENT', 'TECH', 'ABSENT_TUTOR']);
+    assert.deepStrictEqual(api.adminBookingChoices_(c.row('BOOKINGS', a), now), ['COMPLETE', 'ABSENT_STUDENT', 'ABSENT_TUTOR']);
     assert.strictEqual(api.payrollFor_(2026, 10).detail.lines.find(l => l.bookingId === a).reasonCode, 'AUTO_DONE');
     // Học viên: Hoàn thành, không lý do lương; tutor: không lương.
     const sh = api.apiStudentHome(login(api, 'S002')).data.history[0], th = api.apiTutorHome(login(api, 'T001')).data;
-    assert.deepStrictEqual([sh.view, sh.canReport], [{ code: 'AUTO_DONE', tone: 'ok', labelKey: 'st.AUTO_DONE' }, []]);
+    assert.deepStrictEqual([sh.view, sh.canReport], [{ code: 'AUTO_DONE', tone: 'ok', labelKey: 'st.AUTO_DONE' }, ['APPEAL']]);   // 8.2.4: buổi Hoàn thành chỉ còn nút Kháng cáo
     assert.deepStrictEqual([th.schedule.notDone[0].view.labelKey, th.history[0].view.tone, th.banners.length], ['t.st.AUTO_DONE', 'bad', 0]);
     // Kiểu cũ (auto_reason trống): chờ admin, chưa khoá, như trước.
     api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(b), { status: 'NOT_COMPLETED', auto_reason: '' }));
@@ -279,7 +282,7 @@ module.exports = (t) => {
     assert.strictEqual(api.adminLessonsWaiting_(c.rows('BOOKINGS'), now).length, 1);
     assert.strictEqual(api.payUnits_(old, api.cfgList_('PAYROLL_STATUSES')), 0);
     // Admin đổi lại được: Vắng tutor thì ngày bắt đầu chọn lại.
-    assert.ok(adminPick(c, a, 'Vắng tutor').ok);
+    assert.ok(adminPick(c, a, 'Vắng tutor / Lỗi kỹ thuật tutor').ok);
     assert.deepStrictEqual([c.row('BOOKINGS', a).status, c.sp('SP00002').start_source === 'LOCKED'], ['TUTOR_ABSENT', false]);
   });
 
@@ -318,7 +321,7 @@ module.exports = (t) => {
     assert.ok(!JSON.stringify(late).includes(e), JSON.stringify(late));
   });
 
-  t('I386', '8.2.0: lời nhắc xác nhận đúng một dòng mỗi buổi; buổi có kết quả (kể cả sửa tay, chưa đánh dấu đã đọc) thì trang quản trị bỏ qua ngay', () => {
+  t('I386', '8.2.0, 8.2.4: lời nhắc xác nhận đúng một dòng mỗi buổi, chỉ cho tutor: trang quản trị không hiện, không đếm, trước và sau khi có kết quả', () => {
     const c = mk(), { api } = c;
     const [a] = bookDays(c, 'S003', [13]);
     c.at('2026-10-14 20:00'); api.hourlyJob();
@@ -330,10 +333,11 @@ module.exports = (t) => {
       return [home.unread.CRITICAL, feed.filter(n => n.event === 'RESULT_OVERDUE').length, people.tutors.find(x => x.id === 'T001').unread, api.apiAdminPerson(at, 'T001').data.notifications.filter(n => n.event === 'RESULT_OVERDUE').length];
     };
     const before = seen();
-    assert.deepStrictEqual(before.slice(0, 2).concat(before[3]), [1, 1, 1]);
+    assert.deepStrictEqual(before.slice(0, 2).concat(before[3]), [0, 0, 0], '8.2.4: không phải việc của admin nên không hiện, không đếm');
+    assert.ok(!api.adminNeedsAction_(c.row('BOOKINGS', a), api.getNow_()) && api.adminBookingChoices_(c.row('BOOKINGS', a), api.getNow_()).length === 3, 'admin vẫn ghi được kết quả trong Chi tiết');
     assert.ok(api.overdueLive_(c.row('BOOKINGS', a)));
     api.withLock_(() => api.table_('BOOKINGS').update(api.table_('BOOKINGS').byId(a), { status: 'COMPLETED' }));
-    assert.deepStrictEqual(seen(), [0, 0, before[2] - 1, 0]);
+    assert.deepStrictEqual(seen(), [0, 0, before[2], 0]);
     assert.ok(!api.overdueLive_(c.row('BOOKINGS', a)) && !api.overdueLive_(null));
   });
 

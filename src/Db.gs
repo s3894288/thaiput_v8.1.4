@@ -42,7 +42,10 @@ function clearDbCache_() { flushDb_(); DB_CACHE_ = {}; SS_CACHE_ = null; forgetE
 function flushDb_() {
   Object.keys(DB_CACHE_).forEach(function (k) { DB_CACHE_[k].flush_(); });
   if (DB_LOCK_DEPTH_) flushLogAppend_();   // dòng nhật ký gom (logAppend_) chỉ có trong khoá
+  // Mốc mã đã cấp (8.2.2) ghi SAU mọi dòng, một lần: không chen vào giữa thông báo và nhật ký gửi thư.
+  var floors = PENDING_ID_FLOORS_; PENDING_ID_FLOORS_ = {}; writeIdFloors_(floors);
 }
+var PENDING_ID_FLOORS_ = {};
 
 /** Tab chưa đủ hàng thì thêm hàng (getRange vượt số hàng của tab sẽ báo lỗi trên Google thật), kèm dropdown cho hàng mới. */
 function ensureRows_(sheet, tableName, lastNeeded) {
@@ -160,7 +163,16 @@ DbTable_.prototype.find = function (fn) { for (var i = 0; i < this.rows.length; 
 DbTable_.prototype.byId = function (id) {
   var key = this.schema.id;
   if (!key) throw new Error('Tab ' + this.name + ' không có cột khoá.');
-  return this.find(function (r) { return String(r[key]) === String(id); });
+  var match = function (r) { return String(r[key]) === String(id); };
+  var hits = this.rows.filter(match);
+  if (hits.length < 2 || ID_TABS_.indexOf(this.name) === -1) return hits[0] || null;
+  // 8.2.2 (E4): mã trùng thì tách ngay rồi mới trả dòng; không bao giờ âm thầm trả dòng đầu.
+  repairIds_([this.name]);
+  hits = table_(this.name).filter(match);
+  // E16: USERS không chứng minh được chủ mã thì giữ nguyên hai dòng: chỉ ĐỌC được (thư, báo cáo); mọi đường ghi đã chặn riêng.
+  if (hits.length > 1 && this.name === 'USERS') return hits[0];
+  if (hits.length > 1) throw new Error('Tab ' + this.name + ': mã ' + id + ' đang trùng ' + hits.length + ' dòng. Không ghi gì.');
+  return hits[0] || null;
 };
 
 /** Chuẩn bị giá trị ghi xuống ô: ngày ở cột ngày luôn là nửa đêm (luật CLAUDE.md số 2). */
@@ -178,6 +190,7 @@ DbTable_.prototype.insert = function (obj) {
   var self = this;
   var line = []; for (var i = 0; i < this.width; i++) line.push('');
   var stored = {};
+  if (ID_TABS_.indexOf(this.name) !== -1 && !obj.id_backup && obj[this.schema.id]) obj = Object.assign({}, obj, { id_backup: obj[this.schema.id] });
   this.schema.cols.forEach(function (c) {
     var v = self.cellValue_(c, obj[c]);
     if (c in self.colIndex) line[self.colIndex[c]] = self.writeValue_(c, v);
@@ -213,6 +226,7 @@ DbTable_.prototype.flush_ = function () {
   // Ô tick chỉ đặt cho hàng có dữ liệu (đặt cả cột thì Sheets có thể ghi FALSE vào hàng trống, làm tab trông như đầy).
   (this.schema.checkbox || []).forEach(function (c) { if (c in self.colIndex) self.sheet.getRange(first, self.colIndex[c] + 1, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build()); });
   this.sheet.getRange(first, 1, n, this.width).setValues(list.map(function (e) { return e.line; }));
+  if (ID_TABS_.indexOf(this.name) !== -1) raiseIdFloor_(this.name, list.map(function (e) { return e.stored[self.schema.id]; }), PENDING_ID_FLOORS_);
   if (this.name === 'CONFIG') { dropConfigCache_(); markSlotsDirty_(); }
   if (this.name === 'BOOKINGS' || this.name === 'AVAILABILITY') markSlotsDirty_();
   this._ids = null;   // vừa thêm dòng: lần kiểm sau đọc lại cột khoá
@@ -233,12 +247,12 @@ DbTable_.prototype.verifyRow_ = function (rowObj) {
     var col = this.colIndex[key] + 1, last = this.sheet.getLastRow();
     var vals = last >= 2 ? this.sheet.getRange(2, col, last - 1, 1).getValues() : [];
     this._ids = {}; this._idRows = {};
-    for (var i = 0; i < vals.length; i++) { var id = String(vals[i][0]); this._ids[i + 2] = id; if (!(id in this._idRows)) this._idRows[id] = i + 2; }
+    for (var i = 0; i < vals.length; i++) { var id = String(vals[i][0]); this._ids[i + 2] = id; this._idRows[id] = id in this._idRows ? 0 : i + 2; }
     this._idsAt = now;
   }
   if (this._ids[rowObj._row] === want) return;
   var found = this._idRows[want];
-  if (!found) throw new Error('Tab ' + this.name + ': không thấy dòng ' + want + ' (có thể vừa bị xoá tay). Không ghi gì thêm.');
+  if (!found) throw new Error('Tab ' + this.name + ': không thấy dòng ' + want + (found === 0 ? ' đúng một lần (mã đang trùng)' : ' (có thể vừa bị xoá tay)') + '. Không ghi gì thêm.');
   try { Logger.log('Tab ' + this.name + ': dòng ' + want + ' đã dời từ hàng ' + rowObj._row + ' sang ' + found + ' (có người sắp xếp tab).'); } catch (e) { }
   rowObj._row = found;
 };
@@ -246,6 +260,8 @@ DbTable_.prototype.verifyRow_ = function (rowObj) {
 DbTable_.prototype.update = function (rowObj, patch) {
   var self = this;
   if (!rowObj || !rowObj._row) throw new Error('update cần dòng đã đọc từ ' + this.name);
+  // Hệ thống đổi mã (IdGuard) thì bản sao mã đổi theo.
+  if (ID_TABS_.indexOf(this.name) !== -1 && patch[this.schema.id]) patch = Object.assign({}, patch, { id_backup: patch[this.schema.id] });
   var pend = this.pendingByRow[rowObj._row];
   Object.keys(patch).forEach(function (c) {
     if (!(c in self.colIndex)) {
@@ -373,7 +389,7 @@ function purgeRecover_(name) {
   delete DB_CACHE_[name];
   if (outcome === 'changed') {
     try { notify_('PURGE_CHECK', { entity: 'SHEET', entity_id: name, link: rowLink_(name),
-      message: 'Tab ' + name + ': lần bỏ dòng (lưu trữ hoặc dọn) bị cắt giữa chừng và tab đã bị sửa tay sau đó, hệ thống không tự dọn. Kiểm dòng trùng ở cuối tab (từ hàng ' + (o.keep + 2) + ' tới ' + o.last + ') và xoá tay bản trùng.', message_en: 'Tab ' + name + ': a row removal (archive or cleanup) was cut midway and the tab was edited by hand afterwards, so the system will not clean up. Check duplicate rows at the end of the tab (rows ' + (o.keep + 2) + ' to ' + o.last + ') and delete the duplicates by hand.' }); } catch (e) { }
+      message: 'Tab ' + name + ': lần bỏ dòng (lưu trữ hoặc dọn) bị cắt giữa chừng và tab đã bị sửa tay sau đó, hệ thống không tự dọn. Kiểm dòng trùng ở cuối tab (từ hàng ' + (o.keep + 2) + ' tới ' + o.last + ') và xoá tay bản trùng.', message_en: 'Tab ' + name + ': a cleanup was cut short and the tab was then edited by hand, so we can\'t finish it safely. Look for duplicate rows at the end of the tab (rows ' + (o.keep + 2) + ' to ' + o.last + ') and delete them yourself.' }); } catch (e) { }
   }
   try { logActivity_('SYSTEM', 'PURGE_RECOVERED', 'SHEET', name, JSON.stringify({ outcome: outcome, cleared: cleared })); } catch (e) { }
   if (cleared && (name === 'BOOKINGS' || name === 'AVAILABILITY')) markSlotsDirty_();
@@ -444,8 +460,8 @@ function nextId_(kind) {
   var tableName = kind.indexOf('USERS') === 0 ? 'USERS' : kind;
   var t = table_(tableName), key = t.schema.id, prefix = fmt[0], width = fmt[1], max = 0;
   var re = new RegExp('^' + prefix + '(\\d+)$');
-  t.rows.forEach(function (r) { var m = String(r[key]).match(re); if (m) max = Math.max(max, Number(m[1])); });
-  max = Math.max(max, idFloor_(tableName));   // chunk 5G: không cấp lại số của dòng đã chuyển sang file lưu trữ
+  t.rows.forEach(function (r) { [r[key], r.id_backup].forEach(function (v) { var m = String(v).match(re); if (m) max = Math.max(max, Number(m[1])); }); });
+  max = Math.max(max, idFloor_(tableName), idFloor_(kind));   // chunk 5G: không cấp lại số của dòng đã chuyển sang file lưu trữ
   var n = String(max + 1);
   while (n.length < width) n = '0' + n;
   return prefix + n;

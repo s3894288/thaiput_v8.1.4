@@ -85,7 +85,7 @@ var MIGRATION_STEPS_ = [
   { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
   { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
   { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
-  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor thành thông báo mức Thông tin (bản 8.2.0, 8.2.1)' }
+  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor, buổi chờ tutor chọn kết quả thành thông báo mức Thông tin (bản 8.2.0, 8.2.1, 8.2.4)' }
 ];
 function migrationStatus_() {
   var props = props_();
@@ -252,12 +252,18 @@ function moveImport_(oldId, opts, actor) {
       });
       plan.rows.forEach(function (x) {
         // USERS: ô contact_link ở file cũ đọc ra chữ hiển thị (không phải công thức): dựng lại công thức link Zalo.
-        if (spec.tab === 'USERS' && x.row) x.row.contact_link = contactFormula_(x.row.phone);
+        if (spec.tab === 'USERS' && x.row) {
+          x.row.contact_link = contactFormula_(x.row.phone);
+          // 8.2.4: ô tự tách để trống cho hourlyJob, menu 1 ghi lại công thức; chữ admin gõ đè thì giữ.
+          var np = nameParts_(x.row.name, x.row.role); ['ho', 'ten'].forEach(function (c) { if (x.row[c] !== undefined && String(x.row[c]).trim() === np[c]) x.row[c] = ''; });
+        }
         if (x.op === 'insert') t.insert(x.row);
         else if (x.op === 'update') { var cur = t.byId(String(x.row[SCHEMA[spec.tab].id])); var pt = {}; SCHEMA[spec.tab].cols.forEach(function (c) { if (c in x.row) pt[c] = x.row[c]; }); t.update(cur, pt); }
         else if (x.op === 'patch') t.update(t.byId(x.id), x.patch);
         else if (x.op === 'notice') { var nr = {}; SCHEMA.NOTIFICATIONS.cols.forEach(function (c) { if (c in x.row) nr[c] = x.row[c]; }); nr.notif_id = nextId_('NOTIFICATIONS'); nr.link = ''; t.insert(nr); }
       });
+      // Mức thông báo chép từ file cũ có thể là mức cũ: menu 1 lần sau hạ lại.
+      if (spec.tab === 'NOTIFY_RULES') props.deleteProperty('MIG_NOTIFY_INFO');
       delete plan.rows;
       return plan;
     });

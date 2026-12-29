@@ -58,7 +58,7 @@ function recomputeCompFor_(sid, actor, opts) {
         if (bookingDeducts_(b) && plimit > 0 && pused >= plimit) {
           if (!opts.dryRun) notify_('COMP_QUEUE_CONFLICT', { actor: actor, student_id: sid, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
             message: 'Gói ' + sp0.sp_id + ' dời ngày theo gói ' + from.sp.sp_id + ' nhưng buổi ' + b.booking_id + ' (' + fmtDayVi_(b.date) + ' ' + b.slot + ') không chuyển được vì gói trước hết lượt: xem lại tay',
-            message_en: 'Package ' + sp0.sp_id + ' moved after ' + from.sp.sp_id + ' but lesson ' + b.booking_id + ' (' + fmtDayEn_(b.date) + ' ' + b.slot + ') could not move because the earlier package has no lessons left: check by hand' });
+            message_en: 'Package ' + sp0.sp_id + ' moved after ' + from.sp.sp_id + ' but lesson ' + b.booking_id + ' (' + fmtDayEn_(b.date) + ' ' + b.slot + ') couldn\'t move because the earlier package has no lessons left. Please check it yourself.' });
           return;
         }
         if (bookingDeducts_(b)) pused++;
@@ -149,16 +149,16 @@ function compReasonCode_(b) {
 
 function noteRetracted_(sp, b, days, actor) {
   note_('COMP_RETRACTED', actor, function () {
-    var name = userName_(sp.student_id), end = sp.end_date instanceof Date ? ', hạn ' + fmtDate_(sp.end_date) : '';
+    var name = personRef_(sp.student_id), end = sp.end_date instanceof Date ? ', hạn ' + fmtDate_(sp.end_date) : '';
     return { student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
       message: 'Rút ' + days + ' ngày bù khỏi gói ' + sp.sp_id + ' của ' + name + ' (buổi ' + b.booking_id + ' không còn được bù)' + end,
-      message_en: days + ' compensation day(s) removed from package ' + sp.sp_id + ' of ' + name + ' (lesson ' + b.booking_id + ' is no longer compensated)' };
+      message_en: 'Took back ' + days + (days === 1 ? ' extra day' : ' extra days') + ' from package ' + sp.sp_id + ' of ' + name + ' (lesson ' + b.booking_id + ' no longer gets a make-up)' };
   });
 }
 
 /** Ghi nhật ký, báo admin, email học viên cho các sự kiện của một lần tính gói. */
 function compEvents_(plan, sp, def, actor, oldEnd, opts) {
-  var stu = userById_(sp.student_id) || {}, name = stu.name || sp.student_id, end = sp.end_date instanceof Date ? sp.end_date : null;
+  var stu = userById_(sp.student_id) || {}, name = personRef_(sp.student_id, stu.name), end = sp.end_date instanceof Date ? sp.end_date : null;
   var pkgVi = def.name || def.code, pkgEn = def.name_en || def.name || def.code, link = rowLink_('STUDENT_PACKAGES', sp._row), extended = false, retracted = false;
   var mail = function (key, vars) {
     if (!stu.email || sp.status === PKG_STATUS.INACTIVE || opts.silent) return;
@@ -173,9 +173,9 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
       logActivity_(actor, 'COMP_EXTENDED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days, end: end ? dateKey_(end) : '' });
       notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: 'Gói ' + sp.sp_id + ' của ' + name + ' được cộng ' + ev.days + ' ngày (buổi ' + whenVi + ', ' + (BOOKING_STATUS_VI[b.status] || b.status) + '), hạn mới ' + (end ? fmtDate_(end) : ''),
-        message_en: 'Package ' + sp.sp_id + ' of ' + name + ' got ' + ev.days + ' extra day(s) (lesson ' + whenEn + ', ' + (BOOKING_STATUS_EN_[b.status] || b.status) + '), new end ' + (end ? fmtDate_(end) : '') });
+        message_en: 'Package ' + sp.sp_id + ' of ' + name + ' got ' + ev.days + (ev.days === 1 ? ' extra day' : ' extra days') + ' (lesson ' + whenEn + ', ' + (BOOKING_STATUS_EN_[b.status] || b.status) + '). New end date: ' + (end ? fmtDate_(end) : '') });
       var rc = compReasonCode_(b);
-      mail('COMP_EXTENDED', { lesson_date: fmtDayVi_(b.date), lesson_date_en: fmtDayEn_(b.date), lesson_slot: b.slot, days: ev.days,
+      mail('COMP_EXTENDED', { lesson_date: fmtDayVi_(b.date), lesson_date_en: fmtDayEn_(b.date), lesson_slot: slotVar_(b), days: ev.days,
         reason: contentText_('comp.reason.' + rc, null, 'vi'), reason_en: contentText_('comp.reason.' + rc, null, 'en') });
     } else if (ev.type === 'COMP_NO_DAYS') {
       logActivity_(actor, 'COMP_NO_DAYS', 'BOOKING', b.booking_id, { sp: sp.sp_id });
@@ -186,41 +186,41 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
     } else if (ev.type === 'COMP_ON_EXPIRED') {
       logActivity_(actor, 'COMP_ON_EXPIRED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days });
       var whyVi = ev.unlocked ? 'đã hết hạn trước khi ngày bắt đầu được chốt' : 'đã hết hạn quá ' + cfg_('COMP_REOPEN_DAYS') + ' ngày hoặc gói sau đã chạy';
-      var whyEn = ev.unlocked ? 'expired before its start date was fixed' : 'expired over ' + cfg_('COMP_REOPEN_DAYS') + ' days ago or the next package already started';
+      var whyEn = ev.unlocked ? 'ended before its start date was set' : 'ended more than ' + cfg_('COMP_REOPEN_DAYS') + ' days ago, or the next package has already started';
       notify_('COMP_ON_EXPIRED', { actor: actor, student_id: sp.student_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: 'Buổi ' + whenVi + ' của ' + name + ' được bù (' + ev.days + ' ngày) nhưng gói ' + sp.sp_id + ' ' + whyVi + ': hệ thống không tự cộng. Cộng tay ở cột comp_days_admin nếu cần.',
-        message_en: 'Lesson ' + whenEn + ' of ' + name + ' is compensated (' + ev.days + ' day(s)) but package ' + sp.sp_id + ' ' + whyEn + ': not added automatically. Add by hand in comp_days_admin if needed.' });
+        message_en: 'Lesson ' + whenEn + ' of ' + name + ' should get extra days (' + ev.days + '), but package ' + sp.sp_id + ' ' + whyEn + ', so nothing was added. If needed, add them yourself in comp_days_admin.' });
     } else if (ev.type === 'COMP_RETRACT_BLOCKED') {
       if (!once('COMPBLK_' + b.booking_id + '_' + ev.days)) return;
       logActivity_(actor, 'COMP_RETRACT_BLOCKED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days, blockers: ev.blockers });
       notify_('COMP_RETRACT_BLOCKED', { actor: actor, student_id: sp.student_id, entity: 'BOOKING', entity_id: b.booking_id, link: rowLink_('BOOKINGS', b._row),
         message: 'Buổi ' + b.booking_id + ' (' + whenVi + ') không còn được bù nhưng chưa rút ' + ev.days + ' ngày của gói ' + sp.sp_id + ': ' + name + ' đã đặt buổi ' + ev.blockers.join(', ') + ' trong những ngày đó. Huỷ các buổi ấy, hoặc giữ ngày bằng cách cộng ' + ev.days + ' vào comp_days_admin.',
-        message_en: 'Lesson ' + b.booking_id + ' (' + whenEn + ') is no longer compensated but the ' + ev.days + ' day(s) of package ' + sp.sp_id + ' were kept: ' + name + ' already booked ' + ev.blockers.join(', ') + ' in those days. Cancel them, or keep the days by adding ' + ev.days + ' to comp_days_admin.' });
+        message_en: 'Lesson ' + b.booking_id + ' (' + whenEn + ') no longer gets extra days, but package ' + sp.sp_id + ' kept them (' + ev.days + ') because ' + name + ' has booked ' + ev.blockers.join(', ') + ' in that time. Cancel those lessons, or let the student keep the days by adding ' + ev.days + ' to comp_days_admin.' });
     } else if (ev.type === 'COMP_TO_NEXT' && ev.next) {
       var nd = defsName_(ev.next.package_code);
       notify_('COMP_EXTENDED', { actor: actor, student_id: sp.student_id, tutor_id: b.tutor_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: ev.next.sp_id, link: rowLink_('STUDENT_PACKAGES', ev.next._row),
         message: 'Buổi ' + whenVi + ' (gói ' + sp.sp_id + ' đã hết hạn) được bù ' + ev.days + ' ngày vào gói sau ' + ev.next.sp_id + ' của ' + name + (ev.nextEnd ? ', hạn mới ' + fmtDate_(ev.nextEnd) : ''),
-        message_en: 'Lesson ' + whenEn + ' (package ' + sp.sp_id + ' expired) compensated with ' + ev.days + ' day(s) on the next package ' + ev.next.sp_id + ' of ' + name + (ev.nextEnd ? ', new end ' + fmtDate_(ev.nextEnd) : '') });
+        message_en: 'Lesson ' + whenEn + ' (package ' + sp.sp_id + ' has ended): extra days added to the next package ' + ev.next.sp_id + ' of ' + name + ': ' + ev.days + (ev.nextEnd ? '. New end date: ' + fmtDate_(ev.nextEnd) : '') });
       var rc2 = compReasonCode_(b);
       if (stu.email && !opts.silent) { var v2 = { name: stu.name || '', package: nd[0], package_en: nd[1], end_date: ev.nextEnd ? fmtDate_(ev.nextEnd) : '', portal_url: portalUrl_('student'),
-        lesson_date: fmtDayVi_(b.date), lesson_date_en: fmtDayEn_(b.date), lesson_slot: b.slot, days: ev.days, reason: contentText_('comp.reason.' + rc2, null, 'vi'), reason_en: contentText_('comp.reason.' + rc2, null, 'en') };
+        lesson_date: fmtDayVi_(b.date), lesson_date_en: fmtDayEn_(b.date), lesson_slot: slotVar_(b), days: ev.days, reason: contentText_('comp.reason.' + rc2, null, 'vi'), reason_en: contentText_('comp.reason.' + rc2, null, 'en') };
         afterLock_(function () { sendTpl_('COMP_EXTENDED', stu.email, v2, { kind: 'COMP_EXTENDED' }); }); }
     } else if (ev.type === 'BOOKING_OUT_OF_RANGE') {
       if (!once('PKGOUT_' + sp.sp_id + '_' + ev.blockers.join(',') + '_' + (end ? dateKey_(end) : ''))) return;
       logActivity_(actor, 'BOOKING_OUT_OF_RANGE', 'STUDENT_PACKAGE', sp.sp_id, { bookings: ev.blockers, end: end ? dateKey_(end) : '' });
       notify_('BOOKING_OUT_OF_RANGE', { actor: actor, student_id: sp.student_id, booking_id: ev.blockers, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: 'Gói ' + sp.sp_id + ' của ' + name + ' nay chạy ' + (plan.start ? fmtDate_(plan.start) : '') + ' đến ' + (end ? fmtDate_(end) : '') + ' nhưng buổi ' + ev.blockers.join(', ') + ' đã đặt nằm ngoài khoảng này. Huỷ buổi đó, hoặc cộng ngày ở comp_days_admin.',
-        message_en: 'Package ' + sp.sp_id + ' of ' + name + ' now runs ' + (plan.start ? fmtDate_(plan.start) : '') + ' to ' + (end ? fmtDate_(end) : '') + ' but booked lesson(s) ' + ev.blockers.join(', ') + ' fall outside. Cancel them, or add days in comp_days_admin.' });
+        message_en: 'Package ' + sp.sp_id + ' of ' + name + ' now runs ' + (plan.start ? fmtDate_(plan.start) : '') + ' to ' + (end ? fmtDate_(end) : '') + ', which leaves these booked lessons outside it: ' + ev.blockers.join(', ') + '. Cancel them, or add days in comp_days_admin.' });
     } else if (ev.type === 'TRIAL_OVER_LIMIT') {
       if (!once('TRIALOVER_' + sp.sp_id)) return;
       notify_('TRIAL_OVER_LIMIT', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: name + ' dùng quá số lượt của ' + pkgVi + ' (gói ' + sp.sp_id + ', thừa ' + ev.days + ') sau khi đổi kết quả hoặc lỗi của buổi. Hệ thống không tự huỷ buổi nào: admin quyết định.',
-        message_en: name + ' is over the lesson limit of ' + pkgEn + ' (package ' + sp.sp_id + ', ' + ev.days + ' extra) after a lesson result or fault change. No lesson was cancelled automatically: admin decides.' });
+        message_en: name + ' is over the lesson limit of ' + pkgEn + ' by ' + ev.days + ' (package ' + sp.sp_id + ') after a lesson result changed. Nothing was cancelled automatically, so it\'s your call.' });
     } else if (ev.type === 'TRIAL_LEFT_UNUSED') {
       if (!once('TRIALLEFT_' + sp.sp_id + '_' + (end ? dateKey_(end) : ''))) return;
       notify_('TRIAL_LEFT_UNUSED', { actor: actor, student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
         message: name + ' còn ' + ev.days + ' lượt của ' + pkgVi + ' (gói ' + sp.sp_id + ') mà hạn ' + (end ? fmtDate_(end) : '') + ' không còn ngày đặt được (không còn được cộng ngày). Cộng tay ở comp_days_admin nếu muốn.',
-        message_en: name + ' has ' + ev.days + ' lesson(s) of ' + pkgEn + ' left (package ' + sp.sp_id + ') but the end date ' + (end ? fmtDate_(end) : '') + ' leaves no bookable day (no further extension). Add days in comp_days_admin if wanted.' });
+        message_en: name + ' still has lessons left on ' + pkgEn + ': ' + ev.days + ' (package ' + sp.sp_id + '), but there are no days left to book before it ends on ' + (end ? fmtDate_(end) : '') + '. It won\'t be extended automatically. Add days in comp_days_admin if you\'d like to.' });
     }
   });
   var changedEnd = oldEnd && end && !sameDate_(oldEnd, end);
@@ -316,7 +316,7 @@ function handlePackageEdit_(e, sh, actor) {
       logActivity_(actor, 'PACKAGE_EDIT_DENIED', 'STUDENT_PACKAGE', ids.join(','), { range: a1, reason: 'MULTI', cols: cols });
       notify_(unsafe.length ? 'PACKAGE_PASTE_UNSAFE' : 'PACKAGE_EDIT_DENIED', { actor: actor, entity: 'STUDENT_PACKAGE', entity_id: ids.join(','), link: rowLink_('STUDENT_PACKAGES', row),
         message: actor + ' sửa nhiều ô ' + a1 + ' của STUDENT_PACKAGES (' + cols.join(', ') + '). Đã tính lại ngày, trạng thái và ngày bù tay.' + (unsafe.length ? ' Cột ' + unsafe.join(', ') + ' KHÔNG tự lành được: mở bản sao lưu đêm (thư mục Backup) và chép lại giá trị đúng.' : ''),
-        message_en: actor + ' edited several cells ' + a1 + ' of STUDENT_PACKAGES (' + cols.join(', ') + '). Dates, status and manual days were recomputed.' + (unsafe.length ? ' Columns ' + unsafe.join(', ') + ' can NOT be restored automatically: open last night\'s backup (Backup folder) and copy the right values back.' : '') });
+        message_en: actor + ' edited several cells ' + a1 + ' of STUDENT_PACKAGES (' + cols.join(', ') + '). We\'ve recalculated the dates, status and manual days.' + (unsafe.length ? ' We can NOT restore these columns automatically: ' + unsafe.join(', ') + '. Open last night\'s backup (Backup folder) and copy the right values back.' : '') });
     });
     return { ok: false, message: PKG_EDIT_REASON_VI_.MULTI };
   }
@@ -335,10 +335,10 @@ function handlePackageEdit_(e, sh, actor) {
       clearDbCache_();
       if (pasted && PKG_HEALABLE_COLS_.indexOf(header) === -1) notify_('PACKAGE_PASTE_UNSAFE', { actor: actor, entity: 'STUDENT_PACKAGE', entity_id: id, link: rowLink_('STUDENT_PACKAGES', row),
         message: actor + ' dán đè ô ' + header + ' của gói ' + id + ' (Google không gửi giá trị cũ). Mở bản sao lưu đêm (thư mục Backup) và chép lại giá trị đúng.',
-        message_en: actor + ' pasted over ' + header + ' of package ' + id + ' (Google did not send the old value). Open last night\'s backup (Backup folder) and copy the right value back.' });
+        message_en: actor + ' pasted over ' + header + ' of package ' + id + ' (Google didn\'t tell us the old value). Open last night\'s backup (Backup folder) and copy the right value back.' });
       logActivity_(actor, 'PACKAGE_EDIT_DENIED', 'STUDENT_PACKAGE', id, { col: header, reason: reason });
       notify_('PACKAGE_EDIT_DENIED', { actor: actor, entity: 'STUDENT_PACKAGE', entity_id: id, link: rowLink_('STUDENT_PACKAGES', row),
-        message: actor + ' sửa ô ' + header + ' của gói ' + id + ': đã trả lại (' + reason + ')', message_en: actor + ' edited ' + header + ' of package ' + id + ': reverted (' + reason + ')' });
+        message: actor + ' sửa ô ' + header + ' của gói ' + id + ': đã trả lại (' + reason + ')', message_en: actor + ' edited ' + header + ' of package ' + id + ': undone (' + reason + ')' });
       var sp = table_('STUDENT_PACKAGES').byId(id);
       if (sp) recomputeStudentPackages_(sp.student_id, 'SYSTEM', { force: id });
     });
@@ -360,7 +360,7 @@ function handlePackageEdit_(e, sh, actor) {
     table_('STUDENT_PACKAGES').update(sp, d.patch); pkgAdmShadowSet_(id, d.patch.comp_days_admin);
     logActivity_(actor, 'PACKAGE_ADMIN_EDIT', 'STUDENT_PACKAGE', id, { col: header, comp_days_admin: d.patch.comp_days_admin, old_end: dateKey_(prevEnd) });
     note_('PACKAGE_STATUS', actor, function () {
-      var tail = id + ' của ' + userName_(sp.student_id) + ': ' + (intOr0_(d.patch.comp_days_admin));
+      var tail = id + ' của ' + personRef_(sp.student_id) + ': ' + (intOr0_(d.patch.comp_days_admin));
       return { student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: id, link: rowLink_('STUDENT_PACKAGES', sp._row),
         message: actorName_(actor) + ' sửa ngày cộng tay (comp_days_admin) của gói ' + tail, message_en: actorName_(actor) + ' changed comp_days_admin of package ' + id + ' to ' + intOr0_(d.patch.comp_days_admin) };
     });
@@ -400,7 +400,7 @@ function pkgHealAllInLock_(now) {
   healed = admFixed.concat(healed);
   if (healed.length) notify_('PACKAGE_HEALED', { entity: 'STUDENT_PACKAGE', entity_id: healed.map(function (h) { return h.split(' ')[0]; }).join(','), link: rowLink_('STUDENT_PACKAGES'),
     message: 'Đã ghi lại ngày bắt đầu đúng cho ' + healed.length + ' gói (ô bị sửa ngoài hệ thống): ' + healed.join(', '),
-    message_en: 'Restored the locked start date of ' + healed.length + ' package(s) edited outside the system: ' + healed.join(', ') });
+    message_en: 'We restored the start date of packages that were edited by hand (' + healed.length + '): ' + healed.join(', ') });
   var missing = {};
   table_('BOOKINGS').all().forEach(function (b) { var id = String(b.sp_id || ''); if (id && !spIds[id] && (!/^CANCELLED/.test(b.status) || b.status === BOOKING_STATUS.CANCELLED_LATE)) (missing[id] = missing[id] || []).push(b.booking_id); });
   var lost = Object.keys(missing);
@@ -410,7 +410,7 @@ function pkgHealAllInLock_(now) {
       p.setProperty(key, String(now.getTime()));
       notify_('PACKAGE_ROW_MISSING', { entity: 'STUDENT_PACKAGE', entity_id: lost.join(','), link: rowLink_('STUDENT_PACKAGES'),
         message: 'KHẨN: ' + lost.length + ' gói không còn trong STUDENT_PACKAGES mà vẫn có buổi trỏ tới: ' + lost.map(function (k) { return k + ' (' + missing[k].slice(0, 5).join(', ') + ')'; }).join('; ') + '. Mở bản sao lưu đêm (thư mục Backup), chép lại dòng gói.',
-        message_en: 'URGENT: ' + lost.length + ' package(s) missing from STUDENT_PACKAGES while lessons still point to them: ' + lost.map(function (k) { return k + ' (' + missing[k].slice(0, 5).join(', ') + ')'; }).join('; ') + '. Open last night\'s backup (Backup folder) and copy the package row back.' });
+        message_en: 'URGENT: packages missing from STUDENT_PACKAGES that still have lessons (' + lost.length + '): ' + lost.map(function (k) { return k + ' (' + missing[k].slice(0, 5).join(', ') + ')'; }).join('; ') + '. Open last night\'s backup (Backup folder) and copy the package row back.' });
     }
   }
   return { healed: healed.length, missing: lost.length };
@@ -421,7 +421,7 @@ function pkgHealAllInLock_(now) {
 /**
  * Menu 1 (sau khi đã thêm cột): chạy một lần.
  *   1. Buổi kỹ thuật cũ: payroll_override TRUE thành OBJECTIVE (có lương, không trừ lượt, được bù), còn lại TUTOR. Báo admin danh sách
- *      buổi TRUE để xem lại từng buổi (có thể đổi sang "Tính lương buổi kỹ thuật" = lỗi học viên).
+ *      buổi TRUE để xem lại từng buổi (có thể đổi sang "Vắng học viên / Lỗi kỹ thuật học viên").
  *   2. Gói FIXED: ghi start_date_locked; hạn đang khác công thức (sửa tay từ trước) thì ghi phần chênh vào comp_days_admin để hạn giữ nguyên.
  *   3. Tính lại mọi học viên có gói theo ngày (khoá ngày bắt đầu, bù ngày), ghi nhật ký từng gói đổi.
  */
@@ -442,8 +442,8 @@ function migrate5M_() {
     if (toReview.length) {
       lines.push('Chuyển ' + toReview.length + ' buổi kỹ thuật "Tính lương" sang Lỗi khách quan (xem thông báo TECH_MIGRATED)');
       notify_('TECH_MIGRATED', { actor: 'SYSTEM', entity: 'BOOKING', entity_id: toReview.join(','), link: rowLink_('BOOKINGS'),
-        message: 'Bản 8.1.0: ' + toReview.length + ' buổi kỹ thuật đã chọn "Tính lương" được ghi Lỗi khách quan (có lương, không trừ lượt, được bù ngày): ' + toReview.join(', ') + '. Buổi nào thật ra lỗi học viên: chọn "Tính lương buổi kỹ thuật" ở cột admin_action.',
-        message_en: 'Version 8.1.0: ' + toReview.length + ' technical lesson(s) marked "Paid" are now Objective fault (paid, not deducted, compensated): ' + toReview.join(', ') + '. If a lesson was really the student\'s fault, pick "Tính lương buổi kỹ thuật" in admin_action.' });
+        message: 'Bản 8.1.0: ' + toReview.length + ' buổi kỹ thuật đã chọn "Tính lương" được ghi Lỗi khách quan (có lương, không trừ lượt, được bù ngày): ' + toReview.join(', ') + '. Buổi nào thật ra lỗi học viên: chọn "Vắng học viên / Lỗi kỹ thuật học viên" ở cột admin_action.',
+        message_en: 'Version 8.1.0: ' + 'tech issue lessons marked "Paid" (' + toReview.length + ') now count as no one\'s fault (paid, no lesson credit used, make-up lesson): ' + toReview.join(', ') + '. If it was really on the student\'s side, choose "Vắng học viên / Lỗi kỹ thuật học viên" (student no-show / tech issue) in admin_action.' });
     }
     var defs = pkgDefs_(), t = table_('STUDENT_PACKAGES'), nFixed = 0, sids = {};
     t.all().forEach(function (sp) {

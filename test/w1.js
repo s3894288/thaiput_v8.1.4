@@ -257,20 +257,20 @@ module.exports = function (t) {
     job(c, '2026-10-14 20:45');
     assert.strictEqual(tutorMails(c).length, 1, 'gộp hai buổi');
     let m = tutorMails(c)[0];
-    assert.ok(/^Please record your lesson results \(2\)/.test(m.subject), 'tutor: tiếng Anh trước: ' + m.subject);
+    assert.ok(/^Please confirm your lesson results \(2\)/.test(m.subject), 'tutor: tiếng Anh trước: ' + m.subject);
     const when = (id) => api.fmtDateTime_(api.resultDeadlineInfo_(c.row('BOOKINGS', id), api.getNow_()).expireAt);
     assert.deepStrictEqual([when(c.a), when(c.b)], ['16/10/2026 19:30', '16/10/2026 20:30'], 'đủ 72 giờ sau giờ kết thúc');
-    assert.ok(m.htmlBody.indexOf('deadline 16/10/2026 19:30') !== -1 && m.htmlBody.indexOf('deadline 16/10/2026 20:30') !== -1 && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /more than 24 hours/.test(m.htmlBody) && /not paid/.test(m.htmlBody) && !/hạn |tính lương/.test(m.htmlBody), 'đúng giờ sẽ chuyển');
+    assert.ok(m.htmlBody.indexOf('deadline 16/10/2026 19:30') !== -1 && m.htmlBody.indexOf('deadline 16/10/2026 20:30') !== -1 && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /more than 24 hours/.test(m.htmlBody) && /unpaid/.test(m.htmlBody) && !/hạn |tính lương/.test(m.htmlBody), 'đúng giờ sẽ chuyển');
     job(c, '2026-10-14 21:45'); job(c, '2026-10-15 10:00');
     assert.strictEqual(tutorMails(c).length, 1, 'không gửi lại');
     job(c, '2026-10-16 19:20');
-    assert.strictEqual(tutorMails(c).length, 2, "nhắc lần cuối"); assert.ok(/^Last call/.test(tutorMails(c)[1].subject));
+    assert.strictEqual(tutorMails(c).length, 2, "nhắc lần cuối"); assert.ok(/^Last reminder/.test(tutorMails(c)[1].subject));
     assert.deepStrictEqual([c.row('BOOKINGS', c.a).status, c.row('BOOKINGS', c.b).status], ['CONFIRMED', 'CONFIRMED'], 'chưa tới giờ ghi trong thư');
     job(c, '2026-10-16 20:35');
     assert.deepStrictEqual([c.row('BOOKINGS', c.a).status, c.row('BOOKINGS', c.b).status], ['NOT_COMPLETED', 'NOT_COMPLETED']);
     assert.strictEqual(tutorMails(c).length, 3);
     m = tutorMails(c)[2];
-    assert.ok(/^Not paid: lesson result was not updated/.test(m.subject) && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /zalo\.me/.test(m.htmlBody));
+    assert.ok(/^Unpaid: lesson results weren't confirmed/.test(m.subject) && m.htmlBody.indexOf(c.a) !== -1 && m.htmlBody.indexOf(c.b) !== -1 && /zalo\.me/.test(m.htmlBody));
     job(c, '2026-10-16 21:50'); job(c, '2026-10-17 09:00');
     assert.strictEqual(tutorMails(c).length, 3, 'mỗi buổi mỗi mốc một lần');
     const rep = api.computeMonthReport_(2026, 10);
@@ -320,7 +320,7 @@ module.exports = function (t) {
     job(c, '2026-10-14 20:45');
     assert.strictEqual(tutorMails(c).length, 1);
     const both = tutorMails(c)[0];
-    assert.ok(/action needed, and unpaid lessons \(2\)/.test(both.subject) && both.htmlBody.indexOf(c.a) !== -1 && both.htmlBody.indexOf(c.b) !== -1, both.subject);
+    assert.ok(/some need confirming, some are unpaid \(2\)/.test(both.subject) && both.htmlBody.indexOf(c.a) !== -1 && both.htmlBody.indexOf(c.b) !== -1, both.subject);
     assert.ok(c.row('BOOKINGS', c.a).unpaid_mail_at && c.row('BOOKINGS', c.b).result_mail_at);
     // Soát F6: tắt riêng mẫu gộp không làm mất lời nhắc 24 giờ; buổi không lương báo ở lượt sau, mỗi lượt một thư.
     c = taught(); api = c.api;
@@ -332,7 +332,7 @@ module.exports = function (t) {
     assert.ok(tutorMails(c)[0].htmlBody.indexOf(c.b) !== -1 && tutorMails(c)[0].htmlBody.indexOf(c.a) === -1 && c.row('BOOKINGS', c.b).result_mail_at && !c.row('BOOKINGS', c.a).unpaid_mail_at);
     job(c, '2026-10-14 21:45'); job(c, '2026-10-14 22:45');
     assert.strictEqual(tutorMails(c).length, 2);
-    assert.ok(tutorMails(c)[1].htmlBody.indexOf(c.a) !== -1 && /^Not paid: /.test(tutorMails(c)[1].subject));
+    assert.ok(tutorMails(c)[1].htmlBody.indexOf(c.a) !== -1 && /^Unpaid: /.test(tutorMails(c)[1].subject));
     // Tutor bị khoá.
     c = taught(); api = c.api;
     api.withLock_(() => api.table_('USERS').update(api.table_('USERS').byId('T001'), { status: 'DISABLED' }));

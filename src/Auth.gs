@@ -194,6 +194,7 @@ function requireRole_(token, role) {
   if (!s || !(now.getTime() < s.exp)) throw new Error('AUTH:' + REASONS.SESSION_INVALID);
   var u = userById_(s.uid);
   if (!u || u.status === USER_STATUS.DISABLED) throw new Error('AUTH:' + REASONS.SESSION_INVALID);
+  if (userCodeShared_(u.user_id)) throw new Error('AUTH:' + REASONS.DUPLICATE_ACCOUNT);
   if (role && u.role !== role) {
     logActivity_(u.email, 'FORBIDDEN_ROLE', 'USER', u.user_id, JSON.stringify({ need: role }));
     throw new Error('AUTH:' + REASONS.FORBIDDEN);

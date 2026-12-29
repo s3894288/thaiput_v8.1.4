@@ -157,8 +157,8 @@ function mailFallbackNotice_(to, err, from, used) {
     notify_('MAIL_FAILED', {
       message: (rs ? 'Resend không gửi được, thư vừa gửi lại bằng ' + used + ' (hạn mức Google). Kiểm RESEND_API_KEY (Thuộc tính tập lệnh), MAIL_FROM_ADDRESS (CONFIG), tên miền và hạn mức trên resend.com, rồi chạy menu Email → Kiểm tra gửi email.'
         : 'GmailApp thiếu quyền, thư vừa gửi lại bằng MailApp (dễ bị trả về). Mở appsscript.json, kiểm dòng gmail.send, chạy menu Email → Kiểm tra gửi email để cấp quyền lại.') + ' Lỗi: ' + err,
-      message_en: (rs ? 'Resend failed, the email was resent with ' + used + ' (Google quota). Check RESEND_API_KEY (script properties), MAIL_FROM_ADDRESS (CONFIG), the domain and quota on resend.com, then run the mail test menu.'
-        : 'GmailApp lacks permission, the email was resent with MailApp (may bounce). Check the gmail.send line in appsscript.json, run the mail test menu to re-authorize.') + ' Error: ' + err
+      message_en: (rs ? 'Resend didn\'t work, so we sent the email with ' + used + ' (Google quota). Check RESEND_API_KEY (script properties), MAIL_FROM_ADDRESS (CONFIG), the domain and quota on resend.com, then run the mail test menu.'
+        : 'GmailApp doesn\'t have permission, so we sent the email with MailApp (it may bounce). Check the gmail.send line in appsscript.json, then run the mail test menu to authorize it again.') + ' Error: ' + err
     });
   } catch (x) { }
 }

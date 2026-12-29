@@ -19,21 +19,28 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 .admin .kpis { display: flex; flex-direction: column; gap: var(--s4); }
 .admin .ov-hero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; }
 .admin .ov-hero.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.admin .ov-hero .lead { grid-column: 1 / -1; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); padding: 18px 20px; background: var(--yellow); border-bottom: var(--edge); }
+.admin .ov-hero .lead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; align-items: start; gap: var(--s2); padding: 18px 20px; background: var(--yellow); border-bottom: var(--edge); }
 .admin .lead .eyebrow { color: var(--ink); }
 .admin .lead h3 { font-size: 24px; font-weight: 800; max-width: 15ch; }
-.admin .lead .thai { position: absolute; right: 14px; top: 6px; font: 700 68px/1 var(--thai); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.admin .ov-hero .lead > * { grid-column: 1; min-width: 0; }
+.admin .ov-hero .lead h3 { text-wrap: balance; overflow-wrap: anywhere; }
+.admin .ov-hero .kpi .label, .admin .ov-hero .go { text-wrap: balance; }
+.admin .ov-hero .lead .btn { grid-column: 1 / -1; justify-self: start; }
+.admin .ov-hero .lead > .thai { grid-column: 2; grid-row: 1 / 3; align-self: start; margin-top: -10px; font: 700 56px/1 var(--thai); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 .admin .kpi { appearance: none; min-width: 0; border: 0; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .admin .kpi .num { display: block; font-size: 34px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
 .admin .kpi .lb { display: block; font-size: 13px; font-weight: 700; line-height: 1.35; }
-.admin .kpi.q { display: flex; flex-direction: column; justify-content: center; gap: var(--s2); padding: 14px 10px; background: none; }
+.admin .kpi.q { display: flex; flex-direction: column; justify-content: flex-start; gap: var(--s2); padding: 14px 10px; background: none; }
 .admin .kpi.q + .kpi.q { border-left: var(--edge); }
 .admin .kpi .top { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
 .admin .kpi.q .tile-ic { display: none; }
 .admin .kpi .go { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--jade); }
 .admin .ov-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+@media (max-width: 1099px) { .admin .ov-stats > :last-child { grid-column: 1 / -1; } }
 .admin .kpi.stat { flex-direction: row; align-items: center; padding: 14px; border: 1px solid var(--line); }
 .admin .kpi.stat .lb { font-weight: 600; color: var(--muted); }
+@media (min-width: 1100px) { .admin .ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .admin .kpi.stat { padding: 10px; gap: 8px; } .admin .kpi.stat .tile-ic { width: 32px; height: 32px; } }
 .admin .ov-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: stretch; }
 .admin .card-head { flex-wrap: wrap; }
 .admin .card-head .row { flex-wrap: nowrap; }
@@ -109,18 +116,26 @@ body[data-page=admin] .who b { display: block; line-height: 1.2; }
 .admin #people { display: contents; }
 .admin .pfilters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-left: auto; }
 .admin .seg em { margin-left: 2px; }
+.admin .viewsw button { padding: 0 12px; }
+.admin .jobs { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: var(--s2); }
+.admin .jobs .chip { padding: 0 13px; font-weight: 600; }
+.admin .jobs .chip.on .gdot.end { box-shadow: inset 0 0 0 2px #fff; }
 .admin .jump, .admin .pranges { flex: 1 0 100%; min-width: 0; }
 .admin .pranges section:first-child .range { margin-top: var(--s2); }
+.admin #tslots { gap: var(--s2); }
+.admin .tsweeks { flex-wrap: wrap; margin: 0; }
+.admin .tsweeks .chip { flex-direction: column; gap: 0; min-height: 44px; padding: 4px 14px; border-radius: var(--r-sm); font-weight: 500; font-size: 12px; line-height: 1.3; }
+.admin .tsweeks .chip b { font-size: 13px; }
+@media (max-width: 599px) { .admin .tsweeks .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } }
 .admin .ptile { font: inherit; color: var(--ink); cursor: pointer; }
+.admin .ptile .pid { font-weight: 600; letter-spacing: .05em; color: var(--muted); font-variant-numeric: tabular-nums; }
 .admin .ptile .left { display: block; font-weight: 700; color: var(--ink-2); }
 .admin .ptile .left i { font-style: normal; }
 .admin .ptile .pill { margin-top: 2px; font-size: 11px; }
 /* Danh sách buổi, trang một người */
 .admin .lesson { flex-wrap: wrap; }
 .admin .lesson .grow { flex: 1 1 170px; }
-.admin .ts-all { align-self: flex-start; }
 .admin .lmeta { margin-top: 4px; }
-.admin .lesson.is-overdue { box-shadow: inset 4px 0 0 var(--bad); }
 .admin .phead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s4); }
 .admin .phead .grow { display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; }
 .admin .pcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: start; }
@@ -170,6 +185,16 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   .admin .ptile .left i { display: none; }
   .admin .ptile:not(.off) .pill .ic { display: none; }
   .admin .seg { flex-wrap: wrap; overflow: visible; border-radius: var(--r-lg); }
+  /* Lưới người: ô tìm và nút đổi cách hiện một dòng, tình trạng một dòng, nhóm theo việc một dòng vuốt ngang */
+  .admin .pfilters { display: contents; }
+  .admin .people > .search { flex: 1 1 180px; }
+  .admin .viewsw { order: 1; border-radius: var(--r-pill); }
+  .admin .pfilters .seg:not(.viewsw) { order: 2; flex: 1 0 100%; }
+  .admin .pfilters .seg:not(.viewsw) button { flex: 1; }
+  .admin .jobs { order: 3; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding: 2px 16px; flex-basis: calc(100% + 32px); }
+  .admin .jobs .chip { flex: none; }
+  .admin .people .jump { order: 4; }
+  .admin .pranges { order: 5; }
   .admin .figs .stat { flex-direction: row; align-items: center; }
 }
 @media (min-width: 600px) {
@@ -183,7 +208,6 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
 @media (min-width: 900px) {
   body[data-page=admin] .topbar .who { max-width: 24ch; }
   body[data-page=admin] .ov-reload span { display: inline; }
-  .admin .ov-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .admin .more-filters > summary { display: none; }
 }
 @media (min-width: 1100px) {
@@ -209,7 +233,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   // view: trang con đang mở trong khung (người, danh sách buổi, đặt thay), giữ dữ liệu để đổi ngôn ngữ không gọi lại máy chủ.
   var st = { tab: 'overview', home: null, people: null, filter: noFilter(), search: '', feed: null, log: null, logQ: { text: '', who: '' }, view: null,
     feedSeq: 0, feedLoading: false, logSeq: 0, logLoading: false, range: 7, stats: {}, taskAll: false, report: null, month: '', open: {}, acting: false, exports: {}, cols: 0,
-    pf: { tutors: { state: 'all', flag: false }, students: { state: 'all', flag: false } } };
+    pf: { tutors: { state: 'all', job: '' }, students: { state: 'all', job: '' } } };
 
   /** Trang không tải được: câu báo theo ngôn ngữ đang chọn (máy chủ gửi cả hai thứ tiếng) và nút Thử lại. */
   function drawErr(root) {
@@ -277,15 +301,14 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     TECH_ISSUE: ['bad', 'wifi'], NOT_COMPLETED: ['bad', 'warn'], DISPUTED: ['info', 'flag'], AUTO_DONE: ['warn', 'alarm'] };
   function statusPill(b) {
     var code = b.disputed ? 'DISPUTED' : b.autoDone ? 'AUTO_DONE' : b.status;
-    if (!b.disputed && b.overdue) return T.pill(b.urgent ? 'bad' : 'warn', L('st.hours_left', { n: b.hoursLeft }), b.urgent ? 'alarm' : 'hourglass');
-    if (!b.disputed && b.awaiting) return T.pill('warn', L('st.awaiting'), 'hourglass');
+    if (!b.disputed && b.awaiting) return T.pill('muted', L('st.awaiting'), 'hourglass');
     var x = TONES[code] || ['muted', 'xc'];
     return T.pill(x[0], has('ad.st.' + code) ? L('st.' + code) : code, x[1]);
   }
   /** Điều học viên, tutor đã ghi (buổi có học viên báo): hai dòng trong hộp chi tiết và hộp xử lý. */
   function saidBox(student, tutor, at) {
     if (!student) return '';
-    var say = function (c) { return has('ad.said.' + (c || 'none')) ? L('said.' + (c || 'none')) : c; };
+    var say = function (c) { if (c === 'APPEAL' && tutor !== 'STUDENT_FAULT') c = 'APPEAL_DONE'; return has('ad.said.' + (c || 'none')) ? L('said.' + (c || 'none')) : c; };
     return '<div class="said"><b>' + T.esc(L('said_title')) + '</b><p>' + T.icon('cap', 'ic-sm') + '<span>' + T.esc(L('said_student', { x: say(student) }) + (at ? ' · ' + at : '')) + '</span></p>' +
       '<p>' + T.icon('users', 'ic-sm') + '<span>' + T.esc(L('said_tutor', { x: say(tutor) })) + '</span></p></div>';
   }
@@ -337,7 +360,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var h = st.home, total = h.taskTotal || 0, first = (h.tasks || [])[0], d = disputes(), k = h.taskKinds || {};
     var regs = k.REGISTRATION || 0, cancels = k.TUTOR_CANCEL || 0, under = k.DISPUTE || 0, other = total - regs - cancels - under;
     var go = !first ? '' : first.kind === 'REGISTRATION' ? extLink(first.link, L('hero_first'), 'btn-dark') :
-      '<button class="btn btn-dark btn-sm" type="button" data-act="' + (first.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(first.id) + '">' + T.esc(L('hero_first')) + T.icon('arrow', 'ic-sm') + '</button>';
+      '<button class="btn btn-dark btn-sm" type="button" data-act="' + (first.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(first.id) + '"' + keyAttr(first.key) + '>' + T.esc(L('hero_first')) + T.icon('arrow', 'ic-sm') + '</button>';
     return '<section class="comic ov-hero' + (other ? ' four' : '') + '"><div class="lead"><span class="thai" aria-hidden="true">ส</span><p class="eyebrow">' + T.esc(L('hero_eyebrow')) + '</p><h3>' + T.esc(total ? L('hero_title', { n: total }) : L('hero_none')) + '</h3>' + go + '</div>' +
       kpi('regs', regs, { tone: '', icon: 'inbox', href: l.registrations || '-', go: L('hero_regs') }) +
       kpi('tutor_cancels', cancels, { tone: 'warn', icon: 'cal', href: l.availability || '-', go: L('hero_cancels') }) +
@@ -345,7 +368,6 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       // Buổi kẹt, buổi kỹ thuật chưa chọn lỗi, buổi Không hoàn thành kiểu cũ: ô thứ tư, chỉ hiện khi có, để các ô cộng lại đúng số việc.
       (other ? kpi('other', other, { tone: 'bad', icon: 'warn', act: 'todo', go: L('hero_other') }) : '') + '</section>' +
       '<div class="ov-stats">' + kpi('today', c.lessonsToday, { stat: 1, tone: '', icon: 'cal', act: 'lessons:today' }) +
-      kpi('waiting', c.waitingResult, { stat: 1, tone: 'warn', icon: 'hourglass', act: 'lessons:waiting' }) +
       kpi('critical', u.CRITICAL, { stat: 1, tone: 'bad', icon: 'warn', act: 'feed:CRITICAL' }) +
       kpi('done', monthDone(), { stat: 1, tone: 'ok', icon: 'okc', act: 'report', label: L('kpi.done', { m: Number(String(todayKey()).slice(5, 7)) }) }) + '</div>';
   }
@@ -365,7 +387,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         else if (a[0] === 'lessons') openLessons(root, a[1]);
         else if (a[0] === 'report') goReport(root, String(todayKey()).slice(0, 7));
         else if (a[0] === 'todo') { var list = T.$('#ov-todo', root); if (list.scrollIntoView) list.scrollIntoView({ block: 'start' }); }
-        else if (a[0] === 'dispute') openAction(root, 'booking', disputes()[0].id, function () { refreshHome(root); });
+        else if (a[0] === 'dispute') openAction(root, 'booking', disputes()[0].key || disputes()[0].id, function () { refreshHome(root); });
         else T.toast(L('no_sheet_link'));
       };
     });
@@ -376,7 +398,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function subText() {
     if (st.view) return '';   // trang con (một người, danh sách buổi) không mang dòng phụ của tab
     if (st.tab === 'overview') return T.dow(todayKey()) + ', ' + T.ddmmyyyy(todayKey()) + ' · ' + L('updated_at', { t: String(st.home.now).slice(-5) });
-    if (st.tab === 'tutors' || st.tab === 'students') return st.people ? L('people_sub', { n: st.people[st.tab].length }) + (st.tab === 'tutors' ? ' · ' + L('people_badge') : '') : '';
+    if (st.tab === 'tutors' || st.tab === 'students') return st.people ? L('people_sub', { n: st.people[st.tab].length }) : '';
     return '';
   }
   function setSub(root) { var v = subText(); T.$$('.topbar .title small, #tab-body .psub', root).forEach(function (el) { el.textContent = v; }); }
@@ -430,7 +452,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   // Đổi bề rộng làm đổi số cột thì chia lại dải chữ cái.
   window.addEventListener('resize', function () {
     var body = st.people && !st.view && (st.tab === 'tutors' || st.tab === 'students') && T.$('#people') && T.$('#tab-body');
-    if (body && gridCols(body) !== st.cols) paintPeople(T.root());
+    if (body && peopleCols(body) !== st.cols) paintPeople(T.root());
   });
 
   /** Vẽ lại số trên các ô, trên chuông và tab Thông báo từ dữ liệu đang có, không vẽ lại phần thân. */
@@ -477,8 +499,8 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function taskCard(t) {
     var cls = TASK_URGENCY[t.urgency] || '', x = TASK_ICONS[t.kind] || ['', 'info'], booked = t.kind !== 'REGISTRATION' && t.bookingId;
     var btns = t.kind === 'REGISTRATION' ? extLink(t.link, L('do.REGISTRATION'), 'btn-line') :
-      '<button class="btn btn-line btn-sm" type="button" data-act="' + (t.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(t.id) + '">' + T.esc(L('do.' + t.kind)) + '</button>' +
-      (booked ? '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(t.bookingId) + '">' + T.esc(L('details_short')) + '</button>' : '') +
+      '<button class="btn btn-line btn-sm" type="button" data-act="' + (t.kind === 'TUTOR_CANCEL' ? 'cancel:' : 'booking:') + T.esc(t.id) + '"' + keyAttr(t.key) + '>' + T.esc(L('do.' + t.kind)) + '</button>' +
+      (booked ? '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(t.bookingId) + '"' + keyAttr(t.bookingKey) + '>' + T.esc(L('details_short')) + '</button>' : '') +
       // Buổi: mã BK đã là liên kết tới đúng dòng; dòng khác (giờ xin huỷ) thêm liên kết Sheets.
       (t.kind === 'TUTOR_CANCEL' || !booked ? extLink(t.link, L('sheet_short'), 'btn-text') : '');
     return '<li class="task item' + (cls ? ' ' + cls : '') + '" data-task="' + T.esc(t.kind + ':' + t.id) + '"><span class="tile-ic ' + x[0] + '">' + T.icon(x[1]) + '</span><div class="grow"><h4>' + T.esc(t.kind === 'DISPUTE' ? L('dispute_item') : L('task.' + t.kind)) + '</h4>' +
@@ -497,15 +519,15 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       (list.length > shown.length ? '<button class="btn btn-text btn-sm" type="button" id="task-more">' + T.esc(L('todo_more', { n: list.length - shown.length })) + '</button>' : '') +
       (h.taskTotal > list.length && st.taskAll ? '<small class="pad">' + T.esc(L('shown_of', { n: list.length, total: h.taskTotal })) + '</small>' : '') + notices;
   }
-  var PHASE_PILL = { upcoming: ['info', 'clock'], live: ['yellow', 'video'], done: ['ok', 'okc'], waiting: ['warn', 'hourglass'] };
+  var PHASE_PILL = { upcoming: ['info', 'clock'], live: ['yellow', 'video'], done: ['ok', 'okc'], waiting: ['muted', 'hourglass'] };
   function timelineHtml() {
     var items = st.home.timeline || [];
     return cardHead('h-today', L('lessons_today', { n: items.length }), null, items.length ? '<button class="btn btn-text btn-sm" type="button" id="today-all">' + T.esc(L('see_all')) + '</button>' : '') +
       (items.length ? '<ol class="timeline list">' + items.map(function (b) {
         var x = PHASE_PILL[b.phase];
-        var pill = b.phase === 'done' || b.disputed || b.overdue ? statusPill(b) : T.pill(x[0], L('phase.' + b.phase), x[1]);
-        return '<li class="item p-' + b.phase + (b.urgent ? ' p-overdue' : '') + '"><b class="t">' + T.esc(b.slot) + '</b><span class="avpair">' + T.avatar(b.student, 'sm') + T.avatar(b.tutor, 'sm') + '</span>' +
-          '<div class="grow"><button type="button" class="tl-open" data-booking="' + T.esc(b.id) + '">' + T.esc(b.student.name) + '</button><small>' + T.esc(L('with_tutor', { name: b.tutor.name })) + ' · ' + T.code(b.id, b.bookingLink) + '</small></div>' + pill + '</li>';
+        var pill = b.phase === 'done' || b.disputed ? statusPill(b) : T.pill(x[0], L('phase.' + b.phase), x[1]);
+        return '<li class="item p-' + b.phase + '"><b class="t">' + T.esc(b.slot) + '</b><span class="avpair">' + T.avatar(b.student, 'sm') + T.avatar(b.tutor, 'sm') + '</span>' +
+          '<div class="grow"><button type="button" class="tl-open" data-booking="' + T.esc(b.id) + '"' + keyAttr(b.key) + '>' + T.esc(b.student.name) + '</button><small>' + T.esc(L('with_tutor', { name: b.tutor.name })) + ' · ' + T.code(b.id, b.bookingLink) + '</small></div>' + pill + '</li>';
       }).join('') + '</ol>' : T.empty(L('today_none'), 'cal'));
   }
   function paintOverview(root) {
@@ -593,7 +615,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   // ── Xử lý việc ngay trên trang ──
   function bindActButtons(scope, root, after) {
     T.$$('[data-act]', scope).forEach(function (b) {
-      b.onclick = function () { var a = b.getAttribute('data-act').split(':'); openAction(root, a[0], a[1], after); };
+      b.onclick = function () { var a = b.getAttribute('data-act').split(':'); openAction(root, a[0], b.getAttribute('data-key') || a[1], after); };
     });
   }
   /** Câu hậu quả của một lựa chọn (máy chủ tính bằng chính các hàm luật lương, trừ lượt, bù ngày). */
@@ -618,8 +640,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       if (f && f.startFrom) out.push(f.startTo ? L('cq.start_moved', { a: T.day(f.startFrom), b: T.day(f.startTo) }) : L('cq.start_cleared', { a: T.day(f.startFrom) }));
       if (f && f.startKept) out.push(L('cq.start_kept', { d: T.day(f.startKept) }));
     }
-    if (c.key === 'TECH') out.push(L('cq.tech_next'));
-    if (c.key === 'MARK_DONE') out.push(L(c.closesDispute ? 'cq.dispute_keep' : 'cq.mark_done'));
+    if (c.current) out.push(L(c.unpaidKeep ? 'cq.auto_keep' : c.closesDispute ? 'cq.dispute_keep' : 'cq.mark_done'));   // chọn lại kết quả đang có = giữ nguyên (8.2.2)
     out.push(c.mail ? L('cq.mail.' + c.mail) : (o && o.facts ? L(o.facts.mail === 'comp' ? 'cq.mail.comp' : o.facts.mail === 'dates' ? 'cq.mail.comp_back' : 'cq.mail.none') : o && o.comp && !o.wasComp ? L('cq.mail.comp') : L('cq.mail.none')));
     return out;
   }
@@ -641,7 +662,8 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     T.authed('apiAdminActionInfo', kind, id).then(function (r) {
       if (!r.ok) { T.toast(T.m(r) || r.message); if (after) after(); return; }
       var info = r.data;
-      var btns = info.choices.map(function (c, i) { return { label: choiceLabel(info, c), kind: c.key === 'REJECT' || c.key === 'MARK_DONE' ? 'soft' : (i ? 'line' : 'primary'), value: c.key }; });
+      // Máy chủ gửi gì hiện nấy. Kết quả buổi không có nút vàng gợi ý; kết quả đang có (current) là nút giữ nguyên, kiểu nhạt.
+      var btns = info.choices.map(function (c, i) { return { label: choiceLabel(info, c), kind: c.current || c.key === 'REJECT' ? 'soft' : (i || kind === 'booking' ? 'line' : 'primary'), value: c.key }; });
       btns.push({ label: L('close'), value: null, kind: 'soft' });
       T.sheet('<h2>' + T.esc(L(kind === 'cancel' ? 'act_cancel_title' : 'act_title')) + '</h2>' + actionHead(info) + extLink(info.sheetLink, L('open_row'), 'btn-line btn-block'), btns).then(function (key) {
         var c = info.choices.filter(function (x) { return x.key === key; })[0];
@@ -651,10 +673,10 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   }
   /** Hộp xác nhận: nói rõ hậu quả; đổi tutor, chỉ định tutor thay thì chọn từ danh sách tutor đang trống. */
   function confirmAction(root, info, c, after) {
-    var pick = c.key === 'ASSIGN' || (c.key === 'REASSIGN' && info.tutors.length), tutor = c.key === 'ASSIGN' ? info.tutors[0].id : '';
+    var pick = c.key === 'ASSIGN' || (c.key === 'REASSIGN' && info.tutors.length), tutor = c.key === 'ASSIGN' ? info.tutors[0].key || info.tutors[0].id : '';
     var select = pick ? '<label class="field" for="act-tutor">' + T.esc(L('act_tutor')) + '<select id="act-tutor">' +
       (c.key === 'REASSIGN' ? '<option value="">' + T.esc(L('auto_any')) + '</option>' : '') +
-      info.tutors.map(function (t) { return '<option value="' + T.esc(t.id) + '">' + T.esc(L('tutor_load', { name: t.name, n: t.load }) + ' · ' + t.id) + '</option>'; }).join('') + '</select></label>' : '';
+      info.tutors.map(function (t) { return '<option value="' + T.esc(t.key || t.id) + '">' + T.esc(L('tutor_load', { name: t.name, n: t.load }) + ' · ' + t.id) + '</option>'; }).join('') + '</select></label>' : '';
     var note = '', noteBox = '<label class="field" for="act-note">' + T.esc(L('act_note')) + '<input id="act-note" type="text" maxlength="500" autocomplete="off"></label>';
     var dlg = T.sheet('<h2>' + T.esc(L('confirm_q', { x: choiceLabel(info, c) })) + '</h2>' + actionHead(info) + select +
       '<div class="evidence">' + T.icon('info') + '<div><b>' + T.esc(L('cq.title')) + '</b><ul class="consequences">' + consequences(info, c).map(function (x) { return '<li>' + T.esc(x) + '</li>'; }).join('') + '</ul></div></div>' + noteBox,
@@ -671,7 +693,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     T.$$('[data-act]', root).forEach(function (b) { b.disabled = true; });
     T.toast(L('act_busy', { id: info.id }));
     var done = function () { st.acting = false; T.$$('[data-act]', root).forEach(function (b) { b.disabled = false; }); };
-    T.authed('apiAdminAct', info.kind, info.id, c.key, tutor, info.state, note).then(function (r) {
+    T.authed('apiAdminAct', info.kind, info.key || info.id, c.key, tutor, info.state, note).then(function (r) {
       done();
       // Thông báo đã tải có thể cũ (lời nhắc của buổi vừa có kết quả): tải lại, kể cả khi đang đứng ở tab Thông báo.
       st.feed = null;
@@ -838,7 +860,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var d = st.feed && st.feed.data;
     if (d && d.unreadDays && d.unreadDays[day] > 0) d.unreadDays[day]--;
     if (st.feed && st.feed.q.unread && d) { var before = d.items.length; d.items = d.items.filter(function (x) { return x.id !== n.id; }); if (d.items.length < before) d.total = Math.max(0, d.total - 1); }
-    return T.authed('apiAdminMarkRead', [n.id]).catch(function () { });
+    return T.authed('apiAdminMarkRead', [n.key || n.id]).catch(function () { });
   }
   /** Bấm một thông báo: mở chi tiết (đánh dấu đã đọc như email). afterRead(n): gọi khi đóng chi tiết của thông báo vừa đọc. */
   function bindNotifs(box, root, items, afterRead) {
@@ -867,9 +889,9 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
             paintCounts(root);
             if (!v && afterRead) (markP || Promise.resolve()).then(function () { afterRead(n); });   // đóng: chờ ghi "đã đọc" xong
           }
-          if (v && v.indexOf('b:') === 0) openBooking(root, v.substring(2));
+          if (v && v.indexOf('b:') === 0) openBooking(root, rowKey(n, v.substring(2)));
           else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
-          else if (v && v.indexOf('c:') === 0) openAction(root, 'cancel', v.substring(2), function () { refreshHome(root); });
+          else if (v && v.indexOf('c:') === 0) openAction(root, 'cancel', rowKey(n, v.substring(2)), function () { refreshHome(root); });
         });
       };
     });
@@ -898,7 +920,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function payLine(l) {
     var reason = T.lang === 'en' ? l.reasonEn : l.reasonVi, fault = T.lang === 'en' ? l.faultEn : l.faultVi;
     var code = l.disputed ? 'DISPUTED' : l.autoDone ? 'AUTO_DONE' : l.status;
-    return '<li class="pline"><div class="spread wrap"><span class="row">' + T.code(l.bookingId, l.bookingLink) + '<button type="button" class="btn btn-text btn-sm" data-booking="' + T.esc(l.bookingId) + '">' + T.esc(L('details_short')) + '</button></span>' +
+    return '<li class="pline"><div class="spread wrap"><span class="row">' + T.code(l.bookingId, l.bookingLink) + '<button type="button" class="btn btn-text btn-sm" data-booking="' + T.esc(l.bookingId) + '"' + keyAttr(l.key) + '>' + T.esc(L('details_short')) + '</button></span>' +
       T.pill(l.paid ? 'ok' : 'bad', l.paid ? L('rp_paid', { a: T.money(l.amount) }) : L('rp_unpaid'), l.paid ? 'okc' : 'xc') + '</div>' +
       '<p>' + T.esc(T.day(l.date) + ' ' + l.slot + ' · ' + l.studentName + ' · ' + (has('ad.st.' + code) ? L('st.' + code) : code) + (l.former ? ' · ' + L('rp_former') : '') + (fault ? ' · ' + fault : '')) + '</p>' +
       '<p class="why">' + T.esc(reason) + '</p>' +
@@ -988,9 +1010,8 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function lessonList(items, withCancel) { return '<div class="card flush list">' + items.map(function (b) { return bookingRow(b, withCancel); }).join('') + '</div>'; }
   function drawLessons(body, root, v) {
     var data = v.data, kind = v.kind2, isDay = /^\d{4}-/.test(kind);
-    var title = isDay ? L('lessons_day', { d: T.day(kind), n: data.total }) : L(kind === 'waiting' ? 'lessons_waiting' : 'lessons_today', { n: data.total });
+    var title = isDay ? L('lessons_day', { d: T.day(kind), n: data.total }) : L('lessons_today', { n: data.total });
     body.innerHTML = '<div class="stack">' + backBtn() + '<div class="sec-head"><h2>' + T.esc(title) + '</h2>' + extLink(data.sheetLink, L('open_bookings_tab')) + '</div>' +
-      (kind === 'waiting' ? '<p class="note">' + T.esc(L('waiting_note', { hours: data.hours !== undefined && data.hours !== null && data.hours !== '' ? data.hours : '24', expire: data.expireHours || '72' })) + '</p>' : '') +
       (data.items.length ? lessonList(data.items, true) : T.empty(L('none'), 'cal')) +
       (data.total > data.items.length ? '<small class="muted">' + T.esc(L('shown_of', { n: data.items.length, total: data.total })) + '</small>' : '') + '</div>';
     T.$('#back', body).onclick = function () { st.view = null; frame(root); };
@@ -1004,26 +1025,27 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   // ── Tutor và học viên: ô vuông, nhóm theo dải chữ cái (D17) ──
   /**
    * Hàm thuần (chép từ mẫu đã duyệt). letters: chữ xếp nhóm của từng người, đã theo thứ tự. cols: số cột đang hiện.
-   * Trả [{ from, to, start, count }]: các dải chữ liền nhau, không cắt đôi một chữ. Số dải = tròn(người / 20), 1 đến 6, không quá số
-   * chữ có người. Chọn cách cắt có tổng phạt nhỏ nhất: (lệch cỡ trung bình)² + (ô trống hàng cuối)², cộng 4 × cỡ trung bình nếu hàng
-   * cuối trống quá nửa.
+   * Trả [{ from, to, start, count }]: các dải chữ liền nhau, không cắt đôi một chữ. Cỡ dải mong muốn lớn dần theo
+   * số người đang hiện (8.2.3): 8 người khi ít, 2 × căn(số người) khi đông, tối đa 12 dải. Chọn số dải và cách cắt có tổng phạt nhỏ
+   * nhất: (lệch cỡ mong muốn)² + (ô trống hàng cuối)², cộng 4 × cỡ mong muốn nếu hàng cuối trống quá nửa.
    */
   function letterRanges(letters, cols) {
     var runs = [], total = letters.length;
     if (!total) return [];
     letters.forEach(function (c) { var last = runs[runs.length - 1]; if (last && last.c === c) last.n++; else runs.push({ c: c, n: 1 }); });
-    var m = runs.length, k = Math.max(1, Math.min(6, Math.round(total / 20), m)), ideal = total / k, sum = [0];
+    var m = runs.length, most = Math.min(12, m), ideal = Math.max(8, 2 * Math.sqrt(total), total / 12), k = 1, sum = [0];
     runs.forEach(function (r) { sum.push(sum[sum.length - 1] + r.n); });
     var cost = function (n) { var gap = (cols - n % cols) % cols; return (n - ideal) * (n - ideal) + gap * gap + (gap * 2 > cols ? 4 * ideal : 0); };
     var f = [[0]], cut = [], j, i, p, x, out = [];
     for (i = 1; i <= m; i++) f[0][i] = Infinity;
-    for (j = 1; j <= k; j++) {
+    for (j = 1; j <= most; j++) {
       f[j] = []; cut[j] = [];
       for (i = 0; i <= m; i++) {
         f[j][i] = Infinity;
         for (p = j - 1; p < i; p++) { x = f[j - 1][p] + cost(sum[i] - sum[p]); if (x < f[j][i]) { f[j][i] = x; cut[j][i] = p; } }
       }
     }
+    for (j = 2; j <= most; j++) if (f[j][m] < f[k][m]) k = j;
     for (j = k, i = m; j > 0; i = p, j--) { p = cut[j][i]; out.unshift({ from: runs[p].c, to: runs[i - 1].c, start: sum[p], count: sum[i] - sum[p] }); }
     return out;
   }
@@ -1037,7 +1059,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function sortPeople(list, byGiven) {
     var cmp = function (a, b) { return String(a).localeCompare(String(b), 'vi'); };
     return list.map(function (p) {
-      var name = String(p.name || '').trim(), key = byGiven ? name.split(/\s+/).pop() : name;
+      var name = String(p.name || '').trim(), key = byGiven ? p.given || name.split(/\s+/).pop() : name;
       return { p: p, key: key, letter: sortLetter(key) };
     }).sort(function (a, b) { return (a.letter === b.letter ? 0 : a.letter === '#' ? -1 : b.letter === '#' ? 1 : cmp(a.letter, b.letter)) || cmp(a.key, b.key) || cmp(a.p.name, b.p.name); });
   }
@@ -1046,46 +1068,73 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var w = box ? box.clientWidth : 0;
     return w ? Math.max(3, Math.min(7, Math.floor((w + 8) / 148))) : (T.wide() ? 7 : 3);
   }
-  function isActive(p) { return p.status === 'ACTIVE'; }
-  function flagged(p) { return st.tab === 'tutors' ? p.toConfirm > 0 : !!p.low; }
+  /** E10: học viên Active = máy chủ gửi active (tài khoản mở và còn buổi đặt được); tutor Active = tài khoản mở. Một chỗ duy nhất. */
+  function isActive(p) { return st.tab === 'tutors' ? p.status === 'ACTIVE' : p.active === true; }
+  /** Nhóm theo việc của một học viên (8.2.4), mỗi người đúng một nhóm: low sắp hết gói, new chưa bắt đầu, idle còn gói mà chưa đặt buổi, ok đang học, end hết gói. */
+  function jobOf(p) {
+    if (st.tab === 'tutors') return p.status === 'ACTIVE' ? (p.openNextWeek ? 'ok' : 'noslot') : 'end';
+    if (p.status !== 'ACTIVE' || (!p.active && !p.upcoming && !p.low)) return 'end';
+    return p.low ? 'low' : p.pkg && p.pkg.status !== 'ACTIVE' && !p.upcoming ? 'new' : p.upcoming ? 'ok' : 'idle';
+  }
+  var JOBS = { tutors: ['noslot'], students: ['low', 'idle', 'new', 'ok', 'end'] };
+  /** Cách hiện lưới người: tiles hay list. Chưa chọn thì điện thoại là danh sách, máy tính là ô; nhớ theo thiết bị. */
+  var VIEW_KEY = 'thaiput_people_view';
+  function peopleView() { var v = ''; try { v = T.store.shared.get(VIEW_KEY); } catch (e) { } return v === 'tiles' || v === 'list' ? v : T.wide() ? 'tiles' : 'list'; }
+  function peopleCols(box) { return peopleView() === 'list' ? 1 : gridCols(box); }
+  /** Phần còn lại của gói: [số buổi, số ngày]. */
+  function leftParts(p) {
+    var k = p.pkg, parts = [];
+    if (k && typeof k.left === 'number') parts.push(k.left === 0 ? L('tile_used_up') : L(k.status === 'ACTIVE' || k.status === 'EXPIRED' ? 'tile_left' : 'tile_sessions', { n: k.left }));
+    if (typeof p.daysLeft === 'number') parts.push(L('days_n', { n: p.daysLeft }));
+    return k ? parts : [L('no_pkg')];
+  }
+  /** Dạng danh sách: tên, mã, nhóm bên trái; hai số quan trọng nhất bên phải. */
+  function personRow(p) {
+    var job = jobOf(p), tutor = st.tab === 'tutors', off = !isActive(p);
+    var end = tutor ? (off ? ['Inactive'] : [p.upcoming ? L('tile_up', { n: p.upcoming }) : L('tile_none'), L('row_open', { n: p.openNextWeek })]) : leftParts(p);
+    if (!end.length) end = [pkgStatus(p.pkg.status)];   // gói không còn số buổi, số ngày nào để ghi
+    return '<button type="button" class="prow' + (off ? ' off' : '') + '" data-person="' + T.esc(p.id) + '"><i class="gdot ' + (job === 'noslot' ? 'idle' : job) + '" aria-hidden="true"></i><span class="grow"><b>' + T.esc(p.name) + '</b><small>' + T.esc(p.id) +
+      (tutor ? '' : ' · ' + T.esc(p.status !== 'ACTIVE' ? 'Inactive' : L('job.' + job))) + '</small></span><span class="prow-n">' + end.map(function (x, i) { return i ? '<small>' + T.esc(x) + '</small>' : '<b>' + T.esc(x) + '</b>'; }).join('') + '</span></button>';
+  }
   function tile(p) {
-    var off = !isActive(p), sub = '', tag = '';
+    var off = !isActive(p), locked = p.status !== 'ACTIVE', sub = '', tag = '';
     var line = function (icon, text) { return '<small>' + (icon ? T.icon(icon) : '') + T.esc(text) + '</small>'; };
     if (st.tab === 'tutors') sub = off ? line('lock', 'Inactive') : p.upcoming ? line('cal', L('tile_up', { n: p.upcoming })) : line('', L('tile_none'));
     else {
-      var k = p.pkg, days = p.daysLeft;
-      // Gói có số buổi: ghi số còn lại; gói có ngày hết hạn (đang dùng): ghi số ngày còn lại.
-      var parts = [];
-      if (k && typeof k.left === 'number') parts.push(k.left === 0 ? L('tile_used_up') : L(k.status === 'ACTIVE' || k.status === 'EXPIRED' ? 'tile_left' : 'tile_sessions', { n: k.left }));
-      if (typeof days === 'number') parts.push(L('days_n', { n: days }));
+      var k = p.pkg;
       // Mỗi phần một span: điện thoại xếp hai dòng (CSS), không ngắt giữa số và chữ.
-      var left = (k ? parts : [L('no_pkg')]).map(function (x) { return '<span>' + T.esc(x) + '</span>'; }).join('<i> · </i>');
-      tag = off ? T.pill('muted', 'Inactive', 'lock') : !k ? '' : p.low ? T.pill('warn', L('f_low'), 'hourglass') : k.status !== 'ACTIVE' ? T.pill(k.status === 'EXPIRED' ? 'muted' : 'info', pkgStatus(k.status), k.status === 'EXPIRED' ? 'xc' : 'clock') : '<small>' + T.esc(pkgName(k)) + '</small>';
+      var left = leftParts(p).map(function (x) { return '<span>' + T.esc(x) + '</span>'; }).join('<i> · </i>');
+      tag = locked ? T.pill('muted', 'Inactive', 'lock') : !k ? '' : p.low ? T.pill('warn', L('f_low'), 'hourglass') : k.status !== 'ACTIVE' ? T.pill(k.status === 'EXPIRED' ? 'muted' : 'info', pkgStatus(k.status), k.status === 'EXPIRED' ? 'xc' : 'clock') : '<small>' + T.esc(pkgName(k)) + '</small>';
       sub = (left ? '<small class="left">' + left + '</small>' : '') + tag;
     }
-    return '<button type="button" class="ptile' + (off ? ' off' : '') + '" data-person="' + T.esc(p.id) + '">' + (st.tab === 'tutors' && p.toConfirm ? '<span class="badge">' + p.toConfirm + '</span>' : '') +
-      T.avatar(p) + '<b>' + T.esc(p.name) + '</b>' + sub + '</button>';
+    return '<button type="button" class="ptile' + (off ? ' off' : '') + '" data-person="' + T.esc(p.id) + '">' +
+      T.avatar(p) + '<b>' + T.esc(p.name) + '</b><small class="pid">' + T.esc(p.id) + '</small>' + sub + '</button>';
   }
   function paintPeople(root) {
     var box = T.$('#people', root);
     if (!box || !st.people) return;
     var all = st.people[st.tab], f = st.pf[st.tab], q = adminFold(st.search), on = all.filter(isActive).length;
     var list = all.filter(function (p) {
-      return (f.state === 'all' || (f.state === 'on') === isActive(p)) && (!f.flag || flagged(p)) && (!q || adminFold(p.name + ' ' + p.email + ' ' + p.id).indexOf(q) !== -1);
+      return (f.state === 'all' || (f.state === 'on') === isActive(p)) && (!f.job || jobOf(p) === f.job) && (!q || adminFold(p.name + ' ' + p.email + ' ' + p.id).indexOf(q) !== -1);
     });
-    var sorted = sortPeople(list, st.tab === 'students'), cols = st.cols = gridCols(T.$('#tab-body', root));
+    var sorted = sortPeople(list, st.tab === 'students'), view = peopleView(), cols = st.cols = peopleCols(T.$('#tab-body', root));
     var ranges = letterRanges(sorted.map(function (x) { return x.letter; }), cols), name = function (r) { return r.from === r.to ? r.from : r.from + ' – ' + r.to; };
     var states = [['all', L('f_any'), all.length], ['on', 'Active', on], ['off', 'Inactive', all.length - on]];
     box.innerHTML = '<div class="pfilters"><div class="seg" role="group" aria-label="' + T.esc(L('aria_state')) + '">' + states.map(function (s) {
       return '<button type="button" data-state="' + s[0] + '" class="' + (f.state === s[0] ? 'on' : '') + '" aria-pressed="' + (f.state === s[0]) + '">' + T.esc(s[1]) + ' <em>' + s[2] + '</em></button>';
-    }).join('') + '</div><button type="button" class="chip' + (f.flag ? ' on' : '') + '" id="p-flag" aria-pressed="' + f.flag + '">' + T.icon('hourglass', 'ic-sm') + T.esc(L(st.tab === 'tutors' ? 'f_waiting' : 'f_low')) + ' <em>' + all.filter(flagged).length + '</em></button></div>' +
+    }).join('') + '</div><div class="seg viewsw" role="group" aria-label="' + T.esc(L('aria_view')) + '">' + [['list', 'log'], ['tiles', 'grid']].map(function (x) {
+      return '<button type="button" data-view="' + x[0] + '" class="' + (view === x[0] ? 'on' : '') + '" aria-pressed="' + (view === x[0]) + '" aria-label="' + T.esc(L('view.' + x[0])) + '" title="' + T.esc(L('view.' + x[0])) + '">' + T.icon(x[1]) + '</button>';
+    }).join('') + '</div></div><div class="jobs" role="group" aria-label="' + T.esc(L('aria_jobs')) + '">' + JOBS[st.tab].map(function (x) {
+      return '<button type="button" class="chip' + (f.job === x ? ' on' : '') + '" data-job="' + x + '" aria-pressed="' + (f.job === x) + '"><i class="gdot ' + (x === 'noslot' ? 'idle' : x) + '" aria-hidden="true"></i>' + T.esc(L('job.' + x)) + ' <em>' + all.filter(function (p) { return jobOf(p) === x; }).length + '</em></button>';
+    }).join('') + '</div>' +
       (ranges.length > 1 ? '<nav class="jump" aria-label="' + T.esc(L('jump_aria')) + '">' + ranges.map(function (r, i) { return '<button type="button" data-jump="' + i + '"' + (i ? '' : ' class="on"') + '>' + T.esc(name(r)) + ' <em>' + r.count + '</em></button>'; }).join('') + '</nav>' : '') +
       '<div class="pranges">' + (ranges.length ? ranges.map(function (r, i) {
-        return '<section><div class="range" id="r-' + i + '"><b>' + T.esc(name(r)) + '</b> ' + T.esc(L('range_n', { n: r.count })) + '</div><div class="pgrid" style="--cols:' + cols + '">' +
-          sorted.slice(r.start, r.start + r.count).map(function (x) { return tile(x.p); }).join('') + '</div></section>';
+        return '<section><div class="range" id="r-' + i + '"><b>' + T.esc(name(r)) + '</b> ' + T.esc(L('range_n', { n: r.count })) + '</div><div class="' + (view === 'list' ? 'plist' : 'pgrid" style="--cols:' + cols) + '">' +
+          sorted.slice(r.start, r.start + r.count).map(function (x) { return view === 'list' ? personRow(x.p) : tile(x.p); }).join('') + '</div></section>';
       }).join('') : T.empty(L('nobody'), 'users')) + '</div>';
     T.$$('[data-state]', box).forEach(function (b) { b.onclick = function () { f.state = b.getAttribute('data-state'); paintPeople(root); focusOn(root, '[data-state="' + f.state + '"]'); }; });
-    T.$('#p-flag', box).onclick = function () { f.flag = !f.flag; paintPeople(root); focusOn(root, '#p-flag'); };
+    T.$$('[data-job]', box).forEach(function (b) { b.onclick = function () { var j = b.getAttribute('data-job'); f.job = f.job === j ? '' : j; paintPeople(root); focusOn(root, '[data-job="' + j + '"]'); }; });
+    T.$$('[data-view]', box).forEach(function (b) { b.onclick = function () { var v = b.getAttribute('data-view'); try { T.store.shared.set(VIEW_KEY, v); } catch (e) { } paintPeople(root); focusOn(root, '[data-view="' + v + '"]'); }; });
     T.$$('[data-jump]', box).forEach(function (b) { b.onclick = function () {
       T.$$('[data-jump]', box).forEach(function (x) { x.classList.toggle('on', x === b); });
       var to = T.$('#r-' + b.getAttribute('data-jump'), box); if (to.scrollIntoView) to.scrollIntoView({ block: 'start' });
@@ -1114,11 +1163,11 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   /** Một buổi trong danh sách: ô ngày, hai người, mã BK (liên kết tới dòng), trạng thái, việc làm được. */
   function bookingRow(b, withCancel) {
     var what = T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name;
-    return '<div class="item lesson' + (b.urgent ? ' is-overdue' : '') + '">' + T.dateBlock(b.date, b.slot, b.urgent ? 'urgent' : b.past ? 'past' : '') +
+    return '<div class="item lesson">' + T.dateBlock(b.date, b.slot, b.past ? 'past' : '') +
       '<div class="grow"><b>' + T.esc(b.student.name) + ' · ' + T.esc(b.tutor.name) + '</b><div class="row lmeta">' + T.code(b.id, b.bookingLink) + statusPill(b) + '</div></div><div class="acts">' +
-      '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(b.id) + '">' + T.esc(L('details_short')) + '</button>' +
-      (b.needs ? '<button class="btn btn-line btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '">' + T.esc(L('act_btn')) + '</button>' : '') +
-      (withCancel && b.canCancel ? '<button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(b.id) + '" data-what="' + T.esc(what) + '">' + T.esc(L('cancel_btn')) + '</button>' : '') + '</div></div>';
+      '<button class="btn btn-text btn-sm" type="button" data-booking="' + T.esc(b.id) + '"' + keyAttr(b.key) + '>' + T.esc(L('details_short')) + '</button>' +
+      (b.needs ? '<button class="btn btn-line btn-sm" type="button" data-act="booking:' + T.esc(b.id) + '"' + keyAttr(b.key) + '>' + T.esc(L('act_btn')) + '</button>' : '') +
+      (withCancel && b.canCancel ? '<button class="btn btn-danger btn-sm" type="button" data-cancel="' + T.esc(b.id) + '"' + keyAttr(b.key) + ' data-what="' + T.esc(what) + '">' + T.esc(L('cancel_btn')) + '</button>' : '') + '</div></div>';
   }
 
   function openPerson(root, id) {
@@ -1171,7 +1220,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var kick = T.$('#kick', body);
     if (kick) kick.onclick = function () {
       T.sheet('<h2>' + T.esc(L('kick_q', { name: p.name })) + '</h2><p class="muted">' + T.esc(L('kick_q_note')) + '</p>', [{ label: L('kick_yes'), kind: 'danger', value: true }, { label: L('cancel'), value: false, kind: 'soft' }]).then(function (yes) {
-        if (yes) T.authed('apiAdminLogoutUser', p.id).then(function (r) { T.toast(r.ok ? L('kicked_n', { n: r.data.count }) : r.message); if (current(v)) openPerson(root, p.id); }).catch(function () { });
+        if (yes) T.authed('apiAdminLogoutUser', p.key || p.id).then(function (r) { T.toast(r.ok ? L('kicked_n', { n: r.data.count }) : r.message); if (current(v)) openPerson(root, p.id); }).catch(function () { });
       });
     };
     var again = function () { refreshHome(root); if (current(v)) openPerson(root, p.id); };
@@ -1198,7 +1247,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   function slotLabel(key) { var p = key.split('|'); return T.day(p[0]) + ' ' + p[1]; }
   function drawSlots(body, p, v) {
     var box = T.$('#tslots', body); if (!box) return;
-    var s = v.slots || (v.slots = { res: null, loading: false, week: 0, dirty: {}, fail: [], map: {}, all: false });
+    var s = v.slots || (v.slots = { res: null, loading: false, week: null, dirty: {}, fail: [], map: {} });
     var head = '<div class="sec-head"><h3>' + T.esc(L('slots_title')) + '</h3></div>';
     if (!s.res) {
       box.innerHTML = head + T.skeleton(2);
@@ -1213,45 +1262,33 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     if (!s.res.ok) { box.innerHTML = head + alertBad(T.m(s.res) || s.res.message); return; }
     var d = s.res.data, m = String(d.now).match(/(\d{2})\/(\d{2})\/(\d{4}) (\d{2}:\d{2})/) || [], today = m[3] + '-' + m[2] + '-' + m[1], hm = m[4] || '';
     s.map = {}; d.items.forEach(function (it) { s.map[it.date + '|' + it.slot] = it; });
-    var weeks = []; for (var mon = d.from; mon <= d.last && weeks.length * 7 < d.days; mon = addKey(mon, 7)) weeks.push(mon);
-    if (s.week >= weeks.length) s.week = 0;
+    var weeks = []; for (var mon = d.from; weeks.length * 7 < d.days; mon = addKey(mon, 7)) weeks.push(mon);
+    if (s.week === null) s.week = Math.max(0, weeks.indexOf(d.week));   // mở ở tuần này
+    var wkName = ['wk_prev', 'wk_this', 'wk_next', 'wk_next2'], wk0 = weeks.indexOf(d.week) - 1;
     var days = []; for (var i = 0; i < 7; i++) days.push(addKey(weeks[s.week], i));
-    var legend = ['', ' on', ' booked', ' pending', ' blocked'];
-    // Máy tính: giờ tutor thường dùng = từ giờ sớm nhất tới giờ muộn nhất có mở, đặt, chờ hoặc khoá trong mọi tuần đã tải (kể cả ô vừa chọn).
-    var used = Object.keys(s.map).concat(Object.keys(s.dirty)).map(function (k) { return k.split('|')[1]; }).sort();
-    var short = T.wide() && !s.all, lo = used[0], hi = used[used.length - 1];
-    var cut = function (sl) { return short && used.length && (sl < lo || sl > hi); };
-    box.innerHTML = head + '<p class="note">' + T.esc(L('slots_note')) + '</p>' + (d.active ? '' : alertBad(L('slots_inactive'))) +
-      '<div class="row">' + weeks.map(function (w, i) { return '<button type="button" class="chip' + (i === s.week ? ' on' : '') + '" data-tsweek="' + i + '">' + T.esc(L('range', { from: T.ddmm(w), to: T.ddmm(addKey(w, 6)) })) + '</button>'; }).join('') + '</div>' +
-      '<div class="legend">' + L('slots_legend').split('|').map(function (x, i) { return '<span class="chip' + (legend[i] || '') + '" aria-hidden="true">' + T.esc(x.trim()) + '</span>'; }).join('') + '</div>' +
+    var weekChips = weeks.map(function (w, i) { return '<button type="button" class="chip' + (i === s.week ? ' on' : '') + '" data-tsweek="' + i + '"><b>' + T.esc(L(wkName[i - wk0])) + '</b>' + T.esc(L('range', { from: T.ddmm(w), to: T.ddmm(addKey(w, 6)) })) + '</button>'; }).join('');
+    box.innerHTML = '<div class="sec-head tsweeks"><h3>' + T.esc(L('slots_title')) + '</h3><div class="row wrap">' + weekChips + '</div></div>' + '<small class="muted">' + T.esc(L('slots_note')) + '</small>' + (d.active ? '' : alertBad(L('slots_inactive'))) +
+      T.slotLegend(slotWords()) +
       (s.fail.length ? '<div class="alert bad" id="ts-errors"><b>' + T.esc(L('slots_failed', { n: s.fail.length })) + '</b><ul style="margin:6px 0 0;padding-left:18px">' + s.fail.map(function (x) { return '<li>' + T.esc(slotLabel(x.date + '|' + x.slot)) + ': ' + T.esc(T.m(x) || x.reason) + (T.safeUrl(x.link) ? ' <a href="' + T.esc(T.safeUrl(x.link)) + '" target="_blank" rel="noopener">' + T.esc(L('slots_row')) + ' ↗</a>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
-      (T.wide() ? '<button type="button" class="btn btn-line btn-sm ts-all" id="ts-all" aria-pressed="' + !!s.all + '">' + T.esc(s.all ? L('slots_less') : L('slots_more')) + '</button>' : '') +
-      '<div class="week-grid">' + days.map(function (k, i) {
-        var past = k < today, far = k > d.last;
-        return '<details class="day"' + (s.all && T.wide() || !past && (T.wide() || !far && (k === today || i === 0)) ? ' open' : '') + '><summary><b>' + T.esc(T.dow(k, true)) + ' ' + T.ddmm(k) + '</b><span class="muted" style="font-size:.82rem" data-tscount="' + k + '"></span></summary><div class="slots">' +
-          d.slots.map(function (sl) {
-            var dis = past || far || (k === today && sl <= hm) || !d.active;
-            return '<button type="button" class="chip" data-tskey="' + k + '|' + sl + '"' + (dis ? ' disabled' : '') + (cut(sl) ? ' hidden' : '') + '>' + sl + '</button>';
-          }).join('') + '</div></details>';
-      }).join('') + '</div>' +
+      T.slotGrid({ attr: 'data-tskey', days: days, slots: d.slots, today: today,
+        open: function (k, i) { return k >= today && k <= d.last && (k === today || i === 0); },
+        disabled: function (k, sl) { return k < today || k > d.last || (k === today && sl <= hm) || !d.active; } }) +
       '<div class="actionbar" id="actionbar" hidden><div class="inner"><span id="ts-n"></span><button class="btn btn-primary btn-sm" type="button" id="ts-go">' + T.esc(L('slots_save')) + '</button></div></div>';
-    var all = T.$('#ts-all', box); if (all) all.onclick = function () { s.all = !s.all; drawSlots(body, p, v); focusOn(T.root(), '#ts-all'); };
     paintSlots(box, s);
     T.$$('[data-tsweek]', box).forEach(function (b) { b.onclick = function () { s.week = Number(b.getAttribute('data-tsweek')); drawSlots(body, p, v); }; });
     T.$$('[data-tskey]', box).forEach(function (c) { c.onclick = function () { tapSlot(box, s, c.getAttribute('data-tskey')); }; });
+    T.slotRange(box, { attr: 'data-tskey', days: days, slots: d.slots, dirty: function () { return s.dirty; },
+      orig: function (k) { var it = s.map[k]; return !it ? false : it.booked || it.status !== 'OPEN' ? null : true; },
+      done: function () { paintSlots(box, s); } });
     T.$('#ts-go', box).onclick = function () { saveSlots(body, p, v); };
   }
+  /** Tên trạng thái ô giờ theo thứ tự của ad.slots_legend: trống, đang mở, có học viên, chờ duyệt huỷ, khoá. */
+  function slotWords() { var w = L('slots_legend').split('|').map(function (x) { return x.trim(); }); return { off: w[0], on: w[1], booked: w[2], pending: w[3], blocked: w[4] }; }
   function paintSlots(box, s) {
-    var counts = {}, bad = {};
+    var bad = {};
     s.fail.forEach(function (x) { bad[x.date + '|' + x.slot] = true; });
-    T.$$('[data-tskey]', box).forEach(function (c) {
-      var key = c.getAttribute('data-tskey'), st0 = slotState(s, key);
-      c.className = 'chip' + (st0 === 'off' ? '' : ' ' + st0) + (key in s.dirty ? ' dirty' : '') + (bad[key] ? ' failed' : '');
-      c.setAttribute('aria-pressed', st0 === 'off' || st0 === 'blocked' ? 'false' : 'true');
-      var day = key.split('|')[0];
-      if (st0 !== 'off' && st0 !== 'blocked') counts[day] = (counts[day] || 0) + 1;
-    });
-    T.$$('[data-tscount]', box).forEach(function (el) { var n = counts[el.getAttribute('data-tscount')] || 0; el.textContent = n ? L('slots_count', { n: n }) : ''; });
+    T.slotPaint(box, 'data-tskey', function (key) { return { s: slotState(s, key), dirty: key in s.dirty, failed: bad[key] }; }, slotWords(),
+      function (n) { return n ? L('slots_count', { n: n }) : ''; });
     var n = Object.keys(s.dirty).length;
     T.$('#actionbar', box).hidden = !n;
     T.$('#ts-n', box).textContent = L('slots_changes', { n: n });
@@ -1280,7 +1317,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       if (!yes || !current(v)) return;
       var btn = T.$('#ts-go'); if (btn) btn.disabled = true;
       var changes = keys.map(function (k) { var x = k.split('|'); return { date: x[0], slot: x[1], open: s.dirty[k] }; });
-      T.authed('apiAdminSetTutorSlots', p.id, changes).then(function (r) {
+      T.authed('apiAdminSetTutorSlots', p.key || p.id, changes).then(function (r) {
         if (btn) btn.disabled = false;
         if (!r.ok) {
           T.toast(T.m(r) || r.message);
@@ -1295,12 +1332,16 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     });
   }
 
+  /** Mã kèm dấu dòng trang đang hiện: máy chủ chỉ làm trên đúng dòng đó (IdGuard.gs, seenRow_). */
+  function keyAttr(key) { return key ? ' data-key="' + T.esc(key) + '"' : ''; }
+  function rowKey(view, id) { return (view.keys || {})[id] || id; }
   function bindBookingButtons(scope, root, reload) {
-    T.$$('[data-booking]', scope).forEach(function (b) { b.onclick = function () { openBooking(root, b.getAttribute('data-booking'), reload); }; });
-    T.$$('[data-cancel]', scope).forEach(function (b) { b.onclick = function () { cancelFlow(b.getAttribute('data-cancel'), reload, b.getAttribute('data-what'), b); }; });
+    T.$$('[data-booking]', scope).forEach(function (b) { b.onclick = function () { openBooking(root, b.getAttribute('data-key') || b.getAttribute('data-booking'), reload); }; });
+    T.$$('[data-cancel]', scope).forEach(function (b) { b.onclick = function () { cancelFlow(b.getAttribute('data-key') || b.getAttribute('data-cancel'), reload, b.getAttribute('data-what'), b); }; });
   }
 
-  function cancelFlow(id, after, what, btn) {
+  function cancelFlow(key, after, what, btn) {
+    var id = String(key).split('~')[0];
     // Hộp thoại bị gỡ khỏi trang ngay khi bấm nút, nên đọc lý do trong lúc người dùng gõ (không đọc sau khi đóng).
     var reason = L('cancel_reason_default');
     var dlg = T.sheet('<h2>' + T.esc(L('cancel_q', { id: id })) + '</h2>' + (what ? '<p><b>' + T.esc(what) + '</b></p>' : '') + '<p class="muted">' + T.esc(L('cancel_note')) + '</p>' +
@@ -1316,7 +1357,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
       // để nguyên chữ mặc định thì gửi rỗng (máy chủ ghi lý do mặc định ở cả hai thứ tiếng).
       var c0 = (T.boot.content || {})['ad.cancel_reason_default'] || [], rs = String(reason || '').trim();
       if (rs === L('cancel_reason_default') || rs === String(c0[0] || '') || rs === String(c0[1] || '')) rs = '';
-      T.authed('apiAdminCancel', id, rs).then(function (r) { T.toast(r.ok ? L('cancelled', { id: id }) : (r.message || L('cancel_fail'))); if (after) after(); /* after() tải lại dữ liệu, kể cả khi chưa chắc đã huỷ */ }).catch(function () { });
+      T.authed('apiAdminCancel', key, rs).then(function (r) { T.toast(r.ok ? L('cancelled', { id: id }) : (r.message || L('cancel_fail'))); if (after) after(); /* after() tải lại dữ liệu, kể cả khi chưa chắc đã huỷ */ }).catch(function () { });
     });
   }
 
@@ -1334,8 +1375,8 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         (link ? '<p><a class="btn btn-line btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_bookings_row')) + ' ↗</a></p>' : '') +
         (b.log.length ? '<h3>' + T.esc(L('tab_log')) + '</h3><div class="log">' + b.log.map(function (l) { return '<div><small>' + T.esc(l.time) + '</small> ' + T.esc(actorShort(l.actor)) + ' · ' + T.esc(actLabel(l.action)) + (l.detail ? ' · <small>' + T.esc(l.detail) + '</small>' : '') + '</div>'; }).join('') + '</div>' : ''),
         btns).then(function (v) {
-        if (v === 'act') openAction(root, 'booking', b.id, reload || function () { openBooking(root, b.id); });
-        else if (v === 'cancel') cancelFlow(b.id, reload || function () { openBooking(root, b.id); }, T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name);
+        if (v === 'act') openAction(root, 'booking', b.key, reload || function () { openBooking(root, b.key); });
+        else if (v === 'cancel') cancelFlow(b.key, reload || function () { openBooking(root, b.key); }, T.day(b.date) + ' ' + b.slot + ' · ' + b.student.name + ' · ' + b.tutor.name);
         else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
       });
     }).catch(function () { });
@@ -1359,10 +1400,10 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
     var p = v.p, r = v.data, days = r.data, sel = v.sel, pick = v.pick;
     body.innerHTML = '<div class="stack">' + backBtn(p.name) + '<h2 class="pt">' + T.esc(L('bookfor_title', { name: p.name })) + '</h2>' +
       (r.blocker ? '<div class="alert warn">' + T.esc(pairOf(r.blockerMsg, r.blocker)) + ' ' + T.esc(L('bookfor_blocked')) + '</div>' : '') +
-      '<p class="note">' + T.esc(L('bookfor_note')) + '</p>' +
+      '<p class="note">' + T.esc(L('bookfor_note')) + '</p>' + (days.length ? T.freeKey() : '') +
       (days.length ? days.map(function (d) {
         return '<details class="day" open><summary><b>' + T.esc(T.day(d.date)) + '</b>' + (d.alreadyBooked ? T.pill('ok', L('has_lesson')) : '<span class="muted small">' + T.esc(L('free_n', { n: d.slots.length })) + '</span>') + '</summary>' +
-          '<div class="slots">' + d.slots.map(function (s) { return '<button type="button" class="chip' + (sel[d.date] === s.slot ? ' on' : '') + '" data-date="' + T.esc(d.date) + '" data-slot="' + T.esc(s.slot) + '"' + (d.alreadyBooked ? ' disabled' : '') + '>' + T.esc(s.slot) + '</button>'; }).join('') + '</div></details>';
+          '<div class="slots counted">' + d.slots.map(function (s) { return '<button type="button" class="chip' + (sel[d.date] === s.slot ? ' on' : '') + '" data-date="' + T.esc(d.date) + '" data-slot="' + T.esc(s.slot) + '"' + T.freeAttr(s.slot, s.tutors.length) + (d.alreadyBooked ? ' disabled' : '') + '>' + T.esc(s.slot) + '</button>'; }).join('') + '</div></details>';
       }).join('') : T.empty(L('no_free_slots'), 'cal')) +
       '<div id="pick"></div></div>';
     T.$('#back', body).onclick = function () { openPerson(root, p.id); };
@@ -1375,7 +1416,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         var s = find(k, sel[k]), chosen = pick[k] || '';
         var autoName = (s.tutors.filter(function (t) { return t.id === s.auto; })[0] || {}).name || s.auto;
         return '<label class="field" for="t-' + T.esc(k) + '">' + T.esc(T.day(k)) + ' ' + T.esc(sel[k]) + '<select id="t-' + T.esc(k) + '" data-k="' + T.esc(k) + '"><option value="">' + T.esc(L('auto_pick', { name: autoName })) + '</option>' +
-          s.tutors.map(function (t) { return '<option value="' + T.esc(t.id) + '"' + (t.id === chosen ? ' selected' : '') + '>' + T.esc(L('tutor_load', { name: t.name, n: t.load })) + '</option>'; }).join('') + '</select></label>';
+          s.tutors.map(function (t) { var v = t.key || t.id; return '<option value="' + T.esc(v) + '"' + (v === chosen ? ' selected' : '') + '>' + T.esc(L('tutor_load', { name: t.name, n: t.load })) + '</option>'; }).join('') + '</select></label>';
       }).join('') + '<button class="btn btn-primary btn-block" type="button" id="do-book"' + (v.busy ? ' disabled' : '') + '>' + T.esc(v.busy ? L('booking_now') : label()) + '</button></div>';
       // Nhớ tutor đã chọn: chọn thêm giờ ngày khác (vẽ lại danh sách) không làm mất lựa chọn trước.
       T.$$('#pick select', body).forEach(function (sl) { sl.onchange = function () { pick[sl.getAttribute('data-k')] = sl.value; }; });
@@ -1383,7 +1424,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         if (v.busy) return;
         var reqs = keys.map(function (k) { return { date: k, slot: sel[k], tutorId: T.$('#t-' + k, body).value }; }), btn = T.$('#do-book', body);
         v.busy = true; btn.disabled = true; btn.textContent = L('booking_now');
-        T.authed('apiAdminBook', p.id, reqs).then(function (x) {
+        T.authed('apiAdminBook', p.key || p.id, reqs).then(function (x) {
           if (!x.ok) { v.busy = false; btn.disabled = false; btn.textContent = label(); T.toast(x.message); if (x.uncertain && current(v)) openPerson(root, p.id); return; }
           var ok = x.data.filter(function (y) { return y.ok; }).length;
           T.sheet('<h2>' + T.esc(ok ? L('booked_n', { n: ok }) : L('booked_none')) + '</h2>' + x.data.map(function (y) {
@@ -1502,7 +1543,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
         '<dt>' + T.esc(L('k_action')) + '</dt><dd class="mono">' + T.esc(l.action) + '</dd>' + (l.entity || l.entityId ? '<dt>' + T.esc(L('k_entity')) + '</dt><dd class="mono">' + T.esc((l.entity + ' ' + l.entityId).trim()) + '</dd>' : '') + '</dl>' +
         (l.bookingId ? '<p>' + T.code(l.bookingId, l.bookingLink) + '</p>' : '') + (d ? '<pre class="logdetail">' + T.esc(d) + '</pre>' : '<p class="muted">' + T.esc(L('no_detail')) + '</p>') +
         (link ? '<p><a class="btn btn-line btn-block" href="' + T.esc(link) + '" target="_blank" rel="noopener">' + T.esc(L('open_row')) + ' ↗</a></p>' : ''), btns).then(function (v) {
-        if (v && v.indexOf('b:') === 0) openBooking(root, v.substring(2));
+        if (v && v.indexOf('b:') === 0) openBooking(root, rowKey(l, v.substring(2)));
         else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
       });
     }).catch(function () { });

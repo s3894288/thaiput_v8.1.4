@@ -26,6 +26,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   NEW_REGISTRATION: ['WARNING', 'EMAIL', 'Có đăng ký hoặc gia hạn mới chờ duyệt'],
   TUTOR_CANCEL_REQUEST: ['WARNING', 'EMAIL', 'Tutor xin huỷ slot, cần duyệt trước giờ học'],
   STUDENT_CANCELLED: ['INFO', 'EMAIL', 'Học viên huỷ buổi'],
+  ID_DUPLICATE: ['CRITICAL', 'EMAIL', 'Hai dòng trùng mã (mã bị sửa tay): hệ thống đã tách, kiểm kết quả và lương'],
   RESULT_TECH_ISSUE: ['WARNING', 'EMAIL', 'Tutor báo buổi học gặp vấn đề kỹ thuật (không trừ buổi, xem có tính lương không)'],
   RESULT_STUDENT_ABSENT: ['INFO', 'DIGEST', 'Tutor báo học viên vắng (vẫn trừ buổi)'],
   TUTOR_NO_AVAILABILITY: ['WARNING', 'EMAIL', 'Quá hạn mở lịch (TUTOR_DEADLINE_AT) mà tutor chưa mở giờ nào cho tuần sau'],
@@ -49,13 +50,14 @@ var DEFAULT_NOTIFY_RULES_ = {
   BOOKING_OUT_OF_RANGE: ['WARNING', 'EMAIL', 'Ngày bắt đầu khoá sớm hơn làm buổi đã đặt nằm ngoài hạn gói: huỷ buổi hoặc cộng ngày ở comp_days_admin'],
   TRIAL_OVER_LIMIT: ['WARNING', 'EMAIL', 'Gói có số buổi (Trial, 10, 20 buổi) dùng quá số lượt sau khi đổi lỗi buổi kỹ thuật sang học viên: admin quyết định, hệ thống không tự huỷ'],
   // Chunk 5J (câu 29 đổi 01/11): báo đỏ trên trang quản trị, không email (đổi kênh ở tab NOTIFY_RULES nếu muốn).
-  RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Sau 24 giờ (RESULT_NOTICE_AFTER_HOURS) tutor chưa chọn kết quả buổi: nhắc tutor. Hết hạn chốt: buổi tính là đã học, tutor không lương'],
+  // 8.2.4: việc của tutor, có luật tự động: không hiện ở trang quản trị, không vào email tổng hợp (liveNotices_).
+  RESULT_OVERDUE: ['INFO', 'LOG', 'Sau 24 giờ (RESULT_NOTICE_AFTER_HOURS) tutor chưa chọn kết quả buổi: nhắc tutor. Hết hạn chốt: buổi tính là đã học, tutor không lương'],
   RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Bản cũ tới 8.1.14: buổi thành Không hoàn thành vì tutor không chọn kết quả. Từ 8.2.0 xem RESULT_AUTO_DONE'],
   // 8.2.0: kết quả buổi học. Mỗi buổi một dòng có student_id, tutor_id (mục Thông báo của học viên, tutor đọc từ đây).
   RESULT_AUTO_DONE: ['INFO', 'DIGEST', 'Hết hạn chọn kết quả: buổi tính là Hoàn thành, tutor không lương'],
   RESULT_TUTOR_ABSENT: ['INFO', 'DIGEST', 'Tutor ghi Vắng tutor / Lỗi kỹ thuật tutor'],
   STUDENT_REPORT: ['INFO', 'DIGEST', 'Học viên báo vắng, lỗi kỹ thuật phía tutor hoặc phía mình (không mở tranh chấp)'],
-  STUDENT_APPEAL: ['WARNING', 'EMAIL', 'Học viên kháng cáo buổi bị ghi vắng học viên: admin quyết định, lương tạm giữ'],
+  STUDENT_APPEAL: ['WARNING', 'EMAIL', 'Học viên kháng cáo kết quả tutor đã ghi: admin quyết định, lương tạm giữ'],
   DISPUTE_OPENED: ['WARNING', 'EMAIL', 'Học viên và tutor ghi khác nhau: admin quyết định, lương tạm giữ'],
   DISPUTE_CLOSED: ['INFO', 'LOG', 'Admin đã quyết định buổi đang xem xét'],
   // Chunk 5N: buổi kẹt Chờ đổi tutor (PENDING_REASSIGN) quá REASSIGN_STUCK_HOURS giờ: chưa có tutor dạy, admin phải đổi tutor hoặc huỷ.
@@ -80,7 +82,7 @@ var DEFAULT_NOTIFY_RULES_ = {
 };
 
 /** 8.2.0: [mức mặc định CŨ, đợt] của sự kiện không cần admin quyết. Menu 1 đổi dòng còn mức cũ, mỗi đợt một lần (MIG_NOTIFY_INFO giữ số đợt đã chạy). */
-var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: ['WARNING', 1], STUDENT_CANCELLED: ['WARNING', 2], TUTOR_CANCELLED: ['WARNING', 2] }, NOTIFY_INFO_STEP_ = 2;
+var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: ['WARNING', 1], STUDENT_CANCELLED: ['WARNING', 2], TUTOR_CANCELLED: ['WARNING', 2], RESULT_OVERDUE: ['CRITICAL', 3] }, NOTIFY_INFO_STEP_ = 3;
 
 var NOTIFY_RULES_CACHE_ = null;
 
@@ -95,15 +97,8 @@ function notifyRule_(event) {
   return { level: NOTIFY_LEVEL[level] ? level : d[0], channel: NOTIFY_CHANNEL[channel] ? channel : d[1] };
 }
 
-/** Mọi dòng NOTIFICATIONS còn hiệu lực: bỏ lời nhắc xác nhận của buổi đã có kết quả (8.2.0; nơi nào hiện, đếm thông báo đều đọc qua đây). */
-function liveNotices_() {
-  var byId = null;
-  return table_('NOTIFICATIONS').filter(function (n) {
-    if (n.event !== 'RESULT_OVERDUE') return true;
-    if (!byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { byId[b.booking_id] = b; }); }
-    return overdueLive_(byId[n.entity_id]);
-  });
-}
+/** Thông báo của admin (trang quản trị, email tổng hợp). 8.2.4: buổi chờ tutor chọn kết quả không phải việc của admin nên không có ở đây. */
+function liveNotices_() { return table_('NOTIFICATIONS').filter(function (n) { return n.event !== 'RESULT_OVERDUE'; }); }
 
 /** Link mở thẳng đúng tab và đúng dòng trong file Sheets (cho email admin và cột link của NOTIFICATIONS). */
 function rowLink_(tableName, row) {
@@ -173,7 +168,7 @@ function notify_(event, info, emailFn) {
  */
 function noticeText_(text, info, max) {
   var ids = info.entity === 'BOOKING' ? noticeIds_(info.entity_id) : [].concat(info.booking_id || []);
-  var full = String(text || ''), out = full, tail = '';
+  var full = noticeRefs_(String(text || ''), ids), out = full, tail = '';
   for (var i = 0; i < 20; i++) {   // thêm mã vào cuối làm câu ngắn lại, có thể mất thêm mã: lặp tới khi đứng yên
     out = full.substring(0, max - tail.length);
     if (out.length < full.length && /[A-Z0-9]/.test(full.charAt(out.length))) out = out.replace(/B(K\d*)?$/, '');   // không cắt giữa mã
@@ -184,9 +179,27 @@ function noticeText_(text, info, max) {
   return out + tail;
 }
 
+/**
+ * 8.2.2 (E9): trong câu thông báo, mã BK đứng cạnh giờ học; buổi lấy từ các dòng BOOKINGS của ids. Chạy lại trên câu đã có mã thì
+ * không đổi. Mã người KHÔNG thêm ở đây (F4): nơi dựng câu gọi personRef_ với đúng mã trong dữ liệu, không bao giờ dò theo tên.
+ * Lỗi tra cứu không làm mất thông báo.
+ */
+function noticeRefs_(text, ids) {
+  var out = text;
+  try {
+    var rx = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
+    if (ids.length) table_('BOOKINGS').filter(function (b) { return ids.indexOf(b.booking_id) !== -1 && b.date instanceof Date; }).forEach(function (b) {
+      if (out.indexOf(b.booking_id) !== -1) return;
+      var times = [fmtDayVi_(b.date), fmtDayEn_(b.date), dateKey_(b.date)].map(function (d) { return rx(d + ' ' + b.slot); });
+      out = out.replace(new RegExp('(' + times.join('|') + ')(?! · BK)'), '$1 · ' + b.booking_id);
+    });
+  } catch (e) { Logger.log('Thêm mã vào thông báo lỗi: ' + e.message); }
+  return out;
+}
+
 /** Email chung cho admin: mức, nội dung, nút mở đúng dòng trong Sheets (mẫu ADMIN_NOTICE). */
 function mailAdminNotice_(level, event, info) {
-  var tag = { CRITICAL: ['Khẩn', 'Urgent'], WARNING: ['Cần xử lý', 'Action needed'], INFO: ['Thông tin', 'Info'] }[level] || [level, level];
+  var tag = { CRITICAL: ['Khẩn', 'Urgent'], WARNING: ['Cần xử lý', 'Needs action'], INFO: ['Thông tin', 'Info'] }[level] || [level, level];
   return sendTpl_('ADMIN_NOTICE', adminEmails_().join(','), { tag: tag[0], tag_en: tag[1], message: noticeText_(info.message || event, info, 300),
     message_en: noticeText_(info.message_en || info.message || event, info, 300),
     event: event, time: fmtDateTime_(getNow_()), sheet_link: info.link || '' }, { kind: 'ADMIN_' + event });
@@ -200,18 +213,28 @@ function note_(event, actor, build) {
   try { notify_(event, Object.assign({ actor: actor }, build())); } catch (e) { Logger.log('note_ ' + event + ' lỗi: ' + e.message); }
 }
 /** Tên người làm cho câu thông báo: tên tài khoản theo email, không có thì chính chuỗi đó. */
-function actorName_(actor) { var u = userByEmail_(actor); return (u && u.name) || actor || 'SYSTEM'; }
+/** Tên người làm; học viên, tutor kèm mã (F4: mã gắn theo tài khoản, không dò theo chữ). */
+function actorName_(actor) {
+  var u = userByEmail_(actor);
+  if (u && u.name && (u.role === 'TUTOR' || u.role === 'STUDENT')) return personRef_(u.user_id, u.name);
+  return (u && u.name) || actor || 'SYSTEM';
+}
 /** Tên theo mã người dùng, không có thì mã. */
 function userName_(id) { var u = userById_(id); return (u && u.name) || id; }
+/** 8.2.2 (E9): "Tên (T001)" cho mọi thư, thông báo về buổi học. Không có tên thì chỉ mã. */
+function personRef_(id, name) {
+  var n = name || userName_(id);
+  return id && n && n !== id ? n + ' (' + id + ')' : String(n || id || '');
+}
 
 /** Thông báo gói học đổi trạng thái hoặc được chốt ngày bắt đầu. before: trạng thái trước; locked: vừa chốt ngày bắt đầu. */
 function notePackage_(sp, before, locked, actor) {
   if (sp.status === before && !locked) return;
   note_('PACKAGE_STATUS', actor, function () {
-    var name = userName_(sp.student_id), span = sp.start_date instanceof Date && sp.end_date instanceof Date ? ' (' + fmtDate_(sp.start_date) + ' – ' + fmtDate_(sp.end_date) + ')' : '';
+    var name = personRef_(sp.student_id), span = sp.start_date instanceof Date && sp.end_date instanceof Date ? ' (' + fmtDate_(sp.start_date) + ' – ' + fmtDate_(sp.end_date) + ')' : '';
     var vi = { ACTIVE: 'đang chạy', EXPIRED: 'hết hạn', QUEUED: 'chờ nối đuôi', INACTIVE: 'chưa bắt đầu' }, st = String(sp.status);
     return { student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: rowLink_('STUDENT_PACKAGES', sp._row),
       message: 'Gói ' + sp.sp_id + ' (' + sp.package_code + ') của ' + name + ': ' + (before !== st ? (vi[st] || st) : 'đã chốt ngày bắt đầu') + span,
-      message_en: 'Package ' + sp.sp_id + ' (' + sp.package_code + ') of ' + name + ': ' + (before !== st ? st.toLowerCase() : 'start date fixed') + span };
+      message_en: 'Package ' + sp.sp_id + ' (' + sp.package_code + ') of ' + name + ': ' + (before !== st ? st.toLowerCase() : 'start date set') + span };
   });
 }
