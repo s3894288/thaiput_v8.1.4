@@ -152,9 +152,9 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
   // 8.2.0 (D26): học viên báo lỗi phía tutor ở buổi tutor chưa chọn kết quả. Một thư lúc báo, một thư nhắc trước hạn.
   // 8.2.2 (E8): buổi tự hoàn thành vì tutor không chọn kết quả: học viên được báo và biết hạn báo lỗi phía tutor.
   LESSON_AUTO_DONE: ['STUDENT', 'Buổi {{date}} {{slot}} đã được ghi Hoàn thành', 'Buổi học đã được ghi Hoàn thành',
-    'Chào {{name}},\n\nBuổi học dưới đây đã được ghi là Hoàn thành:\n\n{{lesson_html}}\n\nNếu buổi này chưa diễn ra vì tutor vắng hoặc gặp lỗi kỹ thuật, hãy báo **trước {{deadline}}** trong mục Lịch của tôi. Nếu buổi đã diễn ra bình thường, bạn không cần làm gì.\n\n{{button:portal_url|Xem buổi học}}',
+    'Chào {{name}},\n\nBuổi học dưới đây đã được ghi là Hoàn thành:\n\n{{lesson_html}}\n\nNếu buổi này chưa diễn ra vì tutor vắng hoặc gặp lỗi kỹ thuật, hãy bấm **Kháng cáo** ở buổi đó trong mục Lịch của tôi **trước {{deadline}}**. Nếu buổi đã diễn ra bình thường, bạn không cần làm gì.\n\n{{button:portal_url|Xem buổi học}}',
     'Marked as completed: {{date}} {{slot}}', 'Your lesson is marked as completed',
-    'Hi {{name}},\n\nThis lesson has been marked as completed:\n\n{{lesson_html}}\n\nDidn\'t happen because of a tutor no-show or tech issue? Report it under "My lessons" **before {{deadline}}**. If the lesson went ahead, there\'s nothing you need to do.\n\n{{button:portal_url|View my lesson}}',
+    'Hi {{name}},\n\nThis lesson has been marked as completed:\n\n{{lesson_html}}\n\nDidn\'t happen because of a tutor no-show or tech issue? Tap **Appeal** on that lesson under "My lessons" **before {{deadline}}**. If the lesson went ahead, there\'s nothing you need to do.\n\n{{button:portal_url|View my lesson}}',
     'name, date, date_en, slot, lesson_html, deadline, portal_url'],
   TUTOR_STUDENT_REPORT: ['TUTOR', 'Học viên báo lỗi phía bạn: trả lời trước {{deadline}}', 'Học viên báo lỗi phía tutor',
     'Chào {{name}},\n\nHọc viên báo bạn vắng hoặc gặp lỗi kỹ thuật ở buổi dưới đây:\n\n{{lesson_html}}\n\nHãy trả lời **trước {{deadline}}** bằng cách chọn kết quả trên trang tutor. Không trả lời kịp thì buổi này **không tính lương**.\n\n{{button:portal_url|Trả lời ngay}}',
@@ -230,6 +230,8 @@ DEFAULT_EMAIL_TEMPLATES_.MARKETING_FOOTER = ['MARKETING', 'Chân email marketing
  */
 // key → cột → các chữ gốc cũ (một chữ hoặc danh sách).
 var TEMPLATE_UPGRADES_ = {
+  // 8.2.4: buổi tự hoàn thành nay có nút Kháng cáo.
+  LESSON_AUTO_DONE: { body_vi: 'Chào {{name}},\n\nBuổi học dưới đây đã được ghi là Hoàn thành:\n\n{{lesson_html}}\n\nNếu buổi này chưa diễn ra vì tutor vắng hoặc gặp lỗi kỹ thuật, hãy báo **trước {{deadline}}** trong mục Lịch của tôi. Nếu buổi đã diễn ra bình thường, bạn không cần làm gì.\n\n{{button:portal_url|Xem buổi học}}', body_en: 'Hi {{name}},\n\nThis lesson has been marked as completed:\n\n{{lesson_html}}\n\nDidn\'t happen because of a tutor no-show or tech issue? Report it under "My lessons" **before {{deadline}}**. If the lesson went ahead, there\'s nothing you need to do.\n\n{{button:portal_url|View my lesson}}' },
   // 8.1.11: email tổng hợp trưa và tối.
   // 8.2.0: tiêu đề theo nội dung, một nút mở trang quản trị.
   ADMIN_DIGEST: { subject_vi: ['[Tổng hợp {{date}}] {{count}} thông báo', '[Tổng hợp {{period}} {{date}}] {{count}} sự kiện · {{todo_count}} việc cần xử lý'],

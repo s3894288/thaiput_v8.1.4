@@ -102,7 +102,8 @@ module.exports = (t, helpers) => {
       // Đổi bề rộng: chia lại theo số cột mới.
       p.win.matchMedia = (q) => ({ matches: !wide && /min-width:\s*900px/.test(q), addListener() {}, removeListener() {} });
       p.win.dispatchEvent(new p.win.Event('resize'));
-      assert.strictEqual(p.$('.pgrid').style.getPropertyValue('--cols'), wide ? '3' : '7');
+      // Điện thoại đã chọn ô vuông thì giữ ô vuông; máy tính chưa chọn gì mà thu nhỏ thì thành danh sách.
+      if (wide) assert.ok(p.$('.plist') && !p.$('.pgrid')); else assert.strictEqual(p.$('.pgrid').style.getPropertyValue('--cols'), '7');
       p.click('[data-person="S003"]'); await p.flush(60);
       assert.ok(p.$('#book-for') && p.$('.lesson a.bk[target="_blank"][href*="docs.google.com"]'), 'trang học viên, mã BK là liên kết');
       p.clean();

@@ -568,6 +568,9 @@ var RELEASE_NOTES_ = [
       { key: 'RESULT_OVERDUE', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (việc của tutor). Menu 1 đổi một lần nếu dòng còn ở Khẩn.', en: 'Level is now Info (tutor task). Setup changes it once if it is still Urgent.' },
       { key: 'STUDENT_APPEAL', kind: 'CHANGED', vi: 'Ghi chú của luật đổi lời: kháng cáo mọi kết quả tutor đã ghi. Dòng đã có giữ nguyên.', en: 'Rule note reworded: students can appeal any result a tutor recorded. Existing rows stay the same.' }
     ],
+    templates: [
+      { key: 'LESSON_AUTO_DONE', kind: 'CHANGED', vi: 'Thư buổi tự hoàn thành chỉ tới nút Kháng cáo. Ô admin đã sửa giữ nguyên.', en: 'The auto-completed lesson email now points to the Appeal button. Cells you edited stay the same.' }
+    ],
     data: [
       { keys: ['USERS.ho', 'USERS.ten'], label: 'cột họ, tên (8.2.4)', kind: 'ADDED', vi: 'Hai cột công thức ở USERS tự tách họ và tên từ cột name; lưới học viên xếp A-Z theo ten. Tách sai thì gõ đè vào ô ten.', en: 'Two formula columns in USERS split the name into family and given name; the student grid sorts by given name. If a split is wrong, type over the ten cell.' }
     ]

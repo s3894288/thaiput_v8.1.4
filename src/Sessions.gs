@@ -213,8 +213,8 @@ function disputeOpened_(b, actor, event) {
   logActivity_(actor, 'DISPUTE_OPENED', 'BOOKING', b.booking_id, { student: b.student_report, tutor: b.tutor_claim, from: b.status });
   var appeal = b.student_report === STUDENT_REPORT.APPEAL, auto = isAutoDone_(b);
   notifyOutcome_(event, b, actor, b.tutor_id,
-    appeal ? 'bị học viên kháng cáo, tạm giữ lương' : auto ? 'bị học viên báo vắng hoặc lỗi kỹ thuật ở buổi đã tự hoàn thành, cần admin xem' : 'và học viên ghi khác nhau, tạm giữ lương',
-    appeal ? 'has an appeal from the student, so pay is on hold' : auto ? 'has a no-show or tech issue report from the student on an auto-completed lesson, so it needs your review' : 'and the student disagree, so pay is on hold');
+    appeal ? 'bị học viên kháng cáo kết quả ' + (auto ? 'Hoàn thành tự động, cần admin xem' : BOOKING_STATUS_VI[b.status] + ', tạm giữ lương') : auto ? 'bị học viên báo vắng hoặc lỗi kỹ thuật ở buổi đã tự hoàn thành, cần admin xem' : 'và học viên ghi khác nhau, tạm giữ lương',
+    appeal ? 'has a student appeal against ' + (auto ? 'an auto-completed lesson, so it needs your review' : 'the result ' + BOOKING_STATUS_EN_[b.status] + ', so pay is on hold') : auto ? 'has a no-show or tech issue report from the student on an auto-completed lesson, so it needs your review' : 'and the student disagree, so pay is on hold');
 }
 /** Ô phải ghi thêm khi admin quyết một buổi đang tranh chấp. */
 function disputeClosePatch_(b) { return b.dispute === DISPUTE.OPEN ? { dispute: DISPUTE.CLOSED } : {}; }

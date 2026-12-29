@@ -193,7 +193,7 @@ function apiAdminMarkRead(token, ids) {
         if (seen.reason) stale++; else set[seen.id] = true;
       });
       if (stale && stale === asked.length) return adminFail_('STALE', 'ad.r.STALE');
-      var targets = t.all().filter(function (r) { return !isRead_(r) && (all || (byDay ? byDay(r) : set[r.notif_id])); });
+      var targets = t.all().filter(function (r) { return !isRead_(r) && r.event !== 'RESULT_OVERDUE' /* không hiện cho admin (luật 77) */ && (all || (byDay ? byDay(r) : set[r.notif_id])); });
       n = targets.length;
       if (n > 20) setColumnForRows_(t, 'read', targets, true);   // nhiều dòng: ghi một lần cả cột, không giữ khoá lâu
       else targets.forEach(function (r) { t.update(r, { read: true }); });

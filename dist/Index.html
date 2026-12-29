@@ -213,7 +213,7 @@ input.invalid, select.invalid { border-color: var(--bad); background: var(--bad-
 .chip[data-free] { position: relative; overflow: visible; font-variant-numeric: tabular-nums; }
 .chip[data-free]::after, .free-key i { content: attr(data-free); box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; border: 2px solid var(--surface); background: var(--jade); color: #fff; font: 800 11px/16px var(--font); text-align: center; box-shadow: 0 1px 3px rgba(23, 19, 15, .22); }
 .chip[data-free]::after { position: absolute; top: -9px; right: -8px; }
-.chip[data-free="1"]::after, .free-key i.one { background: #C96A00; }
+.chip[data-free="1"]::after, .free-key i.one { background: #A85800; }
 .chip[data-free].on::after { background: var(--yellow); color: var(--ink); }
 .chip[data-free]:disabled::after { background: var(--off); box-shadow: none; opacity: .75; }
 .free-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
@@ -3423,7 +3423,7 @@ return w ? Math.max(3, Math.min(7, Math.floor((w + 8) / 148))) : (T.wide() ? 7 :
 function isActive(p) { return st.tab === 'tutors' ? p.status === 'ACTIVE' : p.active === true; }
 function jobOf(p) {
 if (st.tab === 'tutors') return p.status === 'ACTIVE' ? (p.openNextWeek ? 'ok' : 'noslot') : 'end';
-if (p.status !== 'ACTIVE' || (!p.active && !p.upcoming)) return 'end';
+if (p.status !== 'ACTIVE' || (!p.active && !p.upcoming && !p.low)) return 'end';
 return p.low ? 'low' : p.pkg && p.pkg.status !== 'ACTIVE' && !p.upcoming ? 'new' : p.upcoming ? 'ok' : 'idle';
 }
 var JOBS = { tutors: ['noslot'], students: ['low', 'idle', 'new', 'ok', 'end'] };

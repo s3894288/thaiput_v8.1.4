@@ -1062,7 +1062,7 @@ function onEditInstallable(e) { requireOperator_(e);
     if (revived) SpreadsheetApp.getActive().toast(revived, 'thaiput', 10);
   } catch (re) { mailAdminError_('Dòng chép đã đổi ở BOOKINGS', (re && re.stack) || String(re)); }
   // 8.2.4: thêm hay sửa tên ở USERS thì ô ho, ten còn trống có công thức ngay.
-  if (name === 'USERS') try { clearDbCache_(); withLock_(fillNamesInLock_); } catch (ne) { Logger.log('Tách họ tên lỗi: ' + ne.message); }
+  if (name === 'USERS' && nameColsEdited_(sh, e.range)) try { clearDbCache_(); withLock_(fillNamesInLock_); } catch (ne) { Logger.log('Tách họ tên lỗi: ' + ne.message); }
   // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).
   if (name === 'PACKAGES') {
     var bad = priceEditIssues_(e.range);
@@ -1797,7 +1797,7 @@ function apiAdminMarkRead(token, ids) {
         if (seen.reason) stale++; else set[seen.id] = true;
       });
       if (stale && stale === asked.length) return adminFail_('STALE', 'ad.r.STALE');
-      var targets = t.all().filter(function (r) { return !isRead_(r) && (all || (byDay ? byDay(r) : set[r.notif_id])); });
+      var targets = t.all().filter(function (r) { return !isRead_(r) && r.event !== 'RESULT_OVERDUE' /* không hiện cho admin (luật 77) */ && (all || (byDay ? byDay(r) : set[r.notif_id])); });
       n = targets.length;
       if (n > 20) setColumnForRows_(t, 'read', targets, true);   // nhiều dòng: ghi một lần cả cột, không giữ khoá lâu
       else targets.forEach(function (r) { t.update(r, { read: true }); });
@@ -8879,9 +8879,9 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
   // 8.2.0 (D26): học viên báo lỗi phía tutor ở buổi tutor chưa chọn kết quả. Một thư lúc báo, một thư nhắc trước hạn.
   // 8.2.2 (E8): buổi tự hoàn thành vì tutor không chọn kết quả: học viên được báo và biết hạn báo lỗi phía tutor.
   LESSON_AUTO_DONE: ['STUDENT', 'Buổi {{date}} {{slot}} đã được ghi Hoàn thành', 'Buổi học đã được ghi Hoàn thành',
-    'Chào {{name}},\n\nBuổi học dưới đây đã được ghi là Hoàn thành:\n\n{{lesson_html}}\n\nNếu buổi này chưa diễn ra vì tutor vắng hoặc gặp lỗi kỹ thuật, hãy báo **trước {{deadline}}** trong mục Lịch của tôi. Nếu buổi đã diễn ra bình thường, bạn không cần làm gì.\n\n{{button:portal_url|Xem buổi học}}',
+    'Chào {{name}},\n\nBuổi học dưới đây đã được ghi là Hoàn thành:\n\n{{lesson_html}}\n\nNếu buổi này chưa diễn ra vì tutor vắng hoặc gặp lỗi kỹ thuật, hãy bấm **Kháng cáo** ở buổi đó trong mục Lịch của tôi **trước {{deadline}}**. Nếu buổi đã diễn ra bình thường, bạn không cần làm gì.\n\n{{button:portal_url|Xem buổi học}}',
     'Marked as completed: {{date}} {{slot}}', 'Your lesson is marked as completed',
-    'Hi {{name}},\n\nThis lesson has been marked as completed:\n\n{{lesson_html}}\n\nDidn\'t happen because of a tutor no-show or tech issue? Report it under "My lessons" **before {{deadline}}**. If the lesson went ahead, there\'s nothing you need to do.\n\n{{button:portal_url|View my lesson}}',
+    'Hi {{name}},\n\nThis lesson has been marked as completed:\n\n{{lesson_html}}\n\nDidn\'t happen because of a tutor no-show or tech issue? Tap **Appeal** on that lesson under "My lessons" **before {{deadline}}**. If the lesson went ahead, there\'s nothing you need to do.\n\n{{button:portal_url|View my lesson}}',
     'name, date, date_en, slot, lesson_html, deadline, portal_url'],
   TUTOR_STUDENT_REPORT: ['TUTOR', 'Học viên báo lỗi phía bạn: trả lời trước {{deadline}}', 'Học viên báo lỗi phía tutor',
     'Chào {{name}},\n\nHọc viên báo bạn vắng hoặc gặp lỗi kỹ thuật ở buổi dưới đây:\n\n{{lesson_html}}\n\nHãy trả lời **trước {{deadline}}** bằng cách chọn kết quả trên trang tutor. Không trả lời kịp thì buổi này **không tính lương**.\n\n{{button:portal_url|Trả lời ngay}}',
@@ -8957,6 +8957,8 @@ DEFAULT_EMAIL_TEMPLATES_.MARKETING_FOOTER = ['MARKETING', 'Chân email marketing
  */
 // key → cột → các chữ gốc cũ (một chữ hoặc danh sách).
 var TEMPLATE_UPGRADES_ = {
+  // 8.2.4: buổi tự hoàn thành nay có nút Kháng cáo.
+  LESSON_AUTO_DONE: { body_vi: 'Chào {{name}},\n\nBuổi học dưới đây đã được ghi là Hoàn thành:\n\n{{lesson_html}}\n\nNếu buổi này chưa diễn ra vì tutor vắng hoặc gặp lỗi kỹ thuật, hãy báo **trước {{deadline}}** trong mục Lịch của tôi. Nếu buổi đã diễn ra bình thường, bạn không cần làm gì.\n\n{{button:portal_url|Xem buổi học}}', body_en: 'Hi {{name}},\n\nThis lesson has been marked as completed:\n\n{{lesson_html}}\n\nDidn\'t happen because of a tutor no-show or tech issue? Report it under "My lessons" **before {{deadline}}**. If the lesson went ahead, there\'s nothing you need to do.\n\n{{button:portal_url|View my lesson}}' },
   // 8.1.11: email tổng hợp trưa và tối.
   // 8.2.0: tiêu đề theo nội dung, một nút mở trang quản trị.
   ADMIN_DIGEST: { subject_vi: ['[Tổng hợp {{date}}] {{count}} thông báo', '[Tổng hợp {{period}} {{date}}] {{count}} sự kiện · {{todo_count}} việc cần xử lý'],
@@ -11329,22 +11331,39 @@ function givenName_(u) {
   var v = String(u.ten === null || u.ten === undefined ? '' : u.ten).trim();
   return v && !/^[=#]/.test(v) ? v : nameParts_(u.name, u.role).ten;
 }
-/** Ghi công thức vào ô ho, ten còn trống của tutor và học viên. Ô đã có chữ hay công thức giữ nguyên. Gọi trong withLock_. Trả số ô ghi. */
+/**
+ * Ghi công thức vào ô ho, ten còn trống của tutor và học viên. Gọi trong withLock_. Trả số ô ghi. Chỉ chạm vào đúng ô trống (gộp các
+ * ô trống liền nhau thành một lần ghi) và đọc lại mã người, ô đó ngay trước khi ghi: admin đang gõ hay vừa sắp xếp tab thì bỏ qua lượt này.
+ */
 function fillNamesInLock_() {
   var t = table_('USERS'), col = t.colIndex, n = 0;
   if (!('ho' in col) || !('ten' in col)) return 0;
   flushDb_();
   var rows = t.all().filter(function (u) { return u._row && String(u.name || '').trim() && (u.role === 'STUDENT' || u.role === 'TUTOR'); });
   if (!rows.length) return 0;
-  var last = rows.reduce(function (m, u) { return Math.max(m, u._row); }, 2), letter = colLetter_(col.name + 1);
+  var first = rows.reduce(function (m, u) { return Math.min(m, u._row); }, rows[0]._row), last = rows.reduce(function (m, u) { return Math.max(m, u._row); }, 2), letter = colLetter_(col.name + 1);
+  var blank = function (range) { var fx = range.getFormulas(); return range.getValues().map(function (v, i) { return !fx[i][0] && String(v[0]) === ''; }); };
   ['ho', 'ten'].forEach(function (part) {
-    var rg = t.sheet.getRange(2, col[part] + 1, last - 1, 1), vals = rg.getValues(), fx = rg.getFormulas(), hit = 0;
-    var out = vals.map(function (v, i) { return [fx[i][0] || v[0]]; });
-    rows.forEach(function (u) { var i = u._row - 2; if (out[i][0] === '') { out[i][0] = nameFormula_(part, u.role, letter); hit++; } });
-    if (hit) { rg.setValues(out); n += hit; }
+    var empty = blank(t.sheet.getRange(first, col[part] + 1, last - first + 1, 1)), runs = [];
+    rows.filter(function (u) { return empty[u._row - first]; }).sort(function (a, b) { return a._row - b._row; }).forEach(function (u) {
+      var r = runs[runs.length - 1];
+      if (r && r[r.length - 1]._row === u._row - 1) r.push(u); else runs.push([u]);
+    });
+    runs.forEach(function (r) {
+      var rg = t.sheet.getRange(r[0]._row, col[part] + 1, r.length, 1), ids = t.sheet.getRange(r[0]._row, col.user_id + 1, r.length, 1).getValues();
+      if (!blank(rg).every(Boolean) || !r.every(function (u, i) { return String(ids[i][0]).trim() === String(u.user_id); })) return;
+      rg.setNumberFormat('General');   // cột chèn mới có thể thừa hưởng dạng chữ của cột bên cạnh, khi đó công thức hiện thành chữ
+      rg.setValues(r.map(function (u) { return [nameFormula_(part, u.role, letter)]; }));
+      n += r.length;
+    });
   });
   if (n) clearDbCache_();
   return n;
+}
+/** Vùng vừa sửa tay ở USERS có chạm cột name, role, ho hoặc ten không (sửa cột khác thì khỏi điền). */
+function nameColsEdited_(sh, range) {
+  var head = sh.getRange(1, range.getColumn(), 1, range.getNumColumns()).getValues()[0];
+  return head.some(function (h) { return ['name', 'role', 'ho', 'ten'].indexOf(String(h).trim()) !== -1; });
 }
 
 // ── Notifications.gs ──
@@ -13856,6 +13875,9 @@ var RELEASE_NOTES_ = [
       { key: 'RESULT_OVERDUE', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (việc của tutor). Menu 1 đổi một lần nếu dòng còn ở Khẩn.', en: 'Level is now Info (tutor task). Setup changes it once if it is still Urgent.' },
       { key: 'STUDENT_APPEAL', kind: 'CHANGED', vi: 'Ghi chú của luật đổi lời: kháng cáo mọi kết quả tutor đã ghi. Dòng đã có giữ nguyên.', en: 'Rule note reworded: students can appeal any result a tutor recorded. Existing rows stay the same.' }
     ],
+    templates: [
+      { key: 'LESSON_AUTO_DONE', kind: 'CHANGED', vi: 'Thư buổi tự hoàn thành chỉ tới nút Kháng cáo. Ô admin đã sửa giữ nguyên.', en: 'The auto-completed lesson email now points to the Appeal button. Cells you edited stay the same.' }
+    ],
     data: [
       { keys: ['USERS.ho', 'USERS.ten'], label: 'cột họ, tên (8.2.4)', kind: 'ADDED', vi: 'Hai cột công thức ở USERS tự tách họ và tên từ cột name; lưới học viên xếp A-Z theo ten. Tách sai thì gõ đè vào ô ten.', en: 'Two formula columns in USERS split the name into family and given name; the student grid sorts by given name. If a split is wrong, type over the ten cell.' }
     ]
@@ -15191,8 +15213,8 @@ function disputeOpened_(b, actor, event) {
   logActivity_(actor, 'DISPUTE_OPENED', 'BOOKING', b.booking_id, { student: b.student_report, tutor: b.tutor_claim, from: b.status });
   var appeal = b.student_report === STUDENT_REPORT.APPEAL, auto = isAutoDone_(b);
   notifyOutcome_(event, b, actor, b.tutor_id,
-    appeal ? 'bị học viên kháng cáo, tạm giữ lương' : auto ? 'bị học viên báo vắng hoặc lỗi kỹ thuật ở buổi đã tự hoàn thành, cần admin xem' : 'và học viên ghi khác nhau, tạm giữ lương',
-    appeal ? 'has an appeal from the student, so pay is on hold' : auto ? 'has a no-show or tech issue report from the student on an auto-completed lesson, so it needs your review' : 'and the student disagree, so pay is on hold');
+    appeal ? 'bị học viên kháng cáo kết quả ' + (auto ? 'Hoàn thành tự động, cần admin xem' : BOOKING_STATUS_VI[b.status] + ', tạm giữ lương') : auto ? 'bị học viên báo vắng hoặc lỗi kỹ thuật ở buổi đã tự hoàn thành, cần admin xem' : 'và học viên ghi khác nhau, tạm giữ lương',
+    appeal ? 'has a student appeal against ' + (auto ? 'an auto-completed lesson, so it needs your review' : 'the result ' + BOOKING_STATUS_EN_[b.status] + ', so pay is on hold') : auto ? 'has a no-show or tech issue report from the student on an auto-completed lesson, so it needs your review' : 'and the student disagree, so pay is on hold');
 }
 /** Ô phải ghi thêm khi admin quyết một buổi đang tranh chấp. */
 function disputeClosePatch_(b) { return b.dispute === DISPUTE.OPEN ? { dispute: DISPUTE.CLOSED } : {}; }
@@ -16619,7 +16641,7 @@ var MIGRATION_STEPS_ = [
   { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
   { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
   { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
-  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor thành thông báo mức Thông tin (bản 8.2.0, 8.2.1)' }
+  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor, buổi chờ tutor chọn kết quả thành thông báo mức Thông tin (bản 8.2.0, 8.2.1, 8.2.4)' }
 ];
 function migrationStatus_() {
   var props = props_();
@@ -16796,6 +16818,8 @@ function moveImport_(oldId, opts, actor) {
         else if (x.op === 'patch') t.update(t.byId(x.id), x.patch);
         else if (x.op === 'notice') { var nr = {}; SCHEMA.NOTIFICATIONS.cols.forEach(function (c) { if (c in x.row) nr[c] = x.row[c]; }); nr.notif_id = nextId_('NOTIFICATIONS'); nr.link = ''; t.insert(nr); }
       });
+      // Mức thông báo chép từ file cũ có thể là mức cũ: menu 1 lần sau hạ lại.
+      if (spec.tab === 'NOTIFY_RULES') props.deleteProperty('MIG_NOTIFY_INFO');
       delete plan.rows;
       return plan;
     });

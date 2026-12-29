@@ -150,7 +150,7 @@ function onEditInstallable(e) { requireOperator_(e);
     if (revived) SpreadsheetApp.getActive().toast(revived, 'thaiput', 10);
   } catch (re) { mailAdminError_('Dòng chép đã đổi ở BOOKINGS', (re && re.stack) || String(re)); }
   // 8.2.4: thêm hay sửa tên ở USERS thì ô ho, ten còn trống có công thức ngay.
-  if (name === 'USERS') try { clearDbCache_(); withLock_(fillNamesInLock_); } catch (ne) { Logger.log('Tách họ tên lỗi: ' + ne.message); }
+  if (name === 'USERS' && nameColsEdited_(sh, e.range)) try { clearDbCache_(); withLock_(fillNamesInLock_); } catch (ne) { Logger.log('Tách họ tên lỗi: ' + ne.message); }
   // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).
   if (name === 'PACKAGES') {
     var bad = priceEditIssues_(e.range);

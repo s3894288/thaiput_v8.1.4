@@ -1073,7 +1073,7 @@ body[data-page=admin] .btn-sm, body[data-page=admin] .langsw, .admin .seg button
   /** Nhóm theo việc của một học viên (8.2.4), mỗi người đúng một nhóm: low sắp hết gói, new chưa bắt đầu, idle còn gói mà chưa đặt buổi, ok đang học, end hết gói. */
   function jobOf(p) {
     if (st.tab === 'tutors') return p.status === 'ACTIVE' ? (p.openNextWeek ? 'ok' : 'noslot') : 'end';
-    if (p.status !== 'ACTIVE' || (!p.active && !p.upcoming)) return 'end';
+    if (p.status !== 'ACTIVE' || (!p.active && !p.upcoming && !p.low)) return 'end';
     return p.low ? 'low' : p.pkg && p.pkg.status !== 'ACTIVE' && !p.upcoming ? 'new' : p.upcoming ? 'ok' : 'idle';
   }
   var JOBS = { tutors: ['noslot'], students: ['low', 'idle', 'new', 'ok', 'end'] };

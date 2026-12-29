@@ -64,7 +64,35 @@ module.exports = (t) => {
     const people = api.apiAdminPeople(login(api, 'A01')).data.students;
     assert.strictEqual(people.find(x => x.id === 'S003').given, 'Zoe');
     assert.strictEqual(people.find(x => x.id === 'S950').given, 'Ngân');
-    assert.strictEqual(c.row('USERS', 'S003').name.length > 0, true, 'cột name không đổi');
+    // Soát F1: dòng có ô ten đã gõ, ô ho trống: chỉ ô trống được ghi.
+    c.putRows('USERS', [{ user_id: 'S951', role: 'STUDENT', name: 'Lý Thu Cúc', email: 's951@x.test', status: 'ACTIVE' }]); api.clearDbCache_();
+    const late = cellOf(c, 'USERS', rowOf('S951'), 'ten');
+    const sh = sheetOf(c, 'USERS');
+    c.env.state.spreadsheets.DB_STAGING_TEST.sheets.USERS.values[rowOf('S951') - 1][colOf(c, 'USERS', 'ten') - 1] = 'Cúc Hoa';
+    api.withLock_(api.fillNamesInLock_);
+    assert.deepStrictEqual([String(late.getValue()), /REGEX/.test(fx(rowOf('S951'), 'ho'))], ['Cúc Hoa', true], 'chỉ ghi ô trống');
+    assert.ok(!api.nameColsEdited_(sh, cellOf(c, 'USERS', 3, 'phone')) && api.nameColsEdited_(sh, cellOf(c, 'USERS', 3, 'name')), 'sửa cột khác thì không điền');
+  });
+
+  t('I485', '8.2.4 soát F1: admin gõ tên gọi trong lúc hệ thống đang điền (sau lần đọc đầu, trước lần ghi): chữ của admin còn nguyên, người khác vẫn được điền', () => {
+    const c = mk(), { api } = c, SA = c.env.globals.SpreadsheetApp, open = SA.openById, col = colOf(c, 'USERS', 'ten');
+    c.putRows('USERS', [{ user_id: 'S950', role: 'STUDENT', name: 'Đỗ Kim Ngân', email: 's950@x.test', status: 'ACTIVE' }]); api.clearDbCache_();
+    const row = c.row('USERS', 'S950')._row; let hook = 0;
+    SA.openById = function () {
+      const ss = open.apply(this, arguments), get = ss.getSheetByName;
+      return Object.assign({}, ss, { getSheetByName(n) {
+        const sh = get.call(ss, n); if (n !== 'USERS' || !sh) return sh;
+        return Object.assign({}, sh, { getRange(r, k, h, w) {
+          const rg = sh.getRange(r, k, h, w); if (k !== col || !(h > 3)) return rg;
+          return Object.assign({}, rg, { getValues() { const v = rg.getValues(); if (!hook++) sh.getRange(row, col).setValue('Kim'); return v; } });
+        } });
+      } });
+    };
+    try { api.withLock_(api.fillNamesInLock_); } finally { SA.openById = open; }
+    assert.ok(hook > 0, 'đã chen vào giữa');
+    assert.strictEqual(String(cellOf(c, 'USERS', row, 'ten').getValue()), 'Kim');
+    api.withLock_(api.fillNamesInLock_);
+    assert.ok(c.rows('USERS').filter(u => u.role === 'STUDENT' && u.user_id !== 'S950').every(u => cellOf(c, 'USERS', u._row, 'ten').getFormulas()[0][0]), 'người khác được điền ở lượt sau');
   });
 
   t('I482', '8.2.4: mỗi khung giờ có số tutor còn trống; có người đặt thì giảm một, hết thì mất khung giờ; trang đặt thay cùng số; không lộ tên tutor cho học viên', () => {

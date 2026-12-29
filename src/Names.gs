@@ -24,20 +24,37 @@ function givenName_(u) {
   var v = String(u.ten === null || u.ten === undefined ? '' : u.ten).trim();
   return v && !/^[=#]/.test(v) ? v : nameParts_(u.name, u.role).ten;
 }
-/** Ghi công thức vào ô ho, ten còn trống của tutor và học viên. Ô đã có chữ hay công thức giữ nguyên. Gọi trong withLock_. Trả số ô ghi. */
+/**
+ * Ghi công thức vào ô ho, ten còn trống của tutor và học viên. Gọi trong withLock_. Trả số ô ghi. Chỉ chạm vào đúng ô trống (gộp các
+ * ô trống liền nhau thành một lần ghi) và đọc lại mã người, ô đó ngay trước khi ghi: admin đang gõ hay vừa sắp xếp tab thì bỏ qua lượt này.
+ */
 function fillNamesInLock_() {
   var t = table_('USERS'), col = t.colIndex, n = 0;
   if (!('ho' in col) || !('ten' in col)) return 0;
   flushDb_();
   var rows = t.all().filter(function (u) { return u._row && String(u.name || '').trim() && (u.role === 'STUDENT' || u.role === 'TUTOR'); });
   if (!rows.length) return 0;
-  var last = rows.reduce(function (m, u) { return Math.max(m, u._row); }, 2), letter = colLetter_(col.name + 1);
+  var first = rows.reduce(function (m, u) { return Math.min(m, u._row); }, rows[0]._row), last = rows.reduce(function (m, u) { return Math.max(m, u._row); }, 2), letter = colLetter_(col.name + 1);
+  var blank = function (range) { var fx = range.getFormulas(); return range.getValues().map(function (v, i) { return !fx[i][0] && String(v[0]) === ''; }); };
   ['ho', 'ten'].forEach(function (part) {
-    var rg = t.sheet.getRange(2, col[part] + 1, last - 1, 1), vals = rg.getValues(), fx = rg.getFormulas(), hit = 0;
-    var out = vals.map(function (v, i) { return [fx[i][0] || v[0]]; });
-    rows.forEach(function (u) { var i = u._row - 2; if (out[i][0] === '') { out[i][0] = nameFormula_(part, u.role, letter); hit++; } });
-    if (hit) { rg.setValues(out); n += hit; }
+    var empty = blank(t.sheet.getRange(first, col[part] + 1, last - first + 1, 1)), runs = [];
+    rows.filter(function (u) { return empty[u._row - first]; }).sort(function (a, b) { return a._row - b._row; }).forEach(function (u) {
+      var r = runs[runs.length - 1];
+      if (r && r[r.length - 1]._row === u._row - 1) r.push(u); else runs.push([u]);
+    });
+    runs.forEach(function (r) {
+      var rg = t.sheet.getRange(r[0]._row, col[part] + 1, r.length, 1), ids = t.sheet.getRange(r[0]._row, col.user_id + 1, r.length, 1).getValues();
+      if (!blank(rg).every(Boolean) || !r.every(function (u, i) { return String(ids[i][0]).trim() === String(u.user_id); })) return;
+      rg.setNumberFormat('General');   // cột chèn mới có thể thừa hưởng dạng chữ của cột bên cạnh, khi đó công thức hiện thành chữ
+      rg.setValues(r.map(function (u) { return [nameFormula_(part, u.role, letter)]; }));
+      n += r.length;
+    });
   });
   if (n) clearDbCache_();
   return n;
+}
+/** Vùng vừa sửa tay ở USERS có chạm cột name, role, ho hoặc ten không (sửa cột khác thì khỏi điền). */
+function nameColsEdited_(sh, range) {
+  var head = sh.getRange(1, range.getColumn(), 1, range.getNumColumns()).getValues()[0];
+  return head.some(function (h) { return ['name', 'role', 'ho', 'ten'].indexOf(String(h).trim()) !== -1; });
 }

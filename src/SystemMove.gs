@@ -85,7 +85,7 @@ var MIGRATION_STEPS_ = [
   { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
   { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
   { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
-  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor thành thông báo mức Thông tin (bản 8.2.0, 8.2.1)' }
+  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor, buổi chờ tutor chọn kết quả thành thông báo mức Thông tin (bản 8.2.0, 8.2.1, 8.2.4)' }
 ];
 function migrationStatus_() {
   var props = props_();
@@ -262,6 +262,8 @@ function moveImport_(oldId, opts, actor) {
         else if (x.op === 'patch') t.update(t.byId(x.id), x.patch);
         else if (x.op === 'notice') { var nr = {}; SCHEMA.NOTIFICATIONS.cols.forEach(function (c) { if (c in x.row) nr[c] = x.row[c]; }); nr.notif_id = nextId_('NOTIFICATIONS'); nr.link = ''; t.insert(nr); }
       });
+      // Mức thông báo chép từ file cũ có thể là mức cũ: menu 1 lần sau hạ lại.
+      if (spec.tab === 'NOTIFY_RULES') props.deleteProperty('MIG_NOTIFY_INFO');
       delete plan.rows;
       return plan;
     });

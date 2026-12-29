@@ -55,7 +55,7 @@ Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã g
 
 ### Kết quả kiểm
 
-unit 34/34, scenarios 46/46, integration 393/393, ui 110/110, loadtest 2/2. Test mới I480 đến I484; F39 đổi theo lệnh anh Chris 30/12. Chưa thử trên Google thật.
+unit 34/34, scenarios 46/46, integration 394/394, ui 110/110, loadtest 2/2. Test mới I480 đến I485; soát độc lập một vòng (3 lỗi lớn, 5 lỗi nhỏ, đã sửa hết); F39 đổi theo lệnh anh Chris 30/12. Chưa thử trên Google thật.
 
 ### Việc của admin (đúng thứ tự)
 
