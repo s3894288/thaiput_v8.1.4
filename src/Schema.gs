@@ -17,11 +17,12 @@ var SCHEMA = {
   PACKAGES: { cols: ['code', 'name', 'name_en', 'type', 'days', 'sessions', 'price_vnd', 'active', 'note'], id: 'code', text: ['name', 'name_en'], optional: ['name_en'] },
   USERS: {
     cols: ['user_id', 'role', 'email', 'name', 'phone', 'contact_link', 'level', 'status', 'note', 'color_id', 'meet_room', 'rate_vnd', 'created_at', 'last_login_at',
-      'lang', 'marketing_opt_out', 'avatar_at', 'notif_seen_at', 'id_backup'],
+      'lang', 'marketing_opt_out', 'avatar_at', 'notif_seen_at', 'id_backup', 'ho', 'ten'],
     // Chunk 5H: lang = ngôn ngữ người dùng chọn (vi, en; trống = chưa chọn, hỏi khi đăng nhập bằng link);
     // marketing_opt_out = TRUE thì không nhận email marketing. optional: code chạy được trước khi admin chạy menu 1.
+    // 8.2.4: ho, ten = công thức tự tách từ name (Names.gs); admin gõ đè được.
     // 8.2.0: avatar_at = giờ đổi ảnh đại diện (trống = chưa có); notif_seen_at = giờ xem mục Thông báo gần nhất.
-    id: 'user_id', text: ['phone', 'email', 'name', 'level', 'note', 'meet_room', 'lang', 'id_backup'], formulas: ['contact_link'], optional: ['lang', 'marketing_opt_out', 'avatar_at', 'notif_seen_at', 'id_backup']
+    id: 'user_id', text: ['phone', 'email', 'name', 'level', 'note', 'meet_room', 'lang', 'id_backup'], formulas: ['contact_link', 'ho', 'ten'], optional: ['lang', 'marketing_opt_out', 'avatar_at', 'notif_seen_at', 'id_backup', 'ho', 'ten']
   },
   // 8.2.0: ảnh đại diện tuỳ chọn (data URL nhỏ), mỗi người một dòng. Tab riêng để không làm nặng USERS.
   AVATARS: { cols: ['user_id', 'data', 'updated_at'], id: 'user_id', text: ['user_id', 'data'] },

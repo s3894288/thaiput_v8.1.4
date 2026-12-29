@@ -252,7 +252,11 @@ function moveImport_(oldId, opts, actor) {
       });
       plan.rows.forEach(function (x) {
         // USERS: ô contact_link ở file cũ đọc ra chữ hiển thị (không phải công thức): dựng lại công thức link Zalo.
-        if (spec.tab === 'USERS' && x.row) x.row.contact_link = contactFormula_(x.row.phone);
+        if (spec.tab === 'USERS' && x.row) {
+          x.row.contact_link = contactFormula_(x.row.phone);
+          // 8.2.4: ô tự tách để trống cho hourlyJob, menu 1 ghi lại công thức; chữ admin gõ đè thì giữ.
+          var np = nameParts_(x.row.name, x.row.role); ['ho', 'ten'].forEach(function (c) { if (x.row[c] !== undefined && String(x.row[c]).trim() === np[c]) x.row[c] = ''; });
+        }
         if (x.op === 'insert') t.insert(x.row);
         else if (x.op === 'update') { var cur = t.byId(String(x.row[SCHEMA[spec.tab].id])); var pt = {}; SCHEMA[spec.tab].cols.forEach(function (c) { if (c in x.row) pt[c] = x.row[c]; }); t.update(cur, pt); }
         else if (x.op === 'patch') t.update(t.byId(x.id), x.patch);

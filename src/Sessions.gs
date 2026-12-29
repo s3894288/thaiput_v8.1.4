@@ -54,8 +54,9 @@ function lessonOutcome_(b, action, now, cfg) {
     return yes(agreed ? { tutor_claim: choice } : { tutor_claim: choice, dispute: DISPUTE.OPEN });
   }
   if (cfg.adminResult || b.dispute || b.student_report) return no(REASONS.INVALID_INPUT);
+  // 8.2.4: kết quả nào tutor đã ghi (trừ lỗi phía tutor) học viên cũng kháng cáo được.
   // 8.2.2 (E8): buổi tự hoàn thành học viên thấy là "Hoàn thành": báo được lỗi phía tutor trong hạn, admin xem xét.
-  var allowed = choice === STUDENT_REPORT.APPEAL ? b.status === BOOKING_STATUS.STUDENT_ABSENT
+  var allowed = choice === STUDENT_REPORT.APPEAL ? b.status === BOOKING_STATUS.STUDENT_ABSENT || b.status === BOOKING_STATUS.COMPLETED || isAutoDone_(b)
     : b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.COMPLETED || (choice === STUDENT_REPORT.TUTOR_FAULT && isAutoDone_(b));
   if (!allowed) return no(REASONS.INVALID_INPUT);
   if (!(t < reportDueMs_(b, cfg))) return no(REASONS.REPORT_CLOSED);
@@ -149,6 +150,8 @@ function lessonExtras_(b, now, forTutor, partner) {
     var cfg = outcomeCfg_(b);
     if (!forTutor) {
       kinds = Object.keys(STUDENT_REPORT).filter(function (k) { return lessonOutcome_(b, { by: 'STUDENT', choice: k, confirm: true }, now, cfg).ok; });
+      // 8.2.4: buổi đã Hoàn thành chỉ còn một nút Kháng cáo (cùng hệ quả với báo lỗi tutor: mở xem xét).
+      if (b.status !== BOOKING_STATUS.CONFIRMED && kinds.indexOf('APPEAL') !== -1) kinds = ['APPEAL'];
       if (kinds.length) until = fmtDateTime_(new Date(reportDueMs_(b, cfg)));
     } else if (lessonOutcome_(b, { by: 'TUTOR', choice: 'COMPLETED' }, now, cfg).ok) due = fmtDateTime_(new Date(resultDueMs_(b, cfg)));
   }

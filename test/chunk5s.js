@@ -846,7 +846,7 @@ module.exports = function (t) {
     const adm = login(c, 'A01');
     assert.strictEqual(api.apiAdminTutorSlots(adm, 'S003', '', 28).reason, 'NOT_FOUND');
     assert.strictEqual(admSet(c, adm, 'S003', [ch(K(20, 10), true)]).reason, 'NOT_FOUND');
-    const view = api.apiAdminTutorSlots(adm, 'T001', '', 35).data;
+    const view = api.apiAdminTutorSlots(adm, 'T001', K(12, 10), 35).data;
     assert.deepStrictEqual([view.from, view.days, view.slots.length, view.last, view.active], [K(12, 10), 35, 32, K(9, 11), true]);
     assert.ok(view.items.some(i => i.date === K(12, 10) && i.slot === '19:00' && i.status === 'OPEN' && i.booked === false));
   });

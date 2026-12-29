@@ -663,7 +663,7 @@ sc('F39', '5J (câu 29 đổi 01/11), 8.2.0: quá 24 giờ chưa chọn kết qu
   assert.strictEqual(b.status, 'CONFIRMED', 'không tự Hoàn thành');
   assert.ok(b.result_notice_at instanceof Date);
   const n = c.rows('NOTIFICATIONS').filter(x => x.event === 'RESULT_OVERDUE' && x.entity_id === r[0].bookingId);
-  assert.strictEqual(n.length + '|' + n[0].level, '1|CRITICAL', 'báo đỏ trên trang quản trị');
+  assert.strictEqual(n.length + '|' + n[0].level, '1|INFO', '8.2.4: ghi một dòng cho tutor, không phải việc của admin');
   c.at('2026-10-15 20:31'); api.hourlyJob();
   assert.strictEqual(c.rows('NOTIFICATIONS').filter(x => x.event === 'RESULT_OVERDUE').length, 1, 'không báo lặp');
   const tok = api.apiExchangeToken(api.withLock_(() => api.createLoginLinkInLock_(api.userById_(b.tutor_id))).match(/t=([a-f0-9]{64})/)[1]).data.sessionToken;

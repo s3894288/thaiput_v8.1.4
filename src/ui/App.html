@@ -274,6 +274,9 @@
     var i = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]))).getUTCDay();
     return (T.t(short ? 'a.dow_short' : 'a.dow', null, lang).split('|')[i] || '').trim();
   };
+  /** Số tutor còn trống ở góc ô giờ (học viên đặt lịch, admin đặt thay) và chú thích của nó. */
+  T.freeAttr = function (slot, n) { return n ? ' data-free="' + n + '" aria-label="' + T.esc(slot + ' · ' + T.t('s.slot_free', { n: n })) + '" title="' + T.esc(T.t('s.slot_free', { n: n })) + '"' : ''; };
+  T.freeKey = function () { return '<div class="free-key"><span><i aria-hidden="true">3</i>' + T.t('s.free_key') + '</span><span><i class="one" aria-hidden="true">1</i>' + T.t('s.free_last') + '</span></div>'; };
   /** Nhãn ngày "Thứ 4 14/10" hoặc "Wed 14/10". */
   T.day = function (key, short, lang) { var d = T.dow(key, short, lang); return (d ? d + ' ' : '') + T.ddmm(key); };
 

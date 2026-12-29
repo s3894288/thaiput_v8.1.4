@@ -382,7 +382,7 @@ module.exports = function (t) {
     // 8.2.0: buổi chờ tutor chọn kết quả không phải việc của admin (vẫn ở ô và danh sách "Chờ tutor xác nhận", còn thao tác được).
     assert.ok(!h.tasks.some(x => x.id === c.ids.w) && h.counts.waitingResult >= 1, kinds.join());
     const w = api.apiAdminLessons(admin, 'waiting').data.items.find(x => x.id === c.ids.w);
-    assert.ok(w && w.needs && w.overdue && w.hoursLeft >= 0 && typeof w.urgent === 'boolean' && /#gid=[^&]+&range=A\d+$/.test(w.bookingLink), JSON.stringify(w));
+    assert.ok(w && !w.needs && w.actions && w.expireAt && /#gid=[^&]+&range=A\d+$/.test(w.bookingLink), JSON.stringify(w));
     assert.strictEqual(Object.values(h.taskKinds).reduce((s, n) => s + n, 0), h.taskTotal, 'các ô cộng lại đúng số việc');
     const cancel = h.tasks.find(x => x.id === c.ids.av);
     assert.strictEqual(cancel.deadline, '16/10/2026 16:00', 'hạn = giờ học trừ TUTOR_CANCEL_DECIDE_BEFORE_HOURS');

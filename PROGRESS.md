@@ -2,6 +2,10 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.2.4** (30/12/2026): số tutor trống, kháng cáo buổi Hoàn thành, lưới người theo việc, bỏ nhắc admin buổi chờ tutor. Đang ở nhánh, gồm cả 8.2.2, 8.2.3.
+
+Trước đó:
+
 Thêm mục **Bản 8.2.3** (29/12/2026): nhãn giờ đủ từng khung, nhóm A-Z tự tách. Đang ở nhánh, gồm cả 8.2.2.
 
 Trước đó:
@@ -35,6 +39,36 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.2.4 (30/12/2026)
+
+### Đổi gì
+
+1. **Họ, tên:** USERS có hai cột công thức `ho`, `ten` tự tách từ `name`; lưới học viên xếp A-Z theo tên. Admin gõ đè được.
+2. **Lọc theo việc:** học viên có Sắp hết gói, Chưa đặt buổi, Chưa bắt đầu, Đang học, Hết gói; tutor có Chưa mở giờ tuần sau.
+3. **Hai cách hiện lưới người:** danh sách mỗi người một dòng, không ảnh (mặc định trên điện thoại) hoặc ô vuông (mặc định trên máy tính).
+4. **Lịch dạy của tutor ở trang quản trị:** tuần trước, tuần này, tuần sau, tuần sau nữa.
+5. **Số tutor còn trống** ở góc mỗi khung giờ, trang Đặt lịch và Đặt thay; có người đặt thì giảm.
+6. **Kháng cáo** cho buổi Hoàn thành; nút báo của học viên chỉ còn biểu tượng có viền, câu giải thích bên cạnh.
+7. **Ký hiệu trong ô giờ** nằm đúng tâm.
+8. **Buổi chờ tutor chọn kết quả** không còn ở việc, thông báo, email tổng hợp, màu đỏ BOOKINGS của admin.
+
+### Kết quả kiểm
+
+unit 34/34, scenarios 46/46, integration 393/393, ui 110/110, loadtest 2/2. Test mới I480 đến I484; F39 đổi theo lệnh anh Chris 30/12. Chưa thử trên Google thật.
+
+### Việc của admin (đúng thứ tự)
+
+1. Dán code, Lưu.
+2. Chạy menu thaiput > 1 (thêm cột `ho`, `ten`, điền công thức, đổi màu BOOKINGS).
+3. Triển khai > Quản lý > Phiên bản mới.
+4. Chạy menu 2.
+
+### Giới hạn còn lại
+
+Công thức tách tên chạy trên Google Sheets thật chưa thử; test chỉ tính lại công thức bằng bộ giả lập.
+
+Số mục BACKLOG còn chờ anh: 115.
 
 ## Bản 8.2.3 (29/12/2026)
 

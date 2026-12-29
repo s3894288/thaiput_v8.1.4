@@ -1,6 +1,6 @@
 # Hướng dẫn vận hành thaiput cho admin
 
-Phiên bản hệ thống: **8.2.3**
+Phiên bản hệ thống: **8.2.4**
 
 Tài liệu này dành cho người lần đầu làm admin. Không cần biết code. Đọc phần 1 đến phần 3 trong ngày đầu, các phần sau mở ra khi cần làm việc đó.
 
@@ -179,8 +179,8 @@ Trang báo **Dòng này đã thay đổi**: có người vừa sửa cùng buổ
 |---|---|
 | **Thông báo** | Mọi thông báo, kể cả đã đọc. Lọc theo mức, loại, người, ngày. Bấm một dòng để xem chi tiết và mở đúng dòng trong Sheets |
 | **Báo cáo** | Số buổi và tiền lương từng tutor theo tháng, các buổi đặc biệt, và nút xuất dữ liệu thô |
-| **Tutor** | Ô vuông có ảnh, tên, mã T, tự chia nhóm A-Z theo số người đang hiện. Lọc Active, Inactive, Chờ xác nhận; tìm theo tên, email, mã. Số vàng ở góc ô là buổi chờ xác nhận. Bấm một ô để xem giờ rảnh (máy tính: mỗi ngày một hàng, phía trên ghi đủ từng khung 30 phút), mở và đóng giờ, thoát mọi thiết bị |
-| **Học viên** | Cùng kiểu ô, có mã S. **Active** là tài khoản mở và còn đặt được buổi, **Inactive** là còn lại. Có lọc Sắp hết gói. Bấm một ô để xem gói, buổi học, đặt thay, thoát mọi thiết bị |
+| **Tutor** | Chia nhóm A-Z theo số người đang hiện. Hai cách hiện: **danh sách** (mỗi người một dòng, mặc định trên điện thoại) hoặc **ô vuông** có ảnh. Lọc Active, Inactive, **Chưa mở giờ tuần sau**; tìm theo tên, email, mã. Bấm một người để xem lịch dạy bốn tuần (tuần trước, tuần này, tuần sau, tuần sau nữa), mở và đóng giờ, thoát mọi thiết bị |
+| **Học viên** | Cùng hai cách hiện, xếp A-Z theo **tên** (cột `ten` ở USERS). **Active** là tài khoản mở và còn đặt được buổi, **Inactive** là còn lại. Nút lọc theo việc: **Sắp hết gói** (nhắn gia hạn), **Chưa đặt buổi** (nhắn đặt lịch), **Chưa bắt đầu**, **Đang học**, **Hết gói**. Bấm một người để xem gói, buổi học, thoát mọi thiết bị, hoặc **Đặt thay**: góc mỗi khung giờ ghi số tutor còn trống |
 | **Nhật ký** | Ai đã làm gì, lúc nào. Dùng khi có tranh chấp |
 
 ---
@@ -226,7 +226,7 @@ Các việc dưới đây làm được trên trang quản trị (bấm **Xử l
 | Báo lỗi tutor | Chưa có kết quả | Ghi Vắng tutor ngay. Tutor trả lời khác thì Đang xem xét. Tutor không trả lời thì giữ Vắng tutor |
 | Báo lỗi tutor | Tutor đã ghi Hoàn thành | Đang xem xét |
 | Báo lỗi của chính mình | Chưa có kết quả hoặc Hoàn thành | Ghi Vắng học viên ngay (trừ lượt, tutor có lương). Sau đó tutor chọn Vắng tutor thì Đang xem xét |
-| Kháng cáo | Tutor ghi Vắng học viên | Đang xem xét |
+| Kháng cáo | Tutor ghi Vắng học viên hoặc Hoàn thành, hay buổi tự hoàn thành | Đang xem xét |
 
 Buổi do admin ghi kết quả thì học viên không báo được nữa. Buổi tự hoàn thành vì tutor không chọn: học viên nhận email và trong hạn vẫn báo được lỗi phía tutor, khi đó buổi chuyển sang Đang xem xét.
 
@@ -688,7 +688,7 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 
 | Màu | Nghĩa | Làm |
 |---|---|---|
-| Đỏ | Tutor quá hạn chọn kết quả, hoặc buổi Đang xem xét | Mục 6.1, 6.3 |
+| Đỏ | Buổi Đang xem xét | Mục 6.3 |
 | Cam đậm | Buổi **chưa có tutor dạy** | Mục 6.4, làm ngay |
 | Hồng | Buổi kỹ thuật cũ chưa quyết | Mục 6.2 |
 | Vàng | Học viên vắng, bạn chưa xem | Xem rồi chọn lại **Vắng học viên / Lỗi kỹ thuật học viên** ở `admin_action` (giữ nguyên) |
@@ -768,6 +768,8 @@ Ngoài ra, tab **METRICS** không ẩn mà chuyển dòng tháng trước sang f
 ---
 
 ## 15. Xử lý sự cố
+
+**Cột `ho`, `ten` ở USERS (từ 8.2.4).** Công thức tự tách từ cột `name`, dùng để xếp A-Z. Nếu tách sai (tên có biệt danh, tên nước ngoài) thì gõ đè tên đúng vào ô `ten`; muốn trở lại tự tách thì xoá trắng ô, hệ thống điền lại công thức trong vòng một giờ.
 
 **Mã dòng (BK, S, T, SP, R, PM, AV, N).** Đừng sửa: hệ thống trả lại ngay và hiện thông báo nhỏ. Mã đã cấp không cấp lại. Nếu hai dòng từng trùng mã, hệ thống tự tách và báo Khẩn nêu hai buổi: kiểm kết quả và lương của cả hai. Chép nguyên một dòng BOOKINGS thì bản chép bị Huỷ bởi admin (không tính buổi, lượt, lương); muốn thêm buổi hãy dùng **Đặt thay** ở trang quản trị.
 

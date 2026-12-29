@@ -291,6 +291,9 @@ function setupCore_(ss) {
   removeLegacyPackage_(lines);
   // 4a2. 8.2.2 (E1 đến E3): mã dòng trùng, bản sao mã, bảo vệ cột mã. Trước các bước tính lại để chúng đọc dữ liệu đã tách.
   idGuardSetup_(ss, lines);
+  // 4a3. 8.2.4: công thức tách họ, tên ở USERS cho ô còn trống.
+  var named = withLock_(fillNamesInLock_);
+  if (named) lines.push('Ghi công thức tách họ, tên vào ' + named + ' ô ở tab USERS (cột ho, ten)');
   // 4b. Chunk 5M (bản 8.1.0): chuyển buổi kỹ thuật cũ, ghi ngày bắt đầu cố định, tính lại gói theo luật bù buổi. Một lần (MIG_5M).
   migrate5M_().forEach(function (l) { lines.push(l); upgradeAdd_('MIGRATION', 'MIG_5M', l, l); });
   // 4b1. 8.2.2 (E6, E7): đóng buổi kỹ thuật cũ quá hạn, chuyển buổi Không hoàn thành kiểu cũ đã quá hạn.
@@ -374,7 +377,7 @@ function highlightSpecs_(ss, name) {
     // Thiếu cột (chưa chạy menu 1 sau khi dán code): dùng luật cũ, không viết công thức trỏ vào cột không có.
     var open = has('admin_done_at') ? 'OR({admin_done_at}="",{admin_done_at}<{result_at})' : 'TRUE';
     var red = [];
-    if (has('result_notice_at')) red.push('AND({status}="CONFIRMED",{result_notice_at}<>"")');
+    // 8.2.4: buổi chờ tutor chọn kết quả không tô (việc của tutor, có luật tự động).
     // 8.2.0: hết hạn chọn kết quả là kết quả cuối (không tô); buổi đang tranh chấp tô đỏ tới khi admin quyết.
     if (has('dispute')) red.push('{dispute}="OPEN"');
     red.push('AND({status}="NOT_COMPLETED",' + (has('auto_reason') ? '{auto_reason}<>"TUTOR_NO_UPDATE",' : '') + open + ')');

@@ -261,7 +261,7 @@ function slotWindowData_(start, end) {
 }
 
 /**
- * Lưới slot còn trống, dùng chung cho mọi học viên (chunk 5F): [{ date, label, slots }]. Đệm trong CacheService
+ * Lưới slot còn trống, dùng chung cho mọi học viên (chunk 5F): [{ date, label, slots, free }], free[i] = số tutor còn trống ở slots[i]. Đệm trong CacheService
  * SLOT_CACHE_SECONDS giây theo "phiên bản slot" (tăng mỗi khi BOOKINGS hoặc AVAILABILITY đổi) và theo phút (hạn đặt).
  * Đệm cũ chỉ làm học viên thấy một slot vừa hết; đặt lịch luôn kiểm lại trong khoá và báo "hết tutor".
  */
@@ -270,7 +270,7 @@ function slotGrid_(start, days) {
   if (sec > 0) {
     try {
       cache = CacheService.getScriptCache();
-      key = 'slots_' + slotsVersion_() + '_' + dateKey_(start) + '_' + days + '_' + Math.floor(now.getTime() / 60000);
+      key = 'slots2_' + slotsVersion_() + '_' + dateKey_(start) + '_' + days + '_' + Math.floor(now.getTime() / 60000);
       var hit = cache.get(key);
       if (hit) return JSON.parse(hit);
     } catch (e) { cache = null; }
@@ -279,8 +279,12 @@ function slotGrid_(start, days) {
   for (var i = 0; i < days; i++) {
     var d = addDays_(start, i);
     if (!(now < bookingDeadline_(d)) && bookingLeadHours_() < 0) continue;
-    var slots = slotList_().filter(function (s) { return now < bookingDeadlineFor_(d, s) && buildTutorCandidates_(d, s, tutors, win.avail, win.bookings, []).length > 0; });
-    if (slots.length) out.push({ date: dateKey_(d), label: fmtDayVi_(d), slots: slots });
+    var slots = [], free = [];
+    slotList_().forEach(function (s) {
+      var n = now < bookingDeadlineFor_(d, s) ? buildTutorCandidates_(d, s, tutors, win.avail, win.bookings, []).length : 0;
+      if (n) { slots.push(s); free.push(n); }
+    });
+    if (slots.length) out.push({ date: dateKey_(d), label: fmtDayVi_(d), slots: slots, free: free });
   }
   if (cache) { try { cache.put(key, JSON.stringify(out), Math.min(sec, 21600)); } catch (e) { } }
   return out;
@@ -294,5 +298,5 @@ function availableSlotsFor_(studentId, fromKey, days) {
   days = days || 14;
   var grid = slotGrid_(start, days), mineByDay = {}, end = addDays_(start, days);
   studentBookings_(studentId).forEach(function (b) { if (bookingDeducts_(b) && b.date >= start && b.date < end) mineByDay[dateKey_(b.date)] = true; });
-  return grid.map(function (g) { return { date: g.date, label: g.label, slots: g.slots, alreadyBooked: !!mineByDay[g.date] }; });
+  return grid.map(function (g) { return { date: g.date, label: g.label, slots: g.slots, free: g.free, alreadyBooked: !!mineByDay[g.date] }; });
 }

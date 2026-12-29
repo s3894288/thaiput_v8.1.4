@@ -50,13 +50,14 @@ var DEFAULT_NOTIFY_RULES_ = {
   BOOKING_OUT_OF_RANGE: ['WARNING', 'EMAIL', 'Ngày bắt đầu khoá sớm hơn làm buổi đã đặt nằm ngoài hạn gói: huỷ buổi hoặc cộng ngày ở comp_days_admin'],
   TRIAL_OVER_LIMIT: ['WARNING', 'EMAIL', 'Gói có số buổi (Trial, 10, 20 buổi) dùng quá số lượt sau khi đổi lỗi buổi kỹ thuật sang học viên: admin quyết định, hệ thống không tự huỷ'],
   // Chunk 5J (câu 29 đổi 01/11): báo đỏ trên trang quản trị, không email (đổi kênh ở tab NOTIFY_RULES nếu muốn).
-  RESULT_OVERDUE: ['CRITICAL', 'LOG', 'Sau 24 giờ (RESULT_NOTICE_AFTER_HOURS) tutor chưa chọn kết quả buổi: nhắc tutor. Hết hạn chốt: buổi tính là đã học, tutor không lương'],
+  // 8.2.4: việc của tutor, có luật tự động: không hiện ở trang quản trị, không vào email tổng hợp (liveNotices_).
+  RESULT_OVERDUE: ['INFO', 'LOG', 'Sau 24 giờ (RESULT_NOTICE_AFTER_HOURS) tutor chưa chọn kết quả buổi: nhắc tutor. Hết hạn chốt: buổi tính là đã học, tutor không lương'],
   RESULT_NOT_COMPLETED: ['WARNING', 'DIGEST', 'Bản cũ tới 8.1.14: buổi thành Không hoàn thành vì tutor không chọn kết quả. Từ 8.2.0 xem RESULT_AUTO_DONE'],
   // 8.2.0: kết quả buổi học. Mỗi buổi một dòng có student_id, tutor_id (mục Thông báo của học viên, tutor đọc từ đây).
   RESULT_AUTO_DONE: ['INFO', 'DIGEST', 'Hết hạn chọn kết quả: buổi tính là Hoàn thành, tutor không lương'],
   RESULT_TUTOR_ABSENT: ['INFO', 'DIGEST', 'Tutor ghi Vắng tutor / Lỗi kỹ thuật tutor'],
   STUDENT_REPORT: ['INFO', 'DIGEST', 'Học viên báo vắng, lỗi kỹ thuật phía tutor hoặc phía mình (không mở tranh chấp)'],
-  STUDENT_APPEAL: ['WARNING', 'EMAIL', 'Học viên kháng cáo buổi bị ghi vắng học viên: admin quyết định, lương tạm giữ'],
+  STUDENT_APPEAL: ['WARNING', 'EMAIL', 'Học viên kháng cáo kết quả tutor đã ghi: admin quyết định, lương tạm giữ'],
   DISPUTE_OPENED: ['WARNING', 'EMAIL', 'Học viên và tutor ghi khác nhau: admin quyết định, lương tạm giữ'],
   DISPUTE_CLOSED: ['INFO', 'LOG', 'Admin đã quyết định buổi đang xem xét'],
   // Chunk 5N: buổi kẹt Chờ đổi tutor (PENDING_REASSIGN) quá REASSIGN_STUCK_HOURS giờ: chưa có tutor dạy, admin phải đổi tutor hoặc huỷ.
@@ -81,7 +82,7 @@ var DEFAULT_NOTIFY_RULES_ = {
 };
 
 /** 8.2.0: [mức mặc định CŨ, đợt] của sự kiện không cần admin quyết. Menu 1 đổi dòng còn mức cũ, mỗi đợt một lần (MIG_NOTIFY_INFO giữ số đợt đã chạy). */
-var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: ['WARNING', 1], STUDENT_CANCELLED: ['WARNING', 2], TUTOR_CANCELLED: ['WARNING', 2] }, NOTIFY_INFO_STEP_ = 2;
+var NOTIFY_OLD_LEVELS_ = { RESULT_STUDENT_ABSENT: ['WARNING', 1], STUDENT_CANCELLED: ['WARNING', 2], TUTOR_CANCELLED: ['WARNING', 2], RESULT_OVERDUE: ['CRITICAL', 3] }, NOTIFY_INFO_STEP_ = 3;
 
 var NOTIFY_RULES_CACHE_ = null;
 
@@ -96,15 +97,8 @@ function notifyRule_(event) {
   return { level: NOTIFY_LEVEL[level] ? level : d[0], channel: NOTIFY_CHANNEL[channel] ? channel : d[1] };
 }
 
-/** Mọi dòng NOTIFICATIONS còn hiệu lực: bỏ lời nhắc xác nhận của buổi đã có kết quả (8.2.0; nơi nào hiện, đếm thông báo đều đọc qua đây). */
-function liveNotices_() {
-  var byId = null;
-  return table_('NOTIFICATIONS').filter(function (n) {
-    if (n.event !== 'RESULT_OVERDUE') return true;
-    if (!byId) { byId = {}; table_('BOOKINGS').all().forEach(function (b) { byId[b.booking_id] = b; }); }
-    return overdueLive_(byId[n.entity_id]);
-  });
-}
+/** Thông báo của admin (trang quản trị, email tổng hợp). 8.2.4: buổi chờ tutor chọn kết quả không phải việc của admin nên không có ở đây. */
+function liveNotices_() { return table_('NOTIFICATIONS').filter(function (n) { return n.event !== 'RESULT_OVERDUE'; }); }
 
 /** Link mở thẳng đúng tab và đúng dòng trong file Sheets (cho email admin và cột link của NOTIFICATIONS). */
 function rowLink_(tableName, row) {

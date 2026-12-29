@@ -147,7 +147,7 @@ function adminBookingChoices_(b, now) {
 function adminNeedsAction_(b, now) {
   var s = String(b.status);
   if (!(b.date instanceof Date)) return false;
-  if (s === BOOKING_STATUS.CONFIRMED) return slotStart_(b.date, b.slot) <= now;
+  if (s === BOOKING_STATUS.CONFIRMED) return false;   // 8.2.4: chờ tutor chọn kết quả, hết hạn thì luật tự chốt; admin vẫn ghi được trong hộp chi tiết
   if (s === BOOKING_STATUS.PENDING_REASSIGN || b.dispute === DISPUTE.OPEN) return true;
   if (s === BOOKING_STATUS.NOT_COMPLETED) return !adminHandled_(b);
   return techTaskOpen_(b, now);

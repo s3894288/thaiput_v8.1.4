@@ -99,6 +99,7 @@ var NOTICE_KEYS_8112_ = ['r.PACKAGE_PRICE_BAD', 's.notice_btn', 's.notice_expiry
 /** Chữ mới của 8.1.14: hộp đổi kết quả buổi. */
 var CHANGE_KEYS_8114_ = ['ad.confirm_change_yes', 'ad.cq.comp_kept', 'ad.cq.comp_none', 'ad.cq.deduct_back', 'ad.cq.end', 'ad.cq.mail.comp_back', 'ad.cq.over', 'ad.cq.pay_gain', 'ad.cq.start_cleared', 'ad.cq.start_kept', 'ad.cq.start_moved', 'ad.r.CHANGE_CONFIRM'];
 /** Chữ mới bản 8.2.2 ghi một mục (RELEASE_LOG có trần số dòng). */
+var NEW_KEYS_824_ = ['s.slot_free', 's.free_key', 's.free_last', 'ad.said.APPEAL_DONE', 'ad.job.low', 'ad.job.idle', 'ad.job.new', 'ad.job.ok', 'ad.job.end', 'ad.job.noslot', 'ad.row_open', 'ad.view.list', 'ad.view.tiles', 'ad.aria_view', 'ad.aria_jobs', 'ad.wk_prev', 'ad.wk_this', 'ad.wk_next', 'ad.wk_next2'];
 var NEW_KEYS_822_ = ['ad.cq.auto_keep', 'r.STALE_PAGE', 'r.DUPLICATE_ACCOUNT', 'r.DUPLICATE_ID', 'ad.ev.ID_DUPLICATE', 'ad.act.ID_EDIT_REVERTED', 'ad.act.ID_REPAIRED', 'ad.act.ID_RESTORED', 'ad.act.ID_COPY_REVIVED', 'ad.act.TECH_EXPIRED', 'ad.act.OLD_NOT_COMPLETED', 't.slot_hint', 't.slot_unsaved'];
 
 var ADMIN_PAGE_KEYS_8111_ = [
@@ -549,6 +550,26 @@ var RELEASE_NOTES_ = [
       { vi: 'Lưới giờ rảnh trên máy tính (trang tutor và trang một tutor của admin) ghi đủ từng khung 08:00, 08:30, 09:00... bằng chữ nghiêng phía trên cột. Điện thoại giữ nguyên.', en: 'On desktop, the availability grid now labels every half-hour slot (08:00, 08:30, 09:00...) above its column. Mobile stays the same.' },
       { vi: 'Lưới tutor và học viên tự tách nhóm A-Z theo số người đang hiện: khoảng 8 người một nhóm khi còn ít, nhóm lớn dần khi đông, tối đa 12 nhóm.', en: 'Tutor and student grids now split into A-Z groups based on how many people are showing: about 8 per group at first, larger groups as you grow, 12 groups at most.' },
       { vi: 'Hộp xin huỷ giờ của tutor ghi ngày dễ đọc (T4 14/10) thay cho 2026-10-14.', en: 'The tutor cancellation box now shows a readable date (Wed 14/10) instead of 2026-10-14.' }
+    ]
+  },
+  { version: '8.2.4', date: '30/12/2026',
+    users: [
+      { vi: 'Đặt lịch (học viên) và Đặt thay (admin): góc mỗi khung giờ ghi số tutor còn trống, có người đặt thì số giảm; màu cam là chỉ còn một tutor.', en: 'Booking pages now show how many tutors are free in the corner of each time slot. The number drops as lessons are booked, and orange means only one tutor is left.' },
+      { vi: 'Học viên kháng cáo được cả buổi đã Hoàn thành (trong hạn báo). Buổi đó chuyển Đang xem xét, tạm giữ lương, chờ admin quyết định. Nút báo của học viên chỉ còn biểu tượng có viền, câu giải thích ở bên cạnh.', en: 'Students can now appeal completed lessons too, within the reporting window. The lesson goes under review and pay is on hold until you decide. Student report buttons are now icons with a short explanation next to them.' },
+      { vi: 'Buổi chờ tutor chọn kết quả không còn là việc hay thông báo của admin: bỏ ô số liệu, số đỏ, nút Xử lý, màu đỏ ở tab BOOKINGS và dòng trong email tổng hợp. Tutor vẫn được nhắc, hết hạn hệ thống tự chốt. Admin vẫn ghi được kết quả trong Chi tiết của buổi.', en: 'Lessons waiting for a tutor result are no longer on your to-do list, in your notifications or in the summary email. Tutors still get reminders and the system closes the lesson at the deadline. You can still set a result from the lesson details.' },
+      { vi: 'Lưới học viên có nút lọc theo việc: Sắp hết gói, Chưa đặt buổi, Chưa bắt đầu, Đang học, Hết gói. Lưới tutor có nút Chưa mở giờ tuần sau. Hai cách hiện: danh sách mỗi người một dòng (mặc định trên điện thoại) hoặc ô vuông.', en: 'The student grid has task filters: Ending soon, Nothing booked, Not started, On track, No active package. The tutor grid has No slots next week. Switch between a one-line list (default on phones) and tiles.' },
+      { vi: 'Lịch dạy ở trang một tutor chỉ còn bốn tuần: tuần trước, tuần này, tuần sau, tuần sau nữa. Dấu trong ô giờ nằm đúng giữa ô.', en: 'The teaching schedule on a tutor page now shows four weeks: last week, this week, next week and the week after. Symbols are centred in their slots.' }
+    ],
+    content: [
+      { keys: NEW_KEYS_824_, label: 'chữ mới 8.2.4', kind: 'ADDED', vi: 'Số tutor còn trống, nút lọc theo việc, cách hiện danh sách, tên bốn tuần, câu kháng cáo buổi Hoàn thành.', en: 'New text: free tutor counts, task filters, list and tile view, week names, and appeals on completed lessons.' },
+      { keys: ['ad.kpi.waiting', 'ad.lessons_waiting', 'ad.waiting_note', 'ad.people_badge', 'ad.f_waiting', 'ad.st.hours_left'], label: 'chữ không còn dùng (8.2.4)', kind: 'RENAMED', vi: 'Chữ của ô và danh sách Chờ tutor xác nhận đã bỏ khỏi code. Dòng đã có trong CONTENT để nguyên, không ảnh hưởng.', en: 'Wording for the awaiting tutor tile and list is no longer used. Existing CONTENT rows stay and have no effect.' }
+    ],
+    notify: [
+      { key: 'RESULT_OVERDUE', kind: 'CHANGED', vi: 'Mức đổi thành Thông tin (việc của tutor). Menu 1 đổi một lần nếu dòng còn ở Khẩn.', en: 'Level is now Info (tutor task). Setup changes it once if it is still Urgent.' },
+      { key: 'STUDENT_APPEAL', kind: 'CHANGED', vi: 'Ghi chú của luật đổi lời: kháng cáo mọi kết quả tutor đã ghi. Dòng đã có giữ nguyên.', en: 'Rule note reworded: students can appeal any result a tutor recorded. Existing rows stay the same.' }
+    ],
+    data: [
+      { keys: ['USERS.ho', 'USERS.ten'], label: 'cột họ, tên (8.2.4)', kind: 'ADDED', vi: 'Hai cột công thức ở USERS tự tách họ và tên từ cột name; lưới học viên xếp A-Z theo ten. Tách sai thì gõ đè vào ô ten.', en: 'Two formula columns in USERS split the name into family and given name; the student grid sorts by given name. If a split is wrong, type over the ten cell.' }
     ]
   }
 ];

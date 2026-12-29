@@ -249,7 +249,7 @@ function apiAdminPeople(token) {
     table_('USERS').all().forEach(function (u) {
       if (u.role === 'TUTOR') {
         var mine = bks.filter(function (b) { return b.tutor_id === u.user_id; });
-        tutors.push({ id: u.user_id, name: u.name, email: u.email, status: u.status, avatarAt: avatarAt_(u),
+        tutors.push({ id: u.user_id, name: u.name, given: givenName_(u), email: u.email, status: u.status, avatarAt: avatarAt_(u),
           upcoming: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) > now; }).length,
           weekLessons: mine.filter(function (b) { return b.date >= mon && b.date <= sun && isConsuming_(b.status); }).length,
           toConfirm: mine.filter(function (b) { return b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) <= now; }).length,
@@ -260,7 +260,7 @@ function apiAdminPeople(token) {
         var chain = pkgChainApply_(sps.filter(function (sp) { return sp.student_id === u.user_id; }), defs, bk, now), pk = chain.slice()
           .sort(function (a, b) { var o = { ACTIVE: 0, INACTIVE: 1, QUEUED: 2, EXPIRED: 3 }, ka = a.status in o ? o[a.status] : 9, kb = b.status in o ? o[b.status] : 9; return ka - kb; /* ACTIVE = 0: không dùng ||, vì 0 bị coi là sai */ })[0];
         var sum = pk ? pkgSummary_(pk, defs[pk.package_code] || { code: pk.package_code, type: 'DAYS' }, bk) : null;
-        students.push({ id: u.user_id, name: u.name, email: u.email, status: u.status, avatarAt: avatarAt_(u),
+        students.push({ id: u.user_id, name: u.name, given: givenName_(u), email: u.email, status: u.status, avatarAt: avatarAt_(u),
           active: u.status === USER_STATUS.ACTIVE && stillBookable_(chain, defs, bk, now),
           left: sum ? sum.sessionsLeft : null, endDate: sum ? sum.end : '', state: sum ? sum.status : '',
           // Ô học viên: còn bao nhiêu ngày; sắp hết gói theo đúng luật nhắc (pkgNotice_).
@@ -280,13 +280,10 @@ function adminBookingView_(b, usersById, link) {
   var s = usersById[b.student_id] || {}, t = usersById[b.tutor_id] || {}, now = getNow_();
   // Chunk 5J: quá hạn chọn kết quả thì trang quản trị tô đỏ (overdue) và ghi giờ sẽ thành Không hoàn thành.
   var dli = b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now ? resultDeadlineInfo_(b, now) : null;
-  // 8.2.0: trước hạn thì chưa phải quá hạn: trang ghi còn mấy giờ, tô đỏ khi vào khoảng nhắc lần cuối (mặc định 24 giờ cuối).
-  // Số giờ làm tròn xuống như trang tutor ("Còn 10 giờ 30 phút" thì ghi còn 10 giờ); dưới 1 giờ ghi 1.
-  var ms = dli ? dli.expireAt - now : 0, left = dli ? Math.max(ms > 0 ? 1 : 0, Math.floor(ms / 3600000)) : null;
   return { id: b.booking_id, key: seenKey_('BOOKINGS', b), bookingLink: link('BOOKINGS', b._row), date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
     // 8.2.0: nhãn riêng của admin (ad.st.DISPUTED, ad.st.AUTO_DONE) và điều hai bên đã nói.
     disputed: b.dispute === DISPUTE.OPEN, autoDone: isAutoDone_(b), studentReport: b.student_report || '', tutorClaim: b.tutor_claim || '',
-    overdue: !!(dli && dli.overdue), expireAt: dli ? fmtDateTime_(dli.expireAt) : '', hoursLeft: left, urgent: !!(dli && dli.overdue) && ms <= (Number(cfg_('RESULT_LAST_CALL_HOURS')) || 24) * 3600000,
+    expireAt: dli ? fmtDateTime_(dli.expireAt) : '',
     student: { id: b.student_id, name: s.name || b.student_id, avatarAt: avatarAt_(s) }, tutor: { id: b.tutor_id, name: t.name || b.tutor_id, avatarAt: avatarAt_(t) },
     meetLink: b.meet_link || '', past: slotStart_(b.date, b.slot) <= now,
     // Buổi đã bắt đầu không huỷ trên web (huỷ sẽ gửi thư huỷ và mất lương tutor); xử lý ở cột admin_action của BOOKINGS.
@@ -376,17 +373,17 @@ function apiAdminSlots(token, studentId, fromKey, days) {
 }
 
 /**
- * Giờ rảnh của một tutor cho trang quản trị (chunk 5S). fromKey trống: từ thứ Hai tuần này; days trống hoặc quá lớn:
- * BOOKING_HORIZON_DAYS + 7 (đủ tới hết vùng mở được). last: ngày xa nhất còn mở, đóng được.
+ * Giờ rảnh của một tutor cho trang quản trị (chunk 5S). fromKey và days trống (8.2.4): bốn tuần n-1, n, n+1,
+ * n+2; days quá lớn: BOOKING_HORIZON_DAYS + 7. week: thứ Hai tuần này. last: ngày xa nhất còn mở, đóng được.
  */
 function apiAdminTutorSlots(token, tutorId, fromKey, days) {
   return apiWrap_('apiAdminTutorSlots', function () {
     requireRole_(token, 'ADMIN');
     var tu = userById_(String(tutorId || ''));
     if (!tu || tu.role !== 'TUTOR') return { ok: false, reason: REASONS.NOT_FOUND };
-    var now = getNow_(), from = dateKey_(mondayOf_(parseDateKey_(fromKey) || now)), horizon = Number(cfg_('BOOKING_HORIZON_DAYS'));
-    var n = Math.max(7, Math.min(Number(days) || horizon + 7, horizon + 7));
-    return { ok: true, data: { from: from, days: n, slots: slotList_(), items: availabilityFor_(tu.user_id, from, n, { links: true }),
+    var now = getNow_(), mon = mondayOf_(now), from = dateKey_(fromKey ? mondayOf_(parseDateKey_(fromKey) || now) : addDays_(mon, -7)), horizon = Number(cfg_('BOOKING_HORIZON_DAYS'));
+    var n = Math.max(7, Math.min(Number(days) || 28, Math.max(28, horizon + 7)));
+    return { ok: true, data: { from: from, week: dateKey_(mon), days: n, slots: slotList_(), items: availabilityFor_(tu.user_id, from, n, { links: true }),
       last: dateKey_(addDays_(toMidnight_(now), horizon)), now: fmtDateTime_(now), active: tu.status === USER_STATUS.ACTIVE } };
   });
 }

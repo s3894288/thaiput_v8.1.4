@@ -2,6 +2,8 @@
 
 ## Thay đổi so với bản trước
 
+*30/12/2026 (bản 8.2.4): BL226 đã chốt: giữ nhóm A-Z theo tên, thêm nút lọc theo việc.*
+
 *29/12/2026 (bản 8.2.3): BL225 đã sửa phần yêu cầu huỷ trùng mã AV, ba phần nhỏ còn lại để sau. Thêm BL226 (phân loại học viên khi đông).*
 
 *26/12/2026 (bản 8.2.2): thêm BL221 đến BL224 (dòng chép của BOOKINGS, chữ tiếng Anh còn lại, tăng tốc tải trang, ô giờ hẹp ở màn hình 900px). BL218 vẫn mở. **Còn 115 câu chờ anh (mục A 112, mục B 3).***
@@ -162,7 +164,6 @@
 | BL222 | Tên gói tiếng Anh ở PACKAGES ("2 week pass", "1 month pass") và mô tả sự kiện Calendar (chỉ tiếng Việt, tutor cũng nhận) chưa đổi theo giọng tiếng Anh mới. (a) anh tự sửa tên gói, giữ mô tả sự kiện; (b) viết thêm mô tả sự kiện hai thứ tiếng | (a) | Không |
 | BL223 | Tăng tốc tải trang chưa làm ở 8.2.2 (anh chốt để sau). (a) làm ở bản sau; (b) bỏ | (a) | Không |
 | BL224 | Màn hình rộng 900 đến 1099px mỗi ô giờ rảnh chỉ rộng khoảng 15px: dùng chuột được, chạm thì hẹp. (a) giữ; (b) màn cảm ứng cỡ này dùng kiểu điện thoại | (a) | Không |
-| BL226 | Phân loại lưới học viên khi đông: (a) nhóm theo việc cần làm (Sắp hết gói, Chưa đặt buổi, Đang học, Chưa bắt đầu, Đã nghỉ), Đã nghỉ thu gọn, A-Z chỉ là cách xếp trong nhóm; (b) giữ A-Z như hiện nay | (a) | Bản kế tiếp |
 | BL225 | Bốn điểm nhỏ sau soát vòng 3 của 8.2.2: chữ Việt mẫu thư nhắc tutor từ 8.1.12 đến 8.1.14 không tự nâng (thư gửi tiếng Anh nên không ảnh hưởng); nhãn tiếng Anh "Not completed" ở tab Báo cáo; hai yêu cầu huỷ trùng mã AV mở có thể nhầm dòng; hai câu ghi chú phát hành lệch nhau. (a) sửa ở bản kế tiếp; (b) để nguyên | (a) | Bản kế tiếp |
 | BL64 | Gửi email: (a) giữ GmailApp làm đường chính lâu dài (đang chạy, giống MailFix); (b) thêm chế độ Gmail API (`MAIL_TRANSPORT = GMAIL_API`, quyền hẹp `gmail.send`, phải dựng thư MIME) và chỉ đổi sau khi qua 6 bước kiểm thư tới nơi | (a) tới khi GmailApp có vấn đề; (b) làm khi cần | Tuần sau (rà) |
 | BL65 | Quyền `https://mail.google.com/` (tài liệu Google ghi GmailApp cần; lần thử 22/10 chỉ với `gmail.send` vẫn gửi được): (a) không thêm, có tự gửi lại bằng MailApp khi thiếu quyền; (b) thêm cố định (màn hình cấp quyền ghi "đọc, soạn, gửi, xoá vĩnh viễn thư") | (a) | Tuần sau (rà) |

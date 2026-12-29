@@ -6,6 +6,8 @@
 
 ## Thay đổi so với bản trước
 
+Bản 8.2.4 (30/12/2026): số tutor còn trống ở góc mỗi khung giờ; học viên kháng cáo được buổi Hoàn thành; buổi chờ tutor không còn là việc của admin; lưới người có lọc theo việc và dạng danh sách; USERS có cột `ho`, `ten`; lịch dạy bốn tuần.
+
 Bản 8.2.3 (29/12/2026): lưới giờ rảnh trên máy tính ghi đủ từng khung 08:00, 08:30...; lưới tutor, học viên tự tách nhóm A-Z theo số người đang hiện.
 
 Bản 8.2.2 (26/12/2026), so với bản 8.2.1:
@@ -202,7 +204,7 @@ Không còn tự Hoàn thành. Tutor phải chọn kết quả trên trang tutor
 
 | Ô | Mặc định | Ý nghĩa |
 |---|---|---|
-| `RESULT_NOTICE_AFTER_HOURS` | 24 | Quá chừng này giờ sau giờ kết thúc mà tutor chưa chọn: dòng đỏ trên trang tutor, trang quản trị, BOOKINGS; thông báo Khẩn `RESULT_OVERDUE` |
+| `RESULT_NOTICE_AFTER_HOURS` | 24 | Quá chừng này giờ sau giờ kết thúc mà tutor chưa chọn: tô đỏ và nhắc trên trang tutor, gửi email nhắc tutor. Admin không bị nhắc (8.2.4) |
 | `RESULT_EXPIRE_AFTER_HOURS` | 72 | Quá chừng này giờ (và đã báo đỏ đủ ô dưới): buổi tính là đã học, trừ lượt, tutor **không lương** (Phần R1). Menu 1 đổi ô còn đúng 48 thành 72 một lần |
 | `RESULT_LAST_CALL_HOURS` | 24 | Email nhắc tutor lần cuối trước hạn chừng này giờ |
 | `STUDENT_REPORT_HOURS` | 72 | Hạn học viên báo lỗi hoặc kháng cáo |
@@ -704,7 +706,7 @@ Học viên hoặc tutor nhắn Zalo xin ngừng nhận: tab USERS, dòng của 
 
 | Khi nào | Việc |
 |---|---|
-| Mỗi ngày | Trang quản trị: bấm ô Khẩn, Cần xử lý, Chờ tutor xác nhận. Duyệt đăng ký ở REGISTRATIONS (cột `admin_action`). Quyết yêu cầu huỷ của tutor ở AVAILABILITY (cột `admin_decision`). Chọn lỗi cho buổi kỹ thuật (dòng đỏ ở BOOKINGS) |
+| Mỗi ngày | Trang quản trị: bấm ô Khẩn, Cần xử lý. Duyệt đăng ký ở REGISTRATIONS (cột `admin_action`). Quyết yêu cầu huỷ của tutor ở AVAILABILITY (cột `admin_decision`). Chọn lỗi cho buổi kỹ thuật (dòng đỏ ở BOOKINGS) |
 | Mỗi ngày, khoảng 12:00 và 21:00 | Đọc email tổng hợp, làm theo phần "Việc cần xử lý" (Phần O) |
 | Thứ Sáu 15:00 | Hệ thống tự nhắc tutor chưa mở giờ tuần sau (`TUTOR_REMIND_AT`). Không cần làm gì |
 | Thứ Bảy sau 15:00 | Thông báo `TUTOR_NO_AVAILABILITY` liệt kê tutor chưa mở giờ nào: nhắn Zalo tutor đó; cần thì mở giờ hộ (mục N2) |
@@ -888,10 +890,10 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 | `RESULT_TECH_ISSUE` | Báo lỗi kỹ thuật | Cần xử lý | EMAIL | Chỉ dữ liệu cũ (từ 8.2.2 không sinh mới) | Chọn một trong ba kết quả ở `admin_action`; quá `TECH_TASK_DAYS` ngày thì tự ghi Vắng tutor |
 | `REASSIGN_STUCK` | Buổi kẹt chờ đổi tutor | Khẩn | EMAIL | (8.1.7) Buổi ở `PENDING_REASSIGN` quá `REASSIGN_STUCK_HOURS` (1) giờ: buổi CHƯA CÓ tutor dạy. Mỗi lượt một email liệt kê mọi buổi đang kẹt, không gửi trùng | Chưa tới giờ học: `admin_action` chọn **Đổi tutor** hoặc **Huỷ bởi admin**. Đã qua giờ học: chọn **Vắng tutor** |
 | `ID_DUPLICATE` | Hai dòng trùng mã | Khẩn | EMAIL | Hai dòng trùng mã đã được tách, hoặc bản chép của một buổi đã bị huỷ (8.2.2) | Kiểm kết quả và lương của các dòng được nêu |
-| `RESULT_OVERDUE` | Tutor quá hạn chọn kết quả | Khẩn | **LOG** | Buổi quá 24 giờ sau giờ kết thúc mà tutor chưa chọn kết quả (một thông báo mỗi buổi; trang tutor và trang quản trị tô đỏ) | Nhắc tutor chọn; hoặc tự chọn ở `admin_action` ("Hoàn thành (admin chọn)", "Vắng học viên (admin chọn)", "Vấn đề kỹ thuật (admin chọn)", "Vắng tutor"). Muốn nhận email từng buổi: đổi kênh sang `EMAIL` |
+| `RESULT_OVERDUE` | Tutor chưa chọn kết quả | Thông tin | **LOG** | Buổi quá 24 giờ sau giờ kết thúc mà tutor chưa chọn kết quả. Chỉ để nhắc tutor: trang quản trị và email tổng hợp không hiện (8.2.4) | Không cần làm gì; hết hạn hệ thống tự chốt |
 | `RESULT_AUTO_DONE` | Hết hạn chọn kết quả | Thông tin | DIGEST | Quá 72 giờ tutor chưa chọn: buổi tính là đã học, tutor không lương | Nếu tutor dạy thật, chọn **Hoàn thành** |
 | `STUDENT_REPORT` | Học viên báo lỗi | Thông tin | DIGEST | Học viên báo vắng hoặc lỗi kỹ thuật mà chưa thành tranh chấp | Không |
-| `STUDENT_APPEAL` | Học viên kháng cáo | Cần xử lý | EMAIL | Học viên kháng cáo buổi bị ghi vắng học viên | Quyết buổi đang xem xét |
+| `STUDENT_APPEAL` | Học viên kháng cáo | Cần xử lý | EMAIL | Học viên kháng cáo kết quả tutor đã ghi (vắng học viên hoặc hoàn thành) | Quyết buổi đang xem xét |
 | `DISPUTE_OPENED` | Buổi đang xem xét | Cần xử lý | EMAIL | Học viên và tutor nói khác nhau | Quyết buổi đang xem xét |
 | `DISPUTE_CLOSED` | Đã quyết | Thông tin | LOG | Admin quyết buổi đang xem xét | Không |
 | `RESULT_TUTOR_ABSENT` | Tutor ghi vắng tutor | Thông tin | DIGEST | Tutor chọn Vắng tutor / Lỗi kỹ thuật tutor | Không |
@@ -919,7 +921,7 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 
 | Muốn | Đổi |
 |---|---|
-| Nhận email ngay khi tutor quá hạn chọn kết quả | `RESULT_OVERDUE` kênh `EMAIL` (có thể nhiều email nếu nhiều buổi) hoặc `DIGEST` hay `LOG` (không email riêng; vào email tổng hợp trưa hoặc tối, Phần O) |
+| Nhận email ngay khi tutor chưa chọn kết quả | `RESULT_OVERDUE` kênh `EMAIL` (có thể nhiều email nếu nhiều buổi) |
 | Biết ngay khi học viên vắng | `RESULT_STUDENT_ABSENT` kênh `EMAIL` |
 | Bớt email học viên huỷ đúng hạn | `STUDENT_CANCELLED` kênh `DIGEST` |
 | Không nhận email tổng hợp | `DIGEST_HOUR = -1` và `DIGEST_NOON_HOUR = -1` ở CONFIG; thông báo chỉ còn trên web |
@@ -1092,7 +1094,7 @@ Buổi `TECH_ISSUE` chỉ còn ở dữ liệu trước 8.2.2: đã chọn lỗi
 
 | Màu | Nghĩa | Làm gì để hết màu |
 |---|---|---|
-| Đỏ | Tutor quá hạn chọn kết quả; buổi đang xem xét; hoặc dòng Không hoàn thành cũ chưa xử lý | Nhắc tutor, hoặc chọn kết quả ở `admin_action`; đang xem xét: chọn kết quả (chọn kết quả đang có là giữ nguyên) |
+| Đỏ | Buổi đang xem xét; hoặc dòng Không hoàn thành cũ chưa xử lý | Chọn kết quả ở `admin_action`; đang xem xét: chọn kết quả (chọn kết quả đang có là giữ nguyên) |
 | Cam đậm | `PENDING_REASSIGN` Chờ đổi tutor: buổi CHƯA CÓ tutor dạy (luôn hiện, không tắt được bằng cách giữ nguyên) | Chưa tới giờ học: chọn **Đổi tutor** hoặc **Huỷ bởi admin** (huỷ buổi kẹt không trừ lượt, học viên được bù). Đã qua giờ học: chọn **Vắng tutor** |
 | Hồng | `TECH_ISSUE` kỹ thuật cũ chưa quyết | Chọn một trong ba kết quả |
 | Vàng | `STUDENT_ABSENT` Vắng học viên chưa xem | Chọn lại **Vắng học viên / Lỗi kỹ thuật học viên** (giữ nguyên) |

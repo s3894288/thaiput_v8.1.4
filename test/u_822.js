@@ -254,7 +254,7 @@ module.exports = (t) => {
     const mail = env.state.mails.find(m => m.to === 's003@student.test' && /marked as completed/i.test(m.subject));
     assert.ok(mail && mail.htmlBody.indexOf(c.id) !== -1 && /\(T001\)/.test(mail.htmlBody), 'thư học viên');
     const st = login(api, 'S003'), view = api.apiStudentHome(st).data.history[0];
-    assert.deepStrictEqual(view.canReport, ['TUTOR_FAULT']);
+    assert.deepStrictEqual(view.canReport, ['APPEAL']);   // 8.2.4; trang cũ gửi TUTOR_FAULT vẫn được nhận
     assert.strictEqual(api.apiStudentReport(st, c.id, 'TUTOR_FAULT', false, 'rid_458_0001').reason, 'NEED_CONFIRM');
     assert.ok(api.apiStudentReport(st, c.id, 'TUTOR_FAULT', true, 'rid_458_0002').ok);
     let b = c.row('BOOKINGS', c.id);

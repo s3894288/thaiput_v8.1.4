@@ -317,6 +317,7 @@ function hourlyJob(e) { requireOperator_(e);
     // Chunk 5J (câu 29 đổi 01/11): không tự Hoàn thành. Báo đỏ khi quá hạn xác nhận; quá hạn tiếp thì Không hoàn thành.
     // Bảo trì (soát R1 L3): tutor không xác nhận được, nên tạm dừng bước chuyển Không hoàn thành (vẫn báo); hết bảo trì thì chạy tiếp.
     var completed = resultOverdueInLock_(now, maintMode_() === 'OFF');
+    try { fillNamesInLock_(); } catch (ne) { Logger.log('Tách họ tên lỗi: ' + ne.message); }
     try { expireOldTechInLock_(now); } catch (xe) { Logger.log('Đóng buổi kỹ thuật cũ lỗi: ' + xe.message); mailAdminError_('Đóng buổi kỹ thuật cũ (hourlyJob)', (xe && xe.stack) || String(xe)); }
     // Chunk 5N: buổi kẹt Chờ đổi tutor quá REASSIGN_STUCK_HOURS giờ: báo admin một lần.
     var stuck = 0; try { stuck = reassignStuckInLock_(now); } catch (se) { Logger.log('Báo buổi kẹt lỗi: ' + se.message); mailAdminError_('Báo buổi kẹt (hourlyJob)', (se && se.stack) || String(se)); }
