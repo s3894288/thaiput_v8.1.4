@@ -25,7 +25,7 @@ Nhánh (30/12): `main` là nguồn chuẩn (8.2.4). Các nhánh cũ (8.1.4 dự 
 | Đường dẫn | Nội dung |
 |---|---|
 | `src/` | Mã nguồn thật: 49 file `.gs`, `appsscript.json`, `ui/` (9 file `.html`). **Chỉ sửa ở đây** |
-| `test/` | Bộ giả lập Google (`gas_mock.js`, `load.js`), test hàm, 46 kịch bản, 394 test tích hợp, 110 test giao diện, test công cụ thử tải; `build_dist.js` dựng bản dán tay; `tools/bundle.js` đóng gói cho chat (không cần khi dùng GitHub) |
+| `test/` | Bộ giả lập Google (`gas_mock.js`, `load.js`), test hàm, 46 kịch bản, 397 test tích hợp, 110 test giao diện, test công cụ thử tải; `build_dist.js` dựng bản dán tay; `tools/bundle.js` đóng gói cho chat (không cần khi dùng GitHub) |
 | `dist/` | Bản dán tay sinh từ `src/`: `Code.gs` (gộp 49 file), `Index.html` (gộp giao diện), `appsscript.json`. Không sửa tay |
 | `companion/`, `dist_google_login/` | Dự án phụ đăng nhập Google cho admin (nguồn và bản dán tay) |
 | `loadtest/` | Công cụ thử tải STAGING (`run.js`, `browser.js`) |
@@ -53,7 +53,7 @@ npm run build:prod     dist_production/: mỗi file src/*.gs một file, kèm MA
 npm run clasp:push     đẩy src/ lên dự án Apps Script ghi trong .clasp.json
 ```
 
-Kết quả bản 8.2.4: hàm thuần 34/34, kịch bản 46/46, tích hợp 394/394, giao diện 110/110, thử tải 2/2. Anh Chris thử xong trên STAGING 30/12. `npm test` mất khoảng 5 phút. Kết quả bản 8.1.9 và soát chéo (lịch sử):
+Kết quả bản 8.2.4: hàm thuần 43/43, kịch bản 46/46, tích hợp 397/397, giao diện 110/110, thử tải 2/2. Anh Chris thử xong trên STAGING 30/12. `npm test` mất khoảng 5 phút. Kết quả bản 8.1.9 và soát chéo (lịch sử):
 
 Kết quả bản 8.1.9 (tới commit `5292935`, rà lại ngày 26 đến 27/11, sau soát chéo): hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228 (211 tới `5292935`; I213 đến I229 thêm ở lượt rà lần 2), giao diện 71/71 (67 tới `5292935`; U68 đến U71 thêm ở lượt rà lần 2), thử tải 2/2. `npm test` mất khoảng 2,5 phút.
 

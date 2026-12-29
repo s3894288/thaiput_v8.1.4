@@ -2,6 +2,10 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bổ sung test và CI** (30/12/2026): BL85, BL175, BL178, BL188. Không đổi code, số bản giữ 8.2.4.
+
+Trước đó:
+
 Thêm mục **Bản 8.2.4** (30/12/2026): số tutor trống, kháng cáo buổi Hoàn thành, lưới người theo việc, bỏ nhắc admin buổi chờ tutor. Anh Chris thử xong trên STAGING, đã vào main 30/12 (PR 18, gồm cả 8.2.2, 8.2.3).
 
 Trước đó:
@@ -39,6 +43,27 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bổ sung test và CI (30/12/2026, không đổi code)
+
+### Đổi gì
+
+1. **BL188:** ba test cho gói 10, 20 buổi: chuyển hệ thống (I490), lưu trữ (I491), thử tải (I492).
+2. **BL85:** chín test V01 đến V09 cho các ca biên bản `unit.js` gốc thiếu.
+3. **BL178:** GitHub Actions chạy Node 22 thay Node 20.
+4. **BL175:** đo lại bằng trình duyệt thật, không còn lỗi từ 8.2.0, đóng.
+
+### Kết quả kiểm
+
+unit 43/43, scenarios 46/46, integration 397/397, ui 110/110, loadtest 2/2 (Node 22). `dist/` không đổi. Thử phá 9 chỗ trong `src/` (đã trả lại nguyên): test hàm thuần hoặc I490 đến I492 bắt cả 9; chỗ thứ chín (bỏ ngày tạm khoá ở `pkgSpanDays_`) lúc đầu lọt nên V06 có thêm ca cho nó.
+
+### Việc của admin
+
+Không có: không cần dán code, không cần chạy menu.
+
+### Giới hạn còn lại
+
+BACKLOG còn 111 câu chờ (mục A 108, mục B 3).
 
 ## Bản 8.2.4 (30/12/2026)
 
@@ -389,7 +414,7 @@ Gói đang chờ (`QUEUED`, chưa tới ngày) sau gói đã hết lượt: tran
 * Trial hết hạn được bù khi gói sau đã chạy: vẫn chuyển ngày sang gói sau (BL186; chính sách học viên mục 4 đã ghi ngoại lệ).
 * Gói đã bị job cũ tự kích hoạt trong lúc gói trước còn lượt (dữ liệu trước bản này) giữ nguyên ngày; cần thì admin sửa `end_date`.
 * **Lịch dạy** của admin chưa xem bằng mắt trên trình duyệt thật (BL187).
-* Chuyển hệ thống, lưu trữ, thử tải chưa có test riêng cho gói mới (BL188).
+* Chuyển hệ thống, lưu trữ, thử tải chưa có test riêng cho gói mới (BL188; đã thêm 30/12, I490 đến I492).
 * Resend: các giới hạn và điều chưa kiểm ở BL189 đến BL197.
 
 ### Số câu BACKLOG còn chờ

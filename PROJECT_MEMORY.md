@@ -45,11 +45,11 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 3. Trạng thái tại 30/12/2026
 
-* **Main: 8.2.4** (PR 18, commit `5d97b80`, gồm cả 8.2.2 của PR 16 và 8.2.3 của PR 17; trước đó 8.2.1 là PR 15, 8.2.0 là PR 14). Test: hàm thuần 34/34, kịch bản 46/46, tích hợp 394/394, giao diện 110/110, thử tải 2/2.
+* **Main: 8.2.4** (PR 18, commit `5d97b80`, gồm cả 8.2.2 của PR 16 và 8.2.3 của PR 17; trước đó 8.2.1 là PR 15, 8.2.0 là PR 14). Test: hàm thuần 43/43, kịch bản 46/46, tích hợp 397/397, giao diện 110/110, thử tải 2/2.
 * **STAGING:** chạy 8.2.4, anh Chris báo xanh 30/12/2026. PRODUCTION chưa có. Resend chưa gửi thật.
 * **Repo GitHub:** Private từ 30/12. Anh đã xoá các nhánh cũ, kể cả nhánh SES `claude/hopeful-galileo-xa1dv9` (commit cuối `adb17af`, còn lấy lại được từ PR 2; bản vá ở `handoff/EMAIL_SES_RESEND/`).
 * **8.2.0 đến 8.2.4 có gì:** kết quả buổi học do tutor và học viên, xem xét khi hai bên khác nhau, hạn 72 giờ (8.2.0); mức thông báo huỷ buổi (8.2.1); mã dòng không trùng, admin còn ba kết quả, tiếng Anh viết lại (8.2.2); nhãn giờ đủ từng khung, nhóm A-Z tự tách (8.2.3); số tutor còn trống, kháng cáo buổi Hoàn thành, lưới người theo việc, cột `ho`, `ten`, buổi chờ tutor không còn là việc của admin (8.2.4). Chi tiết: `PROGRESS.md`.
-* **BACKLOG:** 114 câu chờ (mục A 111, mục B 3); câu mới từ BL229.
+* **BACKLOG:** 111 câu chờ (mục A 108, mục B 3); câu mới từ BL230.
 
 ### 3 cũ. Trạng thái tại 12/12/2026 (lịch sử)
 
