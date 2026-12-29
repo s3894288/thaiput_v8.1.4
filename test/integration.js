@@ -7141,7 +7141,7 @@ require('./digest')(t);    // 8.1.11: email tổng hợp trưa và tối
 require('./w1')(t);        // 8.1.12: giá gói, nhắc học viên, nhắc tutor
 require('./payroll')(t);   // 8.1.11: báo cáo lương theo buổi
 require('./admin')(t);     // 8.1.11: trang quản trị (Tổng quan, thao tác, thông báo, báo cáo)
-require('./u_core')(t); require('./u_mail')(t); require('./u_ops')(t); require('./u_fix')(t); require('./u_822')(t); require('./u_824')(t);   // 8.2.0, 8.2.2
+require('./u_core')(t); require('./u_mail')(t); require('./u_ops')(t); require('./u_fix')(t); require('./u_822')(t); require('./u_824')(t); require('./u_825')(t);   // 8.2.0, 8.2.2
 module.exports = { results };
 if (require.main === module) {
   results.forEach(r => console.log((r.ok ? '  ĐẠT       ' : '  KHÔNG ĐẠT ') + r.id + '  ' + r.title + (r.ok ? '' : '\n              ' + r.err)));
