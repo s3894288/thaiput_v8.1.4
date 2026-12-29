@@ -1,5 +1,7 @@
 # Kiểm tra STAGING bản 8.2.0
 
+> Đã xong: anh Chris thử trên STAGING và báo xanh, bản này đã ở main. Giữ để tra cứu.
+
 Làm theo thứ tự, việc quan trọng trước. Dùng tài khoản thử của bạn. Ghi ĐẠT hoặc LỖI kèm mã BK và ảnh chụp.
 
 | # | Làm | Kết quả mong đợi |

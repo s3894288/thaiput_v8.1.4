@@ -1,8 +1,12 @@
-# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.1.14)
+# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.2.4)
 
-*Cập nhật 24/12/2026 (bản 8.1.14). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
+*Cập nhật 30/12/2026 (bản 8.2.4). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
 
-## Thay đổi so với bản trước (24/12/2026)
+## Thay đổi so với bản trước (30/12/2026)
+
+* **Mục 3F mới:** lên 8.2.4 từ 8.1.14 hoặc bất kỳ bản 8.2 nào: thứ tự làm, database đổi gì, danh sách kiểm, cách quay lại.
+
+## Thay đổi của bản 8.1.14 (24/12/2026)
 
 * **Mục 3E.4b, 3E.4c mới:** lên 8.1.13 và 8.1.14.
 * **Mục 3E mới:** nâng 8.1.11 lên 8.1.12 và nâng thẳng 8.1.9 lên 8.1.12 (kèm cấp quyền).
@@ -464,6 +468,42 @@ Cần: trang quản trị (đăng nhập email admin), file Sheets STAGING, 2 h�
 21. **Nhắc học viên:** chọn học viên thử có gói còn đúng 3 lượt, đặt thêm 1 buổi (còn 2). Menu **Test → Chạy dailyJob**: học viên nhận một thư, chữ đậm hiện đúng (không có dấu `**`); trang học viên có khung vàng và nút **Gia hạn**. Chạy lại **dailyJob**: không có thư thứ hai.
 22. **Nhắc tutor:** đặt thay một buổi ngày mai cho học viên thử. Bật giả lập thời gian 1 giờ sau buổi đó: trang tutor có khung vàng. Giả lập 25 giờ sau: **Chạy hourlyJob**, tutor nhận một thư có giờ cụ thể; trang tutor tô đỏ cùng giờ đó. Giả lập quá giờ đó: **Chạy hourlyJob**, buổi thành Không hoàn thành, tutor nhận thư "không tính lương", trang tutor liệt kê buổi ở "Không tính lương trong 7 ngày qua". Chạy lại: không có thư lặp.
 23. Tắt giả lập thời gian, menu 2 không có LỖI mới.
+
+## 3F. Lên 8.2.4 (từ 8.1.14 hoặc bất kỳ bản 8.2 nào, khoảng 20 phút)
+
+Menu 1 cộng dồn mọi thay đổi, không dừng ở bản giữa. **Quyền không đổi** so với 8.1.10: chỉ dán `Code.gs` và `Index.html`. STAGING đã chạy 8.2.4 và được báo xanh ngày 30/12/2026.
+
+### 3F.1 Làm theo thứ tự
+
+1. Menu **thaiput → Cập nhật phiên bản → Phát hành: sao lưu ngay**; chạy menu 2, ghi lại dòng LỖI đang có.
+2. Đang ở 8.1.x: chụp lại tab `REPORT_PAYROLL` nếu cần, vì menu 1 bỏ tab này (có sao lưu trước).
+3. Dán `Code.gs` (dòng 2 ghi `THAIPUT v8.2.4`), `Index.html`. **Lưu**. Từ lúc này không sửa tay ô mã nào (BK, S, T, SP...).
+4. Sheets **F5**, chạy **menu 1** một lần, chờ hộp thoại. Bắt buộc: thêm cột, điền công thức họ tên, đổi màu BOOKINGS.
+5. **Triển khai → Quản lý các lần triển khai → bút chì → Phiên bản mới** `8.2.4`. Rồi chạy **menu 2**.
+
+### 3F.2 Database đổi những gì
+
+| Bản | Nội dung |
+|---|---|
+| 8.2.0 | Tab `AVATARS`; bỏ tab `REPORT_PAYROLL`. Cột mới: USERS `avatar_at`, `notif_seen_at`; BOOKINGS `student_report`, `student_report_at`, `tutor_claim`, `dispute`, `auto_reason`, `result_mail2_at`, `report_mail_at`, `report_mail2_at`. CONFIG: thêm 7 khoá, `RESULT_EXPIRE_AFTER_HOURS` 48 thành 72 (nếu chưa tự chỉnh). 6 luật thông báo, 4 mẫu email |
+| 8.2.1 | Mức của `STUDENT_CANCELLED`, `TUTOR_CANCELLED` thành Thông tin (nếu còn mức cũ) |
+| 8.2.2 | Cột ẩn `id_backup` ở 7 tab. CONFIG `TECH_TASK_DAYS`. Luật `ID_DUPLICATE`, mẫu `LESSON_AUTO_DONE`. Ô tiếng Anh chưa sửa được nâng lên chữ mới. Mã trùng được tách; buổi kỹ thuật cũ quá 14 ngày thành Vắng tutor; buổi Không hoàn thành kiểu cũ thành Hoàn thành, không lương |
+| 8.2.3 | Không đổi database |
+| 8.2.4 | Cột công thức `ho`, `ten` ở USERS. Mức của `RESULT_OVERDUE` thành Thông tin. Mẫu `LESSON_AUTO_DONE` đổi câu. Luật màu BOOKINGS: buổi chờ tutor không còn đỏ |
+
+Chữ admin đã sửa ở CONTENT, EMAIL_TEMPLATES và giá trị CONFIG đã chỉnh đều được giữ.
+
+### 3F.3 Kiểm sau khi lên
+
+1. Chân trang web ghi `v8.2.4`. USERS có `ho`, `ten` tách đúng.
+2. Trang học viên, **Đặt lịch**: góc mỗi khung giờ có số tutor còn trống; đặt một buổi thử thì số giảm một.
+3. Buổi thử đã Hoàn thành: học viên thấy nút Kháng cáo; bấm và xác nhận thì trang quản trị có thẻ **Buổi đang xem xét**.
+4. Trang quản trị: không còn ô "Chờ tutor xác nhận". Tab Học viên có 5 nút lọc theo việc; điện thoại hiện danh sách.
+5. Danh sách kiểm chi tiết từng bản: `docs/KIEM_TRA_STAGING_8_2_0.md`, `docs/KIEM_TRA_STAGING_8_2_2.md`, `docs/KIEM_TRA_STAGING_8_2_4.md`.
+
+### 3F.4 Quay lại bản trước
+
+Về một bản 8.2 khác: chọn lại phiên bản triển khai cũ, dán lại code cũ, **Lưu**; cột thêm không phải xoá. Về 8.1.14: làm tương tự nhưng **chưa thử thật**; `RESULT_EXPIRE_AFTER_HOURS` vẫn là 72, tab `REPORT_PAYROLL` tạo lại bằng menu Báo cáo, và bản cũ không hiểu buổi Đang xem xét, nên quyết hết các buổi đó trước khi quay lại.
 
 ## 4. Quay lui khi bản mới có lỗi
 

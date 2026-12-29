@@ -1,8 +1,10 @@
-# Chính sách tutor thaiput (BẢN NHÁP 25/12/2026, theo code 8.2.0)
+# Chính sách tutor thaiput (BẢN NHÁP 30/12/2026, theo code 8.2.4)
 
 *Trạng thái: nháp, chưa công bố. Mục **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md`. Số giờ, số ngày lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG. Mức lương mỗi buổi ghi riêng trong hợp đồng, không nằm trong bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
 
 ## Thay đổi so với bản trước
+
+Bản theo code 8.2.4: mục 3, học viên kháng cáo được cả buổi ghi Hoàn thành, khi đó lương buổi đó tạm giữ tới khi admin quyết.
 
 Bản theo code 8.2.0: mục 3 đổi ba kết quả, hạn 3 ngày, mất lương khi không cập nhật, học viên báo lỗi và kháng cáo, bằng chứng và quyết định của admin.
 
@@ -80,7 +82,7 @@ Admin có quyền không duyệt. Chế tài (nếu có) **theo hợp đồng v�
 * **Hạn 3 ngày (72 giờ)** sau giờ kết thúc. Trang tutor có dải nhắc và banner tới khi xác nhận xong.
 * **Email nhắc** (tiếng Anh): sau 24 giờ và lần cuối trước hạn 24 giờ. Khi học viên báo bạn vắng hoặc lỗi kỹ thuật ở buổi bạn chưa chọn kết quả, bạn nhận thư ngay và một thư nhắc trước hạn 24 giờ. Không nhận được email không đổi hạn.
 * **Quá hạn không cập nhật: không tính lương** ("Không tính lương vì không cập nhật kết quả buổi học"), ghi ở web và email. Học viên vẫn tính là đã học. Nếu bạn đã dạy, nhắn admin kèm mã buổi để kiểm lại. Đang bảo trì thì hạn được dời.
-* **Học viên báo lỗi hoặc kháng cáo:** học viên có 3 ngày để báo vắng, lỗi kỹ thuật (của tutor hoặc của chính họ) hoặc kháng cáo kết quả bạn ghi. Buổi học viên đã báo mà bạn còn trong hạn thì bạn vẫn trả lời được.
+* **Học viên báo lỗi hoặc kháng cáo:** học viên có 3 ngày để báo vắng, lỗi kỹ thuật (của tutor hoặc của chính họ) hoặc kháng cáo kết quả bạn ghi, kể cả Hoàn thành. Giữ bằng chứng đã dạy (ảnh chụp phòng Meet, tin nhắn) ít nhất 3 ngày. Buổi học viên đã báo mà bạn còn trong hạn thì bạn vẫn trả lời được.
 * **Hai bên nói khác nhau:** buổi **Đang xem xét**, lương buổi đó **tạm giữ**, admin xem bằng chứng của hai bên và quyết định. Bạn nhận email kết quả. Quyết định của admin là kết quả cuối.
 * Admin được đổi kết quả đã ghi. Lương tính theo **kết quả cuối cùng**. Tutor không tự sửa kết quả đã ghi.
 * Thông tin học viên (email, số điện thoại) không hiện cho tutor và không được xin ngoài hệ thống.

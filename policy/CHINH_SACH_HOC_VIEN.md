@@ -1,8 +1,10 @@
-# Chính sách học viên thaiput (BẢN NHÁP 25/12/2026, theo code 8.2.0)
+# Chính sách học viên thaiput (BẢN NHÁP 30/12/2026, theo code 8.2.4)
 
 *Trạng thái: nháp, chưa công bố. Mục đánh dấu **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md`. Số ngày, số giờ lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG hoặc tab PACKAGES; khi đổi phải cập nhật lại bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
 
 ## Thay đổi so với bản trước
+
+Bản theo code 8.2.4: mục 3, kháng cáo được cả buổi ghi Hoàn thành; mục 2, trang đặt lịch hiện số tutor còn trống ở mỗi giờ.
 
 Bản theo code 8.2.0: mục 3 thêm cách báo vắng, lỗi kỹ thuật, kháng cáo, hạn 3 ngày, bằng chứng và quyết định của admin.
 
@@ -60,7 +62,7 @@ Gói **không bán mới**: Gói 2 tuần (14 ngày) và Gói 30 ngày, đều k
 * Đặt buổi cho ngày D phải xong **trước 15:00 ngày D trừ 1**. Không đặt được buổi trong cùng ngày.
 * Đặt xa nhất 28 ngày tới, chỉ trong những giờ tutor đã mở.
 * Mỗi ngày tối đa 1 buổi, kể cả gói học thử.
-* Học viên không chọn được tutor. Hệ thống tự xếp tutor đang trống.
+* Học viên không chọn được tutor. Hệ thống tự xếp tutor đang trống. Số ở góc mỗi khung giờ là số tutor còn trống lúc trang tải; giờ có thể hết trước khi bạn đặt xong.
 * Tutor chốt lịch tuần sau chậm nhất **15:00 thứ Bảy**. Sau mốc đó trường vẫn có thể mở thêm giờ. Từ thứ Bảy, khi tuần sau đã có giờ trống, trang học viên hiện thông báo mời đặt lịch. Trường không gửi email nhắc.
 * Buổi thứ Hai phải đặt trước 15:00 Chủ nhật.
 
@@ -76,11 +78,14 @@ Gói **không bán mới**: Gói 2 tuần (14 ngày) và Gói 30 ngày, đều k
 
 ### Báo vắng, lỗi kỹ thuật và kháng cáo
 
-Sau khi buổi bắt đầu, trên trang học viên bạn có thể báo:
+Sau khi buổi bắt đầu, trên trang học viên bạn có thể báo. Khi buổi **chưa có kết quả**:
 
 * **Vắng tutor / Lỗi kỹ thuật tutor**: tutor không vào, hoặc buổi hỏng vì phía tutor.
 * **Vắng học viên / Lỗi kỹ thuật học viên**: bạn không vào được hoặc lỗi từ phía bạn. Buổi tính là đã học, gói có số buổi bị trừ 1 lượt.
-* **Kháng cáo**: khi tutor ghi bạn vắng hoặc lỗi từ phía bạn mà bạn không đồng ý.
+
+Khi buổi **đã có kết quả**:
+
+* **Kháng cáo**: khi bạn không đồng ý với kết quả Vắng học viên / Lỗi kỹ thuật học viên hoặc Hoàn thành, ví dụ buổi ghi Hoàn thành mà tutor không vào.
 
 Quy định:
 

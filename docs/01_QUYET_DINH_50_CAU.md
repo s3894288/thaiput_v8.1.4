@@ -195,3 +195,14 @@ Luật đầy đủ và ví dụ: `plan/TU_VAN_BU_BUOI.md`. Kịch bản B19 đ�
 42. **Câu 6 (gói mua thêm):** gói trước còn lượt và còn hạn thì gói sau không bắt đầu, không mất ngày, kể cả khi gói trước chưa bắt đầu lúc mua. Gói trước đã hết lượt: gói sau chạy từ buổi đầu tiên đặt bằng nó. Gói trước được trả lượt khi gói sau chưa có buổi: gói sau về chờ; đã có buổi: giữ ngày, lượt trả lại dùng trước. Dòng gói đã có không bị menu 1 sửa.
 43. **Câu 41:** có thể gửi email qua Resend (CONFIG `MAIL_TRANSPORT=RESEND`); mặc định vẫn gửi bằng Google, Resend lỗi thì tự gửi lại bằng đường Google.
 
+## Thay đổi ngày 25/12 đến 30/12/2026 (bản 8.2.0 đến 8.2.4, theo quyết định anh Chris)
+
+44. **Câu 26, 27 (kết quả buổi học):** tutor chọn một trong ba: Hoàn thành; Vắng học viên / Lỗi kỹ thuật học viên; Vắng tutor / Lỗi kỹ thuật tutor. Không chờ admin. Từ 8.2.2 admin cũng chỉ có ba kết quả này.
+45. **Câu 29:** hạn chọn kết quả 72 giờ (thay 48). Hết hạn: buổi tính là đã học, trừ lượt, tutor không lương vì không cập nhật kết quả. Tutor được nhắc hai email.
+46. **Học viên báo và kháng cáo:** trong 72 giờ, xác nhận hai lần, mỗi buổi một lần. Hai bên nói khác nhau thì buổi Đang xem xét, tạm giữ lương, admin quyết. Từ 8.2.4 kháng cáo được cả buổi ghi Hoàn thành.
+47. **Tutor xin huỷ:** tutor không tự huỷ giờ đã chốt sau 15:00 thứ Bảy, nhưng vẫn gửi yêu cầu cho admin duyệt được. Học viên huỷ buổi chỉ là thông tin, admin không phải xử lý (8.2.1).
+48. **Ngôn ngữ email:** admin chỉ tiếng Việt, tutor chỉ tiếng Anh, học viên đủ hai thứ tiếng.
+49. **Mã dòng** (BK, S, T, SP, R, PM, AV, N) không sửa tay được, không cấp lại, trùng thì hệ thống tự tách (8.2.2).
+50. **Buổi chờ tutor chọn kết quả không phải việc của admin** (8.2.4): không thông báo, không email tổng hợp, không tô đỏ. Admin vẫn ghi thay được.
+51. **Lưới học viên** xếp A-Z theo tên, có nút lọc theo việc; **số tutor còn trống** hiện ở mỗi khung giờ cho học viên và admin (8.2.4).
+52. **Admin xóa users:** xoá hẳn một người và mọi dữ liệu liên quan, có sao lưu và xác nhận hai lần (8.2.0).

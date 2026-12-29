@@ -145,16 +145,15 @@ Trên điện thoại, sáu tab nằm ở thanh dưới. Trên máy tính, chún
 | Buổi đang xem xét | Hộp quyết định của buổi đầu tiên |
 | Buổi cần xử lý khác | Chỉ hiện khi có. Xem trong danh sách bên dưới |
 
-Dưới khung là bốn số: buổi hôm nay, chờ tutor xác nhận, thông báo khẩn chưa đọc, buổi hoàn thành trong tháng. Bấm số nào thì mở danh sách đó.
+Dưới khung là ba số: buổi hôm nay, thông báo khẩn chưa đọc, buổi hoàn thành trong tháng. Bấm số nào thì mở danh sách đó.
 
-**Việc đang chờ:** mỗi thẻ ghi ai, giờ nào, hạn chót và nút xử lý.
+**Việc đang chờ:** mỗi thẻ ghi ai, giờ nào, hạn chót và nút xử lý. Buổi đang chờ tutor chọn kết quả **không phải việc của bạn**: hệ thống tự nhắc tutor và tự chốt khi hết hạn.
 
 | Thẻ | Bấm nút | Xem thêm |
 |---|---|---|
 | Buổi đang xem xét | Quyết định | Mục 6.3 |
 | Tutor xin huỷ | Quyết định | Mục 9.3 |
 | Buổi chưa có tutor | Đổi tutor | Mục 6.5 |
-| Buổi xong chưa có kết quả | Chọn kết quả | Mục 6.1 |
 | Buổi kỹ thuật cũ chưa quyết | Chọn kết quả | Mục 6.2 |
 | Buổi Không hoàn thành | Xử lý | Mục 6.1 |
 | Đăng ký chờ duyệt | Duyệt trong Sheets | Phần 5 |
@@ -219,18 +218,17 @@ Các việc dưới đây làm được trên trang quản trị (bấm **Xử l
 
 **Tutor** có ba lựa chọn: **Hoàn thành**; **Vắng học viên / Lỗi kỹ thuật học viên** (phải xác nhận lần hai, cần có bằng chứng); **Vắng tutor / Lỗi kỹ thuật tutor**.
 
-**Học viên** có trên mỗi buổi đã bắt đầu hai nút báo: **Vắng tutor / Lỗi kỹ thuật tutor** và **Vắng học viên / Lỗi kỹ thuật học viên**. Buổi tutor đã ghi vắng học viên thì học viên có nút **Kháng cáo**. Đều phải xác nhận lần hai.
+**Học viên** có trên mỗi buổi đã bắt đầu hai nút báo: **Vắng tutor / Lỗi kỹ thuật tutor** và **Vắng học viên / Lỗi kỹ thuật học viên**. Buổi tutor đã ghi Vắng học viên hoặc Hoàn thành, và buổi hệ thống tự ghi Hoàn thành, chỉ có một nút **Kháng cáo**. Đều phải xác nhận lần hai, và mỗi buổi chỉ báo một lần.
 
 | Học viên làm | Buổi lúc đó | Kết quả |
 |---|---|---|
 | Báo lỗi tutor | Chưa có kết quả | Ghi Vắng tutor ngay. Tutor trả lời khác thì Đang xem xét. Tutor không trả lời thì giữ Vắng tutor |
-| Báo lỗi tutor | Tutor đã ghi Hoàn thành | Đang xem xét |
-| Báo lỗi của chính mình | Chưa có kết quả hoặc Hoàn thành | Ghi Vắng học viên ngay (trừ lượt, tutor có lương). Sau đó tutor chọn Vắng tutor thì Đang xem xét |
+| Báo lỗi của chính mình | Chưa có kết quả | Ghi Vắng học viên ngay (trừ lượt, tutor có lương). Sau đó tutor chọn Vắng tutor thì Đang xem xét |
 | Kháng cáo | Tutor ghi Vắng học viên hoặc Hoàn thành, hay buổi tự hoàn thành | Đang xem xét |
 
-Buổi do admin ghi kết quả thì học viên không báo được nữa. Buổi tự hoàn thành vì tutor không chọn: học viên nhận email và trong hạn vẫn báo được lỗi phía tutor, khi đó buổi chuyển sang Đang xem xét.
+Buổi do admin ghi kết quả thì học viên không báo được nữa. Buổi tự hoàn thành vì tutor không chọn: học viên nhận email và trong hạn vẫn kháng cáo được, khi đó buổi chuyển sang Đang xem xét.
 
-Tutor quên chọn: sau 24 giờ buổi hiện đỏ và tutor được email nhắc; còn 24 giờ tới hạn thì nhắc lần cuối. Hỏi hai bên, rồi bấm **Chọn kết quả** nếu cần làm thay.
+Tutor quên chọn: sau 24 giờ trang của tutor hiện đỏ và tutor được email nhắc; còn 24 giờ tới hạn thì nhắc lần cuối. Bạn không bị nhắc và không phải làm gì. Muốn ghi thay tutor: mở buổi đó, bấm **Chi tiết**, rồi **Xử lý buổi này**.
 
 **Hết 72 giờ** không ai chọn: buổi tính là đã học. Học viên thấy **Hoàn thành** và bị trừ lượt. Tutor thấy **Không tính lương vì không cập nhật kết quả buổi học** (trên web và email). Trang quản trị ghi **Hoàn thành, không lương: không cập nhật kết quả**. Tutor dạy thật thì bạn vẫn đổi được thành Hoàn thành.
 
@@ -303,8 +301,8 @@ Sau khi admin đổi, tutor và học viên không tự sửa lại được. **
 
 ### 6.7. Đặt thay học viên
 
-1. Tab **Học viên** → bấm ô của học viên → **Đặt thay**.
-2. Chọn ngày, giờ, tutor.
+1. Tab **Học viên** → bấm học viên → **Đặt thay**.
+2. Chọn ngày, giờ, tutor. Số ở góc mỗi khung giờ là **số tutor còn trống** ở giờ đó; màu cam là chỉ còn một người.
 
 Đặt thay bỏ qua hạn 15:00. Vẫn giữ luật 1 buổi mỗi ngày, hạn gói và số lượt.
 
@@ -406,7 +404,7 @@ Học viên của các buổi đó tự nhận email.
 
 Tutor tự làm trên trang của mình tới 15:00 thứ Bảy. Sau đó admin làm giúp:
 
-1. Trang quản trị, tab **Tutor**, bấm tên tutor, mục **Lịch dạy**.
+1. Trang quản trị, tab **Tutor**, bấm tên tutor, mục **Lịch dạy**. Có bốn tuần: tuần trước, tuần này, tuần sau, tuần sau nữa. Tutor nào chưa mở giờ: bấm nút lọc **Chưa mở giờ tuần sau** ở tab Tutor.
 2. Bấm ô **Trống** để mở, ô **Đang mở** để đóng. Chọn nhiều ô được.
 3. Bấm **Xác nhận**, đọc hộp xác nhận, bấm **Xác nhận**.
 

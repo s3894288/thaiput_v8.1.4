@@ -4,7 +4,7 @@
 
 ## Thay đổi so với bản trước
 
-30/12/2026 (8.2.4): thêm luật 77 (họ tên, số tutor trống, lưới người, buổi chờ tutor); sửa luật 55, 63, 67.
+30/12/2026 (8.2.4, ở main bằng PR 18): thêm luật 77 (họ tên, số tutor trống, lưới người, buổi chờ tutor); sửa luật 55, 63, 67.
 
 26/12/2026 (8.2.2): mã dòng không sửa tay được, dòng chép trùng, admin còn ba kết quả, tiếng Anh viết lại. Thêm luật 75, 76; sửa luật 58, 63, 66, 67, 68, 69. Các luật này thắng chỗ nào khác trong file docs cũ.
 
@@ -138,7 +138,7 @@ Hệ thống đặt lịch học nói 1:1 của thaiput. Google Apps Script + Go
    * **USERS trùng mã (E16):** giữ mã theo bản sao, đúng vai, rồi số dấu vết theo email (`userProof_`); không chứng minh được và dữ liệu đang trỏ tới mã thì KHÔNG đổi, báo Khẩn một lần kèm cách sửa, phiên và mọi đường ghi của mã đó bị chặn (`DUPLICATE_ACCOUNT`; `byId` chỉ còn để đọc). Admin gõ tay được mã mới cho một trong hai dòng trùng, hoặc mã đang có dữ liệu trỏ tới mà không ai giữ khi mã đang ghi không có dữ liệu riêng; có thì từ chối và giải thích (`userIdCheck_`). Tách mã USERS thì huỷ phiên của mã cũ.
    * Mã người trong thư, thông báo gắn theo dữ liệu lúc dựng câu (`personRef_`), không bao giờ dò theo tên (8.2.2).
    * Thêm tab có mã tự sinh: thêm cột `id_backup` vào SCHEMA và `ID_TABS_`. Đụng vào đường này phải chạy I450 đến I454 và I461 đến I474.
-76. Tiếng Anh (8.2.2): giọng người bản xứ, thân thiện, ngắn, rõ; theo bảng thuật ngữ `.orch/r822/GLOSSARY.md` (lesson, lesson credit, make-up lesson, log in, availability, slot; ba kết quả Completed, Student no-show / tech issue, Tutor no-show / tech issue). Sentence case, không dấu chấm than, không "(s)", không dịch từng chữ. Câu có số đếm dùng `{n:lesson|lessons}` (`T.t`, `T.fill` ở trình duyệt, `contentText_` ở máy chủ, `{{n:one|many}}` trong mẫu email). Đổi chữ gốc thì ghi vào `RELEASE_NOTES_` và ghi lại baseline.
+76. Tiếng Anh (8.2.2): giọng người bản xứ, thân thiện, ngắn, rõ; theo bảng thuật ngữ `docs/THUAT_NGU_TIENG_ANH.md` (lesson, lesson credit, make-up lesson, log in, availability, slot; ba kết quả Completed, Student no-show / tech issue, Tutor no-show / tech issue). Sentence case, không dấu chấm than, không "(s)", không dịch từng chữ. Câu có số đếm dùng `{n:lesson|lessons}` (`T.t`, `T.fill` ở trình duyệt, `contentText_` ở máy chủ, `{{n:one|many}}` trong mẫu email). Đổi chữ gốc thì ghi vào `RELEASE_NOTES_` và ghi lại baseline.
 
 77. Bản 8.2.4.
    * **Họ, tên:** cột `ho`, `ten` ở USERS là công thức (Names.gs: `nameFormula_`), cùng luật với hàm thuần `nameParts_` (test I480 so hai bên); học viên tên ở cuối, tutor tên ở đầu. `fillNamesInLock_` (menu 1, hourlyJob, sửa tay USERS) chỉ ghi ô trống, không bao giờ đè chữ admin. Lưới A-Z xếp theo `givenName_`.
