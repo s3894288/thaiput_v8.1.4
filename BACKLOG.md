@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-*30/12/2026 (rà toàn bộ theo code 8.2.4, anh yêu cầu): đóng 35 câu lỗi thời, đã làm hoặc trùng, lý do từng câu ở mục Đã chốt. Viết lại BL13, BL33, BL34, BL58, BL80, BL82, BL184, BL191, BL224, BL225 theo hiện trạng. **Còn 79 câu chờ anh (mục A 76, mục B 3).***
+*30/12/2026 (rà toàn bộ theo code 8.2.4, anh yêu cầu): đóng 36 câu lỗi thời, đã làm hoặc trùng, lý do từng câu ở mục Đã chốt. Viết lại BL13, BL33, BL34, BL58, BL80, BL82, BL184, BL191, BL224, BL225 theo hiện trạng. **Còn 78 câu chờ anh (mục A 75, mục B 3).***
 
 *30/12/2026 (bổ sung test và CI, không đổi code, main vẫn 8.2.4): đóng BL85, BL175, BL178, BL188. Thêm BL229 (lời chào của tutor ở 900px). Ghi chú lại BL84, BL176, BL179 cho đúng hiện trạng. Câu mới bắt đầu từ BL230. **Còn 111 câu chờ anh (mục A 108, mục B 3).***
 
@@ -190,7 +190,6 @@
 | BL59 | (5M.6) Ngày bù tay `comp_days_admin` có bản lưu riêng trong Script Properties để lấy lại khi bị dán đè; xoá dữ liệu test xoá luôn bản lưu. (a) giữ; (b) bỏ bản lưu | (a) | 5Q (rà) |
 | BL51 | Tự phát hiện thư bị trả về: (a) thêm quyền đọc thư `gmail.readonly`, job hằng ngày khớp thư báo lỗi với MAIL_LOG và báo admin; (b) admin tự xem Email log search mỗi tuần | (a) | 5Q |
 | BL52 | STAGING đang chạy dưới tài khoản nào? Khi có PRODUCTION (chunk 6), nếu cùng admin@: hạn mức email và thời gian trigger dùng chung. (a) tắt trigger STAGING lúc không thử; (b) chuyển STAGING sang admintest@ | (a) | Chunk 6 |
-| BL09 | Email hiện bản phẳng ở Outlook và ứng dụng không hỗ trợ màu chuyển, đổ bóng | Chấp nhận | 5O |
 | BL13 | Buổi **Vắng học viên** vẫn tô vàng ở BOOKINGS tới khi admin chọn lại đúng kết quả đó ở `admin_action` (gộp BL152; lựa chọn "Đã xử lý" đã bỏ ở 8.2.2). Nay học viên kháng cáo được và buổi đang xem xét đã tô đỏ riêng. (a) bỏ màu vàng; (b) giữ | (a) | Bản kế tiếp |
 | BL153 | Màu đỏ STUDENT_PACKAGES "chờ admin cộng tay" dựa vào thông báo COMP_ON_EXPIRED CHƯA ĐỌC: bấm "Đã đọc hết" hoặc mở thông báo trên web là hết đỏ dù chưa cộng ngày. (a) giữ, hướng dẫn ghi "cộng xong mới đánh dấu đã đọc"; (b) cột hệ thống mới `comp_pending_days`: đỏ theo dữ liệu, hết khi admin sửa `comp_days_admin` (bỏ được công thức đọc tab NOTIFICATIONS) | (b) ở 5P | Tuần này (rà) |
 | BL155 | Màu vàng "còn N ngày" chép số EXPIRY_NOTICE_DAYS vào công thức: đổi CONFIG thì chạy lại menu 1 mới đổi màu; công thức dùng ngày thật (TODAY), không theo giờ giả lập SIM_NOW trên STAGING. (a) giữ, ghi hướng dẫn; (b) sửa ô CONFIG đó thì tự tô lại | (a) | Tuần này (rà) |
@@ -288,6 +287,7 @@
 
 | Ngày | Mã | Kết quả |
 |---|---|---|
+| 30/12 | BL09 | Lỗi thời: mẫu email hiện không dùng màu chuyển hay đổ bóng |
 | 30/12 | BL53 | Lỗi thời: từ 8.2.0 hết hạn 72 giờ là kết quả cuối, buổi tính là đã học, tutor không lương (luật 69) |
 | 30/12 | BL54 | Lỗi thời: từ 8.2.4 lời nhắc này chỉ tutor thấy, không còn là việc của admin (luật 77) |
 | 30/12 | BL55 | Lỗi thời: từ 8.2.2 admin có ba kết quả, bỏ Vấn đề kỹ thuật (luật 66) |
