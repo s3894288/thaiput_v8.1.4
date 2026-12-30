@@ -2,6 +2,8 @@
 
 ## Thay đổi so với bản trước
 
+*30/12/2026 (rà toàn bộ theo code 8.2.4, anh yêu cầu): đóng 35 câu lỗi thời, đã làm hoặc trùng, lý do từng câu ở mục Đã chốt. Viết lại BL13, BL33, BL34, BL58, BL80, BL82, BL184, BL191, BL224, BL225 theo hiện trạng. **Còn 79 câu chờ anh (mục A 76, mục B 3).***
+
 *30/12/2026 (bổ sung test và CI, không đổi code, main vẫn 8.2.4): đóng BL85, BL175, BL178, BL188. Thêm BL229 (lời chào của tutor ở 900px). Ghi chú lại BL84, BL176, BL179 cho đúng hiện trạng. Câu mới bắt đầu từ BL230. **Còn 111 câu chờ anh (mục A 108, mục B 3).***
 
 *30/12/2026 (main 8.2.4): thêm BL227 (trang Báo cáo quá dài), BL228 (chữ kỹ thuật trong hộp huỷ buổi). Đóng BL98 (repo Private), BL100 (xoá nhánh cũ), BL218 (đã thử Google thật), BL226. BL225 còn ba điểm. Câu mới bắt đầu từ BL229. **Còn 114 câu chờ anh (mục A 111, mục B 3).***
@@ -162,63 +164,37 @@
 | BL215 | Link mã BK trong email đã gửi trỏ tới số dòng lúc gửi; lưu trữ hoặc xoá user làm dòng dời thì link lệch (tìm theo mã). (a) chấp nhận; (b) link qua trang quản trị theo mã | (a) | Không chặn |
 | BL216 | Xoá user không đụng file lưu trữ, bản sao lưu, file CSV và file xuất: dữ liệu người đó còn ở đó. (a) chấp nhận, ghi trong chính sách riêng tư; (b) thêm công cụ xoá trong file lưu trữ | (a) | Trước PRODUCTION |
 | BL221 | Chép nguyên một dòng BOOKINGS thì bản chép bị Huỷ bởi admin ngay lúc dán; dòng đó vẫn hiện trong lịch sử của học viên là buổi đã huỷ. (a) giữ; (b) ẩn dòng chép khỏi trang học viên | (a) | Không |
-| BL222 | Tên gói tiếng Anh ở PACKAGES ("2 week pass", "1 month pass") và mô tả sự kiện Calendar (chỉ tiếng Việt, tutor cũng nhận) chưa đổi theo giọng tiếng Anh mới. (a) anh tự sửa tên gói, giữ mô tả sự kiện; (b) viết thêm mô tả sự kiện hai thứ tiếng | (a) | Không |
 | BL223 | Tăng tốc tải trang chưa làm ở 8.2.2 (anh chốt để sau). (a) làm ở bản sau; (b) bỏ | (a) | Không |
-| BL224 | Màn hình rộng 900 đến 1099px mỗi ô giờ rảnh chỉ rộng khoảng 15px: dùng chuột được, chạm thì hẹp. (a) giữ; (b) màn cảm ứng cỡ này dùng kiểu điện thoại | (a) | Không |
-| BL225 | Còn ba điểm nhỏ sau soát vòng 3 của 8.2.2 (điểm thứ tư, hai yêu cầu huỷ trùng mã AV, đã sửa ở 8.2.3): chữ Việt mẫu thư nhắc tutor từ 8.1.12 đến 8.1.14 không tự nâng (thư gửi tiếng Anh nên không ảnh hưởng); nhãn tiếng Anh "Not completed" ở tab Báo cáo; hai câu ghi chú phát hành lệch nhau. (a) sửa ở bản kế tiếp; (b) để nguyên | (a) | Bản kế tiếp |
+| BL224 | Ô giờ rảnh của tutor trên máy tính hẹp: đo 30/12 rộng 14px ở màn hình 900px, khoảng 19px ở 1100px; dùng chuột được, chạm thì khó. (a) giữ; (b) màn cảm ứng cỡ này dùng kiểu điện thoại | (b) | Không |
+| BL225 | Hai điểm nhỏ còn lại từ 8.2.2: nhãn tiếng Anh "Not completed" ở tab Báo cáo (tiếng Việt đã ghi "Hoàn thành không lương"); hai câu ghi chú phát hành lệch nhau. (a) sửa; (b) để nguyên | (a) | Bản kế tiếp |
 | BL227 | **Trang Báo cáo (ảnh A3) quá dài khi đông tutor:** tutor 0 buổi bị liệt kê hai lần, ở biểu đồ và ở danh sách. Đề xuất: mỗi tutor hiện một lần; tutor 0 buổi gom vào một dòng "Không có buổi (n)", bấm mới mở. Chỉ đổi cách hiện, không đổi luật lương. (a) làm; (b) giữ | (a) | Bản kế tiếp |
 | BL228 | **Hộp huỷ buổi của admin (ảnh A7) còn lộ chữ kỹ thuật "CANCEL_CUTOFF_HOUR"** và nêu cả hai trường hợp. Đề xuất: chỉ nói đúng hậu quả của buổi đang huỷ, ví dụ "Huỷ bây giờ: học viên không bị trừ lượt". Chỉ đổi chữ, không đổi luật huỷ. (a) làm; (b) giữ | (a) | Bản kế tiếp |
-| BL64 | Gửi email: (a) giữ GmailApp làm đường chính lâu dài (đang chạy, giống MailFix); (b) thêm chế độ Gmail API (`MAIL_TRANSPORT = GMAIL_API`, quyền hẹp `gmail.send`, phải dựng thư MIME) và chỉ đổi sau khi qua 6 bước kiểm thư tới nơi | (a) tới khi GmailApp có vấn đề; (b) làm khi cần | Tuần sau (rà) |
-| BL65 | Quyền `https://mail.google.com/` (tài liệu Google ghi GmailApp cần; lần thử 22/10 chỉ với `gmail.send` vẫn gửi được): (a) không thêm, có tự gửi lại bằng MailApp khi thiếu quyền; (b) thêm cố định (màn hình cấp quyền ghi "đọc, soạn, gửi, xoá vĩnh viễn thư") | (a) | Tuần sau (rà) |
-| BL66 | GmailApp báo thiếu quyền: (a) tự gửi lại bằng MailApp (dễ bị trả về trên tên miền trường), ghi MAIL_FALLBACK, báo admin tối đa 1 lần mỗi giờ; (b) không gửi lại, chỉ ghi MAIL_FAILED | (a), đã làm | Tuần sau (rà) |
-| BL67 | Nút Đăng nhập Google mở thẻ mới (Google Sites có thể chặn chuyển trang trong khung nhúng); trang quản trị mở ở link `/exec`, không trong Sites. (a) giữ; (b) mở cùng thẻ | (a), đã làm | Tuần sau (rà) |
-| BL68 | Nâng 8.0.10 lên 8.1.4: ô cũ `ARCHIVE_LOG_KEEP_MONTHS` không chép sang `LOG_KEEP_DAYS`, nên email, thông báo cũ hơn 60 ngày sang file lưu trữ ở đêm đầu (không mất). (a) giữ; (b) chép (đổi tháng ra ngày) | (a) | Tuần sau (rà) |
-| BL69 | Phần còn lại của 5Q: bảng hạn mức 5 dòng ở menu 2 và ô `MAIL_DAILY_CAP`; kiểm thư tới 5 loại hộp thư (Gmail, Outlook, Yahoo, tên miền trường, Workspace khác) trên STAGING | Làm cùng 5N | Tuần sau |
-| BL70 | Dịch vụ email bên thứ ba cho bước 0 (5T, trước v9) để có hơn 1.500 thư mỗi ngày không chờ Workspace qua 60 ngày: (a) Resend Pro 20 USD, 50.000 thư mỗi tháng, không trần ngày; (b) Postmark; (c) Amazon SES | (a) | 5T |
-| BL71 | Làm 5T khi nào: (a) ngay sau 5N, 5O, trước chunk 6 để go live đã có hạn mức rộng; (b) sau chunk 7 | (a) | 5T |
 | BL72 | Đăng nhập v9: (a) Supabase Auth (link email hạn chung, ví dụ 15 phút; Google cho admin), bỏ hạn link theo vai trò của luật 36; (b) giữ bảng link tự viết như v8 | (a) | v9 S4 |
 | BL73 | Repo v9: (a) repo GitHub riêng `thaiput_v9`, repo v8 giữ làm đặc tả và sửa lỗi tới khi đóng; (b) thư mục trong repo v8 | (a) | v9 S0 |
 | BL74 | Ảnh chuyển khoản ở v9: (a) Supabase Storage bucket riêng tư; (b) giữ Google Drive | (a) | v9 S1 |
 | BL75 | Số đo tốc độ ở v9: (a) bỏ bảng METRICS, dùng Sentry và Vercel; (b) giữ bảng để báo cáo riêng | (a) | v9 S11 |
 | BL76 | Sao lưu v9: (a) sao lưu ngày của Supabase Pro + `pg_dump` đêm lên Drive; (b) thêm PITR (thêm phí) | (a) giai đoạn đầu | v9 S11 |
-| BL77 | Nâng Claude lên Max trong các tháng xây v9 (16 tuần thay vì 20 đến 24) | Có, nếu muốn 16 tuần | v9 S0 |
 | BL78 | Dòng "không thêm máy chủ ngoài" trong `CLAUDE.md`: (a) chỉ sửa trong `CLAUDE.md` của repo v9 khi vào S0, repo v8 giữ nguyên; (b) sửa ngay | (a) | v9 S0 |
 | BL79 | Mức hạ tầng v9: (a) Pro gọn 35 USD mỗi tháng (Cloudflare Workers 5 + Supabase Pro 25 + SES 5); (b) An toàn 65 USD (Vercel Pro mỗi ghế + Supabase Pro + Resend Pro); (c) Tột cùng 10 USD (Workers + D1 + SES, tự viết đăng nhập) | (a), thử nghiệm S0 đỏ thì web về Vercel | v9 S0 |
-| BL80 | Email: (a) Amazon SES ngay từ 5T (0,10 USD mỗi 1.000 thư, một lần cài, dùng tới hết v9; thay đề xuất Resend ở BL70); (b) Resend Pro 20 USD ở 5T rồi đổi SES ở v9. Kèm: thêm `REMINDER_MODE` giảm khoảng 40% thư ở v9. Ghi chú 28/11: code SES CHƯA vào main (anh chốt 28/11 giữ code 8.1.4); bản vá ở `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch`. | (a); `REMINDER_MODE` làm ở v9 | 5T |
+| BL80 | **Dịch vụ gửi email ngoài** (gộp BL70, BL71, BL176). Code Resend đã có ở main từ 8.1.10 nhưng chưa bật, chưa gửi thật; SES chưa có trong main. (a) bật Resend trước go live (cần tài khoản, tên miền xác minh, khoá); (b) ở lại Gmail tới khi thiếu hạn mức; (c) viết thêm SES, rẻ hơn mỗi thư | (a) | Trước chunk 6 |
 | BL81 | Công cụ AI: (a) bỏ Google AI Pro, dùng Gemini CLI miễn phí 1.000 lượt mỗi ngày cho vai đọc dài và viết chữ; (b) giữ AI Pro | (a) trừ khi anh dùng AI Pro cho việc khác | v9 S0 |
-| BL82 | Nâng Claude Max 5x chỉ trong 2 tháng nặng nhất của v9 (P2, P3), khoảng +160 USD một lần | Có | v9 P2 |
+| BL82 | Nâng gói Claude khi xây v9 (gộp BL77): (a) Max 5x chỉ 2 tháng nặng nhất (P2, P3), thêm khoảng 160 USD một lần; (b) Max suốt thời gian xây; (c) không nâng | (a) | v9 P2 |
 | BL83 | Tách Worker "jobs" (Hono, TypeScript thuần: cron, outbox, webhook SES) khỏi Worker "web" (Next.js qua vinext hoặc OpenNext) | Có | v9 S0 |
-| BL84 | Làm P0 ngay trong tháng 11 xen kẽ chunk 6, 7: lấy lại `test/unit.js`, `.gitignore`, GitHub Actions, `AGENTS.md` dùng chung, 5T email. Ghi chú 28/11: phần repo của P0 đã có trên main (`.gitignore`, GitHub Actions, `AGENTS.md`, `.clasp.json.example`, `test/unit.js` bản gốc); phần email SES chưa (BL80). Ghi chú 30/12: test của bản viết lại `test/unit.js` đã gộp (BL85); 5T email là việc duy nhất còn lại. | Có | P0 |
 | BL60 | Số điện thoại nước ngoài gõ không có + và mã nước (ví dụ số Thái `081 234 5678`) bị hiểu là số Việt Nam và lưu `+84812345678`, có link Zalo sai người. (a) giữ, gợi ý trên form đã ghi "số nước ngoài ghi + và mã nước"; (b) chỉ chuẩn hoá khi bắt đầu bằng 0 hoặc +84 hoặc 84 và đủ 10 hay 11 số | (a) | 5Q (rà) |
 | BL61 | Gói giá 0 chỉ đăng ký qua Zalo: nếu TRIAL để giá 0 thì Trial thành chỉ qua Zalo. Bản cài mới có giá mặc định 0, menu 2 báo LƯU Ý (không phải LỖI). (a) giữ LƯU Ý; (b) báo LỖI khi mọi gói đang bán đều giá 0 | (a) | 5Q (rà) |
 | BL62 | Khoá tutor huỷ giờ rảnh tương lai; mở khoá không tự mở lại giờ rảnh (tutor mở lại trên trang). (a) giữ; (b) mở khoá tự mở lại các giờ đã huỷ khi khoá mà còn ở tương lai | (a) | 5Q (rà) |
 | BL63 | Chuyển hệ thống: hệ thống mới có tài khoản trùng email với hệ thống cũ (khác mã) thì Bước 3 dừng, chưa chép gì, admin sửa rồi chạy lại. (a) giữ; (b) tự gộp vào tài khoản ở hệ thống mới | (a) | 5Q (rà) |
-| BL53 | Buổi Không hoàn thành (tutor không chọn kết quả sau 48 giờ), phía học viên: hiện tạm tính đã dùng (trừ 1 lượt Trial), chưa khoá ngày bắt đầu, nhãn "Trường đang kiểm tra". (a) giữ; (b) không trừ lượt tới khi admin làm rõ; (c) coi như Vắng tutor (bù luôn) | (a) | 5Q (rà) |
-| BL54 | Kênh báo đỏ RESULT_OVERDUE: (a) chỉ web (LOG); (b) email tổng hợp 21:00; (c) email từng buổi. Đổi được ở NOTIFY_RULES không cần coder | (a) | 5Q (rà) |
-| BL55 | 3 lựa chọn admin mới ở BOOKINGS `admin_action`: Hoàn thành, Vắng học viên, Vấn đề kỹ thuật (admin chọn). (a) giữ; (b) chỉ cho "Vắng tutor" | (a) | 5Q (rà) |
 | BL56 | Link admin 24 giờ bấm không giới hạn: thư bị chuyển tiếp thì người nhận vào quyền admin cả ngày. (a) giữ; (b) 1 lần bấm (`ADMIN_LINK_MAX_USES` = 1) | (b) | 5Q (rà) |
 | BL57 | Thời gian chờ xin link 60 phút dài hơn hạn link 15 phút: mở thư trễ là kẹt tới 45 phút. (a) giữ 60; (b) 15 (`LOGIN_LINK_COOLDOWN_MINUTES`, đổi trong CONFIG) | (b) | 5Q (rà) |
-| BL58 | (5M.6) Buổi bù của gói vừa hết hạn mà gói gia hạn đã chạy: (a) tự cộng ngày vào gói sau, email học viên; (b) chỉ báo admin cộng tay | (a) | 5Q (rà) |
+| BL58 | Buổi bù của gói vừa hết hạn mà gói gia hạn đã chạy (gộp BL186): gói 10, 20 buổi thì mở lại gói cũ; gói Trial, 2 tuần, 1 tháng thì cộng ngày vào gói sau, lượt Trial không trả lại (chính sách học viên đã ghi). (a) giữ; (b) mở lại gói cũ cho mọi loại gói | (a) | Không chặn |
 | BL59 | (5M.6) Ngày bù tay `comp_days_admin` có bản lưu riêng trong Script Properties để lấy lại khi bị dán đè; xoá dữ liệu test xoá luôn bản lưu. (a) giữ; (b) bỏ bản lưu | (a) | 5Q (rà) |
 | BL51 | Tự phát hiện thư bị trả về: (a) thêm quyền đọc thư `gmail.readonly`, job hằng ngày khớp thư báo lỗi với MAIL_LOG và báo admin; (b) admin tự xem Email log search mỗi tuần | (a) | 5Q |
 | BL52 | STAGING đang chạy dưới tài khoản nào? Khi có PRODUCTION (chunk 6), nếu cùng admin@: hạn mức email và thời gian trigger dùng chung. (a) tắt trigger STAGING lúc không thử; (b) chuyển STAGING sang admintest@ | (a) | Chunk 6 |
-| BL49 | Sửa kịch bản dòng 29 file 03 (dùng gói LEGACY) sang gói theo buổi mới, giữ ý kiểm tra | Đồng ý | 5L (đã làm theo đề xuất ở 5L, chờ duyệt ở 5Q) |
-| BL02 | "Không ghi lượt xem trang": code không có hành động này. Dòng anh thấy có thể là LOGIN, NOTIF_READ hoặc SHEET_CHANGE kiểu OTHER. Chụp 1 dòng | Bỏ NOTIF_READ, giữ LOGIN | 5K (đã làm theo đề xuất ở 5K, chờ duyệt ở 5Q) |
-| BL03 | Link rút gọn: (a) URL Redirect trên Namecheap; (b) trang con Google Sites; (c) dịch vụ rút gọn ngoài | (a). Quan trọng hơn trước: đổi hệ thống hay tài khoản chỉ cần đổi đích link | 5K (đã làm theo đề xuất ở 5K, chờ duyệt ở 5Q) |
-| BL04 | Khoá tutor còn buổi sắp tới: (a) tự đổi tutor, không đổi được thì huỷ và bù; (b) chặn khoá | (a), có xem trước | 5L (đã làm theo đề xuất ở 5L, chờ duyệt ở 5Q) |
-| BL05 | Ngoài "Chuyển dữ liệu từ v6", mục menu nào bỏ hẳn? | Không xoá thêm, chỉ gom vào "Công cụ kỹ thuật" | 5K (đã làm theo đề xuất ở 5K, chờ duyệt ở 5Q) |
-| BL06 | Gói giá 0: (a) vẫn chọn được trong form, kèm nút Zalo; (b) không chọn được, chỉ nút Zalo | (b) | 5K (đã làm theo đề xuất ở 5K, chờ duyệt ở 5Q) |
-| BL08 | Thiết kế đen trắng, có đổ bóng, đảo quyết định 19/10. Gửi lại ảnh tham chiếu nếu cần | Đổi theo yêu cầu 29/10 | 5O (phần web đã làm 05/11 theo ảnh thương hiệu, bản 8.1.5, chờ anh duyệt trên STAGING) |
-| BL150 | `THIET_KE_GIAO_DIEN.md` viết lại theo bản 5O (file gốc tả bản 19/10 không còn đúng; hơi ngoài phạm vi "chỉ Styles.html" của kế hoạch). (a) giữ file đã cập nhật; (b) bỏ file, chỉ giữ chú thích đầu Styles.html | (a) | Tuần này (rà) |
-| BL151 | Ảnh banner trang chủ (anh đưa 05/11) có chữ "THAIPUT LUYỆN NÓI TIẾNG THÁI 1-1 với người Thái Lan" tiếng Việt cố định, đứng ngay trên h1 cùng ý; người xem tiếng Anh (nút EN) vẫn thấy chữ Việt trong ảnh. (a) giữ nguyên (ảnh là nhận diện); (b) cắt ảnh chỉ lấy phần minh hoạ, bỏ khối chữ, h1 lo thông điệp; (c) 2 bản ảnh VI và EN (nặng thêm ~80KB) | (a), đã làm | Tuần này (rà) |
 | BL09 | Email hiện bản phẳng ở Outlook và ứng dụng không hỗ trợ màu chuyển, đổ bóng | Chấp nhận | 5O |
-| BL13 | Màu vàng "Vắng học viên": (a) bỏ; (b) giữ tới khi admin chọn "Đã xử lý" | (b) | 5N (đã làm theo đề xuất ở 8.1.7, chờ duyệt) |
-| BL152 | Buổi Vắng học viên (vàng) và Không hoàn thành (đỏ) có TRƯỚC 8.1.7 vẫn tô màu sau nâng cấp (như 8.1.6, không phải lỗi mới), admin phải chọn "Đã xử lý" từng dòng. (a) giữ; (b) bước chuyển dữ liệu một lần: đánh dấu đã xem mọi buổi Vắng học viên cũ hơn 7 ngày (không đụng Không hoàn thành, luật 55 cần admin làm rõ); (c) mục menu đánh dấu hàng loạt | (b) | Tuần này (rà) |
+| BL13 | Buổi **Vắng học viên** vẫn tô vàng ở BOOKINGS tới khi admin chọn lại đúng kết quả đó ở `admin_action` (gộp BL152; lựa chọn "Đã xử lý" đã bỏ ở 8.2.2). Nay học viên kháng cáo được và buổi đang xem xét đã tô đỏ riêng. (a) bỏ màu vàng; (b) giữ | (a) | Bản kế tiếp |
 | BL153 | Màu đỏ STUDENT_PACKAGES "chờ admin cộng tay" dựa vào thông báo COMP_ON_EXPIRED CHƯA ĐỌC: bấm "Đã đọc hết" hoặc mở thông báo trên web là hết đỏ dù chưa cộng ngày. (a) giữ, hướng dẫn ghi "cộng xong mới đánh dấu đã đọc"; (b) cột hệ thống mới `comp_pending_days`: đỏ theo dữ liệu, hết khi admin sửa `comp_days_admin` (bỏ được công thức đọc tab NOTIFICATIONS) | (b) ở 5P | Tuần này (rà) |
-| BL154 | Huỷ bởi admin một buổi KẸT Chờ đổi tutor (lỗi phía trường): luôn Huỷ bởi admin (không trừ lượt, được bù), kể cả sau mốc huỷ muộn 15:00 hôm trước (ngoại lệ của luật huỷ muộn ở 5M). (a) giữ; (b) vẫn xét mốc | (a), đã làm | Tuần này (rà) |
 | BL155 | Màu vàng "còn N ngày" chép số EXPIRY_NOTICE_DAYS vào công thức: đổi CONFIG thì chạy lại menu 1 mới đổi màu; công thức dùng ngày thật (TODAY), không theo giờ giả lập SIM_NOW trên STAGING. (a) giữ, ghi hướng dẫn; (b) sửa ô CONFIG đó thì tự tô lại | (a) | Tuần này (rà) |
 | BL156 | Chữ chuyển khoản tự mâu thuẫn: dòng đậm trên form nay ghi "chỉ ghi số điện thoại của bạn", nhưng sau khi gửi, web (key `h.done_code`, `s.renew_done_code`) và email REG_RECEIVED còn nói "Mã nội dung chuyển khoản của bạn:" kèm mã, email REG_RECEIVED (chữ mặc định) ghi "Nội dung chuyển khoản của bạn: {{transfer_code}}", email ADMIN_NEW_REG cho admin cũng hiện mã đó. Học viên có thể chuyển khoản theo mã thay vì số điện thoại. (a) giữ cả hai; (b) đổi các chữ đó thành "mã đăng ký" chỉ để tham khảo, không nói là nội dung chuyển khoản; (c) bỏ `transfer_code` khỏi chữ học viên thấy, chỉ admin còn thấy | (b). Bản admin đang chạy đã tự đổi tên thành "mã đăng ký" ở REG_RECEIVED (theo ảnh chụp tab), nên đổi chữ mặc định cho khớp | Trước 5P. **Nhắc 15/11:** vẫn mở; không chặn kỹ thuật, nhưng học viên đọc hai chỉ dẫn khác nhau (số điện thoại và mã nội dung) có thể chuyển khoản sai nội dung. **Thêm 26/11:** số điện thoại không bắt buộc (luật 16: `normalizePhone_` không bao giờ từ chối, ô trống lưu trống), nên học viên bỏ trống số điện thoại thì dòng đậm "chỉ ghi số điện thoại" không có gì để ghi; khi quyết BL156 cần chọn luôn nội dung chuyển khoản cho người không có số (ví dụ email đăng ký hoặc mã đăng ký) |
-| BL157 | Ảnh bìa trang chủ nặng khoảng 74 KB trên khoảng 125 KB tải lần đầu (59 phần trăm). (a) giữ; (b) nén lại ở rộng 800 px (nhẹ hơn khoảng 30 đến 40 KB, hơi mềm hơn trên điện thoại); (c) đưa ảnh lên Drive như ảnh QR, tải sau | (a) tới khi đo trên Google thật; nếu chậm thì (b) | Không (tối ưu) |
 | BL158 | Trang chủ cần 1 lượt gọi máy chủ (`apiPublicInfo`: gói, ngân hàng) sau khi tải. (a) giữ; (b) nhúng thông tin công khai vào trang đầu để khỏi gọi thêm (nhanh hơn khoảng 0,4 đến 1,5 giây); giá hoặc ngân hàng admin sửa có thể hiện trễ vài phút trừ khi sửa PACKAGES cũng làm mới bộ nhớ đệm | (a) tới khi đo; (b) nếu số đo thấy chậm | Không (tối ưu) |
 | BL159 | Bộ nhớ đệm CONFIG 60 giây và CONTENT 300 giây hết hạn nhanh nên giờ vắng khách hay phải đọc lại Sheets. (a) giữ; (b) kéo dài khoảng 10 và 30 phút, làm mới khi sửa Sheets (tiết kiệm 0,4 đến 0,9 giây mỗi lượt vào giờ vắng); đổi luật 41, sửa bằng script phải chạy menu làm mới | (a) | Không (tối ưu) |
 | BL160 | Bộ nhớ đệm danh sách slot đặt theo phút nên gần như luôn trượt khi ít khách. (a) giữ; (b) làm lại: nhớ danh sách và áp hạn đặt lúc đọc | (a) | Không (tối ưu) |
@@ -233,27 +209,22 @@
 | BL172 | Key có ký tự vô hình (U+200B, U+200C, U+200D, U+2060, U+FEFF) ở EMAIL_TEMPLATES và CONTENT chỉ được cắt khoảng trắng hai đầu, chưa chuẩn hoá như khoá CONFIG; hai key trông giống nhau nhưng khác ký tự vô hình bị coi là hai key khác, menu 2 không báo. (a) giữ; (b) dùng cùng hàm chuẩn hoá `cfgKeyNorm_` cho hai tab | (a) tới khi thấy trường hợp thật trên file của anh; (b) nếu menu 1 trên file thật còn để lại cặp trùng | Không |
 | BL173 | Email tóm tắt nâng cấp: có hai trường hợp hẹp mà anh thấy thông báo `MAIL_FAILED` nói "có thể đã hoặc chưa gửi" (tóm tắt luôn nằm ở tab RELEASE_LOG), không bao giờ hai email từ một bản ghi tóm tắt (bấm menu 1 hai lần thật sát nhau thì khác, xem BL174). (1) Lượt chạy bị ngắt từ lúc nhận việc gửi tới lúc Google nhận thư: anh KHÔNG nhận email (9 điểm liền nhau trong mỗi ma trận cắt ngang, theo test I197 và I198). (2) Bị ngắt ngay SAU khi Google nhận thư, trước khi bản ghi đánh dấu đã gửi: anh nhận email NHƯNG vẫn có thông báo đó, và dòng MAIL_LOG của email không bao giờ được ghi (4 điểm liền nhau; chỉ lệch số đếm hạn mức email trong ngày). Hai lượt chạy cùng lúc cũng có thể báo thông báo dù email của lượt kia đã đi. (a) chấp nhận; (b) thêm hạn thuê theo giờ: sau N phút mà dấu "đang gửi" chưa xong thì cho gửi lại (có thể trùng một email, đổi lại hiếm khi thiếu) | (a): tóm tắt luôn còn ở RELEASE_LOG và thông báo; thiếu một email hay lệch một dòng đếm hạn mức tốt hơn gửi trùng | Không |
 | BL174 | Cuộc đua còn lại khi nâng cấp, thấp và không chặn, có từ trước đợt 5R, do soát xác nhận cuối tìm ra: hai lượt menu 1 bấm cách nhau trong khoảng 6 lời gọi dịch vụ (trước lúc phiên bản được ghi nhận) đều có thể giao tóm tắt, nên anh nhận 2 email, 2 thông báo `RELEASE_NOTES` và RELEASE_LOG gấp đôi; dữ liệu nghiệp vụ không bị ảnh hưởng. Supervisor đánh giá gần như không thể xảy ra trên Google thật. (a) giữ nguyên, chỉ dặn: **bấm menu 1 một lần, chờ hộp thoại** (đã ghi ở `PROGRESS.md` mục "Việc của admin" và `HUONG_DAN_PHAT_HANH.md` mục 3A.1); (b) làm chặt: niêm phong bản ghi trong khoá và đọc lại `APP_VERSION_LAST` ngay trong khoá đó (thay đổi nhỏ, cần thêm một vòng soát) | (a): rủi ro rất thấp, tóm tắt trùng không làm hỏng dữ liệu; làm (b) nếu sau này muốn gỡ hẳn | Không |
-| BL176 | Chunk email SES (5T) làm trên gốc nào. Bản vá `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch` áp được lên 8.1.4 nhưng `git apply --check` hỏng trên 8.1.9 (`src/Config.gs`, `test/gas_mock.js`, `test/integration.js`; kiểm 12/12/2026). Số 8.1.5 đến 8.1.9 đã dùng cho 5O, 5N, vá 8.1.8, 5R của PR 1. (a) Viết lại SES trên gốc 8.1.9 sau khi PR 1 gộp (BL101), số bản sau 8.1.9 (đề xuất 8.1.10), dùng bản vá làm đặc tả; (b) áp bản vá lên main 8.1.4 ngay (bản 8.1.5, trùng số với 5O của PR 1, xung đột khi gộp PR 1 sau đó) Ghi chú 30/12: PR 1 không còn (8.1.9 vào main bằng PR 5), main đang 8.2.4 và đã có đường gửi Resend (luật 61), nên (b) không còn làm được; nếu làm SES thì viết trên main hiện tại. | (a) | 5T (cùng BL80, BL101) |
 | BL177 | Hai môi trường chạy Claude Code (`plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`): (a) cloud là mặc định, local cho việc cần xoá nhánh, đổi cài đặt repo, `clasp push` STAGING, MCP riêng, worktree song song; (b) chỉ dùng cloud; (c) chuyển hẳn sang local | (a) | v9 S0 |
 | BL179 | Bảo vệ nhánh trên GitHub (việc của anh, phiên cloud không làm được vì proxy chặn, BL100): (a) bật Settings, Rules, Rulesets, Restrict deletions cho `main`, `Merge-814-at-28Nov`, `backup_pr1` (hai nhánh này anh đã xoá 30/12, BL100: nay chỉ cần `main`), và Settings, General, Automatically delete head branches; (b) không bật | (a) | Không chặn |
 | BL180 | clasp: README `github.com/google/clasp` ghi OAuth client mặc định "will be disabled on March 1st, 2027" và khuyên dùng Client ID riêng; chưa rõ có áp cho `@google/clasp@2.4.2` mà `package.json` dùng. (a) kiểm `npm run clasp:login` và `clasp:push` trước 01/03/2027; lỗi thì tạo Client ID riêng hoặc nâng clasp; (b) chờ tới khi lỗi | (a) | Trước 01/03/2027 |
 | BL181 | Thêm dòng `.claude/worktrees/` vào `.gitignore` của repo, vì `claude --worktree` tạo worktree ở đó và tài liệu Claude Code khuyên ignore. (a) thêm (sửa repo, cần anh duyệt); (b) không | (a) | Không chặn |
 | BL182 | Chế tài tutor khi xin huỷ sau hạn hoặc không dạy sau khi bị từ chối: mức cụ thể là gì. (a) giữ chữ "theo hợp đồng và quyết định của admin"; (b) ghi mức vào `policy/CHINH_SACH_TUTOR.md` | (a) tới khi có mức trong hợp đồng | Trước khi công bố chính sách |
 | BL183 | Giá của 2 gói mới `PASS_10`, `PASS_20` (đang để 0 nên web chỉ hiện nút Zalo) | Admin điền `price_vnd` ở tab PACKAGES | Trước khi mở bán |
-| BL184 | 5S: gói trước được bù +3 ngày thì gói đang chờ dời theo; nhiều buổi của gói sau rơi vào khoảng mới mà gói trước chỉ còn 1 lượt thì báo `COMP_QUEUE_CONFLICT` (dễ gặp hơn với gói có số buổi). (a) giữ, admin xử lý tay; (b) coder đổi luật | (a) | Không chặn |
+| BL184 | Gói đang chờ đổi ngày theo gói trước (được bù, đặt sớm hơn, mở khoá tài khoản) thì buổi đã đặt có thể lệch hạn (gộp BL198). Buổi vẫn giữ, admin được báo `COMP_QUEUE_CONFLICT` hoặc `BOOKING_OUT_OF_RANGE`. (a) giữ, admin xử lý tay; (b) coder đổi luật | (a) | Không chặn |
 | BL185 | 5S: duyệt huỷ kiểu "tự chọn" sau giờ học vẫn có thể giao buổi đã qua cho tutor khác (hành vi cũ; tutor xin huỷ không được lương). (a) giữ; (b) chặn duyệt sau giờ học | (a) | Không chặn |
-| BL186 | 5S: gói Trial đã hết hạn được bù khi gói sau đã chạy vẫn chuyển ngày sang gói sau, lượt Trial không trả lại (như cũ). (a) giữ; (b) mở lại gói Trial như gói 10, 20 buổi | (a) | Không chặn |
-| BL187 | 5S: mục **Lịch dạy** trên trang quản trị mới kiểm bằng jsdom hai cỡ màn hình, chưa xem bằng mắt trên trình duyệt thật. Admin xem trên STAGING (điện thoại và máy tính) | Xem khi thử 8.1.10 | Trước PRODUCTION |
 | BL189 | Resend: hết giờ chờ cả hai lần mà Resend thật ra đã nhận thì người nhận có thể được 2 thư. (a) giữ (không mất link đăng nhập, thư đặt lịch); (b) không gửi bằng Google khi mơ hồ (hết thư đôi, có thể mất thư) | (a) | Không chặn |
 | BL190 | Resend: mặc định `MARKETING_QUOTA_RESERVE` 100 bằng `MAIL_DAILY_CAP` 100 nên bật Resend thì marketing không gửi được (menu 2 cảnh báo). (a) admin hạ reserve (ví dụ 20) hoặc nâng cap theo gói; (b) đổi mặc định trong code | (a) | Trước khi gửi marketing qua Resend |
-| BL191 | Resend CHƯA gửi thật; chưa kiểm: mã HTTP từng lỗi, thời gian giữ Idempotency-Key, gói miễn phí 100 thư mỗi ngày, cách đếm ngày, cc và bcc, giới hạn lượt gọi mỗi giây, tên người gửi tiếng Việt, Thái. Thử trên STAGING theo mục N4 | Làm trước khi bật PRODUCTION | Trước khi bật Resend |
-| BL192 | Chưa kiểm trên Google thật: UTF-8 của `UrlFetchApp`, lỗi khi chưa cấp quyền, trigger và web app trước khi cấp quyền lại. Kiểm khi nâng STAGING | Cấp quyền ngay sau khi dán code | Trước PRODUCTION |
+| BL191 | Resend CHƯA gửi thật; chưa kiểm: mã HTTP từng lỗi, thời gian giữ Idempotency-Key, gói miễn phí 100 thư mỗi ngày, cách đếm ngày, cc và bcc, giới hạn lượt gọi mỗi giây, tên người gửi tiếng Việt, Thái. UTF-8 của `UrlFetchApp`, lỗi khi chưa cấp quyền (gộp BL192). Thử trên STAGING theo mục N4 | Làm trước khi bật PRODUCTION | Trước khi bật Resend |
 | BL193 | Resend trả 429 (gửi dồn, ví dụ marketing) thì thư đi Google ngay, không chờ thử lại; marketing kiểm hạn mức theo lô 10 thư. (a) giữ; (b) chờ rồi thử lại | (a) | Không chặn |
 | BL194 | Resend báo hết hạn mức ngày thì bộ đếm của hệ thống không nhảy lên mức trần; thư vẫn đi qua Google. (a) giữ; (b) đánh dấu hết hạn mức | (a) | Không chặn |
 | BL195 | Bộ đếm người nhận Resend không khoá: hai lượt gửi cùng lúc có thể đếm thiếu. (a) giữ; (b) khoá khi đếm | (a) | Không chặn |
 | BL196 | Chuyển hệ thống không chép `RESEND_API_KEY`: phải đặt lại ở hệ thống mới. (a) giữ, ghi trong hướng dẫn; (b) menu 2 nhắc riêng khi chuyển | (a) | Trước chunk 6 |
 | BL197 | Resend chậm thì mỗi thư chờ lâu, gọi lại làm thời gian chờ gấp đôi, kể cả khi đang giữ khoá. (a) giữ, tắt Resend nếu chậm; (b) coder chuyển việc gửi ra ngoài khoá | (a), theo dõi sau khi bật | Không chặn |
-| BL198 | 5S: học viên đặt buổi đầu sớm hơn, hoặc được mở khoá tài khoản, thì gói đang chờ dời ngày theo; buổi đã đặt sẵn trong gói đó có thể rơi ra ngoài hạn mới. Buổi vẫn giữ, admin được báo `BOOKING_OUT_OF_RANGE` (gần với BL184). (a) giữ, admin xử lý tay; (b) coder đổi luật | (a) | Không chặn |
 | BL200 | Email tổng hợp gửi trong khi đang giữ khoá (như bản cũ) để không bao giờ gửi đôi khi hai lượt job chạy cùng lúc; thư dài nhiều phần thì người dùng có thể chờ thêm vài giây. (a) giữ; (b) chuyển gửi ra ngoài khoá, chấp nhận thêm một cửa sổ gửi đôi | (a) | Không chặn |
 | BL202 | Chính sách tutor: hạn để tutor khiếu nại bảng lương theo mã buổi. (a) một kỳ lương; (b) 7 ngày; (c) không ghi | (a) | Trước khi công bố chính sách |
 | BL203 | Sửa tay cột ảnh hưởng lương ở BOOKINGS (ví dụ `status`) không sinh thông báo riêng: email tổng hợp chỉ đếm số ô sửa theo tab và người sửa; báo cáo lương gắn cờ từng buổi (sửa một ô: ghi ô và giá trị; dán, kéo nhiều ô: ghi CẦN ĐỐI CHIẾU). (a) giữ; (b) thêm thông báo khi sửa tay các cột này | (a) | Không chặn |
@@ -262,7 +233,6 @@
 | BL210 | Đã gửi tutor thư "hạn là ..." rồi mới bật bảo trì: mốc thật lùi muộn hơn, không gửi lại thư (trang tutor hiện giờ đúng). (a) giữ; (b) gửi lại khi mốc đổi | (a) | Không chặn |
 | BL211 | Đang có đơn gia hạn chờ duyệt thì không nhắc học viên (cả email lẫn khung trang), tránh chuyển khoản hai lần. Đơn để quên không xử lý thì học viên không được nhắc. (a) giữ; (b) vẫn hiện khung trang với câu "đơn đang chờ duyệt" | (a) | Không chặn |
 | BL212 | Ngoài hai email tổng hợp, loại sự kiện kênh `EMAIL` (đăng ký, xin huỷ, việc Khẩn) vẫn gửi email rời ngay, nên một ngày đông có thể nhiều email. Câu "quá nhiều sự kiện cũng chỉ gửi 2 mốc email" được hiểu là nói về email tổng hợp. (a) giữ email rời như hiện nay (đổi từng loại ở NOTIFY_RULES được); (b) bỏ mọi email rời, chỉ còn 2 email tổng hợp | (a) | Không chặn |
-| BL213 | Thư tutor: thư 24 giờ mang lời cảnh báo, mốc 48 giờ đánh dấu rồi mới gửi thư "đã không tính lương" (hiện nay). (a) giữ; (b) thêm một thư cảnh báo ngay trước mốc 48 giờ rồi mới đánh dấu | (a) | Không chặn |
 | BL204 | Biểu đồ Tổng quan: khoảng ngày. Đang chọn 7 ngày = 3 ngày trước, hôm nay, 3 ngày sau; 14 ngày = 10 trước, hôm nay, 3 sau. (a) giữ; (b) chỉ ngày đã qua; (c) cân giữa | (a) | Khi anh xem STAGING |
 | BL205 | Báo cáo tiếng Anh: cột "ai quyết" vẫn ghi "không còn nhật ký", "không ghi", "Hệ thống" bằng tiếng Việt (chữ từ `payrollLines_`). (a) thêm bản tiếng Anh; (b) giữ | (a) | Bản sau |
 | BL206 | Tab Báo cáo đọc cả ACTIVITY_LOG mỗi lần mở (như khi tạo báo cáo): chậm khi nhật ký lớn. (a) giữ; (b) nhớ đệm vài phút | (a), đo trên STAGING. Sau khi thử thật | Không chặn |
@@ -281,11 +251,8 @@
 | Mã | Việc | Ghi chú |
 |---|---|---|
 | BL30 | **Học viên từ chối nhận email marketing:** link "Ngừng nhận" một bấm, nhãn quảng cáo trong tiêu đề nếu luật đòi, tra luật Việt Nam về thư điện tử quảng cáo trước chiến dịch lớn | Anh yêu cầu để backlog 29/10 |
-| BL31 | Gửi email qua dịch vụ ngoài (Resend, Postmark) | MailTransport ở 5J đã chừa chế độ RESEND; làm khi cần |
-| BL33 | Nút học viên tự báo tutor vắng, đánh giá buổi học, tutor đề xuất level | `docs/02_PLAN_CODE.md` mục 10 |
-| BL34 | Khoá đổi quyết định lỗi kỹ thuật sau ngày chốt lương tháng | Chưa có khái niệm chốt lương |
-| BL35 | Dữ liệu mẫu demo: vài dòng nhật ký cũ chi tiết tiếng Việt | Nhỏ |
-| BL36 | Mật khẩu admin | Bỏ: admin dùng Đăng nhập Google (01/11) |
+| BL33 | Đánh giá buổi học, tutor đề xuất level (nút học viên báo tutor vắng đã có từ 8.2.0) | `docs/02_PLAN_CODE.md` mục 10 |
+| BL34 | Khoá đổi kết quả buổi sau ngày chốt lương tháng | Chưa có khái niệm chốt lương |
 | BL41 | Buổi admin huỷ muộn (CANCELLED_LATE) có trả lương tutor không | Để sau (01/11). Không cần code: thêm `CANCELLED_LATE` vào ô `PAYROLL_STATUSES` khi chốt "có". Mặc định không tính |
 
 ## D. Còn phải kiểm trên Google thật
@@ -294,6 +261,7 @@
 * Đặt cùng lúc từ 2 máy.
 * Thêm, xoá tab thử: nhật ký ghi đúng tên tab.
 * Đo tốc độ.
+* Thư tới 5 loại hộp thư: Gmail, Outlook, Yahoo, tên miền trường, Workspace khác (từ BL69).
 * Vùng tô màu khi tab tự thêm hàng (sửa ở 5N).
 * **Mới ở 5R (bản 8.1.9):**
   * Drive: web đọc đúng file ảnh QR bằng tài khoản chạy hệ thống; menu 2 báo "BANK_QR_IMAGE hợp lệ" với ảnh thật, báo LỖI đúng với link sai, file ở thùng rác, file quá 300 KB;
@@ -320,6 +288,41 @@
 
 | Ngày | Mã | Kết quả |
 |---|---|---|
+| 30/12 | BL53 | Lỗi thời: từ 8.2.0 hết hạn 72 giờ là kết quả cuối, buổi tính là đã học, tutor không lương (luật 69) |
+| 30/12 | BL54 | Lỗi thời: từ 8.2.4 lời nhắc này chỉ tutor thấy, không còn là việc của admin (luật 77) |
+| 30/12 | BL55 | Lỗi thời: từ 8.2.2 admin có ba kết quả, bỏ Vấn đề kỹ thuật (luật 66) |
+| 30/12 | BL68 | Lỗi thời: nói về nâng 8.0.10 lên 8.1.4, hệ thống đang 8.2.4 |
+| 30/12 | BL213 | Lỗi thời: từ 8.2.0 đã có thư nhắc lần cuối trước hạn (`RESULT_LAST_CALL_HOURS` 24 giờ) |
+| 30/12 | BL222 | Đã làm ở 8.2.2: menu 1 đổi tên gói tiếng Anh cũ, mô tả sự kiện Calendar đủ hai thứ tiếng |
+| 30/12 | BL151 | Lỗi thời: ảnh trang chủ đã thay từ 8.2.0, không còn chữ tiếng Việt trong ảnh |
+| 30/12 | BL157 | Lỗi thời: ảnh bìa nay khoảng 17 KB, trước là 74 KB |
+| 30/12 | BL08 | Lỗi thời: giao diện đen trắng đã thay bằng lớp giao diện vàng thương hiệu ở 8.2.0 (luật 73) |
+| 30/12 | BL84 | Lỗi thời: P0 của tháng 11 đã xong; phần email còn lại nằm ở BL80 |
+| 30/12 | BL152 | Gộp vào BL13 (viết lại theo 8.2.4) |
+| 30/12 | BL187 | Đã xong: anh thử bản 8.2.4 trên STAGING 30/12, bản đó có mục Lịch dạy bốn tuần |
+| 30/12 | BL02 | Đã làm ở 5K, có trong luật 56 |
+| 30/12 | BL03 | Đã làm ở 5K: 4 ô `SHORT_URL_*` (luật 56) |
+| 30/12 | BL04 | Đã làm ở 5L (luật 57) |
+| 30/12 | BL05 | Đã làm ở 5K (luật 56) |
+| 30/12 | BL06 | Đã làm ở 5K (luật 56) |
+| 30/12 | BL49 | Đã làm ở 5L, docs/03 dùng PACK_12 |
+| 30/12 | BL64 | Không cần nữa: đường gửi thứ hai nay là Resend (luật 61), không làm chế độ Gmail API |
+| 30/12 | BL65 | Không cần: đang gửi bằng quyền `gmail.send`, thiếu quyền thì tự gửi bằng MailApp (luật 19) |
+| 30/12 | BL66 | Đã làm (luật 19) |
+| 30/12 | BL67 | Đã làm, đang chạy |
+| 30/12 | BL150 | Đã làm: file được giữ và cập nhật tới 8.2.4 |
+| 30/12 | BL154 | Đã làm ở 5N (luật 54) |
+| 30/12 | BL69 | Phần code đã có (`MAIL_DAILY_CAP`, menu 2); việc kiểm 5 loại hộp thư chuyển sang mục D |
+| 30/12 | BL192 | Gộp vào BL191 |
+| 30/12 | BL186 | Gộp vào BL58 |
+| 30/12 | BL198 | Gộp vào BL184 |
+| 30/12 | BL70 | Gộp vào BL80 |
+| 30/12 | BL71 | Gộp vào BL80 |
+| 30/12 | BL176 | Gộp vào BL80 |
+| 30/12 | BL77 | Gộp vào BL82 |
+| 30/12 | BL31 | Đã làm ở 8.1.10 (Resend, luật 61) |
+| 30/12 | BL35 | Bỏ: thư mục demo không còn trong repo |
+| 30/12 | BL36 | Bỏ từ 01/11: admin dùng Đăng nhập Google |
 | 30/12 | BL85 | Đã so hai bản `test/unit.js`: thêm các ca bản gốc thiếu thành V01 đến V09 (`test/unit_more.js`). Không đổi code |
 | 30/12 | BL175 | Đóng, không cần sửa: từ 8.2.0 thanh trên ở điện thoại chỉ còn biểu tượng, nút Thoát nằm trong Tài khoản. Đo bằng Chromium ở 390px và 361px, tiếng Anh và tiếng Việt, tên dài: một hàng, không chữ nào bị cắt, không tràn ngang |
 | 30/12 | BL178 | CI chạy Node 22 (việc kỹ thuật, không đổi hành vi). Đủ bộ test xanh trên Node 22 |

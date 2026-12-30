@@ -63,7 +63,7 @@ Không có: không cần dán code, không cần chạy menu.
 
 ### Giới hạn còn lại
 
-BACKLOG còn 111 câu chờ (mục A 108, mục B 3).
+BACKLOG còn 79 câu chờ (mục A 76, mục B 3).
 
 ## Bản 8.2.4 (30/12/2026)
 

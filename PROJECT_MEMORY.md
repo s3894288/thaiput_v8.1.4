@@ -49,7 +49,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **STAGING:** chạy 8.2.4, anh Chris báo xanh 30/12/2026. PRODUCTION chưa có. Resend chưa gửi thật.
 * **Repo GitHub:** Private từ 30/12. Anh đã xoá các nhánh cũ, kể cả nhánh SES `claude/hopeful-galileo-xa1dv9` (commit cuối `adb17af`, còn lấy lại được từ PR 2; bản vá ở `handoff/EMAIL_SES_RESEND/`).
 * **8.2.0 đến 8.2.4 có gì:** kết quả buổi học do tutor và học viên, xem xét khi hai bên khác nhau, hạn 72 giờ (8.2.0); mức thông báo huỷ buổi (8.2.1); mã dòng không trùng, admin còn ba kết quả, tiếng Anh viết lại (8.2.2); nhãn giờ đủ từng khung, nhóm A-Z tự tách (8.2.3); số tutor còn trống, kháng cáo buổi Hoàn thành, lưới người theo việc, cột `ho`, `ten`, buổi chờ tutor không còn là việc của admin (8.2.4). Chi tiết: `PROGRESS.md`.
-* **BACKLOG:** 111 câu chờ (mục A 108, mục B 3); câu mới từ BL230.
+* **BACKLOG:** 79 câu chờ (mục A 76, mục B 3); câu mới từ BL230.
 
 ### 3 cũ. Trạng thái tại 12/12/2026 (lịch sử)
 
