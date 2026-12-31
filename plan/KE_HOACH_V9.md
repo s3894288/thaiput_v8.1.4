@@ -1,6 +1,8 @@
 # Kế hoạch v9 (bản 3): viết lại thaiput trên nền tảng mới, giữ đúng hành vi v8.2.x
 
 > **Trạng thái: CHỜ ANH DUYỆT.** Câu cần chốt ở mục 14.
+> **Phạm vi xin duyệt: chỉ S0 đến S3** (mục 12). Phần sau duyệt tiếp khi đã có số đo.
+> Chỗ nào ở `AGENTS.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md` trỏ "mục 13" hay "A mục ..." là trỏ bản 12/12 (commit `78cbf65`). Ba file đó còn mô tả gốc 8.1.4, 8.1.9, viết lại ở S0.
 > Gốc đối chiếu: `main`, `APP.VERSION` 8.2.4 (30/12/2026). Khi go live, gốc chuyển sang tag của đúng bản đang chạy PRODUCTION (8.2.x).
 
 ## Thay đổi so với bản trước
@@ -42,11 +44,13 @@ Repo v8 giữ nguyên, là **nguồn đối chiếu** và nơi sửa lỗi produ
 | Giao diện và thuật ngữ | `THIET_KE_GIAO_DIEN.md`, `docs/THUAT_NGU_TIENG_ANH.md`, `src/ui/Styles.html` | Chép làm tài liệu tham chiếu |
 | Chính sách, hướng dẫn vận hành | `policy/`, `HUONG_DAN_VAN_HANH.md` | Chính sách chép; hướng dẫn là danh sách việc admin phải làm được |
 | Quyết định còn mở | `BACKLOG.md` | Chỉ chép câu còn ảnh hưởng v9, giữ nguyên số |
+| Chữ và giá trị **đang chạy thật** (admin đã sửa ở CONFIG, CONTENT, EMAIL_TEMPLATES, PACKAGES) | File Sheets PRODUCTION | Script xuất; mặc định trong code không phải thứ người dùng đang thấy |
+| Database giả 8.2.x để thử script nhập | Dựng bằng code v8 đúng tag (fixture mới nhất hiện là 8.1.11) | Dữ liệu giả, không phải dữ liệu thật |
 | Cách làm việc | `CLAUDE.md` mục quy ước | Viết `CLAUDE.md` mới, ngắn (dưới 200 dòng), trỏ tới `docs/SPEC.md` |
 
 **Bỏ lại:** `src/` (đọc qua repo v8), `dist/`, `dist_google_login/`, `companion/`, `archive/`, `handoff/`, `loadtest/` (viết lại), `plan/` cũ, `HUONG_DAN_*` chỉ dành cho Apps Script, `PROGRESS.md`, `PROJECT_MEMORY.md`, fixture `db_8_*.json`, và mọi bí mật.
 
-**Khi v8 còn thay đổi:** mỗi bản vá v8 sau tag gốc ghi một dòng vào `docs/DELTA.md` của repo v9 (bản, luật, đã chuyển chưa). Trong lúc làm v9, v8 chỉ sửa lỗi, không thêm tính năng (câu BL231).
+**Khi v8 còn thay đổi:** mỗi bản vá v8 sau tag gốc ghi một dòng vào `docs/DELTA.md` của repo v9 (bản, luật, đã chuyển chưa); CI của v9 đỏ khi còn dòng chưa chuyển. Trong lúc làm v9, v8 chỉ sửa lỗi, không thêm tính năng (câu BL231).
 
 ## 3. Nói thẳng
 
@@ -84,14 +88,18 @@ v8 hiện có 47 hàm API công khai `api*` và 54 mục menu. S0 lập `docs/PA
 |---|---|---|
 | USERS, AVATARS | `profiles`, `avatars` | Giữ mã `S`, `T`, `A` ở cột `code`; `ho`, `ten` tính bằng hàm, giữ chữ admin đã gõ đè |
 | PACKAGES, STUDENT_PACKAGES | `packages`, `student_packages` | Giữ `start_date_locked`, `comp_days`, `comp_days_admin`, `suspended_days` |
-| REGISTRATIONS, PAYMENTS | `registrations`, `payments` | Ảnh trên Drive phải tải sang bucket; `payments` chỉ ghi thêm |
-| AVAILABILITY, BOOKINGS | `availability`, `bookings` | Giữ `event_id`, các cột kết quả, tranh chấp, dấu đã gửi thư (thiếu dấu là gửi lại thư); chỉ mục duy nhất chống trùng |
+| REGISTRATIONS, PAYMENTS | `registrations`, `payments` | Ảnh trên Drive phải tải sang bucket; `payments` không sửa, chỉ xoá qua đường xoá user (luật 10, 70; BL235) |
+| AVAILABILITY, BOOKINGS | `availability`, `bookings` | Giữ `event_id`, các cột kết quả, tranh chấp, dấu đã gửi thư (thiếu dấu là gửi lại thư), `created_at` đúng tới giây, `cal_state`; ràng buộc trùng xem dưới |
 | ACTIVITY_LOG, MAIL_LOG | `activity_log`, `mail_log` | Giữ sổ `MKT:` chống gửi trùng marketing |
 | NOTIFICATIONS, NOTIFY_RULES | cùng tên | |
 | CONFIG, CONTENT, EMAIL_TEMPLATES, MARKETING_EMAILS | cùng tên | Giữ chữ và giá trị admin đã sửa; trống là mặc định, `-` là cố ý trống |
 | META | `meta`, sequence | Mốc mã đã cấp, không cấp lại |
 | AUTH | không chuyển | Mọi người đăng nhập lại |
 | RELEASE_LOG, METRICS | không chuyển | Giữ trong file Sheets cũ |
+
+**Ràng buộc trùng:** v8 có nhiều tập trạng thái khác nhau (`CONSUMING_STATUSES`, `HOLDING_STATUSES`, `bookingDeducts_`, `bookingAtSlot_`), và `MAX_BOOKINGS_PER_DAY` đổi được. Chỉ mục duy nhất chỉ đặt cho `(tutor, ngày, slot)` với `CONFIRMED`, `PENDING_REASSIGN` (đúng `bookingAtSlot_`). Các luật còn lại kiểm trong giao dịch. Dữ liệu nhập có thể đã trùng: báo vào `import_issues`, không tự sửa.
+
+**Mã sự kiện lịch:** `lessonEventId_` băm **mã file DB v8**, mã buổi và `created_at` theo giây. v9 lưu `event_id` sẵn có; buổi chưa có `event_id` thì tính theo đúng công thức này với mã file cũ. Trước cắt chuyển phải xả hết hàng đợi Calendar.
 
 Ngoài tab: file lưu trữ theo năm (nhập BOOKINGS, AVAILABILITY và nhật ký), Script Properties (bí mật đặt lại bằng tay), sự kiện Calendar đang có (không tạo lại).
 
@@ -108,9 +116,12 @@ Chú ý khi đổi cơ chế: 26 vẫn phải chống công thức khi xuất CS
 ## 8. Cách chứng minh v9 giống v8
 
 1. Script chạy trong repo v8 (trên `test/gas_mock.js`, đúng tag gốc) sinh **vector**: đầu vào và đầu ra của luật gói, ngày bù, gán tutor, kết quả buổi, hạn đặt và huỷ, lương.
-2. Core TypeScript phải khớp toàn bộ vector. Lệch thì dừng và hỏi, không sửa vector (luật 15).
-3. 46 kịch bản và các ca tích hợp nghiệp vụ viết lại trên Postgres thật.
-4. Chạy bóng trên dữ liệu thật (mục 10).
+2. Luật ghi trên trạng thái (ví dụ `recomputeCompFor_`) không phải hàm thuần: ghi thêm **vết kịch bản** gồm database đầu, thao tác, dòng sau cùng, thư và việc lịch sinh ra. Phủ đặt, huỷ, kết quả, tranh chấp, duyệt đăng ký, hai người đặt cùng lúc.
+3. Core TypeScript phải khớp toàn bộ vector. Lệch thì dừng và hỏi, không sửa vector (luật 15).
+4. 46 kịch bản và các ca tích hợp nghiệp vụ viết lại trên Postgres thật.
+5. Chạy bóng trên dữ liệu thật (mục 10).
+
+Luật mâu thuẫn giữa `docs/01` và `CLAUDE.md` thì giải một lần trong `SPEC.md`. Anh duyệt bằng ví dụ có số (lượt, ngày bù, lương), không phải đọc 77 luật kỹ thuật.
 
 ## 9. Môi trường và phát hành
 
@@ -122,10 +133,10 @@ Chú ý khi đổi cơ chế: 26 vẫn phải chống công thức khi xuất CS
 ## 10. Chuyển dữ liệu, chạy bóng, cắt chuyển, quay lui
 
 1. `import` đọc file Sheets chỉ đọc, chạy lại không nhân đôi, dòng lỗi vào `import_issues`, đối chiếu số đếm và tổng tiền.
-2. Chạy bóng tới khi **7 đêm liền không lệch**: hạn gói, lượt còn, slot trống 14 ngày, lương tháng, việc nhắc hôm sau. v9 không gửi thư hay mời lịch thật.
+2. Chạy bóng tới khi **7 đêm liền không lệch**: hạn gói, lượt còn, slot trống 14 ngày, lương tháng, việc nhắc hôm sau. v9 không gửi thư hay mời lịch thật. Chạy bóng chỉ kiểm phép tính đọc, **không kiểm đường ghi**: phải phát lại trên v9 các thao tác trong ACTIVITY_LOG của những ngày đó và so kết quả.
 3. Tập cắt chuyển một lần trên STAGING.
 4. Cắt: v8 bảo trì READONLY, tắt trigger; nhập lần cuối; so sánh bằng 0; mở v9 cho admin kiểm; rồi mới mở cho học viên và tutor.
-5. **Quay lui:** trước khi mở cho người dùng thì chỉ cần bật lại v8. Sau khi đã mở, dữ liệu mới chỉ nằm ở v9: phải có script xuất buổi, đăng ký, thanh toán, giờ rảnh mới ra file để nhập tay, và hạn quay lui là 48 giờ (BL233).
+5. **Quay lui:** trước khi mở cho người dùng thì chỉ cần bật lại v8. Sau khi đã mở, dữ liệu mới chỉ nằm ở v9: phải có script xuất **mọi thay đổi** từ lúc cắt (buổi, huỷ, kết quả, tranh chấp, gói, đăng ký, thanh toán, giờ rảnh, người dùng, sự kiện lịch) để nhập tay vào v8. Hạn quay lui 48 giờ (BL233). Lần tập ở bước 3 phải tập cả quay lui.
 6. Giữ file Sheets v8 ít nhất 12 tháng.
 
 ## 11. Bảo mật và dữ liệu cá nhân
@@ -137,14 +148,14 @@ Chú ý khi đổi cơ chế: 26 vẫn phải chống công thức khi xuất CS
 
 ## 12. Lộ trình theo cổng, chưa ghi số tuần
 
-Bản cũ ước 16 tuần (Max) hoặc 20 đến 24 tuần (Pro) khi gốc có 57 luật và 134 test tích hợp. Nay gốc lớn hơn nhiều; tôi không có số đo để ước lại. **Đo sau S2 rồi mới hứa ngày.**
+Bản cũ ước 16 tuần (Max) hoặc 20 đến 24 tuần (Pro) khi gốc có 57 luật và 134 test tích hợp. Nay gốc lớn hơn nhiều; tôi không có số đo để ước lại. **Đo sau S2 rồi mới hứa ngày.** Duyệt lần này chỉ S0 đến S3, có trần thời gian và tiền (BL234). Trước khi v8 lên PRODUCTION và chạy ổn, repo v9 chỉ chứa đặc tả, `PARITY.md` và script sinh vector, chưa viết code sản phẩm.
 
 | Chặng | Việc | Cổng qua |
 |---|---|---|
 | S0 | Repo, `CLAUDE.md`, `SPEC.md`, `PARITY.md`, chốt nơi chạy, ý kiến pháp lý | Anh duyệt SPEC; trang trống lên STAGING, CI xanh |
 | S1 | Schema, ràng buộc, script nhập | Nhập đủ bản sao dữ liệu, số đếm khớp |
 | S2, S3 | Core và vector | 100% vector và 46 kịch bản xanh. **Ước lại lịch ở đây** |
-| S4 | Đăng nhập, phân quyền | Test chứng minh không đọc được dữ liệu người khác |
+| S4 | Đăng nhập, phân quyền | Test chứng minh không đọc được dữ liệu người khác; **soát bảo mật người thật vòng 1** |
 | S5 đến S7 | Cổng học viên, tutor | PARITY phần đó đủ |
 | S8, S9 | Trang admin | Làm được mọi việc trong hướng dẫn vận hành |
 | S10, S11 | Email, lịch, cron, giám sát, sao lưu | Khôi phục thử thành công |
@@ -165,6 +176,8 @@ Dừng và xem lại nếu: sau S3 còn vector lệch không giải thích đư�
 | BL231 | Đóng băng tính năng v8 trong lúc làm v9 (chỉ sửa lỗi) | Có |
 | BL232 | Nơi chạy web: (a) Cloudflare với OpenNext; (b) Vercel | (a), S0 đỏ thì (b) |
 | BL233 | Hạn quay lui sau cắt chuyển | 48 giờ |
+| BL234 | Trần thời gian và tiền cho S0 đến S3 | Anh đặt con số; vượt thì dừng |
+| BL235 | Xoá user ở v9: (a) xoá thật như v8, một đường có nhật ký; (b) ẩn danh, giữ dòng tiền | (a) để giống v8, sau khi người làm pháp lý xác nhận |
 | BL72 | Đăng nhập: (a) Supabase Auth, một hạn link chung; (b) giữ hạn theo vai trò (luật 36) | **(b)**: v9 phải giống v8. Đổi so với đề xuất cũ |
 | BL73 | Repo riêng hay thư mục | Repo riêng |
 | BL74 | Ảnh chuyển khoản | Bucket riêng tư |
