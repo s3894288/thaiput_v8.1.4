@@ -2850,6 +2850,7 @@ t('U157', '8.2.2 F11: trang quản trị có hai buổi cùng mã: huỷ đúng 
 
 require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị
 require('./ui_825')(t, { mk, open, uiLogin, openAdmin, adminFixture });   // 8.2.5: BL156, 228, 227, 224, 229, 205, 225, 60
+require('./ui_826')(t, { mk, open, uiLogin, uiLoginEmail });   // 8.2.6: BL158, BL164
 module.exports = { run };
 if (require.main === module) {
   run().then(r => { r.forEach(x => console.log((x.ok ? 'ĐẠT  ' : 'TRƯỢT ') + x.id + ' ' + x.title + (x.ok ? '' : '\n      ' + x.err))); process.exit(r.every(x => x.ok) ? 0 : 1); });

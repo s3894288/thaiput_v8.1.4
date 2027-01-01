@@ -1,6 +1,6 @@
 /**
- * THAIPUT v8.2.5 (01/01/2027) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
- * Gộp từ 49 file trong src/: Config.gs, Schema.gs, Time.gs, Admin.gs, AdminApi.gs, AdminOps.gs, AdminWeb.gs, Api.gs, Archive.gs, Assign.gs, Auth.gs, Availability.gs, Avatars.gs, Backup.gs, Booking.gs, CalendarQueue.gs, CalendarSync.gs, Compensation.gs, ConfigGuide.gs, Content.gs, Db.gs, Digest.gs, EmailTemplates.gs, IdGuard.gs, Jobs.gs, LoadTest.gs, Log.gs, MailTransport.gs, Maintenance.gs, Marketing.gs, Metrics.gs, MonthExport.gs, Names.gs, Notifications.gs, Notify.gs, Packages.gs, Payroll.gs, Phone.gs, Registration.gs, Release.gs, Report.gs, Reset.gs, RowHide.gs, Sessions.gs, Setup.gs, SystemMove.gs, TutorLock.gs, UserDelete.gs, UserNotices.gs
+ * THAIPUT v8.2.6 (02/01/2027) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
+ * Gộp từ 50 file trong src/: Config.gs, Schema.gs, Time.gs, Admin.gs, AdminApi.gs, AdminOps.gs, AdminWeb.gs, Api.gs, Archive.gs, Assign.gs, Auth.gs, Availability.gs, Avatars.gs, Backup.gs, Booking.gs, Bounce.gs, CalendarQueue.gs, CalendarSync.gs, Compensation.gs, ConfigGuide.gs, Content.gs, Db.gs, Digest.gs, EmailTemplates.gs, IdGuard.gs, Jobs.gs, LoadTest.gs, Log.gs, MailTransport.gs, Maintenance.gs, Marketing.gs, Metrics.gs, MonthExport.gs, Names.gs, Notifications.gs, Notify.gs, Packages.gs, Payroll.gs, Phone.gs, Registration.gs, Release.gs, Report.gs, Reset.gs, RowHide.gs, Sessions.gs, Setup.gs, SystemMove.gs, TutorLock.gs, UserDelete.gs, UserNotices.gs
  * Không sửa file này: sửa src/ rồi chạy node test/build_dist.js. Hướng dẫn cập nhật: HUONG_DAN_PHAT_HANH.md.
  * Gửi email cố định từ 8.1.4 (MailTransport.gs, GmailApp): KHÔNG cần file MailFix, KHÔNG tìm và thay. Có file MailFix.gs cũ thì xoá.
  */
@@ -21,8 +21,8 @@
  */
 
 var APP = {
-  VERSION: '8.2.5',
-  VERSION_DATE: '01/01/2027',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
+  VERSION: '8.2.6',
+  VERSION_DATE: '02/01/2027',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
 };
@@ -130,7 +130,7 @@ var DEFAULTS_ = {
   // Vai trò nhận email "Có đăng nhập mới", cách nhau dấu phẩy. 16/10: chỉ ADMIN (tutor bỏ phần thiết bị). Bật lại cho tutor: ADMIN,TUTOR.
   NEW_LOGIN_EMAIL_ROLES: 'ADMIN',
   // Bộ nhớ đệm phiên (giây): không đọc cả tab AUTH mỗi lần trang gọi máy chủ.
-  SESSION_CACHE_SECONDS: 120,
+  SESSION_CACHE_SECONDS: 900,
   // Dọn tab AUTH hằng ngày: xoá link và phiên đã hết hạn quá số ngày này.
   AUTH_PURGE_AFTER_DAYS: 7,
   // Đăng nhập bằng tài khoản Google (dự án phụ "thaiput Google login"). Trống = không hiện nút.
@@ -152,6 +152,7 @@ var DEFAULTS_ = {
   MAIL_FROM_NAME: 'thaiput',
   // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ) hoặc MAILAPP (dự phòng, dễ bị trả về). Xem MailTransport.gs.
   MAIL_TRANSPORT: 'GMAILAPP',
+  BOUNCE_CHECK: true,   // 8.2.6 (BL51): dailyJob tìm thư bị trả về
   ADMIN_EMAIL: 'admin@thaiput.vn',
   // Workspace (mặc định từ 15/10): 1.500 người nhận mỗi ngày cho tài khoản chạy hệ thống. Khi hạn mức còn lại
   // nhỏ hơn hoặc bằng số này, email ưu tiên thấp (nhắc buổi, sắp hết hạn) bị tạm bỏ.
@@ -186,7 +187,7 @@ var DEFAULTS_ = {
   // Lỗi quá chừng này lần thì dừng thử lại và báo admin (mức Khẩn).
   CALENDAR_MAX_ATTEMPTS: 5,
   // Danh sách slot trống dùng chung cho mọi học viên trong chừng này giây (0 = tắt). Đặt lịch luôn kiểm lại trong khoá.
-  SLOT_CACHE_SECONDS: 60,
+  SLOT_CACHE_SECONDS: 300,
 
   // Phòng Meet: AUTO = mỗi buổi một link tự tạo (lịch của booking@ là chủ phòng);
   // TUTOR_ROOM = dùng phòng Meet cố định của từng tutor (cột meet_room trong USERS), tutor tự duyệt người vào.
@@ -387,6 +388,7 @@ function getDbId_() {
 // ── Tab CONFIG ──
 
 var CFG_CACHE_ = null;
+var CFG_STAMP_ = '';   // dấu slots_v đọc TRƯỚC khi nạp CFG_CACHE_ (8.2.6, xem slotGrid_)
 
 /** Đọc một khoá cấu hình. Ưu tiên tab CONFIG, sau đó DEFAULTS_. Ép kiểu theo kiểu của giá trị mặc định. */
 /**
@@ -408,7 +410,7 @@ function cfgRenamedValue_(key) {
   return v === r[1] ? undefined : v;
 }
 function cfg_(key) {
-  if (CFG_CACHE_ === null) CFG_CACHE_ = loadConfigTab_();
+  if (CFG_CACHE_ === null) { CFG_STAMP_ = slotsVersion_(); CFG_CACHE_ = loadConfigTab_(); }
   if (!Object.prototype.hasOwnProperty.call(CFG_CACHE_, key) && CFG_RENAMED_[key]) { var rv = cfgRenamedValue_(key); if (rv !== undefined) return rv; }
   var hasDefault = Object.prototype.hasOwnProperty.call(DEFAULTS_, key);
   if (!hasDefault && !Object.prototype.hasOwnProperty.call(CFG_CACHE_, key)) {
@@ -443,7 +445,7 @@ function cfgList_(key) {
  * phải mở tab CONFIG (một lần đọc Sheets ít hơn mỗi lượt). Admin sửa tab CONFIG: onEdit xoá đệm ngay; code ghi CONFIG
  * (Db.gs) cũng xoá đệm. Ô bị Sheets đổi thành giờ (Date) được giữ nguyên kiểu khi đi qua bộ đệm.
  */
-var CFG_CACHE_SECONDS_ = 60;
+var CFG_CACHE_SECONDS_ = 300;   // 8.2.6 (BL159): sửa tab CONFIG làm mới ngay (onEdit, onChange, Db.gs)
 function cfgCacheKey_() { return 'cfg_tab_v1'; }
 /*
  * Phiên bản CONFIG (soát R1 L6): mỗi lần CONFIG đổi (onEdit, code ghi CONFIG) tăng 'cfg_ver'. Bản đệm ghi kèm phiên bản đọc
@@ -1034,14 +1036,26 @@ function adminActor_(e) {
   return email || 'ADMIN';
 }
 
+/**
+ * 8.2.6 (BL159, BL161): admin sửa tay hay đổi dòng các tab này thì bản đệm dài hạn bỏ ngay. names: tên tab vừa đụng.
+ * CONFIG đã bỏ đệm riêng ở onEditInstallable (kèm ảnh QR); ở đây lo CONFIG khi chèn, xoá dòng.
+ */
+function dropHandEditCaches_(names) {
+  var has = function (n) { return names.indexOf(n) !== -1; };
+  if (has('CONFIG')) dropConfigCache_();
+  if (has('CONTENT') || has('EMAIL_TEMPLATES')) clearContentCache_();
+  if (has('AUTH')) forgetAllSessions_();
+}
+
 /** Trigger onEdit cài đặt (installable). Chỉ xử lý 3 cột dropdown; mọi ô khác bỏ qua. */
 function onEditInstallable(e) { requireOperator_(e);
   if (!e || !e.range) return;
   // Chunk 5M: giờ admin sửa ô (trước khi chờ khoá). "Huỷ bởi admin" xét mốc 15:00 hôm trước theo giờ này.
   var editedAt = getNow_();
   var sh = e.range.getSheet(), name = sh.getName();
-  // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG 60 giây, danh sách slot 60 giây).
-  if (name === 'CONFIG') { dropConfigCache_(); bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); }
+  // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG, CONTENT, phiên, danh sách slot).
+  dropHandEditCaches_([name]);
+  if (name === 'CONFIG') { bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); }
     try { if (configKeysEdited_(sh, e.range, ['EXPIRY_NOTICE_DAYS'])) { clearConfigMemory_(); refreshExpiryHighlight_(dbSpreadsheet_()); } } catch (hx) { Logger.log('Tô lại màu sắp hết hạn lỗi: ' + hx.message); } }
   if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') bumpSlotsVersion_();
   if (/^REPORT_/.test(name)) return;   // tab do script ghi: không nhật ký, không tự ghi lại (8.2.0, D10)
@@ -1281,7 +1295,8 @@ function onChangeInstallable(e) {
       message: 'Tab ' + sys.join(', ') + ' vừa bị xoá hoặc đổi tên trong Sheets. Hệ thống cần đúng tên tab này: khôi phục ngay (Tệp → Nhật ký phiên bản, hoặc đổi lại tên).',
       message_en: 'Tab ' + sys.join(', ') + ' was just deleted or renamed in Sheets. thaiput needs this exact tab name, so please restore it now (File → Version history) or rename it back.' }); } catch (x) { }
   }
-  if (/BOOKINGS|AVAILABILITY|USERS/.test(name + ',' + touched.join(','))) bumpSlotsVersion_();
+  dropHandEditCaches_(name.split(',').concat(touched));   // bỏ đệm CONFIG TRƯỚC khi đổi dấu giờ trống
+  if (/BOOKINGS|AVAILABILITY|USERS|CONFIG/.test(name + ',' + touched.join(','))) bumpSlotsVersion_();
   return true;
 }
 
@@ -1649,6 +1664,7 @@ function createGoogleLoginSecret_() {
  * cho trang của học viên, tutor. Máy chủ gửi mã (trạng thái buổi, mã sự kiện, mã hành động) và cặp câu { vi, en }; trình duyệt
  * dựng nhãn theo ngôn ngữ admin chọn bằng nút VI | EN.
  *
+ *   apiAdminUi             mã trang quản trị, nạp khi admin đăng nhập từ trang khác (8.2.6)
  *   apiAdminHome           việc cần xử lý, buổi hôm nay, trang thông báo đầu, chữ của trang admin (thao tác, biểu đồ, báo cáo: AdminWeb.gs)
  *   apiAdminNotifications  lọc, tìm, chia trang thông báo (đã đọc và chưa đọc)
  *   apiAdminMarkRead       đánh dấu đã đọc: từng dòng, cả ngày, tất cả (tick cột read)
@@ -1787,6 +1803,14 @@ function adminLessonsWaiting_(bks, now) {
 
 /** Bộ lọc thông báo ban đầu (8.1.11: Tất cả, kể cả đã đọc); apiAdminHome gửi sẵn để trang không phải gọi lần hai. */
 var ADMIN_FEED_FIRST_ = { unread: false, level: '', limit: 50, meta: true };
+
+/** 8.2.6 (BL164): CSS và JS của trang quản trị, cho trang đang mở ở vai khác (admin vừa đăng nhập từ trang chủ, trang đăng nhập). */
+function apiAdminUi(token) {
+  return apiWrap_('apiAdminUi', function () {
+    requireRole_(token, 'ADMIN');
+    return { ok: true, data: { html: adminUiHtml_() } };
+  });
+}
 
 function apiAdminHome(token) {
   return apiWrap_('apiAdminHome', function () {
@@ -2784,7 +2808,10 @@ function doGet(e) {
   if (String(params.page || '') === 'health') return healthResponse_();
   var t = htmlTemplate_('ui/Index');
   t.bootJson = bootJson_(params);
-  return t.evaluate()
+  var page = t.evaluate();
+  // 8.2.6 (BL164): mã trang quản trị chỉ đi cùng ?page=admin; trang khác nạp bằng apiAdminUi khi admin đăng nhập.
+  if (String(params.page || '') !== 'admin') page.setContent(adminUiCut_(page.getContent()).rest);
+  return page
     .setTitle(cfg_('SCHOOL_NAME') + ' · Đặt lịch luyện nói 1:1 · 1:1 Thai speaking lessons')   // chunk 5I: tiêu đề thẻ trình duyệt đủ hai thứ tiếng
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -2810,7 +2837,29 @@ function bootJson_(params) {
   try { boot.zalo = cfg_('ADMIN_ZALO_URL'); } catch (e) { boot.zalo = ''; }
   boot.phoneCc = PHONE_CC_; boot.phoneTrunk0 = PHONE_TRUNK0_;   // BL60: ô số điện thoại dùng cùng danh sách với máy chủ
   boot.maint = maintInfo_();   // chunk 5G: thanh báo bảo trì
+  // 8.2.6 (BL158): trang chủ vẽ ngay bằng gói và liên hệ, khỏi chờ một lượt gọi. Không có gì về ngân hàng (luật 59).
+  // Hỏng (ví dụ tab PACKAGES lỗi) thì bỏ qua: trang tự gọi apiPublicInfo như trước.
+  if (boot.page === 'home') { try { boot.info = publicInfo_(); } catch (e) { Logger.log('Nhúng thông tin trang chủ lỗi: ' + e.message); } }
   return JSON.stringify(boot).replace(/</g, '\\u003c');
+}
+
+// Hai dấu bao quanh ui/Admin trong Index.html (và bản dist gộp sẵn). Là thẻ script không chạy nên không bị lược như chú thích.
+var ADMIN_UI_BEGIN_ = '<script type="text/tp-admin-begin"></script>';
+var ADMIN_UI_END_ = '<script type="text/tp-admin-end"></script>';
+/** Hàm thuần: tách khối giữa hai dấu. Trả { block, rest }; thiếu dấu thì block rỗng và rest là nguyên trang (trang vẫn chạy được). */
+function adminUiCut_(html) {
+  var a = html.indexOf(ADMIN_UI_BEGIN_), b = a === -1 ? -1 : html.indexOf(ADMIN_UI_END_, a);
+  if (b === -1) return { block: '', rest: html };
+  return { block: html.substring(a + ADMIN_UI_BEGIN_.length, b), rest: html.substring(0, a) + html.substring(b + ADMIN_UI_END_.length) };
+}
+/**
+ * CSS và JS của trang quản trị. Bản gộp (dist): khối nằm sẵn trong Index. Bản clasp (src): Index chỉ có include_, đọc file ui/Admin.
+ * Lấy từ Index trước để không nhặt nhầm file Admin cũ còn sót trong dự án dán tay.
+ */
+function adminUiHtml_() {
+  var block = '';
+  try { block = adminUiCut_(include_('ui/Index')).block; } catch (e) { Logger.log('Đọc Index lỗi: ' + e.message); }
+  return block && !/include_\(/.test(block) ? block : include_('ui/Admin');
 }
 
 /**
@@ -2992,21 +3041,24 @@ function contactInfo_() {
 
 // ── Công khai (không cần đăng nhập) ──
 
-function apiPublicInfo() {
+/** Thông tin công khai của trang chủ: gói đang bán, liên hệ, hạn đặt. KHÔNG có gì về ngân hàng (luật 59): nhúng được vào trang đầu (BL158). */
+function publicInfo_() {
+  var defs = pkgDefs_(), bad = brokenPackageCodes_();
+  return {
+    school: cfg_('SCHOOL_NAME'),
+    packages: Object.keys(defs).map(function (k) { return defs[k]; }).filter(function (p) { return p.active && !bad[p.code]; })   // 5L: gói trùng mã, sai dòng: ẩn
+      .map(function (p) { return { code: p.code, name: p.name, nameEn: p.name_en || p.name, type: p.type, days: p.days, sessions: p.sessions, price: p.price_vnd }; }),
+    contact: contactInfo_(),
+    policyUrl: cfg_('POLICY_URL'),
+    cutoffHour: cfg_('BOOKING_CUTOFF_HOUR'), bookingLeadHours: bookingLeadHours_()
+  };
+}
+/** part = 'bank': chỉ thông tin chuyển khoản (trang chủ đã có phần còn lại trong trang đầu); không đọc PACKAGES. */
+function apiPublicInfo(part) {
   return apiWrap_('apiPublicInfo', function () {
-    var defs = pkgDefs_();
-    return {
-      ok: true,
-      data: {
-        school: cfg_('SCHOOL_NAME'),
-        packages: (function () { var bad = brokenPackageCodes_(); return Object.keys(defs).map(function (k) { return defs[k]; }).filter(function (p) { return p.active && !bad[p.code]; }); })()   // 5L: gói trùng mã, sai dòng: ẩn
-          .map(function (p) { return { code: p.code, name: p.name, nameEn: p.name_en || p.name, type: p.type, days: p.days, sessions: p.sessions, price: p.price_vnd }; }),
-        bank: { name: cfg_('BANK_NAME'), account: cfg_('BANK_ACCOUNT'), holder: cfg_('BANK_HOLDER'), qr: bankQrMarker_() },
-        contact: contactInfo_(),
-        policyUrl: cfg_('POLICY_URL'),
-        cutoffHour: cfg_('BOOKING_CUTOFF_HOUR'), bookingLeadHours: bookingLeadHours_()
-      }
-    };
+    var data = part === 'bank' ? {} : publicInfo_();
+    data.bank = { name: cfg_('BANK_NAME'), account: cfg_('BANK_ACCOUNT'), holder: cfg_('BANK_HOLDER'), qr: bankQrMarker_() };
+    return { ok: true, data: data };
   });
 }
 
@@ -4095,6 +4147,7 @@ function requireRole_(token, role) {
  */
 function sessionCacheKey_(h) { return 'sess_' + String(h).substring(0, 48); }
 function revokeCacheKey_(uid) { return 'rev_' + String(uid); }
+var REVOKE_ALL_KEY_ = 'rev_all';
 /** Thời gian đệm, tối đa 6 giờ (giới hạn của CacheService; giá trị lớn hơn bị Google từ chối). */
 function sessionCacheSeconds_() { return Math.max(1, Math.min(21600, Number(cfg_('SESSION_CACHE_SECONDS')) || 1)); }
 /**
@@ -4108,7 +4161,8 @@ function sessionLookup_(h) {
     cache = CacheService.getScriptCache();
     var hit = cache.get(sessionCacheKey_(h));
     if (hit) {
-      var o = JSON.parse(hit), rev = Number(cache.get(revokeCacheKey_(o.uid)) || 0);
+      var o = JSON.parse(hit), mine = revokeCacheKey_(o.uid), marks = cache.getAll([mine, REVOKE_ALL_KEY_]);
+      var rev = Math.max(Number(marks[mine] || 0), Number(marks[REVOKE_ALL_KEY_] || 0));
       if (!rev || o.ct > rev) return o;
     }
   } catch (e) { cache = null; }
@@ -4118,6 +4172,8 @@ function sessionLookup_(h) {
   try { if (cache && out.exp > getNow_().getTime()) cache.put(sessionCacheKey_(h), JSON.stringify(out), sessionCacheSeconds_()); } catch (e) { }
   return out;
 }
+/** Admin sửa tay tab AUTH (8.2.6, BL161): không biết phiên nào đổi, nên mọi bản đệm phiên đã có đều phải đọc lại AUTH. */
+function forgetAllSessions_() { try { CacheService.getScriptCache().put(REVOKE_ALL_KEY_, String(Date.now()), 21600); } catch (e) { } }
 /** Gọi SAU khi đã ghi xuống Sheets (ra khỏi withLock_), để lần đọc lại chắc chắn thấy dữ liệu mới. */
 function forgetSessions_(hashes, userIds) {
   try {
@@ -4978,24 +5034,27 @@ function slotWindowData_(start, end) {
 
 /**
  * Lưới slot còn trống, dùng chung cho mọi học viên (chunk 5F): [{ date, label, slots, free }], free[i] = số tutor còn trống ở slots[i]. Đệm trong CacheService
- * SLOT_CACHE_SECONDS giây theo "phiên bản slot" (tăng mỗi khi BOOKINGS hoặc AVAILABILITY đổi) và theo phút (hạn đặt).
- * Đệm cũ chỉ làm học viên thấy một slot vừa hết; đặt lịch luôn kiểm lại trong khoá và báo "hết tutor".
+ * SLOT_CACHE_SECONDS giây theo "phiên bản slot" (tăng mỗi khi BOOKINGS, AVAILABILITY, USERS (vai, trạng thái) hoặc CONFIG đổi). Không theo phút (8.2.6, BL160):
+ * hạn đặt được lọc LÚC ĐỌC (slotsStillOpen_), nên bản đệm cũ vài phút vẫn không hiện giờ đã quá hạn.
+ * CONFIG, BOOKINGS, AVAILABILITY, USERS đã đọc trước đó trong lượt dưới dấu khác (lượt khác vừa đổi lịch) thì đọc lại trước khi tính,
+ * để bản đệm không mang dấu mới hơn dữ liệu (8.2.6).
  */
 function slotGrid_(start, days) {
+  var ver = slotsVersion_();
+  if (CFG_STAMP_ !== ver) clearConfigMemory_();
+  dropStaleTables_(['BOOKINGS', 'AVAILABILITY', 'USERS'], ver);
   var now = getNow_(), sec = Number(cfg_('SLOT_CACHE_SECONDS')) || 0, cache = null, key = '';
   if (sec > 0) {
     try {
       cache = CacheService.getScriptCache();
-      key = 'slots2_' + slotsVersion_() + '_' + dateKey_(start) + '_' + days + '_' + Math.floor(now.getTime() / 60000);
+      key = 'slots3_' + ver + '_' + dateKey_(start) + '_' + days;
       var hit = cache.get(key);
-      if (hit) return JSON.parse(hit);
+      if (hit) return slotsStillOpen_(JSON.parse(hit), now);
     } catch (e) { cache = null; }
   }
   var win = slotWindowData_(start, addDays_(start, days)), tutors = activeTutors_(), out = [];
   for (var i = 0; i < days; i++) {
-    var d = addDays_(start, i);
-    if (!(now < bookingDeadline_(d)) && bookingLeadHours_() < 0) continue;
-    var slots = [], free = [];
+    var d = addDays_(start, i), slots = [], free = [];
     slotList_().forEach(function (s) {
       var n = now < bookingDeadlineFor_(d, s) ? buildTutorCandidates_(d, s, tutors, win.avail, win.bookings, []).length : 0;
       if (n) { slots.push(s); free.push(n); }
@@ -5005,9 +5064,31 @@ function slotGrid_(start, days) {
   if (cache) { try { cache.put(key, JSON.stringify(out), Math.min(sec, 21600)); } catch (e) { } }
   return out;
 }
-function slotsVersion_() { try { return CacheService.getScriptCache().get('slots_v') || '0'; } catch (e) { return '0'; } }
-/** Đổi phiên bản slot: mọi bản đệm cũ hết hiệu lực. Db.gs gọi khi ghi BOOKINGS hoặc AVAILABILITY; onEdit gọi khi admin sửa tay. */
-function bumpSlotsVersion_() { try { CacheService.getScriptCache().put('slots_v', Utilities.getUuid(), 21600); } catch (e) { } }
+/** Hàm thuần (luật 7): bỏ các giờ đã quá hạn đặt tại thời điểm now khỏi lưới đã tính trước đó; ngày hết giờ thì bỏ cả ngày. */
+function slotsStillOpen_(grid, now) {
+  return grid.reduce(function (out, g) {
+    var d = parseDateKey_(g.date), slots = [], free = [];
+    g.slots.forEach(function (s, i) { if (now < bookingDeadlineFor_(d, s)) { slots.push(s); free.push(g.free[i]); } });
+    if (slots.length) out.push({ date: g.date, label: g.label, slots: slots, free: free });
+    return out;
+  }, []);
+}
+function slotsVersion_() { return cacheStamp_('slots_v'); }
+/** Đổi phiên bản slot: mọi bản đệm cũ hết hiệu lực. Db.gs gọi khi ghi; onEdit gọi khi admin sửa tay. */
+function bumpSlotsVersion_() { bumpCacheStamp_('slots_v'); }
+
+/**
+ * Dấu phiên bản của một nhóm bản đệm (danh sách giờ trống, chữ web). Chưa có dấu (lần đầu, hoặc Google bỏ sớm) thì tạo dấu mới,
+ * để bản đệm ghi dưới dấu cũ không bao giờ sống lại. Đọc dấu TRƯỚC khi đọc Sheets.
+ */
+function cacheStamp_(name) {
+  try { return CacheService.getScriptCache().get(name) || bumpCacheStamp_(name); } catch (e) { return '0'; }
+}
+function bumpCacheStamp_(name) {
+  var v = '0';
+  try { v = Utilities.getUuid(); CacheService.getScriptCache().put(name, v, 21600); } catch (e) { }
+  return v;
+}
 
 function availableSlotsFor_(studentId, fromKey, days) {
   var now = getNow_(), start = parseDateKey_(fromKey) || toMidnight_(now);
@@ -5015,6 +5096,104 @@ function availableSlotsFor_(studentId, fromKey, days) {
   var grid = slotGrid_(start, days), mineByDay = {}, end = addDays_(start, days);
   studentBookings_(studentId).forEach(function (b) { if (bookingDeducts_(b) && b.date >= start && b.date < end) mineByDay[dateKey_(b.date)] = true; });
   return grid.map(function (g) { return { date: g.date, label: g.label, slots: g.slots, free: g.free, alreadyBooked: !!mineByDay[g.date] }; });
+}
+
+// ── Bounce.gs ──
+/**
+ * Bounce.gs · Tự phát hiện thư bị trả về (8.2.6, BL51)
+ *
+ * dailyJob gọi bounceCheck_ (ngoài khoá, vì hỏi Gmail chậm): tìm thư báo lỗi 3 ngày gần nhất trong hộp thư chạy hệ thống, chỉ đọc
+ * tiêu đề (MailTransport.gs), khớp địa chỉ bị trả về với MAIL_LOG 7 ngày, ghi thông báo MAIL_BOUNCED (danh sách dài thì chia nhiều thông báo). Nội dung thư
+ * không được đọc, lưu hay ghi log. Mỗi thư báo lỗi chỉ xét một lần (BOUNCE_SEEN). Tắt bằng CONFIG BOUNCE_CHECK = FALSE.
+ * Thiếu quyền gmail.readonly, thiếu dịch vụ Gmail hay lỗi bất kỳ: chỉ ghi log, không ném, job vẫn xong.
+ */
+var BOUNCE_SEEN_KEY_ = 'BOUNCE_SEEN';   // { id thư báo lỗi: lúc xét (ms) }
+var BOUNCE_SEEN_DAYS_ = 7;              // thư tìm trong 3 ngày nên nhớ 7 ngày là đủ
+var BOUNCE_SEEN_MAX_ = 200;             // số thư xét tối đa mỗi lượt và số mục sổ: một giá trị Script Property tối đa 9 KB
+var BOUNCE_LOG_DAYS_ = 7;
+
+/** Hàm thuần: địa chỉ trong tiêu đề X-Failed-Recipients (chữ thường, cách nhau bằng dấu phẩy). */
+function bounceAddresses_(header) {
+  return String(header || '').split(/[,;\s<>]+/).map(function (x) { return x.toLowerCase(); }).filter(function (x) { return /^[^@]+@[^@]+$/.test(x); });
+}
+/**
+ * Hàm thuần: địa chỉ bị trả về nào là địa chỉ hệ thống đã gửi trong BOUNCE_LOG_DAYS_ ngày. failed: mảng địa chỉ; logRows: dòng MAIL_LOG.
+ * Trả [{ to, subject }], mỗi địa chỉ một lần, subject là tiêu đề thư MỚI NHẤT đã gửi tới địa chỉ đó.
+ */
+function bounceMatches_(failed, logRows, nowMs) {
+  var since = nowMs - BOUNCE_LOG_DAYS_ * 86400000, latest = Object.create(null);
+  logRows.forEach(function (r) {
+    var at = new Date(r.time).getTime();
+    if (!(at >= since)) return;
+    bounceAddresses_(r.to).forEach(function (a) { if (!latest[a] || at >= latest[a].at) latest[a] = { at: at, subject: String(r.subject || '') }; });
+  });
+  return failed.filter(function (a, i) { return latest[a] && failed.indexOf(a) === i; }).map(function (a) { return { to: a, subject: latest[a].subject }; });
+}
+/**
+ * Hàm thuần: câu thông báo cho các địa chỉ bị trả về, mỗi câu không quá NOTICE_TEXT_MAX_ ở CẢ hai thứ tiếng để không địa chỉ nào bị cắt.
+ * hits: [{ to, subject }]; older: còn thư báo lỗi cũ hơn không xét tới. Vừa một thông báo thì kèm tiêu đề thư, không thì bỏ tiêu đề
+ * và chia nhiều thông báo, mỗi thông báo đều có tổng số và lời dặn. Trả [{ message, message_en }].
+ */
+function bounceTexts_(hits, older) {
+  var head = hits.length + ' địa chỉ bị trả thư, người nhận không nhận được';
+  var headEn = hits.length + (hits.length === 1 ? ' address bounced' : ' addresses bounced') + ', so the email did not arrive';
+  var tail = '. Kiểm lại email ở tab USERS hoặc REGISTRATIONS.' + (older ? ' Còn thư báo lỗi cũ hơn chưa xét: tìm mailer-daemon trong Gmail.' : '');
+  var tailEn = '. Check the address in USERS or REGISTRATIONS.' + (older ? ' Older bounce mails were not checked: search Gmail for mailer-daemon.' : '');
+  var text = function (list, part, partEn) { return { message: head + part + ': ' + list + tail, message_en: headEn + partEn + ': ' + list + tailEn }; };
+  var fits = function (x) { return x.message.length <= NOTICE_TEXT_MAX_ && x.message_en.length <= NOTICE_TEXT_MAX_; };
+  var whole = text(hits.map(function (x) { return x.to + ' ("' + x.subject + '")'; }).join(', '), '', '');
+  if (fits(whole)) return [whole];
+  var groups = [[]];
+  hits.forEach(function (x) {
+    var g = groups[groups.length - 1];
+    if (g.length && !fits(text(g.concat(x.to).join(', '), ' (phần 999/999)', ' (part 999/999)'))) groups.push(g = []);
+    g.push(x.to);
+  });
+  var n = groups.length;
+  return groups.map(function (g, i) {
+    return text(g.join(', '), n > 1 ? ' (phần ' + (i + 1) + '/' + n + ')' : '', n > 1 ? ' (part ' + (i + 1) + '/' + n + ')' : '');
+  });
+}
+/** Hàm thuần: sổ thư đã xét, bỏ mục quá hạn và chỉ giữ tối đa BOUNCE_SEEN_MAX_ mục mới nhất. */
+function bounceSeenKeep_(seen, nowMs) {
+  var out = {};
+  Object.keys(seen).filter(function (id) { return nowMs - seen[id] < BOUNCE_SEEN_DAYS_ * 86400000; })
+    .sort(function (a, b) { return seen[b] - seen[a]; }).slice(0, BOUNCE_SEEN_MAX_).forEach(function (id) { out[id] = seen[id]; });
+  return out;
+}
+function bounceSeen_() { try { return JSON.parse(props_().getProperty(BOUNCE_SEEN_KEY_) || '{}') || {}; } catch (e) { return {}; } }
+
+/** Kiểm thư bị trả về; trả số địa chỉ đã báo. Không bao giờ ném lỗi. */
+function bounceCheck_() {
+  try {
+    if (!cfg_('BOUNCE_CHECK')) return 0;
+    var seen = bounceSeen_(), failed = [], done = [], found = mailBounceIds_(BOUNCE_SEEN_MAX_);
+    found.ids.forEach(function (id) {
+      if (seen[id]) return;
+      try {
+        var h = mailBounceHeaders_(id);
+        done.push(id);
+        // Thư báo "chậm giao" (Delay) chưa phải trả về: Gmail còn thử lại và sẽ gửi thư báo lỗi riêng nếu hỏng hẳn.
+        if (!/delay/i.test(h.subject)) failed = failed.concat(bounceAddresses_(h.failed));
+      } catch (e) { Logger.log('Không đọc được tiêu đề thư báo lỗi: ' + e.message); }
+    });
+    if (!done.length) return 0;
+    return withLock_(function () {
+      var now = getNow_().getTime(), book = bounceSeen_(), hits = failed.length ? bounceMatches_(failed, table_('MAIL_LOG').all(), now) : [];
+      // Thông báo nào không ghi được thì không đánh dấu thư nào đã xét: lượt sau báo lại.
+      var written = !hits.length || bounceTexts_(hits, found.older).every(function (x) {
+        return !!notify_('MAIL_BOUNCED', { actor: 'SYSTEM', entity: 'MAIL_LOG', link: rowLink_('MAIL_LOG'), message: x.message, message_en: x.message_en });
+      });
+      if (!written) return 0;
+      flushDb_(); SpreadsheetApp.flush();   // thông báo tới Sheets rồi mới ghi sổ: lỗi giữa chừng thì lượt sau báo lại
+      done.forEach(function (id) { book[id] = now; });
+      props_().setProperty(BOUNCE_SEEN_KEY_, JSON.stringify(bounceSeenKeep_(book, now)));
+      return hits.length;
+    });
+  } catch (e) {
+    Logger.log('Không kiểm được thư bị trả về: ' + e.message);
+    return 0;
+  }
 }
 
 // ── CalendarQueue.gs ──
@@ -6367,7 +6546,7 @@ var CONFIG_GUIDE_ = {
   ADMIN_LINK_LOGIN: 'TRUE = admin đăng nhập được bằng link qua email. FALSE = admin chỉ đăng nhập bằng Google. Chỉ tắt khi đăng nhập Google đã chạy ổn ít nhất một tuần, không thì tự khoá mình ở ngoài.',
   STAFF_NEW_LOGIN_EMAIL: 'TRUE = gửi email "Có đăng nhập mới" cho chính người vừa đăng nhập, với vai trò ghi ở NEW_LOGIN_EMAIL_ROLES. FALSE = tắt hết.',
   NEW_LOGIN_EMAIL_ROLES: 'Vai trò nhận email "Có đăng nhập mới", cách nhau dấu phẩy: ADMIN hoặc ADMIN,TUTOR.',
-  SESSION_CACHE_SECONDS: 'Số giây hệ thống nhớ phiên đăng nhập để trang mở nhanh hơn. Thường không cần sửa. Khoá tài khoản vẫn có hiệu lực ngay.',
+  SESSION_CACHE_SECONDS: 'Số giây hệ thống nhớ phiên đăng nhập để trang mở nhanh hơn. Thường không cần sửa. Khoá tài khoản, thoát và sửa tay tab AUTH vẫn có hiệu lực ngay.',
   AUTH_PURGE_AFTER_DAYS: 'Mỗi ngày dọn khỏi tab AUTH các link và phiên đã hết hạn quá chừng này ngày. Thường không cần sửa.',
   GOOGLE_LOGIN_URL: 'Link /exec của dự án phụ đăng nhập bằng Google (Phần M của hướng dẫn vận hành). Trống = không hiện nút đăng nhập Google.',
   GOOGLE_LOGIN_ROLES: 'Vai trò được đăng nhập bằng Google, cách nhau dấu phẩy: ADMIN hoặc ADMIN,TUTOR.',
@@ -6378,6 +6557,7 @@ var CONFIG_GUIDE_ = {
   LOW_SESSIONS_NOTICE: 'Gói có số buổi còn từ chừng này lượt chưa đặt trở xuống thì nhắc học viên, mỗi gói một lần. Gói Học thử luôn nhắc khi còn 1 lượt. -1 = tắt.',
   PRICE_MIN_VND: 'Chặn gõ nhầm giá: gói có giá lớn hơn 0 mà nhỏ hơn số này bị coi là sai dạng, tạm ẩn khỏi trang đăng ký và báo admin. 0 = không kiểm tra.',
   MAIL_FROM_NAME: 'Tên người gửi hiện trong hộp thư của học viên và tutor.',
+  BOUNCE_CHECK: 'TRUE = mỗi ngày hệ thống tìm thư bị trả về trong hộp thư (chỉ đọc tiêu đề) và báo admin. FALSE = tắt.',
   MAIL_TRANSPORT: 'Đường gửi email. GMAILAPP = Gmail (bình thường). MAILAPP = dự phòng khi GMAILAPP hỏng. Gõ sai: dùng GMAILAPP.',
   ADMIN_EMAIL: 'Địa chỉ duy nhất nhận email hệ thống, cũng là nơi nhận thư trả lời. Phải trùng tài khoản đang chạy hệ thống.',
   MAIL_LOW_QUOTA_RESERVE: 'Hạn mức email trong ngày còn từ số này trở xuống thì tạm hoãn email ít quan trọng (nhắc buổi, sắp hết hạn) để dành cho email quan trọng.',
@@ -6475,8 +6655,9 @@ function cfgGuideSync_(ss) {
  * Email marketing (khuyến mãi, chăm sóc): tab riêng MARKETING_EMAILS (Marketing.gs), không thêm vào EMAIL_TEMPLATES.
  */
 
-var CONTENT_CACHE_KEY_ = 'content_map_v2';
-var CONTENT_CACHE_SECONDS_ = 300;
+var CONTENT_CACHE_KEY_ = 'content_map_v3';
+var CONTENT_STAMP_ = 'content_v';
+var CONTENT_CACHE_SECONDS_ = 1800;   // 8.2.6 (BL159): sửa tay CONTENT làm mới ngay (onEdit, onChange); code ghi CONTENT phải gọi clearContentCache_
 var TEMPLATE_CACHE_ = null;
 var LANGS_ = ['vi', 'en'];
 
@@ -7309,6 +7490,7 @@ var DEFAULT_CONTENT_ = {
   'ad.ev.USER_ACCOUNT': ['Tài khoản tutor, admin', 'Tutor or admin account updated', 'Dòng nhỏ dưới thông báo', 'Sự kiện USER_ACCOUNT'],
   'ad.ev.MAINTENANCE_CHANGED': ['Đổi chế độ bảo trì', 'Maintenance mode changed', 'Dòng nhỏ dưới thông báo', 'Sự kiện MAINTENANCE_CHANGED'],
   'ad.ev.MAIL_FAILED': ['Email gửi lỗi', 'Email not sent', 'Dòng nhỏ dưới thông báo', 'Sự kiện MAIL_FAILED'],
+  'ad.ev.MAIL_BOUNCED': ['Thư bị trả về', 'Email bounced', 'Dòng nhỏ dưới thông báo', 'Sự kiện MAIL_BOUNCED'],
   'ad.ev.COMP_EXTENDED': ['Cộng ngày bù', 'Extra days added', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_EXTENDED'],
   'ad.ev.COMP_ON_EXPIRED': ['Bù cho gói đã hết hạn', 'Extra days for an ended package', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_ON_EXPIRED'],
   'ad.ev.COMP_RETRACT_BLOCKED': ['Chưa rút được ngày bù', 'Extra days not taken back', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_RETRACT_BLOCKED'],
@@ -7611,21 +7793,25 @@ function contentMap_() {
   return CONTENT_MEMO_;
 }
 function contentMapLoad_() {
-  var cache = null;
-  // Hai khoá bộ đệm (một cho mỗi thứ tiếng): mỗi giá trị bộ đệm Google tối đa 100KB.
+  var cache = null, stamp = '', keyVi = '', keyEn = '';
+  // Hai khoá bộ đệm (một cho mỗi thứ tiếng): mỗi giá trị bộ đệm Google tối đa 100KB. Khoá mang dấu phiên bản đọc TRƯỚC khi mở tab.
   try {
     cache = CacheService.getScriptCache();
-    var hit = cache.getAll([CONTENT_CACHE_KEY_ + '_vi', CONTENT_CACHE_KEY_ + '_en']);
-    if (hit && hit[CONTENT_CACHE_KEY_ + '_vi'] && hit[CONTENT_CACHE_KEY_ + '_en']) {
-      var vi = JSON.parse(hit[CONTENT_CACHE_KEY_ + '_vi']), en = JSON.parse(hit[CONTENT_CACHE_KEY_ + '_en']), m = {};
+    stamp = cacheStamp_(CONTENT_STAMP_);
+    var base = CONTENT_CACHE_KEY_ + '_' + stamp;
+    keyVi = base + '_vi'; keyEn = base + '_en';
+    var hit = cache.getAll([keyVi, keyEn]);
+    if (hit && hit[keyVi] && hit[keyEn]) {
+      var vi = JSON.parse(hit[keyVi]), en = JSON.parse(hit[keyEn]), m = {};
       Object.keys(vi).forEach(function (k) { m[k] = [vi[k], en[k] !== undefined ? en[k] : vi[k]]; });
       return m;
     }
   } catch (e) { cache = null; }
   var out = {}, defs = contentDefaults_();
   Object.keys(defs).forEach(function (k) { out[k] = [defs[k].vi, defs[k].en || defs[k].vi]; });
-  var cell = function (v) { return v === undefined || v === null ? '' : String(v); };
+  var cell = function (v) { return v === undefined || v === null ? '' : String(v); }, read = false;
   try {
+    dropStaleTables_(['CONTENT'], stamp);   // tab đã đọc trước đó trong lượt mà admin vừa sửa: đọc lại (8.2.6)
     table_('CONTENT').all().forEach(function (r) {
       var k = String(r.key || '').trim(); if (!k) return;
       var cur = out[k] || ['', ''];
@@ -7635,12 +7821,13 @@ function contentMapLoad_() {
       else if (!out[k]) cur[1] = cur[0];   // key admin tự thêm, chỉ có tiếng Việt
       out[k] = cur;
     });
+    read = true;
   } catch (e) { }
   try {
-    if (cache) {
+    if (cache && read) {   // đọc tab lỗi thì không nhớ chữ gốc đè lên chữ admin
       var pv = {}, pe = {};
       Object.keys(out).forEach(function (k) { pv[k] = out[k][0]; pe[k] = out[k][1]; });
-      var put = {}; put[CONTENT_CACHE_KEY_ + '_vi'] = JSON.stringify(pv); put[CONTENT_CACHE_KEY_ + '_en'] = JSON.stringify(pe);
+      var put = {}; put[keyVi] = JSON.stringify(pv); put[keyEn] = JSON.stringify(pe);
       cache.putAll(put, CONTENT_CACHE_SECONDS_);
     }
   } catch (e) { }
@@ -7648,7 +7835,8 @@ function contentMapLoad_() {
 }
 function clearContentCache_() {
   TEMPLATE_CACHE_ = null; CONTENT_MEMO_ = null; USER_LANG_MEMO_ = null;
-  try { CacheService.getScriptCache().removeAll([CONTENT_CACHE_KEY_ + '_vi', CONTENT_CACHE_KEY_ + '_en']); } catch (e) { }
+  try { SpreadsheetApp.flush(); } catch (e) { }   // chữ vừa ghi tới Sheets rồi mới đổi dấu, lượt đọc sau không nhớ lại chữ cũ
+  bumpCacheStamp_(CONTENT_STAMP_);
 }
 /** Một chữ của web ở server (ví dụ câu trong email), có thay {bien}. lang mặc định tiếng Việt. */
 function contentText_(key, vars, lang) {
@@ -7828,6 +8016,7 @@ function table_(name) {
   if (!schema) throw new Error('Tab không có trong SCHEMA: ' + name);
   var sh = dbSpreadsheet_().getSheetByName(name);
   if (!sh) throw new Error('Thiếu tab ' + name + ' trong file DB. Chạy menu thaiput > Cài đặt lần đầu.');
+  var stampName = tabStampName_(name), stamp = stampName ? cacheStamp_(stampName) : '';   // đọc dấu TRƯỚC khi mở tab
   var values = sh.getDataRange().getValues();
   var header = (values[0] || []).map(function (h) { return String(h).trim(); });
   var colIndex = {};
@@ -7856,10 +8045,24 @@ function table_(name) {
     rows.push(obj);
   }
   var t = new DbTable_(name, schema, sh, colIndex, rows, sh.getLastRow());
+  t.stamp = stamp;
   DB_CACHE_[name] = t;
   // Dòng nhật ký đang chờ ghi thêm (logAppend_) mà trong cùng khoá lại cần đọc cả tab: chuyển vào bảng để đọc thấy ngay.
   if (LOG_APPEND_[name] && LOG_APPEND_[name].length) { var q = LOG_APPEND_[name]; LOG_APPEND_[name] = []; q.forEach(function (o) { t.insert(o); }); }
   return t;
+}
+
+/**
+ * 8.2.6: tab có bản đệm chung dựng từ nó thì table_ giữ ở table.stamp dấu phiên bản đọc TRƯỚC khi mở tab. Trước khi dựng bản đệm dưới
+ * dấu stamp, dropStaleTables_ bỏ tab đã đọc từ trước dưới dấu khác (lượt khác ghi chen giữa) để đọc lại: bản đệm không bao giờ mang
+ * dấu mới hơn dữ liệu. Tab còn dòng chờ ghi (đang trong khoá) thì dữ liệu mới hơn Sheets, giữ nguyên.
+ */
+function tabStampName_(name) {
+  if (name === 'CONTENT') return CONTENT_STAMP_;
+  return name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS' ? 'slots_v' : '';
+}
+function dropStaleTables_(names, stamp) {
+  names.forEach(function (n) { var t = DB_CACHE_[n]; if (t && t.stamp !== stamp && !t.pending.length) delete DB_CACHE_[n]; });
 }
 
 /*
@@ -7984,8 +8187,8 @@ DbTable_.prototype.flush_ = function () {
   (this.schema.checkbox || []).forEach(function (c) { if (c in self.colIndex) self.sheet.getRange(first, self.colIndex[c] + 1, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build()); });
   this.sheet.getRange(first, 1, n, this.width).setValues(list.map(function (e) { return e.line; }));
   if (ID_TABS_.indexOf(this.name) !== -1) raiseIdFloor_(this.name, list.map(function (e) { return e.stored[self.schema.id]; }), PENDING_ID_FLOORS_);
-  if (this.name === 'CONFIG') { dropConfigCache_(); markSlotsDirty_(); }
-  if (this.name === 'BOOKINGS' || this.name === 'AVAILABILITY') markSlotsDirty_();
+  if (this.name === 'CONFIG') markConfigDirty_();
+  if (this.name === 'BOOKINGS' || this.name === 'AVAILABILITY' || this.name === 'USERS') markSlotsDirty_();
   this._ids = null;   // vừa thêm dòng: lần kiểm sau đọc lại cột khoá
 };
 
@@ -8036,11 +8239,13 @@ DbTable_.prototype.update = function (rowObj, patch) {
     }
     rowObj[c] = normalizeCell_(self.schema, c, v);
   });
-  if (this.name === 'CONFIG') { dropConfigCache_(); markSlotsDirty_(); }
+  if (this.name === 'CONFIG') markConfigDirty_();
+  if (this.name === 'USERS' && Object.keys(patch).some(function (c) { return SLOT_USER_COLS_.indexOf(c) !== -1; })) markSlotsDirty_();
   // Danh sách slot đệm (Booking.gs slotGrid_) hết hiệu lực khi lịch thay đổi; cột sổ sách Calendar, nhắc thì không ảnh hưởng slot.
   if ((this.name === 'BOOKINGS' || this.name === 'AVAILABILITY') && Object.keys(patch).some(function (c) { return SLOT_NEUTRAL_COLS_.indexOf(c) === -1; })) markSlotsDirty_();
   return rowObj;
 };
+var SLOT_USER_COLS_ = ['user_id', 'role', 'status'];   // cột USERS quyết định ai là tutor đang dạy
 var SLOT_NEUTRAL_COLS_ = ['event_id', 'meet_link', 'cal_state', 'cal_attempts', 'cal_next_at', 'reminder_sent_at', 'day_reminder_at', 'admin_action', 'admin_note', 'result_at', 'result_by', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at'];
 
 /**
@@ -8088,7 +8293,8 @@ function purgeRows_(name, keepFn, opts) {
     }
   }
   if (!removed) return 0;   // không bỏ dòng nào (hàng trống giữa tab để nguyên)
-  if (name === 'BOOKINGS' || name === 'AVAILABILITY') markSlotsDirty_();
+  if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') markSlotsDirty_();
+  if (name === 'CONFIG') markConfigDirty_();
   if (opts && opts.rowMap) Object.keys(rowMap).forEach(function (k) { opts.rowMap[k] = rowMap[k]; });
   var props = props_(), key = 'PURGE_OPEN_' + name, k = keepRows.length;
   props.setProperty(key, JSON.stringify({ keep: k, last: last, width: width,
@@ -8149,7 +8355,8 @@ function purgeRecover_(name) {
       message: 'Tab ' + name + ': lần bỏ dòng (lưu trữ hoặc dọn) bị cắt giữa chừng và tab đã bị sửa tay sau đó, hệ thống không tự dọn. Kiểm dòng trùng ở cuối tab (từ hàng ' + (o.keep + 2) + ' tới ' + o.last + ') và xoá tay bản trùng.', message_en: 'Tab ' + name + ': a cleanup was cut short and the tab was then edited by hand, so we can\'t finish it safely. Look for duplicate rows at the end of the tab (rows ' + (o.keep + 2) + ' to ' + o.last + ') and delete them yourself.' }); } catch (e) { }
   }
   try { logActivity_('SYSTEM', 'PURGE_RECOVERED', 'SHEET', name, JSON.stringify({ outcome: outcome, cleared: cleared })); } catch (e) { }
-  if (cleared && (name === 'BOOKINGS' || name === 'AVAILABILITY')) markSlotsDirty_();
+  if (cleared && (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS')) markSlotsDirty_();
+  if (cleared && name === 'CONFIG') markConfigDirty_();
   return cleared;
 }
 
@@ -8240,6 +8447,13 @@ function nextId_(kind) {
 var SLOTS_DIRTY_ = false;
 function markSlotsDirty_() { if (DB_LOCK_DEPTH_) SLOTS_DIRTY_ = true; else bumpSlotsVersion_(); }
 
+/**
+ * 8.2.6 (BL159): bản đệm CONFIG sống 5 phút nên code ghi CONFIG bỏ đệm ngay, VÀ bỏ lần nữa sau khi dữ liệu đã tới Sheets: một lượt
+ * khác đọc tab cũ trong lúc còn giữ khoá không được để lại bản đệm cũ.
+ */
+var CONFIG_DIRTY_ = false;
+function markConfigDirty_() { dropConfigCache_(); markSlotsDirty_(); if (DB_LOCK_DEPTH_) CONFIG_DIRTY_ = true; }
+
 var AFTER_LOCK_ = [];
 var DEFER_WRITES_ = [];
 var AFTER_LOCK_RUNNING_ = false;
@@ -8301,7 +8515,9 @@ function withLock_(fn, waitMs) {
     SpreadsheetApp.flush();
   } finally {
     try { flushDb_(); } catch (fe) { Logger.log('Ghi dòng còn lại khi thoát khoá lỗi: ' + fe.message); } finally {
-      if (SLOTS_DIRTY_) { SLOTS_DIRTY_ = false; try { SpreadsheetApp.flush(); } catch (x) { } bumpSlotsVersion_(); }
+      if (SLOTS_DIRTY_ || CONFIG_DIRTY_) { try { SpreadsheetApp.flush(); } catch (x) { } }
+      if (CONFIG_DIRTY_) { CONFIG_DIRTY_ = false; dropConfigCache_(); }
+      if (SLOTS_DIRTY_) { SLOTS_DIRTY_ = false; bumpSlotsVersion_(); }
       DB_LOCK_DEPTH_ = 0;
       DB_CACHE_ = {};
       lock.releaseLock();
@@ -8341,7 +8557,7 @@ var DIGEST_ROUTINE_DEFAULT_ = ['BOOKED', 'RESULT_COMPLETED', 'AUTO_COMPLETED', '
 /** D16: mọi loại còn lại của DEFAULT_NOTIFY_RULES_ (test đỏ khi thêm loại mới mà chưa xếp vào một trong hai). Loại lạ: quan trọng. */
 var DIGEST_IMPORTANT_EVENTS_ = ['SYSTEM_ERROR', 'CALENDAR_FAILED', 'DATA_INVARIANT', 'CALENDAR_LATE', 'CALENDAR_BATCH_FAILED', 'SHEET_REMOVED', 'PURGE_CHECK',
   'ARCHIVE_FAILED', 'CALENDAR_NIGHTLY_PROBLEM', 'NEW_REGISTRATION', 'TUTOR_CANCEL_REQUEST', 'STUDENT_CANCELLED', 'RESULT_TECH_ISSUE', 'RESULT_STUDENT_ABSENT',
-  'TUTOR_NO_AVAILABILITY', 'REASSIGNED', 'TUTOR_CANCEL_AUTO_REJECTED', 'ADMIN_CANCELLED', 'MAIL_FAILED', 'COMP_EXTENDED', 'COMP_ON_EXPIRED',
+  'TUTOR_NO_AVAILABILITY', 'REASSIGNED', 'TUTOR_CANCEL_AUTO_REJECTED', 'ADMIN_CANCELLED', 'MAIL_FAILED', 'MAIL_BOUNCED', 'COMP_EXTENDED', 'COMP_ON_EXPIRED',
   'COMP_RETRACT_BLOCKED', 'TRIAL_LEFT_UNUSED', 'COMP_QUEUE_CONFLICT', 'PACKAGE_EDIT_DENIED', 'PACKAGE_HEALED', 'PACKAGE_ROW_MISSING', 'PACKAGE_PASTE_UNSAFE',
   'BOOKING_OUT_OF_RANGE', 'BOOKING_SHEET_EDIT', 'TRIAL_OVER_LIMIT', 'RESULT_OVERDUE', 'RESULT_NOT_COMPLETED', 'REASSIGN_STUCK', 'TUTOR_CANCELLED', 'TUTOR_CANCEL_DECIDED',
   'ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT_SET', 'SLOTS_ADMIN', 'REG_APPROVED', 'REG_REJECTED', 'COMP_RETRACTED', 'STUDENT_SUSPENSION', 'USER_ACCOUNT',
@@ -8367,7 +8583,7 @@ var DIGEST_SLOTS_ = {
 /** Nhóm sự kiện trong email: [tiêu đề, mã sự kiện]. Mã không có trong danh sách vào nhóm "Khác". */
 var DIGEST_GROUPS_ = [
   ['Lỗi hệ thống và dữ liệu', ['ID_DUPLICATE', 'SYSTEM_ERROR', 'CALENDAR_FAILED', 'DATA_INVARIANT', 'CALENDAR_LATE', 'CALENDAR_BATCH_FAILED', 'CALENDAR_NIGHTLY', 'CALENDAR_NIGHTLY_PROBLEM',
-    'SHEET_REMOVED', 'PURGE_CHECK', 'ARCHIVE_FAILED', 'MAIL_FAILED', 'PACKAGE_PASTE_UNSAFE', 'PACKAGE_ROW_MISSING', 'PACKAGE_EDIT_DENIED', 'PACKAGE_HEALED', 'TECH_MIGRATED', 'RELEASE_NOTES', 'MAINTENANCE_CHANGED']],
+    'SHEET_REMOVED', 'PURGE_CHECK', 'ARCHIVE_FAILED', 'MAIL_FAILED', 'MAIL_BOUNCED', 'PACKAGE_PASTE_UNSAFE', 'PACKAGE_ROW_MISSING', 'PACKAGE_EDIT_DENIED', 'PACKAGE_HEALED', 'TECH_MIGRATED', 'RELEASE_NOTES', 'MAINTENANCE_CHANGED']],
   ['Buổi học: đặt, huỷ, đổi tutor', ['BOOKED', 'STUDENT_CANCELLED', 'ADMIN_CANCELLED', 'TUTOR_CANCELLED', 'REASSIGNED', 'REASSIGN_STUCK', 'BOOKING_SHEET_EDIT']],
   ['Kết quả buổi học', ['RESULT_COMPLETED', 'RESULT_STUDENT_ABSENT', 'RESULT_TECH_ISSUE', 'RESULT_OVERDUE', 'RESULT_NOT_COMPLETED', 'AUTO_COMPLETED', 'ADMIN_RESULT', 'TUTOR_ABSENT', 'TECH_FAULT_SET',
     'RESULT_AUTO_DONE', 'RESULT_TUTOR_ABSENT', 'STUDENT_REPORT', 'STUDENT_APPEAL', 'DISPUTE_OPENED', 'DISPUTE_CLOSED']],
@@ -10310,7 +10526,7 @@ function studentNoticesInLock_(now, defs, byStudent) {
 
 /** 06:00 hằng ngày: chuyển trạng thái gói, email nhắc sắp hết lượt, sắp hết hạn (câu 3, 6, 41; D19). */
 function dailyJob(e) { requireOperator_(e);
-  return runJob_('dailyJob', function () {
+  var out = runJob_('dailyJob', function () {
     var today = toMidnight_(getNow_()), defs = pkgDefs_(), t = table_('STUDENT_PACKAGES'), bks = table_('BOOKINGS').all();
     var autoDays = cfg_('INACTIVE_AUTO_ACTIVATE_DAYS'), changed = 0, mailed = 0;
     // Chunk 5M: học viên đang tạm khoá thì gói không đổi trạng thái (không hết hạn khi đang khoá).
@@ -10330,6 +10546,8 @@ function dailyJob(e) { requireOperator_(e);
     mailed = studentNoticesInLock_(getNow_(), defs, byStudent);
     return { changed: changed, mailed: mailed };
   });
+  bounceCheck_();   // 8.2.6 (BL51): ngoài khoá, không bao giờ ném lỗi
+  return out;
 }
 
 /**
@@ -10753,6 +10971,31 @@ function mailFallbackNotice_(to, err) {
   } catch (x) { }
 }
 
+// ── Thư báo lỗi (8.2.6, BL51): chỉ đọc tiêu đề, cần dịch vụ nâng cao Gmail v1 và quyền gmail.readonly. Lỗi thì ném cho nơi gọi xử lý. ──
+var BOUNCE_QUERY_ = 'from:(mailer-daemon OR postmaster) newer_than:3d';
+function mailReader_() {
+  if (typeof Gmail === 'undefined') throw new Error('chưa bật dịch vụ Gmail trong appsscript.json');
+  return Gmail.Users.Messages;
+}
+/** Mã các thư báo lỗi mới nhất trong hộp thư (tối đa max, đọc từng trang). Trả { ids, older: còn thư cũ hơn chưa liệt kê }. */
+function mailBounceIds_(max) {
+  var ids = [], token = '';
+  do {
+    var opt = { q: BOUNCE_QUERY_, maxResults: Math.min(100, max - ids.length) };
+    if (token) opt.pageToken = token;
+    var out = mailReader_().list('me', opt);
+    ((out && out.messages) || []).forEach(function (m) { ids.push(m.id); });
+    token = (out && out.nextPageToken) || '';
+  } while (token && ids.length < max);
+  return { ids: ids, older: !!token };
+}
+/** { failed: tiêu đề X-Failed-Recipients, subject }. format metadata: Gmail không trả nội dung thư. */
+function mailBounceHeaders_(id) {
+  var m = mailReader_().get('me', id, { format: 'metadata', metadataHeaders: ['X-Failed-Recipients', 'Subject', 'Date'] }), h = {};
+  ((m.payload && m.payload.headers) || []).forEach(function (x) { h[String(x.name).toLowerCase()] = String(x.value); });
+  return { failed: h['x-failed-recipients'] || '', subject: h.subject || '' };
+}
+
 // ── Maintenance.gs ──
 /**
  * Maintenance.gs · Chế độ bảo trì (chunk 5G)
@@ -10765,8 +11008,8 @@ function mailFallbackNotice_(to, err) {
  *              Dùng khi phải sửa dữ liệu lớn (chuyển dữ liệu, sửa tay nhiều dòng BOOKINGS).
  * Admin (apiAdmin*, menu Sheets, trigger) không bao giờ bị chặn: admin luôn vào được để sửa.
  * Đăng nhập (xin link, bấm link) vẫn chạy ở mọi chế độ để admin vào được; học viên vào thì thấy trang bảo trì.
- * MAINTENANCE_UNTIL: chữ tự do, ví dụ "21:00 hôm nay", hiện trong câu báo. Đọc qua cfg_ (bộ đệm 60 giây): bật, tắt có
- * hiệu lực trong tối đa 1 phút (menu bật tắt xoá bộ đệm nên có hiệu lực ngay).
+ * MAINTENANCE_UNTIL: chữ tự do, ví dụ "21:00 hôm nay", hiện trong câu báo. Đọc qua cfg_ (bộ đệm 300 giây): menu bật tắt
+ * và sửa tay CONFIG bỏ bộ đệm nên có hiệu lực ngay; đổi bằng công thức hay công cụ ngoài thì trễ tối đa 5 phút.
  * Job (Calendar, email nhắc, sao lưu) vẫn chạy trong lúc bảo trì.
  */
 
@@ -11474,6 +11717,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   BOOKED: ['INFO', 'LOG', 'Học viên đặt buổi'],
   ADMIN_CANCELLED: ['INFO', 'LOG', 'Admin huỷ buổi trên giao diện admin'],
   MAIL_FAILED: ['WARNING', 'DIGEST', 'Email gửi không thành công (hết hạn mức hoặc địa chỉ hỏng)'],
+  MAIL_BOUNCED: ['WARNING', 'DIGEST', 'Thư bị trả về: địa chỉ người nhận hỏng hoặc hộp thư từ chối'],   // 8.2.6 (BL51)
   // Chunk 5M: bù buổi, khoá gói
   COMP_EXTENDED: ['INFO', 'DIGEST', 'Gói học được cộng ngày bù (buổi lỗi phía trường), học viên đã nhận email'],
   COMP_ON_EXPIRED: ['WARNING', 'EMAIL', 'Buổi được bù thuộc gói đã hết hạn (quá lâu, gói sau đã chạy, hoặc chưa chốt ngày bắt đầu): hệ thống không tự cộng, admin cộng tay ở comp_days_admin'],
@@ -11555,6 +11799,8 @@ function rowLinker_() {
   };
 }
 
+var NOTICE_TEXT_MAX_ = 500;   // câu thông báo ở tab NOTIFICATIONS dài tối đa chừng này ký tự, dài hơn bị cắt
+
 /**
  * Ghi một thông báo và gửi theo kênh. info: { actor, student_id, tutor_id, entity, entity_id, message, link }.
  * emailFn (không bắt buộc): hàm gửi email riêng cho sự kiện này (ví dụ email duyệt đăng ký có chi tiết);
@@ -11567,7 +11813,7 @@ function notify_(event, info, emailFn) {
     holder.row = table_('NOTIFICATIONS').insert({
       notif_id: nextId_('NOTIFICATIONS'), time: now, level: rule.level, event: event, channel: rule.channel,
       actor: info.actor || 'SYSTEM', student_id: info.student_id || '', tutor_id: info.tutor_id || '',
-      entity: info.entity || '', entity_id: info.entity_id || '', message: noticeText_(info.message, info, 500), message_en: noticeText_(info.message_en, info, 500),
+      entity: info.entity || '', entity_id: info.entity_id || '', message: noticeText_(info.message, info, NOTICE_TEXT_MAX_), message_en: noticeText_(info.message_en, info, NOTICE_TEXT_MAX_),
       link: info.link || '', read: false
     });
     return holder.row;
@@ -14054,10 +14300,33 @@ var RELEASE_NOTES_ = [
       { vi: 'Dán code và appsscript.json, chạy menu 1, rồi triển khai phiên bản web mới. Menu 1 thay chữ chuyển khoản và mã đăng ký kể cả ô bạn đã sửa; đọc dòng báo để xem ô nào.', en: 'Paste the code and appsscript.json, run menu 1, then deploy a new web version. Menu 1 replaces the transfer and registration code texts even in cells you edited; check its report to see which.' },
       { vi: 'Xem ô đỏ ở STUDENT_PACKAGES: cộng ở comp_days_admin, hoặc xoá ô comp_pending_days nếu không bù.', en: 'Check the red rows in STUDENT_PACKAGES: add days in comp_days_admin, or clear comp_pending_days to give none.' }
     ]
+  },
+  { version: '8.2.6', date: '02/01/2027',
+    users: [
+      { vi: 'Trang chủ hiện gói và giá ngay khi mở, chỉ khung chuyển khoản tải thêm một chút.', en: 'The home page shows packages and prices as soon as it opens; only the bank transfer box loads a moment later.' },
+      { vi: 'Trang học viên và tutor nhẹ hơn vì không còn tải mã trang quản trị. Admin đăng nhập từ trang khác thì trang quản trị tải thêm một lần.', en: 'Student and tutor pages are lighter because they no longer load the admin page code. An admin signing in from another page loads it once.' },
+      { vi: 'Lịch giờ trống và phiên đăng nhập được nhớ lâu hơn nên trang mở nhanh hơn. Đặt, huỷ, mở giờ, khoá tài khoản, thoát và sửa tay vẫn có hiệu lực ngay.', en: 'Open times and sign-in sessions are remembered longer, so pages open faster. Bookings, cancellations, new availability, locked accounts, sign-outs and hand edits still apply at once.' },
+      { vi: 'Hệ thống tự tìm thư bị trả về mỗi ngày và báo admin địa chỉ hỏng. Chỉ đọc tiêu đề của thư báo lỗi.', en: 'Every day the system looks for bounced emails and tells the admin which address failed. It only reads the headers of the bounce messages.' }
+    ],
+    config: [
+      { key: 'BOUNCE_CHECK', kind: 'ADDED', value: 'true', vi: 'TRUE = mỗi ngày tìm thư bị trả về và báo admin. FALSE = tắt.', en: 'TRUE = look for bounced emails every day and tell the admin. FALSE = off.' },
+      { key: 'SESSION_CACHE_SECONDS', kind: 'CHANGED', value: '900', vi: 'Mặc định từ 120 lên 900 giây. Menu 1 đổi một lần nếu ô còn 120.', en: 'Default raised from 120 to 900 seconds. Setup changes it once if the cell still says 120.' },
+      { key: 'SLOT_CACHE_SECONDS', kind: 'CHANGED', value: '300', vi: 'Mặc định từ 60 lên 300 giây. Menu 1 đổi một lần nếu ô còn 60.', en: 'Default raised from 60 to 300 seconds. Setup changes it once if the cell still says 60.' }
+    ],
+    content: [
+      { key: 'ad.ev.MAIL_BOUNCED', kind: 'ADDED', vi: 'Tên thông báo thư bị trả về.', en: 'Name of the bounced email notification.' }
+    ],
+    notify: [
+      { key: 'MAIL_BOUNCED', kind: 'ADDED', vi: 'Cần xử lý, vào email tổng hợp: có địa chỉ người nhận bị trả thư.', en: 'Needs action, in the summary email: an email to a recipient bounced.' }
+    ],
+    admin: [
+      { vi: 'Dán code và appsscript.json, rồi cấp lại quyền NGAY trong trình soạn (chạy menu 1, đồng ý quyền đọc thư Gmail) TRƯỚC khi rời máy: chưa cấp quyền thì job tự động ngừng chạy. Sau đó triển khai phiên bản web mới.', en: 'Paste the code and appsscript.json, then authorize AT ONCE (run menu 1 and accept the Gmail read permission) BEFORE you leave the computer: until you do, the automatic jobs stop running. Then deploy a new web version.' },
+      { vi: 'Chạy menu Đo tốc độ trước khi dán và sau khi dán để so sánh.', en: 'Run the speed test menu before and after pasting to compare.' }
+    ]
   }
 ];
 
-var RELEASE_LOG_MAX_ROWS_ = 560;   // 8.2.2: nâng từ 500 (phần ghép chữ tiếng Anh và mã dòng: ca đo của I171 vượt 500). 8.2.0 (D16): nâng từ 420. Đo thật: nâng từ 8.1.4 ghi 356 dòng, thêm 120 ô chữ phải thêm lại (I187) gần 480; chừa ít chỗ cho giao diện
+var RELEASE_LOG_MAX_ROWS_ = 600;   // 8.2.6: nâng từ 560 (ghi chú và việc đo của 8.2.6 làm ca đo I171 vượt). 8.2.2: nâng từ 500 (phần ghép chữ tiếng Anh và mã dòng: ca đo của I171 vượt 500). 8.2.0 (D16): nâng từ 420. Đo thật: nâng từ 8.1.4 ghi 356 dòng, thêm 120 ô chữ phải thêm lại (I187) gần 480; chừa ít chỗ cho giao diện
 /** Khoá chữ được ghi chú theo nhóm (mục có keys): số đo của menu 1 gộp thành một dòng. */
 function releaseGroupedKeys_(refreshed, group) {
   var out = {};   // refreshed = true: nhóm chữ đổi hàng loạt (mục có refresh), dùng gộp số đo "ô chữ đã nâng"; không ảnh hưởng nhóm của dòng thêm mới
@@ -15958,6 +16227,20 @@ function setupCore_(ss) {
     props_().setProperty('MIG_RESULT_72', '1');
   }
 
+  // 8.2.6 (BL160, BL161): ô còn đúng mặc định cũ thì sang mặc định mới. Đổi đúng 1 lần; giá trị admin tự đặt được giữ.
+  if (!props_().getProperty('MIG_SPEED_826')) {
+    [['SESSION_CACHE_SECONDS', '120'], ['SLOT_CACHE_SECONDS', '60']].forEach(function (x) {
+      var r = have[x[0]];
+      if (!r || String(r.value).trim() !== x[1]) return;
+      cfgT.update(r, { value: String(DEFAULTS_[x[0]]) });
+      var line = 'Đổi ' + x[0] + ' từ ' + x[1] + ' sang ' + DEFAULTS_[x[0]] + ' giây (trang mở nhanh hơn)';
+      lines.push(line);
+      upgradeAdd_('MIGRATION', 'MIG_SPEED_826', line, 'Changed ' + x[0] + ' from ' + x[1] + ' to ' + DEFAULTS_[x[0]] + ' seconds (faster pages)');
+    });
+    clearConfigCache_();
+    props_().setProperty('MIG_SPEED_826', '1');
+  }
+
   releasePersist_();
   // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, đợt 1 chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú); đợt 2 (lệnh anh Chris 26/12) mọi dòng huỷ còn mức cũ, giữ kênh và ghi chú.
   var infoStep = Number(props_().getProperty('MIG_NOTIFY_INFO')) || 0;
@@ -16712,6 +16995,11 @@ function testSystem(e) { requireOperator_(e);
   var glUrl = String(cfg_('GOOGLE_LOGIN_URL') || ''), glKey = !!props_().getProperty('GOOGLE_LOGIN_SECRET');
   if (!glUrl || !glKey) warn('Đăng nhập Google cho admin chưa cài xong (' + (!glUrl ? 'GOOGLE_LOGIN_URL trống' : '') + (!glUrl && !glKey ? ', ' : '') + (!glKey ? 'chưa tạo khoá bí mật: menu Đăng nhập Google' : '') + '). Admin đang đăng nhập bằng link email ' + linkMinutesFor_({ role: 'ADMIN' }) + ' phút');
   else ok('Đăng nhập Google cho admin đã cài' + (cfg_('ADMIN_LINK_LOGIN') ? ' (link email dự phòng đang bật: ADMIN_LINK_LOGIN)' : ''));
+  // 8.2.6 (BL51): chưa đọc được hộp thư thì chỉ nhắc, không coi là lỗi (email vẫn gửi bình thường).
+  if (cfg_('BOUNCE_CHECK')) {
+    try { mailBounceIds_(1); ok('Đọc được hộp thư để phát hiện thư bị trả về'); }
+    catch (be) { warn('Chưa kiểm được thư bị trả về (' + be.message + '). Bật dịch vụ Gmail trong appsscript.json và cấp lại quyền, hoặc đặt BOUNCE_CHECK = FALSE'); }
+  }
   // 5K (BL06): gói đang bán có giá 0 không chọn được trên web (chỉ nút Zalo). Không còn gói có giá thì không ai đăng ký được.
   try {
     var dfs = pkgDefs_(), sale = Object.keys(dfs).filter(function (k) { return dfs[k].active; });
@@ -16928,7 +17216,8 @@ var MIGRATION_STEPS_ = [
   { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
   { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
   { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor, buổi chờ tutor chọn kết quả thành thông báo mức Thông tin (bản 8.2.0, 8.2.1, 8.2.4)' },
-  { id: 'MIG_NO_RESEND', label: 'Dọn cấu hình gửi thư không còn dùng (bản 8.2.5)' }
+  { id: 'MIG_NO_RESEND', label: 'Dọn cấu hình gửi thư không còn dùng (bản 8.2.5)' },
+  { id: 'MIG_SPEED_826', label: 'Thời gian đệm phiên 900 giây, giờ trống 300 giây (bản 8.2.6)' }
 ];
 function migrationStatus_() {
   var props = props_();
@@ -17114,7 +17403,7 @@ function moveImport_(oldId, opts, actor) {
     report.push(res);
   });
   if (opts.dryRun) return { ok: true, dryRun: true, oldVersion: o.meta.APP_VERSION, prepared: !!o.meta.PREPARED_AT, tabs: report, missingPackages: missing };
-  clearDbCache_(); clearConfigCache_();
+  clearDbCache_(); clearConfigCache_(); clearContentCache_();
   var rerun = [];
   if (!more) {
     // Soát 5L L7: mốc việc theo tuần của hệ thống cũ.

@@ -383,6 +383,33 @@ function createGasEnv(opts) {
   const logs = [];
   const Logger = { log: (m) => { logs.push(String(m)); } };
 
+  // ── Gmail (dịch vụ nâng cao v1, 8.2.6 BL51): đúng hình dạng Google trả về. list không có thư thì KHÔNG có trường messages; get format metadata
+  // chỉ trả các tiêu đề được xin, internalDate là chữ. state.inbox: thư báo lỗi [{ id, headers: {tên: giá trị}, ms }]; state.gmailNoReadPermission,
+  // state.gmailBroken (id thư mà get ném lỗi); state.gmailCalls ghi lại mọi lượt gọi.
+  state.inbox = []; state.gmailCalls = [];
+  const gmailGate = (method) => { if (state.gmailNoReadPermission) throw new Error('API call to gmail.users.messages.' + method + ' failed with error: Request had insufficient authentication scopes.'); };
+  const Gmail = { Users: { Messages: {
+    list: (userId, opt) => {
+      gmailGate('list');
+      if (userId !== 'me') throw new Error('API call to gmail.users.messages.list failed with error: Delegation denied');
+      state.gmailCalls.push(['list', JSON.parse(JSON.stringify(opt || {}))]);
+      // Phân trang như Google: còn thư thì có nextPageToken.
+      const from = Number((opt && opt.pageToken) || 0), sorted = state.inbox.slice().sort((a, b) => (b.ms || 0) - (a.ms || 0));
+      const all = sorted.slice(from, from + ((opt && opt.maxResults) || 100)), next = from + all.length;
+      if (!all.length) return { resultSizeEstimate: 0 };
+      return Object.assign({ messages: all.map(m => ({ id: m.id, threadId: m.id })), resultSizeEstimate: all.length }, next < sorted.length ? { nextPageToken: String(next) } : {});
+    },
+    get: (userId, id, opt) => {
+      gmailGate('get');
+      state.gmailCalls.push(['get', id, JSON.parse(JSON.stringify(opt || {}))]);
+      const m = state.inbox.find(x => x.id === id);
+      if (!m || state.gmailBroken === id) throw new Error('API call to gmail.users.messages.get failed with error: Requested entity was not found.');
+      if (!opt || opt.format !== 'metadata') return { id, threadId: id, snippet: 'NỘI DUNG THƯ BÍ MẬT', payload: { headers: [], body: { data: 'Tk9JIERVTkc=' } } };
+      const want = (opt.metadataHeaders || []).map(h => h.toLowerCase());
+      return { id, threadId: id, internalDate: String(m.ms || Date.now()), payload: { headers: Object.keys(m.headers || {}).filter(h => want.indexOf(h.toLowerCase()) !== -1).map(h => ({ name: h, value: m.headers[h] })) } };
+    }
+  } } };
+
   // ── HtmlService: đọc file thật trong src/, xử lý scriptlet như Apps Script ──
   // createHtmlOutputFromFile trả nguyên văn (không chạy scriptlet), createTemplateFromFile xử lý <?= ?> (thoát HTML) và <?!= ?> (in thẳng).
   // Biểu thức trong scriptlet thấy được các hàm toàn cục của dự án (env.scope, do load.js gắn) và thuộc tính gán vào template.
@@ -394,7 +421,7 @@ function createGasEnv(opts) {
     return fs.readFileSync(f, 'utf8');
   };
   const escHtml = (v) => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-  const htmlOut = (content) => { const o = { content, title: '', meta: {}, xfo: null, getContent: () => content, setTitle: (t) => { o.title = t; return o; }, addMetaTag: (k, v) => { o.meta[k] = v; return o; }, setXFrameOptionsMode: (m) => { o.xfo = m; return o; } }; return o; };
+  const htmlOut = (content) => { const o = { content, title: '', meta: {}, xfo: null, getContent: () => o.content, setContent: (c) => { o.content = String(c); return o; }, setTitle: (t) => { o.title = t; return o; }, addMetaTag: (k, v) => { o.meta[k] = v; return o; }, setXFrameOptionsMode: (m) => { o.xfo = m; return o; } }; return o; };
   const HtmlService = {
     XFrameOptionsMode: { ALLOWALL: 'ALLOWALL', DEFAULT: 'DEFAULT' },
     createTemplateFromFile: (name) => {
@@ -423,7 +450,7 @@ function createGasEnv(opts) {
     MimeType: { TEXT: 'TEXT', JSON: 'JSON' },
     createTextOutput: (text) => { const o = { content: String(text), mime: 'TEXT', getContent: () => o.content, setMimeType: (m) => { o.mime = m; return o; } }; return o; }
   };
-  const globals = { SpreadsheetApp, PropertiesService, LockService, CacheService, Utilities, MailApp, GmailApp, Calendar, DriveApp, ScriptApp, Session, Logger, HtmlService, ContentService };
+  const globals = { SpreadsheetApp, PropertiesService, LockService, CacheService, Utilities, MailApp, GmailApp, Gmail, Calendar, DriveApp, ScriptApp, Session, Logger, HtmlService, ContentService };
   const env = { globals, state, logs, createSpreadsheet, scope: null };
   return env;
 }

@@ -15,7 +15,10 @@ function doGet(e) {
   if (String(params.page || '') === 'health') return healthResponse_();
   var t = htmlTemplate_('ui/Index');
   t.bootJson = bootJson_(params);
-  return t.evaluate()
+  var page = t.evaluate();
+  // 8.2.6 (BL164): mã trang quản trị chỉ đi cùng ?page=admin; trang khác nạp bằng apiAdminUi khi admin đăng nhập.
+  if (String(params.page || '') !== 'admin') page.setContent(adminUiCut_(page.getContent()).rest);
+  return page
     .setTitle(cfg_('SCHOOL_NAME') + ' · Đặt lịch luyện nói 1:1 · 1:1 Thai speaking lessons')   // chunk 5I: tiêu đề thẻ trình duyệt đủ hai thứ tiếng
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -41,7 +44,29 @@ function bootJson_(params) {
   try { boot.zalo = cfg_('ADMIN_ZALO_URL'); } catch (e) { boot.zalo = ''; }
   boot.phoneCc = PHONE_CC_; boot.phoneTrunk0 = PHONE_TRUNK0_;   // BL60: ô số điện thoại dùng cùng danh sách với máy chủ
   boot.maint = maintInfo_();   // chunk 5G: thanh báo bảo trì
+  // 8.2.6 (BL158): trang chủ vẽ ngay bằng gói và liên hệ, khỏi chờ một lượt gọi. Không có gì về ngân hàng (luật 59).
+  // Hỏng (ví dụ tab PACKAGES lỗi) thì bỏ qua: trang tự gọi apiPublicInfo như trước.
+  if (boot.page === 'home') { try { boot.info = publicInfo_(); } catch (e) { Logger.log('Nhúng thông tin trang chủ lỗi: ' + e.message); } }
   return JSON.stringify(boot).replace(/</g, '\\u003c');
+}
+
+// Hai dấu bao quanh ui/Admin trong Index.html (và bản dist gộp sẵn). Là thẻ script không chạy nên không bị lược như chú thích.
+var ADMIN_UI_BEGIN_ = '<script type="text/tp-admin-begin"></script>';
+var ADMIN_UI_END_ = '<script type="text/tp-admin-end"></script>';
+/** Hàm thuần: tách khối giữa hai dấu. Trả { block, rest }; thiếu dấu thì block rỗng và rest là nguyên trang (trang vẫn chạy được). */
+function adminUiCut_(html) {
+  var a = html.indexOf(ADMIN_UI_BEGIN_), b = a === -1 ? -1 : html.indexOf(ADMIN_UI_END_, a);
+  if (b === -1) return { block: '', rest: html };
+  return { block: html.substring(a + ADMIN_UI_BEGIN_.length, b), rest: html.substring(0, a) + html.substring(b + ADMIN_UI_END_.length) };
+}
+/**
+ * CSS và JS của trang quản trị. Bản gộp (dist): khối nằm sẵn trong Index. Bản clasp (src): Index chỉ có include_, đọc file ui/Admin.
+ * Lấy từ Index trước để không nhặt nhầm file Admin cũ còn sót trong dự án dán tay.
+ */
+function adminUiHtml_() {
+  var block = '';
+  try { block = adminUiCut_(include_('ui/Index')).block; } catch (e) { Logger.log('Đọc Index lỗi: ' + e.message); }
+  return block && !/include_\(/.test(block) ? block : include_('ui/Admin');
 }
 
 /**
@@ -223,21 +248,24 @@ function contactInfo_() {
 
 // ── Công khai (không cần đăng nhập) ──
 
-function apiPublicInfo() {
+/** Thông tin công khai của trang chủ: gói đang bán, liên hệ, hạn đặt. KHÔNG có gì về ngân hàng (luật 59): nhúng được vào trang đầu (BL158). */
+function publicInfo_() {
+  var defs = pkgDefs_(), bad = brokenPackageCodes_();
+  return {
+    school: cfg_('SCHOOL_NAME'),
+    packages: Object.keys(defs).map(function (k) { return defs[k]; }).filter(function (p) { return p.active && !bad[p.code]; })   // 5L: gói trùng mã, sai dòng: ẩn
+      .map(function (p) { return { code: p.code, name: p.name, nameEn: p.name_en || p.name, type: p.type, days: p.days, sessions: p.sessions, price: p.price_vnd }; }),
+    contact: contactInfo_(),
+    policyUrl: cfg_('POLICY_URL'),
+    cutoffHour: cfg_('BOOKING_CUTOFF_HOUR'), bookingLeadHours: bookingLeadHours_()
+  };
+}
+/** part = 'bank': chỉ thông tin chuyển khoản (trang chủ đã có phần còn lại trong trang đầu); không đọc PACKAGES. */
+function apiPublicInfo(part) {
   return apiWrap_('apiPublicInfo', function () {
-    var defs = pkgDefs_();
-    return {
-      ok: true,
-      data: {
-        school: cfg_('SCHOOL_NAME'),
-        packages: (function () { var bad = brokenPackageCodes_(); return Object.keys(defs).map(function (k) { return defs[k]; }).filter(function (p) { return p.active && !bad[p.code]; }); })()   // 5L: gói trùng mã, sai dòng: ẩn
-          .map(function (p) { return { code: p.code, name: p.name, nameEn: p.name_en || p.name, type: p.type, days: p.days, sessions: p.sessions, price: p.price_vnd }; }),
-        bank: { name: cfg_('BANK_NAME'), account: cfg_('BANK_ACCOUNT'), holder: cfg_('BANK_HOLDER'), qr: bankQrMarker_() },
-        contact: contactInfo_(),
-        policyUrl: cfg_('POLICY_URL'),
-        cutoffHour: cfg_('BOOKING_CUTOFF_HOUR'), bookingLeadHours: bookingLeadHours_()
-      }
-    };
+    var data = part === 'bank' ? {} : publicInfo_();
+    data.bank = { name: cfg_('BANK_NAME'), account: cfg_('BANK_ACCOUNT'), holder: cfg_('BANK_HOLDER'), qr: bankQrMarker_() };
+    return { ok: true, data: data };
   });
 }
 

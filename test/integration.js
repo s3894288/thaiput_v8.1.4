@@ -3959,6 +3959,10 @@ t('I130', '5L chuyển hệ thống: hệ thống cũ chuẩn bị (đóng cổn
   assert.strictEqual(old.row('BOOKINGS', bk.bookingId).cal_state, 'DETACHED');
   assert.ok(oa.prepareMoveOld_({ newUrl: 'javascript:alert(1)' }, 'x').error, 'link mới phải https');
   copyOld();
+  // 8.2.6: chữ web của hệ thống cũ phải hiện ngay sau khi chép, dù hệ thống mới đã đệm chữ.
+  oa.withLock_(() => { const ct = oa.table_('CONTENT'), r = ct.byId('h.hero_title'); if (r) ct.update(r, { vi: 'Chữ của hệ thống cũ' }); else ct.insert({ key: 'h.hero_title', vi: 'Chữ của hệ thống cũ' }); });
+  copyOld();
+  assert.notStrictEqual(attach(nw.env).contentText_('h.hero_title'), 'Chữ của hệ thống cũ');
   // Bước 2 chạy thử
   const usersBefore = na.table_('USERS').all().length;
   const dry = na.moveImport_('https://docs.google.com/spreadsheets/d/OLD_DB/edit#gid=0', { dryRun: true }, 'admin');
@@ -3976,6 +3980,7 @@ t('I130', '5L chuyển hệ thống: hệ thống cũ chuẩn bị (đóng cổn
   na.clearDbCache_();
   const r1 = na.moveImport_('OLD_DB', {}, 'admin@thaiput.vn');
   assert.ok(r1.ok && !r1.more && r1.mismatches.length === 0, JSON.stringify(r1).slice(0, 600));
+  assert.strictEqual(attach(nw.env).contentText_('h.hero_title'), 'Chữ của hệ thống cũ', 'đệm chữ web bỏ ngay sau khi chép');
   na.clearDbCache_(); na.clearConfigCache_();
   const nb = na.table_('BOOKINGS').byId(bk.bookingId);
   assert.ok(nb && nb.status === 'CONFIRMED' && nb.slot === '19:00' && nb.date instanceof Date, 'buổi chép đúng mã, đúng dạng');
@@ -5127,7 +5132,7 @@ const FX_DB = 'NEW_DB';
 // Thêm 1 (T1B): khoá HISTORY_PAGE_TUTOR.
 // Thêm 2 (T3): nhóm chữ un.* và nhóm ad.act.* (xoá users, xuất dữ liệu) của 8.2.0. Thêm 4 (T2): ba mẫu email mới, mẫu ADMIN_NOTICE nâng chữ gốc.
 const EN_SINGLES_822 = 21;   // số ô (en) trước 8.2.2 mỗi ô một dòng số đo, nay nằm trong 5 dòng nhóm của 8.2.2
-const UPG_MEASURED = -1 /* 8.2.5: bỏ 2 khoá CONFIG, thêm bước chuyển MIG_NO_RESEND */ + 19 /* 8.2.5: 2 cột price_vnd, comp_pending_days; 3 bước MIG_TEXT_8.2.5, MIG_LEGACY_PKG, MIG_COMP_PENDING; 3 ô thay bắt buộc; 1 luật BOOKING_SHEET_EDIT; 1 dòng gộp chữ mới; 7 ô chữ web chưa sửa được nâng; 2 mẫu được nâng riêng */ + 4 /* 8.2.4: 2 cột ho, ten; 1 dòng gộp chữ mới; ad.waiting_note đã bỏ chỉ bớt 1 ô vi vì ô en nằm trong dòng gộp */ + 11 /* 8.2.2: khoá TECH_TASK_DAYS, 1 dòng gộp chữ mới, mẫu LESSON_AUTO_DONE, luật ID_DUPLICATE, 7 cột id_backup */ + 2 /* 8.2.2 F7: hai câu tiếng Việt ghi đủ tên lựa chọn */ + 98 + 3 + 5 + 3 + 26 + 7 + 1 + 2 + 3 + 1 + 1 + 5 /* bản sửa sau soát: 1 nhóm chữ banner, 2 cột BOOKINGS, mẫu TUTOR_STUDENT_REPORT, bước MIG_NOTIFY_INFO */ /* dòng gộp chữ giao diện mới */ + 28 /* ô vi, en của 14 khoá đổi nghĩa được làm mới */ + 1 /* t.not_done_note tách khỏi nhóm 8.1.12 */ + 1 /* dòng gộp chữ mới của trang quản trị */ + 4 /* ad.ev, ad.act.RESULT_OVERDUE vi, en được làm mới */ - EN_SINGLES_822 + 5 + 1 /* 8.2.2: ô tiếng Anh gộp 5 nhóm chữ web và 1 nhóm mẫu email */ + 1 /* 8.2.2: ô en của h.hero_sub admin đã sửa, báo GIỮ */;   // gồm 2 dòng đo của ô ad.cancel_note (vi, en) được làm mới (8.1.11)
+const UPG_MEASURED = 6 /* 8.2.6: khoá BOUNCE_CHECK; ô SESSION_CACHE_SECONDS, SLOT_CACHE_SECONDS và 1 bước MIG_SPEED_826; luật MAIL_BOUNCED; chữ ad.ev.MAIL_BOUNCED */ - 1 /* 8.2.5: bỏ 2 khoá CONFIG, thêm bước chuyển MIG_NO_RESEND */ + 19 /* 8.2.5: 2 cột price_vnd, comp_pending_days; 3 bước MIG_TEXT_8.2.5, MIG_LEGACY_PKG, MIG_COMP_PENDING; 3 ô thay bắt buộc; 1 luật BOOKING_SHEET_EDIT; 1 dòng gộp chữ mới; 7 ô chữ web chưa sửa được nâng; 2 mẫu được nâng riêng */ + 4 /* 8.2.4: 2 cột ho, ten; 1 dòng gộp chữ mới; ad.waiting_note đã bỏ chỉ bớt 1 ô vi vì ô en nằm trong dòng gộp */ + 11 /* 8.2.2: khoá TECH_TASK_DAYS, 1 dòng gộp chữ mới, mẫu LESSON_AUTO_DONE, luật ID_DUPLICATE, 7 cột id_backup */ + 2 /* 8.2.2 F7: hai câu tiếng Việt ghi đủ tên lựa chọn */ + 98 + 3 + 5 + 3 + 26 + 7 + 1 + 2 + 3 + 1 + 1 + 5 /* bản sửa sau soát: 1 nhóm chữ banner, 2 cột BOOKINGS, mẫu TUTOR_STUDENT_REPORT, bước MIG_NOTIFY_INFO */ /* dòng gộp chữ giao diện mới */ + 28 /* ô vi, en của 14 khoá đổi nghĩa được làm mới */ + 1 /* t.not_done_note tách khỏi nhóm 8.1.12 */ + 1 /* dòng gộp chữ mới của trang quản trị */ + 4 /* ad.ev, ad.act.RESULT_OVERDUE vi, en được làm mới */ - EN_SINGLES_822 + 5 + 1 /* 8.2.2: ô tiếng Anh gộp 5 nhóm chữ web và 1 nhóm mẫu email */ + 1 /* 8.2.2: ô en của h.hero_sub admin đã sửa, báo GIỮ */;   // gồm 2 dòng đo của ô ad.cancel_note (vi, en) được làm mới (8.1.11)
 /** 8.1.11 (D2, D3): sự kiện thông báo mới, mỗi sự kiện thêm một dòng NOTIFY_RULES và một tên ad.ev.* ở CONTENT. */
 const NEW_EVENTS_8111 = ['ADMIN_RESULT', 'COMP_RETRACTED', 'MAINTENANCE_CHANGED', 'PACKAGE_STATUS', 'REG_APPROVED', 'REG_REJECTED', 'SLOTS_ADMIN', 'STUDENT_SUSPENSION',
   'TECH_FAULT_SET', 'TUTOR_ABSENT', 'TUTOR_CANCELLED', 'TUTOR_CANCEL_DECIDED', 'USER_ACCOUNT'];
@@ -5159,6 +5164,11 @@ const NEW_CONTENT_8111 = NEW_EVENTS_8111.map(k => 'ad.ev.' + k).concat(NEW_ADMIN
 // 8.1.12 (D16, D19, D20): khoá, chữ, mẫu, cột mới.
 // 8.2.2: khoá, chữ, mẫu, cột mới (so sánh từ 8.1.4).
 const NEW_CONFIG_822 = ['TECH_TASK_DAYS'];
+// 8.2.6: khoá BOUNCE_CHECK mới; ô đệm còn đúng mặc định cũ được menu 1 đổi một lần (MIG_SPEED_826).
+const NEW_CONFIG_826 = ['BOUNCE_CHECK'];
+const SPEED_826 = { SESSION_CACHE_SECONDS: ['120', '900'], SLOT_CACHE_SECONDS: ['60', '300'] };
+const SPEED_CELLS_826 = Object.keys(SPEED_826).map(k => k + '#1|value|' + SPEED_826[k].join('|'));
+const NEW_ITEMS_826 = ['config BOUNCE_CHECK ADDED', 'config SESSION_CACHE_SECONDS CHANGED', 'config SLOT_CACHE_SECONDS CHANGED', 'content ad.ev.MAIL_BOUNCED ADDED', 'notify MAIL_BOUNCED ADDED'];
 const NEW_ITEMS_822 = ['config TECH_TASK_DAYS ADDED', 'templates LESSON_AUTO_DONE ADDED', 'notify ID_DUPLICATE ADDED']
   .concat(['r.STALE_PAGE', 'r.DUPLICATE_ACCOUNT', 'ad.cq.auto_keep', 'r.DUPLICATE_ID', 'ad.ev.ID_DUPLICATE', 'ad.act.ID_EDIT_REVERTED', 'ad.act.ID_REPAIRED', 'ad.act.ID_RESTORED', 'ad.act.ID_COPY_REVIVED', 'ad.act.TECH_EXPIRED', 'ad.act.OLD_NOT_COMPLETED', 't.slot_hint', 't.slot_unsaved'].map(k => 'content ' + k + ' ADDED'))
   .concat(['AVAILABILITY', 'BOOKINGS', 'NOTIFICATIONS', 'PAYMENTS', 'REGISTRATIONS', 'STUDENT_PACKAGES', 'USERS'].map(t => 'data ' + t + '.id_backup ADDED'));
@@ -5173,6 +5183,7 @@ const NEW_ITEMS_825 = ['a.phone_code', 'a.phone_other', 'a.phone_other_ph', 'ad.
     'content s.me_phone REMOVED', 'content s.me_phone_ph REMOVED', 'templates REG_RECEIVED CHANGED', 'templates ADMIN_NEW_REG CHANGED']);
 const GONE_CONTENT_824 = ['ad.kpi.waiting', 'ad.lessons_waiting', 'ad.waiting_note'];   // có từ 8.1.4, bỏ ở 8.2.4
 const NEW_NOTIFY_822 = ['ID_DUPLICATE#1'];
+const NEW_NOTIFY_826 = ['MAIL_BOUNCED#1'];
 const NEW_CONTENT_822 = ['r.STALE_PAGE', 'r.DUPLICATE_ACCOUNT', 'ad.cq.auto_keep', 'r.DUPLICATE_ID', 'ad.ev.ID_DUPLICATE', 'ad.act.ID_EDIT_REVERTED', 'ad.act.ID_REPAIRED', 'ad.act.ID_RESTORED', 'ad.act.ID_COPY_REVIVED', 'ad.act.TECH_EXPIRED', 'ad.act.OLD_NOT_COMPLETED', 't.slot_hint', 't.slot_unsaved'];
 const NEW_TEMPLATES_822 = ['LESSON_AUTO_DONE'];
 const NEW_TABS_822 = ['AVAILABILITY', 'PAYMENTS', 'REGISTRATIONS'];   // chỉ thêm cột id_backup
@@ -5180,6 +5191,7 @@ const NEW_TABS_822 = ['AVAILABILITY', 'PAYMENTS', 'REGISTRATIONS'];   // chỉ t
 const NEW_REG_COLS_825 = ['price_vnd'], NEW_PKG_COLS_825 = ['comp_pending_days'];
 const NEW_CONTENT_825 = ['a.phone_code', 'a.phone_other', 'a.phone_other_ph', 'ad.cancel_now', 'ad.cancel_late', 'ad.cancel_stuck', 'ad.cancel_changed', 'ad.rp_none', 'ad.rp_by_none', 'ad.rp_by_lost', 'ad.ev.BOOKING_SHEET_EDIT'];
 const NEW_EVENTS_825 = ['BOOKING_SHEET_EDIT'];
+const NEW_CONTENT_826 = ['ad.ev.MAIL_BOUNCED'];
 /** Thân tiếng Việt của hai mẫu BL156 (tên dòng|cột): ô chưa sửa được nâng. */
 const BODY_VI_825 = ['ADMIN_NEW_REG#1|body_vi', 'REG_RECEIVED#1|body_vi'];
 /** Khoá chữ web đổi chữ gốc ở 8.2.5 (BL156, BL60, tên dòng nhật ký lưu chữ). */
@@ -5431,7 +5443,7 @@ t('I149', 'Ghi chú 8.1.5 đến 8.1.10 khớp so sánh thật mã 8.1.4 với m
       ['content t.deadline_passed REMOVED', 'content ad.ev.TRIAL_LEFT_UNUSED CHANGED', 'content ad.ev.TRIAL_OVER_LIMIT CHANGED', 'templates TUTOR_SLOTS_CHANGED ADDED', 'templates TUTOR_REMIND CHANGED', 'notify COMP_ON_EXPIRED CHANGED', 'notify TRIAL_LEFT_UNUSED CHANGED', 'notify TRIAL_OVER_LIMIT CHANGED']).concat(['config DIGEST_NOON_HOUR ADDED', 'templates ADMIN_DIGEST CHANGED', 'templates ADMIN_NOTICE CHANGED'], NEW_CONTENT_8111.map(x => 'content ' + x + ' ADDED'), NEW_EVENTS_8111.map(x => 'notify ' + x + ' ADDED'), NEW_CONFIG_8112.map(k => 'config ' + k + ' ADDED'), NEW_CONTENT_8112.map(k => 'content ' + k + ' ADDED'), NEW_TEMPLATES_8112.concat(NEW_TEMPLATES_820).map(k => 'templates ' + k + ' ADDED'),
       NEW_BOOKING_COLS_8112.map(c => 'data BOOKINGS.' + c + ' ADDED'), ['data CONFIG.huong_dan ADDED', 'data STUDENT_PACKAGES.low_notice_at ADDED'])
     .concat(NEW_CONFIG_820.map(k => 'config ' + k + ' ADDED'), ['config RESULT_EXPIRE_AFTER_HOURS CHANGED', 'data AVATARS ADDED', 'notify RESULT_NOT_COMPLETED CHANGED', 'notify RESULT_OVERDUE CHANGED', 'notify RESULT_STUDENT_ABSENT CHANGED', 'notify STUDENT_CANCELLED CHANGED'], NEW_EVENTS_820.map(k => 'notify ' + k + ' ADDED'), NEW_CONTENT_820.map(k => 'content ' + k + ' ADDED'), RELABELLED_820.concat(Object.keys(T4_OLD_820)).map(k => 'content ' + k + ' CHANGED'),
-      NEW_BOOKING_COLS_820.map(c => 'data BOOKINGS.' + c + ' ADDED'), NEW_USER_COLS_820.concat(NEW_USER_COLS_824).map(c => 'data USERS.' + c + ' ADDED'), NEW_ITEMS_822, NEW_CONTENT_824.map(k => 'content ' + k + ' ADDED'), GONE_CONTENT_824.map(k => 'content ' + k + ' REMOVED'), NEW_ITEMS_825).concat(EN822_OLD).filter(x => !GONE_CONTENT_824.concat('s.me_phone', 's.me_phone_ph').some(k => x === 'content ' + k + ' CHANGED') && !GONE_CONTENT_825.some(k => x === 'content ' + k + ' ADDED')).filter((x, i, all) => all.indexOf(x) === i).sort());
+      NEW_BOOKING_COLS_820.map(c => 'data BOOKINGS.' + c + ' ADDED'), NEW_USER_COLS_820.concat(NEW_USER_COLS_824).map(c => 'data USERS.' + c + ' ADDED'), NEW_ITEMS_822, NEW_CONTENT_824.map(k => 'content ' + k + ' ADDED'), GONE_CONTENT_824.map(k => 'content ' + k + ' REMOVED'), NEW_ITEMS_825, NEW_ITEMS_826).concat(EN822_OLD).filter(x => !GONE_CONTENT_824.concat('s.me_phone', 's.me_phone_ph').some(k => x === 'content ' + k + ' CHANGED') && !GONE_CONTENT_825.some(k => x === 'content ' + k + ' ADDED')).filter((x, i, all) => all.indexOf(x) === i).sort());
   assert.deepStrictEqual(relb.uncovered(d, notes), [], 'mọi thay đổi thật có ghi chú');
   // Khoá thêm sau 8.1.4 rồi đổi chữ ở bản sau (t.not_done_note, mẫu TUTOR_RESULT_*): so với 8.1.4 là "thêm". Ghi chú CHANGED chỉ được bỏ qua
   // khi một bản TRƯỚC đã ghi ADDED cho chính khoá đó (người đang chạy bản ấy thấy đúng là đổi); còn lại vẫn là bịa.
@@ -5484,7 +5496,7 @@ t('I150', 'Tóm tắt cập nhật của menu 1: file mới tinh không có tóm
   g.api.clearDbCache_(); assert.strictEqual(g.api.table_('RELEASE_LOG').all().length, 0); assert.strictEqual(g.env.state.mails.filter(m => /ADMIN_RELEASE_NOTES|cập nhật lên bản/.test(m.subject)).length, 0);
   DA.getFileById = orig;
   const r2 = g.api.setupFirstRun();
-  assert.ok(r2.lines.some(l => /Sao lưu trước cập nhật/.test(l)) && r2.lines.some(l => /thêm khoá CONFIG 19: /.test(l)), 'lượt 2 vẫn nói đúng việc lượt 1 đã làm: ' + r2.lines.join('|'));
+  assert.ok(r2.lines.some(l => /Sao lưu trước cập nhật/.test(l)) && r2.lines.some(l => /thêm khoá CONFIG 20: /.test(l)), 'lượt 2 vẫn nói đúng việc lượt 1 đã làm: ' + r2.lines.join('|'));
   g.api.clearDbCache_();
   assert.strictEqual(g.api.table_('RELEASE_LOG').all().length, UPG_LOG_ROWS(g.api), 'đủ như một lượt liền');
   assert.ok(!g.env.state.props.RELEASE_PENDING, 'xoá số đo tạm');
@@ -5503,7 +5515,7 @@ t('I150', 'Tóm tắt cập nhật của menu 1: file mới tinh không có tóm
   // (6) menu xem ghi chú: chỉ người vận hành
   fr.env.state.uiScript = []; a.menuReleaseNotes();
   const al = fr.env.state.uiLog.filter(x => x.kind === 'alert').map(x => x.title + x.msg).pop();   // alert_ chỉ truyền một chuỗi: mock ghi vào title
-  assert.ok(al.indexOf('THAY ĐỔI CỦA BẢN ' + a.APP.VERSION + ' (' + a.APP.VERSION_DATE + ')') !== -1 && /Nội dung chuyển khoản là số điện thoại hoặc số WhatsApp/.test(al) && /Khoản thu ghi theo giá lúc học viên gửi đơn/.test(al) && /comp_pending_days/.test(al), al.substring(0, 200));
+  assert.ok(al.indexOf('THAY ĐỔI CỦA BẢN ' + a.APP.VERSION + ' (' + a.APP.VERSION_DATE + ')') !== -1 && /Trang chủ hiện gói và giá ngay khi mở/.test(al) && /thư bị trả về/.test(al) && /BOUNCE_CHECK/.test(al), al.substring(0, 200));
   fr.env.state.activeUserEmail = 's003@student.test'; assert.throws(() => a.menuReleaseNotes(), /Không có quyền/);
 });
 
@@ -5583,16 +5595,16 @@ t('I152', 'Nâng cấp 8.1.4 (b): menu 1 chạy không lỗi; bản sao Releases
   assert.deepStrictEqual([d.BOOKINGS.headAdded, d.BOOKINGS.added, d.BOOKINGS.removed, d.BOOKINGS.cells, d.BOOKINGS.newColFilled], [['admin_done_at'].concat(NEW_BOOKING_COLS_8112, NEW_BOOKING_COLS_820, 'id_backup'), [], [], [], 0]);
   assert.deepStrictEqual([d.STUDENT_PACKAGES.headAdded, d.STUDENT_PACKAGES.added, d.STUDENT_PACKAGES.removed, d.STUDENT_PACKAGES.cells], [['start_date_locked', 'start_locked_at', 'start_booking_id', 'comp_days', 'comp_days_admin', 'low_notice_at', 'id_backup'].concat(NEW_PKG_COLS_825).filter(c => before.STUDENT_PACKAGES.head.indexOf(c) === -1), [], [], []], 'STUDENT_PACKAGES chỉ thêm cột (D19)');
   // (3) dòng thêm (hệ thống tự thêm khoá, chữ, luật, mẫu còn thiếu)
-  assert.deepStrictEqual(pick('CONFIG', 'added').sort(), ['BANK_QR_IMAGE#1', 'COMP_DAYS_COUNTED#1', 'DIGEST_NOON_HOUR#1', 'PKG_10_DAYS#1', 'PKG_10_SESSIONS#1', 'PKG_20_DAYS#1', 'PKG_20_SESSIONS#1', 'REASSIGN_STUCK_HOURS#1'].concat(added8112(NEW_CONFIG_8112), added8112(NEW_CONFIG_820), added8112(NEW_CONFIG_822)).sort());
+  assert.deepStrictEqual(pick('CONFIG', 'added').sort(), ['BANK_QR_IMAGE#1', 'COMP_DAYS_COUNTED#1', 'DIGEST_NOON_HOUR#1', 'PKG_10_DAYS#1', 'PKG_10_SESSIONS#1', 'PKG_20_DAYS#1', 'PKG_20_SESSIONS#1', 'REASSIGN_STUCK_HOURS#1'].concat(added8112(NEW_CONFIG_8112), added8112(NEW_CONFIG_820), added8112(NEW_CONFIG_822), added8112(NEW_CONFIG_826)).sort());
   // 5S (D2): PACKAGES chỉ THÊM 2 dòng, không ô cũ nào đổi; TUTOR_DEADLINE_AT admin tự đặt 'SAT 20' được giữ (D4)
   assert.deepStrictEqual([pick('PACKAGES', 'added'), pick('PACKAGES', 'removed'), pick('PACKAGES', 'cells')], [['PASS_10#1', 'PASS_20#1'], [], [PKG_EN_822]]);
   assert.strictEqual(fxRows(after, 'CONFIG').find(x => x.key === 'TUTOR_DEADLINE_AT').value, 'SAT 20');
-  assert.deepStrictEqual(pick('NOTIFY_RULES', 'added').sort(), ['REASSIGN_STUCK#1', 'RELEASE_NOTES#1'].concat(NEW_EVENTS_8111.concat(NEW_EVENTS_820, NEW_EVENTS_825).map(k => k + '#1'), NEW_NOTIFY_822).sort());
+  assert.deepStrictEqual(pick('NOTIFY_RULES', 'added').sort(), ['REASSIGN_STUCK#1', 'RELEASE_NOTES#1'].concat(NEW_EVENTS_8111.concat(NEW_EVENTS_820, NEW_EVENTS_825).map(k => k + '#1'), NEW_NOTIFY_822, NEW_NOTIFY_826).sort());
   const got822 = pick('CONTENT', 'added').filter(k => NEW_CONTENT_822.indexOf(k.split('#')[0]) !== -1).sort(); assert.deepStrictEqual(got822, NEW_CONTENT_822.map(k => k + '#1').sort(), 'chữ mới 8.2.2');
   assert.deepStrictEqual(pick('CONTENT', 'added').filter(k => NEW_CONTENT_824.indexOf(k.split('#')[0]) !== -1).sort(), NEW_CONTENT_824.map(k => k + '#1').sort(), 'chữ mới 8.2.4'); got822.push(...NEW_CONTENT_824.map(k => k + '#1'));
   assert.deepStrictEqual(pick('CONTENT', 'added').filter(k => got822.indexOf(k) === -1).sort(), ['ad.act.ADMIN_MARK_DONE#1', 'ad.act.BANK_QR_REFRESH#1', 'ad.act.REASSIGN_STUCK#1', 'ad.act.TEMPLATE_DEDUPE#1', 'ad.act.TEMPLATE_DEDUPE_TEXT#1', 'ad.ev.REASSIGN_STUCK#1', 'ad.ev.RELEASE_NOTES#1', 'h.bank_qr_alt#1'].concat(['ad.act.AVAIL_ADMIN_CLOSE', 'ad.act.AVAIL_ADMIN_OPEN', 'ad.act.TUTOR_DEADLINE_MOVED', 'ad.pkg_next', 'ad.slots_booked_hint', 'ad.slots_changes', 'ad.slots_close_n', 'ad.slots_confirm', 'ad.slots_confirm_note',
     'ad.slots_confirm_yes', 'ad.slots_count', 'ad.slots_failed', 'ad.slots_inactive', 'ad.slots_legend', 'ad.slots_note', 'ad.slots_open_n', 'ad.slots_pending_hint', 'ad.slots_row', 'ad.slots_save', 'ad.slots_saved', 'ad.slots_title', 'h.pkg_days_count',
-    'r.CANCEL_UNDECIDED', 'r.SLOT_CANCEL_PENDING', 'r.SLOT_HAS_STUDENT', 'r.TUTOR_INACTIVE', 'r.TUTOR_WEEK_LOCKED', 's.pass_next', 't.cancel_note_locked', 't.cancel_note_pay', 't.deadline_locked', 't.saved_locked'].concat(NEW_CONTENT_8111, NEW_CONTENT_8112, NEW_CONTENT_820, NEW_CONTENT_825).map(k => k + '#1')).sort());
+    'r.CANCEL_UNDECIDED', 'r.SLOT_CANCEL_PENDING', 'r.SLOT_HAS_STUDENT', 'r.TUTOR_INACTIVE', 'r.TUTOR_WEEK_LOCKED', 's.pass_next', 't.cancel_note_locked', 't.cancel_note_pay', 't.deadline_locked', 't.saved_locked'].concat(NEW_CONTENT_8111, NEW_CONTENT_8112, NEW_CONTENT_820, NEW_CONTENT_825, NEW_CONTENT_826).map(k => k + '#1')).sort());
   assert.deepStrictEqual(pick('EMAIL_TEMPLATES', 'added').sort(), ['ADMIN_RELEASE_NOTES#1', 'TUTOR_SLOTS_CHANGED#1'].concat(added8112(NEW_TEMPLATES_8112), added8112(NEW_TEMPLATES_820), added8112(NEW_TEMPLATES_822)).sort());
   assert.deepStrictEqual(pick('NOTIFICATIONS', 'added'), ['N0000027#1']);
   assert.strictEqual(pick('MAIL_LOG', 'added').length, 1, 'đúng một email tóm tắt');
@@ -5624,7 +5636,7 @@ t('I152', 'Nâng cấp 8.1.4 (b): menu 1 chạy không lỗi; bản sao Releases
   assert.strictEqual(drop825(api, cells825).length, 0);
   assert.deepStrictEqual(notEn822(api, 'CONTENT', cells('CONTENT')).filter(x => !is825(x)), notEn822(api, 'CONTENT', wantContent),
     'CONTENT: ô code quản lý của h.bank_note và hai ô vi, en (8.2.5, D3) 4 ô của t.stats_note và 4 ô của ad.cancel_note (chữ gốc đổi, ô vi, en chưa sửa được nâng theo)');
-  assert.deepStrictEqual(cells('CONFIG'), [EXPIRE_CELL_820], '8.2.0: chỉ ô hạn 48 thành 72');
+  assert.deepStrictEqual(cells('CONFIG'), [EXPIRE_CELL_820].concat(SPEED_CELLS_826).sort(), '8.2.0: hạn 48 thành 72; 8.2.6: hai ô đệm');
   // 5S (D5): thân TUTOR_REMIND còn chữ gốc cũ ("vẫn thêm giờ được") được nâng lên chữ gốc mới; cộng ô do gộp key trùng
   const wantTpl = ADMIN_DIGEST_CELLS.concat(ADMIN_NOTICE_CELLS_820, ['LOGIN_LINK#1|subject_vi', 'TUTOR_REMIND#1|body_en', 'TUTOR_REMIND#1|body_vi'], BODY_VI_825).sort();
   assert.deepStrictEqual(notEn822(api, 'EMAIL_TEMPLATES', cells('EMAIL_TEMPLATES')).map(x => x.split('|').slice(0, 2).join('|')), notEn822(api, 'EMAIL_TEMPLATES', wantTpl));
@@ -5633,13 +5645,13 @@ t('I152', 'Nâng cấp 8.1.4 (b): menu 1 chạy không lỗi; bản sao Releases
   assert.deepStrictEqual(cells('META').map(x => x.split('|').slice(0, 2).join('|')), ['APP_VERSION#1|value', 'ID_FLOOR_AVAILABILITY#1|value', 'ID_FLOOR_BOOKINGS#1|value', 'ID_FLOOR_NOTIFICATIONS#1|value', 'ID_FLOOR_PAYMENTS#1|value',
     'ID_FLOOR_REGISTRATIONS#1|value', 'ID_FLOOR_STUDENT_PACKAGES#1|value', 'META_AT#1|value'].sort(), 'META là tab code ghi mỗi lần menu 1 (phiên bản, giờ, mốc mã tự sinh)');
   assert.ok(cells('META').indexOf('APP_VERSION#1|value|8.1.4|' + api.APP.VERSION) !== -1 && cells('META').indexOf('ID_FLOOR_BOOKINGS#1|value|0|16') !== -1);
-  assert.deepStrictEqual(Object.keys(d).map(n => [n, (d[n].cells || []).length]).filter(x => x[1]).map(x => x.join(':')).sort(), ['CONFIG:1', 'CONTENT:' + (notEn822(api, 'CONTENT', wantContent).length + en822Expected(api, 'CONTENT', before).length + cells825.length), 'EMAIL_TEMPLATES:' + (notEn822(api, 'EMAIL_TEMPLATES', wantTpl).length + en822Expected(api, 'EMAIL_TEMPLATES', before).length + 1 /* 8.2.5: REG_RECEIVED body_en */), 'META:8', 'NOTIFY_RULES:3', 'PACKAGES:1'], 'tổng ô đổi');
+  assert.deepStrictEqual(Object.keys(d).map(n => [n, (d[n].cells || []).length]).filter(x => x[1]).map(x => x.join(':')).sort(), ['CONFIG:3' /* 8.2.6: hai ô đệm */, 'CONTENT:' + (notEn822(api, 'CONTENT', wantContent).length + en822Expected(api, 'CONTENT', before).length + cells825.length), 'EMAIL_TEMPLATES:' + (notEn822(api, 'EMAIL_TEMPLATES', wantTpl).length + en822Expected(api, 'EMAIL_TEMPLATES', before).length + 1 /* 8.2.5: REG_RECEIVED body_en */), 'META:8', 'NOTIFY_RULES:3', 'PACKAGES:1'], 'tổng ô đổi');
   assert.deepStrictEqual(cells('NOTIFY_RULES').slice().sort(), NOTIFY_CELLS_820);
   // dữ liệu nghiệp vụ nguyên vẹn đến từng ô (đối chiếu lại độc lập: toàn bộ giá trị thô trước và sau)
   ['BOOKINGS', 'PAYMENTS', 'USERS', 'STUDENT_PACKAGES', 'AVAILABILITY', 'AUTH', 'REGISTRATIONS'].forEach(n => before[n].rows.forEach((row, i) => assert.deepStrictEqual(after[n].rows[i].slice(0, row.length), row, n + ' dòng ' + (i + 2))));
   // Script Properties: chỉ 3 khoá đổi (ghi nhận phiên bản, thư mục Releases, danh sách tab)
   const ch = Object.keys(Object.assign({}, props0, st.props)).filter(k => props0[k] !== st.props[k]).sort();
-  assert.deepStrictEqual(ch.filter(k => !/^ID_FLOOR_/.test(k)), ['APP_VERSION_LAST', 'MIG_COMP_PENDING', 'MIG_LEGACY_PKG', 'MIG_NOTIFY_INFO', 'MIG_NO_RESEND', 'MIG_RESULT_72', 'MIG_TEXT_8.2.5', 'MIG_TUTOR_SAT15', 'RELEASES_FOLDER_ID', 'SHEET_SNAP'], 'thuộc tính đổi: ' + ch.join(','));   // 8.2.2: ID_FLOOR_* = mốc mã đã cấp (E2)
+  assert.deepStrictEqual(ch.filter(k => !/^ID_FLOOR_/.test(k)), ['APP_VERSION_LAST', 'MIG_COMP_PENDING', 'MIG_LEGACY_PKG', 'MIG_NOTIFY_INFO', 'MIG_NO_RESEND', 'MIG_RESULT_72', 'MIG_SPEED_826', 'MIG_TEXT_8.2.5', 'MIG_TUTOR_SAT15', 'RELEASES_FOLDER_ID', 'SHEET_SNAP'], 'thuộc tính đổi: ' + ch.join(','));   // 8.2.2: ID_FLOOR_* = mốc mã đã cấp (E2)
   assert.strictEqual(st.props.APP_VERSION_LAST, api.APP.VERSION);
   ['MIG_MORNING_OFF', 'MIG_1610', 'MIG_5M'].forEach(k => assert.strictEqual(st.props[k], props0[k], 'bước chuyển ' + k + ' không chạy lại'));
   // trigger: vẫn đúng 8, không nhân đôi
@@ -5664,7 +5676,7 @@ t('I153', 'Nâng cấp 8.1.4 (c): mọi tuỳ chỉnh của admin còn nguyên v
   assert.strictEqual(cfgB.SCHOOL_NAME.note, 'Tên hiện trong email'); assert.strictEqual(cfgB.BANK_NAME.note, 'Tài khoản công ty'); assert.strictEqual(cfgB.TUTOR_DEADLINE_AT.note, 'Hạn mở lịch sớm hơn mặc định');
   assert.strictEqual(cfgB.MY_CUSTOM_FLAG.note, 'Khoá admin tự thêm, code không dùng', 'khoá lạ giữ cả ghi chú');
   assert.ok(B.api.table_('CONFIG').all().filter(r => r.key === 'MY_CUSTOM_FLAG').length === 1, 'khoá lạ còn đúng một dòng, không bị xoá hay nhân đôi');
-  A.api.table_('CONFIG').all().forEach(r => { assert.strictEqual(String(cfgB[r.key].value), r.key === 'RESULT_EXPIRE_AFTER_HOURS' ? '72' : String(r.value), 'mọi giá trị CONFIG cũ (8.2.0: hạn 48 thành 72): ' + r.key); assert.strictEqual(cfgB[r.key].note, r.note, 'mọi ghi chú CONFIG cũ: ' + r.key); });
+  A.api.table_('CONFIG').all().forEach(r => { assert.strictEqual(String(cfgB[r.key].value), r.key === 'RESULT_EXPIRE_AFTER_HOURS' ? '72' : SPEED_826[r.key] && SPEED_826[r.key][0] === String(r.value) ? SPEED_826[r.key][1] : String(r.value), 'mọi giá trị CONFIG cũ (8.2.0: hạn 48 thành 72; 8.2.6: hai ô đệm): ' + r.key); assert.strictEqual(cfgB[r.key].note, r.note, 'mọi ghi chú CONFIG cũ: ' + r.key); });
   // CONTENT: ô admin sửa
   const ctB = {}; B.api.table_('CONTENT').all().forEach(r => { ctB[r.key] = r; });
   assert.deepStrictEqual([ctB['h.hero_title'].vi, ctB['h.hero_title'].en], ['Luyện nói tiếng Thái cùng thaiput', 'Practise Thai speaking with thaiput']);
@@ -5738,18 +5750,18 @@ t('I154', 'Nâng cấp 8.1.4 (d): sau menu 1 có đủ phần mới: BANK_QR_IMA
   assert.strictEqual(String(cfg('BANK_QR_IMAGE').value), ''); assert.ok(/^Mới ở 8\.1\.9: Ảnh mã QR chuyển khoản.*600 x 600 px.*300 KB/.test(cfg('BANK_QR_IMAGE').note), cfg('BANK_QR_IMAGE').note);
   assert.strictEqual(String(cfg('REASSIGN_STUCK_HOURS').value), '1'); assert.ok(/^Mới ở 8\.1\.7: Buổi kẹt/.test(cfg('REASSIGN_STUCK_HOURS').note));
   assert.strictEqual(api.cfg_('REASSIGN_STUCK_HOURS'), 1);
-  const newKeys = api.table_('CONFIG').all().filter(x => /^Mới ở/.test(x.note)).map(x => x.key).sort(); assert.deepStrictEqual(newKeys, ['BANK_QR_IMAGE', 'COMP_DAYS_COUNTED', 'DIGEST_NOON_HOUR', 'PKG_10_DAYS', 'PKG_10_SESSIONS', 'PKG_20_DAYS', 'PKG_20_SESSIONS', 'REASSIGN_STUCK_HOURS'].concat(NEW_CONFIG_8112, NEW_CONFIG_820, NEW_CONFIG_822).sort(), 'chỉ khoá mới thêm có ghi chú "Mới ở"');
+  const newKeys = api.table_('CONFIG').all().filter(x => /^Mới ở/.test(x.note)).map(x => x.key).sort(); assert.deepStrictEqual(newKeys, ['BANK_QR_IMAGE', 'COMP_DAYS_COUNTED', 'DIGEST_NOON_HOUR', 'PKG_10_DAYS', 'PKG_10_SESSIONS', 'PKG_20_DAYS', 'PKG_20_SESSIONS', 'REASSIGN_STUCK_HOURS'].concat(NEW_CONFIG_8112, NEW_CONFIG_820, NEW_CONFIG_822, NEW_CONFIG_826).sort(), 'chỉ khoá mới thêm có ghi chú "Mới ở"');
   assert.ok(/^Mới ở 8\.1\.10: /.test(cfg('COMP_DAYS_COUNTED').note));
   // RELEASE_LOG
   const log = api.table_('RELEASE_LOG').all(); assert.strictEqual(log.length, UPG_LOG_ROWS(api));
   assert.ok(log.every(x => x.from_version === '8.1.4' && x.to_version === api.APP.VERSION && x.at instanceof Date && x.at.getTime() === api.getNow_().getTime() && typeof x.detail === 'string' && x.detail.length > 5), 'cột bản và giờ');
   ['8.1.5', '8.1.6', '8.1.7', '8.1.8', '8.1.9', '8.1.10', '8.1.11'].forEach(v => assert.ok(log.some(x => /^NOTE_/.test(x.kind) && x.item.indexOf(v) === 0), 'RELEASE_LOG có ghi chú bản ' + v));
   const cnt = {}; log.filter(x => !/^NOTE_/.test(x.kind)).forEach(x => { cnt[x.kind] = (cnt[x.kind] || 0) + 1; });
-  assert.deepStrictEqual(cnt, { CONFIG_ADDED: 19 /* 8.2.5: bỏ 2 khoá gửi thư cũ */, CONFIG_UNKNOWN: 1, TAB_ADDED: 2, COLUMN_ADDED: 24 /* 8.2.4: ho, ten; 8.2.2: 7 cột id_backup */ + 2 /* 8.2.5 */, CONTENT_ADDED: 1 /* 8.2.4: 1 dòng gộp chữ mới */ + 1 /* 8.2.2: 1 dòng gộp chữ mới */ + 1 /* câu banner tutor (F10) */ + 40 + NEW_EVENTS_8111.length + 1 + 1 + 1 + 2 + 1 + 2 + 1 /* nhóm chữ trang quản trị mới */ + 1 /* nhóm chữ giao diện học viên, tutor */ + 1 /* t.not_done_note tách khỏi nhóm 8.1.12 vì đổi chữ */ + 1 /* 8.2.5: 1 dòng gộp chữ mới */, CONTENT_KEPT: 1, CONTENT_REFRESHED: 22 - 1 /* 8.2.4: ad.waiting_note (vi) đã bỏ */ + 28 - EN_SINGLES_822 + 5 /* 8.2.2: ô tiếng Anh gộp 5 nhóm */ + 2 /* 8.2.2 F7 */ + REFRESH_825.length, TEMPLATE_ADDED: 11 + 1 /* LESSON_AUTO_DONE */, TEMPLATE_UPGRADED: 3 + 1 /* nhóm tiếng Anh 8.2.2 */ + 2 /* 8.2.5: REG_RECEIVED, ADMIN_NEW_REG */, NOTIFY_RULE_ADDED: 2 + NEW_EVENTS_820.length + NEW_EVENTS_8111.length + 1 /* ID_DUPLICATE */ + 1 /* 8.2.5 BOOKING_SHEET_EDIT */, DUP_MERGED: 2, DATA_FILLED: 2, MIGRATION: 7, TEXT_FORCED: 3 }, 'việc đo thật');
+  assert.deepStrictEqual(cnt, { CONFIG_ADDED: 20 /* 8.2.5: bỏ 2 khoá gửi thư cũ; 8.2.6: BOUNCE_CHECK */, CONFIG_UNKNOWN: 1, TAB_ADDED: 2, COLUMN_ADDED: 24 /* 8.2.4: ho, ten; 8.2.2: 7 cột id_backup */ + 2 /* 8.2.5 */, CONTENT_ADDED: 1 /* 8.2.6: ad.ev.MAIL_BOUNCED */ + 1 /* 8.2.4: 1 dòng gộp chữ mới */ + 1 /* 8.2.2: 1 dòng gộp chữ mới */ + 1 /* câu banner tutor (F10) */ + 40 + NEW_EVENTS_8111.length + 1 + 1 + 1 + 2 + 1 + 2 + 1 /* nhóm chữ trang quản trị mới */ + 1 /* nhóm chữ giao diện học viên, tutor */ + 1 /* t.not_done_note tách khỏi nhóm 8.1.12 vì đổi chữ */ + 1 /* 8.2.5: 1 dòng gộp chữ mới */, CONTENT_KEPT: 1, CONTENT_REFRESHED: 22 - 1 /* 8.2.4: ad.waiting_note (vi) đã bỏ */ + 28 - EN_SINGLES_822 + 5 /* 8.2.2: ô tiếng Anh gộp 5 nhóm */ + 2 /* 8.2.2 F7 */ + REFRESH_825.length, TEMPLATE_ADDED: 11 + 1 /* LESSON_AUTO_DONE */, TEMPLATE_UPGRADED: 3 + 1 /* nhóm tiếng Anh 8.2.2 */ + 2 /* 8.2.5: REG_RECEIVED, ADMIN_NEW_REG */, NOTIFY_RULE_ADDED: 1 /* 8.2.6 */ + 2 + NEW_EVENTS_820.length + NEW_EVENTS_8111.length + 1 /* ID_DUPLICATE */ + 1 /* 8.2.5 BOOKING_SHEET_EDIT */, DUP_MERGED: 2, DATA_FILLED: 2, MIGRATION: 3 /* 8.2.6: MIG_SPEED_826 */ + 7, TEXT_FORCED: 3 }, 'việc đo thật');
   assert.deepStrictEqual(log.filter(x => x.kind === 'COLUMN_ADDED').map(x => x.item).sort(), ['BOOKINGS.admin_done_at', 'BOOKINGS.result_mail_at', 'BOOKINGS.unpaid_mail_at', 'CONFIG.huong_dan', 'STUDENT_PACKAGES.low_notice_at', 'STUDENT_PACKAGES.comp_pending_days', 'REGISTRATIONS.price_vnd'].concat(NEW_BOOKING_COLS_820.map(c => 'BOOKINGS.' + c), NEW_USER_COLS_820.concat(NEW_USER_COLS_824).map(c => 'USERS.' + c), ['AVAILABILITY', 'BOOKINGS', 'NOTIFICATIONS', 'PAYMENTS', 'REGISTRATIONS', 'STUDENT_PACKAGES', 'USERS'].map(t => t + '.id_backup')).sort()); assert.deepStrictEqual(log.filter(x => x.kind === 'TAB_ADDED').map(x => x.item).sort(), ['AVATARS', 'RELEASE_LOG']);
   assert.deepStrictEqual(log.filter(x => x.kind === 'DUP_MERGED').map(x => x.item).sort(), ['EMAIL_TEMPLATES.LOGIN_LINK', 'EMAIL_TEMPLATES.REG_RECEIVED']);
   assert.deepStrictEqual(log.filter(x => x.kind === 'CONTENT_REFRESHED' && !isBulk822(x.item)).map(x => x.item).sort(), notEn822(f.api, 'CONTENT', ['ad.cancel_note (en)', 'ad.cancel_note (vi)', 'ad.ev.TRIAL_LEFT_UNUSED (en)', 'ad.ev.TRIAL_LEFT_UNUSED (vi)', 'ad.ev.TRIAL_OVER_LIMIT (en)', 'ad.ev.TRIAL_OVER_LIMIT (vi)', 't.stats_note (en)', 't.stats_note (vi)'].concat(RELABELLED_820_TEXTS, REFRESH_825)).sort(), 'chỉ ô chữ web chưa sửa được làm mới: t.stats_note (FIX F1) và 2 tên sự kiện (5S)');
-  assert.deepStrictEqual(log.filter(x => x.kind === 'DATA_FILLED').map(x => x.item).sort(), ['PACKAGES.PASS_10', 'PACKAGES.PASS_20']); assert.deepStrictEqual(log.filter(x => x.kind === 'MIGRATION').map(x => x.item).sort(), ['MIG_COMP_PENDING', 'MIG_LEGACY_PKG', 'MIG_NOTIFY_INFO', 'MIG_NO_RESEND', 'MIG_RESULT_72', 'MIG_TEXT_8.2.5', 'MIG_TUTOR_SAT15']);
+  assert.deepStrictEqual(log.filter(x => x.kind === 'DATA_FILLED').map(x => x.item).sort(), ['PACKAGES.PASS_10', 'PACKAGES.PASS_20']); assert.deepStrictEqual(log.filter(x => x.kind === 'MIGRATION').map(x => x.item).sort(), ['MIG_COMP_PENDING', 'MIG_LEGACY_PKG', 'MIG_NOTIFY_INFO', 'MIG_NO_RESEND', 'MIG_RESULT_72', 'MIG_SPEED_826', 'MIG_SPEED_826', 'MIG_SPEED_826', 'MIG_TEXT_8.2.5', 'MIG_TUTOR_SAT15']);
   assert.deepStrictEqual(log.filter(x => x.kind === 'CONTENT_KEPT').map(x => x.item), ['h.hero_sub (en)'], 'chỉ ô tiếng Anh admin đã sửa mà 8.2.2 đổi chữ gốc được báo giữ');
   assert.ok(log.some(x => x.kind === 'NOTE_CONFIG' && x.item === '8.1.9 · BANK_QR_IMAGE' && /\[mới, mặc định trống\]/.test(x.detail)) && log.some(x => x.kind === 'NOTE_CONTENT' && x.item === '8.1.9 · h.bank_note' && /\[chữ gốc đổi\]/.test(x.detail)));
   // một thông báo và một email
@@ -5767,9 +5779,9 @@ t('I154', 'Nâng cấp 8.1.4 (d): sau menu 1 có đủ phần mới: BANK_QR_IMA
   // chữ ở kết quả menu 1: gọn, có số lượng và việc cần làm, trỏ tab RELEASE_LOG
   const txt = r.lines.join('\n'), i0 = r.lines.findIndex(l => /^CẬP NHẬT PHIÊN BẢN/.test(l));
   assert.ok(i0 > 0 && r.lines.length - i0 <= 20, 'phần tóm tắt gọn (≤ 20 dòng): ' + (r.lines.length - i0));
-  assert.ok(new RegExp('CẬP NHẬT PHIÊN BẢN 8\\.1\\.4 → ' + api.APP.VERSION.replace(/\./g, '\\.') + ' \\(' + api.APP.VERSION_DATE + '\\).*RELEASE_LOG \\(' + UPG_LOG_ROWS(api) + ' dòng\\)').test(txt) && /thêm khoá CONFIG 19: /.test(txt) && /thêm tab 2: AVATARS, RELEASE_LOG/.test(txt) && /thêm cột 26: /.test(txt) &&
+  assert.ok(new RegExp('CẬP NHẬT PHIÊN BẢN 8\\.1\\.4 → ' + api.APP.VERSION.replace(/\./g, '\\.') + ' \\(' + api.APP.VERSION_DATE + '\\).*RELEASE_LOG \\(' + UPG_LOG_ROWS(api) + ' dòng\\)').test(txt) && /thêm khoá CONFIG 20: /.test(txt) && /thêm tab 2: AVATARS, RELEASE_LOG/.test(txt) && /thêm cột 26: /.test(txt) &&
     /gộp key trùng 2/.test(txt) && /Khoá CONFIG lạ.*MY_CUSTOM_FLAG/.test(txt) && /VIỆC ADMIN CẦN LÀM/.test(txt) && txt.indexOf('Đã ghi ' + UPG_LOG_ROWS(api) + ' dòng vào tab RELEASE_LOG') !== -1 && /Đã tạo thông báo RELEASE_NOTES/.test(txt) && /Đã gửi email "Tóm tắt cập nhật" tới ADMIN_EMAIL/.test(txt), txt);   // soát X2: mỗi đường giao có một dòng riêng (thông báo, email)
-  assert.ok(/1\. Dán code và appsscript\.json, chạy menu 1[^\n]*\n\s*2\. Xem ô đỏ ở STUDENT_PACKAGES[^\n]*\n\s*3\. Dán code, chạy menu 1 \(tách mã trùng[^\n]*\n\s*4\. Sau menu 1: triển khai phiên bản web mới, chạy menu 2\.[^\n]*\n\s*5\. Sau menu 1: triển khai phiên bản web mới, chạy menu 2[^\n]*\n\s*6\. Sau menu 1: triển khai phiên bản web mới[^\n]*DIGEST_NOON_HOUR[^\n]*/.test(txt), 'việc của bản mới nhất lên đầu, rồi tới bản cũ hơn');
+  assert.ok(/1\. Dán code và appsscript\.json, rồi cấp lại quyền NGAY[^\n]*\n\s*2\. Chạy menu Đo tốc độ[^\n]*\n\s*3\. Dán code và appsscript\.json, chạy menu 1[^\n]*\n\s*4\. Xem ô đỏ ở STUDENT_PACKAGES[^\n]*\n\s*5\. Dán code, chạy menu 1 \(tách mã trùng[^\n]*\n\s*6\. Sau menu 1: triển khai phiên bản web mới, chạy menu 2\.[^\n]*/.test(txt), 'việc của bản mới nhất lên đầu, rồi tới bản cũ hơn');
   assert.ok(r.lines[0].indexOf('phiên bản code ' + api.APP.VERSION + ' (' + api.APP.VERSION_DATE + ')') !== -1, 'dòng đầu ghi phiên bản và ngày');
 });
 
@@ -5887,7 +5899,7 @@ t('I157', 'Nâng cấp (g): ô chữ web chưa sửa thì nâng lên chữ gốc
   assert.ok(api.table_('ACTIVITY_LOG').all().some(l => l.action === 'TEMPLATE_DEDUPE_TEXT' && l.entity_id === 'h.bank_note' && /Chữ riêng của admin về chuyển khoản/.test(l.detail)));
   assert.strictEqual(by('CONTENT_REFRESHED').filter(isBulk822).length, 5); assert.strictEqual(by('TEMPLATE_UPGRADED').filter(isBulk822).length, 1);
   assert.deepStrictEqual(by('CONTENT_REFRESHED').filter(x => !isBulk822(x)), notEn822(api, 'CONTENT', ['ad.cancel_note (en)', 'ad.cancel_note (vi)', 'ad.ev.TRIAL_LEFT_UNUSED (en)', 'ad.ev.TRIAL_LEFT_UNUSED (vi)', 'ad.ev.TRIAL_OVER_LIMIT (en)', 'ad.ev.TRIAL_OVER_LIMIT (vi)', 'h.bank_note (en)', 't.stats_note (en)', 't.stats_note (vi)'].concat(RELABELLED_820_TEXTS, REFRESH_825)).sort()); assert.deepStrictEqual(by('TEMPLATE_UPGRADED').filter(x => !isBulk822(x)), ['ADMIN_DIGEST', 'ADMIN_NEW_REG', 'ADMIN_NOTICE', 'REG_RECEIVED', 'TUTOR_REMIND']);   // t.stats_note: chữ gốc 8.1.4 chưa sửa trong fixture (FIX F1)
-  assert.deepStrictEqual(by('CONFIG_ADDED'), ['COMP_DAYS_COUNTED', 'DIGEST_NOON_HOUR', 'PKG_10_DAYS', 'PKG_10_SESSIONS', 'PKG_20_DAYS', 'PKG_20_SESSIONS'].concat(NEW_CONFIG_8112, NEW_CONFIG_820, NEW_CONFIG_822).sort(), 'khoá đã có thì không "thêm" (7 khoá của 8.1.10, 1 của 8.1.11, 3 của 8.1.12)');
+  assert.deepStrictEqual(by('CONFIG_ADDED'), ['COMP_DAYS_COUNTED', 'DIGEST_NOON_HOUR', 'PKG_10_DAYS', 'PKG_10_SESSIONS', 'PKG_20_DAYS', 'PKG_20_SESSIONS'].concat(NEW_CONFIG_8112, NEW_CONFIG_820, NEW_CONFIG_822, NEW_CONFIG_826).sort(), 'khoá đã có thì không "thêm" (7 khoá của 8.1.10, 1 của 8.1.11, 3 của 8.1.12)');
   const txt = r.lines.join('\n'); assert.ok(/GIỮ chữ bạn đã sửa dù chữ gốc đã đổi \(1 ô\): h\.hero_sub \(en\)/.test(txt) && /làm mới ô chữ web chưa sửa 43: tiếng Anh viết lại: trang chủ, đăng nhập, học viên \(8\.2\.2\) \(\d+\), .*h\.bank_note \(en\), h\.f_phone \(vi\), h\.f_phone_ph \(vi\) \(\+35\)/.test(txt) && /nâng mẫu email 6: tiếng Anh của mẫu email \(8\.2\.2\) \(\d+\), REG_RECEIVED, TUTOR_REMIND, ADMIN_NEW_REG, ADMIN_NOTICE, ADMIN_DIGEST/.test(txt), txt);
   assert.ok(/default_vi/.test(txt), 'chỉ cho admin chỗ xem chữ gốc mới');
   // chạy lại: không báo lại ô đã giữ
@@ -6027,7 +6039,7 @@ function xBusyAfterRecord(f) {
 const xAfterRecord = (n, a, st) => { if (st.rec) return true; if (/getScriptProperties\(\)\.setProperties$/.test(n) && a[0] && 'APP_VERSION_LAST' in a[0]) st.rec = true; return false; };
 const xRecordLegs = (a) => { try { return JSON.parse(a[0].RELEASE_PENDING).legs; } catch (e) { return null; } };
 
-t('I166', 'Soát X2 (FIX E, luật 14): mock CacheService nghiêm như Google: mục hết hạn thì get trả null (hạn theo đồng hồ thật), giá trị phải là chữ, khoá không trống, hạn 1 đến 21600 giây; code thật dùng bộ đệm CONFIG 60 giây nên sửa tay sau 61 giây phải được đọc lại', () => {
+t('I166', 'Soát X2 (FIX E, luật 14): mock CacheService nghiêm như Google: mục hết hạn thì get trả null (hạn theo đồng hồ thật), giá trị phải là chữ, khoá không trống, hạn 1 đến 21600 giây; code thật dùng bộ đệm CONFIG 300 giây (8.2.6) nên sửa tay sau 301 giây phải được đọc lại', () => {
   // Đồng hồ của mock bộ đệm là Date.now() + cacheClockMs: đóng băng Date.now cho cả test, để một mili giây thật xen giữa lúc ghi và lúc đọc không làm hạn 5 giây lệch (mọi dời giờ bên dưới dùng cacheClockMs).
   const realNow = Date.now, T0 = realNow(); Date.now = () => T0;
   try {
@@ -6046,13 +6058,13 @@ t('I166', 'Soát X2 (FIX E, luật 14): mock CacheService nghiêm như Google: m
     throws(() => C.put('k'.repeat(251), 'x'), /key/); throws(() => C.put('k', 'x'.repeat(102401)), /value/);
     // Mục test ghi tay không có hạn (test vẫn đọc ghi st.cache trực tiếp được)
     st.cache.tay = 'v'; st.cacheClockMs = 1e9; assert.strictEqual(C.get('tay'), 'v');
-    // Tác động thật: bộ đệm CONFIG sống 60 giây (CFG_CACHE_SECONDS_). Sửa ô CONFIG bằng tay (không qua onEdit) chỉ thấy sau 60 giây.
+    // Tác động thật: bộ đệm CONFIG sống 300 giây (CFG_CACHE_SECONDS_). Sửa ô CONFIG bằng tay (không qua onEdit) chỉ thấy sau 300 giây.
     const f = fx814(), key = 'BANK_NAME'; f.api.clearConfigCache_(); f.env.state.cacheClockMs = 0;
     const before = f.api.cfg_(key); assert.ok(before, 'có giá trị mẫu');
     X2h.put(f, 'CONFIG', X2h.find(f, 'CONFIG', key), 'value', 'NGAN HANG MOI'); f.api.clearConfigMemory_();
-    assert.strictEqual(f.api.cfg_(key), before, 'còn trong bộ đệm 60 giây: chưa thấy giá trị mới (đúng như Google)');
-    f.env.state.cacheClockMs = 61e3; f.api.clearConfigMemory_();
-    assert.strictEqual(f.api.cfg_(key), 'NGAN HANG MOI', 'sau 61 giây bộ đệm hết hạn: đọc lại từ Sheets');
+    assert.strictEqual(f.api.cfg_(key), before, 'còn trong bộ đệm 300 giây: chưa thấy giá trị mới (đúng như Google)');
+    f.env.state.cacheClockMs = 301e3; f.api.clearConfigMemory_();
+    assert.strictEqual(f.api.cfg_(key), 'NGAN HANG MOI', 'sau 301 giây bộ đệm hết hạn: đọc lại từ Sheets');
   } finally { Date.now = realNow; }
 });
 
@@ -6148,7 +6160,7 @@ t('I170', 'Soát X2 (FIX B): bị cắt sau khi gộp key, sau khi đổi cấu 
     assert.ok(f.env.state.props.APP_VERSION_LAST !== XVER, where + ': chưa ghi nhận phiên bản'); assert.ok(f.env.state.props.RELEASE_PENDING, where + ': số đo đã được giữ');
     const r = xRun(f).setupFirstRun(), txt = r.lines.join('\n');
     assert.deepStrictEqual(xState(f), xRef(), where + ': RELEASE_LOG, thông báo, email, nhật ký y hệt lượt không bị cắt');
-    assert.ok(/Cả đợt cập nhật này \(kể cả \d+ mục của lượt menu 1 bị ngắt trước đó\) đã \(đo thật\): .*thêm khoá CONFIG 19/.test(txt) && !/không phải thêm/.test(txt), where + ': ' + txt);
+    assert.ok(/Cả đợt cập nhật này \(kể cả \d+ mục của lượt menu 1 bị ngắt trước đó\) đã \(đo thật\): .*thêm khoá CONFIG 20/.test(txt) && !/không phải thêm/.test(txt), where + ': ' + txt);
     // dữ liệu y hệt: so các tab chính với lượt không bị cắt
     const m = fxModel(f);
     ['CONFIG', 'CONTENT', 'NOTIFY_RULES', 'PACKAGES'].forEach(tab => assert.deepStrictEqual(m[tab].rows.map(r => r.join('¦')).sort().map(s => s.replace(/D:\d+/g, 'D')), refModel[tab].rows.map(r => r.join('¦')).sort().map(s => s.replace(/D:\d+/g, 'D')), where + ' · tab ' + tab));
@@ -6159,11 +6171,11 @@ t('I170', 'Soát X2 (FIX B): bị cắt sau khi gộp key, sau khi đổi cấu 
   assert.ok(f.env.state.props.APP_VERSION_LAST !== XVER); assert.ok(f.env.state.props.RELEASE_PENDING, 'khoá bận suốt: số đo cấu trúc đã đo được vẫn được giữ');
   f.env.state.lockBusy = false; const r = xRun(f).setupFirstRun(), txt = r.lines.join('\n');
   assert.deepStrictEqual(xState(f), xRef(), 'khoá bận suốt lượt đầu'); assert.ok(!/không phải thêm/.test(txt) && /thêm tab 2: AVATARS, RELEASE_LOG/.test(txt), txt);
-  // số lệnh ghi Script Properties của bản ghi giao trong MỘT lượt menu 1 liền: có giới hạn
+  // số lệnh ghi Script Properties của bản ghi giao trong MỘT lượt menu 1 liền: có giới hạn (8.2.6: tổng thêm một lệnh ghi dấu MIG_SPEED_826)
   const g = fx814(), c = xPropWrites(g, () => g.api.setupFirstRun());
   // 8.2.2: thêm 1 phần bản ghi (19) và ghi mốc mã đã cấp ID_FLOOR_ (tổng 31).
   // 8.1.10: từ 8.1.4 có 66 việc đo nên bản ghi cần 2 phần, thêm một lệnh xoá phần khi giao xong. 8.2.0: thêm 2 phần (5 phần: chữ giao diện mới và chữ đổi).
-  assert.ok(c.release <= 20, 'lệnh ghi Script Properties của bản ghi giao (8.2.0: bản ghi 5 phần, thêm một lệnh xoá phần): ' + c.release + ' (tổng ' + c.total + ')'); assert.ok(c.total <= 36, 'tổng lệnh ghi Script Properties một lượt menu 1: ' + c.total);   // 8.2.5: thêm 1 phần bản ghi (nhiều mục hơn) và 3 mốc MIG_LEGACY_PKG, MIG_TEXT_8.2.5, MIG_COMP_PENDING
+  assert.ok(c.release <= 20, 'lệnh ghi Script Properties của bản ghi giao (8.2.0: bản ghi 5 phần, thêm một lệnh xoá phần): ' + c.release + ' (tổng ' + c.total + ')'); assert.ok(c.total <= 37, 'tổng lệnh ghi Script Properties một lượt menu 1: ' + c.total);   // 8.2.5: thêm 1 phần bản ghi (nhiều mục hơn) và 3 mốc MIG_LEGACY_PKG, MIG_TEXT_8.2.5, MIG_COMP_PENDING
 });
 
 t('I171', 'Soát X2 (FIX B): câu "không phải thêm khoá, cột, tab hay dòng chữ nào" chỉ khi đúng cho CẢ đợt (kể cả lượt bị cắt); số đo của bản đích khác không lẫn vào; quá nhiều mục thì giữ việc đã làm, bỏ bớt khoá lạ và BÁO số mục không lưu hết (không im lặng); bản ghi quá 8 KB chia nhiều giá trị', () => {
@@ -6172,7 +6184,7 @@ t('I171', 'Soát X2 (FIX B): câu "không phải thêm khoá, cột, tab hay dò
   let r = xRun(f).setupFirstRun(), txt = r.lines.join('\n'); assert.ok(/Lượt chạy này không phải thêm khoá, cột, tab hay dòng chữ nào\./.test(txt), txt);
   // (b) bị cắt khi đã làm xong mọi thứ trừ trigger: lượt chạy lại không có gì mới để thêm, nhưng lượt trước đã làm: câu đó KHÔNG được nói
   f = fx814(); xKilled(f, (n) => /ScriptApp\.newTrigger$/.test(n), (api) => api.setupFirstRun());
-  r = xRun(f).setupFirstRun(); txt = r.lines.join('\n'); assert.ok(!/không phải thêm/.test(txt) && /thêm khoá CONFIG 19/.test(txt) && /thêm tab 2: AVATARS, RELEASE_LOG/.test(txt), txt);
+  r = xRun(f).setupFirstRun(); txt = r.lines.join('\n'); assert.ok(!/không phải thêm/.test(txt) && /thêm khoá CONFIG 20/.test(txt) && /thêm tab 2: AVATARS, RELEASE_LOG/.test(txt), txt);
   // (c) bản ghi của phiên bản đích khác: bỏ (không lẫn); bản ghi hỏng: bỏ
   f = fx814(); f.env.state.props.RELEASE_PENDING = JSON.stringify({ target: '8.1.7', items: [{ kind: 'CONFIG_ADDED', item: 'KHOA_CU_X2', vi: 'x', en: 'x' }] }); f.env.state.props.RELEASE_PENDING_1 = '[]';
   f.api.setupFirstRun(); assert.ok(!xSet(f, 'RELEASE_LOG').some(x => x.item === 'KHOA_CU_X2') && xPending(f).length === 0, 'bản ghi bản khác và phần phụ bị bỏ sạch');
@@ -6205,7 +6217,7 @@ t('I172', 'Soát X2 (FIX C): khoá CONFIG có dấu cách thừa ("BANK_NAME "):
     assert.strictEqual(f.api.cfg_('BANK_NAME'), mine, why + ': SAU menu 1 giá trị admin vẫn có hiệu lực (không bị dòng mặc định trống thắng)');
     const rows = h.rows(f, 'CONFIG').filter(x => String(x.key).trim() === 'BANK_NAME');
     assert.strictEqual(rows.length, 1, why + ': không thêm dòng mặc định trùng'); assert.strictEqual(rows[0].key, 'BANK_NAME', 'ô khoá đã cắt gọn'); assert.strictEqual(rows[0].value, mine, 'giá trị giữ nguyên');
-    assert.strictEqual(h.lastRow(f, 'CONFIG') - n0, 19, why + ': chỉ thêm đúng 19 khoá mới từ sau 8.1.4 (không thêm BANK_NAME)');
+    assert.strictEqual(h.lastRow(f, 'CONFIG') - n0, 20, why + ': chỉ thêm đúng 20 khoá mới từ sau 8.1.4 (không thêm BANK_NAME)');
     assert.ok(new RegExp('Sửa khoá CONFIG có dấu cách thừa \\(hoặc ký tự vô hình\\): ' + JSON.stringify(stray).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' thành "BANK_NAME" \\(hàng ' + (r0 + 1) + ', giá trị giữ nguyên\\)').test(txt), why + ': ' + txt);
     assert.ok(/cắt dấu cách thừa ở khoá CONFIG 1: BANK_NAME/.test(txt), 'tóm tắt cập nhật nêu việc cắt: ' + txt);
     const log = h.rows(f, 'RELEASE_LOG').filter(x => x.kind === 'CONFIG_KEY_TRIMMED'); assert.deepStrictEqual(log.map(x => x.item), ['BANK_NAME']); assert.ok(/có dấu cách thừa/.test(log[0].detail));
@@ -6602,7 +6614,7 @@ t('I202', 'Soát X2 L1: khoá CONFIG có ký tự vô hình (U+200B, U+200C, U+2
     const code = 'U+' + ch.charCodeAt(0).toString(16).toUpperCase(), n0 = h.lastRow(f, 'CONFIG');
     assert.strictEqual(f.api.cfg_('BANK_NAME'), 'Của admin', code + ' ' + JSON.stringify(dirty) + ': trước menu 1 giá trị admin có hiệu lực (đọc chuẩn hoá khoá)');
     const res = f.api.setupFirstRun(); f.api.clearDbCache_(); f.api.clearConfigCache_();
-    assert.strictEqual(f.api.cfg_('BANK_NAME'), 'Của admin', code + ': sau menu 1'); assert.strictEqual(h.lastRow(f, 'CONFIG') - n0, 19, code + ': chỉ thêm 19 khoá mới từ sau 8.1.4, không thêm BANK_NAME');
+    assert.strictEqual(f.api.cfg_('BANK_NAME'), 'Của admin', code + ': sau menu 1'); assert.strictEqual(h.lastRow(f, 'CONFIG') - n0, 20, code + ': chỉ thêm 20 khoá mới từ sau 8.1.4, không thêm BANK_NAME');
     const rows = h.rows(f, 'CONFIG').filter(x => /BANK.?NAME/.test(x.key)); assert.deepStrictEqual(rows.map(x => x.key), ['BANK_NAME'], code + ': khoá viết lại sạch'); assert.ok(res.lines.some(l => /Sửa khoá CONFIG có dấu cách thừa/.test(l)), code);
     assert.ok(!h.rows(f, 'RELEASE_LOG').some(x => x.kind === 'CONFIG_UNKNOWN' && /BANK/.test(x.item)), code + ': không báo khoá lạ');
   }));
@@ -7091,9 +7103,9 @@ t('I290', '5S D2: nâng cấp 8.1.9 lên 8.1.10: khác biệt CHỈ gồm dòng 
   assert.deepStrictEqual([d.USERS.added, d.USERS.cells, d.USERS.newColFilled], [[], [], 2 * namedUsers(before)], 'USERS: chỉ điền công thức ho, ten (8.2.4)');
   ['BOOKINGS', 'STUDENT_PACKAGES'].forEach(n => assert.deepStrictEqual([d[n].added, d[n].cells, d[n].newColFilled], [[], [], 0], n));
   assert.deepStrictEqual([pick('PACKAGES', 'added'), pick('PACKAGES', 'cells')], [['PASS_10#1', 'PASS_20#1'], [PKG_EN_822]]);
-  assert.deepStrictEqual(pick('CONFIG', 'added').sort(), ['COMP_DAYS_COUNTED#1', 'DIGEST_NOON_HOUR#1', 'PKG_10_DAYS#1', 'PKG_10_SESSIONS#1', 'PKG_20_DAYS#1', 'PKG_20_SESSIONS#1'].concat(added8112(NEW_CONFIG_8112), added8112(NEW_CONFIG_820), added8112(NEW_CONFIG_822)).sort());
-  assert.deepStrictEqual(pick('CONFIG', 'cells').sort(), [EXPIRE_CELL_820, 'TUTOR_DEADLINE_AT#1|value|SAT 22|SAT 15']);
-  assert.deepStrictEqual(pick('CONTENT', 'added').sort(), NEW_CONTENT_5S.concat(NEW_CONTENT_8111, NEW_CONTENT_8112, NEW_CONTENT_820, NEW_CONTENT_822, NEW_CONTENT_824, NEW_CONTENT_825).map(k => k + '#1').sort());
+  assert.deepStrictEqual(pick('CONFIG', 'added').sort(), ['COMP_DAYS_COUNTED#1', 'DIGEST_NOON_HOUR#1', 'PKG_10_DAYS#1', 'PKG_10_SESSIONS#1', 'PKG_20_DAYS#1', 'PKG_20_SESSIONS#1'].concat(added8112(NEW_CONFIG_8112), added8112(NEW_CONFIG_820), added8112(NEW_CONFIG_822), added8112(NEW_CONFIG_826)).sort());
+  assert.deepStrictEqual(pick('CONFIG', 'cells').sort(), [EXPIRE_CELL_820, 'TUTOR_DEADLINE_AT#1|value|SAT 22|SAT 15'].concat(SPEED_CELLS_826).sort());
+  assert.deepStrictEqual(pick('CONTENT', 'added').sort(), NEW_CONTENT_5S.concat(NEW_CONTENT_8111, NEW_CONTENT_8112, NEW_CONTENT_820, NEW_CONTENT_822, NEW_CONTENT_824, NEW_CONTENT_825, NEW_CONTENT_826).map(k => k + '#1').sort());
   ['CONTENT', 'EMAIL_TEMPLATES'].forEach(n => assert.deepStrictEqual(n === 'EMAIL_TEMPLATES' ? without825(onlyEn822(api, n, pick(n, 'cells'))) : onlyEn822(api, n, pick(n, 'cells')), en822Expected(api, n, before), '8.2.2: đúng các ô tiếng Anh chưa sửa ở ' + n));
   assert.deepStrictEqual(drop825(api, notEn822(api, 'CONTENT', pick('CONTENT', 'cells'))).map(x => x.split('|').slice(0, 2).join('|')).sort(),
     drop825(api, notEn822(api, 'CONTENT', ['ad.cancel_note', 'ad.ev.TRIAL_LEFT_UNUSED', 'ad.ev.TRIAL_OVER_LIMIT'].reduce((all, k) => all.concat(['default_en', 'default_vi', 'en', 'vi'].map(c => k + '#1|' + c)), [])
@@ -7101,13 +7113,13 @@ t('I290', '5S D2: nâng cấp 8.1.9 lên 8.1.10: khác biệt CHỈ gồm dòng 
       .sort())));
   assert.deepStrictEqual(pick('EMAIL_TEMPLATES', 'added').sort(), ['TUTOR_SLOTS_CHANGED#1'].concat(added8112(NEW_TEMPLATES_8112), added8112(NEW_TEMPLATES_820), added8112(NEW_TEMPLATES_822)).sort());
   assert.deepStrictEqual(notEn822(api, 'EMAIL_TEMPLATES', pick('EMAIL_TEMPLATES', 'cells')).map(x => x.split('|').slice(0, 2).join('|')).sort(), notEn822(api, 'EMAIL_TEMPLATES', ADMIN_DIGEST_CELLS.concat(ADMIN_NOTICE_CELLS_820, ['TUTOR_REMIND#1|body_en', 'TUTOR_REMIND#1|body_vi'])).concat(BODY_VI_825.map(x => x)).map(x => x.split('|').slice(0, 2).join('|')).sort());
-  assert.deepStrictEqual(pick('NOTIFY_RULES', 'added').sort(), NEW_EVENTS_8111.concat(NEW_EVENTS_820, NEW_EVENTS_825).map(k => k + '#1').concat(NEW_NOTIFY_822).sort()); assert.deepStrictEqual(pick('NOTIFY_RULES', 'cells').slice().sort(), NOTIFY_CELLS_820);
+  assert.deepStrictEqual(pick('NOTIFY_RULES', 'added').sort(), NEW_EVENTS_8111.concat(NEW_EVENTS_820, NEW_EVENTS_825).map(k => k + '#1').concat(NEW_NOTIFY_822, NEW_NOTIFY_826).sort()); assert.deepStrictEqual(pick('NOTIFY_RULES', 'cells').slice().sort(), NOTIFY_CELLS_820);
   assert.deepStrictEqual(after.ACTIVITY_LOG.rows.slice(before.ACTIVITY_LOG.rows.length).map(r => r[2]).sort(), ['RELEASE', 'SETUP_RUN', 'TEMPLATE_DEDUPE_TEXT', 'TUTOR_DEADLINE_MOVED']);   // 8.2.5: lưu chữ REG_RECEIVED admin sửa
   assert.deepStrictEqual(pick('ACTIVITY_LOG', 'cells'), []);
   assert.strictEqual(pick('NOTIFICATIONS', 'added').length + ' ' + pick('MAIL_LOG', 'added').length, '1 1');
-  assert.deepStrictEqual(pick('META', 'added').sort(), ['MIG_COMP_PENDING#1', 'MIG_LEGACY_PKG#1', 'MIG_NOTIFY_INFO#1', 'MIG_NO_RESEND#1', 'MIG_RESULT_72#1', 'MIG_TEXT_8.2.5#1', 'MIG_TUTOR_SAT15#1']);
+  assert.deepStrictEqual(pick('META', 'added').sort(), ['MIG_COMP_PENDING#1', 'MIG_LEGACY_PKG#1', 'MIG_NOTIFY_INFO#1', 'MIG_NO_RESEND#1', 'MIG_RESULT_72#1', 'MIG_SPEED_826#1', 'MIG_TEXT_8.2.5#1', 'MIG_TUTOR_SAT15#1']);
   const ch = Object.keys(Object.assign({}, props0, st.props)).filter(k => props0[k] !== st.props[k] && k !== 'SHEET_SNAP').sort();
-  assert.deepStrictEqual(ch.filter(k => !/^ID_FLOOR_/.test(k)), ['APP_VERSION_LAST', 'MIG_COMP_PENDING', 'MIG_LEGACY_PKG', 'MIG_NOTIFY_INFO', 'MIG_NO_RESEND', 'MIG_RESULT_72', 'MIG_TEXT_8.2.5', 'MIG_TUTOR_SAT15'], 'thuộc tính đổi: ' + ch.join(','));   // 8.2.2: ID_FLOOR_* = mốc mã đã cấp (E2)
+  assert.deepStrictEqual(ch.filter(k => !/^ID_FLOOR_/.test(k)), ['APP_VERSION_LAST', 'MIG_COMP_PENDING', 'MIG_LEGACY_PKG', 'MIG_NOTIFY_INFO', 'MIG_NO_RESEND', 'MIG_RESULT_72', 'MIG_SPEED_826', 'MIG_TEXT_8.2.5', 'MIG_TUTOR_SAT15'], 'thuộc tính đổi: ' + ch.join(','));   // 8.2.2: ID_FLOOR_* = mốc mã đã cấp (E2)
   assert.strictEqual(JSON.stringify(st.events), events0); assert.strictEqual(st.triggers.length, api.TRIGGER_COUNT_);
   assert.strictEqual(fxRows(after, 'PACKAGES').find(p => p.code === 'TRIAL').days, 14, 'số ngày TRIAL admin đã sửa được giữ');
   assert.ok(rec.result.lines.some(l => /TUTOR_DEADLINE_AT từ SAT 22 sang SAT 15/.test(l)) && rec.result.lines.some(l => l === 'Thêm gói PASS_10'));
@@ -7157,7 +7169,7 @@ t('I357', '8.1.12 F1: nâng từ 8.1.11 bằng menu 1: không đổi ô cũ nào
   const d = fxDiff(api, before, after), pick = (n, k) => (d[n] ? d[n][k] : []);
   assert.ok(d.AVATARS && d.AVATARS.newTab, 'AVATARS là tab mới');
   const notify8111 = NOTIFY_CELLS_820.concat('TUTOR_CANCELLED#1|level|WARNING|INFO');   // sự kiện có từ 8.1.11
-  const changed = { NOTIFY_RULES: notify8111, CONFIG: [EXPIRE_CELL_820], CONTENT: RELABEL_CELLS_820(api.DEFAULT_CONTENT_).concat(T4_STATS_CELLS(api.DEFAULT_CONTENT_), NO_SHEET_CELLS_820(api.DEFAULT_CONTENT_), T5_CELLS_820(api.DEFAULT_CONTENT_)) };
+  const changed = { NOTIFY_RULES: notify8111, CONFIG: [EXPIRE_CELL_820].concat(SPEED_CELLS_826).sort(), CONTENT: RELABEL_CELLS_820(api.DEFAULT_CONTENT_).concat(T4_STATS_CELLS(api.DEFAULT_CONTENT_), NO_SHEET_CELLS_820(api.DEFAULT_CONTENT_), T5_CELLS_820(api.DEFAULT_CONTENT_)) };
   // 8.2.2: ô tiếng Anh viết lại, tính độc lập từ dữ liệu trước menu 1
   // Ô tiếng Việt duy nhất đổi ở đợt này: nhãn sau kết quả đang có (8.2.2 E5, chọn lại đúng kết quả đang có là giữ nguyên).
   changed.CONTENT = notEn822(api, 'CONTENT', changed.CONTENT).concat(en822Expected(api, 'CONTENT', before), ['ad.ch_current#1|default_vi|đang chọn|giữ nguyên', 'ad.ch_current#1|vi|đang chọn|giữ nguyên']);
@@ -7176,19 +7188,19 @@ t('I357', '8.1.12 F1: nâng từ 8.1.11 bằng menu 1: không đổi ô cũ nào
   changed.PACKAGES = [PKG_EN_822];   // 8.2.2 (F5)
   Object.keys(d).filter(n => n !== 'META' && n !== 'AVATARS').forEach(n => assert.deepStrictEqual([(n === 'CONTENT' ? drop825(api, d[n].cells || []) : (d[n].cells || []).slice()).sort(), d[n].removed, d[n].newTab, d[n].newColFilled], [changed[n] || [], n === 'CONFIG' ? ['MAIL_FROM_ADDRESS#1', 'MAIL_DAILY_CAP#1'] : [], false, n === 'CONFIG' ? before.CONFIG.rows.filter(r => String(r[0]).trim() in api.DEFAULTS_).length : n === 'BOOKINGS' ? 2 * oldNotDone : n === 'USERS' ? 2 * namedUsers(before) : 0], n + ': chỉ đổi ô được phép (CONFIG: điền cột mới huong_dan)'));
   assert.deepStrictEqual(Object.keys(d).filter(n => n !== 'AVATARS' && d[n].headAdded.length).map(n => n + ':' + d[n].headAdded.join()).sort(), ['AVAILABILITY:id_backup', 'BOOKINGS:' + NEW_BOOKING_COLS_8112.concat(NEW_BOOKING_COLS_820, 'id_backup').join(), 'CONFIG:huong_dan', 'NOTIFICATIONS:id_backup', 'PAYMENTS:id_backup', 'REGISTRATIONS:id_backup,price_vnd', 'STUDENT_PACKAGES:low_notice_at,id_backup,comp_pending_days', 'USERS:' + NEW_USER_COLS_820.concat('id_backup', NEW_USER_COLS_824).join()]);   // 8.2.2: cột bản sao mã
-  assert.deepStrictEqual(pick('CONFIG', 'added').sort(), added8112(NEW_CONFIG_8112.concat(NEW_CONFIG_820, NEW_CONFIG_822)).sort());
-  assert.deepStrictEqual(pick('CONTENT', 'added').sort(), added8112(NEW_CONTENT_8112.concat(NEW_CONTENT_820, NEW_CONTENT_822, NEW_CONTENT_824, NEW_CONTENT_825)).sort());
+  assert.deepStrictEqual(pick('CONFIG', 'added').sort(), added8112(NEW_CONFIG_8112.concat(NEW_CONFIG_820, NEW_CONFIG_822, NEW_CONFIG_826)).sort());
+  assert.deepStrictEqual(pick('CONTENT', 'added').sort(), added8112(NEW_CONTENT_8112.concat(NEW_CONTENT_820, NEW_CONTENT_822, NEW_CONTENT_824, NEW_CONTENT_825, NEW_CONTENT_826)).sort());
   assert.deepStrictEqual(pick('EMAIL_TEMPLATES', 'added').sort(), added8112(NEW_TEMPLATES_8112).concat(added8112(NEW_TEMPLATES_820), added8112(NEW_TEMPLATES_822)).sort());
   assert.deepStrictEqual([pick('PACKAGES', 'added'), pick('PACKAGES', 'cells')], [[], [PKG_EN_822]]);
   ['PAYMENTS', 'REGISTRATIONS', 'AVAILABILITY'].forEach(n => assert.ok(!d[n] || (!d[n].cells.length && !d[n].added.length && !d[n].removed.length && !d[n].newColFilled && (d[n].headAdded.join() === (n === 'REGISTRATIONS' ? ['id_backup'].concat(NEW_REG_COLS_825).join() : 'id_backup') || n === 'PACKAGES' && !d[n].headAdded.length)), n));
-  assert.deepStrictEqual([pick('NOTIFY_RULES', 'added').sort(), pick('NOTIFY_RULES', 'cells').slice().sort()], [NEW_EVENTS_820.concat(NEW_EVENTS_825).map(k => k + '#1').concat(NEW_NOTIFY_822).sort(), notify8111], '8.2.0: chỉ thêm luật thông báo mới, hạ mức học viên vắng và hai loại huỷ');
+  assert.deepStrictEqual([pick('NOTIFY_RULES', 'added').sort(), pick('NOTIFY_RULES', 'cells').slice().sort()], [NEW_EVENTS_820.concat(NEW_EVENTS_825).map(k => k + '#1').concat(NEW_NOTIFY_822, NEW_NOTIFY_826).sort(), notify8111], '8.2.0: chỉ thêm luật thông báo mới, hạ mức học viên vắng và hai loại huỷ');
   assert.deepStrictEqual([d.USERS.added, pick('USERS', 'cells') || []], [[], []], 'USERS chỉ thêm cột');
   const sent = () => env.state.mails.filter(m => /^(Trưa|Tối) \d\d\/\d\d: /.test(m.subject));
   api.setSimNow_('2026-11-21 12:30'); api.hourlyJob(); api.dailyJob(); api.hourlyJob();
   assert.ok(sent().length <= 1, 'tối đa một email cho mốc trưa: ' + sent().length);
   assert.ok(sentBefore.length >= 1 && sent().every(m => sentBefore.every(id => m.htmlBody.indexOf(id + '<') === -1)), 'không gửi lại sự kiện đã gửi');
   const scopes = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'appsscript.json'), 'utf8')).oauthScopes;
-  assert.strictEqual(scopes.length, 8, 'bớt quyền kết nối ngoài so với 8.1.11 (còn 8 quyền): ' + scopes.join(' '));
+  assert.strictEqual(scopes.length, 9, 'đúng 9 quyền: 8 quyền từ 8.1.12 và gmail.readonly (8.2.6): ' + scopes.join(' '));
 });
 
 t('I493', '8.2.5: menu 1 nâng từ 8.1.11 đang đặt đường gửi cũ: đổi MAIL_TRANSPORT về GMAILAPP, bỏ đúng 2 dòng CONFIG, xoá khoá bí mật, không in giá trị khoá; ô CONFIG khác giữ nguyên; chạy lại im lặng', () => {
@@ -7202,7 +7214,7 @@ t('I493', '8.2.5: menu 1 nâng từ 8.1.11 đang đặt đường gửi cũ: đ�
   assert.ok(res.ok && before.filter(r => old.indexOf(r[0]) !== -1).length === 2);
   assert.ok(old.every(k => !after.some(r => r[0] === k)));
   const now = Object.fromEntries(after), kept = before.filter(r => old.indexOf(r[0]) === -1);
-  kept.forEach(([k, v]) => assert.strictEqual(now[k], k === 'MAIL_TRANSPORT' ? 'GMAILAPP' : k === 'RESULT_EXPIRE_AFTER_HOURS' && v === '48' ? '72' : v, k));
+  kept.forEach(([k, v]) => assert.strictEqual(now[k], k === 'MAIL_TRANSPORT' ? 'GMAILAPP' : k === 'RESULT_EXPIRE_AFTER_HOURS' && v === '48' ? '72' : SPEED_826[k] && SPEED_826[k][0] === v ? SPEED_826[k][1] : v, k));
   assert.deepStrictEqual(after.map(r => r[0]).filter(k => kept.some(r => r[0] === k)), kept.map(r => r[0]), 'thứ tự dòng giữ nguyên');
   assert.ok(!('RESEND_API_KEY' in env.state.props) && env.state.props.MIG_NO_RESEND === '1');
   const logs = () => { api.clearDbCache_(); return api.table_('ACTIVITY_LOG').all().filter(r => r.entity_id === 'MIG_NO_RESEND'); };
@@ -7233,7 +7245,7 @@ require('./digest')(t);    // 8.1.11: email tổng hợp trưa và tối
 require('./w1')(t);        // 8.1.12: giá gói, nhắc học viên, nhắc tutor
 require('./payroll')(t);   // 8.1.11: báo cáo lương theo buổi
 require('./admin')(t);     // 8.1.11: trang quản trị (Tổng quan, thao tác, thông báo, báo cáo)
-require('./u_core')(t); require('./u_mail')(t); require('./u_ops')(t); require('./u_fix')(t); require('./u_822')(t); require('./u_824')(t); require('./u_825')(t); require('./u_825b')(t);   // 8.2.0, 8.2.2, 8.2.5
+require('./u_core')(t); require('./u_mail')(t); require('./u_ops')(t); require('./u_fix')(t); require('./u_822')(t); require('./u_824')(t); require('./u_825')(t); require('./u_825b')(t); require('./u_826')(t);   // 8.2.0, 8.2.2, 8.2.5, 8.2.6
 module.exports = { results };
 if (require.main === module) {
   results.forEach(r => console.log((r.ok ? '  ĐẠT       ' : '  KHÔNG ĐẠT ') + r.id + '  ' + r.title + (r.ok ? '' : '\n              ' + r.err)));

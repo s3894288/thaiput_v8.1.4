@@ -231,6 +231,20 @@ function setupCore_(ss) {
     props_().setProperty('MIG_RESULT_72', '1');
   }
 
+  // 8.2.6 (BL160, BL161): ô còn đúng mặc định cũ thì sang mặc định mới. Đổi đúng 1 lần; giá trị admin tự đặt được giữ.
+  if (!props_().getProperty('MIG_SPEED_826')) {
+    [['SESSION_CACHE_SECONDS', '120'], ['SLOT_CACHE_SECONDS', '60']].forEach(function (x) {
+      var r = have[x[0]];
+      if (!r || String(r.value).trim() !== x[1]) return;
+      cfgT.update(r, { value: String(DEFAULTS_[x[0]]) });
+      var line = 'Đổi ' + x[0] + ' từ ' + x[1] + ' sang ' + DEFAULTS_[x[0]] + ' giây (trang mở nhanh hơn)';
+      lines.push(line);
+      upgradeAdd_('MIGRATION', 'MIG_SPEED_826', line, 'Changed ' + x[0] + ' from ' + x[1] + ' to ' + DEFAULTS_[x[0]] + ' seconds (faster pages)');
+    });
+    clearConfigCache_();
+    props_().setProperty('MIG_SPEED_826', '1');
+  }
+
   releasePersist_();
   // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, đợt 1 chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú); đợt 2 (lệnh anh Chris 26/12) mọi dòng huỷ còn mức cũ, giữ kênh và ghi chú.
   var infoStep = Number(props_().getProperty('MIG_NOTIFY_INFO')) || 0;
@@ -985,6 +999,11 @@ function testSystem(e) { requireOperator_(e);
   var glUrl = String(cfg_('GOOGLE_LOGIN_URL') || ''), glKey = !!props_().getProperty('GOOGLE_LOGIN_SECRET');
   if (!glUrl || !glKey) warn('Đăng nhập Google cho admin chưa cài xong (' + (!glUrl ? 'GOOGLE_LOGIN_URL trống' : '') + (!glUrl && !glKey ? ', ' : '') + (!glKey ? 'chưa tạo khoá bí mật: menu Đăng nhập Google' : '') + '). Admin đang đăng nhập bằng link email ' + linkMinutesFor_({ role: 'ADMIN' }) + ' phút');
   else ok('Đăng nhập Google cho admin đã cài' + (cfg_('ADMIN_LINK_LOGIN') ? ' (link email dự phòng đang bật: ADMIN_LINK_LOGIN)' : ''));
+  // 8.2.6 (BL51): chưa đọc được hộp thư thì chỉ nhắc, không coi là lỗi (email vẫn gửi bình thường).
+  if (cfg_('BOUNCE_CHECK')) {
+    try { mailBounceIds_(1); ok('Đọc được hộp thư để phát hiện thư bị trả về'); }
+    catch (be) { warn('Chưa kiểm được thư bị trả về (' + be.message + '). Bật dịch vụ Gmail trong appsscript.json và cấp lại quyền, hoặc đặt BOUNCE_CHECK = FALSE'); }
+  }
   // 5K (BL06): gói đang bán có giá 0 không chọn được trên web (chỉ nút Zalo). Không còn gói có giá thì không ai đăng ký được.
   try {
     var dfs = pkgDefs_(), sale = Object.keys(dfs).filter(function (k) { return dfs[k].active; });

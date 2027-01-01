@@ -89,7 +89,8 @@ var MIGRATION_STEPS_ = [
   { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
   { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
   { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor, buổi chờ tutor chọn kết quả thành thông báo mức Thông tin (bản 8.2.0, 8.2.1, 8.2.4)' },
-  { id: 'MIG_NO_RESEND', label: 'Dọn cấu hình gửi thư không còn dùng (bản 8.2.5)' }
+  { id: 'MIG_NO_RESEND', label: 'Dọn cấu hình gửi thư không còn dùng (bản 8.2.5)' },
+  { id: 'MIG_SPEED_826', label: 'Thời gian đệm phiên 900 giây, giờ trống 300 giây (bản 8.2.6)' }
 ];
 function migrationStatus_() {
   var props = props_();
@@ -275,7 +276,7 @@ function moveImport_(oldId, opts, actor) {
     report.push(res);
   });
   if (opts.dryRun) return { ok: true, dryRun: true, oldVersion: o.meta.APP_VERSION, prepared: !!o.meta.PREPARED_AT, tabs: report, missingPackages: missing };
-  clearDbCache_(); clearConfigCache_();
+  clearDbCache_(); clearConfigCache_(); clearContentCache_();
   var rerun = [];
   if (!more) {
     // Soát 5L L7: mốc việc theo tuần của hệ thống cũ.

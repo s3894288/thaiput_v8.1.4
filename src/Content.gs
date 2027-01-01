@@ -20,8 +20,9 @@
  * Email marketing (khuyến mãi, chăm sóc): tab riêng MARKETING_EMAILS (Marketing.gs), không thêm vào EMAIL_TEMPLATES.
  */
 
-var CONTENT_CACHE_KEY_ = 'content_map_v2';
-var CONTENT_CACHE_SECONDS_ = 300;
+var CONTENT_CACHE_KEY_ = 'content_map_v3';
+var CONTENT_STAMP_ = 'content_v';
+var CONTENT_CACHE_SECONDS_ = 1800;   // 8.2.6 (BL159): sửa tay CONTENT làm mới ngay (onEdit, onChange); code ghi CONTENT phải gọi clearContentCache_
 var TEMPLATE_CACHE_ = null;
 var LANGS_ = ['vi', 'en'];
 
@@ -854,6 +855,7 @@ var DEFAULT_CONTENT_ = {
   'ad.ev.USER_ACCOUNT': ['Tài khoản tutor, admin', 'Tutor or admin account updated', 'Dòng nhỏ dưới thông báo', 'Sự kiện USER_ACCOUNT'],
   'ad.ev.MAINTENANCE_CHANGED': ['Đổi chế độ bảo trì', 'Maintenance mode changed', 'Dòng nhỏ dưới thông báo', 'Sự kiện MAINTENANCE_CHANGED'],
   'ad.ev.MAIL_FAILED': ['Email gửi lỗi', 'Email not sent', 'Dòng nhỏ dưới thông báo', 'Sự kiện MAIL_FAILED'],
+  'ad.ev.MAIL_BOUNCED': ['Thư bị trả về', 'Email bounced', 'Dòng nhỏ dưới thông báo', 'Sự kiện MAIL_BOUNCED'],
   'ad.ev.COMP_EXTENDED': ['Cộng ngày bù', 'Extra days added', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_EXTENDED'],
   'ad.ev.COMP_ON_EXPIRED': ['Bù cho gói đã hết hạn', 'Extra days for an ended package', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_ON_EXPIRED'],
   'ad.ev.COMP_RETRACT_BLOCKED': ['Chưa rút được ngày bù', 'Extra days not taken back', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_RETRACT_BLOCKED'],
@@ -1156,21 +1158,25 @@ function contentMap_() {
   return CONTENT_MEMO_;
 }
 function contentMapLoad_() {
-  var cache = null;
-  // Hai khoá bộ đệm (một cho mỗi thứ tiếng): mỗi giá trị bộ đệm Google tối đa 100KB.
+  var cache = null, stamp = '', keyVi = '', keyEn = '';
+  // Hai khoá bộ đệm (một cho mỗi thứ tiếng): mỗi giá trị bộ đệm Google tối đa 100KB. Khoá mang dấu phiên bản đọc TRƯỚC khi mở tab.
   try {
     cache = CacheService.getScriptCache();
-    var hit = cache.getAll([CONTENT_CACHE_KEY_ + '_vi', CONTENT_CACHE_KEY_ + '_en']);
-    if (hit && hit[CONTENT_CACHE_KEY_ + '_vi'] && hit[CONTENT_CACHE_KEY_ + '_en']) {
-      var vi = JSON.parse(hit[CONTENT_CACHE_KEY_ + '_vi']), en = JSON.parse(hit[CONTENT_CACHE_KEY_ + '_en']), m = {};
+    stamp = cacheStamp_(CONTENT_STAMP_);
+    var base = CONTENT_CACHE_KEY_ + '_' + stamp;
+    keyVi = base + '_vi'; keyEn = base + '_en';
+    var hit = cache.getAll([keyVi, keyEn]);
+    if (hit && hit[keyVi] && hit[keyEn]) {
+      var vi = JSON.parse(hit[keyVi]), en = JSON.parse(hit[keyEn]), m = {};
       Object.keys(vi).forEach(function (k) { m[k] = [vi[k], en[k] !== undefined ? en[k] : vi[k]]; });
       return m;
     }
   } catch (e) { cache = null; }
   var out = {}, defs = contentDefaults_();
   Object.keys(defs).forEach(function (k) { out[k] = [defs[k].vi, defs[k].en || defs[k].vi]; });
-  var cell = function (v) { return v === undefined || v === null ? '' : String(v); };
+  var cell = function (v) { return v === undefined || v === null ? '' : String(v); }, read = false;
   try {
+    dropStaleTables_(['CONTENT'], stamp);   // tab đã đọc trước đó trong lượt mà admin vừa sửa: đọc lại (8.2.6)
     table_('CONTENT').all().forEach(function (r) {
       var k = String(r.key || '').trim(); if (!k) return;
       var cur = out[k] || ['', ''];
@@ -1180,12 +1186,13 @@ function contentMapLoad_() {
       else if (!out[k]) cur[1] = cur[0];   // key admin tự thêm, chỉ có tiếng Việt
       out[k] = cur;
     });
+    read = true;
   } catch (e) { }
   try {
-    if (cache) {
+    if (cache && read) {   // đọc tab lỗi thì không nhớ chữ gốc đè lên chữ admin
       var pv = {}, pe = {};
       Object.keys(out).forEach(function (k) { pv[k] = out[k][0]; pe[k] = out[k][1]; });
-      var put = {}; put[CONTENT_CACHE_KEY_ + '_vi'] = JSON.stringify(pv); put[CONTENT_CACHE_KEY_ + '_en'] = JSON.stringify(pe);
+      var put = {}; put[keyVi] = JSON.stringify(pv); put[keyEn] = JSON.stringify(pe);
       cache.putAll(put, CONTENT_CACHE_SECONDS_);
     }
   } catch (e) { }
@@ -1193,7 +1200,8 @@ function contentMapLoad_() {
 }
 function clearContentCache_() {
   TEMPLATE_CACHE_ = null; CONTENT_MEMO_ = null; USER_LANG_MEMO_ = null;
-  try { CacheService.getScriptCache().removeAll([CONTENT_CACHE_KEY_ + '_vi', CONTENT_CACHE_KEY_ + '_en']); } catch (e) { }
+  try { SpreadsheetApp.flush(); } catch (e) { }   // chữ vừa ghi tới Sheets rồi mới đổi dấu, lượt đọc sau không nhớ lại chữ cũ
+  bumpCacheStamp_(CONTENT_STAMP_);
 }
 /** Một chữ của web ở server (ví dụ câu trong email), có thay {bien}. lang mặc định tiếng Việt. */
 function contentText_(key, vars, lang) {

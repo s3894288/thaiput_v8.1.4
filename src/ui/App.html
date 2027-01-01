@@ -151,7 +151,7 @@
   //   Chờ tăng dần cộng ngẫu nhiên, để nhiều người cùng thử lại không dồn vào cùng một giây.
   var READ_APIS = { apiPublicInfo: 1, apiBankQr: 1, apiStudentHome: 1, apiStudentSlots: 1, apiTutorHome: 1, apiTutorAvailability: 1, apiTutorStats: 1, apiHistory: 1, apiMyNotices: 1, apiAvatars: 1,
     apiAdminHome: 1, apiAdminNotifications: 1, apiAdminPeople: 1, apiAdminPerson: 1, apiAdminBooking: 1, apiAdminSlots: 1, apiAdminLog: 1, apiAdminLessons: 1, apiAdminLogEntry: 1, apiAdminTutorSlots: 1,
-    apiAdminStats: 1, apiAdminActionInfo: 1, apiAdminReport: 1 };
+    apiAdminStats: 1, apiAdminActionInfo: 1, apiAdminReport: 1, apiAdminUi: 1 };
   var RID_APIS = { apiStudentBook: 1, apiStudentCancel: 1, apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1,
     apiAdminBook: 1, apiAdminCancel: 1, apiAdminSetTutorSlots: 1, apiAdminAct: 1, apiExchangeToken: 1, apiGoogleExchange: 1,
     apiStudentReport: 1, apiMyNoticesSeen: 1, apiSetAvatar: 1, apiAdminExportMonth: 1 };
@@ -848,6 +848,39 @@
   T.cleanUrl = function (role) {
     try { if (window.google && google.script && google.script.history) google.script.history.replace(null, { page: T.portalOf(role) }, ''); } catch (e) { }
   };
+
+  // BL164 (8.2.6): trang của học viên, tutor không mang mã trang quản trị. Admin đăng nhập từ trang khác thì nạp khối đó (apiAdminUi):
+  // CSS vào head, script chạy và thay T.views.admin bằng trang thật. Đang nạp: khung chờ; hỏng: câu báo và nút Thử lại.
+  T.views.admin = (function () {
+    var loading = false, error = null;
+    function draw(root) {
+      root.innerHTML = T.topbar() + (error ? '<main class="stack-lg"><div class="alert bad" role="alert">' + T.esc(T.m(error) || T.t('a.no_response')) + '</div>' +
+        '<button class="btn btn-primary" type="button" id="retry">' + T.esc(T.t('a.retry')) + '</button></main>' : T.skeleton(3));
+      var retry = T.$('#retry', root); if (retry) retry.onclick = function () { T.views.admin.render(root, T.state.opts); };
+    }
+    function install(html) {
+      var box = document.createElement('template'); box.innerHTML = html;
+      T.$$('style', box.content).forEach(function (s) { document.head.appendChild(s.cloneNode(true)); });
+      T.$$('script', box.content).forEach(function (s) { var x = document.createElement('script'); x.textContent = s.textContent; document.body.appendChild(x); });
+    }
+    function fail(r) { error = r; if (T.state.page === 'admin') draw(T.root()); }
+    function load() {
+      if (loading) return;
+      loading = true;
+      T.authed('apiAdminUi').then(function (r) {
+        loading = false;
+        if (!r.ok) return fail(r);
+        install(r.data.html);
+        if (T.views.admin.lazy) return fail({ message: T.t('a.no_response') });   // mã nạp về không chạy được
+        if (T.state.page === 'admin') T.go('admin', T.state.opts);
+      }).catch(function () { loading = false; });
+    }
+    return {
+      lazy: true,
+      render: function (root) { error = null; draw(root); load(); },
+      relabel: function (root) { draw(root); }
+    };
+  })();
 
   T.start = function () {
     var page = T.boot.page || 'home', s = T.session.get();

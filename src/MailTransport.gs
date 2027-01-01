@@ -123,3 +123,28 @@ function mailFallbackNotice_(to, err) {
     });
   } catch (x) { }
 }
+
+// ── Thư báo lỗi (8.2.6, BL51): chỉ đọc tiêu đề, cần dịch vụ nâng cao Gmail v1 và quyền gmail.readonly. Lỗi thì ném cho nơi gọi xử lý. ──
+var BOUNCE_QUERY_ = 'from:(mailer-daemon OR postmaster) newer_than:3d';
+function mailReader_() {
+  if (typeof Gmail === 'undefined') throw new Error('chưa bật dịch vụ Gmail trong appsscript.json');
+  return Gmail.Users.Messages;
+}
+/** Mã các thư báo lỗi mới nhất trong hộp thư (tối đa max, đọc từng trang). Trả { ids, older: còn thư cũ hơn chưa liệt kê }. */
+function mailBounceIds_(max) {
+  var ids = [], token = '';
+  do {
+    var opt = { q: BOUNCE_QUERY_, maxResults: Math.min(100, max - ids.length) };
+    if (token) opt.pageToken = token;
+    var out = mailReader_().list('me', opt);
+    ((out && out.messages) || []).forEach(function (m) { ids.push(m.id); });
+    token = (out && out.nextPageToken) || '';
+  } while (token && ids.length < max);
+  return { ids: ids, older: !!token };
+}
+/** { failed: tiêu đề X-Failed-Recipients, subject }. format metadata: Gmail không trả nội dung thư. */
+function mailBounceHeaders_(id) {
+  var m = mailReader_().get('me', id, { format: 'metadata', metadataHeaders: ['X-Failed-Recipients', 'Subject', 'Date'] }), h = {};
+  ((m.payload && m.payload.headers) || []).forEach(function (x) { h[String(x.name).toLowerCase()] = String(x.value); });
+  return { failed: h['x-failed-recipients'] || '', subject: h.subject || '' };
+}

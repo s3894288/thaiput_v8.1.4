@@ -14,8 +14,8 @@
  */
 
 var APP = {
-  VERSION: '8.2.5',
-  VERSION_DATE: '01/01/2027',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
+  VERSION: '8.2.6',
+  VERSION_DATE: '02/01/2027',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
 };
@@ -123,7 +123,7 @@ var DEFAULTS_ = {
   // Vai trò nhận email "Có đăng nhập mới", cách nhau dấu phẩy. 16/10: chỉ ADMIN (tutor bỏ phần thiết bị). Bật lại cho tutor: ADMIN,TUTOR.
   NEW_LOGIN_EMAIL_ROLES: 'ADMIN',
   // Bộ nhớ đệm phiên (giây): không đọc cả tab AUTH mỗi lần trang gọi máy chủ.
-  SESSION_CACHE_SECONDS: 120,
+  SESSION_CACHE_SECONDS: 900,
   // Dọn tab AUTH hằng ngày: xoá link và phiên đã hết hạn quá số ngày này.
   AUTH_PURGE_AFTER_DAYS: 7,
   // Đăng nhập bằng tài khoản Google (dự án phụ "thaiput Google login"). Trống = không hiện nút.
@@ -145,6 +145,7 @@ var DEFAULTS_ = {
   MAIL_FROM_NAME: 'thaiput',
   // Chunk 5Q: đường gửi email. GMAILAPP (mặc định, như MailFix cũ) hoặc MAILAPP (dự phòng, dễ bị trả về). Xem MailTransport.gs.
   MAIL_TRANSPORT: 'GMAILAPP',
+  BOUNCE_CHECK: true,   // 8.2.6 (BL51): dailyJob tìm thư bị trả về
   ADMIN_EMAIL: 'admin@thaiput.vn',
   // Workspace (mặc định từ 15/10): 1.500 người nhận mỗi ngày cho tài khoản chạy hệ thống. Khi hạn mức còn lại
   // nhỏ hơn hoặc bằng số này, email ưu tiên thấp (nhắc buổi, sắp hết hạn) bị tạm bỏ.
@@ -179,7 +180,7 @@ var DEFAULTS_ = {
   // Lỗi quá chừng này lần thì dừng thử lại và báo admin (mức Khẩn).
   CALENDAR_MAX_ATTEMPTS: 5,
   // Danh sách slot trống dùng chung cho mọi học viên trong chừng này giây (0 = tắt). Đặt lịch luôn kiểm lại trong khoá.
-  SLOT_CACHE_SECONDS: 60,
+  SLOT_CACHE_SECONDS: 300,
 
   // Phòng Meet: AUTO = mỗi buổi một link tự tạo (lịch của booking@ là chủ phòng);
   // TUTOR_ROOM = dùng phòng Meet cố định của từng tutor (cột meet_room trong USERS), tutor tự duyệt người vào.
@@ -380,6 +381,7 @@ function getDbId_() {
 // ── Tab CONFIG ──
 
 var CFG_CACHE_ = null;
+var CFG_STAMP_ = '';   // dấu slots_v đọc TRƯỚC khi nạp CFG_CACHE_ (8.2.6, xem slotGrid_)
 
 /** Đọc một khoá cấu hình. Ưu tiên tab CONFIG, sau đó DEFAULTS_. Ép kiểu theo kiểu của giá trị mặc định. */
 /**
@@ -401,7 +403,7 @@ function cfgRenamedValue_(key) {
   return v === r[1] ? undefined : v;
 }
 function cfg_(key) {
-  if (CFG_CACHE_ === null) CFG_CACHE_ = loadConfigTab_();
+  if (CFG_CACHE_ === null) { CFG_STAMP_ = slotsVersion_(); CFG_CACHE_ = loadConfigTab_(); }
   if (!Object.prototype.hasOwnProperty.call(CFG_CACHE_, key) && CFG_RENAMED_[key]) { var rv = cfgRenamedValue_(key); if (rv !== undefined) return rv; }
   var hasDefault = Object.prototype.hasOwnProperty.call(DEFAULTS_, key);
   if (!hasDefault && !Object.prototype.hasOwnProperty.call(CFG_CACHE_, key)) {
@@ -436,7 +438,7 @@ function cfgList_(key) {
  * phải mở tab CONFIG (một lần đọc Sheets ít hơn mỗi lượt). Admin sửa tab CONFIG: onEdit xoá đệm ngay; code ghi CONFIG
  * (Db.gs) cũng xoá đệm. Ô bị Sheets đổi thành giờ (Date) được giữ nguyên kiểu khi đi qua bộ đệm.
  */
-var CFG_CACHE_SECONDS_ = 60;
+var CFG_CACHE_SECONDS_ = 300;   // 8.2.6 (BL159): sửa tab CONFIG làm mới ngay (onEdit, onChange, Db.gs)
 function cfgCacheKey_() { return 'cfg_tab_v1'; }
 /*
  * Phiên bản CONFIG (soát R1 L6): mỗi lần CONFIG đổi (onEdit, code ghi CONFIG) tăng 'cfg_ver'. Bản đệm ghi kèm phiên bản đọc

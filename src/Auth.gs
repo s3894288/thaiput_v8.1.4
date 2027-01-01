@@ -204,6 +204,7 @@ function requireRole_(token, role) {
  */
 function sessionCacheKey_(h) { return 'sess_' + String(h).substring(0, 48); }
 function revokeCacheKey_(uid) { return 'rev_' + String(uid); }
+var REVOKE_ALL_KEY_ = 'rev_all';
 /** Thời gian đệm, tối đa 6 giờ (giới hạn của CacheService; giá trị lớn hơn bị Google từ chối). */
 function sessionCacheSeconds_() { return Math.max(1, Math.min(21600, Number(cfg_('SESSION_CACHE_SECONDS')) || 1)); }
 /**
@@ -217,7 +218,8 @@ function sessionLookup_(h) {
     cache = CacheService.getScriptCache();
     var hit = cache.get(sessionCacheKey_(h));
     if (hit) {
-      var o = JSON.parse(hit), rev = Number(cache.get(revokeCacheKey_(o.uid)) || 0);
+      var o = JSON.parse(hit), mine = revokeCacheKey_(o.uid), marks = cache.getAll([mine, REVOKE_ALL_KEY_]);
+      var rev = Math.max(Number(marks[mine] || 0), Number(marks[REVOKE_ALL_KEY_] || 0));
       if (!rev || o.ct > rev) return o;
     }
   } catch (e) { cache = null; }
@@ -227,6 +229,8 @@ function sessionLookup_(h) {
   try { if (cache && out.exp > getNow_().getTime()) cache.put(sessionCacheKey_(h), JSON.stringify(out), sessionCacheSeconds_()); } catch (e) { }
   return out;
 }
+/** Admin sửa tay tab AUTH (8.2.6, BL161): không biết phiên nào đổi, nên mọi bản đệm phiên đã có đều phải đọc lại AUTH. */
+function forgetAllSessions_() { try { CacheService.getScriptCache().put(REVOKE_ALL_KEY_, String(Date.now()), 21600); } catch (e) { } }
 /** Gọi SAU khi đã ghi xuống Sheets (ra khỏi withLock_), để lần đọc lại chắc chắn thấy dữ liệu mới. */
 function forgetSessions_(hashes, userIds) {
   try {

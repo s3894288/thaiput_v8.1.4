@@ -125,14 +125,26 @@ function adminActor_(e) {
   return email || 'ADMIN';
 }
 
+/**
+ * 8.2.6 (BL159, BL161): admin sửa tay hay đổi dòng các tab này thì bản đệm dài hạn bỏ ngay. names: tên tab vừa đụng.
+ * CONFIG đã bỏ đệm riêng ở onEditInstallable (kèm ảnh QR); ở đây lo CONFIG khi chèn, xoá dòng.
+ */
+function dropHandEditCaches_(names) {
+  var has = function (n) { return names.indexOf(n) !== -1; };
+  if (has('CONFIG')) dropConfigCache_();
+  if (has('CONTENT') || has('EMAIL_TEMPLATES')) clearContentCache_();
+  if (has('AUTH')) forgetAllSessions_();
+}
+
 /** Trigger onEdit cài đặt (installable). Chỉ xử lý 3 cột dropdown; mọi ô khác bỏ qua. */
 function onEditInstallable(e) { requireOperator_(e);
   if (!e || !e.range) return;
   // Chunk 5M: giờ admin sửa ô (trước khi chờ khoá). "Huỷ bởi admin" xét mốc 15:00 hôm trước theo giờ này.
   var editedAt = getNow_();
   var sh = e.range.getSheet(), name = sh.getName();
-  // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG 60 giây, danh sách slot 60 giây).
-  if (name === 'CONFIG') { dropConfigCache_(); bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); }
+  // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG, CONTENT, phiên, danh sách slot).
+  dropHandEditCaches_([name]);
+  if (name === 'CONFIG') { bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); }
     try { if (configKeysEdited_(sh, e.range, ['EXPIRY_NOTICE_DAYS'])) { clearConfigMemory_(); refreshExpiryHighlight_(dbSpreadsheet_()); } } catch (hx) { Logger.log('Tô lại màu sắp hết hạn lỗi: ' + hx.message); } }
   if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') bumpSlotsVersion_();
   if (/^REPORT_/.test(name)) return;   // tab do script ghi: không nhật ký, không tự ghi lại (8.2.0, D10)
@@ -372,7 +384,8 @@ function onChangeInstallable(e) {
       message: 'Tab ' + sys.join(', ') + ' vừa bị xoá hoặc đổi tên trong Sheets. Hệ thống cần đúng tên tab này: khôi phục ngay (Tệp → Nhật ký phiên bản, hoặc đổi lại tên).',
       message_en: 'Tab ' + sys.join(', ') + ' was just deleted or renamed in Sheets. thaiput needs this exact tab name, so please restore it now (File → Version history) or rename it back.' }); } catch (x) { }
   }
-  if (/BOOKINGS|AVAILABILITY|USERS/.test(name + ',' + touched.join(','))) bumpSlotsVersion_();
+  dropHandEditCaches_(name.split(',').concat(touched));   // bỏ đệm CONFIG TRƯỚC khi đổi dấu giờ trống
+  if (/BOOKINGS|AVAILABILITY|USERS|CONFIG/.test(name + ',' + touched.join(','))) bumpSlotsVersion_();
   return true;
 }
 

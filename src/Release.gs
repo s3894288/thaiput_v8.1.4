@@ -618,10 +618,33 @@ var RELEASE_NOTES_ = [
       { vi: 'Dán code và appsscript.json, chạy menu 1, rồi triển khai phiên bản web mới. Menu 1 thay chữ chuyển khoản và mã đăng ký kể cả ô bạn đã sửa; đọc dòng báo để xem ô nào.', en: 'Paste the code and appsscript.json, run menu 1, then deploy a new web version. Menu 1 replaces the transfer and registration code texts even in cells you edited; check its report to see which.' },
       { vi: 'Xem ô đỏ ở STUDENT_PACKAGES: cộng ở comp_days_admin, hoặc xoá ô comp_pending_days nếu không bù.', en: 'Check the red rows in STUDENT_PACKAGES: add days in comp_days_admin, or clear comp_pending_days to give none.' }
     ]
+  },
+  { version: '8.2.6', date: '02/01/2027',
+    users: [
+      { vi: 'Trang chủ hiện gói và giá ngay khi mở, chỉ khung chuyển khoản tải thêm một chút.', en: 'The home page shows packages and prices as soon as it opens; only the bank transfer box loads a moment later.' },
+      { vi: 'Trang học viên và tutor nhẹ hơn vì không còn tải mã trang quản trị. Admin đăng nhập từ trang khác thì trang quản trị tải thêm một lần.', en: 'Student and tutor pages are lighter because they no longer load the admin page code. An admin signing in from another page loads it once.' },
+      { vi: 'Lịch giờ trống và phiên đăng nhập được nhớ lâu hơn nên trang mở nhanh hơn. Đặt, huỷ, mở giờ, khoá tài khoản, thoát và sửa tay vẫn có hiệu lực ngay.', en: 'Open times and sign-in sessions are remembered longer, so pages open faster. Bookings, cancellations, new availability, locked accounts, sign-outs and hand edits still apply at once.' },
+      { vi: 'Hệ thống tự tìm thư bị trả về mỗi ngày và báo admin địa chỉ hỏng. Chỉ đọc tiêu đề của thư báo lỗi.', en: 'Every day the system looks for bounced emails and tells the admin which address failed. It only reads the headers of the bounce messages.' }
+    ],
+    config: [
+      { key: 'BOUNCE_CHECK', kind: 'ADDED', value: 'true', vi: 'TRUE = mỗi ngày tìm thư bị trả về và báo admin. FALSE = tắt.', en: 'TRUE = look for bounced emails every day and tell the admin. FALSE = off.' },
+      { key: 'SESSION_CACHE_SECONDS', kind: 'CHANGED', value: '900', vi: 'Mặc định từ 120 lên 900 giây. Menu 1 đổi một lần nếu ô còn 120.', en: 'Default raised from 120 to 900 seconds. Setup changes it once if the cell still says 120.' },
+      { key: 'SLOT_CACHE_SECONDS', kind: 'CHANGED', value: '300', vi: 'Mặc định từ 60 lên 300 giây. Menu 1 đổi một lần nếu ô còn 60.', en: 'Default raised from 60 to 300 seconds. Setup changes it once if the cell still says 60.' }
+    ],
+    content: [
+      { key: 'ad.ev.MAIL_BOUNCED', kind: 'ADDED', vi: 'Tên thông báo thư bị trả về.', en: 'Name of the bounced email notification.' }
+    ],
+    notify: [
+      { key: 'MAIL_BOUNCED', kind: 'ADDED', vi: 'Cần xử lý, vào email tổng hợp: có địa chỉ người nhận bị trả thư.', en: 'Needs action, in the summary email: an email to a recipient bounced.' }
+    ],
+    admin: [
+      { vi: 'Dán code và appsscript.json, rồi cấp lại quyền NGAY trong trình soạn (chạy menu 1, đồng ý quyền đọc thư Gmail) TRƯỚC khi rời máy: chưa cấp quyền thì job tự động ngừng chạy. Sau đó triển khai phiên bản web mới.', en: 'Paste the code and appsscript.json, then authorize AT ONCE (run menu 1 and accept the Gmail read permission) BEFORE you leave the computer: until you do, the automatic jobs stop running. Then deploy a new web version.' },
+      { vi: 'Chạy menu Đo tốc độ trước khi dán và sau khi dán để so sánh.', en: 'Run the speed test menu before and after pasting to compare.' }
+    ]
   }
 ];
 
-var RELEASE_LOG_MAX_ROWS_ = 560;   // 8.2.2: nâng từ 500 (phần ghép chữ tiếng Anh và mã dòng: ca đo của I171 vượt 500). 8.2.0 (D16): nâng từ 420. Đo thật: nâng từ 8.1.4 ghi 356 dòng, thêm 120 ô chữ phải thêm lại (I187) gần 480; chừa ít chỗ cho giao diện
+var RELEASE_LOG_MAX_ROWS_ = 600;   // 8.2.6: nâng từ 560 (ghi chú và việc đo của 8.2.6 làm ca đo I171 vượt). 8.2.2: nâng từ 500 (phần ghép chữ tiếng Anh và mã dòng: ca đo của I171 vượt 500). 8.2.0 (D16): nâng từ 420. Đo thật: nâng từ 8.1.4 ghi 356 dòng, thêm 120 ô chữ phải thêm lại (I187) gần 480; chừa ít chỗ cho giao diện
 /** Khoá chữ được ghi chú theo nhóm (mục có keys): số đo của menu 1 gộp thành một dòng. */
 function releaseGroupedKeys_(refreshed, group) {
   var out = {};   // refreshed = true: nhóm chữ đổi hàng loạt (mục có refresh), dùng gộp số đo "ô chữ đã nâng"; không ảnh hưởng nhóm của dòng thêm mới

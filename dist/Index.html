@@ -1,4 +1,4 @@
-<!-- THAIPUT v8.2.5 (01/01/2027) · Index.html -->
+<!-- THAIPUT v8.2.6 (02/01/2027) · Index.html -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -690,7 +690,7 @@ T.setLang(T.lang === 'vi' ? 'en' : 'vi', { save: true, rerender: true });
 T.m = function (x) { return x && x.msg && typeof x.msg === 'object' ? (x.msg[T.lang] || x.message || '') : (x && x.message) || ''; };
 var READ_APIS = { apiPublicInfo: 1, apiBankQr: 1, apiStudentHome: 1, apiStudentSlots: 1, apiTutorHome: 1, apiTutorAvailability: 1, apiTutorStats: 1, apiHistory: 1, apiMyNotices: 1, apiAvatars: 1,
 apiAdminHome: 1, apiAdminNotifications: 1, apiAdminPeople: 1, apiAdminPerson: 1, apiAdminBooking: 1, apiAdminSlots: 1, apiAdminLog: 1, apiAdminLessons: 1, apiAdminLogEntry: 1, apiAdminTutorSlots: 1,
-apiAdminStats: 1, apiAdminActionInfo: 1, apiAdminReport: 1 };
+apiAdminStats: 1, apiAdminActionInfo: 1, apiAdminReport: 1, apiAdminUi: 1 };
 var RID_APIS = { apiStudentBook: 1, apiStudentCancel: 1, apiTutorSetAvailability: 1, apiTutorSubmitResult: 1, apiTutorSubmitResults: 1,
 apiAdminBook: 1, apiAdminCancel: 1, apiAdminSetTutorSlots: 1, apiAdminAct: 1, apiExchangeToken: 1, apiGoogleExchange: 1,
 apiStudentReport: 1, apiMyNoticesSeen: 1, apiSetAvatar: 1, apiAdminExportMonth: 1 };
@@ -1274,6 +1274,36 @@ T.device = function () { try { return String(navigator.userAgent || '').substrin
 T.cleanUrl = function (role) {
 try { if (window.google && google.script && google.script.history) google.script.history.replace(null, { page: T.portalOf(role) }, ''); } catch (e) { }
 };
+T.views.admin = (function () {
+var loading = false, error = null;
+function draw(root) {
+root.innerHTML = T.topbar() + (error ? '<main class="stack-lg"><div class="alert bad" role="alert">' + T.esc(T.m(error) || T.t('a.no_response')) + '</div>' +
+'<button class="btn btn-primary" type="button" id="retry">' + T.esc(T.t('a.retry')) + '</button></main>' : T.skeleton(3));
+var retry = T.$('#retry', root); if (retry) retry.onclick = function () { T.views.admin.render(root, T.state.opts); };
+}
+function install(html) {
+var box = document.createElement('template'); box.innerHTML = html;
+T.$$('style', box.content).forEach(function (s) { document.head.appendChild(s.cloneNode(true)); });
+T.$$('script', box.content).forEach(function (s) { var x = document.createElement('script'); x.textContent = s.textContent; document.body.appendChild(x); });
+}
+function fail(r) { error = r; if (T.state.page === 'admin') draw(T.root()); }
+function load() {
+if (loading) return;
+loading = true;
+T.authed('apiAdminUi').then(function (r) {
+loading = false;
+if (!r.ok) return fail(r);
+install(r.data.html);
+if (T.views.admin.lazy) return fail({ message: T.t('a.no_response') });   // mã nạp về không chạy được
+if (T.state.page === 'admin') T.go('admin', T.state.opts);
+}).catch(function () { loading = false; });
+}
+return {
+lazy: true,
+render: function (root) { error = null; draw(root); load(); },
+relabel: function (root) { draw(root); }
+};
+})();
 T.start = function () {
 var page = T.boot.page || 'home', s = T.session.get();
 T.setLang(T.storedLang() || (s && s.lang) || T.defaultLang(s && s.role), { local: true });
@@ -1497,10 +1527,38 @@ var vi = T.t('h.levels', null, 'vi').split('|');
 return T.t('h.levels').split('|').map(function (v, i) { v = v.trim(); var val = (vi[i] || v).trim(); return v ? '<option value="' + T.esc(val) + '">' + T.esc(v) + '</option>' : ''; }).join('');
 }
 var chosenFile = null;   // ảnh chuyển khoản đã chọn; giữ lại khi đổi ngôn ngữ (ô chọn file không đặt lại được bằng code)
+var early = null, bankError = null;
+function bankHtml(info) {
+if (info.bank) return T.bankPanel(info, true);
+return bankError ? '<div class="alert bad" role="alert">' + T.esc(T.m(bankError) || T.t('a.network_error')) + '</div><button class="btn btn-line btn-sm" type="button" id="bank-retry">' + T.esc(T.t('a.retry')) + '</button>'
+: T.skeleton(1);
+}
+function fillBank(root, info) {
+var box = T.$('#home-bank', root);
+if (!box) return;
+box.innerHTML = bankHtml(info);
+var retry = T.$('#bank-retry', box); if (retry) retry.onclick = function () { bankError = null; fillBank(root, early); loadBank(root); };
+T.bankQrFill(box);
+}
+function loadBank(root) {
+T.api('apiPublicInfo', 'bank').then(function (r) {
+if (r.ok) {
+var full = {}; Object.keys(early).forEach(function (k) { full[k] = early[k]; }); full.bank = r.data.bank;
+if (!T.state.info) T.state.info = full;   // trang khác (gia hạn) đã lấy bản mới hơn thì giữ bản đó
+} else bankError = r;
+if (T.state.page === 'home') fillBank(root, T.state.info || early);
+});
+}
 T.views.home = {
 render: function (root) {
 var s = T.session.get();
 chosenFile = null;
+var embedded = T.boot.info; T.boot.info = null;
+if (embedded) {
+early = embedded; bankError = null; T.state.info = null;
+draw(root, early, s);
+return loadBank(root);
+}
 root.innerHTML = T.topbar(topBtn(s)) + T.skeleton(4);
 var gl0 = T.$('#go-login', root); if (gl0) gl0.onclick = function () { T.go('login'); };
 var gp0 = T.$('#go-portal', root); if (gp0) gp0.onclick = function () { var s2 = T.session.get(); T.go(s2 && s2.role === 'TUTOR' ? 'tutor' : 'student'); };
@@ -1512,12 +1570,13 @@ draw(root, r.data, s);
 });
 },
 relabel: function (root) {
-if (!T.state.info || !T.$('#reg', root)) return T.views.home.render(root);
+var info = T.state.info || early;
+if (!info || !T.$('#reg', root)) return T.views.home.render(root);
 var keep = {}, ids = ['f-name', 'f-email', 'f-phone', 'f-phone-cc'];
 ids.forEach(function (id) { var el = T.$('#' + id, root); if (el) keep[id] = el.value; });
 var lv = T.$('#f-level', root), pk = T.$('input[name=pkg]:checked', root), cs = T.$('#f-consent', root);
 var lvIdx = lv ? lv.selectedIndex : 0, pkVal = pk ? pk.value : '', csOn = cs ? cs.checked : false;
-draw(root, T.state.info, T.session.get());
+draw(root, info, T.session.get());
 ids.forEach(function (id) { var el = T.$('#' + id, root); if (el && keep[id] !== undefined) el.value = keep[id]; });
 if (T.$('#f-level', root)) T.$('#f-level', root).selectedIndex = Math.max(0, lvIdx);
 var p2 = pkVal && T.$('#pkg-' + pkVal, root); if (p2) { p2.checked = true; T.$$('.pkg', root).forEach(function (l) { l.classList.toggle('on', l.contains(p2)); }); }
@@ -1534,7 +1593,6 @@ return '<label class="pkg' + (i === 0 ? ' on' : '') + '" for="pkg-' + p.code + '
 '<span><b>' + T.esc(T.pkgName(p)) + '</b><br><span class="meta">' + T.esc(pkgMeta(p)) + '</span></span></span>' +
 '<span class="price">' + T.money(p.price) + '</span></label>';
 }).join('') + contact.map(T.pkgContact).join('') + (paid.length ? '' : '<div class="alert warn">' + T.t('a.pkg_none') + '</div>');
-var bank = T.bankPanel(info, true);
 root.innerHTML = T.topbar(topBtn(s)) +
 '<main class="landing">' +
 '<div class="intro stack-lg"><section class="hero"><img class="hero-img" alt="" width="420" height="313" decoding="async" src="' + T.img.hoc + '"><span class="th-word" lang="th">' + T.t('h.hero_th') + '</span><h1>' + T.t('h.hero_title') + '</h1>' +
@@ -1547,7 +1605,7 @@ root.innerHTML = T.topbar(topBtn(s)) +
 '<label class="field" for="f-email">' + T.t('h.f_email') + '<input type="email" id="f-email" autocomplete="email" inputmode="email" required><span class="hint">' + T.t('h.f_email_hint') + '</span></label>' +
 T.phoneField({ id: 'f-phone', hint: true }) +
 '<label class="field" for="f-level">' + T.t('h.f_level') + '<select id="f-level">' + levelOptions() + '</select></label></div>' +
-'<div class="stack">' + step(3, 'h.step_pay') + bank +
+'<div class="stack">' + step(3, 'h.step_pay') + '<div id="home-bank"></div>' +
 '<label class="file" id="f-file-box" for="f-file">' + T.icon('camera') + '<input type="file" id="f-file" accept="image/*,application/pdf"><span id="f-file-label">' + T.t('a.file_label') + '</span></label>' +
 '<label class="check" id="f-consent-box" for="f-consent"><input type="checkbox" id="f-consent"><span>' + T.t('h.f_consent') + '' +
 (T.safeUrl(info.policyUrl) ? ' (<a href="' + T.esc(T.safeUrl(info.policyUrl)) + '" target="_blank" rel="noopener">' + T.t('h.f_policy') + '</a>)' : '') + '.</span></label>' +
@@ -1558,7 +1616,7 @@ T.phoneField({ id: 'f-phone', hint: true }) +
 '<section class="stack help-home"><h3>' + T.t('h.help') + '</h3>' + T.contact(info.contact) + '</section>' +
 '</main>';
 bind(root);
-T.bankQrFill(root);
+fillBank(root, info);
 var mm = T.boot.maint || {};
 if (mm.mode && mm.mode !== 'OFF') {
 showMsg(root, 'warn', T.esc(T.t(mm.mode === 'CLOSED' ? 'a.maint_closed' : 'a.maint_readonly', { until: mm.until ? ' (' + mm.until + ')' : '' })));
@@ -2522,6 +2580,7 @@ T.sheet('<h2>' + T.t('t.saved') + '</h2><ul class="review">' +
 }
 })();
 </script>
+<script type="text/tp-admin-begin"></script>
 <style>
 .admin small { display: block; font-size: 12.5px; }
 .admin .ptile small { display: flex; font-size: 11.5px; }
@@ -3953,6 +4012,7 @@ else if (v && v.indexOf('p:') === 0) openPerson(root, v.substring(2));
 }
 })();
 </script>
+<script type="text/tp-admin-end"></script>
 <script>T.start();</script>
 </body>
 </html>

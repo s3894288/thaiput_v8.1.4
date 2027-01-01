@@ -6,6 +6,7 @@
  * cho trang của học viên, tutor. Máy chủ gửi mã (trạng thái buổi, mã sự kiện, mã hành động) và cặp câu { vi, en }; trình duyệt
  * dựng nhãn theo ngôn ngữ admin chọn bằng nút VI | EN.
  *
+ *   apiAdminUi             mã trang quản trị, nạp khi admin đăng nhập từ trang khác (8.2.6)
  *   apiAdminHome           việc cần xử lý, buổi hôm nay, trang thông báo đầu, chữ của trang admin (thao tác, biểu đồ, báo cáo: AdminWeb.gs)
  *   apiAdminNotifications  lọc, tìm, chia trang thông báo (đã đọc và chưa đọc)
  *   apiAdminMarkRead       đánh dấu đã đọc: từng dòng, cả ngày, tất cả (tick cột read)
@@ -144,6 +145,14 @@ function adminLessonsWaiting_(bks, now) {
 
 /** Bộ lọc thông báo ban đầu (8.1.11: Tất cả, kể cả đã đọc); apiAdminHome gửi sẵn để trang không phải gọi lần hai. */
 var ADMIN_FEED_FIRST_ = { unread: false, level: '', limit: 50, meta: true };
+
+/** 8.2.6 (BL164): CSS và JS của trang quản trị, cho trang đang mở ở vai khác (admin vừa đăng nhập từ trang chủ, trang đăng nhập). */
+function apiAdminUi(token) {
+  return apiWrap_('apiAdminUi', function () {
+    requireRole_(token, 'ADMIN');
+    return { ok: true, data: { html: adminUiHtml_() } };
+  });
+}
 
 function apiAdminHome(token) {
   return apiWrap_('apiAdminHome', function () {

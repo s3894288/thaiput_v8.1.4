@@ -9,8 +9,8 @@
  *              Dùng khi phải sửa dữ liệu lớn (chuyển dữ liệu, sửa tay nhiều dòng BOOKINGS).
  * Admin (apiAdmin*, menu Sheets, trigger) không bao giờ bị chặn: admin luôn vào được để sửa.
  * Đăng nhập (xin link, bấm link) vẫn chạy ở mọi chế độ để admin vào được; học viên vào thì thấy trang bảo trì.
- * MAINTENANCE_UNTIL: chữ tự do, ví dụ "21:00 hôm nay", hiện trong câu báo. Đọc qua cfg_ (bộ đệm 60 giây): bật, tắt có
- * hiệu lực trong tối đa 1 phút (menu bật tắt xoá bộ đệm nên có hiệu lực ngay).
+ * MAINTENANCE_UNTIL: chữ tự do, ví dụ "21:00 hôm nay", hiện trong câu báo. Đọc qua cfg_ (bộ đệm 300 giây): menu bật tắt
+ * và sửa tay CONFIG bỏ bộ đệm nên có hiệu lực ngay; đổi bằng công thức hay công cụ ngoài thì trễ tối đa 5 phút.
  * Job (Calendar, email nhắc, sao lưu) vẫn chạy trong lúc bảo trì.
  */
 
