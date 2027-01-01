@@ -22,6 +22,7 @@
 * **Mục 3B mới:** nâng 8.1.9 lên 8.1.10 (gói 10, 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ).
 * **Mục 3C mới:** nâng thẳng 8.1.4 lên 8.1.10, gồm cách quay lại.
 * Từ 8.2.5 hệ thống không còn xin quyền kết nối dịch vụ bên ngoài; dán cả `appsscript.json` để bỏ quyền đó.
+* **8.2.6 thêm quyền đọc thư Gmail và dịch vụ Gmail** (đã khai trong `appsscript.json`). Dán cả `Code.gs`, `Index.html`, `appsscript.json`, rồi cấp lại quyền NGAY bằng menu 1 TRƯỚC khi rời máy: chưa cấp quyền thì job tự động (nhắc buổi, Calendar, sao lưu) ngừng chạy. Chạy menu **Đo tốc độ** trước khi dán và sau khi triển khai để so sánh.
 * Mục 3.4 mục 2: ô `TUTOR_DEADLINE_AT` từ 8.1.10 mặc định `SAT 15`.
 
 Thay đổi của bản 8.1.9 so với 8.1.4 (vẫn đúng cho mục 3A):

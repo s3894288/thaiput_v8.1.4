@@ -2,7 +2,7 @@
 
 Chờ anh duyệt. `CLAUDE.md` chưa được sửa theo các mục dưới đây. Phần bỏ đường gửi thư cũ (luật 19 và 61) đã làm theo lệnh của anh nên không nằm ở đây.
 
-Trả lời "duyệt" (cả file) hoặc ghi số mục không duyệt. 14 mục.
+Trả lời "duyệt" (cả file) hoặc ghi số mục không duyệt. 19 mục.
 
 ## 1. Dòng giới thiệu đầu file
 
@@ -28,7 +28,7 @@ Chữ cũ:
 
 Chữ mới:
 
-> 16. Số điện thoại không bắt buộc, không cần định dạng, không bao giờ từ chối: luôn đi qua `normalizePhone_()` ở server. Trình duyệt gửi MỘT chuỗi ("+<mã> <số>", hoặc chữ tự do khi chọn mục "Line, Zalo ID"). Danh sách mã nước ở `PHONE_CC_` (Phone.gs, gửi xuống trang trong BOOT; tên nước theo `Intl.DisplayNames`), Việt Nam, Thái Lan đứng đầu. Chỉ bỏ số 0 đầu khi CHẮC là số 0 gọi trong nước: dạng "+<mã> (0)..." (trừ +39), hoặc nhóm số ngay sau dấu + đúng là một mã trong `PHONE_TRUNK0_` rồi tới 0; mọi trường hợp khác giữ đủ chữ số. Gõ "00..." hay gõ lại mã nước thì không nhân đôi (`T.phoneValue` và `phoneJoin_` cùng luật; chỉ đoán khi số dài quá số trong nước tối đa của nước đó, không biết độ dài thì không đoán). Số di động Việt Nam lưu `+84xxxxxxxxx` (link Zalo), số có mã nước khác lưu `+<chữ số>` (link `https://wa.me/`), còn lại lưu nguyên văn (tối đa 40 ký tự), không link; trống lưu trống. Link dựng qua `contactFormula_`. Menu Thêm tutor hỏi mã nước, để trống là 66. Số đã lưu từ trước không đoán lại mã nước. Cột phone nằm trong `text` của SCHEMA. Hiển thị qua `phoneDisplay_`. [đổi 5K, 8.2.5]
+> 16. Số điện thoại không bắt buộc, không cần định dạng, không bao giờ từ chối: luôn đi qua `normalizePhone_()` ở server. Trình duyệt gửi MỘT chuỗi ("+<mã> <số>", hoặc chữ tự do khi chọn mục "Line, Zalo ID"). Danh sách mã nước ở `PHONE_CC_` (Phone.gs, gửi xuống trang trong BOOT; tên nước theo `Intl.DisplayNames`), Việt Nam, Thái Lan đứng đầu. Chỉ bỏ số 0 đầu khi CHẮC là số 0 gọi trong nước: dạng "+<mã> (0)..." (trừ các nước ở `PHONE_KEEP0_`, số 0 là một phần của số, ví dụ Ý), hoặc nhóm số ngay sau dấu + đúng là một mã trong `PHONE_TRUNK0_` rồi tới 0; mọi trường hợp khác giữ đủ chữ số. Gõ "00..." hay gõ lại mã nước thì không nhân đôi (`T.phoneValue` và `phoneJoin_` cùng luật; chỉ đoán khi số dài quá số trong nước tối đa của nước đó, không biết độ dài thì không đoán). Số di động Việt Nam lưu `+84xxxxxxxxx` (link Zalo), số có mã nước khác lưu `+<chữ số>` (link `https://wa.me/`), còn lại lưu nguyên văn (tối đa 40 ký tự), không link; trống lưu trống. Link dựng qua `contactFormula_`. Menu Thêm tutor hỏi mã nước, để trống là 66. Số đã lưu từ trước không đoán lại mã nước. Cột phone nằm trong `text` của SCHEMA. Hiển thị qua `phoneDisplay_`. [đổi 5K, 8.2.5]
 
 ## 4. Luật 36 · link đăng nhập
 
@@ -141,3 +141,51 @@ Chữ cũ:
 Chữ mới:
 
 > câu chưa duyệt vào `BACKLOG_STAGING.md`.
+
+---
+
+# Phần thêm cho bản 8.2.6
+
+Chờ anh duyệt. Năm mục (15 đến 19), đánh số tiếp.
+
+## 15. Luật 35 · phiên đăng nhập
+
+Thêm vào cuối luật:
+
+> Bản đệm phiên sống `SESSION_CACHE_SECONDS` (900). Admin sửa tay hay xoá dòng tab AUTH thì onEdit, onChange gọi `forgetAllSessions_` (mốc chung `rev_all`), mọi phiên đã đệm đọc lại AUTH (8.2.6).
+
+## 16. Luật 41 · bộ đệm dùng chung
+
+Chữ cũ:
+
+> 41. Bộ đệm dùng chung: CONFIG 60 giây (`loadConfigTab_`, kèm phiên bản `cfg_ver`), danh sách slot `SLOT_CACHE_SECONDS` theo phiên bản `slots_v` (tăng sau `SpreadsheetApp.flush`).
+
+Chữ mới:
+
+> 41. Bộ đệm dùng chung: CONFIG 300 giây (`loadConfigTab_`, kèm `cfg_ver`), CONTENT 1800 giây (kèm dấu `content_v`), danh sách slot `SLOT_CACHE_SECONDS` (300) theo `slots_v`, KHÔNG theo phút: hạn đặt lọc lúc đọc (`slotsStillOpen_`). Ghi BOOKINGS, AVAILABILITY, cột vai hay trạng thái của USERS và CONFIG đổi `slots_v` sau `flush`; ghi CONFIG bỏ đệm thêm một lần sau khi ra khỏi khoá. Trước khi dựng bản đệm giờ trống hay chữ web, tab và CONFIG đã đọc trong lượt dưới dấu cũ được đọc lại (`dropStaleTables_`, `CFG_STAMP_`), nên bản đệm không mang dấu mới hơn dữ liệu. Sửa tay hay đổi dòng CONFIG, CONTENT, EMAIL_TEMPLATES, AUTH qua `dropHandEditCaches_`; code ghi CONTENT phải gọi `clearContentCache_`.
+
+## 17. Luật 59 · thông tin ngân hàng
+
+Chữ cũ:
+
+> JSON khởi động không mang gì về ngân hàng
+
+Chữ mới:
+
+> JSON khởi động không mang gì về ngân hàng (trang chủ mang gói và liên hệ qua `publicInfo_`, BL158; ngân hàng lấy bằng `apiPublicInfo('bank')`)
+
+## 18. Luật 73 · lớp giao diện chung
+
+Thêm vào cuối luật:
+
+> Khối `ui/Admin` nằm giữa hai thẻ `tp-admin-begin`, `tp-admin-end` trong Index; `doGet` bỏ khối đó trừ khi `page=admin`, trang khác nạp bằng `apiAdminUi` (chỉ ADMIN). Mã dùng chung với trang học viên, tutor không được nằm trong Admin.html (8.2.6, BL164).
+
+## 19. Luật 63 · trần dòng RELEASE_LOG
+
+Chữ cũ:
+
+> RELEASE_LOG không vượt `RELEASE_LOG_MAX_ROWS_` (560 từ 8.2.2) dòng
+
+Chữ mới:
+
+> RELEASE_LOG không vượt `RELEASE_LOG_MAX_ROWS_` (600 từ 8.2.6, trước đó 560) dòng

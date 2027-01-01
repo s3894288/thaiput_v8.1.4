@@ -47,8 +47,9 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 3. Trạng thái tại 01/01/2027
 
-* **Đang làm: 8.2.5** (số điện thoại có mã nước, chữ chuyển khoản và mã đăng ký, hộp huỷ buổi, trang Báo cáo, dọn đường gửi thư không dùng). Test: hàm thuần 43/43, kịch bản 46/46, tích hợp 411/411, giao diện 121/121, thử tải 2/2. Chưa thử trên Google thật. Việc của admin: `PROGRESS.md` mục Bản 8.2.5.
-* **Tiếp theo: 8.2.6** (BL51, BL158, BL159, BL160, BL161, BL164, BL223). Chờ anh duyệt: BL230, BL231.
+* **Trước đó: 8.2.5** (số điện thoại có mã nước, chữ chuyển khoản và mã đăng ký, hộp huỷ buổi, trang Báo cáo, dọn đường gửi thư không dùng). Test: hàm thuần 43/43, kịch bản 46/46, tích hợp 411/411, giao diện 121/121, thử tải 2/2. Chưa thử trên Google thật. Việc của admin: `PROGRESS.md` mục Bản 8.2.5.
+* **Đã làm tiếp: 8.2.6** (02/01/2027, chưa thử trên Google thật): BL51 (tự phát hiện thư bị trả về), BL158 (trang chủ vẽ ngay), BL159 (đệm CONFIG, CONTENT), BL160 (đệm giờ trống), BL161 (đệm phiên), BL164 (mã quản trị chỉ cho admin), BL223 (tăng tốc tải trang). Số test và việc của admin: `PROGRESS.md` mục Bản 8.2.6.
+* **Chờ anh duyệt:** BL230 (chuyển hệ thống làm mất ngày cộng tay), BL231 (thư chào mừng khi duyệt còn gửi trong khoá).
 * **Backlog:** v8 ở `BACKLOG_STAGING.md`, v9 ở `BACKLOG.md`. Câu mới bắt đầu từ BL233.
 
 ### 3 trước. Trạng thái tại 30/12/2026 (lịch sử)

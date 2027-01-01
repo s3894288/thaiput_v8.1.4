@@ -1,10 +1,12 @@
-# Hướng dẫn vận hành thaiput v8 (bản 8.2.5)
+# Hướng dẫn vận hành thaiput v8 (bản 8.2.6)
 
-*Cập nhật 01/01/2027 (bản 8.2.5). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
+*Cập nhật 02/01/2027 (bản 8.2.6). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
 
 **Admin mới:** đọc `HUONG_DAN_ADMIN.md` trước (ngắn, xếp theo việc cần làm). File này là bản tra cứu đầy đủ.
 
 ## Thay đổi so với bản trước
+
+Bản 8.2.6 (02/01/2027): trang mở nhanh hơn (trang chủ hiện gói ngay, trang học viên và tutor không tải mã quản trị, các bản nhớ tạm dài hơn); hệ thống tự tìm thư bị trả về (mục J8). Dán bản này phải cấp lại quyền ngay (đọc thư Gmail).
 
 Bản 8.2.5 (01/01/2027): nội dung chuyển khoản là số điện thoại hoặc WhatsApp; ô số điện thoại có mã nước, link WhatsApp cho số nước ngoài (K2); khoản thu theo giá lúc gửi đơn (K4); ngày bù đang chờ ở `comp_pending_days` (K5); bỏ màu vàng Vắng học viên (K6); ảnh QR nhớ tối đa 30 phút (B11); chỉ gửi thư bằng GmailApp, MailApp.
 
@@ -123,7 +125,7 @@ Nội dung:
 
 1. Mỗi dòng: cột `key` (tên ô, không sửa), cột `value` (giá trị), cột `note` (ghi chú của admin, code không đọc).
 2. Ô `value` luôn ở dạng chữ. Giờ ghi `08:00`, không ghi `8:00 AM`. Đúng sai ghi `TRUE` hoặc `FALSE`. Danh sách ghi cách nhau dấu phẩy, ví dụ `ADMIN,TUTOR`.
-3. Sửa xong có hiệu lực **trong tối đa 60 giây**. Sửa tay trên Sheets thì hệ thống làm mới ngay.
+3. Sửa tay trên Sheets (gõ, dán, xoá dòng) thì hệ thống làm mới ngay. Sửa bằng cách khác (công thức, công cụ ngoài) có hiệu lực sau tối đa 5 phút.
 4. Ô thiếu trong tab: menu 1 tự thêm với giá trị mặc định. Xoá dòng một ô = quay về mặc định.
 5. Ô ghi "(Setup ghi)" là mã thư mục, lịch do menu 1 tự tạo: **không sửa** trừ khi coder hướng dẫn.
 6. Sửa nhiều ô một lúc: chạy menu 2 sau khi sửa.
@@ -231,7 +233,7 @@ Không còn tự Hoàn thành. Tutor phải chọn kết quả trên trang tutor
 | `ADMIN_LINK_LOGIN` | TRUE | TRUE = admin xin được link qua email (dự phòng). FALSE = admin chỉ đăng nhập bằng Google (Phần M). Tắt sau khi đăng nhập Google chạy ổn 1 tuần |
 | `STAFF_NEW_LOGIN_EMAIL` | TRUE | Công tắc chung của email "Có đăng nhập mới" |
 | `NEW_LOGIN_EMAIL_ROLES` | ADMIN | Vai trò nhận email đó. Muốn tutor cũng nhận: `ADMIN,TUTOR` |
-| `SESSION_CACHE_SECONDS` | 120 | Bộ đệm phiên (giây). Khoá tài khoản vẫn có hiệu lực ngay |
+| `SESSION_CACHE_SECONDS` | 900 | Bộ đệm phiên (giây). Khoá tài khoản, thoát và sửa tay tab AUTH vẫn có hiệu lực ngay |
 | `AUTH_PURGE_AFTER_DAYS` | 7 | Dọn tab AUTH mỗi ngày: bỏ link, phiên đã hết hạn quá chừng này ngày |
 | `GOOGLE_LOGIN_URL` | trống | Link `/exec` của dự án phụ đăng nhập Google (Phần M). Trống = không có nút |
 | `GOOGLE_LOGIN_ROLES` | ADMIN | Vai trò được đăng nhập bằng Google. `ADMIN,TUTOR` nếu muốn cho tutor |
@@ -267,7 +269,8 @@ Không còn tự Hoàn thành. Tutor phải chọn kết quả trên trang tutor
 | `CALENDAR_MIN_LEAD_HOURS` | 3 | Buổi bắt đầu trong chừng này giờ được tạo sự kiện ngay, ở mọi chế độ |
 | `CALENDAR_BATCH_MAX` | 40 | Mỗi lần chạy tạo tối đa chừng này sự kiện |
 | `CALENDAR_MAX_ATTEMPTS` | 5 | Lỗi quá chừng này lần: dừng thử, báo Khẩn |
-| `SLOT_CACHE_SECONDS` | 60 | Danh sách giờ trống dùng chung trong chừng này giây. 0 = tắt. Đặt lịch luôn kiểm lại nên không bao giờ đặt trùng |
+| `SLOT_CACHE_SECONDS` | 300 | Danh sách giờ trống dùng chung trong chừng này giây. 0 = tắt. Đặt, huỷ, mở giờ, sửa tay vẫn cập nhật ngay; giờ quá hạn đặt tự ẩn. Đặt lịch luôn kiểm lại nên không bao giờ đặt trùng |
+| `BOUNCE_CHECK` | TRUE | Mỗi ngày tìm thư bị trả về trong hộp thư và báo admin (mục J8). FALSE = tắt |
 
 ### B10. Phòng Meet
 
@@ -526,7 +529,7 @@ Trình độ (`h.levels`): người dùng thấy theo ngôn ngữ đang chọn, 
    * danh sách `|` sai số mục (`a.dow`, `a.dow_short` cần đúng 7; `t.legend` đúng 5; `h.levels` hai thứ tiếng cùng số mục);
    * key lạ không được trang dùng (thường do gõ nhầm key);
    * chiến dịch marketing đang READY có lỗi (Phần G).
-3. Tải lại trang web. Không bấm menu thì chữ mới vẫn có hiệu lực sau tối đa 5 phút.
+3. Tải lại trang web. Sửa tay tab CONTENT thì chữ mới có hiệu lực ngay; sửa bằng cách khác (công thức, công cụ ngoài) thì sau tối đa 30 phút.
 
 ### D5. Chữ không nằm trong CONTENT
 
@@ -847,6 +850,7 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 | `SHEET_REMOVED` | Tab hệ thống bị xoá hoặc đổi tên | Khẩn | EMAIL | Ai đó xoá hoặc đổi tên tab BOOKINGS, USERS... | Ngay: đổi lại đúng tên hoặc **Tệp → Nhật ký phiên bản** |
 | `PURGE_CHECK` | Cần kiểm dòng trùng | Khẩn | EMAIL | Lần dọn hoặc lưu trữ bị cắt giữa chừng, sau đó tab bị sửa tay | Kiểm cuối tab có dòng trùng, xoá dòng trùng |
 | `ARCHIVE_FAILED` | Lưu trữ dừng | Khẩn | EMAIL | Lưu trữ đọc lại file lưu trữ thấy thiếu dòng nên dừng (chưa bỏ dòng nào khỏi file chính) | Menu **Lưu trữ: xem tình trạng**; báo coder nếu lặp lại |
+| `MAIL_BOUNCED` | Thư bị trả về | Cần xử lý | DIGEST | Mỗi ngày hệ thống tìm thư báo lỗi 3 ngày gần nhất; địa chỉ bị trả mà hệ thống đã gửi trong 7 ngày thì báo một lần (mục J8) | Sửa email trong USERS hoặc REGISTRATIONS rồi gửi lại |
 | `MAIL_FAILED` | Email gửi lỗi | Cần xử lý | DIGEST | Một email không gửi được (hết hạn mức ngày, địa chỉ hỏng); từ 8.1.9 cũng dùng để báo email "Tóm tắt cập nhật" không giao được hoặc không rõ đã gửi chưa (L9) | Sửa email người nhận trong USERS; hết hạn mức thì chờ hôm sau |
 | `TECH_MIGRATED` | Chuyển buổi kỹ thuật cũ | Cần xử lý | EMAIL | Một lần khi lên 8.1.0: buổi kỹ thuật cũ "Tính lương" thành Lỗi khách quan | Xem từng buổi, chọn lại lỗi đúng ở `admin_action` |
 
@@ -940,6 +944,13 @@ Sau khi đổi: không cần menu nào. Chạy menu 2 nếu đổi nhiều dòng
 | `COMP_RETRACTED` | Rút ngày bù |
 | `STUDENT_SUSPENSION`, `USER_ACCOUNT` | Khoá, mở học viên; thêm, khoá, mở tài khoản tutor, admin |
 | `MAINTENANCE_CHANGED` | Bật, tắt bảo trì |
+
+### J8. Thư bị trả về
+
+1. Job mỗi ngày (khoảng 6 giờ) tìm trong hộp thư chạy hệ thống các thư báo lỗi (mailer-daemon, postmaster) của 3 ngày gần nhất. Chỉ đọc tiêu đề, không đọc và không lưu nội dung thư.
+2. Địa chỉ bị trả về mà hệ thống đã gửi thư trong 7 ngày (tab MAIL_LOG) được gom vào thông báo `MAIL_BOUNCED` mức Cần xử lý, vào email tổng hợp. Đông địa chỉ thì chia nhiều thông báo (phần 1/3, 2/3...) để không địa chỉ nào bị cắt ở tab NOTIFICATIONS; email tổng hợp chỉ hiện phần đầu, bấm link để xem đủ. Mỗi lượt xét tối đa 200 thư báo lỗi mới nhất; còn thư cũ hơn thì thông báo nói rõ (không có thông báo nếu 200 thư đó không có địa chỉ nào hệ thống đã gửi), tìm mailer-daemon trong Gmail. Mỗi thư báo lỗi chỉ báo một lần. Thư báo "chậm giao" không tính.
+3. Cách xử lý: kiểm lại địa chỉ ở USERS hoặc REGISTRATIONS, sửa cho đúng rồi gửi lại (link đăng nhập, thư chào mừng).
+4. Cần quyền đọc thư `gmail.readonly` (trong `appsscript.json`). Menu 2 ghi "ĐẠT Đọc được hộp thư..." hoặc một dòng LƯU Ý kèm lý do. Muốn tắt: `BOUNCE_CHECK = FALSE`.
 
 ## Phần K. Thao tác trên từng tab Sheets
 

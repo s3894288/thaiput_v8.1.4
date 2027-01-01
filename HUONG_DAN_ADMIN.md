@@ -1,6 +1,6 @@
 # Hướng dẫn vận hành thaiput cho admin
 
-Phiên bản hệ thống: **8.2.5**
+Phiên bản hệ thống: **8.2.6**
 
 Tài liệu này dành cho người lần đầu làm admin. Không cần biết code. Đọc phần 1 đến phần 3 trong ngày đầu, các phần sau mở ra khi cần làm việc đó.
 
@@ -366,6 +366,7 @@ Chỉ người có tên trong ô `PKG_EDITORS` của CONFIG làm được. Các 
 | Có người muốn học | Gửi link trang đăng ký. Khách tự chọn gói, chuyển khoản, gửi form |
 | Không nhận được link đăng nhập | Bảo tìm trong Thư rác. Không có: tab USERS, chọn dòng của người đó, menu **Người dùng → Gửi link đăng nhập** |
 | Link báo hết hạn | Link sống 15 phút. Gửi link mới như trên |
+| Thông báo "Thư bị trả về" | Địa chỉ trong thông báo bị hỏng hoặc hộp thư từ chối. Sửa email ở USERS hoặc REGISTRATIONS rồi gửi lại link |
 | Đổi email | Tab USERS, sửa ô `email`, rồi gửi link đăng nhập |
 | Đổi tên, số điện thoại, trình độ | Học viên tự sửa ở tab **Tài khoản**, hoặc bạn sửa trong USERS |
 | Tạm nghỉ (ốm, đi xa) | Huỷ các buổi đã đặt. Rồi chọn dòng ở USERS, menu **Tạm khoá học viên**. Gói ngừng tính ngày |

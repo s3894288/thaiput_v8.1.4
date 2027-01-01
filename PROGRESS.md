@@ -2,6 +2,10 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.2.6** (02/01/2027): trang mở nhanh hơn và tự phát hiện thư bị trả về. Chưa commit, chưa thử trên Google thật.
+
+Trước đó:
+
 Thêm mục **Bản 8.2.5** (01/01/2027): số điện thoại có mã nước, chữ chuyển khoản và mã đăng ký, hộp huỷ buổi, trang Báo cáo, dọn đường gửi thư không dùng, backlog v8 đổi tên `BACKLOG_STAGING.md`. Chưa commit, chưa thử trên Google thật.
 
 Trước đó:
@@ -47,6 +51,57 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.2.6 (02/01/2027)
+
+### Đổi gì
+
+1. **Trang chủ (BL158, trang chủ phải chờ một lượt gọi):** gói, giá và liên hệ nằm sẵn trong trang đầu nên hiện ngay; chỉ khung chuyển khoản tải sau (có nút Thử lại nếu lỗi). Trang đầu không mang gì về ngân hàng. Giá đọc mới mỗi lần mở trang.
+2. **Đệm CONFIG, CONTENT (BL159, hết hạn quá nhanh):** CONFIG 5 phút, CONTENT 30 phút; sửa tay hay xoá dòng CONFIG, CONTENT, EMAIL_TEMPLATES làm mới ngay.
+3. **Đệm giờ trống (BL160, gần như luôn trượt):** không theo phút nữa, đệm 300 giây; hạn đặt lọc lúc đọc; đặt, huỷ, mở giờ, khoá tutor, sửa tay USERS, AVAILABILITY, CONFIG làm mới ngay. Lượt khác ghi chen sau khi một lượt đã đọc Sheets thì lượt đó đọc lại trước khi tính (giờ trống và chữ web), không nhớ dữ liệu cũ.
+4. **Đệm phiên (BL161, hỏi lại Sheets sau 2 phút):** 900 giây; thoát, thoát mọi thiết bị, khoá tài khoản, sửa tay tab AUTH có hiệu lực ngay. Menu 1 đổi ô còn đúng mặc định cũ (120, 60) một lần (`MIG_SPEED_826`), giá trị bạn tự đặt giữ nguyên.
+5. **Mã trang quản trị (BL164, gửi cho mọi người):** chỉ đi cùng `?page=admin`; admin đăng nhập từ trang khác thì trang nạp thêm bằng `apiAdminUi`. Vẫn chỉ dán hai file (`Code.gs`, `Index.html`).
+6. **Thư bị trả về (BL51, chưa tự phát hiện):** job hằng ngày đọc tiêu đề thư báo lỗi 3 ngày gần nhất, khớp MAIL_LOG 7 ngày, ghi thông báo `MAIL_BOUNCED` (Cần xử lý; đông địa chỉ thì chia nhiều thông báo, không địa chỉ nào bị cắt). CONFIG `BOUNCE_CHECK`. Thêm quyền `gmail.readonly` và dịch vụ Gmail v1.
+7. `RELEASE_LOG_MAX_ROWS_` nâng từ 560 lên 600 (ghi chú và việc đo của 8.2.6 làm ca nâng cấp dài nhất vượt trần).
+
+### Số đo trong bộ giả lập (8.2.5 → 8.2.6)
+
+Số lần đọc Sheets của một lượt mở trang (trang đầu cộng lượt gọi đầu tiên). Chưa đo trên Google thật.
+
+| Trang | Đệm nguội | Sau 1 phút | Sau 3 phút | Byte nén của trang |
+|---|---|---|---|---|
+| Trang chủ | 3 → 3 | 2 → 1 | 2 → 1 | 130.863 → 101.072 |
+| Cổng học viên (kèm giờ trống) | 8 → 8 | 6 → 4 | 7 → 4 | 130.864 → 100.913 |
+| Cổng tutor | 5 → 5 | 3 → 2 | 4 → 2 | 130.863 → 100.911 |
+| Trang quản trị (`?page=admin`) | không đổi | | | 130.863 → 131.617 |
+
+Admin đăng nhập từ trang khác tải thêm một lần 31.355 byte nén. Trang chủ vẫn gọi máy chủ một lần cho thông tin ngân hàng, nhưng gói và form không chờ lượt đó.
+
+### Kết quả kiểm
+
+unit 43/43, scenarios 46/46, integration 428/428, ui xanh hết, loadtest 2/2. Test mới I520 đến I536, U270 đến U274. Sau soát độc lập vòng 1: thêm I525 (hai lượt xen nhau), I536 (1, 15, 30, 120 địa chỉ bị trả), thử phá 13 đột biến đều bị bắt. Thử phá 21 đột biến đều bị bắt. Đã mở trang bằng Chromium với máy chủ giả: admin vào từ trang đăng nhập nạp được trang quản trị.
+
+### Việc của admin (đúng thứ tự, trên STAGING)
+
+1. Chạy menu **Đo tốc độ**, chụp kết quả (số trước).
+2. Dán `Code.gs`, `Index.html`, `appsscript.json`, Lưu. Dịch vụ Gmail đã khai trong `appsscript.json`.
+3. **Cấp lại quyền ngay, trước khi rời máy:** chạy menu 1, đồng ý quyền đọc thư Gmail, chạy lại menu 1. Chưa cấp thì các job tự động ngừng chạy.
+4. Menu 1 báo hai dòng đổi `SESSION_CACHE_SECONDS`, `SLOT_CACHE_SECONDS` (nếu còn mặc định cũ).
+5. Menu 2: có dòng "ĐẠT Đọc được hộp thư để phát hiện thư bị trả về".
+6. Triển khai phiên bản web mới.
+7. Mở thử: trang chủ; đăng nhập admin từ trang đăng nhập (bằng Google và bằng link); trang học viên, tutor.
+8. Chạy lại menu **Đo tốc độ**, so với số trước.
+
+### Giới hạn còn lại
+
+* Chưa thử trên Google thật: cách HtmlService giữ hai thẻ đánh dấu khối quản trị, `setContent`, chèn script khi admin nạp trang quản trị, và hình dạng trả lời của dịch vụ Gmail. Nếu thiếu dấu thì trang vẫn chạy và mang cả mã quản trị như trước.
+* Sửa tab bằng công thức hay công cụ ngoài không chạy trigger: CONFIG trễ tới 5 phút, phiên tới 15 phút, chữ web tới 30 phút.
+* Thư bị trả về: dựa vào tiêu đề `X-Failed-Recipients` của Gmail; máy chủ khác có thể báo lỗi không kèm tiêu đề này nên không phát hiện được. Mỗi lượt xét tối đa 200 thư báo lỗi mới nhất; còn thư cũ hơn thì thông báo nói rõ, trừ khi 200 thư đó không có địa chỉ nào hệ thống đã gửi (khi đó không có thông báo); tự tìm mailer-daemon trong Gmail. Email tổng hợp chỉ hiện phần đầu danh sách, danh sách đủ ở tab NOTIFICATIONS.
+* Không làm: BL163 (đo tốc độ chỉ lấy mẫu một phần API đọc), vì mất số liệu để so; BL206 (nhớ đệm tab Báo cáo vài phút), vì có thể hiện số lương cũ.
+
+### Số câu BACKLOG còn chờ
+
+**14**: BL230 (chuyển hệ thống làm mất ngày cộng tay) và BL231 (thư chào mừng khi duyệt còn gửi trong khoá) chờ anh duyệt; 12 câu v9 ở `BACKLOG.md`. Ngoài ra 3 câu để sau, chưa lên lịch.
 
 ## Bản 8.2.5 (01/01/2027)
 
