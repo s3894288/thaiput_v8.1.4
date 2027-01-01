@@ -2,6 +2,8 @@
 
 > **Bản 8.2.0:** giao diện web đã làm lại theo lớp chung. Màu, cỡ, bo góc là biến CSS ở `src/ui/Styles.html`; thành phần dùng chung `T.*` ở `src/ui/App.html`. Nút chính màu vàng thương hiệu, mỗi màn hình một nút. Chỗ nào dưới đây khác với code thì code đúng (CLAUDE.md luật 73). Phần dưới là thiết kế của bản trước, giữ để tham khảo.
 
+> **Bản 8.2.5:** số điện thoại là ô chọn mã nước cộng ô số (mục cuối "Line, Zalo ID"); lưới giờ một hàng mỗi ngày chỉ dành cho chuột, màn cảm ứng rộng giữ khối theo ngày (BL224).
+
 > **Bản 8.2.4, thêm các mẫu dùng chung:** số tutor còn trống ở góc ô giờ (`T.freeAttr`, `T.freeKey`: xanh là còn nhiều, cam là còn một, vàng khi đang chọn, xám khi ngày đã có buổi); nút việc của học viên chỉ có biểu tượng và viền 44px, câu giải thích chữ thường ở bên cạnh (`.fn`, `.fn-btn`: đỏ lỗi tutor, vàng lỗi học viên, xanh kháng cáo); danh sách người một dòng (`.prow`) với chấm màu theo nhóm việc (`.gdot`); lưới giờ rảnh máy tính có nhãn nghiêng đủ 32 khung và dấu trạng thái nằm giữa ô (`.sb`).
 
 ## Nguyên tắc rút từ ảnh thương hiệu

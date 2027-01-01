@@ -20,8 +20,9 @@
  * Email marketing (khuyến mãi, chăm sóc): tab riêng MARKETING_EMAILS (Marketing.gs), không thêm vào EMAIL_TEMPLATES.
  */
 
-var CONTENT_CACHE_KEY_ = 'content_map_v2';
-var CONTENT_CACHE_SECONDS_ = 300;
+var CONTENT_CACHE_KEY_ = 'content_map_v3';
+var CONTENT_STAMP_ = 'content_v';
+var CONTENT_CACHE_SECONDS_ = 1800;   // 8.2.6 (BL159): sửa tay CONTENT làm mới ngay (onEdit, onChange); code ghi CONTENT phải gọi clearContentCache_
 var TEMPLATE_CACHE_ = null;
 var LANGS_ = ['vi', 'en'];
 
@@ -196,7 +197,7 @@ var DEFAULT_CONTENT_ = {
   'h.pkg_days_count': ['{n} buổi trong {d} ngày, tối đa 1 buổi/ngày', '{n} {n:lesson|lessons} over {d} {d:day|days}, up to 1 a day', 'Dòng mô tả dưới tên gói theo ngày có số buổi. {n}: số buổi, {d}: số ngày', 'Danh sách gói ở form đăng ký (gói 10, 20 buổi)'],
   'h.pkg_sessions': ['{n} buổi', '{n} {n:lesson|lessons}', 'Dòng mô tả dưới tên gói theo buổi', 'Danh sách gói ở form đăng ký'],
   'h.bank_title': ['Chuyển khoản', 'Bank transfer', 'Tiêu đề khung thông tin chuyển khoản', 'CONFIG có thông tin ngân hàng'],
-  'h.bank_note': ['Nội dung chuyển khoản: vui lòng chỉ ghi số điện thoại của bạn.', 'Transfer reference: Please enter only your phone number.', 'Dòng nhấn mạnh dưới thông tin ngân hàng', 'Cùng khung chuyển khoản'],
+  'h.bank_note': ['Nội dung chuyển khoản: ghi số điện thoại hoặc số WhatsApp của bạn.', 'Transfer reference: enter your phone or WhatsApp number.', 'Dòng nhấn mạnh dưới thông tin ngân hàng', 'Cùng khung chuyển khoản'],
   'h.bank_qr_alt': ['Mã QR chuyển khoản ngân hàng', 'QR code for bank transfer', 'Chữ thay thế (alt) của ảnh mã QR trong khung chuyển khoản', 'CONFIG có BANK_QR_IMAGE và ảnh đọc được'],
   'h.hero_th': ['ฝึกพูดภาษาไทย', 'ฝึกพูดภาษาไทย', 'Chữ Thái nhỏ phía trên tiêu đề lớn', 'Luôn hiện'],
   'h.hero_title': ['Luyện nói tiếng Thái 1:1 với người bản xứ', '1:1 Thai speaking practice with native tutors', 'Tiêu đề lớn đầu trang chủ', 'Luôn hiện'],
@@ -213,9 +214,12 @@ var DEFAULT_CONTENT_ = {
   'h.f_name': ['Họ và tên', 'Full name', 'Nhãn ô nhập trong form đăng ký', 'Luôn hiện'],
   'h.f_email': ['Email', 'Email', 'Nhãn ô nhập', 'Luôn hiện'],
   'h.f_email_hint': ['Dùng email bạn sẽ vào Google Meet để không phải chờ duyệt.', 'Use the email you\'ll join Google Meet with, so you can get straight in.', 'Dòng gợi ý dưới ô email', 'Luôn hiện'],
-  'h.f_phone': ['Số điện thoại hoặc liên hệ (Zalo, WhatsApp, Line), không bắt buộc', 'Phone, Zalo, WhatsApp or Line (optional)', 'Nhãn ô nhập', 'Luôn hiện'],
-  'h.f_phone_ph': ['Ví dụ 0912 345 678, +66 81 234 5678', 'e.g. 0912 345 678 or +66 81 234 5678', 'Chữ mờ trong ô số điện thoại', 'Ô còn trống'],
-  'h.f_phone_hint': ['Ghi theo cách bạn quen dùng, không cần định dạng. Số Việt Nam sẽ có link Zalo cho admin.', 'Any format is fine. If it\'s a Vietnamese number, we\'ll reach you on Zalo.', 'Dòng gợi ý dưới ô số điện thoại', 'Luôn hiện'],
+  'h.f_phone': ['Số điện thoại hoặc WhatsApp (không bắt buộc)', 'Phone or WhatsApp number (optional)', 'Nhãn ô số điện thoại ở form đăng ký, tab Tài khoản, form gia hạn', 'Luôn hiện'],
+  'h.f_phone_ph': ['Ví dụ 912 345 678', 'e.g. 912 345 678', 'Chữ mờ trong ô số điện thoại, đã chọn mã nước', 'Ô còn trống'],
+  'h.f_phone_hint': ['Chọn mã nước rồi gõ số. Dùng Line, Zalo ID thì chọn mục cuối.', 'Pick your country code, then type your number. For a Line or Zalo ID, pick the last option.', 'Dòng gợi ý dưới ô số điện thoại', 'Luôn hiện'],
+  'a.phone_code': ['Mã nước', 'Country code', 'Nhãn cho trình đọc màn hình của ô chọn mã nước', 'Luôn hiện'],
+  'a.phone_other': ['Line, Zalo ID', 'Line, Zalo ID', 'Lựa chọn cuối trong ô mã nước', 'Mở danh sách mã nước'],
+  'a.phone_other_ph': ['Ví dụ Line ID, Zalo ID', 'e.g. your Line or Zalo ID', 'Chữ mờ trong ô số điện thoại khi chọn "Line, Zalo ID"', 'Ô còn trống'],
   'h.f_phone_bad': ['Tối đa 40 ký tự.', 'Up to 40 characters.', 'Dòng đỏ dưới ô số điện thoại', 'Rời ô khi số sai dạng'],
   'h.f_level': ['Trình độ hiện tại', 'Your current level', 'Nhãn ô chọn', 'Luôn hiện'],
   'h.levels': ['Mới bắt đầu|Sơ cấp|Trung cấp|Khá', 'Beginner|Elementary|Intermediate|Upper intermediate', 'Các lựa chọn trình độ, cách nhau dấu |. Hai thứ tiếng phải cùng số lựa chọn, cùng thứ tự (Sheets luôn lưu bản tiếng Việt)', 'Form đăng ký, tab Tài khoản của học viên'],
@@ -226,7 +230,7 @@ var DEFAULT_CONTENT_ = {
   'h.err_name': ['Nhập họ và tên.', 'Please enter your full name.', 'Hộp báo đỏ dưới form', 'Gửi khi ô tên trống'],
   'h.err_consent': ['Vui lòng đồng ý chính sách xử lý dữ liệu cá nhân.', 'Please agree to the privacy policy to continue.', 'Hộp báo đỏ dưới form', 'Gửi khi chưa tick ô đồng ý'],
   'h.done_title': ['Đã nhận đăng ký', 'Thanks for signing up', 'Tiêu đề khung xanh sau khi gửi', 'Gửi đăng ký thành công'],
-  'h.done_code': ['Mã nội dung chuyển khoản của bạn:', 'Your transfer reference:', 'Dòng trước mã chuyển khoản', 'Gửi đăng ký thành công'],
+  'h.done_code': ['Mã đăng ký của bạn:', 'Your registration code:', 'Dòng trước mã đăng ký', 'Gửi đăng ký thành công'],
   'h.done_note': ['Admin sẽ xác nhận trong giờ làm việc và gửi link đăng nhập qua email {email}. Nhớ kiểm tra cả mục Spam.', 'We\'ll check your payment during working hours and send your login link to {email}. Don\'t forget to look in your spam folder.', 'Dòng cuối khung xanh. {email}: email đã nhập', 'Gửi đăng ký thành công'],
   // ── Đăng nhập ──
   'l.btn_home': ['Trang chủ', 'Home', 'Nút góc trên bên phải trang đăng nhập', 'Luôn hiện'],
@@ -255,7 +259,6 @@ var DEFAULT_CONTENT_ = {
   's.range': ['{from} đến {to}', '{from} to {to}', 'Khoảng ngày trên thẻ gói', 'Có gói'],
   's.logout': ['Thoát', 'Log out', 'Nút góc trên bên phải', 'Luôn hiện'],
   's.needs_phone': ['Vui lòng bổ sung số điện thoại ở tab Tài khoản để admin liên hệ khi cần.', 'Add your phone number in the Account tab so we can reach you if we need to.', 'Hộp vàng đầu cổng', 'Hồ sơ chưa có số điện thoại'],
-  's.me_phone_ph': ['Ví dụ 0912 345 678, +66 81 234 5678', 'e.g. 0912 345 678 or +66 81 234 5678', 'Chữ mờ trong ô số điện thoại ở tab Tài khoản', 'Ô còn trống'],
   's.suspended': ['Tài khoản đang tạm khoá: bạn xem được lịch nhưng chưa đặt được buổi mới. Nhắn Zalo admin để được hỗ trợ.', 'Your account is on hold. You can see your schedule, but you can\'t book new lessons. Message us on Zalo and we\'ll help.', 'Hộp vàng đầu cổng', 'USERS.status = SUSPENDED'],
   's.btn_book': ['Đặt lịch', 'Book a lesson', 'Nút trên thẻ gói học', 'Có gói dùng được'],
   's.nav_aria': ['Điều hướng', 'Navigation', 'Đọc cho trình đọc màn hình ở thanh tab', 'Luôn có'],
@@ -293,14 +296,14 @@ var DEFAULT_CONTENT_ = {
   's.cancel_done': ['Đã huỷ buổi {date} {slot}', 'Lesson on {date} at {slot} cancelled', 'Thông báo nhỏ', 'Huỷ thành công'],
   's.err_cancel': ['Chưa huỷ được.', 'We couldn\'t cancel that. Please try again.', 'Thông báo nhỏ', 'Huỷ không thành công'],
   's.me_title': ['Thông tin của tôi', 'My details', 'Tiêu đề form hồ sơ ở tab Tài khoản', 'Luôn hiện'],
-  's.me_name': ['Tên hiển thị', 'Display name', 'Nhãn ô nhập', 'Luôn hiện'], 's.me_phone': ['Số điện thoại (Zalo)', 'Phone (Zalo)', 'Nhãn ô nhập', 'Luôn hiện'], 's.me_level': ['Trình độ', 'Level', 'Nhãn ô chọn', 'Luôn hiện'],
+  's.me_name': ['Tên hiển thị', 'Display name', 'Nhãn ô nhập', 'Luôn hiện'], 's.me_level': ['Trình độ', 'Level', 'Nhãn ô chọn', 'Luôn hiện'],
   's.me_save': ['Xác nhận thay đổi', 'Save changes', 'Nút cuối form hồ sơ', 'Luôn hiện'], 's.me_saved': ['Đã lưu thông tin', 'Your details are saved', 'Thông báo nhỏ', 'Lưu hồ sơ thành công'], 's.err_save': ['Chưa lưu được.', 'We couldn\'t save that. Please try again.', 'Thông báo nhỏ', 'Lưu hồ sơ không thành công'],
   's.renew_title': ['Gia hạn hoặc mua thêm gói', 'Renew or add a package', 'Tiêu đề form gia hạn', 'Luôn hiện ở tab Tài khoản'],
   's.renew_submit': ['Gửi yêu cầu gia hạn', 'Request renewal', 'Nút cuối form gia hạn', 'Luôn hiện'],
   's.renew_note': ['Gói mới tự nối tiếp ngay sau gói hiện tại, không mất ngày nào.', 'Your new package follows on from your current one, so you won\'t lose any days.', 'Dòng dưới tiêu đề form gia hạn', 'Luôn hiện'],
   's.renew_pick': ['Chọn gói muốn gia hạn.', 'Choose a package first.', 'Thông báo nhỏ', 'Gửi khi chưa chọn gói'],
   's.renew_done_title': ['Đã gửi yêu cầu gia hạn', 'Renewal requested', 'Tiêu đề hộp sau khi gửi', 'Gửi gia hạn thành công'],
-  's.renew_done_code': ['Mã nội dung chuyển khoản:', 'Transfer reference:', 'Dòng trước mã chuyển khoản', 'Gửi gia hạn thành công'],
+  's.renew_done_code': ['Mã đăng ký của bạn:', 'Your registration code:', 'Dòng trước mã đăng ký', 'Gửi gia hạn thành công'],
   's.renew_done_note': ['Admin xác nhận xong, gói mới hiện ở đầu trang.', 'Your new package will show at the top of the page once we\'ve confirmed your payment.', 'Dòng cuối hộp', 'Gửi gia hạn thành công'],
   's.contact_title': ['Liên hệ admin', 'Get in touch', 'Tiêu đề mục liên hệ ở tab Tài khoản', 'Luôn hiện'],
   's.logout_full': ['Đăng xuất', 'Log out', 'Nút cuối tab Tài khoản', 'Luôn hiện'],
@@ -533,7 +536,11 @@ var DEFAULT_CONTENT_ = {
   'ad.cancel_btn': ['Huỷ', 'Cancel', 'Nút đỏ nhỏ ở mỗi buổi sắp tới', 'Buổi chưa bắt đầu'],
   'ad.cancel_this': ['Huỷ buổi này', 'Cancel lesson', 'Nút đỏ trong hộp chi tiết buổi', 'Buổi chưa bắt đầu'],
   'ad.cancel_q': ['Huỷ buổi {id}?', 'Cancel lesson {id}?', 'Tiêu đề hộp hỏi huỷ', 'Bấm Huỷ'],
-  'ad.cancel_note': ['Huỷ trước hạn huỷ (CANCEL_CUTOFF_HOUR, mặc định 15:00, của ngày hôm trước), hoặc buổi đang Chờ đổi tutor: học viên không bị trừ lượt. Huỷ từ mốc đó trở đi: tính là Huỷ muộn, học viên BỊ TRỪ LƯỢT. Học viên và tutor nhận email, sự kiện Calendar bị huỷ.', 'If you cancel before the cut-off the day before (CANCEL_CUTOFF_HOUR, 15:00 by default), or while the lesson still needs a tutor, the student keeps their lesson credit. After the cut-off it\'s a late cancellation and the student LOSES the credit. Both the student and the tutor will get an email, and the calendar event will be cancelled.', 'Dòng nhỏ trong hộp hỏi huỷ', 'Bấm Huỷ'],
+  'ad.cancel_note': ['Huỷ trước hạn huỷ, hoặc buổi đang chờ tutor: học viên không bị trừ lượt. Huỷ sau hạn là Huỷ muộn, học viên BỊ TRỪ LƯỢT.', 'Before the cancellation deadline, or while the lesson still needs a tutor, the student keeps their lesson credit. After it, this is a late cancellation and the student LOSES the credit.', 'Dòng nhỏ trong hộp hỏi huỷ', 'Bấm Huỷ mà chưa biết hạn của buổi'],
+  'ad.cancel_now': ['Huỷ bây giờ (trước {t}): học viên không bị trừ lượt.', 'Cancelling now, before {t}: the student keeps their lesson credit.', 'Dải xanh trong hộp hỏi huỷ. {t}: hạn huỷ', 'Bấm Huỷ trước hạn huỷ'],
+  'ad.cancel_late': ['Đã qua hạn huỷ {t}: tính là Huỷ muộn, học viên BỊ TRỪ LƯỢT.', 'The cancellation deadline ({t}) has passed. This is a late cancellation and the student LOSES the lesson credit.', 'Dải đỏ trong hộp hỏi huỷ. {t}: hạn huỷ', 'Bấm Huỷ sau hạn huỷ'],
+  'ad.cancel_stuck': ['Buổi đang chờ tutor: học viên không bị trừ lượt.', 'This lesson still needs a tutor, so the student keeps their lesson credit.', 'Dải xanh trong hộp hỏi huỷ', 'Huỷ buổi đang chờ đổi tutor'],
+  'ad.cancel_changed': ['Chưa huỷ: hạn huỷ vừa thay đổi. Xem lại rồi xác nhận.', 'Nothing was cancelled because the deadline status changed. Check again and confirm.', 'Thông báo nhỏ', 'Qua hạn huỷ trong lúc hộp hỏi đang mở'],
   'ad.cancel_reason_label': ['Lý do (ghi vào Sheets và email gửi học viên, tutor)', 'Reason (saved in Sheets and emailed to the student and tutor)', 'Nhãn ô lý do trong hộp hỏi huỷ', 'Bấm Huỷ'],
   'ad.cancel_reason_default': ['Admin huỷ', 'Cancelled by admin', 'Chữ có sẵn trong ô lý do', 'Bấm Huỷ'],
   'ad.cancel_yes': ['Huỷ buổi này', 'Cancel lesson', 'Nút đỏ xác nhận trong hộp hỏi', 'Bấm Huỷ'],
@@ -767,15 +774,17 @@ var DEFAULT_CONTENT_ = {
   'ad.rp_total_lessons': ['Buổi tính lương', 'Paid lessons', 'Tổng tháng', 'Tab Báo cáo'],
   'ad.rp_total_amount': ['Tổng tiền lương', 'Total pay', 'Tổng tháng', 'Tab Báo cáo'],
   'ad.rp_total_special': ['Buổi đặc biệt', 'Exceptions', 'Tổng tháng', 'Tab Báo cáo'],
-  'ad.rp_chart': ['Buổi tính lương theo tutor', 'Paid lessons by tutor', 'Biểu đồ thanh ngang', 'Tab Báo cáo'],
   'ad.rp_rate': ['{a} mỗi buổi', '{a} per lesson', 'Dòng dưới tên tutor', 'Tab Báo cáo'],
   'ad.rp_lessons': ['{n} buổi tính lương', '{n} paid', 'Cạnh tổng tiền của tutor', 'Tab Báo cáo'],
   'ad.rp_special_n': ['{n} đặc biệt', '{n} {n:exception|exceptions}', 'Nhãn trên dòng tutor', 'Tutor có buổi đặc biệt'],
-  'ad.rp_counts': ['Hoàn thành {done} · Vắng học viên {sa} · Kỹ thuật tính lương {tp}, không tính {tu} · Vắng tutor {ta} · Huỷ muộn {cl} · Hoàn thành không lương {nc} · Chờ kết quả {w} · Dạy thay {sub} · Mất do xin huỷ {lost}', 'Completed {done} · Student no-show {sa} · Tech issue: paid {tp}, unpaid {tu} · Tutor no-show {ta} · Late cancellation {cl} · Not completed {nc} · Awaiting result {w} · Covered {sub} · Lost to own cancellations {lost}', 'Dòng số khi mở một tutor', 'Tab Báo cáo'],
+  'ad.rp_counts': ['Hoàn thành {done} · Vắng học viên {sa} · Kỹ thuật tính lương {tp}, không tính {tu} · Vắng tutor {ta} · Huỷ muộn {cl} · Hoàn thành không lương {nc} · Chờ kết quả {w} · Dạy thay {sub} · Mất do xin huỷ {lost}', 'Completed {done} · Student no-show {sa} · Tech issue: paid {tp}, unpaid {tu} · Tutor no-show {ta} · Late cancellation {cl} · Completed, unpaid {nc} · Awaiting result {w} · Covered {sub} · Lost to own cancellations {lost}', 'Dòng số khi mở một tutor', 'Tab Báo cáo'],
   'ad.rp_no_special': ['Không có buổi đặc biệt.', 'No exceptions.', 'Khi mở một tutor', 'Tutor không có buổi đặc biệt'],
   'ad.rp_paid': ['Có lương {a}', 'Paid {a}', 'Nhãn trên buổi đặc biệt', 'Buổi tính lương'],
   'ad.rp_unpaid': ['Không tính lương', 'Unpaid', 'Nhãn trên buổi đặc biệt', 'Buổi không tính lương'],
   'ad.rp_former': ['tutor cũ', 'previous tutor', 'Dòng buổi đặc biệt', 'Buổi đã đổi tutor'],
+  'ad.rp_none': ['Không có buổi ({n})', 'No lessons ({n})', 'Thẻ gộp cuối danh sách tutor', 'Tab Báo cáo, có tutor không có buổi nào'],
+  'ad.rp_by_none': ['không ghi', 'not recorded', 'Người quyết ở dòng buổi đặc biệt', 'Nhật ký không ghi người'],
+  'ad.rp_by_lost': ['không còn nhật ký', 'log no longer kept', 'Người quyết ở dòng buổi đặc biệt', 'Nhật ký đã được lưu trữ'],
   'ad.rp_by': ['Quyết: {who} · {at}', 'Decided by {who} · {at}', 'Dòng buổi đặc biệt', 'Có người quyết hoặc thời điểm'],
   'ad.rp_note': ['Ghi chú admin: {x}', 'Admin note: {x}', 'Dòng buổi đặc biệt', 'Có ghi chú'],
   'ad.rp_prior': ['Buổi tháng trước đổi trong tháng này ({n})', 'Past lessons changed this month ({n})', 'Mục cuối tab Báo cáo', 'Có buổi tháng trước đổi kết quả'],
@@ -833,6 +842,7 @@ var DEFAULT_CONTENT_ = {
   'ad.ev.ADMIN_CANCELLED': ['Admin huỷ buổi', 'Cancelled by admin', 'Dòng nhỏ dưới thông báo', 'Sự kiện ADMIN_CANCELLED'],
   'ad.ev.TUTOR_CANCELLED': ['Buổi huỷ vì tutor', 'Cancelled, tutor unavailable', 'Dòng nhỏ dưới thông báo', 'Sự kiện TUTOR_CANCELLED'],
   'ad.ev.TUTOR_CANCEL_DECIDED': ['Quyết định yêu cầu huỷ', 'Cancellation request answered', 'Dòng nhỏ dưới thông báo', 'Sự kiện TUTOR_CANCEL_DECIDED'],
+  'ad.ev.BOOKING_SHEET_EDIT': ['Sửa tay ảnh hưởng lương', 'Pay-related cells edited by hand', 'Dòng nhỏ dưới thông báo', 'Sự kiện BOOKING_SHEET_EDIT: sửa tay cột ảnh hưởng lương ở BOOKINGS'],
   'ad.ev.ADMIN_RESULT': ['Admin chọn kết quả', 'Result set by admin', 'Dòng nhỏ dưới thông báo', 'Sự kiện ADMIN_RESULT'],
   'ad.ev.TUTOR_ABSENT': ['Vắng tutor', 'Tutor no-show', 'Dòng nhỏ dưới thông báo', 'Sự kiện TUTOR_ABSENT'],
   'ad.ev.TECH_FAULT_SET': ['Chọn lỗi buổi kỹ thuật', 'Tech issue resolved', 'Dòng nhỏ dưới thông báo', 'Sự kiện TECH_FAULT_SET'],
@@ -845,6 +855,7 @@ var DEFAULT_CONTENT_ = {
   'ad.ev.USER_ACCOUNT': ['Tài khoản tutor, admin', 'Tutor or admin account updated', 'Dòng nhỏ dưới thông báo', 'Sự kiện USER_ACCOUNT'],
   'ad.ev.MAINTENANCE_CHANGED': ['Đổi chế độ bảo trì', 'Maintenance mode changed', 'Dòng nhỏ dưới thông báo', 'Sự kiện MAINTENANCE_CHANGED'],
   'ad.ev.MAIL_FAILED': ['Email gửi lỗi', 'Email not sent', 'Dòng nhỏ dưới thông báo', 'Sự kiện MAIL_FAILED'],
+  'ad.ev.MAIL_BOUNCED': ['Thư bị trả về', 'Email bounced', 'Dòng nhỏ dưới thông báo', 'Sự kiện MAIL_BOUNCED'],
   'ad.ev.COMP_EXTENDED': ['Cộng ngày bù', 'Extra days added', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_EXTENDED'],
   'ad.ev.COMP_ON_EXPIRED': ['Bù cho gói đã hết hạn', 'Extra days for an ended package', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_ON_EXPIRED'],
   'ad.ev.COMP_RETRACT_BLOCKED': ['Chưa rút được ngày bù', 'Extra days not taken back', 'Dòng nhỏ dưới thông báo', 'Sự kiện COMP_RETRACT_BLOCKED'],
@@ -979,7 +990,7 @@ var DEFAULT_CONTENT_ = {
   'ad.act.ARCHIVE_FOLDER_CREATED': ['Tạo thư mục lưu trữ', 'Archive folder created', 'Chữ đậm ở dòng nhật ký', 'Hành động ARCHIVE_FOLDER_CREATED'],
   'ad.act.TEMPLATE_DEDUPE': ['Gộp dòng trùng key (EMAIL_TEMPLATES, CONTENT)', 'Duplicate rows merged (EMAIL_TEMPLATES, CONTENT)', 'Chữ đậm ở dòng nhật ký; chi tiết JSON: key, hàng, ô lấy hoặc bỏ', 'Hành động TEMPLATE_DEDUPE (menu 1 gộp dòng trùng key)'],
   'ad.act.BANK_QR_REFRESH': ['Làm mới ảnh QR chuyển khoản', 'Bank transfer QR code refreshed', 'Chữ đậm ở dòng nhật ký; chi tiết JSON: result (OK, EMPTY hoặc mã lỗi của ảnh)', 'Hành động BANK_QR_REFRESH (menu Email: làm mới ảnh QR chuyển khoản)'],
-  'ad.act.TEMPLATE_DEDUPE_TEXT': ['Lưu chữ admin bị bỏ khi gộp dòng trùng key', 'Admin text saved from merged duplicate rows', 'Dòng nhật ký; chi tiết JSON: run (mã lượt gộp, trùng với dòng TEMPLATE_DEDUPE), ô (col), hàng bị bỏ (row), part/parts (chữ dài chia nhiều dòng, nối các dòng CÙNG run, entity, entity_id, col, row theo part), text là CHỮ ĐẦY ĐỦ', 'Hành động TEMPLATE_DEDUPE_TEXT (menu 1 gộp dòng trùng key mà hai bản admin sửa khác nhau)'],
+  'ad.act.TEMPLATE_DEDUPE_TEXT': ['Lưu chữ admin trước khi bị ghi đè', 'Admin text saved before it was overwritten', 'Dòng nhật ký; chi tiết JSON: run (mã lượt gộp, trùng với dòng TEMPLATE_DEDUPE), ô (col), hàng bị bỏ (row), part/parts (chữ dài chia nhiều dòng, nối các dòng CÙNG run, entity, entity_id, col, row theo part), text là CHỮ ĐẦY ĐỦ', 'Hành động TEMPLATE_DEDUPE_TEXT (menu 1 gộp dòng trùng key mà hai bản admin sửa khác nhau)'],
   'ad.act.PURGE_RECOVERED': ['Dọn lần bỏ dòng dở', 'Unfinished row cleanup completed', 'Chữ đậm ở dòng nhật ký', 'Hành động PURGE_RECOVERED'],
   'ad.act.DATA_RESET_STARTED': ['Bắt đầu xoá dữ liệu test', 'Test data reset started', 'Chữ đậm ở dòng nhật ký', 'Hành động DATA_RESET_STARTED'],
   'ad.act.DATA_RESET': ['Xoá dữ liệu test', 'Test data reset', 'Chữ đậm ở dòng nhật ký', 'Hành động DATA_RESET'],
@@ -1147,21 +1158,25 @@ function contentMap_() {
   return CONTENT_MEMO_;
 }
 function contentMapLoad_() {
-  var cache = null;
-  // Hai khoá bộ đệm (một cho mỗi thứ tiếng): mỗi giá trị bộ đệm Google tối đa 100KB.
+  var cache = null, stamp = '', keyVi = '', keyEn = '';
+  // Hai khoá bộ đệm (một cho mỗi thứ tiếng): mỗi giá trị bộ đệm Google tối đa 100KB. Khoá mang dấu phiên bản đọc TRƯỚC khi mở tab.
   try {
     cache = CacheService.getScriptCache();
-    var hit = cache.getAll([CONTENT_CACHE_KEY_ + '_vi', CONTENT_CACHE_KEY_ + '_en']);
-    if (hit && hit[CONTENT_CACHE_KEY_ + '_vi'] && hit[CONTENT_CACHE_KEY_ + '_en']) {
-      var vi = JSON.parse(hit[CONTENT_CACHE_KEY_ + '_vi']), en = JSON.parse(hit[CONTENT_CACHE_KEY_ + '_en']), m = {};
+    stamp = cacheStamp_(CONTENT_STAMP_);
+    var base = CONTENT_CACHE_KEY_ + '_' + stamp;
+    keyVi = base + '_vi'; keyEn = base + '_en';
+    var hit = cache.getAll([keyVi, keyEn]);
+    if (hit && hit[keyVi] && hit[keyEn]) {
+      var vi = JSON.parse(hit[keyVi]), en = JSON.parse(hit[keyEn]), m = {};
       Object.keys(vi).forEach(function (k) { m[k] = [vi[k], en[k] !== undefined ? en[k] : vi[k]]; });
       return m;
     }
   } catch (e) { cache = null; }
   var out = {}, defs = contentDefaults_();
   Object.keys(defs).forEach(function (k) { out[k] = [defs[k].vi, defs[k].en || defs[k].vi]; });
-  var cell = function (v) { return v === undefined || v === null ? '' : String(v); };
+  var cell = function (v) { return v === undefined || v === null ? '' : String(v); }, read = false;
   try {
+    dropStaleTables_(['CONTENT'], stamp);   // tab đã đọc trước đó trong lượt mà admin vừa sửa: đọc lại (8.2.6)
     table_('CONTENT').all().forEach(function (r) {
       var k = String(r.key || '').trim(); if (!k) return;
       var cur = out[k] || ['', ''];
@@ -1171,12 +1186,13 @@ function contentMapLoad_() {
       else if (!out[k]) cur[1] = cur[0];   // key admin tự thêm, chỉ có tiếng Việt
       out[k] = cur;
     });
+    read = true;
   } catch (e) { }
   try {
-    if (cache) {
+    if (cache && read) {   // đọc tab lỗi thì không nhớ chữ gốc đè lên chữ admin
       var pv = {}, pe = {};
       Object.keys(out).forEach(function (k) { pv[k] = out[k][0]; pe[k] = out[k][1]; });
-      var put = {}; put[CONTENT_CACHE_KEY_ + '_vi'] = JSON.stringify(pv); put[CONTENT_CACHE_KEY_ + '_en'] = JSON.stringify(pe);
+      var put = {}; put[keyVi] = JSON.stringify(pv); put[keyEn] = JSON.stringify(pe);
       cache.putAll(put, CONTENT_CACHE_SECONDS_);
     }
   } catch (e) { }
@@ -1184,7 +1200,8 @@ function contentMapLoad_() {
 }
 function clearContentCache_() {
   TEMPLATE_CACHE_ = null; CONTENT_MEMO_ = null; USER_LANG_MEMO_ = null;
-  try { CacheService.getScriptCache().removeAll([CONTENT_CACHE_KEY_ + '_vi', CONTENT_CACHE_KEY_ + '_en']); } catch (e) { }
+  try { SpreadsheetApp.flush(); } catch (e) { }   // chữ vừa ghi tới Sheets rồi mới đổi dấu, lượt đọc sau không nhớ lại chữ cũ
+  bumpCacheStamp_(CONTENT_STAMP_);
 }
 /** Một chữ của web ở server (ví dụ câu trong email), có thay {bien}. lang mặc định tiếng Việt. */
 function contentText_(key, vars, lang) {

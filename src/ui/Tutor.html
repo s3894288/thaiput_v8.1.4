@@ -80,7 +80,7 @@
   function frame(root, keep) {
     var h = st.home, n = ended(h.schedule.toConfirm).length, me = h.profile, tab = st.tab, wait = waiting();
     var label = function (id) { return T.t(TABS.filter(function (x) { return x[0] === id; })[0][2]); };
-    var title = tab === 'schedule' ? T.t('a.hi', { name: me.name }) : tab === 'history' ? T.t('t.hist_title') : label(tab);
+    var title = tab === 'schedule' ? T.t('a.hi', { name: me.given || me.name }) : tab === 'history' ? T.t('t.hist_title') : label(tab);
     var sub = tab === 'schedule' ? P.today(h.now) : tab === 'history' ? T.t('t.hist_sub', { n: st.hist.items.length, w: ended(st.hist.items).filter(function (x) { return x.canChoose; }).length }) : '';
     document.body.classList.toggle('has-ticker', !!wait.length);
     root.innerHTML = ticker(wait) + T.topbar(P.topRight(me, T.t('a.role_tutor')), title, sub) +

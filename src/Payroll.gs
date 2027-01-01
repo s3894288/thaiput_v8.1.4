@@ -123,6 +123,13 @@ function payrollLines_(input) {
 
   var who = function (actor) { var u = emails[String(actor || '').toLowerCase()]; return !actor ? '' : actor === 'SYSTEM' ? 'Hệ thống' : u ? u.name : actor; };
   var missing = function (b) { var c = payTime_(b.created_at); return !minLog || !c || c < minLog ? 'không còn nhật ký' : 'không ghi'; };
+  /** Người quyết của một dòng. decidedKey chỉ dùng cho web (đổi theo ngôn ngữ): không phải người thật; chữ Việt ở Sheets giữ nguyên. */
+  var decided = function (line, actor, at, b) {
+    var gone = actor ? '' : missing(b);
+    line.decidedBy = actor ? who(actor) : gone;
+    line.decidedKey = actor === 'SYSTEM' ? 'SYSTEM' : actor ? '' : gone === 'không ghi' ? 'NONE' : 'LOST';
+    line.decidedAt = at;
+  };
   var lastLog = function (list, action) { for (var i = list.length - 1; i >= 0; i--) if (list[i].action === action) return list[i]; return null; };
 
   var makeLine = function (b, tutorId, code, extra) {
@@ -134,7 +141,7 @@ function payrollLines_(input) {
     var paidEn = units ? ' Paid.' : ' Unpaid.';
     return { tutorId: tutorId, tutorName: tutor.name || tutorId, bookingId: b.booking_id, row: b._row, date: b.date, slot: b.slot, studentId: b.student_id, studentName: student.name || b.student_id,
       status: b.status, statusVi: bookingStatusLabel_(b), fault: def[0], faultVi: fault[0], faultEn: fault[1], paid: units > 0, units: units, rate: rate, amount: units * rate,
-      reasonCode: code, reasonVi: fill(def[1], 'không ghi lý do riêng') + paidVi, reasonEn: fill(def[2], 'none') + paidEn, decidedBy: '', decidedAt: null, adminNote: noteText_(b.admin_note), flags: [], special: false, former: !!extra.former };
+      reasonCode: code, reasonVi: fill(def[1], 'không ghi lý do riêng') + paidVi, reasonEn: fill(def[2], 'none') + paidEn, decidedBy: '', decidedKey: '', decidedAt: null, adminNote: noteText_(b.admin_note), flags: [], special: false, former: !!extra.former };
   };
   var flag = function (line, code, vi, en) { line.flags.push(code); line.special = true; line.reasonVi += ' ' + vi; line.reasonEn += ' ' + en; };
 
@@ -179,7 +186,7 @@ function payrollLines_(input) {
     if (/^CANCELLED/.test(s)) { act = lastLog(list, 'CANCELLED'); at = payTime_(b.cancelled_at) || (act && payTime_(act.time)); actor = act ? act.actor : ''; }
     else if (s === BOOKING_STATUS.TECH_ISSUE && b.tech_decided_at) { act = lastLog(list, 'TECH_FAULT'); at = payTime_(b.tech_decided_at); actor = act ? act.actor : ''; }
     else if (code !== 'UPCOMING' && code !== 'WAITING_RESULT' && code !== 'PENDING_REASSIGN') { at = payTime_(b.result_at); actor = b.result_by || ''; }
-    if (at || actor) { line.decidedBy = actor ? who(actor) : missing(b); line.decidedAt = at; }
+    if (at || actor) decided(line, actor, at, b);
 
     if (PAY_SPECIAL_STATUSES_.indexOf(s) !== -1 || PAY_HOLD_CODES_.indexOf(code) !== -1) line.special = true;
     if (code === 'CANCELLED_TUTOR_REQUEST') { var asked = requestAt(b.tutor_id, b); if (!noteHuman_(b.admin_note) && asked.admin_note) line.adminNote = noteText_(asked.admin_note); }
@@ -226,8 +233,7 @@ function payrollLines_(input) {
       var l = makeLine(b, x.id, req ? 'REASSIGNED_REQUEST' : lock ? 'REASSIGNED_LOCK' : 'REASSIGNED_ADMIN', { former: true, to: nameOf(x.to) + ' (' + x.to + ')' });
       l.special = true;
       var decider = (req && req.decided_by) || x.actor;
-      l.decidedBy = decider ? who(decider) : missing(b);
-      l.decidedAt = (req && payTime_(req.decided_at)) || x.at;
+      decided(l, decider, (req && payTime_(req.decided_at)) || x.at, b);
       l.adminNote = noteText_((req && req.admin_note) || b.admin_note);
       out.push(l);
     });

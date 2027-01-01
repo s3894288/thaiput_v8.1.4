@@ -155,7 +155,7 @@ function userDeleteRemoveEvents_(events) {
   });
   return out;
 }
-/** Script Property theo mã (COMPNEXT_BK..., PKGADM_SP..., STUCK_BK...): xoá khoá có đoạn đúng bằng một mã đã xoá. */
+/** Script Property theo mã (COMPNEXT_BK..., COMPPEND_BK..., PKGADM_SP..., STUCK_BK...): xoá khoá có đoạn đúng bằng một mã đã xoá. */
 function userDeleteProps_(entityIds) {
   var p = props_();
   Object.keys(p.getProperties()).forEach(function (k) {

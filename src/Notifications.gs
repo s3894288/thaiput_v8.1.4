@@ -37,6 +37,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   BOOKED: ['INFO', 'LOG', 'Học viên đặt buổi'],
   ADMIN_CANCELLED: ['INFO', 'LOG', 'Admin huỷ buổi trên giao diện admin'],
   MAIL_FAILED: ['WARNING', 'DIGEST', 'Email gửi không thành công (hết hạn mức hoặc địa chỉ hỏng)'],
+  MAIL_BOUNCED: ['WARNING', 'DIGEST', 'Thư bị trả về: địa chỉ người nhận hỏng hoặc hộp thư từ chối'],   // 8.2.6 (BL51)
   // Chunk 5M: bù buổi, khoá gói
   COMP_EXTENDED: ['INFO', 'DIGEST', 'Gói học được cộng ngày bù (buổi lỗi phía trường), học viên đã nhận email'],
   COMP_ON_EXPIRED: ['WARNING', 'EMAIL', 'Buổi được bù thuộc gói đã hết hạn (quá lâu, gói sau đã chạy, hoặc chưa chốt ngày bắt đầu): hệ thống không tự cộng, admin cộng tay ở comp_days_admin'],
@@ -66,6 +67,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   // 8.1.11: việc làm thay đổi buổi, gói, tiền, tài khoản mà trước đây chỉ có ở ACTIVITY_LOG. Kênh LOG: không thêm email rời.
   TUTOR_CANCELLED: ['INFO', 'LOG', 'Buổi bị huỷ vì tutor (không có người thay, admin chọn huỷ, khoá tutor)'],
   TUTOR_CANCEL_DECIDED: ['INFO', 'LOG', 'Admin quyết định yêu cầu huỷ của tutor'],
+  BOOKING_SHEET_EDIT: ['WARNING', 'DIGEST', 'Sửa tay cột ảnh hưởng lương ở BOOKINGS: kiểm lại báo cáo lương'],
   ADMIN_RESULT: ['INFO', 'LOG', 'Admin chọn kết quả buổi thay tutor'],
   TUTOR_ABSENT: ['INFO', 'LOG', 'Admin ghi Vắng tutor'],
   TECH_FAULT_SET: ['INFO', 'LOG', 'Admin chọn lỗi của buổi kỹ thuật'],
@@ -117,6 +119,8 @@ function rowLinker_() {
   };
 }
 
+var NOTICE_TEXT_MAX_ = 500;   // câu thông báo ở tab NOTIFICATIONS dài tối đa chừng này ký tự, dài hơn bị cắt
+
 /**
  * Ghi một thông báo và gửi theo kênh. info: { actor, student_id, tutor_id, entity, entity_id, message, link }.
  * emailFn (không bắt buộc): hàm gửi email riêng cho sự kiện này (ví dụ email duyệt đăng ký có chi tiết);
@@ -129,7 +133,7 @@ function notify_(event, info, emailFn) {
     holder.row = table_('NOTIFICATIONS').insert({
       notif_id: nextId_('NOTIFICATIONS'), time: now, level: rule.level, event: event, channel: rule.channel,
       actor: info.actor || 'SYSTEM', student_id: info.student_id || '', tutor_id: info.tutor_id || '',
-      entity: info.entity || '', entity_id: info.entity_id || '', message: noticeText_(info.message, info, 500), message_en: noticeText_(info.message_en, info, 500),
+      entity: info.entity || '', entity_id: info.entity_id || '', message: noticeText_(info.message, info, NOTICE_TEXT_MAX_), message_en: noticeText_(info.message_en, info, NOTICE_TEXT_MAX_),
       link: info.link || '', read: false
     });
     return holder.row;

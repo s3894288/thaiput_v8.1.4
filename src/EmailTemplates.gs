@@ -16,9 +16,9 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
     'Hi {{name}},\n\n{{button:login_url|Log in}}\n\n{{link_note}} If you didn\'t ask for this, you can ignore this email.',
     'name, login_url, link_note'],
   REG_RECEIVED: ['STUDENT', 'Đã nhận đăng ký {{package}}', 'Đã nhận đăng ký của bạn',
-    'Chào {{name}},\n\nthaiput đã nhận đăng ký gói **{{package}}** cùng ảnh chuyển khoản. Admin sẽ xác nhận trong giờ làm việc và gửi link đăng nhập qua email này.\n\nNội dung chuyển khoản của bạn: **{{transfer_code}}**',
+    'Chào {{name}},\n\nthaiput đã nhận đăng ký gói **{{package}}** cùng ảnh chuyển khoản. Admin sẽ xác nhận trong giờ làm việc và gửi link đăng nhập qua email này.\n\nMã đăng ký của bạn: **{{transfer_code}}**',
     'We got your sign-up for {{package}}', 'Thanks for signing up',
-    'Hi {{name}},\n\nThanks for signing up for **{{package}}**. We\'ve got your payment screenshot and will check it during working hours. Once that\'s done, we\'ll send your login link to this email.\n\nYour transfer reference: **{{transfer_code}}**',
+    'Hi {{name}},\n\nThanks for signing up for **{{package}}**. We\'ve got your payment screenshot and will check it during working hours. Once that\'s done, we\'ll send your login link to this email.\n\nYour registration code: **{{transfer_code}}**',
     'name, package, transfer_code'],
   WELCOME: ['STUDENT', 'Chào mừng bạn đến với thaiput', 'Tài khoản của bạn đã sẵn sàng',
     'Chào {{name}},\n\nGói **{{package}}** đã được kích hoạt. Gói bắt đầu tính từ ngày bạn học buổi đầu tiên.\n\nLưu ý: {{rule}}\n\n{{button:login_url|Đăng nhập và đặt lịch}}\n\n{{link_note}} Hết hạn thì mở trang web và yêu cầu gửi lại liên kết đăng nhập mới bằng email này.',
@@ -183,9 +183,9 @@ var DEFAULT_EMAIL_TEMPLATES_ = {
     'Hi {{name}},\n\nSomeone just logged in to your account at **{{time}}** on **{{device}}** (with {{via}}).\n\nIf that was you or your co-admin, there\'s nothing to do. If not, change your Google password now and check that 2-Step Verification is on. Tutors, please also message us on Zalo right away so we can log your account out everywhere.\n\n{{button:portal_url|Open thaiput}}',
     'name, time, device, via, portal_url'],
   ADMIN_NEW_REG: ['ADMIN', '[Đăng ký mới] {{name}} · {{package}}', 'Có đăng ký mới cần duyệt',
-    'Loại: {{kind}}\nHọ tên: **{{name}}**\nEmail: {{email}}\nĐiện thoại: {{phone}}\nGói: {{package}} · {{price}}\nMã chuyển khoản: {{transfer_code}}\nẢnh chuyển khoản: {{screenshot_url}}\n\nDuyệt tại tab REGISTRATIONS: chọn "Duyệt" ở cột admin_action.\n\n{{button:sheet_link|Mở đúng dòng trong Sheets}}',
+    'Loại: {{kind}}\nHọ tên: **{{name}}**\nEmail: {{email}}\nĐiện thoại: {{phone}}\nGói: {{package}} · {{price}}\nMã đăng ký: {{transfer_code}}\nẢnh chuyển khoản: {{screenshot_url}}\n\nDuyệt tại tab REGISTRATIONS: chọn "Duyệt" ở cột admin_action.\n\n{{button:sheet_link|Mở đúng dòng trong Sheets}}',
     '[New sign-up] {{name}} · {{package}}', 'New sign-up to approve',
-    'Type: {{kind}}\nName: **{{name}}**\nEmail: {{email}}\nPhone: {{phone}}\nPackage: {{package}} · {{price}}\nTransfer reference: {{transfer_code}}\nPayment screenshot: {{screenshot_url}}\n\nTo approve, choose "Duyệt" in the admin_action column of the REGISTRATIONS tab.\n\n{{button:sheet_link|Open row in Sheets}}',
+    'Type: {{kind}}\nName: **{{name}}**\nEmail: {{email}}\nPhone: {{phone}}\nPackage: {{package}} · {{price}}\nRegistration code: {{transfer_code}}\nPayment screenshot: {{screenshot_url}}\n\nTo approve, choose "Duyệt" in the admin_action column of the REGISTRATIONS tab.\n\n{{button:sheet_link|Open row in Sheets}}',
     'kind, name, email, phone, package, price, transfer_code, screenshot_url, sheet_link'],
   ADMIN_TUTOR_CANCEL: ['ADMIN', '[Duyệt] {{tutor}} xin huỷ {{lesson}}', 'Tutor xin huỷ slot',
     'Tutor **{{tutor}}** xin huỷ slot **{{lesson}}**.\n\n{{booked_note}}\n\nDuyệt tại tab AVAILABILITY, cột admin_decision. Lựa chọn: {{options}}. Phải quyết định trước giờ học {{hours}} giờ, quá hạn hệ thống tự từ chối.\n\n{{button:sheet_link|Mở đúng dòng trong Sheets}}',
@@ -248,6 +248,17 @@ var TEMPLATE_UPGRADES_ = {
     body_en: ['Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **today {{deadline}}**.\n\n{{button:portal_url|Open availability}}',
       'Hi {{name}},\n\nYou have not opened any slot for the week starting **{{week}}**. Deadline: **{{deadline}}**. After the deadline you can still add slots; removing a slot needs admin approval.\n\n{{button:portal_url|Open availability}}'] }
 };
+// Chữ gốc cũ thêm ở 8.2.5 (BL156, BL225): ô còn đúng chữ này là admin chưa sửa.
+var TEMPLATE_OLD_825_ = {
+  REG_RECEIVED: { body_vi: 'Chào {{name}},\n\nthaiput đã nhận đăng ký gói **{{package}}** cùng ảnh chuyển khoản. Admin sẽ xác nhận trong giờ làm việc và gửi link đăng nhập qua email này.\n\nNội dung chuyển khoản của bạn: **{{transfer_code}}**',
+    body_en: 'Hi {{name}},\n\nThanks for signing up for **{{package}}**. We\'ve got your payment screenshot and will check it during working hours. Once that\'s done, we\'ll send your login link to this email.\n\nYour transfer reference: **{{transfer_code}}**' },
+  ADMIN_NEW_REG: { body_vi: 'Loại: {{kind}}\nHọ tên: **{{name}}**\nEmail: {{email}}\nĐiện thoại: {{phone}}\nGói: {{package}} · {{price}}\nMã chuyển khoản: {{transfer_code}}\nẢnh chuyển khoản: {{screenshot_url}}\n\nDuyệt tại tab REGISTRATIONS: chọn "Duyệt" ở cột admin_action.\n\n{{button:sheet_link|Mở đúng dòng trong Sheets}}',
+    body_en: 'Type: {{kind}}\nName: **{{name}}**\nEmail: {{email}}\nPhone: {{phone}}\nPackage: {{package}} · {{price}}\nTransfer reference: {{transfer_code}}\nPayment screenshot: {{screenshot_url}}\n\nTo approve, choose "Duyệt" in the admin_action column of the REGISTRATIONS tab.\n\n{{button:sheet_link|Open row in Sheets}}' },
+  // BL225: chữ Việt thư nhắc tutor của 8.1.12 đến 8.1.14, trước đây không tự nâng.
+  TUTOR_RESULT_DUE: { body_vi: 'Chào {{name}},\n\nCác buổi dưới đây đã xong hơn {{notice}} giờ mà bạn chưa chọn kết quả:\n\n{{lessons_html}}\n\nHãy chọn kết quả **trước mốc ghi ở từng buổi**. Từ mốc đó hệ thống đánh dấu buổi **Không hoàn thành** và **không tính lương**. Nếu hệ thống bảo trì thì mốc được lùi; trang tutor luôn hiện giờ đúng.\n\n{{button:portal_url|Chọn kết quả}}' },
+  TUTOR_RESULT_EXPIRED: { title_vi: 'Buổi đã thành Không hoàn thành', body_vi: 'Chào {{name}},\n\nQuá hạn chọn kết quả, các buổi dưới đây được đánh dấu **Không hoàn thành** và **không tính lương**:\n\n{{expired_html}}\n\nNếu bạn đã dạy, hãy nhắn admin kèm mã buổi để được kiểm lại.\n\n{{button:zalo_url|Nhắn Zalo admin}}' },
+  TUTOR_RESULT_BOTH: { body_vi: 'Chào {{name}},\n\n**Cần chọn kết quả.** Chọn trước mốc ghi ở từng buổi, nếu không buổi thành **Không hoàn thành** và **không tính lương**:\n\n{{lessons_html}}\n\n{{button:portal_url|Chọn kết quả}}\n\n**Đã quá hạn.** Các buổi sau được đánh dấu **Không hoàn thành**, **không tính lương**:\n\n{{expired_html}}\n\nNếu bạn đã dạy, hãy nhắn admin kèm mã buổi.\n\n{{button:zalo_url|Nhắn Zalo admin}}' }
+};
 // 8.2.2 (E12): chữ gốc tiếng Anh của 8.2.1, viết lại toàn bộ ở 8.2.2. Ô còn đúng chữ này là admin chưa sửa: menu 1 nâng lên chữ mới.
 var TEMPLATE_OLD_EN_821_ = {
   MARKETING_FOOTER: { body_en: 'You get this email because you signed up with thaiput. Do not want offers and news anymore? Message admin on Zalo and we will stop.' },
@@ -289,9 +300,11 @@ var TEMPLATE_OLD_EN_821_ = {
   MAIL_TEST: { subject_en: 'thaiput email test {{code}}', body_en: 'This is a test email sent by admin from the thaiput menu at **{{time}}**.\n\nTest code: **{{code}}**. If you can read this, mail from {{sender}} reaches this inbox. No reply needed.' },
   ADMIN_ERROR: { title_en: 'Error to check', body_en: 'Technical details are above. Copy them to Claude to fix.' }
 };
-Object.keys(TEMPLATE_OLD_EN_821_).forEach(function (k) {
-  var up = TEMPLATE_UPGRADES_[k] || (TEMPLATE_UPGRADES_[k] = {}), old = TEMPLATE_OLD_EN_821_[k];
-  Object.keys(old).forEach(function (c) { up[c] = [].concat(up[c] === undefined ? [] : up[c], old[c]); });
+[TEMPLATE_OLD_EN_821_, TEMPLATE_OLD_825_].forEach(function (olds) {
+  Object.keys(olds).forEach(function (k) {
+    var up = TEMPLATE_UPGRADES_[k] || (TEMPLATE_UPGRADES_[k] = {});
+    Object.keys(olds[k]).forEach(function (c) { up[c] = [].concat(up[c] === undefined ? [] : up[c], olds[k][c]); });
+  });
 });
 /** Chữ v có đúng là một chữ gốc cũ của ô (mẫu key, cột col) không. Admin đã sửa thì không khớp. */
 function isOldTemplateText_(key, col, v) {

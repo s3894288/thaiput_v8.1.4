@@ -1,6 +1,6 @@
 # Chính sách học viên thaiput (BẢN NHÁP 30/12/2026, theo code 8.2.4)
 
-*Trạng thái: nháp, chưa công bố. Mục đánh dấu **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md`. Số ngày, số giờ lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG hoặc tab PACKAGES; khi đổi phải cập nhật lại bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
+*Trạng thái: nháp, chưa công bố. Mục đánh dấu **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG_STAGING.md`. Số ngày, số giờ lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG hoặc tab PACKAGES; khi đổi phải cập nhật lại bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
 
 ## Thay đổi so với bản trước
 

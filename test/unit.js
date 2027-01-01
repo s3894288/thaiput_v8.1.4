@@ -416,6 +416,7 @@ t('P08', '5M: tạm khoá không làm hết hạn; tự kích hoạt 30 ngày đ
   assert.strictEqual(api.pkgEditDecision_('note', 'x', 'y', '', sp, defs.PASS_1M, ed).action, 'IGNORE');
 });
 
+require('./unit_more')(t);   // BL85: ca biên từ bản viết lại 10/11/2026
 module.exports = { results };
 if (require.main === module) {
   results.forEach(r => console.log((r.ok ? '  ĐẠT       ' : '  KHÔNG ĐẠT ') + r.id + '  ' + r.title + (r.ok ? '' : '\n              ' + r.err)));

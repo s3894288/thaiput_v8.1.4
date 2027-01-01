@@ -9,6 +9,8 @@ function bookingAtSlot_(tutorId, date, slot) {
       (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN);
   });
 }
+/** Đã tới giờ bắt đầu buổi: không giao cho tutor khác nữa (BL185). */
+function lessonStarted_(b) { return !(getNow_() < slotStart_(b.date, b.slot)); }
 /** Buổi của tutor ở slot này đã có kết quả được tính lương (PAYROLL_STATUSES, hoặc Vấn đề kỹ thuật), hoặc null. */
 function resultAtSlot_(tutorId, date, slot) {
   var pay = cfgList_('PAYROLL_STATUSES').concat(BOOKING_STATUS.TECH_ISSUE);
@@ -203,6 +205,11 @@ function decideTutorCancelInLock_(availId, decision, actor) {
     told('Duyệt, huỷ giờ (chưa có học viên)', 'approved, slot removed (no student)');
     afterLock_(function () { mailTutorDecision_(tutor, row, true); });
     return { ok: true, outcome: 'SLOT_CANCELLED' };
+  }
+  // BL185: sau giờ bắt đầu thì không giao buổi cho tutor khác; chỉ còn Từ chối hoặc huỷ buổi.
+  if (decision !== D.CANCEL && lessonStarted_(booking)) {
+    t.update(row, { admin_decision: D.PENDING, outcome: 'Chưa duyệt được: buổi ' + booking.booking_id + ' đã bắt đầu, không giao tutor khác. Chọn Từ chối, hoặc "' + D.CANCEL + '" · ' + fmtDateTime_(now) });
+    return { ok: false, reason: REASONS.SLOT_STARTED };
   }
   if (decision === D.ASSIGN) {
     var want = noteTutorCode_(row.admin_note);   // 8.1.11: bỏ qua mã nằm trong phần "Ghi chú:" đã lưu

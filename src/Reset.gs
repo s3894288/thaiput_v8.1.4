@@ -76,7 +76,7 @@ function resetTestData_(mode, phrase, actor) {
   });
   // 5. Chunk 5M: bản lưu ngày bù tay (PKGADM_), dấu chống báo lặp: xoá cùng dữ liệu, mã gói cấp lại không nhận nhầm.
   // Cờ "đã chạy hôm nay" của job (tổng hợp, dọn AUTH...) để job chạy lại bình thường với dữ liệu mới; mở lại hàng đợi Calendar.
-  try { var p = props_(), all = p.getProperties(); Object.keys(all).forEach(function (k) { if (/^DONE_/.test(k) || /^ARCH_OPEN_/.test(k) || k === 'CAL_PAUSED_UNTIL' || /^(PKGADM|COMPNEXT|COMPBLK|TRIALLEFT|TRIALOVER|PKGOUT|PKGMISS|TA_CONFIRM)_/.test(k)) p.deleteProperty(k); }); } catch (e) { }
+  try { var p = props_(), all = p.getProperties(); Object.keys(all).forEach(function (k) { if (/^DONE_/.test(k) || /^ARCH_OPEN_/.test(k) || k === 'CAL_PAUSED_UNTIL' || /^(PKGADM|COMPNEXT|COMPPEND|COMPBLK|TRIALLEFT|TRIALOVER|PKGOUT|PKGMISS|TA_CONFIRM)_/.test(k)) p.deleteProperty(k); }); } catch (e) { }
   try { CacheService.getScriptCache().remove(CAL_HINT_KEY_); } catch (e) { }
   return { ok: true, backup: backup, removed: removed, eventsRemoved: events, eventErrors: eventErrors };
 }

@@ -28,7 +28,10 @@
   <?!= include_('ui/Login'); ?>
   <?!= include_('ui/Student'); ?>
   <?!= include_('ui/Tutor'); ?>
+  <!-- Khối trang quản trị: doGet bỏ hẳn khỏi trang trừ khi page=admin (Api.gs, adminUiCut_). -->
+  <script type="text/tp-admin-begin"></script>
   <?!= include_('ui/Admin'); ?>
+  <script type="text/tp-admin-end"></script>
   <script>T.start();</script>
 </body>
 </html>

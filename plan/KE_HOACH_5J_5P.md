@@ -1,6 +1,6 @@
 # Kế hoạch sub chunk 5J đến 5Q (sau 8.0.10)
 
-*Bản 01/11/2026 (lần 7). 5M, 5J, 5K, 5L đã xong (8.1.0, 8.1.1, 8.1.3 gồm 5K và 5L). Chỉ bắt đầu sub chunk nào khi anh ra lệnh đúng tên sub chunk đó. Câu hỏi chặn ở `BACKLOG.md`. Chi tiết luật bù: `plan/TU_VAN_BU_BUOI.md`. Lý do từng thiết kế: `plan/TRA_LOI_01_11.md`.*
+*Bản 01/11/2026 (lần 7). 5M, 5J, 5K, 5L đã xong (8.1.0, 8.1.1, 8.1.3 gồm 5K và 5L). Chỉ bắt đầu sub chunk nào khi anh ra lệnh đúng tên sub chunk đó. Câu hỏi chặn ở `BACKLOG_STAGING.md`. Chi tiết luật bù: `plan/TU_VAN_BU_BUOI.md`. Lý do từng thiết kế: `plan/TRA_LOI_01_11.md`.*
 
 ## Thay đổi so với bản 01/11 lần 6
 
@@ -11,7 +11,7 @@
 ## Thay đổi so với bản 01/11 lần 5
 
 * **Anh chốt 01/11 tối: chưa tách STAGING và PRODUCTION tới hết chunk 5.** Mọi bản 5K đến 5Q chỉ dán vào STAGING. Bỏ các bước "dán PRODUCTION" ở mục 0 việc 2 và mọi `PROGRESS.md` tới 5Q. Go live dời sang **chunk 6** (mục 5 mới). Thay cho cách go live trên 8.0.10 ở bản lần 3, lần 4.
-* **Mọi mục chưa duyệt, chưa trả lời, chưa xử lý nằm ở `BACKLOG.md`**; anh rà một lượt ở **sub chunk cuối của chunk 5 (5Q)**. Coder nhắc ở đầu 5Q và ghi số mục còn chờ trong mỗi `PROGRESS.md`.
+* **Mọi mục chưa duyệt, chưa trả lời, chưa xử lý nằm ở `BACKLOG_STAGING.md`**; anh rà một lượt ở **sub chunk cuối của chunk 5 (5Q)**. Coder nhắc ở đầu 5Q và ghi số mục còn chờ trong mỗi `PROGRESS.md`.
 * Số phiên bản đã dùng: 5M là 8.1.0, 5J là 8.1.1. Các chunk sau đánh số tiếp từ 8.1.2 (bảng mục 1 giữ để tham khảo nội dung).
 * Làm tiếp ở chat khác: mục 6 mới.
 
@@ -287,7 +287,7 @@ Giữ như bản 29/10:
 
 1. Đề xuất anh yêu cầu xuất ở đây: đúng 4 hướng dẫn và 2 chính sách (tiếng Việt và tiếng Anh), mỗi file có mục "Thay đổi so với bản trước". Hướng dẫn phải xong trước chunk 6 (nghiệm thu đi theo Hướng dẫn vận hành).
 2. Soát tổng bằng 2 agent, chạy lại 40 kịch bản, thử phá, thử tải lại.
-3. Cập nhật `PROGRESS.md`, `BACKLOG.md`, project, gửi từng file.
+3. Cập nhật `PROGRESS.md`, `BACKLOG_STAGING.md`, project, gửi từng file.
 
 ### 5Q · Gửi email cố định (8.2.2), làm cuối cùng, trước v9
 
@@ -316,7 +316,7 @@ Anh chốt 01/11: tạm gác, giữ MailFix tới đây. BL10: Gmail API làm ch
 4. Test quét `src/`: lời gọi gửi thư hoặc đọc hạn mức nằm ngoài MailTransport.gs thì đỏ.
 5. Bộ giả lập thêm GmailApp và Gmail API, giải mã thư thô vào danh sách thư đã gửi, để test cũ không xanh giả. Không giả định cách Google đếm hạn mức (luật 14). MAIL_LOG thêm cột đường gửi (`optional`). Bộ đếm 24 giờ giữ trong bộ đệm.
 6. Menu 2:
-   * bảng hạn mức 5 dòng (`TRA_LOI_01_11.md` mục 2), ô `MAIL_DAILY_CAP`;
+   * bảng hạn mức 5 dòng (`TRA_LOI_01_11.md` mục 2), hạn mức Google đang có;
    * so tài khoản đang gửi, chủ file và ADMIN_EMAIL; khác nhau thì báo đỏ (trigger chạy dưới chủ file, trang web chạy dưới người triển khai);
    * menu Kiểm tra gửi email hiện bảng này thay cho số "trước, sau" của MailApp.
 7. Cập nhật luật 19 (CLAUDE.md), phần đầu Notify.gs, dòng đầu Code.gs trong `test/build_dist.js`.

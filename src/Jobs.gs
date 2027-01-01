@@ -402,7 +402,7 @@ function studentNoticesInLock_(now, defs, byStudent) {
 
 /** 06:00 hằng ngày: chuyển trạng thái gói, email nhắc sắp hết lượt, sắp hết hạn (câu 3, 6, 41; D19). */
 function dailyJob(e) { requireOperator_(e);
-  return runJob_('dailyJob', function () {
+  var out = runJob_('dailyJob', function () {
     var today = toMidnight_(getNow_()), defs = pkgDefs_(), t = table_('STUDENT_PACKAGES'), bks = table_('BOOKINGS').all();
     var autoDays = cfg_('INACTIVE_AUTO_ACTIVATE_DAYS'), changed = 0, mailed = 0;
     // Chunk 5M: học viên đang tạm khoá thì gói không đổi trạng thái (không hết hạn khi đang khoá).
@@ -422,6 +422,8 @@ function dailyJob(e) { requireOperator_(e);
     mailed = studentNoticesInLock_(getNow_(), defs, byStudent);
     return { changed: changed, mailed: mailed };
   });
+  bounceCheck_();   // 8.2.6 (BL51): ngoài khoá, không bao giờ ném lỗi
+  return out;
 }
 
 /**

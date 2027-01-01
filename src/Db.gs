@@ -71,6 +71,7 @@ function table_(name) {
   if (!schema) throw new Error('Tab không có trong SCHEMA: ' + name);
   var sh = dbSpreadsheet_().getSheetByName(name);
   if (!sh) throw new Error('Thiếu tab ' + name + ' trong file DB. Chạy menu thaiput > Cài đặt lần đầu.');
+  var stampName = tabStampName_(name), stamp = stampName ? cacheStamp_(stampName) : '';   // đọc dấu TRƯỚC khi mở tab
   var values = sh.getDataRange().getValues();
   var header = (values[0] || []).map(function (h) { return String(h).trim(); });
   var colIndex = {};
@@ -99,10 +100,24 @@ function table_(name) {
     rows.push(obj);
   }
   var t = new DbTable_(name, schema, sh, colIndex, rows, sh.getLastRow());
+  t.stamp = stamp;
   DB_CACHE_[name] = t;
   // Dòng nhật ký đang chờ ghi thêm (logAppend_) mà trong cùng khoá lại cần đọc cả tab: chuyển vào bảng để đọc thấy ngay.
   if (LOG_APPEND_[name] && LOG_APPEND_[name].length) { var q = LOG_APPEND_[name]; LOG_APPEND_[name] = []; q.forEach(function (o) { t.insert(o); }); }
   return t;
+}
+
+/**
+ * 8.2.6: tab có bản đệm chung dựng từ nó thì table_ giữ ở table.stamp dấu phiên bản đọc TRƯỚC khi mở tab. Trước khi dựng bản đệm dưới
+ * dấu stamp, dropStaleTables_ bỏ tab đã đọc từ trước dưới dấu khác (lượt khác ghi chen giữa) để đọc lại: bản đệm không bao giờ mang
+ * dấu mới hơn dữ liệu. Tab còn dòng chờ ghi (đang trong khoá) thì dữ liệu mới hơn Sheets, giữ nguyên.
+ */
+function tabStampName_(name) {
+  if (name === 'CONTENT') return CONTENT_STAMP_;
+  return name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS' ? 'slots_v' : '';
+}
+function dropStaleTables_(names, stamp) {
+  names.forEach(function (n) { var t = DB_CACHE_[n]; if (t && t.stamp !== stamp && !t.pending.length) delete DB_CACHE_[n]; });
 }
 
 /*
@@ -227,8 +242,8 @@ DbTable_.prototype.flush_ = function () {
   (this.schema.checkbox || []).forEach(function (c) { if (c in self.colIndex) self.sheet.getRange(first, self.colIndex[c] + 1, n, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build()); });
   this.sheet.getRange(first, 1, n, this.width).setValues(list.map(function (e) { return e.line; }));
   if (ID_TABS_.indexOf(this.name) !== -1) raiseIdFloor_(this.name, list.map(function (e) { return e.stored[self.schema.id]; }), PENDING_ID_FLOORS_);
-  if (this.name === 'CONFIG') { dropConfigCache_(); markSlotsDirty_(); }
-  if (this.name === 'BOOKINGS' || this.name === 'AVAILABILITY') markSlotsDirty_();
+  if (this.name === 'CONFIG') markConfigDirty_();
+  if (this.name === 'BOOKINGS' || this.name === 'AVAILABILITY' || this.name === 'USERS') markSlotsDirty_();
   this._ids = null;   // vừa thêm dòng: lần kiểm sau đọc lại cột khoá
 };
 
@@ -279,11 +294,13 @@ DbTable_.prototype.update = function (rowObj, patch) {
     }
     rowObj[c] = normalizeCell_(self.schema, c, v);
   });
-  if (this.name === 'CONFIG') { dropConfigCache_(); markSlotsDirty_(); }
+  if (this.name === 'CONFIG') markConfigDirty_();
+  if (this.name === 'USERS' && Object.keys(patch).some(function (c) { return SLOT_USER_COLS_.indexOf(c) !== -1; })) markSlotsDirty_();
   // Danh sách slot đệm (Booking.gs slotGrid_) hết hiệu lực khi lịch thay đổi; cột sổ sách Calendar, nhắc thì không ảnh hưởng slot.
   if ((this.name === 'BOOKINGS' || this.name === 'AVAILABILITY') && Object.keys(patch).some(function (c) { return SLOT_NEUTRAL_COLS_.indexOf(c) === -1; })) markSlotsDirty_();
   return rowObj;
 };
+var SLOT_USER_COLS_ = ['user_id', 'role', 'status'];   // cột USERS quyết định ai là tutor đang dạy
 var SLOT_NEUTRAL_COLS_ = ['event_id', 'meet_link', 'cal_state', 'cal_attempts', 'cal_next_at', 'reminder_sent_at', 'day_reminder_at', 'admin_action', 'admin_note', 'result_at', 'result_by', 'tech_fault', 'tech_decided_at', 'comp_days', 'comp_gap', 'result_notice_at', 'admin_done_at'];
 
 /**
@@ -331,7 +348,8 @@ function purgeRows_(name, keepFn, opts) {
     }
   }
   if (!removed) return 0;   // không bỏ dòng nào (hàng trống giữa tab để nguyên)
-  if (name === 'BOOKINGS' || name === 'AVAILABILITY') markSlotsDirty_();
+  if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') markSlotsDirty_();
+  if (name === 'CONFIG') markConfigDirty_();
   if (opts && opts.rowMap) Object.keys(rowMap).forEach(function (k) { opts.rowMap[k] = rowMap[k]; });
   var props = props_(), key = 'PURGE_OPEN_' + name, k = keepRows.length;
   props.setProperty(key, JSON.stringify({ keep: k, last: last, width: width,
@@ -392,7 +410,8 @@ function purgeRecover_(name) {
       message: 'Tab ' + name + ': lần bỏ dòng (lưu trữ hoặc dọn) bị cắt giữa chừng và tab đã bị sửa tay sau đó, hệ thống không tự dọn. Kiểm dòng trùng ở cuối tab (từ hàng ' + (o.keep + 2) + ' tới ' + o.last + ') và xoá tay bản trùng.', message_en: 'Tab ' + name + ': a cleanup was cut short and the tab was then edited by hand, so we can\'t finish it safely. Look for duplicate rows at the end of the tab (rows ' + (o.keep + 2) + ' to ' + o.last + ') and delete them yourself.' }); } catch (e) { }
   }
   try { logActivity_('SYSTEM', 'PURGE_RECOVERED', 'SHEET', name, JSON.stringify({ outcome: outcome, cleared: cleared })); } catch (e) { }
-  if (cleared && (name === 'BOOKINGS' || name === 'AVAILABILITY')) markSlotsDirty_();
+  if (cleared && (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS')) markSlotsDirty_();
+  if (cleared && name === 'CONFIG') markConfigDirty_();
   return cleared;
 }
 
@@ -483,6 +502,13 @@ function nextId_(kind) {
 var SLOTS_DIRTY_ = false;
 function markSlotsDirty_() { if (DB_LOCK_DEPTH_) SLOTS_DIRTY_ = true; else bumpSlotsVersion_(); }
 
+/**
+ * 8.2.6 (BL159): bản đệm CONFIG sống 5 phút nên code ghi CONFIG bỏ đệm ngay, VÀ bỏ lần nữa sau khi dữ liệu đã tới Sheets: một lượt
+ * khác đọc tab cũ trong lúc còn giữ khoá không được để lại bản đệm cũ.
+ */
+var CONFIG_DIRTY_ = false;
+function markConfigDirty_() { dropConfigCache_(); markSlotsDirty_(); if (DB_LOCK_DEPTH_) CONFIG_DIRTY_ = true; }
+
 var AFTER_LOCK_ = [];
 var DEFER_WRITES_ = [];
 var AFTER_LOCK_RUNNING_ = false;
@@ -544,7 +570,9 @@ function withLock_(fn, waitMs) {
     SpreadsheetApp.flush();
   } finally {
     try { flushDb_(); } catch (fe) { Logger.log('Ghi dòng còn lại khi thoát khoá lỗi: ' + fe.message); } finally {
-      if (SLOTS_DIRTY_) { SLOTS_DIRTY_ = false; try { SpreadsheetApp.flush(); } catch (x) { } bumpSlotsVersion_(); }
+      if (SLOTS_DIRTY_ || CONFIG_DIRTY_) { try { SpreadsheetApp.flush(); } catch (x) { } }
+      if (CONFIG_DIRTY_) { CONFIG_DIRTY_ = false; dropConfigCache_(); }
+      if (SLOTS_DIRTY_) { SLOTS_DIRTY_ = false; bumpSlotsVersion_(); }
       DB_LOCK_DEPTH_ = 0;
       DB_CACHE_ = {};
       lock.releaseLock();

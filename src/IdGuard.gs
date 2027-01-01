@@ -91,6 +91,8 @@ function sameLesson_(a, b) {
   return String(a.student_id) === String(b.student_id) && String(a.tutor_id) === String(b.tutor_id) && a.date instanceof Date && b.date instanceof Date &&
     dateKey_(a.date) === dateKey_(b.date) && String(a.slot) === String(b.slot);
 }
+/** Bản chép dòng đã bị huỷ (BL221): không phải buổi của ai, học viên và tutor không thấy; admin vẫn thấy. reviveCopy_ xong thì hết. */
+function isIdCopy_(b) { return b.status === BOOKING_STATUS.CANCELLED_ADMIN && b.cancel_reason === ID_COPY_REASON_; }
 /** Chép nguyên: cùng buổi và cùng lúc tạo. Đặt lại đúng giờ đó sau khi huỷ là buổi khác (lúc tạo khác). */
 function exactCopy_(a, b) { return sameLesson_(a, b) && (!(a.created_at instanceof Date) || !(b.created_at instanceof Date) || Math.abs(a.created_at - b.created_at) < 1000); }
 function sameEvent_(a, b) { return String(a.event_id || '') !== '' && String(a.event_id) === String(b.event_id); }
@@ -143,7 +145,7 @@ function reviveCopy_(e, sh, actor) {
   withLock_(function () {
     clearDbCache_();
     var t = table_('BOOKINGS');
-    t.filter(function (x) { return x._row >= from && x._row <= to && x.status === BOOKING_STATUS.CANCELLED_ADMIN && x.cancel_reason === ID_COPY_REASON_; }).forEach(function (row) {
+    t.filter(function (x) { return x._row >= from && x._row <= to && isIdCopy_(x); }).forEach(function (row) {
       if (t.find(function (o) { return o._row !== row._row && sameLesson_(o, row); })) return;
       var src = t.find(function (o) { return String(row.admin_note).indexOf(ID_COPY_FROM_ + o.booking_id) === 0; });
       var other = !!src && src.student_id !== row.student_id;
@@ -282,9 +284,9 @@ function followBookingId_(row, orig, to, holder) {
   var sps = table_('STUDENT_PACKAGES'), sp = sps.find(function (x) { return x.sp_id === row.sp_id; });
   if (sp && sp.start_booking_id === orig && (!holder || holder.sp_id !== row.sp_id || sameDate_(sp.start_date_locked, row.date))) sps.update(sp, { start_booking_id: to });
   var props = props_();
-  ['COMPNEXT_', 'STUCK_'].forEach(function (p) {
+  ['COMPNEXT_', 'COMPPEND_', 'STUCK_'].forEach(function (p) {
     var v = props.getProperty(p + orig);
-    var belongs = p === 'COMPNEXT_' ? Number(row.comp_days || 0) > 0 : row.status === BOOKING_STATUS.PENDING_REASSIGN;
+    var belongs = p === 'COMPNEXT_' ? Number(row.comp_days || 0) > 0 : p === 'COMPPEND_' ? hasCompValue_(row.comp_days) && !Number(row.comp_days) : row.status === BOOKING_STATUS.PENDING_REASSIGN;
     if (v !== null && belongs) { props.setProperty(p + to, v); props.deleteProperty(p + orig); }
   });
 }

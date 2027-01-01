@@ -87,18 +87,12 @@ function requestLoginLink_(email) {
   // Email không có trong hệ thống: trả cùng một câu, không lấy khoá (luật 37).
   var pre = userByEmail_(e);
   if (!pre) { stamp(); return { ok: true, reason: REASONS.OK }; }
-  var sent = withLock_(function () {
+  var jobs = withLock_(function () {
     var u = userByEmail_(e);
     var roleOk = u && (u.role === 'STUDENT' || u.role === 'TUTOR' || (u.role === 'ADMIN' && cfg_('ADMIN_LINK_LOGIN')));
-    if (roleOk && u.status !== USER_STATUS.DISABLED) {
-      var url = createLoginLinkInLock_(u);
-      var okMail = mailLoginLink_(u, url) !== false;
-      logActivity_(e, 'LOGIN_LINK_SENT', 'USER', u.user_id, okMail ? '' : { mail: 'FAILED' });
-      return okMail;
-    }
-    return true;
+    return roleOk && u.status !== USER_STATUS.DISABLED ? [{ user: u, url: createLoginLinkInLock_(u) }] : [];
   });
-  if (sent) stamp();
+  if (mailLoginLinks_(jobs, function (u, detail) { logActivity_(e, 'LOGIN_LINK_SENT', 'USER', u.user_id, detail); })) stamp();
   return { ok: true, reason: REASONS.OK };
 }
 
@@ -210,6 +204,7 @@ function requireRole_(token, role) {
  */
 function sessionCacheKey_(h) { return 'sess_' + String(h).substring(0, 48); }
 function revokeCacheKey_(uid) { return 'rev_' + String(uid); }
+var REVOKE_ALL_KEY_ = 'rev_all';
 /** Thời gian đệm, tối đa 6 giờ (giới hạn của CacheService; giá trị lớn hơn bị Google từ chối). */
 function sessionCacheSeconds_() { return Math.max(1, Math.min(21600, Number(cfg_('SESSION_CACHE_SECONDS')) || 1)); }
 /**
@@ -223,7 +218,8 @@ function sessionLookup_(h) {
     cache = CacheService.getScriptCache();
     var hit = cache.get(sessionCacheKey_(h));
     if (hit) {
-      var o = JSON.parse(hit), rev = Number(cache.get(revokeCacheKey_(o.uid)) || 0);
+      var o = JSON.parse(hit), mine = revokeCacheKey_(o.uid), marks = cache.getAll([mine, REVOKE_ALL_KEY_]);
+      var rev = Math.max(Number(marks[mine] || 0), Number(marks[REVOKE_ALL_KEY_] || 0));
       if (!rev || o.ct > rev) return o;
     }
   } catch (e) { cache = null; }
@@ -233,6 +229,8 @@ function sessionLookup_(h) {
   try { if (cache && out.exp > getNow_().getTime()) cache.put(sessionCacheKey_(h), JSON.stringify(out), sessionCacheSeconds_()); } catch (e) { }
   return out;
 }
+/** Admin sửa tay tab AUTH (8.2.6, BL161): không biết phiên nào đổi, nên mọi bản đệm phiên đã có đều phải đọc lại AUTH. */
+function forgetAllSessions_() { try { CacheService.getScriptCache().put(REVOKE_ALL_KEY_, String(Date.now()), 21600); } catch (e) { } }
 /** Gọi SAU khi đã ghi xuống Sheets (ra khỏi withLock_), để lần đọc lại chắc chắn thấy dữ liệu mới. */
 function forgetSessions_(hashes, userIds) {
   try {
@@ -386,4 +384,20 @@ function linkUseText_(en, user) {
 function mailLoginLink_(user, url) {
   return sendTpl_('LOGIN_LINK', user.email, { name: user.name, login_url: url, link_note: linkUseText_(false, user), link_note_en: linkUseText_(true, user) },
     { enFirst: isTutorUser_(user), kind: 'LOGIN_LINK' });
+}
+/**
+ * Gửi các link đã tạo, jobs = [{ user, url }] (BL162). Gọi NGOÀI khoá, sau lượt khoá tạo link: dòng AUTH đã xuống Sheets, người
+ * khác không phải chờ thư. MAIL_LOG và nhật ký (log(user, chi tiết)) của cả lượt gom vào một khoá ngắn cuối. Trả false nếu có thư hỏng.
+ */
+function mailLoginLinks_(jobs, log) {
+  var all = true;
+  DEFER_ACTIVE_++;
+  try {
+    jobs.forEach(function (j) {
+      var ok = mailLoginLink_(j.user, j.url) !== false;
+      log(j.user, ok ? '' : { mail: 'FAILED' });
+      all = all && ok;
+    });
+  } finally { DEFER_ACTIVE_--; if (!DEFER_ACTIVE_) flushDeferred_(); }
+  return all;
 }
