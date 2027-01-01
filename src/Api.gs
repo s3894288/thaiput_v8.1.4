@@ -39,6 +39,7 @@ function bootJson_(params) {
   // Chunk 5I: chữ của trang admin (ad.*) không gửi cho mọi trang; trang admin nhận qua apiAdminHome.
   try { var cm = contentMap_(); boot.content = {}; Object.keys(cm).forEach(function (k) { if (k.indexOf('ad.') !== 0) boot.content[k] = cm[k]; }); } catch (e) { boot.content = {}; }
   try { boot.zalo = cfg_('ADMIN_ZALO_URL'); } catch (e) { boot.zalo = ''; }
+  boot.phoneCc = PHONE_CC_; boot.phoneTrunk0 = PHONE_TRUNK0_;   // BL60: ô số điện thoại dùng cùng danh sách với máy chủ
   boot.maint = maintInfo_();   // chunk 5G: thanh báo bảo trì
   return JSON.stringify(boot).replace(/</g, '\\u003c');
 }
@@ -242,11 +243,11 @@ function apiPublicInfo() {
 
 // ── Ảnh mã QR chuyển khoản (T2) ──
 // CONFIG BANK_QR_IMAGE: link chia sẻ Drive hoặc mã file. Ảnh KHÔNG nằm trong apiPublicInfo (giữ trang nhanh): trình duyệt
-// lấy riêng bằng apiBankQr sau khi vẽ khung. Bộ nhớ đệm chia mảnh dưới 100 KB (giới hạn mỗi khoá của Google), hạn 6 giờ.
+// lấy riêng bằng apiBankQr sau khi vẽ khung. Bộ nhớ đệm chia mảnh dưới 100 KB (giới hạn mỗi khoá của Google), hạn 30 phút (BL170).
 var BANK_QR_MAX_BYTES_ = 300 * 1024;
 var BANK_QR_TYPES_ = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 var BANK_QR_CHUNK_ = 90000;
-var BANK_QR_TTL_ = 21600;
+var BANK_QR_TTL_ = 1800;   // giây; trình duyệt chỉ nhớ phần còn lại, nên ảnh cũ không sống quá chừng này
 var BANK_QR_BAD_TTL_ = 300;   // lỗi nhớ ngắn để khách đông không dồn vào Drive
 
 /** Lấy mã file Drive từ link /file/d/ID/, ?id=ID, hoặc mã trần. Trả '' nếu không đúng dạng. */
@@ -260,7 +261,7 @@ function bankQrId_(value) {
 }
 /*
  * Số phiên bản ảnh (Script Property BANK_QR_REV, soát 5R): thay file ảnh QR NGUYÊN link (cùng mã file Drive, tài khoản ngân hàng mới) thì mã file không đổi nên
- * dấu và bộ nhớ đệm cũ vẫn trúng, khách có thể thấy QR của tài khoản cũ tới 6 giờ. Số này nằm trong dấu (bankQrMarker_), nên cũng nằm trong khoá bộ nhớ đệm máy chủ
+ * dấu và bộ nhớ đệm cũ vẫn trúng, khách có thể thấy QR của tài khoản cũ tới 30 phút. Số này nằm trong dấu (bankQrMarker_), nên cũng nằm trong khoá bộ nhớ đệm máy chủ
  * (bq_<dấu>, kể cả mục "lỗi" 300 giây) và khoá ảnh trong trình duyệt của mọi khách: tăng số này là bỏ hết bản cũ cùng lúc. Tăng bởi: menu 2, sửa tay CONFIG
  * (BANK_QR_IMAGE, BANK_NAME, BANK_ACCOUNT, BANK_HOLDER), menu "Làm mới ảnh QR chuyển khoản". Đọc rẻ: một Script Property, nhớ trong lần chạy (forgetEnvMemo_ xoá). Không gọi Drive.
  */
@@ -301,19 +302,22 @@ function bankQrRead_(raw) {
   } catch (e2) { return { ok: false, code: 'READ_FAIL', fix: 'Đọc file lỗi: ' + e2.message }; }
 }
 /** Ảnh QR cho trang: lấy từ bộ nhớ đệm (nhiều mảnh) hoặc Drive. Trả data URI, '' khi chưa cấu hình hoặc hỏng. Không bao giờ ném lỗi, không ghi Sheets, không lấy khoá. */
-function bankQrSrc_() {
-  var mk = bankQrMarker_();
-  if (!mk) return '';
+function bankQrSrc_() { return bankQrGet_().src; }
+/** { src, ttl }: ttl = số giây trình duyệt còn được nhớ ảnh, tính từ lúc máy chủ đọc file. Mốc bộ đệm theo đồng hồ thật (luật 1). */
+function bankQrGet_() {
+  var mk = bankQrMarker_(), none = { src: '', ttl: 0 };
+  if (!mk) return none;
+  var left = function (at) { return Math.max(0, BANK_QR_TTL_ - Math.floor((Date.now() - at) / 1000)); };
   var cache = CacheService.getScriptCache(), mkey = 'bq_' + mk;
   try {
     var head = cache.get(mkey);
     if (head) {
       var h = JSON.parse(head);
-      if (h.bad) return '';
+      if (h.bad) return none;
       var keys = []; for (var i = 0; i < h.n; i++) keys.push(mkey + '_' + i);
       var got = cache.getAll(keys), parts = [];
       for (var j = 0; j < keys.length && got[keys[j]] != null; j++) parts.push(got[keys[j]]);
-      if (parts.length === h.n) return parts.join('');
+      if (parts.length === h.n) return { src: parts.join(''), ttl: left(h.at) };
     }
   } catch (e) { }
   var r;
@@ -324,15 +328,18 @@ function bankQrSrc_() {
       var chunks = {}, n = Math.ceil(r.src.length / BANK_QR_CHUNK_);
       for (var k = 0; k < n; k++) chunks[mkey + '_' + k] = r.src.substring(k * BANK_QR_CHUNK_, (k + 1) * BANK_QR_CHUNK_);
       cache.putAll(chunks, BANK_QR_TTL_);
-      cache.put(mkey, JSON.stringify({ n: n }), BANK_QR_TTL_);
+      cache.put(mkey, JSON.stringify({ n: n, at: Date.now() }), BANK_QR_TTL_);
     }
   } catch (e3) { }
-  return r.ok ? r.src : '';
+  return r.ok ? { src: r.src, ttl: BANK_QR_TTL_ } : none;
 }
 /** Công khai (trang đăng ký, không đăng nhập): chỉ đọc. Chưa cấu hình hoặc file hỏng thì trả src rỗng, trang tự bỏ ô QR; admin thấy lỗi ở menu 2. */
 function apiBankQr() {
   return apiWrap_('apiBankQr', function () {
-    return { ok: true, data: { qr: bankQrMarker_(), src: bankQrSrc_() } };
+    var got = bankQrGet_();
+    var data = { qr: bankQrMarker_(), src: got.src };
+    if (got.src) data.ttl = got.ttl;
+    return { ok: true, data: data };
   });
 }
 
@@ -417,6 +424,8 @@ function apiSetLanguage(token, lang) {
 
 // ── Học viên ──
 
+/** Buổi học viên được thấy trên trang của mình. */
+function studentLessons_(sid) { return studentBookings_(sid).filter(function (b) { return !isIdCopy_(b); }); }
 function bookingViewForStudent_(b, now) {
   var t = userById_(b.tutor_id) || {};
   var out = {
@@ -438,7 +447,7 @@ function apiStudentHome(token, opts) {
 /** Dữ liệu cổng học viên (tách riêng để menu Đo tốc độ đo được đúng phần việc này). */
 function studentHomeData_(u, opts) {
   {
-    var now = getNow_(), defs = pkgDefs_(), bks = studentBookings_(u.user_id);
+    var now = getNow_(), defs = pkgDefs_(), bks = studentLessons_(u.user_id);
     var upcoming = [], past = [];
     bks.slice().sort(function (a, b) { return slotStart_(a.date, a.slot) - slotStart_(b.date, b.slot); }).forEach(function (b) {
       if (b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now) upcoming.push(bookingViewForStudent_(b, now)); else past.push(b);
@@ -555,7 +564,8 @@ function apiTutorHome(token) {
   return apiWrap_('apiTutorHome', function () {
     var u = requireRole_(token, 'TUTOR');
     var now = getNow_(), schedule = tutorScheduleFor_(u.user_id), past = tutorHistory_(u.user_id, 0);
-    return { ok: true, data: { profile: { id: u.user_id, avatarAt: avatarAt_(userById_(u.user_id)), name: u.name, email: u.email, lang: userLang_(u) }, schedule: schedule, contact: contactInfo_(), now: fmtDateTime_(now),
+    var me = userById_(u.user_id);
+    return { ok: true, data: { profile: { id: u.user_id, avatarAt: avatarAt_(me), given: givenName_(me), name: u.name, email: u.email, lang: userLang_(u) }, schedule: schedule, contact: contactInfo_(), now: fmtDateTime_(now),
       banners: tutorBanners_(schedule.toConfirm, now), history: past.items, historyMore: past.more,
       // Chunk 5J: số giờ báo đỏ và số giờ thành Không hoàn thành (chữ trên tab Cần xác nhận).
       rules: { notice: Number(cfg_('RESULT_NOTICE_AFTER_HOURS')), expire: Number(cfg_('RESULT_EXPIRE_AFTER_HOURS')) } } };
@@ -623,7 +633,7 @@ function apiHistory(token, offset) {
     var u = requireRole_(token, null);
     if (u.role === 'TUTOR') return { ok: true, data: tutorHistory_(u.user_id, offset) };
     if (u.role !== 'STUDENT') return { ok: false, reason: REASONS.FORBIDDEN };
-    var now = getNow_(), past = studentBookings_(u.user_id).filter(function (b) { return !(b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now); });
+    var now = getNow_(), past = studentLessons_(u.user_id).filter(function (b) { return !(b.status === BOOKING_STATUS.CONFIRMED && slotEnd_(b.date, b.slot) > now); });
     var page = historyPage_(past, offset, now, 'HISTORY_PAGE');
     return { ok: true, data: { items: page.rows.map(function (b) { return bookingViewForStudent_(b, now); }), more: page.more } };
   });

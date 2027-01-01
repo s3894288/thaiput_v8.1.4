@@ -82,10 +82,14 @@ function cmpVersion_(a, b) {
 var MIGRATION_STEPS_ = [
   { id: 'MIG_MORNING_OFF', label: 'Tắt email nhắc buổi sáng (bản 8.0.x)' },
   { id: 'MIG_1610', label: 'Calendar QUEUE, phiên tutor 30 ngày (16/10)' },
+  { id: 'MIG_LEGACY_PKG', label: 'Bỏ dòng gói LEGACY không còn ai dùng (một lần, từ 8.2.5)' },
+  { id: 'MIG_TEXT_8.2.5', label: 'Thay chữ chuyển khoản, mã đăng ký bản admin đã sửa (8.2.5, BL156)' },
+  { id: 'MIG_COMP_PENDING', label: 'Điền comp_pending_days từ thông báo COMP_ON_EXPIRED chưa đọc (8.2.5)' },
   { id: 'MIG_5M', label: 'Luật bù buổi 8.1.0: chuyển buổi kỹ thuật cũ, tính lại gói (xem trước: menu Bù buổi 8.1.0)' },
   { id: 'MIG_TUTOR_SAT15', label: 'Hạn chốt lịch tutor 15:00 thứ Bảy (bản 8.1.10)' },
   { id: 'MIG_RESULT_72', label: 'Hạn tutor chọn kết quả buổi 72 giờ (bản 8.2.0)' },
-  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor, buổi chờ tutor chọn kết quả thành thông báo mức Thông tin (bản 8.2.0, 8.2.1, 8.2.4)' }
+  { id: 'MIG_NOTIFY_INFO', label: 'Học viên vắng, học viên huỷ, buổi huỷ vì tutor, buổi chờ tutor chọn kết quả thành thông báo mức Thông tin (bản 8.2.0, 8.2.1, 8.2.4)' },
+  { id: 'MIG_NO_RESEND', label: 'Dọn cấu hình gửi thư không còn dùng (bản 8.2.5)' }
 ];
 function migrationStatus_() {
   var props = props_();

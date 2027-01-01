@@ -28,18 +28,20 @@ var SCHEMA = {
   AVATARS: { cols: ['user_id', 'data', 'updated_at'], id: 'user_id', text: ['user_id', 'data'] },
   REGISTRATIONS: {
     cols: ['reg_id', 'created_at', 'email', 'name', 'phone', 'level_self', 'package_code', 'transfer_code', 'screenshot_url',
-      'consent', 'kind', 'admin_action', 'processed_at', 'processed_by', 'note', 'id_backup'],
-    optional: ['id_backup'], id: 'reg_id', text: ['phone', 'transfer_code', 'email', 'name', 'level_self', 'note', 'id_backup']
+      'consent', 'kind', 'admin_action', 'processed_at', 'processed_by', 'note', 'id_backup', 'price_vnd'],
+    // 8.2.5 (BL209): price_vnd = giá gói lúc học viên gửi đơn, dùng khi duyệt. Đơn cũ để trống, hoặc bị đổi gói: theo giá hiện tại (regPrice_).
+    optional: ['id_backup', 'price_vnd'], id: 'reg_id', text: ['phone', 'transfer_code', 'email', 'name', 'level_self', 'note', 'id_backup']
   },
   STUDENT_PACKAGES: {
     cols: ['sp_id', 'student_id', 'package_code', 'status', 'start_date', 'end_date', 'start_source', 'sessions_total',
       'suspended_days', 'suspend_started_at', 'purchased_at', 'reg_id', 'expiry_notice_at',
-      'start_date_locked', 'start_locked_at', 'start_booking_id', 'comp_days', 'comp_days_admin', 'low_notice_at', 'id_backup'],
+      'start_date_locked', 'start_locked_at', 'start_booking_id', 'comp_days', 'comp_days_admin', 'low_notice_at', 'id_backup', 'comp_pending_days'],
     // 8.1.12: low_notice_at = lúc đã gửi email nhắc sắp hết lượt (mỗi gói một lần).
     // Chunk 5M: ngày bắt đầu đã khoá (start_date_locked, lúc khoá, buổi làm mốc), tổng ngày bù từ BOOKINGS (comp_days, hệ thống ghi)
     // và ngày bù admin tự thêm (comp_days_admin, admin sửa được). optional: code chạy được trước khi admin chạy menu 1.
+    // 8.2.5: comp_pending_days = ngày bù của gói đã hết hạn đang chờ admin quyết (ô đỏ); không vào công thức hạn.
     id: 'sp_id', dates: ['start_date', 'end_date', 'start_date_locked'], text: ['start_booking_id', 'id_backup'],
-    optional: ['start_date_locked', 'start_locked_at', 'start_booking_id', 'comp_days', 'comp_days_admin', 'low_notice_at', 'id_backup']
+    optional: ['start_date_locked', 'start_locked_at', 'start_booking_id', 'comp_days', 'comp_days_admin', 'low_notice_at', 'id_backup', 'comp_pending_days']
   },
   PAYMENTS: { cols: ['payment_id', 'date', 'student_id', 'package_code', 'amount_vnd', 'screenshot_url', 'reg_id', 'recorded_by', 'id_backup'], optional: ['id_backup'], text: ['id_backup'], id: 'payment_id' },
   AVAILABILITY: {

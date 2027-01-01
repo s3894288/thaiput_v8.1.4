@@ -276,9 +276,11 @@ function adminCancelInfo_(a) {
   var byId = usersById_(), bk = bookingAtSlot_(a.tutor_id, a.date, a.slot), pays = cfgList_('PAYROLL_STATUSES');
   var rate = Number((byId[a.tutor_id] || {}).rate_vnd || 0), paid = resultAtSlot_(a.tutor_id, a.date, a.slot), tutors = [], choices = [];
   if (bk && !paid) {
-    tutors = adminFreeTutors_(bk, byId);
+    // BL185: buổi đã bắt đầu thì chỉ còn huỷ buổi hoặc từ chối.
+    var started = lessonStarted_(bk);
+    tutors = started ? [] : adminFreeTutors_(bk, byId);
     var lost = adminOutcome_(bk, { status: BOOKING_STATUS.CANCELLED_TUTOR }, rate, pays);
-    choices.push(tutors.length ? { key: 'AUTO', mail: 'reassign' } : { key: 'AUTO', mail: 'cancel_lesson', out: lost });
+    if (!started) choices.push(tutors.length ? { key: 'AUTO', mail: 'reassign' } : { key: 'AUTO', mail: 'cancel_lesson', out: lost });
     if (tutors.length) choices.push({ key: 'ASSIGN', mail: 'reassign' });
     choices.push({ key: 'CANCEL', mail: 'cancel_lesson', out: lost });
   } else if (!paid) choices.push({ key: 'AUTO', mail: 'tutor', slotOnly: true });
@@ -358,7 +360,7 @@ function apiAdminAct(token, kind, id, choice, tutorId, state, note, rid) {
 function adminPayLine_(l, link, keys) {
   return { bookingId: l.bookingId, key: keys[l.row] || '', bookingLink: link('BOOKINGS', l.row), date: dateKey_(l.date), slot: l.slot, studentId: l.studentId, studentName: l.studentName, tutorId: l.tutorId, tutorName: l.tutorName,
     status: l.status, faultVi: l.faultVi, faultEn: l.faultEn, paid: l.paid, units: l.units, amount: l.amount, reasonVi: l.reasonVi, reasonEn: l.reasonEn,
-    disputed: l.reasonCode === 'DISPUTED', autoDone: l.reasonCode === 'AUTO_DONE', decidedBy: l.decidedBy || '', decidedAt: l.decidedAt ? fmtDateTime_(l.decidedAt) : '', adminNote: l.adminNote, former: l.former };
+    disputed: l.reasonCode === 'DISPUTED', autoDone: l.reasonCode === 'AUTO_DONE', decidedBy: l.decidedBy || '', decidedKey: l.decidedKey, decidedAt: l.decidedAt ? fmtDateTime_(l.decidedAt) : '', adminNote: l.adminNote, former: l.former };
 }
 
 /** Bảng lương tháng 'yyyy-mm' (trống: tháng này). Số lấy từ rep (computeMonthReport_), đúng như tab REPORT_MONTH. */

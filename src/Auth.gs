@@ -87,18 +87,12 @@ function requestLoginLink_(email) {
   // Email không có trong hệ thống: trả cùng một câu, không lấy khoá (luật 37).
   var pre = userByEmail_(e);
   if (!pre) { stamp(); return { ok: true, reason: REASONS.OK }; }
-  var sent = withLock_(function () {
+  var jobs = withLock_(function () {
     var u = userByEmail_(e);
     var roleOk = u && (u.role === 'STUDENT' || u.role === 'TUTOR' || (u.role === 'ADMIN' && cfg_('ADMIN_LINK_LOGIN')));
-    if (roleOk && u.status !== USER_STATUS.DISABLED) {
-      var url = createLoginLinkInLock_(u);
-      var okMail = mailLoginLink_(u, url) !== false;
-      logActivity_(e, 'LOGIN_LINK_SENT', 'USER', u.user_id, okMail ? '' : { mail: 'FAILED' });
-      return okMail;
-    }
-    return true;
+    return roleOk && u.status !== USER_STATUS.DISABLED ? [{ user: u, url: createLoginLinkInLock_(u) }] : [];
   });
-  if (sent) stamp();
+  if (mailLoginLinks_(jobs, function (u, detail) { logActivity_(e, 'LOGIN_LINK_SENT', 'USER', u.user_id, detail); })) stamp();
   return { ok: true, reason: REASONS.OK };
 }
 
@@ -386,4 +380,20 @@ function linkUseText_(en, user) {
 function mailLoginLink_(user, url) {
   return sendTpl_('LOGIN_LINK', user.email, { name: user.name, login_url: url, link_note: linkUseText_(false, user), link_note_en: linkUseText_(true, user) },
     { enFirst: isTutorUser_(user), kind: 'LOGIN_LINK' });
+}
+/**
+ * Gửi các link đã tạo, jobs = [{ user, url }] (BL162). Gọi NGOÀI khoá, sau lượt khoá tạo link: dòng AUTH đã xuống Sheets, người
+ * khác không phải chờ thư. MAIL_LOG và nhật ký (log(user, chi tiết)) của cả lượt gom vào một khoá ngắn cuối. Trả false nếu có thư hỏng.
+ */
+function mailLoginLinks_(jobs, log) {
+  var all = true;
+  DEFER_ACTIVE_++;
+  try {
+    jobs.forEach(function (j) {
+      var ok = mailLoginLink_(j.user, j.url) !== false;
+      log(j.user, ok ? '' : { mail: 'FAILED' });
+      all = all && ok;
+    });
+  } finally { DEFER_ACTIVE_--; if (!DEFER_ACTIVE_) flushDeferred_(); }
+  return all;
 }

@@ -66,6 +66,7 @@ var DEFAULT_NOTIFY_RULES_ = {
   // 8.1.11: việc làm thay đổi buổi, gói, tiền, tài khoản mà trước đây chỉ có ở ACTIVITY_LOG. Kênh LOG: không thêm email rời.
   TUTOR_CANCELLED: ['INFO', 'LOG', 'Buổi bị huỷ vì tutor (không có người thay, admin chọn huỷ, khoá tutor)'],
   TUTOR_CANCEL_DECIDED: ['INFO', 'LOG', 'Admin quyết định yêu cầu huỷ của tutor'],
+  BOOKING_SHEET_EDIT: ['WARNING', 'DIGEST', 'Sửa tay cột ảnh hưởng lương ở BOOKINGS: kiểm lại báo cáo lương'],
   ADMIN_RESULT: ['INFO', 'LOG', 'Admin chọn kết quả buổi thay tutor'],
   TUTOR_ABSENT: ['INFO', 'LOG', 'Admin ghi Vắng tutor'],
   TECH_FAULT_SET: ['INFO', 'LOG', 'Admin chọn lỗi của buổi kỹ thuật'],

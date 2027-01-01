@@ -50,17 +50,17 @@
     /** Đổi ngôn ngữ: vẽ lại bằng dữ liệu đã có, giữ chữ đã nhập trong form. */
     relabel: function (root) {
       if (!T.state.info || !T.$('#reg', root)) return T.views.home.render(root);
-      var keep = {}, ids = ['f-name', 'f-email', 'f-phone'];
+      var keep = {}, ids = ['f-name', 'f-email', 'f-phone', 'f-phone-cc'];
       ids.forEach(function (id) { var el = T.$('#' + id, root); if (el) keep[id] = el.value; });
       var lv = T.$('#f-level', root), pk = T.$('input[name=pkg]:checked', root), cs = T.$('#f-consent', root);
       var lvIdx = lv ? lv.selectedIndex : 0, pkVal = pk ? pk.value : '', csOn = cs ? cs.checked : false;
       draw(root, T.state.info, T.session.get());
-      ids.forEach(function (id) { var el = T.$('#' + id, root); if (el && keep[id]) el.value = keep[id]; });
+      ids.forEach(function (id) { var el = T.$('#' + id, root); if (el && keep[id] !== undefined) el.value = keep[id]; });
       if (T.$('#f-level', root)) T.$('#f-level', root).selectedIndex = Math.max(0, lvIdx);
       var p2 = pkVal && T.$('#pkg-' + pkVal, root); if (p2) { p2.checked = true; T.$$('.pkg', root).forEach(function (l) { l.classList.toggle('on', l.contains(p2)); }); }
       if (T.$('#f-consent', root)) T.$('#f-consent', root).checked = csOn;
       if (chosenFile) { T.$('#f-file-label', root).textContent = T.t('a.file_chosen', { name: chosenFile.name }); T.$('#f-file-box', root).classList.add('has'); }
-      var ph = T.$('#f-phone', root); if (ph && ph.value) ph.oninput();
+      var cc = T.$('#f-phone-cc', root); if (cc) cc.onchange();
     }
   };
 
@@ -84,7 +84,7 @@
       '<div class="stack">' + step(1, 'h.step_pkg') + '<div class="pkg-list" id="f-pkg-list" role="radiogroup" aria-label="' + T.esc(T.t('h.pkg_aria')) + '">' + pk + '</div></div>' +
       '<div class="stack">' + step(2, 'h.step_info') + '<label class="field" for="f-name">' + T.t('h.f_name') + '<input type="text" id="f-name" autocomplete="name" required></label>' +
       '<label class="field" for="f-email">' + T.t('h.f_email') + '<input type="email" id="f-email" autocomplete="email" inputmode="email" required><span class="hint">' + T.t('h.f_email_hint') + '</span></label>' +
-      '<label class="field" for="f-phone">' + T.t('h.f_phone') + '<input type="text" id="f-phone" autocomplete="tel" inputmode="text" placeholder="' + T.esc(T.t('h.f_phone_ph')) + '"><span class="hint" id="f-phone-hint">' + T.t('h.f_phone_hint') + '</span></label>' +
+      T.phoneField({ id: 'f-phone', hint: true }) +
       '<label class="field" for="f-level">' + T.t('h.f_level') + '<select id="f-level">' + levelOptions() + '</select></label></div>' +
       '<div class="stack">' + step(3, 'h.step_pay') + bank +
       '<label class="file" id="f-file-box" for="f-file">' + T.icon('camera') + '<input type="file" id="f-file" accept="image/*,application/pdf"><span id="f-file-label">' + T.t('a.file_label') + '</span></label>' +
@@ -113,12 +113,12 @@
     ['#f-name', '#f-email'].forEach(function (sel) { var el = T.$(sel, root); if (el) el.oninput = function () { clearBad(root, sel); }; });
     var cs = T.$('#f-consent', root); if (cs) cs.onchange = function () { if (cs.checked) clearBad(root, '#f-consent-box'); };
     var phone = T.$('#f-phone', root), hint = T.$('#f-phone-hint', root);
-    phone.oninput = function () {
-      var ok = !phone.value || T.phone(phone.value);
+    T.phoneBind(root, 'f-phone', function () {
+      var v = T.phoneValue(root, 'f-phone'), ok = !v || T.phone(v);
       phone.classList.toggle('invalid', !ok);
       hint.className = 'hint' + (ok ? '' : ' bad');
       hint.innerHTML = ok ? T.t('h.f_phone_hint') : T.t('h.f_phone_bad');
-    };
+    });
     var file = T.$('#f-file', root);
     file.onchange = function () {
       var f = file.files[0];
@@ -145,12 +145,12 @@
 
   function submit(root) {
     var errs = [], bad = [];
-    var name = T.$('#f-name', root).value.trim(), email = T.$('#f-email', root).value.trim(), phoneRaw = T.$('#f-phone', root).value;
+    var name = T.$('#f-name', root).value.trim(), email = T.$('#f-email', root).value.trim(), phoneRaw = T.phoneValue(root, 'f-phone');
     // 5O (BL22): mỗi lỗi vừa thêm câu vào hộp đỏ trên cùng, vừa ghi ĐÚNG ô sai để tô viền đỏ.
     var no = function (sel, key) { bad.push(sel); errs.push(T.t(key)); };
     if (!name) no('#f-name', 'h.err_name');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) no('#f-email', 'a.err_email');
-    if (phoneRaw.trim() && !T.phone(phoneRaw)) no('#f-phone', 'a.err_phone');
+    if (phoneRaw && !T.phone(phoneRaw)) no('#f-phone', 'a.err_phone');
     var f = T.$('#f-file', root).files[0] || chosenFile;
     if (!f) no('#f-file-box', 'a.err_file');
     if (!T.$('#f-consent', root).checked) no('#f-consent-box', 'h.err_consent');

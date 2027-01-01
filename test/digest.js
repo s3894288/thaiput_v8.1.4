@@ -414,7 +414,7 @@ module.exports = function (t) {
     env.state.activeUserEmail = env.state.effectiveUserEmail;
     const db = env.state.spreadsheets[env.state.props.DB_ID_STAGING];
     const names = ['BOOKINGS', 'PAYMENTS', 'USERS', 'STUDENT_PACKAGES', 'AVAILABILITY', 'REGISTRATIONS', 'NOTIFICATIONS', 'ACTIVITY_LOG', 'PACKAGES', 'CONFIG'];
-    const snap = () => names.map(n => db.sheets[n].values.map(r => JSON.stringify(r)));
+    const snap = () => names.map(n => db.sheets[n].values.filter(r => !/^MAIL_(FROM_ADDRESS|DAILY_CAP)$/.test(r[0])).map(r => JSON.stringify(r)));   // 8.2.5: menu 1 bỏ 2 dòng này (I493)
     const before = snap(), prevDigest = (() => { api.clearDbCache_(); return Math.max.apply(null, api.table_('NOTIFICATIONS').all().filter(n => n.digest_at).map(n => +n.digest_at)); })();
     api.setSimNow_('2026-11-19 09:00');
     assert.ok(api.setupFirstRun().ok);

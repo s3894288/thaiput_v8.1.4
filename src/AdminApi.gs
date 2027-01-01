@@ -280,14 +280,15 @@ function adminBookingView_(b, usersById, link) {
   var s = usersById[b.student_id] || {}, t = usersById[b.tutor_id] || {}, now = getNow_();
   // Chunk 5J: quá hạn chọn kết quả thì trang quản trị tô đỏ (overdue) và ghi giờ sẽ thành Không hoàn thành.
   var dli = b.status === BOOKING_STATUS.CONFIRMED && slotStart_(b.date, b.slot) <= now ? resultDeadlineInfo_(b, now) : null;
+  // Buổi đã bắt đầu không huỷ trên web (huỷ sẽ gửi thư huỷ và mất lương tutor); xử lý ở cột admin_action của BOOKINGS.
+  var canCancel = (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) && slotStart_(b.date, b.slot) > now;
   return { id: b.booking_id, key: seenKey_('BOOKINGS', b), bookingLink: link('BOOKINGS', b._row), date: dateKey_(b.date), slot: b.slot, status: b.status, awaiting: bookingAwaiting_(b, now),
     // 8.2.0: nhãn riêng của admin (ad.st.DISPUTED, ad.st.AUTO_DONE) và điều hai bên đã nói.
     disputed: b.dispute === DISPUTE.OPEN, autoDone: isAutoDone_(b), studentReport: b.student_report || '', tutorClaim: b.tutor_claim || '',
     expireAt: dli ? fmtDateTime_(dli.expireAt) : '',
     student: { id: b.student_id, name: s.name || b.student_id, avatarAt: avatarAt_(s) }, tutor: { id: b.tutor_id, name: t.name || b.tutor_id, avatarAt: avatarAt_(t) },
     meetLink: b.meet_link || '', past: slotStart_(b.date, b.slot) <= now,
-    // Buổi đã bắt đầu không huỷ trên web (huỷ sẽ gửi thư huỷ và mất lương tutor); xử lý ở cột admin_action của BOOKINGS.
-    canCancel: (b.status === BOOKING_STATUS.CONFIRMED || b.status === BOOKING_STATUS.PENDING_REASSIGN) && slotStart_(b.date, b.slot) > now, resultBy: b.result_by || '', cancelReason: b.cancel_reason || '',
+    canCancel: canCancel, cancel: canCancel ? { kind: adminCancelKind_(b, now), by: fmtDateTime_(cancelDeadline_(b.date)) } : null, resultBy: b.result_by || '', cancelReason: b.cancel_reason || '',
     cancelReasonKey: CANCEL_REASON_KEYS_[String(b.cancel_reason || '').trim()] || '',
     // 8.1.11: có nút "Xử lý" không, và lỗi kỹ thuật đã chọn (để hiện ngay trên dòng).
     actions: adminBookingChoices_(b, now).length > 0, needs: adminNeedsAction_(b, now), techFault: b.status === BOOKING_STATUS.TECH_ISSUE && b.tech_decided_at ? techFault_(b) : '' };
@@ -427,13 +428,15 @@ function apiAdminBook(token, studentId, requests, rid) {
   });
 }
 
-function apiAdminCancel(token, bookingId, reason, rid) {
+/** expect: loại hậu quả trang đang hiện (BL228). Trang cũ gọi (token, id, reason, rid), không có expect. */
+function apiAdminCancel(token, bookingId, reason, expect, rid) {
+  if (rid === undefined) { rid = expect; expect = ''; }
   return apiWrap_('apiAdminCancel', function () {
     var u = requireRole_(token, 'ADMIN');
-    return idem_(u.user_id + '|admincancel', rid, function () { return adminCancelRun_(u, bookingId, reason); });
+    return idem_(u.user_id + '|admincancel', rid, function () { return adminCancelRun_(u, bookingId, reason, expect); });
   });
 }
-function adminCancelRun_(u, bookingId, reason) {
+function adminCancelRun_(u, bookingId, reason, expect) {
     // Chunk 5M: mốc 15:00 hôm trước xét theo lúc admin bấm (trước khi chờ khoá), giống dropdown trong Sheets.
     var at = getNow_();
     // Vòng 2 N1: chữ mặc định trong ô lý do (tiếng Việt hoặc tiếng Anh, kể cả bản admin sửa trong CONTENT) là "không ghi lý do":
@@ -452,6 +455,8 @@ function adminCancelRun_(u, bookingId, reason) {
       return f;
     }
     if (cur && !(slotStart_(cur.date, cur.slot) > getNow_())) return adminFail_(REASONS.INVALID_INPUT, 'ad.cancel_started');
+    // Hạn huỷ qua khi hộp thoại đang mở: chưa huỷ gì, trang đọc lại buổi rồi hỏi lại với đúng hậu quả.
+    if (cur && expect && adminCancelKind_(cur, at) !== expect) return adminFail_('CANCEL_CHANGED', 'ad.cancel_changed');
     return adminCancelBooking_(seen.id, u.email, why, at);
     });
 }

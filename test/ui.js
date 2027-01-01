@@ -1497,7 +1497,10 @@ t('U48', '5K: gói giá 0 hiện thẻ có nút Zalo, không chọn được; s�
   const card = p.$('.pkg-contact');
   assert.ok(card && /Gói riêng/.test(card.textContent) && /Đăng ký gói này qua Zalo admin/.test(card.textContent), 'thẻ gói giá 0');
   assert.ok(card.querySelector('a.zalo').href === 'https://zalo.me/0909999999', 'nút Zalo');
-  assert.ok(p.$('#f-phone').getAttribute('type') === 'text' && p.$('#f-phone').getAttribute('inputmode') === 'text', 'soát 5K M2: bàn phím có chữ trên điện thoại');
+  // BL60: ô số theo mã nước dùng bàn phím số; chọn "Khác" thì bàn phím có chữ (soát 5K M2)
+  assert.strictEqual(p.$('#f-phone').getAttribute('inputmode'), 'tel');
+  p.$('#f-phone-cc').value = ''; p.$('#f-phone-cc').onchange();
+  assert.ok(p.$('#f-phone').getAttribute('type') === 'text' && p.$('#f-phone').getAttribute('inputmode') === 'text');
   p.type('#f-name', 'Somchai'); p.type('#f-email', 'somchai@test.com'); p.type('#f-phone', 'Line: somchai88');
   assert.ok(!p.$('#f-phone').classList.contains('invalid'));
   p.click('#pkg-PASS_1M');
@@ -1607,7 +1610,7 @@ t('U51', 'T2: khung chuyển khoản. Không QR: một cột, không ô trống,
   let c = mk(), p = open(c, { page: 'home' });
   await p.flush(); p.clean();
   assert.ok(p.$('.panel.bank') && !p.$('.bank-qr') && !p.$('.bank.has-qr'), 'không QR: không ô trống');
-  assert.ok(p.$('.bank .bank-note') && /chỉ ghi số điện thoại/.test(p.text('.bank-note')), p.text('.bank-note'));
+  assert.ok(p.$('.bank .bank-note') && /ghi số điện thoại hoặc số WhatsApp/.test(p.text('.bank-note')), p.text('.bank-note'));
   assert.strictEqual(p.calls.filter(x => x.name === 'apiBankQr').length, 0, 'không có QR thì không gọi');
   assert.strictEqual(p.calls.find(x => x.name === 'apiPublicInfo').result.data.bank.qr, '', 'dấu rỗng');
   // CSS (D25): lưu ý nhỏ, không đậm, nền vàng nhạt, vạch vàng; giá trị ngân hàng đậm; khung QR 200 và 184
@@ -1645,7 +1648,7 @@ t('U51', 'T2: khung chuyển khoản. Không QR: một cột, không ô trống,
   p.click('[data-langsw]'); await p.flush(20);
   assert.strictEqual(p.calls.filter(x => x.name === 'apiBankQr').length, 1, 'đổi ngôn ngữ không gọi lại ảnh');
   assert.ok(p.$('.bank-qr img'), 'ảnh vẫn còn sau khi đổi ngôn ngữ');
-  assert.strictEqual(p.text('.bank-note'), 'Transfer reference: Please enter only your phone number.');
+  assert.strictEqual(p.text('.bank-note'), 'Transfer reference: enter your phone or WhatsApp number.');
   assert.strictEqual(p.$('.bank-qr img').getAttribute('alt'), 'QR code for bank transfer');
   p.clean();
 
@@ -2846,6 +2849,7 @@ t('U157', '8.2.2 F11: trang quản trị có hai buổi cùng mã: huỷ đúng 
 
 
 require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị
+require('./ui_825')(t, { mk, open, uiLogin, openAdmin, adminFixture });   // 8.2.5: BL156, 228, 227, 224, 229, 205, 225, 60
 module.exports = { run };
 if (require.main === module) {
   run().then(r => { r.forEach(x => console.log((x.ok ? 'ĐẠT  ' : 'TRƯỢT ') + x.id + ' ' + x.title + (x.ok ? '' : '\n      ' + x.err))); process.exit(r.every(x => x.ok) ? 0 : 1); });

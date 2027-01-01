@@ -35,7 +35,7 @@ function noticeIds_(cell) { return String(cell || '').split(',').map(function (x
 function userNotices_(user, d, since) {
   var role = user.role, me = user.user_id, events = USER_NOTICE_EVENTS_[role] || {}, out = [], seen = {};
   var byKey = function (rows, key) { var m = {}; rows.forEach(function (r) { m[r[key]] = r; }); return m; };
-  var bookings = byKey(d.bookings, 'booking_id'), slots = byKey(d.availability, 'avail_id'), packages = byKey(d.packages, 'sp_id'), regs = byKey(d.registrations, 'reg_id');
+  var bookings = byKey(d.bookings.filter(function (b) { return !isIdCopy_(b); }), 'booking_id'), slots = byKey(d.availability, 'avail_id'), packages = byKey(d.packages, 'sp_id'), regs = byKey(d.registrations, 'reg_id');
   var mineCol = role === 'TUTOR' ? 'tutor_id' : 'student_id';
   var partner = function (b) { return d.names[role === 'TUTOR' ? b.student_id : b.tutor_id] || ''; };
   var lesson = function (b) { return { date: dateKey_(b.date), slot: b.slot, name: partner(b) }; };

@@ -628,12 +628,16 @@
    * Máy chủ trả kèm dấu của ảnh nó thật sự gửi (r.data.qr). Ảnh có thể đã đổi giữa apiPublicInfo và apiBankQr: khi đó dấu trả về khác dấu đã xin, ảnh được nhớ
    * theo dấu MÀ MÁY CHỦ TRẢ (không bao giờ theo dấu cũ, để dấu cũ không hiện nhầm ảnh mới), và dấu đã xin chỉ là bí danh trong trang này (bankQrAlias).
    */
+  /** Ảnh còn hạn đang nhớ theo dấu (chuỗi, rỗng = đã biết là không có), hoặc null. Hạn do máy chủ trả (tối đa 30 phút). */
+  function bankQrKept(mk) {
+    var v = bankQrMem[mk];
+    if (!v) { var s = T.store.tab.get('thaiput_bankqr_' + mk); if (s && /^data:image\//.test(s)) v = bankQrMem[mk] = { until: Number(T.store.tab.get('thaiput_qruntil_' + mk)) || 0, src: s }; }
+    return v && Date.now() < v.until ? v.src : null;
+  }
   T.bankQr = function (marker) {
     if (!marker) return Promise.resolve('');
-    var real = bankQrAlias[marker] || marker;
-    if (real in bankQrMem) return Promise.resolve(bankQrMem[real]);
-    var v = T.store.tab.get('thaiput_bankqr_' + real);
-    if (v && /^data:image\//.test(v)) { bankQrMem[real] = v; return Promise.resolve(v); }
+    var kept = bankQrKept(bankQrAlias[marker] || marker);
+    if (kept !== null) return Promise.resolve(kept);
     if (bankQrReq[marker]) return bankQrReq[marker];
     return (bankQrReq[marker] = T.api('apiBankQr').then(function (r) {
       delete bankQrReq[marker];
@@ -641,8 +645,9 @@
       var got = r && r.ok && r.data && r.data.qr ? String(r.data.qr) : marker;
       if (got !== marker) bankQrAlias[marker] = got;
       var src = r && r.ok && r.data && /^data:image\//.test(r.data.src || '') ? r.data.src : '';
-      bankQrMem[got] = src;   // rỗng cũng nhớ trong trang này, khỏi gọi lại
-      if (src) T.store.tab.set('thaiput_bankqr_' + got, src);
+      var until = Date.now() + 1000 * (src ? Number(r.data.ttl) || 0 : 1800);
+      bankQrMem[got] = { until: until, src: src };   // rỗng cũng nhớ trong trang này, khỏi gọi lại
+      if (src) { T.store.tab.set('thaiput_bankqr_' + got, src); T.store.tab.set('thaiput_qruntil_' + got, String(until)); }
       return src;
     }, function () { delete bankQrReq[marker]; return ''; }));
   };
@@ -659,8 +664,7 @@
       b.classList.add('ready');
       if (bankQrAlias[marker]) b.setAttribute('data-qr', bankQrAlias[marker]);
     };
-    var real = bankQrAlias[marker] || marker;
-    if (real in bankQrMem) done(bankQrMem[real]); else T.bankQr(marker).then(done);
+    T.bankQr(marker).then(done);
   };
 
   /** 5K (BL06): gói giá 0 không chọn được trên web; hiện thẻ gói kèm nút Zalo admin. */
@@ -674,6 +678,80 @@
   T.phone = function (input) {
     var s = String(input || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
     return s && s.length <= 40 ? s : null;   // quá 40 ký tự: báo ngay (server cắt còn 40 nếu lọt qua)
+  };
+
+  /*
+   * Ô số điện thoại dùng chung (BL60): ô chọn mã nước và ô số, gửi lên máy chủ MỘT chuỗi "+<mã> <số>"; "Khác" gửi nguyên chữ đã gõ.
+   * Danh sách mã nước do máy chủ gửi (PHONE_CC_, Phone.gs); tên nước lấy từ Intl.DisplayNames theo ngôn ngữ, không có thì hiện mã ISO.
+   */
+  var COUNTRIES = String(T.boot.phoneCc || 'VN84:10 TH66:9').split(' ').map(function (x) {
+    var m = x.match(/^([A-Z]{2})(\d+)(?::(\d+))?$/); return { iso: m[1], code: m[2], max: Number(m[3] || 0) };
+  });
+  var country = function (iso) { return COUNTRIES.filter(function (c) { return c.iso === iso; })[0]; };
+  var countryName = function () {
+    var dn = null;
+    try { dn = new Intl.DisplayNames([T.lang], { type: 'region' }); } catch (e) { }
+    return function (c) { try { return (dn && dn.of(c.iso)) || c.iso; } catch (e) { return c.iso; } };
+  };
+  var PLAIN_NUMBER = /^[\d\s().-]+$/;
+  /** Chuỗi đã lưu thành {cc, num}; cc rỗng là "Khác" (chữ tự do, mã nước lạ, hay mã dính liền số 0 gọi trong nước). */
+  function phoneParse(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return { cc: 'VN', num: '' };
+    var rest = s.charAt(0) === '+' && PLAIN_NUMBER.test(s.slice(1)) ? s.slice(1) : '', digits = rest.replace(/\D/g, '');
+    var c = digits && COUNTRIES.filter(function (x) { return digits.indexOf(x.code) === 0; })[0];
+    // "+66081..." không tách: tách ra rồi gửi "+66 081..." thì máy chủ bỏ số 0 mà người dùng không hề gõ tách (D16).
+    if (!c || (String(T.boot.phoneTrunk0).indexOf(' ' + c.code + ' ') !== -1 && rest.replace(/^[\s(]*/, '').indexOf(c.code + '0') === 0)) return { cc: '', num: s };
+    return { cc: c.iso, num: rest.replace(new RegExp('^[\\s(]*' + c.code.split('').join('[\\s().-]*') + '[\\s).-]*'), '').trim() };
+  }
+  /** o: {id, value (chuỗi đã lưu), hint}. Ô số mang id, ô mã nước mang id + '-cc'. */
+  T.phoneField = function (o) {
+    var p = phoneParse(o.value), name = countryName();
+    var list = COUNTRIES.map(function (c) { return { iso: c.iso, code: c.code, name: name(c) }; });
+    list = list.slice(0, 2).concat(list.slice(2).sort(function (a, b) { return a.name.localeCompare(b.name, T.lang); }));
+    var opt = function (v, text) { return '<option value="' + v + '"' + (v === p.cc ? ' selected' : '') + '>' + T.esc(text) + '</option>'; };
+    return '<div class="field"><label for="' + o.id + '">' + T.t('h.f_phone') + '</label><div class="phone">' +
+      '<select id="' + o.id + '-cc" aria-label="' + T.esc(T.t('a.phone_code')) + '">' + list.map(function (c) { return opt(c.iso, c.name + ' +' + c.code); }).join('') + opt('', T.t('a.phone_other')) + '</select>' +
+      '<input type="text" id="' + o.id + '" maxlength="40" data-orig="' + T.esc(o.value || '') + '" value="' + T.esc(p.num) + '"></div>' +
+      (o.hint ? '<span class="hint" id="' + o.id + '-hint">' + T.t('h.f_phone_hint') + '</span>' : '') + '</div>';
+  };
+  /** Gắn việc cho ô vừa vẽ: đổi kiểu bàn phím theo lựa chọn; số đầy đủ "+66..." thì tự chọn mã nước. onChange() sau mỗi thay đổi. */
+  T.phoneBind = function (root, id, onChange) {
+    var input = T.$('#' + id, root), cc = T.$('#' + id + '-cc', root);
+    if (!input) return;
+    var changed = function () {
+      var other = !cc.value;
+      input.setAttribute('inputmode', other ? 'text' : 'tel');
+      input.setAttribute('autocomplete', other ? 'off' : 'tel-national');
+      input.placeholder = T.t(other ? 'a.phone_other_ph' : 'h.f_phone_ph');
+      if (onChange) onChange();
+    };
+    var detect = function () {
+      var v = input.value.trim(), x = v.charAt(0) === '+' && phoneParse(v);
+      if (x && x.cc && x.num) {
+        if (!cc.value || country(cc.value).code !== country(x.cc).code) cc.value = x.cc;
+        input.value = x.num;
+      }
+      changed();
+    };
+    input.oninput = detect;
+    input.onchange = function () { var v = input.value.trim(); if (v.charAt(0) === '+' && !phoneParse(v).cc) cc.value = ''; changed(); };
+    cc.onchange = changed;
+    changed();
+  };
+  /** Chuỗi gửi lên máy chủ. Không sửa gì so với giá trị đã lưu thì trả đúng giá trị đó; ô trống trả rỗng. */
+  T.phoneValue = function (root, id) {
+    var input = T.$('#' + id, root), iso = T.$('#' + id + '-cc', root).value, num = input.value.trim();
+    var orig = input.getAttribute('data-orig'), was = phoneParse(orig);
+    if (orig && iso === was.cc && input.value === was.num) return orig;
+    var c = country(iso);
+    if (!num || !c || !PLAIN_NUMBER.test(num)) return num;
+    var digits = num.replace(/\D/g, ''), intl = num.replace(/^[\s(]*0[\s.-]*0[\s().-]*/, '+');
+    if (!digits) return '';
+    if (intl !== num && digits.length >= 10) return intl;   // gõ 00<mã nước> thay cho dấu +
+    var left = digits.slice(c.code.length);   // gõ lại mã nước mà thiếu dấu +: chỉ bỏ khi dài quá số trong nước (cùng luật phoneJoin_)
+    if (c.max && digits.indexOf(c.code) === 0 && digits.length > c.max && left.length >= 7 && left.length <= c.max + (left.charAt(0) === '0' ? 1 : 0)) num = left;
+    return '+' + c.code + ' ' + num;
   };
 
   /** Đọc ảnh chụp chuyển khoản, thu nhỏ còn cạnh dài 1600px để gửi nhanh. PDF và ảnh không đọc được thì gửi nguyên. */

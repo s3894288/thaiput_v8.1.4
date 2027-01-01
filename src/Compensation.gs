@@ -42,6 +42,7 @@ function recomputeCompFor_(sid, actor, opts) {
   var defs = pkgDefs_(), bks = opts.byStudent ? (opts.byStudent[sid] || []) : studentBookings_(sid), t = table_('STUDENT_PACKAGES'), tb = table_('BOOKINGS');
   var now = getNow_(), ctx0 = compCtx_(now), changes = [];
   ctx0.suspended = (userById_(sid) || {}).status === USER_STATUS.SUSPENDED;
+  if (!opts.dryRun) pkgPendRetract_(bks, actor);
   var sps = studentPackages_(sid).filter(function (sp) { var d = defs[sp.package_code]; return d && d.type !== 'SESSIONS'; })
     .sort(function (a, b) { return spSortKey_(a) - spSortKey_(b); });
   var moved = [];   // gói đã đổi hạn trong lượt này: { sp, oldEnd, newEnd }
@@ -137,6 +138,59 @@ function recomputeCompFor_(sid, actor, opts) {
 
 function defsName_(code) { var d = pkgDefs_()[code] || {}; return [d.name || code, d.name_en || d.name || code]; }
 
+/*
+ * BL153: comp_pending_days = số ngày bù của buổi thuộc gói đã hết hạn, đang chờ admin quyết (ô đỏ). Chỉ để nhắc, KHÔNG vào công thức
+ * hạn. Dấu COMPPEND_<buổi> = <gói>:<số ngày đã tính vào ô>: tính lại không cộng lần hai, buổi hết được bù thì trừ đúng số đó.
+ * Số ngày 0 = admin đã quyết (cộng đủ, xoá hoặc ghi 0): không trừ vào ngày chờ của buổi khác, không cộng lại.
+ */
+function pkgPendSet_(t, sp, n) { if ('comp_pending_days' in t.colIndex) t.update(sp, { comp_pending_days: n > 0 ? n : '' }); }
+function pkgPendAdd_(spId, bookingId, days) {
+  var t = table_('STUDENT_PACKAGES'), sp = t.byId(spId), p = props_(), key = 'COMPPEND_' + bookingId;
+  if (!sp || !(days > 0) || !('comp_pending_days' in t.colIndex) || (bookingId && p.getProperty(key))) return;
+  pkgPendSet_(t, sp, intOr0_(sp.comp_pending_days) + days);
+  if (bookingId) p.setProperty(key, spId + ':' + days);
+}
+/** Đổi kết quả làm buổi hết được bù: trừ số ngày đang chờ, bỏ dấu 0 ngày của buổi để buổi được xét lại nếu lại đổi. */
+function pkgPendRetract_(bks, actor) {
+  var t = table_('STUDENT_PACKAGES'), tb = table_('BOOKINGS'), p = props_();
+  bks.forEach(function (b) {
+    if (!hasCompValue_(b.comp_days) || intOr0_(b.comp_days) || bookingCompensable_(b)) return;
+    var key = 'COMPPEND_' + b.booking_id, rec = p.getProperty(key);
+    if (!rec) return;
+    var parts = rec.split(':'), sp = t.byId(parts[0]);
+    if (sp && Number(parts[1])) {
+      var left = Math.max(0, intOr0_(sp.comp_pending_days) - Number(parts[1]));
+      pkgPendSet_(t, sp, left);
+      logActivity_(actor, 'PACKAGE_RECOMPUTED', 'STUDENT_PACKAGE', sp.sp_id, { comp_pending_days: left, booking: b.booking_id });
+    }
+    tb.update(b, { comp_days: '', comp_gap: '' });
+    p.deleteProperty(key);
+  });
+}
+/** Admin đã quyết hết ngày chờ của một gói. */
+function pkgPendSettle_(spId) {
+  var p = props_(), all = p.getProperties();
+  Object.keys(all).forEach(function (k) { if (k.indexOf('COMPPEND_') === 0 && all[k].split(':')[0] === String(spId)) p.setProperty(k, spId + ':0'); });
+}
+/**
+ * Menu 1, một lần (MIG_COMP_PENDING): ô comp_pending_days lấy từ các thông báo COMP_ON_EXPIRED CHƯA ĐỌC (dấu "chờ admin cộng tay"
+ * của bản cũ). Số ngày và mã buổi đọc từ câu thông báo; buổi nay không còn được bù thì bỏ qua. Gọi trong withLock_.
+ */
+function migrateCompPending_() {
+  var props = props_(), t = table_('STUDENT_PACKAGES');
+  if (props.getProperty('MIG_COMP_PENDING') || !('comp_pending_days' in t.colIndex)) return 0;
+  var n = 0, tb = table_('BOOKINGS');
+  table_('NOTIFICATIONS').all().forEach(function (x) {
+    if (x.event !== 'COMP_ON_EXPIRED' || x.read === true || String(x.read).toUpperCase() === 'TRUE') return;
+    var days = String(x.message).match(/\((\d+) ngày\)/), id = String(x.message).match(/BK\d+/), b = id && tb.byId(id[0]);
+    if (!days || !Number(days[1]) || (b && !bookingCompensable_(b))) return;
+    pkgPendAdd_(String(x.entity_id), id ? id[0] : '', Number(days[1]));
+    n++;
+  });
+  props.setProperty('MIG_COMP_PENDING', '1');
+  return n;
+}
+
 /** Bản lưu comp_days_admin (Script Properties PKGADM_<sp_id>): giá trị đúng cuối cùng do admin sửa một ô hoặc hệ thống ghi. Dán đè thì lấy lại từ đây. */
 function pkgAdmShadow_(spId, all) { var v = all ? all['PKGADM_' + spId] : props_().getProperty('PKGADM_' + spId); return v === null || v === undefined || v === '' ? 0 : Number(v) || 0; }
 function pkgAdmShadowSet_(spId, n) { try { if (intOr0_(n)) props_().setProperty('PKGADM_' + spId, String(intOr0_(n))); else props_().deleteProperty('PKGADM_' + spId); } catch (e) { } }
@@ -185,11 +239,12 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
       if (!opts.silent) noteRetracted_(sp, b, ev.days, actor);
     } else if (ev.type === 'COMP_ON_EXPIRED') {
       logActivity_(actor, 'COMP_ON_EXPIRED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days });
+      pkgPendAdd_(sp.sp_id, b.booking_id, ev.days);
       var whyVi = ev.unlocked ? 'đã hết hạn trước khi ngày bắt đầu được chốt' : 'đã hết hạn quá ' + cfg_('COMP_REOPEN_DAYS') + ' ngày hoặc gói sau đã chạy';
       var whyEn = ev.unlocked ? 'ended before its start date was set' : 'ended more than ' + cfg_('COMP_REOPEN_DAYS') + ' days ago, or the next package has already started';
       notify_('COMP_ON_EXPIRED', { actor: actor, student_id: sp.student_id, booking_id: b.booking_id, entity: 'STUDENT_PACKAGE', entity_id: sp.sp_id, link: link,
-        message: 'Buổi ' + whenVi + ' của ' + name + ' được bù (' + ev.days + ' ngày) nhưng gói ' + sp.sp_id + ' ' + whyVi + ': hệ thống không tự cộng. Cộng tay ở cột comp_days_admin nếu cần.',
-        message_en: 'Lesson ' + whenEn + ' of ' + name + ' should get extra days (' + ev.days + '), but package ' + sp.sp_id + ' ' + whyEn + ', so nothing was added. If needed, add them yourself in comp_days_admin.' });
+        message: 'Buổi ' + whenVi + ' của ' + name + ' được bù (' + ev.days + ' ngày) nhưng gói ' + sp.sp_id + ' ' + whyVi + ': hệ thống không tự cộng. Cộng tay ở cột comp_days_admin nếu cần, không bù thì xoá ô comp_pending_days.',
+        message_en: 'Lesson ' + whenEn + ' of ' + name + ' should get extra days (' + ev.days + '), but package ' + sp.sp_id + ' ' + whyEn + ', so nothing was added. If needed, add them yourself in comp_days_admin; if not, clear comp_pending_days.' });
     } else if (ev.type === 'COMP_RETRACT_BLOCKED') {
       if (!once('COMPBLK_' + b.booking_id + '_' + ev.days)) return;
       logActivity_(actor, 'COMP_RETRACT_BLOCKED', 'BOOKING', b.booking_id, { sp: sp.sp_id, days: ev.days, blockers: ev.blockers });
@@ -234,7 +289,11 @@ function compEvents_(plan, sp, def, actor, oldEnd, opts) {
 var PKG_DATE_COLS_ = ['start_date', 'end_date', 'start_date_locked', 'start_locked_at', 'purchased_at', 'suspend_started_at', 'expiry_notice_at', 'low_notice_at'];
 function sheetOldValue_(header, old) {
   if (PKG_DATE_COLS_.indexOf(header) === -1 || old === '' || isNaN(Number(old))) return old;
-  var n = Number(old), days = Math.floor(n), ms = Math.round((n - days) * 86400000);
+  return serialDate_(old);
+}
+/** Số ngày của Sheets (từ 30/12/1899) thành Date. */
+function serialDate_(v) {
+  var n = Number(v), days = Math.floor(n), ms = Math.round((n - days) * 86400000);
   return new Date(1899, 11, 30 + days, 0, 0, 0, ms);
 }
 
@@ -245,8 +304,8 @@ var PKG_SYSTEM_COLS_ = ['sp_id', 'student_id', 'package_code', 'status', 'start_
   'comp_days', 'purchased_at', 'suspended_days', 'suspend_started_at', 'sessions_total'];
 /** Cột hệ thống mà tính lại tự lành được (dán đè thì hourlyJob ghi lại đúng). Cột hệ thống khác bị dán đè: báo admin khôi phục từ bản sao lưu. */
 var PKG_HEALABLE_COLS_ = ['start_date', 'end_date', 'status', 'comp_days', 'start_source', 'comp_days_admin'];
-/** Cột admin (PKG_EDITORS) sửa được: hạn và ngày bù tay. Hạn đổi thì phần chênh vào comp_days_admin. */
-var PKG_ADMIN_COLS_ = ['end_date', 'comp_days_admin'];
+/** Cột admin (PKG_EDITORS) sửa được: hạn, ngày bù tay, ngày bù đang chờ. Hạn đổi thì phần chênh vào comp_days_admin. */
+var PKG_ADMIN_COLS_ = ['end_date', 'comp_days_admin', 'comp_pending_days'];
 
 function pkgEditors_() {
   var list = cfgList_('PKG_EDITORS');
@@ -264,6 +323,9 @@ function pkgEditDecision_(header, actor, value, oldVal, sp, def, editors) {
   if (PKG_SYSTEM_COLS_.indexOf(header) !== -1) return { action: 'REVERT', reason: 'SYSTEM_COL' };
   if (PKG_ADMIN_COLS_.indexOf(header) === -1) return { action: 'IGNORE' };
   if (editors.indexOf(String(actor || '').toLowerCase()) === -1) return { action: 'REVERT', reason: 'NOT_EDITOR' };
+  var s = String(value === null || value === undefined ? '' : value).trim(), n = s === '' ? 0 : Number(s);
+  // Ngày đang chờ chỉ để nhắc: sửa được cả khi gói chưa có ngày bắt đầu; trống hoặc 0 = quyết định không bù.
+  if (header === 'comp_pending_days') return isNaN(n) || Math.round(n) !== n || n < 0 ? { action: 'REVERT', reason: 'NOT_COUNT' } : { action: 'APPLY', patch: { comp_pending_days: n || '' } };
   if (!def || def.type === 'SESSIONS' || !(sp.start_date instanceof Date)) return { action: 'REVERT', reason: 'NO_START' };
   var days = Number(def.days || 0), susp = intOr0_(sp.suspended_days), comp = intOr0_(sp.comp_days);
   if (header === 'end_date') {
@@ -274,7 +336,6 @@ function pkgEditDecision_(header, actor, value, oldVal, sp, def, editors) {
     var adm = diffDays_(sp.start_date, nv) + 1 - days - susp - comp;
     return { action: 'APPLY', patch: { comp_days_admin: adm } };
   }
-  var s = String(value === null || value === undefined ? '' : value).trim(), n = s === '' ? 0 : Number(s);
   if (isNaN(n) || Math.round(n) !== n) return { action: 'REVERT', reason: 'NOT_INT' };
   if (addDays_(sp.start_date, days + susp + comp + n - 1) < sp.start_date) return { action: 'REVERT', reason: 'BEFORE_START' };
   return { action: 'APPLY', patch: { comp_days_admin: n } };
@@ -283,6 +344,7 @@ function pkgEditDecision_(header, actor, value, oldVal, sp, def, editors) {
 var PKG_EDIT_REASON_VI_ = { SYSTEM_COL: 'Không thể chỉnh sửa: ô này do hệ thống ghi.', NOT_EDITOR: 'Không thể chỉnh sửa: email của bạn không có trong PKG_EDITORS.',
   NO_START: 'Không thể chỉnh sửa: gói chưa có ngày bắt đầu.', NOT_DATE: 'Không thể chỉnh sửa: hạn phải là ngày (dd/MM/yyyy).',
   BEFORE_START: 'Không thể chỉnh sửa: hạn không được trước ngày bắt đầu.', NOT_INT: 'Không thể chỉnh sửa: comp_days_admin phải là số nguyên (âm được).',
+  NOT_COUNT: 'Không thể chỉnh sửa: comp_pending_days phải là số nguyên từ 0, hoặc để trống.',
   MULTI: 'Không thể chỉnh sửa nhiều ô một lần trong STUDENT_PACKAGES: hệ thống đã tính lại gói.' };
 
 /**
@@ -302,7 +364,8 @@ function handlePackageEdit_(e, sh, actor) {
     clearDbCache_();
     var sids = {};
     var cols = hdr.slice(r.getColumn() - 1, r.getColumn() - 1 + r.getNumColumns()), a1 = a1Of_(row, r.getColumn(), r.getNumRows(), r.getNumColumns());
-    var unsafe = cols.filter(function (c) { return PKG_SYSTEM_COLS_.indexOf(c) !== -1 && PKG_HEALABLE_COLS_.indexOf(c) === -1; });
+    // comp_pending_days không suy lại được từ dữ liệu: dán đè thì cũng phải chép lại từ bản sao lưu.
+    var unsafe = cols.filter(function (c) { return c === 'comp_pending_days' || (PKG_SYSTEM_COLS_.indexOf(c) !== -1 && PKG_HEALABLE_COLS_.indexOf(c) === -1); });
     withLock_(function () {
       var t = table_('STUDENT_PACKAGES'), all = props_().getProperties();
       ids.forEach(function (id) {
@@ -353,10 +416,24 @@ function handlePackageEdit_(e, sh, actor) {
     if (!sp) return { action: 'IGNORE' };
     var d = pkgEditDecision_(header, actor, value, e.oldValue, sp, pkgDefs_()[sp.package_code], pkgEditors_());
     if (d.action !== 'APPLY') return d;
+    if (header === 'comp_pending_days') {
+      table_('STUDENT_PACKAGES').update(sp, d.patch);
+      if (!d.patch.comp_pending_days) pkgPendSettle_(id);
+      logActivity_(actor, 'PACKAGE_ADMIN_EDIT', 'STUDENT_PACKAGE', id, { col: header, comp_pending_days: intOr0_(d.patch.comp_pending_days) });
+      note_('PACKAGE_STATUS', actor, function () {
+        var tail = id + ' của ' + personRef_(sp.student_id) + ': ' + intOr0_(d.patch.comp_pending_days);
+        return { student_id: sp.student_id, entity: 'STUDENT_PACKAGE', entity_id: id, link: rowLink_('STUDENT_PACKAGES', sp._row),
+          message: actorName_(actor) + ' sửa ngày bù đang chờ (comp_pending_days) của gói ' + tail, message_en: actorName_(actor) + ' changed comp_pending_days of package ' + id + ' to ' + intOr0_(d.patch.comp_pending_days) };
+      });
+      return { action: 'APPLY', pending: true };
+    }
     // Hạn cũ theo công thức với comp_days_admin cũ (ô vừa sửa đã mang giá trị mới khi trigger chạy).
     // Hạn cũ dùng bản lưu comp_days_admin (soát kỹ thuật L2: dán đè thì Google không gửi giá trị cũ).
     var def0 = pkgDefs_()[sp.package_code], oldAdm = header === 'comp_days_admin' ? pkgAdmShadow_(id) : intOr0_(sp.comp_days_admin);
     var prevEnd = addDays_(sp.start_date, Number(def0.days || 0) + intOr0_(sp.suspended_days) + intOr0_(sp.comp_days) + oldAdm - 1);
+    // Admin cộng tay bao nhiêu thì số ngày đang chờ bớt bấy nhiêu.
+    var added = d.patch.comp_days_admin - oldAdm, waiting = intOr0_(sp.comp_pending_days);
+    if (added > 0 && waiting) { d.patch.comp_pending_days = Math.max(0, waiting - added) || ''; if (!d.patch.comp_pending_days) pkgPendSettle_(id); }
     table_('STUDENT_PACKAGES').update(sp, d.patch); pkgAdmShadowSet_(id, d.patch.comp_days_admin);
     logActivity_(actor, 'PACKAGE_ADMIN_EDIT', 'STUDENT_PACKAGE', id, { col: header, comp_days_admin: d.patch.comp_days_admin, old_end: dateKey_(prevEnd) });
     note_('PACKAGE_STATUS', actor, function () {
@@ -369,6 +446,7 @@ function handlePackageEdit_(e, sh, actor) {
   });
   if (res.action === 'IGNORE') return null;
   if (res.action === 'REVERT') return revert(res.reason);
+  if (res.pending) return { ok: true, message: 'Đã lưu số ngày bù đang chờ.' };
   return { ok: true, message: 'Đã lưu. Hạn mới: ' + (res.end instanceof Date ? fmtDate_(res.end) : '') + ' (phần chênh ghi ở comp_days_admin).' };
 }
 
