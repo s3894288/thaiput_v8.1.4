@@ -28,11 +28,11 @@
 | Giao diện và máy chủ | Next.js (TypeScript) | Nhiều tài liệu, cả 3 công cụ AI viết tốt | |
 | Nơi chạy | Vercel Pro hoặc Cloudflare | Vercel bản Hobby **cấm dùng thương mại**, phải dùng Pro | Vercel Pro 20 USD mỗi người mỗi tháng |
 | Database | Supabase (PostgreSQL) | Ràng buộc "không trùng giờ" nằm ngay trong database (chỉ mục duy nhất), thay cho khoá Apps Script. Có sẵn đăng nhập bằng link email và Google, có phân quyền theo dòng | Gói Free tự tạm dừng sau 1 tuần không dùng, chỉ để thử. Gói Pro từ 25 USD mỗi tháng |
-| Email | Resend (dịch vụ ngoài, BL31) | Gửi theo tên miền riêng, có báo đã tới hay bị trả về | Free 3.000 thư mỗi tháng, tối đa 100 mỗi ngày. Pro 20 USD được 50.000 thư mỗi tháng |
+| Email | Chọn dịch vụ gửi thư sau go live (BL31) | Gửi theo tên miền riêng, có báo đã tới hay bị trả về | Tính giá khi chọn |
 | Lịch, Meet | Giữ Google Workspace admin@, gọi Google Calendar API | Không đổi trải nghiệm học viên, tutor | Đã có |
 | Đặc tả | File 01, file 03, các hàm thuần và test của v8 | Luật đã chạy thật là bản đặc tả tốt nhất | 0 |
 
-**Tổng hạ tầng ước tính** khoảng 45 đến 65 USD mỗi tháng (Supabase Pro, Vercel Pro, Resend Free hoặc Pro), chưa tính Workspace và tên miền đang trả. Thêm 60 USD mỗi tháng cho 3 công cụ AI trong lúc xây.
+**Tổng hạ tầng ước tính** khoảng 45 đến 65 USD mỗi tháng (Supabase Pro, Vercel Pro, chưa gồm dịch vụ gửi thư), chưa tính Workspace và tên miền đang trả. Thêm 60 USD mỗi tháng cho 3 công cụ AI trong lúc xây.
 
 **Phương án khác:**
 * **(B) Cloudflare Workers + D1** như tư vấn 16/10: rẻ hơn, nhưng ít ví dụ hơn cho người mới.
@@ -65,14 +65,14 @@ Với đúng bộ công cụ anh nêu (Claude chỉ gói Pro): **khoảng 20 đ�
 
 | Sprint | Tuần | Việc | Claude Code | Codex | Gemini | Điều kiện xong |
 |---|---|---|---|---|---|---|
-| S0 | 1 | Chuẩn bị: GitHub repo, tài khoản Supabase, Vercel, Resend; cài Node và Claude Code; đo hạn mức | Dựng khung dự án | | Đọc bộ đặc tả v8, tóm tắt luật | Trang "Xin chào" chạy trên Vercel |
+| S0 | 1 | Chuẩn bị: GitHub repo, tài khoản Supabase, Vercel; cài Node và Claude Code; đo hạn mức | Dựng khung dự án | | Đọc bộ đặc tả v8, tóm tắt luật | Trang "Xin chào" chạy trên Vercel |
 | S1 | 2 | Database: bảng người dùng, gói, gói học viên, buổi, giờ rảnh, thông báo, nhật ký; ràng buộc chống trùng; script nhập dữ liệu từ Sheets (CSV) | Viết schema, script nhập | Soát ràng buộc, thử nhập dữ liệu bẩn | So schema với SCHEMA v8 | Nhập đủ dữ liệu v8, không mất dòng |
 | S2, S3 | 3 đến 4 | Chuyển hàm thuần sang TypeScript (gói, chọn tutor, giờ, số điện thoại, bù ngày) cùng **test chép từ v8**, kể cả 40 kịch bản. Test trước, code sau | Chuyển từng file | Viết test phá | Đối chiếu từng luật file 01 | 40 kịch bản xanh trên v9 |
 | S4 | 5 | Đăng nhập (link email, Google), phân quyền theo vai trò | Code | Soát bảo mật | | Học viên không đọc được dữ liệu người khác (có test) |
 | S5, S6 | 6 đến 7 | Cổng học viên: gói, đặt, huỷ, song ngữ | Code | Soát | Chữ song ngữ, phác giao diện theo thiết kế 5O | Đặt, huỷ đúng luật trên điện thoại |
 | S7 | 8 | Cổng tutor: giờ rảnh, xác nhận kết quả, xin huỷ | Code | Soát | | |
 | S8, S9 | 9 đến 10 | Trang admin thay cho dropdown trong Sheets: duyệt đăng ký, xử lý buổi, bù buổi, báo cáo lương | Code | Soát | Hướng dẫn vận hành v9 | Làm được mọi việc của Hướng dẫn vận hành v8 |
-| S10 | 11 | Email (Resend, mẫu song ngữ), Calendar và Meet, job định kỳ | Code | Soát | | Email Delivered, Meet tạo đúng |
+| S10 | 11 | Email (dịch vụ chọn sau go live, mẫu song ngữ), Calendar và Meet, job định kỳ | Code | Soát | | Email Delivered, Meet tạo đúng |
 | S11 | 12 | Nhật ký, lưu trữ, sao lưu, giám sát | Code | Soát | | |
 | S12, S13 | 13 đến 14 | **Chạy bóng:** mỗi đêm nhập bản sao dữ liệu v8, so kết quả (hạn gói, lương, slot) giữa v8 và v9 | Script so sánh | Đọc chênh lệch | Báo cáo chênh lệch | 7 đêm liền không chênh |
 | S14 | 15 | Thử tải; **soát bảo mật bởi người thật** (thuê theo giờ) | Sửa lỗi | | | Không lỗi mức CAO |
@@ -91,5 +91,4 @@ Với đúng bộ công cụ anh nêu (Claude chỉ gói Pro): **khoảng 20 đ�
 * [Antigravity với Google AI Pro: làm mới mỗi 5 giờ tới trần tuần (preuve.ai)](https://preuve.ai/blog/antigravity-review)
 * [Gemini Code Assist FAQ: gói cá nhân và AI Pro đã ngừng, chuyển sang Antigravity](https://developers.google.com/gemini-code-assist/resources/faqs)
 * [Supabase pricing (jetadmin, 30/09/2026)](https://www.jetadmin.io/blog/supabase-review/)
-* [Resend pricing](https://www.resend.com/pricing.md)
 * [Vercel pricing 2026, Hobby không dùng thương mại (dev.to)](https://dev.to/nayankyada/vercel-pricing-2026-what-you-actually-pay-for-a-real-nextjs-project-33md)

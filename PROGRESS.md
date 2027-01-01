@@ -2,6 +2,10 @@
 
 ## Thay đổi so với bản trước
 
+Thêm mục **Bản 8.2.5** (01/01/2027): số điện thoại có mã nước, chữ chuyển khoản và mã đăng ký, hộp huỷ buổi, trang Báo cáo, dọn đường gửi thư không dùng, backlog v8 đổi tên `BACKLOG_STAGING.md`. Chưa commit, chưa thử trên Google thật.
+
+Trước đó:
+
 Thêm mục **Bổ sung test và CI** (30/12/2026): BL85, BL175, BL178, BL188. Không đổi code, số bản giữ 8.2.4.
 
 Trước đó:
@@ -43,6 +47,43 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.2.5 (01/01/2027)
+
+### Đổi gì
+
+1. **Chuyển khoản (BL156):** nội dung là số điện thoại hoặc số WhatsApp; mã TP hiện sau khi gửi ảnh gọi là mã đăng ký, trên web và trong email.
+2. **Số điện thoại (BL60):** ô chọn mã nước (đủ các nước, Việt Nam và Thái Lan đứng đầu) và ô số, mục cuối "Line, Zalo ID" để ghi chữ tự do; gõ lại mã nước không bị nhân đôi; số 0 đầu chỉ bỏ khi chắc là số 0 gọi trong nước; số Việt Nam có link Zalo, số nước khác có link WhatsApp ở tab USERS. Menu Thêm tutor hỏi mã nước, để trống là 66.
+3. **Admin:** hộp huỷ buổi nói đúng hậu quả của buổi đó (BL228); trang Báo cáo gọn hơn, cột ai quyết theo ngôn ngữ (BL227, BL205, BL225); sửa tay cột ảnh hưởng lương ở BOOKINGS sinh thông báo (BL203).
+4. **Gói và tiền:** khoản thu theo giá lúc học viên gửi đơn (BL209); ngày bù đang chờ ghi ở cột `comp_pending_days` (BL153); gói `LEGACY` chỉ xoá một lần (BL166).
+5. **Buổi học, Sheets:** sau giờ bắt đầu không giao buổi cho tutor khác (BL185); dòng chép trùng ẩn với học viên và tutor (BL221); bỏ màu vàng Vắng học viên (BL13); đổi `EXPIRY_NOTICE_DAYS` thì màu đổi ngay (BL155).
+6. **Web và thư:** thư link đăng nhập gửi sau khi nhả khoá (BL162); ảnh QR nhớ tối đa 30 phút (BL170); màn cảm ứng từ 900px trở lên dùng lưới kiểu điện thoại (BL224); trang tutor chào bằng tên gọi (BL229).
+7. **Gửi thư:** chỉ còn GmailApp và MailApp. Menu 1 xoá hai ô CONFIG `MAIL_FROM_ADDRESS`, `MAIL_DAILY_CAP`, đổi `MAIL_TRANSPORT` về `GMAILAPP` nếu đang là giá trị đã bỏ; `appsscript.json` bớt quyền `script.external_request`.
+8. **Công cụ:** clasp 3.4.1 với OAuth client riêng, Node 20 trở lên (BL180); `.gitignore` chặn thêm file bí mật và worktree (BL181).
+9. **Tài liệu:** backlog v8 đổi tên `BACKLOG_STAGING.md`; `BACKLOG.md` mới là backlog v9. `CLAUDE.md` đã bỏ phần đường gửi thư cũ; các thay đổi luật khác ở `docs/DE_XUAT_LUAT_8.2.5.md`, chờ anh duyệt.
+
+### Kết quả kiểm
+
+unit 43/43, scenarios 46/46, integration 411/411 (chạy chia 6 phần), ui 122/122, loadtest 2/2; `dist/Index.html` 345.077 byte (giới hạn 358.349). Chưa thử trên Google thật.
+
+### Việc của admin (đúng thứ tự, trên STAGING)
+
+1. Đặt CONFIG `ALLOW_DATA_RESET` = FALSE (STAGING đang có học viên thật).
+2. Dán `Code.gs`, `Index.html` **và** `appsscript.json` (bớt một quyền), **Lưu**.
+3. Chạy menu thaiput > 1. Google có hỏi cấp quyền thì Cho phép rồi chạy lại. Menu 1 **thay chữ email** `REG_RECEIVED`, `ADMIN_NEW_REG` và **3 câu web** của BL156 (`h.bank_note`, `h.done_code`, `s.renew_done_code`) **kể cả ô anh đã sửa**; chữ cũ lưu đủ ở ACTIVITY_LOG (hành động `TEMPLATE_DEDUPE_TEXT`), hộp thoại liệt kê ô đã thay.
+4. Triển khai > Quản lý > Phiên bản mới.
+5. Chạy menu 2.
+6. Xem ô đỏ ở STUDENT_PACKAGES: cộng ngày ở `comp_days_admin`, hoặc xoá ô `comp_pending_days` nếu không bù.
+
+### Giới hạn còn lại
+
+* Đơn đăng ký gửi trước 8.2.5 không có `price_vnd`, hoặc đơn bị đổi gói: duyệt theo giá hiện tại của gói.
+* Số điện thoại đã lưu từ trước không được đoán lại mã nước.
+* Gõ lại mã nước mà thiếu dấu +: chỉ nhận ra khi số dài quá số trong nước tối đa của nước đó; nước chưa khai độ dài, hoặc số có độ dài không cố định (ví dụ Đức, Áo), có thể giữ nguyên hai lần mã.
+* Nga, Kazakhstan gọi trong nước bằng số 8: gõ cả số 8 sau khi chọn mã nước thì link WhatsApp sai.
+* Dấu vết dịch vụ thư cũ còn lại: lịch sử git; đoạn dọn của menu 1 (`src/Setup.gs`), tên bước dọn đó ở `src/SystemMove.gs` và test của nó (`test/integration.js`); hai fixture `test/fixtures/db_8_1_10.json`, `db_8_1_11.json`; bốn nhánh đã gộp vào main, anh có thể xoá trên GitHub: `claude/cap-nhat-claude-md`, `claude/huong-dan-admin`, `claude/docs-8.2.4`, `claude/v8.2.4`; và nhánh CHƯA gộp `claude/ke-hoach-v9-theo-8.2.4` (PR 21, cùng sửa `plan/KE_HOACH_V9.md` nên sẽ xung đột khi gộp).
+* Chuyển hệ thống (chunk 6) còn mất ngày cộng tay (BL230, chờ anh duyệt); thư chào mừng khi duyệt còn gửi trong khoá (BL231).
+* Chờ làm ở 8.2.6: BL51, BL158, BL159, BL160, BL161, BL164, BL223. Chờ anh duyệt: BL230, BL231.
 
 ## Bổ sung test và CI (30/12/2026, không đổi code)
 
@@ -91,7 +132,7 @@ unit 34/34, scenarios 46/46, integration 394/394, ui 110/110, loadtest 2/2. Test
 
 ### Giới hạn còn lại
 
-Resend chưa từng gửi thật. Tăng tốc tải trang chưa làm (BL223). Trang Báo cáo còn dài (BL227), hộp huỷ buổi còn chữ kỹ thuật (BL228).
+Tăng tốc tải trang chưa làm (BL223). Trang Báo cáo còn dài (BL227), hộp huỷ buổi còn chữ kỹ thuật (BL228).
 
 Số mục BACKLOG còn chờ anh: 114.
 
@@ -362,7 +403,7 @@ Email tổng hợp gửi trong khoá (BL200). Nhật ký đã lưu trữ thì đ
 
 **101** (mục A 98, mục B 3), thêm BL200, BL202, BL203, BL204, BL205, BL206; BL201 và BL207 đã chốt.
 
-## Chunk 5S: gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi qua Resend (bản 8.1.10, 24/12/2026)
+## Chunk 5S: gói 10 và 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ (bản 8.1.10, 24/12/2026)
 
 ### Làm gì
 
@@ -372,7 +413,6 @@ Email tổng hợp gửi trong khoá (BL200). Nhật ký đã lưu trữ thì đ
 * **Gói nối đuôi:** gói trước có số buổi đã hết lượt thì gói sau bắt đầu từ buổi đầu đặt bằng nó (`start_source` = `NEXT`); gói trước còn lượt và còn hạn (kể cả chưa bắt đầu lúc mua) thì gói sau chờ rồi nối sau hạn gói trước.
 * **Lịch tutor:** `TUTOR_DEADLINE_AT` mặc định `SAT 15`. Từ 15:00 thứ Bảy tuần kế tiếp khoá: tutor không thêm giờ (`TUTOR_WEEK_LOCKED`), bỏ giờ thành yêu cầu chờ duyệt, rút yêu cầu được. Còn yêu cầu chờ duyệt thì tutor chưa ghi được kết quả (`CANCEL_UNDECIDED`). Buổi đã có kết quả được lương không duyệt huỷ được.
 * **Admin mở, đóng giờ:** trang một tutor có mục **Lịch dạy**, kể cả sau hạn, chỉ giờ chưa bắt đầu; giờ có học viên không đóng thẳng. Nhật ký `AVAIL_ADMIN_OPEN`, `AVAIL_ADMIN_CLOSE`; tutor nhận một email (`TUTOR_SLOTS_CHANGED`) mỗi lần lưu.
-* **Resend:** `MAIL_TRANSPORT` = `RESEND`, mặc định tắt; khoá ở Script Property `RESEND_API_KEY`; khoá CONFIG mới `MAIL_FROM_ADDRESS`, `MAIL_DAILY_CAP` (100); lỗi thì tự gửi lại bằng đường Google; quyền mới `script.external_request`. **Chưa gửi thật qua Resend; hạn mức gói chưa kiểm.** Hết giờ chờ hai lần thì có thể thành hai thư (BL189); mặc định marketing bị chặn khi bật (BL190).
 * **Sửa thêm:** bản ghi phát hành 2 phần bị cắt giữa lúc xoá để lại phần mồ côi, nay được dọn.
 
 ### Sửa sau soát vòng 1 (24/12/2026)
@@ -386,7 +426,7 @@ Email tổng hợp gửi trong khoá (BL200). Nhật ký đã lưu trữ thì đ
 
 Sau hai vòng soát độc lập: hàm thuần 34/34, kịch bản 46/46, tích hợp 269/269, giao diện 77/77, thử tải 2/2; `dist/` khớp `src/`.
 
-Sau khi thêm Resend: hàm thuần 34/34, kịch bản 46/46, tích hợp 262/262, giao diện 77/77, thử tải 2/2; `dist/` khớp `src/`. Thử phá 27 chỗ của chunk 5S và 17 chỗ của Resend, đều có test đỏ. Một số test cũ đổi kỳ vọng theo quyết định mới, gồm kịch bản E31, E32, E36 của `docs/03_KICH_BAN_TEST_40.md`. **Chưa chạy trên Google thật, chưa gửi thật qua Resend.**
+Lượt chạy sau: hàm thuần 34/34, kịch bản 46/46, tích hợp 262/262, giao diện 77/77, thử tải 2/2; `dist/` khớp `src/`. Thử phá 27 chỗ của chunk 5S, đều có test đỏ. Một số test cũ đổi kỳ vọng theo quyết định mới, gồm kịch bản E31, E32, E36 của `docs/03_KICH_BAN_TEST_40.md`. **Chưa chạy trên Google thật.**
 
 ### Việc của admin (đúng thứ tự)
 
@@ -396,7 +436,6 @@ Sau khi thêm Resend: hàm thuần 34/34, kịch bản 46/46, tích hợp 262/26
 4. Mẫu `TUTOR_REMIND` đã tự sửa thì tự bỏ câu nói còn thêm giờ được sau hạn.
 5. Báo tutor hạn 15:00 thứ Bảy và luật lương. Cập nhật sau 15:00 thứ Bảy thì tuần kế tiếp khoá luôn.
 6. Gói Trial: code không đổi số ngày (7 ngày), dòng PACKAGES đang có được giữ.
-7. Muốn bật Resend (không bắt buộc): `HUONG_DAN_VAN_HANH.md` mục N4.
 
 ### Khác biệt database được phép khi menu 1 nâng cấp từ 8.1.9
 
@@ -415,29 +454,28 @@ Gói đang chờ (`QUEUED`, chưa tới ngày) sau gói đã hết lượt: tran
 * Gói đã bị job cũ tự kích hoạt trong lúc gói trước còn lượt (dữ liệu trước bản này) giữ nguyên ngày; cần thì admin sửa `end_date`.
 * **Lịch dạy** của admin chưa xem bằng mắt trên trình duyệt thật (BL187).
 * Chuyển hệ thống, lưu trữ, thử tải chưa có test riêng cho gói mới (BL188; đã thêm 30/12, I490 đến I492).
-* Resend: các giới hạn và điều chưa kiểm ở BL189 đến BL197.
 
 ### Số câu BACKLOG còn chờ
 
 94 (mục A 91, mục B 3).
 
-**12/12/2026 (lần 2): bộ kế hoạch v9 mới, không đổi code (main vẫn 8.1.4).** Ba file trong `plan/`: `KE_HOACH_V9.md` (kế hoạch v9 gộp, thay `KE_HOACH_V9_CHI_TIET.md` và `KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`; hai file cũ đã xoá), `V9_CLAUDE_CLOUD.md` (Claude Code trên cloud) và `V9_CLAUDE_LOCAL_MAC.md` (Claude Code trên MacBook, kèm hướng dẫn 20 bước chuyển từ cloud sang local). Gốc v8 là 8.1.4 hoặc 8.1.9; chunk SES tên 5T (bản vá `handoff/EMAIL_SES_RESEND/01_code_5R_ses.patch` áp được lên 8.1.4, không áp được lên 8.1.9). Đã sửa các chỗ trỏ tới hai file cũ (`AGENTS.md`, `README.md`, `HUONG_DAN_DOC_PROJECT.md`, `PROJECT_MEMORY.md`, `plan/P0_BUOC_TUNG_BUOC.md` có thêm ghi chú số 8.1.5 là số cũ). BACKLOG: thêm BL176 đến BL181, còn **58 câu chờ anh** (mục A 54, mục B 4). Không chạy lại test vì không đổi code.
+**12/12/2026 (lần 2): bộ kế hoạch v9 mới, không đổi code (main vẫn 8.1.4).** Ba file trong `plan/`: `KE_HOACH_V9.md` (kế hoạch v9 gộp, thay `KE_HOACH_V9_CHI_TIET.md` và `KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`; hai file cũ đã xoá), `V9_CLAUDE_CLOUD.md` (Claude Code trên cloud) và `V9_CLAUDE_LOCAL_MAC.md` (Claude Code trên MacBook, kèm hướng dẫn 20 bước chuyển từ cloud sang local). Gốc v8 là 8.1.4 hoặc 8.1.9; chunk email tên 5T. Đã sửa các chỗ trỏ tới hai file cũ (`AGENTS.md`, `README.md`, `HUONG_DAN_DOC_PROJECT.md`, `PROJECT_MEMORY.md`, `plan/P0_BUOC_TUNG_BUOC.md` có thêm ghi chú số 8.1.5 là số cũ). BACKLOG: thêm BL176 đến BL181, còn **58 câu chờ anh** (mục A 54, mục B 4). Không chạy lại test vì không đổi code.
 
-**12/12/2026: bộ kế hoạch v9 mới đưa vào nhánh này, không đổi code (vẫn 8.1.9).** Thêm 3 file `plan/KE_HOACH_V9.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md` (giống hệt bản ở `main`; hai file kế hoạch v9 cũ chỉ có ở `main`, không có ở nhánh này). BACKLOG: thêm BL176 đến BL181 (dùng chung mọi nhánh), còn **61 câu chờ anh** (mục A 58, mục B 3). Test không đổi: hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228, giao diện 71/71, thử tải 2/2; `dist/` không đổi (chạy lại 12/12). Bộ kế hoạch trỏ tới bốn chỗ chỉ có ở `main`: `plan/P0_BUOC_TUNG_BUOC.md`, `AGENTS.md`, `PROJECT_MEMORY.md`, `handoff/EMAIL_SES_RESEND/`; nhánh này có chúng sau khi gộp với `main` (BL101).
+**12/12/2026: bộ kế hoạch v9 mới đưa vào nhánh này, không đổi code (vẫn 8.1.9).** Thêm 3 file `plan/KE_HOACH_V9.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md` (giống hệt bản ở `main`; hai file kế hoạch v9 cũ chỉ có ở `main`, không có ở nhánh này). BACKLOG: thêm BL176 đến BL181 (dùng chung mọi nhánh), còn **61 câu chờ anh** (mục A 58, mục B 3). Test không đổi: hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228, giao diện 71/71, thử tải 2/2; `dist/` không đổi (chạy lại 12/12). Bộ kế hoạch trỏ tới bốn chỗ chỉ có ở `main`: `plan/P0_BUOC_TUNG_BUOC.md`, `AGENTS.md`, `PROJECT_MEMORY.md`; nhánh này có chúng sau khi gộp với `main` (BL101).
 
 **12/12/2026: chốt lộ trình, không đổi code (main vẫn 8.1.4).** Anh chốt 3 bước: (1) thử bản 8.1.9 của PR 1 trên STAGING, xanh hết thì gộp vào main (BL101; BL99 đã quyết); (2) kế hoạch v9; (3) Claude Code chạy trên máy anh với repo GitHub. Chưa có lệnh làm bước nào. Alex chạy lại test nhánh PR 1 (8.1.9): hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228, giao diện 71/71, thử tải 2/2, `dist/` dựng lại trùng `src/`. Thử gộp PR 1 vào main trên giấy: không xung đột ở `src/`, `test/`; xung đột 8 file tài liệu và CI (danh sách và cách giải: `PROJECT_MEMORY.md` mục 3). Nhánh: anh tự xoá `dong-bo-27-11`, `gop-814-28-11` (05/12); `Merge-814-at-28Nov` lỡ xoá 05/12, Alex tạo lại đúng commit `6bb14bc`; `backup_pr1` (bản sao PR 1) anh tạo, giữ; `claude/hopeful-galileo-xa1dv9` giữ tới khi anh ra lệnh (BL100). Repo vẫn Public (BL98). BACKLOG còn **52 câu chờ anh** (mục A 48, mục B 4); câu mới bắt đầu từ BL102. Tới lượt anh rà BACKLOG (5N, 5O đã làm trên PR 1).
 
-**28/11/2026: gộp tài liệu nhánh PR 2 vào main, không đổi code (main vẫn 8.1.4).** Lấy từ nhánh `claude/hopeful-galileo-xa1dv9`: 3 file kế hoạch v9 (`plan/KE_HOACH_V9_CHI_TIET.md`, `plan/KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`, `plan/P0_BUOC_TUNG_BUOC.md`), `AGENTS.md`, `handoff/EMAIL_SES_RESEND/` (bản vá code SES, bản `test/unit.js` viết lại để so), workflow GitHub Actions mới (cache npm, `npm run build`). Không lấy code SES (chunk 5T, bản 8.1.5), quyền `script.external_request`, `test/unit.js` viết lại. Bỏ 2 file trùng của nhánh đó (`04_HUONG_DAN_CAI_SES_TUNG_BUOC.md` chép lại P0, `03_repo_ci.patch` đã có trên main). 16 câu BACKLOG giữ số gốc BL70 đến BL85. Test chạy lại 28/11 trên bản gộp: 34/34, 46/46, 134/134, 48/48, 2/2; `dist/` dựng lại khớp `src/`.
+**28/11/2026: gộp tài liệu nhánh PR 2 vào main, không đổi code (main vẫn 8.1.4).** Lấy từ nhánh `claude/hopeful-galileo-xa1dv9`: 3 file kế hoạch v9 (`plan/KE_HOACH_V9_CHI_TIET.md`, `plan/KE_HOACH_V9_TOI_UU_DIEU_PHOI.md`, `plan/P0_BUOC_TUNG_BUOC.md`), `AGENTS.md`, workflow GitHub Actions mới (cache npm, `npm run build`). Không lấy code email (chunk 5T, bản 8.1.5), `test/unit.js` viết lại. Bỏ 2 file trùng của nhánh đó (một bản chép lại P0 và `03_repo_ci.patch` đã có trên main). 16 câu BACKLOG giữ số gốc BL70 đến BL85. Test chạy lại 28/11 trên bản gộp: 34/34, 46/46, 134/134, 48/48, 2/2; `dist/` dựng lại khớp `src/`.
 
 Sau khi gộp (PR 4): tạo nhánh `Merge-814-at-28Nov` từ main; đóng PR 2. Xoá 3 nhánh thừa (`dong-bo-27-11`, `gop-814-28-11`, `claude/hopeful-galileo-xa1dv9`) bị proxy của phiên Claude chặn (lỗi 403): anh tự xoá (BL100). Nhánh 8.1.9 (PR 1) không đụng. BACKLOG còn **52 câu chờ anh** (mục A 48, mục B 4); câu mới bắt đầu từ BL101.
 
-**05/11 đến 14/11/2026 (nhánh PR 2, tóm tắt khi gộp 28/11):** phiên Claude Code lập kế hoạch v9 (14 điểm nghẽn Apps Script và Sheets; Next.js, Supabase, Cloudflare Workers, Amazon SES; sprint S0 đến S16; hạ tầng khoảng 35 USD mỗi tháng; điều phối 3 làn Claude, Codex, Gemini), làm P0 phần repo (`.gitignore`, GitHub Actions, `AGENTS.md`) và bản 8.1.5 gửi email qua SES (test 34/34, 46/46, 137/137, 48/48, 2/2 trên nhánh đó, chưa thử Google và AWS thật). 14/11 tạm dừng nhánh. 28/11 nhánh đổi tên chunk SES từ 5R thành 5T để không trùng 5R của nhánh 8.1.9. Chi tiết: các file plan v9 và `handoff/EMAIL_SES_RESEND/README.md`.
+**05/11 đến 14/11/2026 (nhánh PR 2, tóm tắt khi gộp 28/11):** phiên Claude Code lập kế hoạch v9 (14 điểm nghẽn Apps Script và Sheets; Next.js, Supabase, Cloudflare Workers; sprint S0 đến S16; hạ tầng khoảng 35 USD mỗi tháng; điều phối 3 làn Claude, Codex, Gemini), làm P0 phần repo (`.gitignore`, GitHub Actions, `AGENTS.md`) và bản 8.1.5 gửi email qua dịch vụ ngoài (test 34/34, 46/46, 137/137, 48/48, 2/2 trên nhánh đó, chưa thử Google thật). 14/11 tạm dừng nhánh. 28/11 nhánh đổi tên chunk email từ 5R thành 5T để không trùng 5R của nhánh 8.1.9. Chi tiết: các file plan v9.
 
-**27/11/2026 tối: GitHub, không đổi code (main vẫn 8.1.4).** Repo main đồng bộ với project qua PR 3 (BL97 xong). Phát hiện nhánh `claude/wizardly-gates-8xzfbn` (PR 1, nháp, chưa gộp) đã có bản **8.1.9** (5O, 5N, bản vá 8.1.8, 5R; soát chéo PASS; test chạy lại 27/11: 34/34, 46/46, 228/228, 71/71, 2/2; chưa kiểm Google thật). Anh chốt: giữ main 8.1.4, không đụng nhánh khác; đóng PR 2 (8.1.5 SES), giữ nhánh. Chuyển repo Private bị proxy chặn, anh tự làm (BL98). Đánh số lại BL70, BL71, BL72 thành BL96, BL97, BL98 (nhánh 8.1.9 đã dùng BL70 đến BL95). Thêm BL99 (quyết nhánh 8.1.9 trước khi làm 5N, 5O). BACKLOG còn **35 câu chờ anh** (mục A 31, mục B 4).
+**27/11/2026 tối: GitHub, không đổi code (main vẫn 8.1.4).** Repo main đồng bộ với project qua PR 3 (BL97 xong). Phát hiện nhánh `claude/wizardly-gates-8xzfbn` (PR 1, nháp, chưa gộp) đã có bản **8.1.9** (5O, 5N, bản vá 8.1.8, 5R; soát chéo PASS; test chạy lại 27/11: 34/34, 46/46, 228/228, 71/71, 2/2; chưa kiểm Google thật). Anh chốt: giữ main 8.1.4, không đụng nhánh khác; đóng PR 2 (8.1.5 email), giữ nhánh. Chuyển repo Private bị proxy chặn, anh tự làm (BL98). Đánh số lại BL70, BL71, BL72 thành BL96, BL97, BL98 (nhánh 8.1.9 đã dùng BL70 đến BL95). Thêm BL99 (quyết nhánh 8.1.9 trước khi làm 5N, 5O). BACKLOG còn **35 câu chờ anh** (mục A 31, mục B 4).
 
 **27/11/2026: bàn giao và đồng bộ, không đổi code (vẫn 8.1.4).** `PROJECT_MEMORY.md` thay `KHOI_DONG_CHAT_MOI.md` (đã gộp và xoá), kèm `HUONG_DAN_DOC_PROJECT.md` mới (bản đồ các file project). Memory sửa cho khớp 8.1.4. Xoá `v8/archive/` khỏi project (7 file, bản gốc còn trên GitHub `archive/`). `CLAUDE.md` sửa quy ước 6 và 7. Đối chiếu repo GitHub: thiếu 5 mục, cũ 4 file, repo đang Public; ghi BACKLOG BL97 (GitHub lệch project) và BL98 (chuyển Private), chưa làm. BACKLOG còn **35 câu chờ anh** (mục A 31, mục B 4).
 
-**Trạng thái 15/11/2026: 5R XONG VÀ ĐÃ SOÁT CHÉO ĐỘC LẬP, bản 8.1.9.** Hệ thống anh đang chạy vẫn là **8.1.4**; repo giữ 8.1.9 ở nhánh `claude/wizardly-gates-8xzfbn` (draft PR #1, `main` vẫn là 8.1.4). Bốn việc của 5R: (1) gộp dòng trùng key ở EMAIL_TEMPLATES và CONTENT (anh thấy tận mắt LOGIN_LINK, REG_RECEIVED bị 2 dòng); (2) khung chuyển khoản mới có ô mã QR (CONFIG `BANK_QR_IMAGE`) và dòng lưu ý đậm, nổi; (3) tăng tốc tải trang, 5 mục an toàn; (4) tóm tắt thay đổi sau mỗi lần nâng cấp (tab RELEASE_LOG, thông báo và email), kèm bài thử nâng cấp thật từ database 8.1.4 lên 8.1.9 so từng ô. Sau khi giao lần đầu (14/11), anh yêu cầu soát gắt: hai agent soát chéo độc lập (X1 soát chéo toàn bộ 5R; X2 soát bằng đột biến và vận hành), rồi ba vòng sửa, mỗi vòng có supervisor (Opus) soát lại. Soát tìm ra lỗi thật (bảng ở mục "Soát chéo và sửa (14 đến 15/11)"), đã sửa hết; vòng soát thứ ba trả REVISE với một lỗi chặn (job mỗi giờ hoặc một lượt menu 1 thứ hai chen vào giữa lúc niêm phong bản ghi và lúc nhận gửi email có thể làm admin nhận 2 email tóm tắt, 2 thông báo, RELEASE_LOG gấp đôi; dữ liệu nghiệp vụ không bị ảnh hưởng), đã sửa ở commit `5292935`. Test tới commit `5292935`: hàm thuần 34/34, kịch bản 46/46, tích hợp 211/211 (228/228 sau lượt rà lần 2, thêm I213 đến I229), giao diện web 67/67 (71/71 sau lượt rà lần 2, thêm U68 đến U71), thử tải 2/2. **Hai câu ở bản giao 14/11 đã rút lại:** "13 đột biến bắt cả 13" quá lạc quan (lần soát đột biến 102 cái cho thấy 69 bị bắt, 33 sống sót), và "tích hợp 156/156 xanh" chỉ đúng khoảng 30 phút sau khi dựng dữ liệu mẫu, vì test I151 phụ thuộc đồng hồ thật. **Kết luận soát xác nhận của supervisor (Opus) trên commit sửa cuối `5292935`: ĐẠT (PASS).** Supervisor tự chạy lại ma trận của riêng mình: xen một lượt chạy thứ hai trước MỖI lần lấy khoá (6 kiểu ghép, 17, 17, 10, 10, 10 và 10 điểm khoá) cho 0 lượt giao trùng; cắt hoặc báo khoá bận ở MỌI lời gọi dịch vụ (cả menu 1: 1590 điểm; phần giao: 201 điểm; job mỗi giờ làm nốt: 417 và 336 điểm) cho 0 email, 0 thông báo và 0 dòng `RELEASE` thừa, chỉ đúng các cửa sổ đã ghi (9, 4 và 3 điểm); 30 mẫu email dựng ra chữ không đổi (180 trên 180 phép so sánh giống bản trước); các tab nghiệp vụ sau menu 1 trên database 8.1.4 mẫu giống hệt. Còn một cuộc đua thấp, không chặn, có từ trước đợt này: hai lượt menu 1 bấm cách nhau trong khoảng 6 lời gọi dịch vụ, trước lúc phiên bản được ghi nhận, đều có thể giao tóm tắt (2 email, 2 thông báo, RELEASE_LOG gấp đôi); supervisor đánh giá gần như không thể xảy ra trên Google thật. Lời khuyên: bấm menu 1 một lần và chờ hộp thoại hiện. Hỏi "có chạy bản này trên database 8.1.4 đang chạy thật không", supervisor trả lời: có, sau khi chạy thử một lượt trên bản sao STAGING của database thật (BL174). **Chưa chạy trên Google thật** (danh sách việc chỉ kiểm được trong bộ mô phỏng ở mục Giới hạn). BACKLOG còn **55 câu chờ anh** (mục A 52, mục B 3; thêm BL175 ngày 27/11, giao diện 390 px bằng tiếng Anh): 17 câu là của 5R (BL156 đến BL166 và BL169 đến BL174), BL167 và BL168 đã đóng. Hai việc nên quyết trước: **BL169** (PR #2 "gửi email qua Amazon SES" cũng đòi số bản 8.1.5 và xung đột với nhánh này ở 12 file) và **BL156** (chữ chuyển khoản tự mâu thuẫn). Chi tiết: mục "Chunk 5R" dưới đây.
+**Trạng thái 15/11/2026: 5R XONG VÀ ĐÃ SOÁT CHÉO ĐỘC LẬP, bản 8.1.9.** Hệ thống anh đang chạy vẫn là **8.1.4**; repo giữ 8.1.9 ở nhánh `claude/wizardly-gates-8xzfbn` (draft PR #1, `main` vẫn là 8.1.4). Bốn việc của 5R: (1) gộp dòng trùng key ở EMAIL_TEMPLATES và CONTENT (anh thấy tận mắt LOGIN_LINK, REG_RECEIVED bị 2 dòng); (2) khung chuyển khoản mới có ô mã QR (CONFIG `BANK_QR_IMAGE`) và dòng lưu ý đậm, nổi; (3) tăng tốc tải trang, 5 mục an toàn; (4) tóm tắt thay đổi sau mỗi lần nâng cấp (tab RELEASE_LOG, thông báo và email), kèm bài thử nâng cấp thật từ database 8.1.4 lên 8.1.9 so từng ô. Sau khi giao lần đầu (14/11), anh yêu cầu soát gắt: hai agent soát chéo độc lập (X1 soát chéo toàn bộ 5R; X2 soát bằng đột biến và vận hành), rồi ba vòng sửa, mỗi vòng có supervisor (Opus) soát lại. Soát tìm ra lỗi thật (bảng ở mục "Soát chéo và sửa (14 đến 15/11)"), đã sửa hết; vòng soát thứ ba trả REVISE với một lỗi chặn (job mỗi giờ hoặc một lượt menu 1 thứ hai chen vào giữa lúc niêm phong bản ghi và lúc nhận gửi email có thể làm admin nhận 2 email tóm tắt, 2 thông báo, RELEASE_LOG gấp đôi; dữ liệu nghiệp vụ không bị ảnh hưởng), đã sửa ở commit `5292935`. Test tới commit `5292935`: hàm thuần 34/34, kịch bản 46/46, tích hợp 211/211 (228/228 sau lượt rà lần 2, thêm I213 đến I229), giao diện web 67/67 (71/71 sau lượt rà lần 2, thêm U68 đến U71), thử tải 2/2. **Hai câu ở bản giao 14/11 đã rút lại:** "13 đột biến bắt cả 13" quá lạc quan (lần soát đột biến 102 cái cho thấy 69 bị bắt, 33 sống sót), và "tích hợp 156/156 xanh" chỉ đúng khoảng 30 phút sau khi dựng dữ liệu mẫu, vì test I151 phụ thuộc đồng hồ thật. **Kết luận soát xác nhận của supervisor (Opus) trên commit sửa cuối `5292935`: ĐẠT (PASS).** Supervisor tự chạy lại ma trận của riêng mình: xen một lượt chạy thứ hai trước MỖI lần lấy khoá (6 kiểu ghép, 17, 17, 10, 10, 10 và 10 điểm khoá) cho 0 lượt giao trùng; cắt hoặc báo khoá bận ở MỌI lời gọi dịch vụ (cả menu 1: 1590 điểm; phần giao: 201 điểm; job mỗi giờ làm nốt: 417 và 336 điểm) cho 0 email, 0 thông báo và 0 dòng `RELEASE` thừa, chỉ đúng các cửa sổ đã ghi (9, 4 và 3 điểm); 30 mẫu email dựng ra chữ không đổi (180 trên 180 phép so sánh giống bản trước); các tab nghiệp vụ sau menu 1 trên database 8.1.4 mẫu giống hệt. Còn một cuộc đua thấp, không chặn, có từ trước đợt này: hai lượt menu 1 bấm cách nhau trong khoảng 6 lời gọi dịch vụ, trước lúc phiên bản được ghi nhận, đều có thể giao tóm tắt (2 email, 2 thông báo, RELEASE_LOG gấp đôi); supervisor đánh giá gần như không thể xảy ra trên Google thật. Lời khuyên: bấm menu 1 một lần và chờ hộp thoại hiện. Hỏi "có chạy bản này trên database 8.1.4 đang chạy thật không", supervisor trả lời: có, sau khi chạy thử một lượt trên bản sao STAGING của database thật (BL174). **Chưa chạy trên Google thật** (danh sách việc chỉ kiểm được trong bộ mô phỏng ở mục Giới hạn). BACKLOG còn **55 câu chờ anh** (mục A 52, mục B 3; thêm BL175 ngày 27/11, giao diện 390 px bằng tiếng Anh): 17 câu là của 5R (BL156 đến BL166 và BL169 đến BL174), BL167 và BL168 đã đóng. Hai việc nên quyết trước: **BL169** (PR #2 "gửi email qua dịch vụ ngoài" cũng đòi số bản 8.1.5 và xung đột với nhánh này ở 12 file) và **BL156** (chữ chuyển khoản tự mâu thuẫn). Chi tiết: mục "Chunk 5R" dưới đây.
 
 **Trạng thái 12/11/2026: VÁ NỐT 2 MỤC PLAN CÒN THIẾU CỦA 5N VÀ 5O, bản 8.1.8.** Soát lại toàn bộ plan 5J đến 5P bằng 2 sub agent trước khi go live chunk 6 thì thấy 2 mục có tên trong plan nhưng chưa làm, nay đã làm:
 
@@ -462,7 +500,7 @@ Còn lại trước go live chunk 6: **5P** (xuất 3 hướng dẫn còn lại 
 
 **30/10/2026: dọn dẹp project (bản 8.0.10, không đổi logic).** Xoá mã và test v6 (hồ sơ v6 trong `archive/V6_HO_SO_CU.md`), gộp 60 file lịch sử thành 6 file ở `archive/`, bảng đường dẫn cũ sang mới ở `archive/MANIFEST.md`, báo cáo `CLEANUP_REPORT.md`.
 
-**29/10 và 01/11/2026: kế hoạch.** Sub chunk 5J đến 5Q (`plan/KE_HOACH_5J_5P.md`), lộ trình (`plan/LO_TRINH_V8_TOI_CUOI.md`), sau go live (`plan/KE_HOACH_SAU_GO_LIVE.md`), luật bù buổi (`plan/TU_VAN_BU_BUOI.md`), câu hỏi chờ chốt (`BACKLOG.md`).
+**29/10 và 01/11/2026: kế hoạch.** Sub chunk 5J đến 5Q (`plan/KE_HOACH_5J_5P.md`), lộ trình (`plan/LO_TRINH_V8_TOI_CUOI.md`), sau go live (`plan/KE_HOACH_SAU_GO_LIVE.md`), luật bù buổi (`plan/TU_VAN_BU_BUOI.md`), câu hỏi chờ chốt (`BACKLOG_STAGING.md`).
 
 ## Chunk 5R: key trùng, mã QR chuyển khoản, tốc độ, tóm tắt nâng cấp (14/11/2026, bản 8.1.9; soát chéo và sửa 14 đến 15/11)
 
@@ -663,7 +701,7 @@ Theo quy ước 5, bản này chỉ dán STAGING; không có bước PRODUCTION.
 * Nguồn gốc các cặp dòng trùng thật anh thấy (đứng cạnh nhau) mới giải thích được MỘT PHẦN: key có khoảng trắng thừa làm ra bản trùng đã chứng minh, nhưng chưa chắc là nguyên nhân duy nhất trên file của anh.
 * Chữ chuyển khoản còn mâu thuẫn: dòng đậm bảo ghi số điện thoại, nhưng sau khi gửi, web và email còn đưa mã chuyển khoản ("Mã nội dung chuyển khoản", "Nội dung chuyển khoản của bạn") (BL156, chờ anh; không chặn kỹ thuật nhưng làm học viên bối rối).
 * Quay lui: tôi chưa có test chạy code 8.1.4 trên database đã nâng lên 8.1.9; theo thiết kế bản cũ bỏ qua cột và tab lạ (chưa kiểm trên Google thật).
-* **Nhánh khác xung đột:** draft PR #2 (nhánh `claude/hopeful-galileo-xa1dv9`, "8.1.5 gửi email qua Amazon SES") cũng ghi số bản 8.1.5 và xung đột với nhánh này ở 12 file (BL169). Đã kiểm bằng `git merge-tree`.
+* **Nhánh khác xung đột:** draft PR #2 (nhánh `claude/hopeful-galileo-xa1dv9`, "8.1.5 gửi email qua dịch vụ ngoài") cũng ghi số bản 8.1.5 và xung đột với nhánh này ở 12 file (BL169). Đã kiểm bằng `git merge-tree`.
 * Chưa làm phần còn lại của 5Q (BL69), 5P (hướng dẫn còn lại, chính sách, soát tổng, thử tải lại).
 * BACKLOG còn **55 câu chờ anh** (mục A 52, mục B 3); 5R thêm BL156 đến BL166 và BL169 đến BL174 còn mở, BL167 và BL168 đã đóng; BL175 (giao diện 390 px, 27/11) không thuộc 5R.
 
@@ -838,7 +876,7 @@ Hai sub chunk giao chung một bộ code (8.1.3 gồm cả 5K, bản 8.1.2 khôn
 | Tắt trigger | Công cụ kỹ thuật > "Tắt hết trigger tự động" (dùng cho STAGING khi PRODUCTION chạy chính thức) |
 | Tab META | Menu 1 ghi phiên bản, mốc mã tự sinh, bước chuyển dữ liệu đã chạy. Menu Cập nhật phiên bản > "Các bước chuyển dữ liệu theo phiên bản (chỉ đọc)" |
 
-Tài liệu đã cập nhật trong project: `docs/01` (quy định số điện thoại, câu 33, 45, mục Thay đổi 01/11 tối), `docs/03` (A02, dòng S004, B17), `CLAUDE.md` (luật 10, 16, 46 đổi; luật 56, 57 mới), `BACKLOG.md` (BL60 đến BL63), kế hoạch. Không gửi lại các file này.
+Tài liệu đã cập nhật trong project: `docs/01` (quy định số điện thoại, câu 33, 45, mục Thay đổi 01/11 tối), `docs/03` (A02, dòng S004, B17), `CLAUDE.md` (luật 10, 16, 46 đổi; luật 56, 57 mới), `BACKLOG_STAGING.md` (BL60 đến BL63), kế hoạch. Không gửi lại các file này.
 
 ### 5KL.2 Kết quả test
 

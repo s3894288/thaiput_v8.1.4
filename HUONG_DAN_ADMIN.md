@@ -1,6 +1,6 @@
 # Hướng dẫn vận hành thaiput cho admin
 
-Phiên bản hệ thống: **8.2.4**
+Phiên bản hệ thống: **8.2.5**
 
 Tài liệu này dành cho người lần đầu làm admin. Không cần biết code. Đọc phần 1 đến phần 3 trong ngày đầu, các phần sau mở ra khi cần làm việc đó.
 
@@ -191,7 +191,7 @@ Làm trong Sheets, tab **REGISTRATIONS**. Dòng vàng là đơn đang chờ.
 Cột `kind`: `NEW` là khách mới, `RENEW` là học viên cũ gia hạn.
 
 1. Mở ảnh ở cột `screenshot_url`.
-2. Đối chiếu tiền **thật sự đã về tài khoản** với giá gói và nội dung chuyển khoản. Không duyệt chỉ dựa vào ảnh.
+2. Đối chiếu tiền **thật sự đã về tài khoản** với giá gói lúc học viên gửi đơn (cột `price_vnd`; đơn cũ để trống, hoặc đơn bạn đã đổi `package_code`, thì theo giá hiện tại của gói) và nội dung chuyển khoản (số điện thoại hoặc WhatsApp của học viên). Không duyệt chỉ dựa vào ảnh.
 3. Chọn ở cột `admin_action`:
 
 | Tình huống | Làm |
@@ -204,7 +204,7 @@ Cột `kind`: `NEW` là khách mới, `RENEW` là học viên cũ gia hạn.
 **Lưu ý**
 
 * Đơn đã duyệt thì **không đổi lại được**. Lỡ duyệt nhầm: tạm khoá học viên, huỷ các buổi đã đặt, rồi báo người phụ trách kỹ thuật.
-* Khoản thu ghi theo giá **lúc bạn duyệt**. Trước khi đổi giá, hãy duyệt hết đơn đang chờ.
+* Khoản thu ghi theo giá **lúc học viên gửi đơn**. Đổi giá không ảnh hưởng đơn đang chờ. Đơn cũ để trống `price_vnd`, hoặc đơn bạn đã đổi `package_code`, thì theo giá hiện tại của gói.
 * Học viên gia hạn khi gói cũ còn lượt thì gói mới **chờ**, không mất ngày.
 * Hoàn tiền làm ngoài hệ thống. Ghi lại ở cột `note` của học viên trong tab USERS.
 
@@ -387,7 +387,7 @@ Học viên mới **không thêm tay** vào USERS. Luôn qua form đăng ký và
 
 **Thêm tutor mới**
 
-1. Menu **Người dùng → Thêm tutor**, nhập tên, email, số điện thoại.
+1. Menu **Người dùng → Thêm tutor**, nhập tên, email, mã nước (để trống = 66, Thái Lan), số điện thoại.
 2. Tab USERS, dòng của tutor: điền `rate_vnd` (lương một buổi, gõ số liền như `150000`).
 3. Chọn dòng đó, menu **Người dùng → Gửi link đăng nhập**.
 4. Nhắc tutor mở giờ dạy trước 15:00 thứ Bảy.
@@ -543,7 +543,7 @@ Làm ở tab **PACKAGES**.
 
 | Việc | Làm |
 |---|---|
-| Đổi giá | Duyệt hết đơn đang chờ, rồi sửa ô `price_vnd`. **Gõ số liền: `850000`.** Không gõ `850.000` hay `850,000` |
+| Đổi giá | Sửa ô `price_vnd`. Đơn đang chờ giữ giá lúc gửi. **Gõ số liền: `850000`.** Không gõ `850.000` hay `850,000` |
 | Ngừng bán một gói | Cột `active` ghi `FALSE`. Học viên đã mua vẫn học bình thường |
 | Thêm gói mới | Menu **Gói học → Thêm gói** |
 | Gói chỉ bán qua Zalo | Để giá 0 |
@@ -689,7 +689,6 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 | Đỏ | Buổi Đang xem xét | Mục 6.3 |
 | Cam đậm | Buổi **chưa có tutor dạy** | Mục 6.4, làm ngay |
 | Hồng | Buổi kỹ thuật cũ chưa quyết | Mục 6.2 |
-| Vàng | Học viên vắng, bạn chưa xem | Xem rồi chọn lại **Vắng học viên / Lỗi kỹ thuật học viên** ở `admin_action` (giữ nguyên) |
 | Xanh dương nhạt | Buổi đã được bù ngày | Để biết |
 | Xám | Huỷ muộn | Để biết |
 
@@ -697,7 +696,7 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 
 | Màu | Nghĩa | Làm |
 |---|---|---|
-| Đỏ | Có buổi cần bù nhưng gói đã hết hạn, hệ thống chờ bạn | Cộng ngày (mục 7.4), rồi mới đánh dấu thông báo đã đọc |
+| Đỏ | Có ngày bù đang chờ bạn (`comp_pending_days`) vì gói đã hết hạn | Cộng ngày (mục 7.4), ô chờ tự trừ; không bù thì xoá ô `comp_pending_days` |
 | Vàng | Sắp hết hạn | Để biết |
 | Tím | Admin đã cộng ngày bằng tay | Để biết |
 | Xanh dương | Có ngày bù tự động | Để biết |
@@ -813,7 +812,7 @@ Chưa chắc phải làm gì: menu **Cập nhật phiên bản → Bảo trì: c
 | Thông báo | Nghĩa | Làm |
 |---|---|---|
 | Buổi kẹt chờ đổi tutor | Buổi chưa có ai dạy | Đổi tutor ngay. Đã qua giờ học thì chọn Vắng tutor |
-| Bù cho gói đã hết hạn | Học viên đáng được bù nhưng gói hết hạn đã lâu | Đồng ý thì cộng ngày (mục 7.4) |
+| Bù cho gói đã hết hạn | Học viên đáng được bù nhưng gói hết hạn đã lâu | Đồng ý thì cộng ngày (mục 7.4), không bù thì xoá ô `comp_pending_days` |
 | Chưa rút được ngày bù | Buổi không còn được bù, nhưng học viên đã đặt vào những ngày bù | Huỷ buổi đó, hoặc giữ ngày cho học viên bằng `comp_days_admin` |
 | Gói quá số lượt | Học viên đã dùng nhiều buổi hơn gói, sau khi bạn đổi kết quả | Quyết giữ hay huỷ buổi thừa, nhắn học viên |
 | Buổi nằm ngoài hạn gói | Hạn gói đổi, buổi đã đặt rơi ra ngoài | Huỷ buổi, hoặc cộng ngày |

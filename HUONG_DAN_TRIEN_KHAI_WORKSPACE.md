@@ -8,7 +8,7 @@ Bản 30/12/2026 (8.2.4): bộ file và mô tả triển khai là 8.2.4; file c�
 
 Bản 24/12/2026 (8.1.14), so với 8.1.4:
 
-* Số bản và bộ file là 8.1.14 (mục 2, 3). `appsscript.json` từ 8.1.10 có thêm quyền `script.external_request` cho Resend (mặc định tắt; cách bật: `HUONG_DAN_VAN_HANH.md` mục N4). Hệ thống đang có: cấp quyền lại trước mọi bước khác.
+* Số bản và bộ file là 8.1.14 (mục 2, 3). Từ 8.2.5 `appsscript.json` không còn quyền kết nối dịch vụ bên ngoài; gửi thư chỉ bằng Gmail và Google Workspace.
 * Tab PACKAGES có 5 gói; mở bán `PASS_10`, `PASS_20`, gói 2 tuần và 30 ngày không bán mới (mục 3.4).
 * Nâng hệ thống đang có: `HUONG_DAN_PHAT_HANH.md` mục 3B, 3C.
 * Các phần khác giữ như bản 8.1.4, chưa thử lại trên Google thật với bản mới.
@@ -111,7 +111,7 @@ Coder gửi 3 file cho dự án chính và 2 file cho dự án phụ đăng nh�
 |---|---|
 | `Code.gs` (khoảng 17400 dòng, dòng 2 ghi `THAIPUT v8.2.4`) | File `Code.gs` của dự án Apps Script |
 | `Index.html` (đã gộp sẵn mọi phần giao diện, dòng đầu ghi phiên bản) | File HTML tên `Index` |
-| `appsscript.json` | Tệp kê khai của dự án chính (từ 8.1.10 có quyền `script.external_request`) |
+| `appsscript.json` | Tệp kê khai của dự án chính |
 | `GoogleLogin.gs`, `appsscript.json` (dự án phụ, file nhỏ có `USER_ACCESSING`) | Dự án phụ "thaiput Google login" (`HUONG_DAN_VAN_HANH.md` Phần M). Không dán vào dự án chính |
 
 Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PRODUCTION"; chạy giống hệt bản một file.
@@ -135,7 +135,7 @@ Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PR
 ### 3.2 Cài đặt lần đầu và cấp quyền (10 phút)
 
 1. Ô chọn hàm cạnh nút **Chạy**: chọn `setupFirstRun`, bấm **Chạy**.
-2. **Xem lại quyền** → chọn đúng admintest@ → **Cho phép**. Hiện "Google chưa xác minh ứng dụng này": **Nâng cao → Đi tới thaiput v8 STAGING**. Quyền xin: Sheets, Drive, Calendar, gửi email (Apps Script và Gmail), kết nối dịch vụ bên ngoài (Resend), trigger, giao diện Sheets, email người dùng. Học viên và tutor không bao giờ thấy màn hình này.
+2. **Xem lại quyền** → chọn đúng admintest@ → **Cho phép**. Hiện "Google chưa xác minh ứng dụng này": **Nâng cao → Đi tới thaiput v8 STAGING**. Quyền xin: Sheets, Drive, Calendar, gửi email (Apps Script và Gmail), trigger, giao diện Sheets, email người dùng. Học viên và tutor không bao giờ thấy màn hình này.
 3. Chờ "Execution completed" (30 đến 90 giây).
 4. Quay lại tab Sheets, **tải lại trang (F5)**. Có menu **thaiput**; file có 21 tab: CONFIG, PACKAGES, USERS, AVATARS, REGISTRATIONS, STUDENT_PACKAGES, PAYMENTS, AVAILABILITY, BOOKINGS, ACTIVITY_LOG, AUTH, MAIL_LOG, RELEASE_LOG, METRICS, NOTIFICATIONS, META, NOTIFY_RULES, CONTENT, EMAIL_TEMPLATES, MARKETING_EMAILS, REPORT_MONTH.
 5. Drive có thư mục `THAIPUT_V8_STAGING` (Uploads, Backup, Export). Calendar có lịch "Thaiput · Lịch học (STAGING)". 8 trigger đã được tạo.
@@ -184,7 +184,7 @@ Dùng 2 email phụ: 1 làm học viên, 1 làm tutor (Gmail cá nhân được)
 
 | # | Làm | Đúng khi |
 |---|---|---|
-| 1 | **Đăng ký:** mở link `/exec` bằng email học viên, điền form, số `0912 345 678`, tải ảnh chuyển khoản, **Gửi đăng ký** | Trang hiện mã chuyển khoản; REGISTRATIONS có dòng mới, cột phone `+84912345678`; ảnh nằm trong Uploads; admintest@ nhận "[Đăng ký mới]" |
+| 1 | **Đăng ký:** mở link `/exec` bằng email học viên, điền form, số `0912 345 678`, tải ảnh chuyển khoản, **Gửi đăng ký** | Trang hiện mã đăng ký; REGISTRATIONS có dòng mới, cột phone `+84912345678`; ảnh nằm trong Uploads; admintest@ nhận "[Đăng ký mới]" |
 | 2 | **Duyệt:** cột `admin_action` của dòng đó chọn **Duyệt** | USERS có học viên; học viên nhận email "Chào mừng" có nút đăng nhập |
 | 3 | **Đăng nhập học viên lần đầu:** bấm nút trong email | Hiện hộp **Chọn ngôn ngữ · Choose your language**. Chọn **English**: cổng học viên tiếng Anh (Book, My lessons, Account); cột `lang` của học viên trong USERS ghi `en` |
 | 4 | **Đổi ngôn ngữ:** bấm **VI \| EN** ở góc trên | Mọi chữ đổi sang tiếng Việt, tab đang xem và giờ đang chọn giữ nguyên; USERS ghi `vi`. Đóng hẳn trình duyệt, mở lại link: vẫn đăng nhập, vẫn tiếng Việt |

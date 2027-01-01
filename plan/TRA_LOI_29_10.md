@@ -19,7 +19,7 @@
   * (a) thêm quyền đầy đủ;
   * (b) đổi sang Gmail API nâng cao, chỉ cần `gmail.send`.
 
-**Nếu cần gửi nhiều hơn hạn mức trên:** dùng dịch vụ gửi ngoài (BL31, giai đoạn sau). Ví dụ Resend: gói Free 3.000 thư mỗi tháng, tối đa 100 thư mỗi ngày; gói Pro 20 USD được 50.000 thư mỗi tháng.
+**Nếu cần gửi nhiều hơn hạn mức trên:** chọn dịch vụ gửi thư sau go live (BL31).
 
 ## 2. AVAILABILITY có 5 lựa chọn: "Duyệt" khác gì các lựa chọn duyệt khác?
 
@@ -53,4 +53,3 @@ Anh chụp một dòng đang thấy (BL02) thì sửa đúng loại đó ở 5K.
 * [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas?hl=en)
 * [Gmail sending limits in Google Workspace](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace)
 * [GmailApp reference](https://developers.google.com/apps-script/reference/gmail/gmail-app)
-* [Resend pricing](https://www.resend.com/pricing.md)

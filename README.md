@@ -2,6 +2,8 @@
 
 ## Thay đổi so với bản trước
 
+01/01/2027 (bản 8.2.5, chưa thử trên Google thật): số điện thoại có mã nước và WhatsApp, chữ chuyển khoản và mã đăng ký, hộp huỷ buổi, trang Báo cáo gọn; xem PROGRESS.md.
+
 30/12/2026 (bản 8.2.4, PR 18, anh Chris thử xong trên STAGING): số tutor còn trống ở mỗi khung giờ, học viên kháng cáo được buổi Hoàn thành, lưới người theo việc, USERS có cột `ho`, `ten`, buổi chờ tutor không còn là việc của admin. Cùng đợt: 8.2.3 (nhãn giờ đủ từng khung), 8.2.2 (mã dòng không trùng, admin còn ba kết quả, tiếng Anh viết lại). Repo đã chuyển Private.
 
 26/12/2026 (bản 8.2.1, PR 15): mức thông báo khi huỷ buổi.
@@ -12,13 +14,13 @@
 
 24/12/2026 (bản 8.1.11, PR 7): email tổng hợp trưa và tối, báo cáo lương theo buổi, trang quản trị mới (Tổng quan, Thông báo giữ đủ, xử lý việc ngay trên web, Báo cáo; `HUONG_DAN_VAN_HANH.md` Phần I, O, P).
 
-24/12/2026: bản 8.1.10 (chunk 5S và Resend, PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
+24/12/2026: bản 8.1.10 (chunk 5S, PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
 
-Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.2.4** (30/12/2026, ở main, đã thử trên STAGING; chưa có PRODUCTION). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
+Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.2.5** (01/01/2027, chưa thử trên Google thật; STAGING đang chạy 8.2.4; chưa có PRODUCTION). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
 
 Repo này là bản đầy đủ của dự án: mã nguồn, bộ test chạy bằng Node (giả lập Google), bản dán tay, tài liệu, kế hoạch, lịch sử. Từ 05/11/2026 repo GitHub là nguồn chính; 2 file bundle trong claude.ai project (`v8/repo/`) giữ làm bản dự phòng. Bàn giao giữa các chat: `PROJECT_MEMORY.md` (đọc đầu tiên); bản đồ file: `HUONG_DAN_DOC_PROJECT.md`.
 
-Nhánh (30/12): `main` là nguồn chuẩn (8.2.4). Các nhánh cũ (8.1.4 dự phòng, 8.1.9, SES, từng bản 8.1.10 đến 8.2.3) anh Chris đã xoá ngày 30/12; mọi code đã gộp nằm trong lịch sử của `main`, bản vá SES ở `handoff/EMAIL_SES_RESEND/`.
+Nhánh (30/12): `main` là nguồn chuẩn. Các nhánh cũ (8.1.4 dự phòng, 8.1.9, email, từng bản 8.1.10 đến 8.2.3) anh Chris đã xoá ngày 30/12; mọi code đã gộp nằm trong lịch sử của `main`.
 
 ## Cấu trúc
 
@@ -32,14 +34,14 @@ Nhánh (30/12): `main` là nguồn chuẩn (8.2.4). Các nhánh cũ (8.1.4 dự 
 | `CLAUDE.md` | Luật kỹ thuật và quy trình cho Claude Code (đọc trước khi sửa code) |
 | `AGENTS.md` | Luật làn khi nhiều công cụ AI (Claude Code, Codex, Gemini CLI) cùng làm trên repo |
 | `PROJECT_MEMORY.md`, `HUONG_DAN_DOC_PROJECT.md` | Bàn giao trạng thái giữa các chat; bản đồ file và cách đọc |
-| `PROGRESS.md`, `BACKLOG.md` | Tiến độ từng chunk; câu hỏi chờ chốt |
+| `PROGRESS.md`, `BACKLOG_STAGING.md` | Tiến độ từng chunk; câu hỏi của bản v8 đang chạy kèm trạng thái |
+| `BACKLOG.md` | Backlog v9: câu để dành cho v9 và việc sau go live |
 | `HUONG_DAN_ADMIN.md` | Hướng dẫn cho admin mới (8.2.4): ngắn, xếp theo việc cần làm |
 | `HUONG_DAN_TIEP_NHAN_8.1.9.md` | Bàn giao trạng thái 8.1.9 cho một chat mới (claude.ai Project hoặc Claude Code): cách dùng, danh sách file, prompt dán sẵn, câu hỏi kiểm tra |
 | `HUONG_DAN_*.md` | 4 hướng dẫn cho admin: vận hành, phát hành và nâng cấp, thử tải, triển khai Workspace; thêm `HUONG_DAN_GITHUB_CLAUDE_CODE.md` (làm việc với repo này) |
 | `policy/` | Chính sách học viên, tutor (bản nháp) |
 | `docs/` | Đặc tả đã chốt: 50 quyết định, plan code, 40 kịch bản test, checklist, tên miền và Workspace, bảng thuật ngữ tiếng Anh (`THUAT_NGU_TIENG_ANH.md`), danh sách thử STAGING từng bản |
-| `plan/` | Kế hoạch 5J đến 5Q, lộ trình, kế hoạch sau go live, luật bù buổi, trả lời 29/10 và 01/11; kế hoạch v9 chưa duyệt (`KE_HOACH_V9.md`: Next.js, Supabase, Cloudflare, SES, điều phối Claude, Codex, Gemini; `V9_CLAUDE_CLOUD.md` và `V9_CLAUDE_LOCAL_MAC.md`: Claude Code trên cloud và trên MacBook) và `P0_BUOC_TUNG_BUOC.md` (cài SES từng bước) |
-| `handoff/EMAIL_SES_RESEND/` | Bàn giao gửi email qua Amazon SES: bản vá code 8.1.5 (chunk 5T) chưa áp vào main, cách áp, thiết kế. Áp khi anh quyết BACKLOG BL80. Đường Resend đã có trong code 8.1.10 |
+| `plan/` | Kế hoạch 5J đến 5Q, lộ trình, kế hoạch sau go live, luật bù buổi, trả lời 29/10 và 01/11; kế hoạch v9 chưa duyệt (`KE_HOACH_V9.md`: Next.js, Supabase, Cloudflare, điều phối Claude, Codex, Gemini; `V9_CLAUDE_CLOUD.md` và `V9_CLAUDE_LOCAL_MAC.md`: Claude Code trên cloud và trên MacBook) và `P0_BUOC_TUNG_BUOC.md` (việc làm ngay trong v8) |
 | `archive/` | Lịch sử đã gộp (giải thích chunk, báo cáo, soát, tư vấn, spec v7, hồ sơ v6, bảng tra `MANIFEST.md`) |
 | `THIET_KE_GIAO_DIEN.md`, `CLEANUP_REPORT.md` | Thiết kế giao diện (phần đầu theo 8.2.4, phần sau là bản 5O, 05/11); báo cáo dọn dẹp 30/10 |
 

@@ -19,9 +19,9 @@
 
 ## Thay đổi của bản 8.1.10
 
-* **Mục 3B mới:** nâng 8.1.9 lên 8.1.10 (gói 10, 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ, gửi thư qua Resend).
+* **Mục 3B mới:** nâng 8.1.9 lên 8.1.10 (gói 10, 20 buổi, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở đóng giờ).
 * **Mục 3C mới:** nâng thẳng 8.1.4 lên 8.1.10, gồm cách quay lại.
-* Bản 8.1.10 **thêm quyền mới** (`script.external_request`): phải dán cả `appsscript.json` và **cấp quyền lại trước mọi bước khác**, kể cả khi không bật Resend.
+* Từ 8.2.5 hệ thống không còn xin quyền kết nối dịch vụ bên ngoài; dán cả `appsscript.json` để bỏ quyền đó.
 * Mục 3.4 mục 2: ô `TUTOR_DEADLINE_AT` từ 8.1.10 mặc định `SAT 15`.
 
 Thay đổi của bản 8.1.9 so với 8.1.4 (vẫn đúng cho mục 3A):
@@ -30,7 +30,7 @@ Thay đổi của bản 8.1.9 so với 8.1.4 (vẫn đúng cho mục 3A):
 * **Mục 3A mới:** nâng từ 8.1.4 lên 8.1.9 từng bước (hệ thống anh đang chạy là 8.1.4), kèm **danh sách việc cần kiểm trước khi nâng** (3A.0), danh sách chính xác những gì đổi trong database (3A.2), cách đọc các dòng cảnh báo trong hộp thoại menu 1 (3A.3) và cách quay lui (3A.4). Sau soát chéo 5R, bước chạy **menu 2 trước menu 1** được thêm vào (để thấy khoá CONFIG trùng và key trùng trước khi menu 1 đụng tới).
 * **Menu 1 nay tự tóm tắt mỗi lần đổi phiên bản (8.1.9):** hộp thoại liệt kê thay đổi của mọi bản sau bản đang chạy cộng những gì lượt chạy thật sự làm; ghi vào tab mới `RELEASE_LOG`; gửi một thông báo `RELEASE_NOTES` và một email "Tóm tắt cập nhật" tới `ADMIN_EMAIL`. Menu mới **Cập nhật phiên bản → Phát hành: xem thay đổi của bản này**. Việc giao tóm tắt được ghi bền: khoá bận hay bị ngắt giữa chừng thì hộp thoại ghi "CÒN DỞ" và lần chạy menu 1 kế tiếp (hoặc job mỗi giờ) làm nốt; mỗi bản tóm tắt chỉ gửi email một lần (ngoại lệ hiếm: bấm menu 1 hai lần thật sát nhau, BL174; hoặc, hiếm khi, nếu bị ngắt đúng lúc, anh nhận thông báo `MAIL_FAILED` "có thể đã hoặc chưa gửi" thay cho email, hoặc cả email lẫn thông báo đó). Chạy lại menu 1 cùng phiên bản khi đã giao đủ thì im lặng (chỉ thêm một dòng `SETUP_RUN` ở nhật ký; lần chạy lại đầu tiên còn có thể nâng mốc mã thông báo ở META cho kịp lượt trước, I155).
 * **Menu 1 gộp dòng trùng key ở EMAIL_TEMPLATES và CONTENT (8.1.9).** Chữ anh bị bỏ khi gộp được lưu ĐỦ ở ACTIVITY_LOG (hành động `TEMPLATE_DEDUPE_TEXT`; cách lấy lại từng bước: `HUONG_DAN_VAN_HANH.md` Phần F). Ô `active` theo dòng cuối, có dòng "CHÚ Ý QUAN TRỌNG" khi các dòng mâu thuẫn. Mục 3A bước 6 và 7 nói rõ phải đọc lại gì sau đó.
-* Ô CONFIG mới `BANK_QR_IMAGE` (ảnh mã QR chuyển khoản, Drive): mục 3A bước 8. Thay file ảnh dưới cùng link thì chạy menu 2 hoặc menu **Email → Làm mới ảnh QR chuyển khoản** để khách thấy ảnh mới ngay (không thì tới 6 giờ).
+* Ô CONFIG mới `BANK_QR_IMAGE` (ảnh mã QR chuyển khoản, Drive): mục 3A bước 8. Thay file ảnh dưới cùng link thì chạy menu 2 hoặc menu **Email → Làm mới ảnh QR chuyển khoản** để khách thấy ảnh mới ngay (không thì tới 30 phút).
 * Mục 2 bước 5: đọc thêm tóm tắt và các dòng "CHÚ Ý QUAN TRỌNG", "CẢNH BÁO", "CÒN DỞ"; mục 3A.4 thêm cách quay lui từ 8.1.9.
 * `appsscript.json` KHÔNG đổi từ 8.1.4 lên 8.1.9.
 
@@ -181,7 +181,7 @@ Hệ thống anh đang chạy là 8.1.4. Bản 8.1.9 gồm 8.1.5 (giao diện đ
 3. Sheets: **F5**, rồi chạy **menu 2 TRƯỚC menu 1**. Trong bộ mô phỏng, trên database 8.1.4 chưa nâng, menu 2 chỉ báo LỖI "Thiếu tab RELEASE_LOG ..." (bình thường, menu 1 sẽ tạo tab). Đọc kỹ các dòng LƯU Ý:
    * "CONFIG: khoá ... có N dòng chỉ khác nhau ở dấu cách hoặc ký tự vô hình": **dừng**, làm theo câu trong dòng đó (chép giá trị đúng sang dòng đang có hiệu lực, thường là dòng cuối nhưng câu trong dòng nêu đúng số hàng, rồi xoá dòng thừa), chạy lại menu 2 tới khi hết;
    * "EMAIL_TEMPLATES (hoặc CONTENT): key ... xuất hiện N lần": bình thường, menu 1 sẽ gộp; đã chụp ở 3A.0 mục 4.
-4. Chạy **menu 1: bấm một lần, rồi chờ hộp thoại hiện** (đừng bấm lại khi chưa thấy hộp thoại; hai lượt bấm sát nhau có thể làm anh nhận hai email tóm tắt, hai thông báo, xem BL174 trong `BACKLOG.md`). Hộp thoại phải có dòng "Sao lưu trước cập nhật (8.1.4 sang 8.1.9)" rồi tới phần **tóm tắt thay đổi**. Có "CẢNH BÁO: chưa sao lưu được": **dừng**, chạy **Phát hành: sao lưu ngay**, thành công mới chạy lại menu 1. Quá giờ giữa chừng: chạy lại menu 1, nó làm tiếp. Đọc hộp thoại, tìm các dòng bắt đầu bằng **"CHÚ Ý QUAN TRỌNG"**, **"CẢNH BÁO"**, **"CÒN DỞ"**, **"TIẾP TỤC giao tóm tắt"**, **"gộp dở"**: ý nghĩa và việc phải làm ở 3A.3. "CÒN DỞ": chạy lại menu 1 hoặc chờ job mỗi giờ.
+4. Chạy **menu 1: bấm một lần, rồi chờ hộp thoại hiện** (đừng bấm lại khi chưa thấy hộp thoại; hai lượt bấm sát nhau có thể làm anh nhận hai email tóm tắt, hai thông báo, xem BL174 trong `BACKLOG_STAGING.md`). Hộp thoại phải có dòng "Sao lưu trước cập nhật (8.1.4 sang 8.1.9)" rồi tới phần **tóm tắt thay đổi**. Có "CẢNH BÁO: chưa sao lưu được": **dừng**, chạy **Phát hành: sao lưu ngay**, thành công mới chạy lại menu 1. Quá giờ giữa chừng: chạy lại menu 1, nó làm tiếp. Đọc hộp thoại, tìm các dòng bắt đầu bằng **"CHÚ Ý QUAN TRỌNG"**, **"CẢNH BÁO"**, **"CÒN DỞ"**, **"TIẾP TỤC giao tóm tắt"**, **"gộp dở"**: ý nghĩa và việc phải làm ở 3A.3. "CÒN DỞ": chạy lại menu 1 hoặc chờ job mỗi giờ.
 5. Mở tab **`RELEASE_LOG`** (mỗi mục tóm tắt một dòng: `at`, `from_version`, `to_version`, `kind`, `item`, `detail`; trên bộ dữ liệu mẫu có 64 dòng) và email "Tóm tắt cập nhật" tới `ADMIN_EMAIL`; so với hộp thoại. Không thấy email mà có thông báo `MAIL_FAILED` nói "có thể đã hoặc chưa gửi": đúng thiết kế (mỗi bản tóm tắt không gửi email hai lần; hiếm khi email vẫn tới mà thông báo vẫn có), đọc tab `RELEASE_LOG`. Menu **Cập nhật phiên bản → Phát hành: xem thay đổi của bản này** hiện lại ghi chú của bản đang cài.
 6. Mở tab **EMAIL_TEMPLATES**: mỗi key đúng **một** dòng. Hộp thoại báo chữ bị bỏ khi gộp: lấy bản đủ ở ACTIVITY_LOG, hành động `TEMPLATE_DEDUPE_TEXT` (`HUONG_DAN_VAN_HANH.md` Phần F, từng bước), hoặc chép từ bản sao `..._TRUOC_8.1.9_...`, rồi quyết giữ hay sửa. Kiểm ô `active` của mọi mẫu có dòng "CHÚ Ý QUAN TRỌNG".
 7. Đọc lại thân thư các mẫu hay có bản trùng (`REG_RECEIVED`, `LOGIN_LINK`). Sau khi gộp chỉ còn một dòng (ở vị trí dòng đầu); từng ô lấy chữ anh đã sửa nếu có, ở dòng nào cũng được; hai dòng cùng có chữ anh sửa khác nhau thì lấy chữ của dòng cuối (dòng đang được gửi trước khi gộp); ô để trống = chữ mặc định trong code; ô chỉ ghi `-` = cố ý để trống. Ví dụ: nếu dòng đầu có chữ anh sửa mà dòng cuối là chữ mặc định, sau khi gộp thư gửi đi dùng chữ anh sửa (thân tiếng Anh REG_RECEIVED bắt đầu "Thaiput received").
@@ -189,7 +189,7 @@ Hệ thống anh đang chạy là 8.1.4. Bản 8.1.9 gồm 8.1.5 (giao diện đ
 9. Chạy **menu 2**. Phải thấy "BANK_QR_IMAGE hợp lệ: (loại), (KB)" và không có dòng LỖI, không có dòng cảnh báo khoá CONFIG trùng. Báo hỏng thì làm theo câu hướng dẫn kèm theo (sai link, không mở được file, file ở thùng rác, quá 300 KB, không phải ảnh), rồi chạy menu 2 lần nữa (lỗi được web nhớ 5 phút; menu 2 làm mới ngay).
 10. **Triển khai → Quản lý các lần triển khai → bút chì → Phiên bản mới** → Mô tả `8.1.9` → **Triển khai**. Link `/exec` giữ nguyên; không bấm "Triển khai mới". Rồi **Bảo trì: tắt**.
 11. Kiểm trên điện thoại và máy tính: trang đăng ký có khung chuyển khoản mới, dòng lưu ý đậm màu vàng nhạt; ô QR 200 px trên điện thoại, 184 px trên máy tính; **quét mã bằng ứng dụng ngân hàng thật**. Trang gia hạn của học viên có cùng khung. Gửi thử một đăng ký và đọc thư xác nhận.
-12. **Sau này, mỗi lần thay file ảnh QR dưới cùng link** (ví dụ đổi tài khoản ngân hàng): chạy lại **menu 2** hoặc menu **Email → Làm mới ảnh QR chuyển khoản**, rồi quét thử. Sửa tay `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` hoặc `BANK_QR_IMAGE` ở CONFIG cũng làm mới ảnh. Quên cả ba thì khách có thể thấy QR cũ tới 6 giờ.
+12. **Sau này, mỗi lần thay file ảnh QR dưới cùng link** (ví dụ đổi tài khoản ngân hàng): chạy lại **menu 2** hoặc menu **Email → Làm mới ảnh QR chuyển khoản**, rồi quét thử. Sửa tay `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` hoặc `BANK_QR_IMAGE` ở CONFIG cũng làm mới ảnh. Quên cả ba thì khách có thể thấy QR cũ tới 30 phút.
 
 Vì sao thứ tự Lưu → menu 2 → menu 1 → Triển khai: như mục 2 (trigger chạy code vừa Lưu ngay; menu 1 phải có trước để tab, cột, ô mới sẵn sàng). Menu 2 chạy được trước menu 1 (đã kiểm trong bộ mô phỏng). Lỡ dán code mà chưa chạy menu 1 thì hệ thống vẫn chạy (đã kiểm: trang, đăng nhập, đặt, huỷ, job); chạy menu 1 ngay khi nhớ ra.
 
@@ -237,7 +237,7 @@ Bảng đầy đủ kèm cách xử lý: `HUONG_DAN_VAN_HANH.md` mục L9. Tóm 
 
 ## 3B. Nâng từ 8.1.9 lên 8.1.10 (khoảng 30 phút)
 
-Bản 8.1.10 gồm: gói 10 buổi và 20 buổi trong 30 ngày, gói mua thêm chạy ngay khi gói trước hết lượt, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở và đóng giờ của tutor trên web, gửi thư qua Resend (mặc định **tắt**). Resend chưa từng được gửi thật. **Mức độ đã kiểm:** chạy và so dữ liệu trong bộ mô phỏng Node. **Chưa chạy trên Google thật**; dán STAGING trước.
+Bản 8.1.10 gồm: gói 10 buổi và 20 buổi trong 30 ngày, gói mua thêm chạy ngay khi gói trước hết lượt, hạn chốt lịch tutor 15:00 thứ Bảy, admin mở và đóng giờ của tutor trên web. **Mức độ đã kiểm:** chạy và so dữ liệu trong bộ mô phỏng Node. **Chưa chạy trên Google thật**; dán STAGING trước.
 
 **Nên nâng vào lúc nào:** hạn chốt mới có hiệu lực ngay sau menu 1. Nâng sau 15:00 thứ Bảy thì tuần kế tiếp khoá luôn. Nên nâng đầu tuần và báo tutor trước.
 
@@ -251,9 +251,9 @@ Bản 8.1.10 gồm: gói 10 buổi và 20 buổi trong 30 ngày, gói mua thêm 
 ### 3B.1 Làm theo thứ tự (luật: dán code, lưu, menu 1, rồi mới Triển khai)
 
 1. Menu **Cập nhật phiên bản → Bảo trì: chỉ xem**.
-2. Trình soạn: dán `appsscript.json`, `Code.gs`, `Index.html`; **Lưu** từng file. `appsscript.json` phải có dòng quyền `script.external_request`. Nếu `appsscript.json` đang dùng có dòng `https://mail.google.com/` thì giữ lại dòng đó.
+2. Trình soạn: dán `appsscript.json`, `Code.gs`, `Index.html`; **Lưu** từng file. Nếu `appsscript.json` đang dùng có dòng `https://mail.google.com/` thì giữ lại dòng đó.
 3. Sheets: **F5**.
-4. **Cấp quyền trước mọi việc khác:** chạy **menu 1** bằng tài khoản chạy hệ thống. **Google hỏi cấp quyền mới** (kết nối dịch vụ bên ngoài): **Cho phép**, rồi chạy lại menu 1 (bấm một lần, chờ hộp thoại). Chưa cấp quyền thì trang web và job có thể ngừng chạy, kể cả khi không dùng Resend (chưa kiểm trên Google thật). Hộp thoại phải có dòng sao lưu trước cập nhật (8.1.9 sang 8.1.10) và tóm tắt thay đổi.
+4. **Cấp quyền trước mọi việc khác:** chạy **menu 1** bằng tài khoản chạy hệ thống. Google hỏi cấp quyền thì **Cho phép**, rồi chạy lại menu 1 (bấm một lần, chờ hộp thoại). Hộp thoại phải có dòng sao lưu trước cập nhật (8.1.9 sang 8.1.10) và tóm tắt thay đổi.
 5. Chạy **menu 2**: không có dòng LỖI. Menu 3 không cần chạy (vẫn 8 trigger).
 6. **Triển khai → Quản lý các lần triển khai → bút chì → Phiên bản mới** → Mô tả `8.1.10` → **Triển khai**. Không bấm "Triển khai mới".
 7. Menu **Cập nhật phiên bản → Bảo trì: tắt**.
@@ -265,7 +265,7 @@ Lỡ dán mà chưa chạy menu 1: chạy menu 1 ngay. Lưu ý luật gói nối
 | Loại | Nội dung |
 |---|---|
 | Dòng thêm ở PACKAGES (2) | `PASS_10`, `PASS_20`: giá 0, `active` TRUE (giá 0 nên web chỉ hiện nút Zalo cho tới khi điền giá) |
-| Dòng thêm ở CONFIG | `PKG_10_DAYS`, `PKG_10_SESSIONS`, `PKG_20_DAYS`, `PKG_20_SESSIONS`, `COMP_DAYS_COUNTED`, `MAIL_FROM_ADDRESS`, `MAIL_DAILY_CAP` (7 dòng) |
+| Dòng thêm ở CONFIG | `PKG_10_DAYS`, `PKG_10_SESSIONS`, `PKG_20_DAYS`, `PKG_20_SESSIONS`, `COMP_DAYS_COUNTED` (5 dòng) |
 | Dòng thêm khác | CONTENT, EMAIL_TEMPLATES (`TUTOR_SLOTS_CHANGED`), ACTIVITY_LOG (`TUTOR_DEADLINE_MOVED`, `RELEASE`, `SETUP_RUN`), 1 thông báo, 1 email tóm tắt, RELEASE_LOG |
 | Ô đổi | CONFIG `TUTOR_DEADLINE_AT` từ `SAT 22` thành `SAT 15` (một lần, chỉ khi đang đúng `SAT 22`); META phiên bản; chữ gốc chưa sửa của 8 ô nhãn `ad.ev.TRIAL_*` và thân mẫu `TUTOR_REMIND` (câu cũ nay sai) |
 | Không đổi ô nào | Dòng gói cũ trong PACKAGES, STUDENT_PACKAGES, BOOKINGS, REGISTRATIONS, PAYMENTS, AVAILABILITY, USERS, AUTH, NOTIFY_RULES. Không thêm cột, tab |
@@ -279,11 +279,10 @@ Lỡ dán mà chưa chạy menu 1: chạy menu 1 ngay. Lưu ý luật gói nối
 3. Trang quản trị → tab **Tutor** → chọn một tutor: có mục **Lịch dạy**.
 4. Trang tutor: sau hạn thì tuần kế tiếp báo đã chốt.
 5. Học viên có gói mua sẵn đang chờ mà gói trước đã hết lượt (ví dụ đã dùng đủ 2 buổi Trial): trang học viên và trang quản trị báo gói bắt đầu từ buổi đầu đặt bằng gói đó. Dòng trong Sheets được ghi lại ở lượt job mỗi giờ, hằng ngày hoặc thao tác kế tiếp. Học viên có hai gói đang chờ mà gói trước chưa bắt đầu: gói sau cũng hiện chờ (`start_source` = `NEXT`), không còn tự chạy sau 30 ngày. Gói đã bị tự chạy chồng từ trước thì giữ nguyên, cần thì sửa `end_date`.
-6. **Email → Kiểm tra gửi email**: thư tới, đường gửi `GMAILAPP` (Resend chưa bật).
+6. **Email → Kiểm tra gửi email**: thư tới, đường gửi `GMAILAPP`.
 7. Đặt thử một buổi bằng tài khoản thử rồi huỷ.
 8. Có thể nhận email "cần xử lý" (`COMP_ON_EXPIRED`) về buổi lỗi phía trường của gói đã hết hạn từ trước: mỗi buổi báo một lần, khi hệ thống tính lại gói của học viên đó. Đây là buổi cũ mà bản 8.1.9 không báo. Xem lại rồi cộng ngày tay nếu cần.
 
-Bật Resend là bước riêng, làm sau: `HUONG_DAN_VAN_HANH.md` mục N4.
 
 ### 3B.4 Quay lại 8.1.9
 
@@ -372,7 +371,7 @@ Menu 1 phải chạy ngay sau khi dán: trước đó thư nhắc tutor và nh�
 
 Menu 1 cộng dồn mọi thay đổi, không dừng ở 8.1.10, 8.1.11.
 
-1. Làm mục 3B.0 (chuẩn bị), với file 8.1.12: `Code.gs`, `Index.html` và **`appsscript.json`** (8.1.10 thêm quyền `script.external_request`).
+1. Làm mục 3B.0 (chuẩn bị), với file 8.1.12: `Code.gs`, `Index.html` và **`appsscript.json`**.
 2. Bảo trì chỉ xem. Dán cả ba file, **Lưu** từng file. F5.
 3. **Cấp quyền trước mọi việc khác:** chạy **menu 1** bằng tài khoản chạy hệ thống; Google hỏi quyền mới: **Cho phép** rồi chạy lại menu 1. Chưa cấp quyền thì trang web và job có thể ngừng chạy.
 4. Menu 2 không có LỖI. Triển khai **Phiên bản mới** `8.1.12`. Tắt bảo trì.
