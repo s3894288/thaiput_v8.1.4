@@ -240,8 +240,13 @@ input.invalid, select.invalid { border-color: var(--bad); background: var(--bad-
 .sb .week-grid { gap: var(--s2); }
 .sb .day > summary { padding: 10px 14px; }
 .sb .day[open] > summary { padding-bottom: 8px; }
+/* Điện thoại, máy tính bảng: mũi tên đóng mở; lưới chuột (một hàng mỗi ngày) tắt ở dưới. */
+.sb .day > summary { min-height: 48px; }
+.sb .day > summary small { margin-left: auto; font-variant-numeric: tabular-nums; }
+.sb .day > summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -4px 3px 0 2px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.sb .day[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
 .sb .day.today > summary b { background: var(--yellow-100); border-radius: 6px; padding: 0 5px; margin-left: -5px; }
-.sb .day .slots { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; padding: 0 10px 10px; }
+.sb .day .slots { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; padding: 2px 14px 14px; }
 .sb .slots .chip { flex-direction: row; min-height: 40px; padding: 0 2px; gap: 3px; border-radius: 10px; font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none; }
 .sb .chip.on, .slotkeys .key.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .slotkeys .key.booked { background: radial-gradient(circle, var(--ok) 0 3px, transparent 3.5px) var(--ok-soft); border-color: var(--ok); }
@@ -258,7 +263,7 @@ input.invalid, select.invalid { border-color: var(--bad); background: var(--bad-
 .sb .chip.blocked:disabled { background: var(--bad-soft); color: var(--bad); opacity: .7; }
 .sb .chip.dirty { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--info); }
 .sb .chip.failed { outline: 3px solid var(--bad); outline-offset: 1px; }
-.sb .day .copy { padding: 0 10px 10px; }
+.sb .day .copy { padding: 0 14px 14px; }
 .sb .day .copy .btn { width: 100%; }
 
 /* Điều hướng: điện thoại thanh dưới; máy tính thanh trái (khối min-width 900) */
@@ -567,6 +572,9 @@ ul.review { margin: 0; padding-left: 18px; }
   .sb .week-grid { gap: 4px; }
   .sb .day { position: relative; padding: 0 var(--sb-copy) 0 var(--sb-day); border-radius: var(--r-xs); }
   .sb .day > summary, .sb .day[open] > summary { position: absolute; left: 0; top: 0; bottom: 0; width: var(--sb-day); flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; padding: 0 0 0 9px; cursor: default; line-height: 1.25; }
+  .sb .day > summary { min-height: 0; }
+  .sb .day > summary small { margin-left: 0; }
+  .sb .day > summary::after { display: none; }
   .sb .day > summary b { font-size: 13px; white-space: nowrap; }
   .sb .day > summary small, .sb .day > summary .muted { font-size: 11px; white-space: nowrap; }
   .sb .day .slots { padding: 4px 0; }
@@ -580,7 +588,12 @@ ul.review { margin: 0; padding-left: 18px; }
   .sb .day .copy .btn span { display: none; }
 }
 @media (min-width: 900px) and (max-width: 1099px) and (pointer: fine) { .sb { --sb-day: 86px; } .sb.has-copy { --sb-copy: 38px; } .sb-axis, .sb .day .slots { gap: 1px; } .sb .day .copy { right: 2px; } .sb .day .copy .btn { width: 32px; } }
-@media (pointer: coarse) { .slotkeys .hint.only-wide { display: none !important; } .sb .day .slots { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); } }
+@media (pointer: coarse) { .slotkeys .hint.only-wide { display: none !important; } }
+/* Cảm ứng và màn hẹp: số cột chia hết 32 khung, mỗi hàng bắt đầu ở giờ chẵn: 4 cột = 2 giờ, 8 cột = 4 giờ; không có hàng lẻ. */
+@media (max-width: 559px) { .sb .day .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (pointer: coarse) and (min-width: 560px) { .sb .day .slots { grid-template-columns: repeat(8, minmax(0, 1fr)); } .sb .day .copy { display: flex; justify-content: flex-end; } .sb .day .copy .btn { width: auto; } }
+@media (max-width: 559px) { .slotkeys { gap: 4px 9px; font-size: 12px; letter-spacing: -.01em; } .slotkeys span { gap: 4px; } .slotkeys .key { width: 14px; height: 12px; } .slotkeys .key.blocked::before { font-size: 9px; } }
+@media (max-width: 385px) { .slotkeys { gap: 4px 7px; font-size: 11px; letter-spacing: -.02em; } .slotkeys span { gap: 3px; } .slotkeys .key { width: 12px; height: 11px; } }
 @media (min-width: 1180px) { .day-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
 @media (prefers-reduced-motion: reduce) and (max-width: 899px) { .ticker .win { display: none; } .ticker .short { display: block; } }
 @media (prefers-reduced-motion: reduce) {

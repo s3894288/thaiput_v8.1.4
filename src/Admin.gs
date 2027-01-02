@@ -394,7 +394,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
   opts = opts || {};
   try {
     if (sheetName === 'REGISTRATIONS' && header === 'admin_action') {
-      if (value === ADMIN_DECISION.APPROVE) { var a = approveRegistration_(id, actor); return a.already ? regAlreadyDone_(id) : { ok: a.ok, message: 'Đã duyệt ' + id + ', đã gửi email chào mừng.' }; }
+      if (value === ADMIN_DECISION.APPROVE) { var a = approveRegistration_(id, actor); return a.already ? regAlreadyDone_(id) : { ok: a.ok, message: 'Đã duyệt ' + id + ', email chào mừng được gửi ngay sau đó (gửi hỏng thì có thông báo).' }; }
       if (value === ADMIN_DECISION.REJECT) {
         clearDbCache_(); var reg = table_('REGISTRATIONS').byId(id);
         var r = rejectRegistration_(id, actor, reg ? reg.note : ''); return r.already ? regAlreadyDone_(id) : { ok: r.ok, message: 'Đã từ chối ' + id + '.' };
