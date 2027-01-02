@@ -1,8 +1,10 @@
-# Chính sách tutor thaiput (BẢN NHÁP 30/12/2026, theo code 8.2.4)
+# Chính sách tutor thaiput (BẢN NHÁP 30/12/2026, theo code 8.2.7)
 
-*Trạng thái: nháp, chưa công bố. Mục **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG_STAGING.md`. Số giờ, số ngày lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG. Mức lương mỗi buổi ghi riêng trong hợp đồng, không nằm trong bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
+*Trạng thái: nháp, chưa công bố. Mục **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md` (`v8/BACKLOG_STAGING.md` đã đóng, chỉ để tra). Số giờ, số ngày lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG. Mức lương mỗi buổi ghi riêng trong hợp đồng, không nằm trong bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
 
 ## Thay đổi so với bản trước
+
+Bản theo code 8.2.7 (02/01/2027): sau giờ bắt đầu buổi, yêu cầu huỷ của tutor chỉ được duyệt huỷ hoặc từ chối, không chuyển tutor khác (8.2.5); còn lại chỉ đổi cách hiện, chữ chuyển khoản, mã đăng ký và tốc độ. Câu chờ chốt nay ghi ở `BACKLOG.md`.
 
 Bản theo code 8.2.4: mục 3, học viên kháng cáo được cả buổi ghi Hoàn thành, khi đó lương buổi đó tạm giữ tới khi admin quyết.
 
@@ -52,8 +54,8 @@ Ví dụ tuần từ thứ Hai **11/01/2027** đến Chủ nhật **17/01/2027**
 
 | Admin chọn | Buổi đã có học viên | Giờ chưa có học viên |
 |---|---|---|
-| Duyệt, tự chọn tutor thay | Chuyển sang tutor khác đang trống; không ai trống thì huỷ buổi, học viên được bù | Huỷ giờ |
-| Duyệt, chỉ định tutor thay | Chuyển sang tutor admin chỉ định | Huỷ giờ |
+| Duyệt, tự chọn tutor thay (chỉ khi buổi chưa tới giờ bắt đầu) | Chuyển sang tutor khác đang trống; không ai trống thì huỷ buổi, học viên được bù | Huỷ giờ |
+| Duyệt, chỉ định tutor thay (chỉ khi buổi chưa tới giờ bắt đầu) | Chuyển sang tutor admin chỉ định | Huỷ giờ |
 | Duyệt, huỷ buổi | Huỷ buổi, học viên được bù | Huỷ giờ |
 | Từ chối | **Tutor vẫn phải dạy** | Giờ mở lại, tutor vẫn trực giờ đó |
 
@@ -93,7 +95,7 @@ Admin có quyền không duyệt. Chế tài (nếu có) **theo hợp đồng v�
 |---|---|
 | Hoàn thành | Có |
 | Học viên vắng hoặc lỗi kỹ thuật học viên | Có |
-| Học viên xin huỷ muộn (từ 15:00 hôm trước), admin huỷ hộ | Chưa quyết (BL41). Đến khi quyết: **không** |
+| Học viên xin huỷ muộn (từ 15:00 hôm trước), admin huỷ hộ | Chưa quyết (BL41: buổi admin huỷ muộn có trả lương tutor không). Đến khi quyết: **không** |
 | Vấn đề kỹ thuật, admin xác định lỗi phía học viên | Có (admin chọn "Tính lương buổi kỹ thuật", đã có) |
 | Vấn đề kỹ thuật, admin xác định lỗi khách quan (không ai có lỗi) | Có |
 | Vấn đề kỹ thuật, lỗi phía tutor, hoặc admin chưa xác định | Không |

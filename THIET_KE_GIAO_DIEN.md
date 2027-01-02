@@ -1,5 +1,7 @@
 # Thiết kế giao diện thaiput (bản 5O, 05/11/2026, thay bản 19/10)
 
+> **Bản 8.2.7 (bản hiện tại):** lưới giờ rảnh ở điện thoại giữ mỗi ngày một khối, 4 cột (2 giờ mỗi hàng); máy tính bảng cảm ứng từ 560px có 8 cột (4 giờ mỗi hàng); mỗi hàng bắt đầu giờ chẵn, hàng ngày cao 48px, có mũi tên đóng mở, chú thích một hàng ở 390px, nút Chép tiếp gọn trên máy tính bảng. Lưới chuột trên máy tính không đổi. Kiểu lưới giống lịch đã thử và bỏ theo yêu cầu. Tên thứ viết ngắn là Mon đến Sun ở cả hai ngôn ngữ, không dùng T2, CN.
+
 > **Bản 8.2.0:** giao diện web đã làm lại theo lớp chung. Màu, cỡ, bo góc là biến CSS ở `src/ui/Styles.html`; thành phần dùng chung `T.*` ở `src/ui/App.html`. Nút chính màu vàng thương hiệu, mỗi màn hình một nút. Chỗ nào dưới đây khác với code thì code đúng (CLAUDE.md luật 73). Phần dưới là thiết kế của bản trước, giữ để tham khảo.
 
 > **Bản 8.2.5:** số điện thoại là ô chọn mã nước cộng ô số (mục cuối "Line, Zalo ID"); lưới giờ một hàng mỗi ngày chỉ dành cho chuột, màn cảm ứng rộng giữ khối theo ngày (BL224).

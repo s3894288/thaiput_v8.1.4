@@ -4,6 +4,8 @@
 
 ## Thay đổi so với bản trước (bản 15/11/2026)
 
+**02/01/2027:** phiên bản hiện tại là 8.2.7; câu chờ ghi ở `BACKLOG.md`, `BACKLOG_STAGING.md` đã đóng. Phần dưới là lịch sử, đọc `PROJECT_MEMORY.md` trước.
+
 **24/12/2026:** file này là ảnh chụp trạng thái 8.1.9 ngày 15/11, **đã cũ ở các điểm sau**: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp); bản 8.1.10 ra ngày 24/12/2026 (PR 6). Trạng thái hiện tại: `PROJECT_MEMORY.md` mục 3 và `PROGRESS.md`. Các mục bên dưới giữ nguyên làm lịch sử; không dán prompt cũ để làm việc mới.
 
 Thay đổi của bản 15/11 so với prompt cho chat (14/11/2026):

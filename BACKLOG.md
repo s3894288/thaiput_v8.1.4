@@ -1,6 +1,8 @@
 # BACKLOG thaiput v9
 
-Câu hỏi để dành cho v9 và việc sau go live. Backlog của v8 (bản đang chạy trên STAGING) ở `BACKLOG_STAGING.md`. Chữ câu hỏi là nguyên văn, bỏ tên nhà cung cấp thư. Kế hoạch v9 chưa duyệt.
+*Cập nhật tới v8.2.7 (02/01/2027): BL230 (chuyển hệ thống làm mất ngày cộng tay) và BL231 (thư chào mừng khi duyệt còn gửi trong khoá) đã xong ở 8.2.7. Từ 02/01/2027 mọi câu mới, câu chờ và câu để sau ghi vào file này; `BACKLOG_STAGING.md` đã đóng, chỉ để tra, không cập nhật nữa. Câu mới tiếp theo từ BL234.*
+
+Câu hỏi để dành cho v9 và việc sau go live. Chữ câu hỏi là nguyên văn, bỏ tên nhà cung cấp thư. Kế hoạch v9 chưa duyệt.
 
 | Mã | Câu hỏi | Đề xuất | Chặn |
 |---|---|---|---|
@@ -16,3 +18,29 @@ Câu hỏi để dành cho v9 và việc sau go live. Backlog của v8 (bản đ
 | BL83 | Tách Worker "jobs" (Hono, TypeScript thuần: cron, outbox, webhook dịch vụ thư) khỏi Worker "web" (Next.js qua vinext hoặc OpenNext) | Có | v9 S0 |
 | BL177 | Hai môi trường chạy Claude Code (`plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`): (a) cloud là mặc định, local cho việc cần xoá nhánh, đổi cài đặt repo, `clasp push` STAGING, MCP riêng, worktree song song; (b) chỉ dùng cloud; (c) chuyển hẳn sang local | (a) | v9 S0 |
 | BL232 | Chọn dịch vụ gửi thư sau go live. Hiện vẫn dùng Gmail và Google Workspace. (a) chọn sau chunk 6, theo số thư thật mỗi ngày; (b) ở lại Gmail | (a) | Sau go live |
+| BL233 | Thư xác nhận đã nhận đăng ký (`REG_RECEIVED`) và thư từ chối đăng ký (`REG_REJECTED`) còn gửi trong lúc giữ khoá, nên lúc thư đi chậm người khác phải chờ. (a) gửi sau khi nhả khoá như thư chào mừng; (b) giữ. Thư tổng hợp cho admin cố ý gửi trong khoá, thư nhắc buổi sáng mặc định tắt | (a) | Không chặn |
+
+## Câu chuyển từ backlog v8 (02/01/2027)
+
+Nội dung gốc chép nguyên văn từ `BACKLOG_STAGING.md`.
+
+| Mã | Nội dung gốc | Đề xuất gốc | Tình trạng |
+|---|---|---|---|
+| BL30 | **Học viên từ chối nhận email marketing:** link "Ngừng nhận" một bấm, nhãn quảng cáo trong tiêu đề nếu luật đòi, tra luật Việt Nam về thư điện tử quảng cáo trước chiến dịch lớn | Anh yêu cầu để backlog 29/10 | Để sau, sang v9 |
+| BL33 | Nút học viên tự báo tutor vắng, đánh giá buổi học, tutor đề xuất level | `docs/02_PLAN_CODE.md` mục 10 | Nút báo tutor vắng: xong từ 8.2.0. Đánh giá buổi học, tutor đề xuất level: sang v9 |
+| BL34 | Khoá đổi quyết định lỗi kỹ thuật sau ngày chốt lương tháng | Chưa có khái niệm chốt lương | Để sau, sang v9 |
+| BL41 | Buổi admin huỷ muộn (CANCELLED_LATE) có trả lương tutor không | Để sau (01/11). Không cần code: thêm `CANCELLED_LATE` vào ô `PAYROLL_STATUSES` khi chốt "có". Mặc định không tính | Để sau, sang v9 |
+
+### BL41 (buổi admin huỷ muộn: trả lương tutor không) nói dễ hiểu
+
+Nội dung câu: buổi admin huỷ muộn (CANCELLED_LATE) có trả lương tutor không.
+
+Ví dụ: Lan có buổi học với tutor Nok lúc 09:00 thứ Ba. Hạn huỷ là 15:00 thứ Hai (hôm trước). 20:00 thứ Hai, Lan nhắn xin nghỉ, admin huỷ hộ Lan. Hiện nay:
+
+* Lan **mất 1 lượt học** vì báo quá muộn.
+* Tutor Nok **không được trả lương** buổi đó, dù Nok đã giữ giờ cho Lan.
+
+Câu cần anh quyết: có trả lương cho Nok không?
+
+* **Có:** thêm `CANCELLED_LATE` vào ô `PAYROLL_STATUSES` ở tab CONFIG, không cần sửa code. Khi đó **mọi** buổi huỷ muộn đều trả lương, không chọn riêng từng buổi.
+* **Không:** giữ như hiện nay, không phải làm gì.
