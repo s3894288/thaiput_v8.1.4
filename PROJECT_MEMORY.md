@@ -52,7 +52,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **Bản mới nhất: 8.2.7** (chưa thử trên Google thật): giờ rảnh điện thoại 4 ô, máy tính bảng 8 ô một hàng; tên thứ viết ngắn Mon đến Sun ở cả hai ngôn ngữ; BL230 (chuyển hệ thống làm mất ngày cộng tay) và BL231 (thư chào mừng khi duyệt còn gửi trong khoá) xong. Chờ anh review rồi mới gộp main.
 * **STAGING:** còn chạy 8.2.4; anh sẽ dán thẳng 8.2.7 một lần theo `HUONG_DAN_NANG_CAP_8.2.7.md`.
 * **GitHub:** PR 20 (8.2.5, 8.2.6) đã gộp vào main; 8.2.7 đi bằng PR mới. Nhánh xoá sau khi gộp: `PROGRESS.md` mục Bản 8.2.7.
-* **Backlog:** chỉ `BACKLOG.md`; `BACKLOG_STAGING.md` đã đóng. Câu mới bắt đầu từ BL234.
+* **Backlog:** chỉ `BACKLOG.md`; `BACKLOG_STAGING.md` đã đóng. Câu mới bắt đầu từ BL235.
 
 ### 3 mốc trước. Trạng thái tại 01/01/2027 (lịch sử)
 
@@ -110,7 +110,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 5. Việc còn tồn, xếp theo thứ tự làm
 
-**02/01/2027 (main 8.2.6, 8.2.7 chờ gộp, STAGING còn 8.2.4):** (1) anh review PR 8.2.7 rồi ra lệnh gộp; (2) anh dán thẳng 8.2.7 lên STAGING theo `HUONG_DAN_NANG_CAP_8.2.7.md`; (3) anh kiểm trên Sheet STAGING: `rate_vnd` của tutor (lần xem trước T002 đến T007 còn trống nên lương ra 0), `TUTOR_DEADLINE_AT` là `SAT 15`; (4) go live chunk 6 (hướng dẫn chưa viết, số 7 bên dưới), chờ lệnh; (5) PR 21 (kế hoạch v9 bản 4, đồng bộ tài liệu theo 8.2.6) chờ anh duyệt; nên gộp 8.2.7 trước, PR 21 xung đột ở 12 file tài liệu nên phải đồng bộ lại rồi mới gộp; (6) 17 câu ở `BACKLOG.md` chờ khi sang v9.
+**02/01/2027 (main 8.2.6, 8.2.7 chờ gộp, STAGING còn 8.2.4):** (1) anh review PR 8.2.7 rồi ra lệnh gộp; (2) anh dán thẳng 8.2.7 lên STAGING theo `HUONG_DAN_NANG_CAP_8.2.7.md`; (3) anh kiểm trên Sheet STAGING: `rate_vnd` của tutor (lần xem trước T002 đến T007 còn trống nên lương ra 0), `TUTOR_DEADLINE_AT` là `SAT 15`; (4) go live chunk 6 (hướng dẫn chưa viết, số 7 bên dưới), chờ lệnh; (5) PR 21 (kế hoạch v9 bản 4, đồng bộ tài liệu theo 8.2.6) chờ anh duyệt; nên gộp 8.2.7 trước, PR 21 xung đột ở 12 file tài liệu nên phải đồng bộ lại rồi mới gộp; (6) 18 câu ở `BACKLOG.md` chờ khi sang v9.
 
 Việc ghi ngày 30/12 đã xong: BL227 (trang Báo cáo gọn lại), BL228 (hộp huỷ buổi bỏ chữ kỹ thuật), BL225 (ba điểm nhỏ còn lại sau soát 8.2.2) ở 8.2.5; BL223 (tăng tốc tải trang) ở 8.2.6.
 

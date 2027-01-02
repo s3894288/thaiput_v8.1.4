@@ -1,6 +1,6 @@
 # BACKLOG thaiput v9
 
-*Cập nhật tới v8.2.7 (02/01/2027): BL230 (chuyển hệ thống làm mất ngày cộng tay) và BL231 (thư chào mừng khi duyệt còn gửi trong khoá) đã xong ở 8.2.7. Từ 02/01/2027 mọi câu mới, câu chờ và câu để sau ghi vào file này; `BACKLOG_STAGING.md` đã đóng, chỉ để tra, không cập nhật nữa. Câu mới tiếp theo từ BL234.*
+*Cập nhật tới v8.2.7 (02/01/2027): BL230 (chuyển hệ thống làm mất ngày cộng tay) và BL231 (thư chào mừng khi duyệt còn gửi trong khoá) đã xong ở 8.2.7. Từ 02/01/2027 mọi câu mới, câu chờ và câu để sau ghi vào file này; `BACKLOG_STAGING.md` đã đóng, chỉ để tra, không cập nhật nữa. Câu mới tiếp theo từ BL235.*
 
 Câu hỏi để dành cho v9 và việc sau go live. Chữ câu hỏi là nguyên văn, bỏ tên nhà cung cấp thư. Kế hoạch v9 chưa duyệt.
 
@@ -19,6 +19,7 @@ Câu hỏi để dành cho v9 và việc sau go live. Chữ câu hỏi là nguy�
 | BL177 | Hai môi trường chạy Claude Code (`plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`): (a) cloud là mặc định, local cho việc cần xoá nhánh, đổi cài đặt repo, `clasp push` STAGING, MCP riêng, worktree song song; (b) chỉ dùng cloud; (c) chuyển hẳn sang local | (a) | v9 S0 |
 | BL232 | Chọn dịch vụ gửi thư sau go live. Hiện vẫn dùng Gmail và Google Workspace. (a) chọn sau chunk 6, theo số thư thật mỗi ngày; (b) ở lại Gmail | (a) | Sau go live |
 | BL233 | Thư xác nhận đã nhận đăng ký (`REG_RECEIVED`) và thư từ chối đăng ký (`REG_REJECTED`) còn gửi trong lúc giữ khoá, nên lúc thư đi chậm người khác phải chờ. (a) gửi sau khi nhả khoá như thư chào mừng; (b) giữ. Thư tổng hợp cho admin cố ý gửi trong khoá, thư nhắc buổi sáng mặc định tắt | (a) | Không chặn |
+| BL234 | Duyệt đăng ký ở tab REGISTRATIONS mà giá ghi sai dạng (ô `price_vnd` của đơn hoặc của gói) thì đơn KHÔNG được duyệt, nhưng Sheets vẫn hiện "Đã duyệt ..." (`handleAdminEdit_`, Admin.gs; có từ trước 8.2.7). Đơn vẫn nằm ở việc chờ duyệt. (a) báo đúng là chưa duyệt, kèm lý do; (b) giữ | (a) | Nên sửa trước go live |
 
 ## Câu chuyển từ backlog v8 (02/01/2027)
 

@@ -96,7 +96,7 @@ Sau khi PR mới gộp xong, **xoá** trên GitHub (trang Branches, biểu tư�
 
 ### Số câu BACKLOG còn chờ
 
-**17**, tất cả ở `BACKLOG.md`: 12 câu v9 và sau go live; BL233 (thư xác nhận, thư từ chối đăng ký còn gửi trong khoá); 4 câu chuyển từ backlog v8: BL30 (từ chối nhận email marketing), BL33 (đánh giá buổi học, tutor đề xuất level), BL34 (khoá đổi lỗi kỹ thuật sau ngày chốt lương), BL41 (buổi admin huỷ muộn có trả lương tutor không).
+**18**, tất cả ở `BACKLOG.md`: 12 câu v9 và sau go live; BL233 (thư xác nhận, thư từ chối đăng ký còn gửi trong khoá); BL234 (giá sai dạng thì đơn chưa duyệt nhưng Sheets vẫn báo đã duyệt); 4 câu chuyển từ backlog v8: BL30 (từ chối nhận email marketing), BL33 (đánh giá buổi học, tutor đề xuất level), BL34 (khoá đổi lỗi kỹ thuật sau ngày chốt lương), BL41 (buổi admin huỷ muộn có trả lương tutor không).
 
 ## Bản 8.2.6 (02/01/2027)
 
