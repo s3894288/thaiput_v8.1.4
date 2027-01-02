@@ -8,7 +8,7 @@
 
 01/01/2027 (bản 8.2.5, chưa thử trên Google thật): số điện thoại có mã nước và WhatsApp, chữ chuyển khoản và mã đăng ký, hộp huỷ buổi, trang Báo cáo gọn; xem PROGRESS.md.
 
-30/12/2026 (bản 8.2.4, PR 18, anh Chris thử xong trên STAGING): số tutor còn trống ở mỗi khung giờ, học viên kháng cáo được buổi Hoàn thành, lưới người theo việc, USERS có cột `ho`, `ten`, buổi chờ tutor không còn là việc của admin. Cùng đợt: 8.2.3 (nhãn giờ đủ từng khung), 8.2.2 (mã dòng không trùng, admin còn ba kết quả, tiếng Anh viết lại). Repo đã chuyển Private.
+30/12/2026 (bản 8.2.4, PR 18, anh Chris thử xong trên STAGING): số tutor còn trống ở mỗi khung giờ, học viên kháng cáo được buổi Hoàn thành, lưới người theo việc, USERS có cột `ho`, `ten`, buổi chờ tutor không còn là việc của admin. Cùng đợt: 8.2.3 (nhãn giờ đủ từng khung), 8.2.2 (mã dòng không trùng, admin còn ba kết quả, tiếng Anh viết lại).
 
 26/12/2026 (bản 8.2.1, PR 15): mức thông báo khi huỷ buổi.
 
@@ -30,9 +30,9 @@ Nhánh (02/01/2027): `main` là nguồn chuẩn (8.2.6, PR 20). 8.2.7 ở `claud
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `src/` | Mã nguồn thật: 49 file `.gs`, `appsscript.json`, `ui/` (9 file `.html`). **Chỉ sửa ở đây** |
-| `test/` | Bộ giả lập Google (`gas_mock.js`, `load.js`), test hàm, 46 kịch bản, 397 test tích hợp, 110 test giao diện, test công cụ thử tải; `build_dist.js` dựng bản dán tay; `tools/bundle.js` đóng gói cho chat (không cần khi dùng GitHub) |
-| `dist/` | Bản dán tay sinh từ `src/`: `Code.gs` (gộp 49 file), `Index.html` (gộp giao diện), `appsscript.json`. Không sửa tay |
+| `src/` | Mã nguồn thật: 50 file `.gs`, `appsscript.json`, `ui/` (9 file `.html`). **Chỉ sửa ở đây** |
+| `test/` | Bộ giả lập Google (`gas_mock.js`, `load.js`), test hàm, 46 kịch bản, test tích hợp, test giao diện, test công cụ thử tải; `build_dist.js` dựng bản dán tay; `tools/bundle.js` đóng gói cho chat (không cần khi dùng GitHub) |
+| `dist/` | Bản dán tay sinh từ `src/`: `Code.gs` (gộp 50 file), `Index.html` (gộp giao diện), `appsscript.json`. Không sửa tay |
 | `companion/`, `dist_google_login/` | Dự án phụ đăng nhập Google cho admin (nguồn và bản dán tay) |
 | `loadtest/` | Công cụ thử tải STAGING (`run.js`, `browser.js`) |
 | `CLAUDE.md` | Luật kỹ thuật và quy trình cho Claude Code (đọc trước khi sửa code) |
@@ -42,15 +42,14 @@ Nhánh (02/01/2027): `main` là nguồn chuẩn (8.2.6, PR 20). 8.2.7 ở `claud
 | `BACKLOG.md` | Backlog v9: mọi câu đang chờ, câu để dành cho v9 và việc sau go live |
 | `HUONG_DAN_ADMIN.md` | Hướng dẫn cho admin mới (8.2.7): ngắn, xếp theo việc cần làm |
 | `HUONG_DAN_NANG_CAP_8.2.7.md` | Các bước nâng STAGING từ 8.2.4 lên 8.2.7 một lần |
-| `HUONG_DAN_TIEP_NHAN_8.1.9.md` | Bàn giao trạng thái 8.1.9 cho một chat mới (claude.ai Project hoặc Claude Code): cách dùng, danh sách file, prompt dán sẵn, câu hỏi kiểm tra |
 | `HUONG_DAN_*.md` | 4 hướng dẫn cho admin: vận hành, phát hành và nâng cấp, thử tải, triển khai Workspace; thêm `HUONG_DAN_GITHUB_CLAUDE_CODE.md` (làm việc với repo này) |
 | `policy/` | Chính sách học viên, tutor (bản nháp) |
 | `docs/` | Đặc tả đã chốt: 50 quyết định, plan code, 40 kịch bản test, checklist, tên miền và Workspace, bảng thuật ngữ tiếng Anh (`THUAT_NGU_TIENG_ANH.md`), danh sách thử STAGING từng bản |
-| `plan/` | Kế hoạch 5J đến 5Q, lộ trình, kế hoạch sau go live, luật bù buổi, trả lời 29/10 và 01/11; kế hoạch v9 chưa duyệt (`KE_HOACH_V9.md`: Next.js, Supabase, Cloudflare, điều phối Claude, Codex, Gemini; `V9_CLAUDE_CLOUD.md` và `V9_CLAUDE_LOCAL_MAC.md`: Claude Code trên cloud và trên MacBook) và `P0_BUOC_TUNG_BUOC.md` (việc làm ngay trong v8) |
+| `plan/` | Kế hoạch 5J đến 5Q, lộ trình, kế hoạch sau go live, luật bù buổi, trả lời 29/10 và 01/11; kế hoạch v9 chưa duyệt (`KE_HOACH_V9.md` bản 4) và `P0_BUOC_TUNG_BUOC.md` (việc làm ngay trong v8) |
 | `archive/` | Lịch sử đã gộp (giải thích chunk, báo cáo, soát, tư vấn, spec v7, hồ sơ v6, bảng tra `MANIFEST.md`) |
 | `THIET_KE_GIAO_DIEN.md`, `CLEANUP_REPORT.md` | Thiết kế giao diện (phần đầu theo 8.2.7, phần sau là bản 5O, 05/11); báo cáo dọn dẹp 30/10 |
 
-## Lệnh (Node 18 trở lên)
+## Lệnh (Node 20 trở lên)
 
 ```
 npm install            cài jsdom (test giao diện)
@@ -71,7 +70,7 @@ Kết quả bản 8.1.9 (tới commit `5292935`, rà lại ngày 26 đến 27/11
 1. **Dán tay (đang dùng):** dán `dist/Code.gs`, `dist/Index.html`, `dist/appsscript.json` vào trình soạn. Từng bước: `HUONG_DAN_PHAT_HANH.md`.
 2. **clasp (sau go live, dùng với Claude Code):** `src/` đẩy thẳng lên dự án bằng `clasp push`. Từng bước, kèm cảnh báo lần đầu: `HUONG_DAN_GITHUB_CLAUDE_CODE.md`.
 
-Hai cách không trộn trên cùng một dự án: dự án dán tay có `Code.gs` gộp, dự án clasp có 49 file `.gs` riêng; để cả hai thì mọi hàm bị khai báo hai lần.
+Hai cách không trộn trên cùng một dự án: dự án dán tay có `Code.gs` gộp, dự án clasp có 50 file `.gs` riêng; để cả hai thì mọi hàm bị khai báo hai lần.
 
 ## GitHub Actions
 

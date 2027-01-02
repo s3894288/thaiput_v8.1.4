@@ -2,6 +2,10 @@
 
 ## Thay đổi so với bản trước
 
+02/01/2027: đồng bộ tài liệu trên PR 21 theo 8.2.7 (không đổi code): kế hoạch v9 bản 4, ba file viết cho 8.1.x chuyển vào `archive/`, BL235 đến BL240 vào `BACKLOG.md` (tổng số câu chờ nay là 24).
+
+Trước đó:
+
 Thêm mục **Bản 8.2.7** (02/01/2027): lưới giờ rảnh trên điện thoại và máy tính bảng, thư chào mừng gửi sau khoá, chuyển hệ thống giữ ngày cộng tay, mọi câu chờ chuyển sang `BACKLOG.md`. Chưa thử trên Google thật, chờ anh review để duyệt gộp main.
 
 Trước đó:

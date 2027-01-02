@@ -2,7 +2,7 @@
 
 *Cập nhật tới v8.2.7 (02/01/2027): BL230 (chuyển hệ thống làm mất ngày cộng tay) và BL231 (thư chào mừng khi duyệt còn gửi trong khoá) đã xong ở 8.2.7. Từ 02/01/2027 mọi câu mới, câu chờ và câu để sau ghi vào file này; `BACKLOG_STAGING.md` đã đóng, chỉ để tra, không cập nhật nữa. Câu mới tiếp theo từ BL235.*
 
-Câu hỏi để dành cho v9 và việc sau go live. Chữ câu hỏi là nguyên văn, bỏ tên nhà cung cấp thư. Kế hoạch v9 chưa duyệt.
+Câu hỏi để dành cho v9 và việc sau go live. Chữ câu hỏi là nguyên văn, bỏ tên nhà cung cấp thư. Kế hoạch v9 bản 4 (`plan/KE_HOACH_V9.md`) chưa duyệt; bản 4 đề xuất BL72 là (b), khác đề xuất ghi dưới.
 
 | Mã | Câu hỏi | Đề xuất | Chặn |
 |---|---|---|---|
@@ -20,6 +20,12 @@ Câu hỏi để dành cho v9 và việc sau go live. Chữ câu hỏi là nguy�
 | BL232 | Chọn dịch vụ gửi thư sau go live. Hiện vẫn dùng Gmail và Google Workspace. (a) chọn sau chunk 6, theo số thư thật mỗi ngày; (b) ở lại Gmail | (a) | Sau go live |
 | BL233 | Thư xác nhận đã nhận đăng ký (`REG_RECEIVED`) và thư từ chối đăng ký (`REG_REJECTED`) còn gửi trong lúc giữ khoá, nên lúc thư đi chậm người khác phải chờ. (a) gửi sau khi nhả khoá như thư chào mừng; (b) giữ. Thư tổng hợp cho admin cố ý gửi trong khoá, thư nhắc buổi sáng mặc định tắt | (a) | Không chặn |
 | BL234 | Duyệt đăng ký ở tab REGISTRATIONS mà giá ghi sai dạng (ô `price_vnd` của đơn hoặc của gói) thì đơn KHÔNG được duyệt, nhưng Sheets vẫn hiện "Đã duyệt ..." (`handleAdminEdit_`, Admin.gs; có từ trước 8.2.7). Đơn vẫn nằm ở việc chờ duyệt. (a) báo đúng là chưa duyệt, kèm lý do; (b) giữ | (a) | Nên sửa trước go live |
+| BL235 | Sắp chạm ngưỡng nào (học viên, thư mỗi ngày, tốc độ, lỗi bận), số đo là bao nhiêu | Trả lời trước S0 | v9 S0 |
+| BL236 | Đóng băng tính năng v8 trong lúc làm v9, chỉ sửa lỗi | Có | v9 S0 |
+| BL237 | Nơi chạy web v9: (a) Cloudflare với OpenNext; (b) Vercel | (a), S0 đỏ thì (b) | v9 S0 |
+| BL238 | Hạn quay lui sau cắt chuyển v8 sang v9 | 48 giờ | v9 S15 |
+| BL239 | Trần thời gian và tiền cho S0 đến S3 | Anh đặt con số; vượt thì dừng | v9 S0 |
+| BL240 | Xoá user ở v9: (a) xoá thật như v8; (b) ẩn danh, giữ dòng tiền | (a), sau khi người làm pháp lý xác nhận | v9 S1 |
 
 ## Câu chuyển từ backlog v8 (02/01/2027)
 

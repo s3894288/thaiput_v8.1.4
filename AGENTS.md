@@ -1,6 +1,6 @@
 # AGENTS.md · Luật làn cho Codex và Gemini CLI trên repo thaiput v8
 
-Luật kỹ thuật đầy đủ (79 luật, quy ước làm việc; bản 8.2.7) nằm ở `CLAUDE.md`: đọc file đó trước, file này chỉ thêm luật làn khi nhiều công cụ cùng làm (kế hoạch `plan/KE_HOACH_V9.md` mục 13; môi trường chạy Claude Code: `plan/V9_CLAUDE_CLOUD.md` và `plan/V9_CLAUDE_LOCAL_MAC.md`).
+Luật kỹ thuật đầy đủ (78 luật đánh số 1 đến 79, bỏ 61; quy ước làm việc; bản 8.2.7) nằm ở `CLAUDE.md`: đọc file đó trước, file này chỉ thêm luật làn khi nhiều công cụ cùng làm (kế hoạch v9: `plan/KE_HOACH_V9.md`).
 
 1. **Làn.** Claude Code sửa `src/`, `test/`, `dist/` (chỉ qua `npm run build`), tài liệu. Codex chỉ thêm hoặc sửa file trong `test/` (test phá, test hồi quy) và chỉ bình luận review trên PR. Gemini chỉ sửa `docs/`, `plan/`, `policy/`, file `*.md` và chữ song ngữ trong `src/Content.gs`, `src/EmailTemplates.gs` (không sửa logic). Không công cụ nào merge PR; chỉ anh Chris merge.
 2. **Một việc một PR** dưới 300 dòng thay đổi, nội dung commit tiếng Việt ngắn, không ghi tên model. Không kết thúc khi `npm test` đỏ. Không sửa `dist/` bằng tay.

@@ -96,16 +96,12 @@ Admin có quyền không duyệt. Chế tài (nếu có) **theo hợp đồng v�
 | Hoàn thành | Có |
 | Học viên vắng hoặc lỗi kỹ thuật học viên | Có |
 | Học viên xin huỷ muộn (từ 15:00 hôm trước), admin huỷ hộ | Chưa quyết (BL41: buổi admin huỷ muộn có trả lương tutor không). Đến khi quyết: **không** |
-| Vấn đề kỹ thuật, admin xác định lỗi phía học viên | Có (admin chọn "Tính lương buổi kỹ thuật", đã có) |
-| Vấn đề kỹ thuật, admin xác định lỗi khách quan (không ai có lỗi) | Có |
-| Vấn đề kỹ thuật, lỗi phía tutor, hoặc admin chưa xác định | Không |
 | Tutor vắng hoặc lỗi kỹ thuật tutor | Không |
 | Đang xem xét | Tạm giữ tới khi admin quyết |
 | Giờ có học viên mà tutor xin huỷ và được admin duyệt | Không (mục 2) |
 | Không cập nhật kết quả trong 3 ngày | Không |
 | Buổi bị huỷ đúng hạn, hoặc đổi sang tutor khác trước giờ học | Không |
 
-* Khi chưa xác định, buổi vấn đề kỹ thuật **mặc định là lỗi phía tutor**.
 * Admin có thể đổi quyết định sau khi làm việc với các bên. Báo cáo lương tháng tính theo quyết định cuối.
 
 **Đối chiếu theo mã buổi.** Mỗi buổi học có một mã dạng `BK000123`. Bảng lương của trường liệt kê từng buổi theo mã này, kèm có tính lương hay không và lý do (kể cả buổi dạy thay và buổi đã chuyển cho tutor khác). Tutor muốn kiểm lại thì nhắn admin kèm mã buổi trong vòng một kỳ lương **[chờ chốt BL202]**. Buổi được ghi hoặc đổi kết quả sau khi kỳ lương đã chốt thì được bù hoặc trừ ở kỳ sau.

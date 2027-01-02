@@ -2,6 +2,8 @@
 
 *30/12/2026. Mô tả các file trong claude.ai project sau đợt dọn dẹp ngày 27/11 (bản code 8.1.4).*
 
+> **02/01/2027:** file này tả claude.ai project bản 8.1.4. Nguồn đúng là GitHub; đọc `PROJECT_MEMORY.md` mục 3 trước.
+
 ## Thay đổi so với bản trước
 
 Bản 02/01/2027 (8.2.7): code mới nhất là 8.2.7 (STAGING còn chạy 8.2.4, nâng theo `HUONG_DAN_NANG_CAP_8.2.7.md`). Câu chờ ghi ở `BACKLOG.md`; `BACKLOG_STAGING.md` đã đóng, chỉ để tra. claude.ai project vẫn giữ bản 8.1.4.
@@ -35,7 +37,7 @@ Chat mới không thấy chat cũ. Mọi thứ cần biết nằm trong file c�
 | Cập nhật lên 8.2.7 | `HUONG_DAN_NANG_CAP_8.2.7.md`; `PROGRESS.md` mục Bản 8.2.7 | Làm lần lượt từ bước 1 |
 | Cập nhật lên 8.2.4 (đã thử xong trên STAGING 30/12) | `HUONG_DAN_PHAT_HANH.md`; `PROGRESS.md`; `docs/KIEM_TRA_STAGING_8_2_4.md` trên GitHub | Phát hành: mục 3F (từ 8.1.9 lên 8.1.14 trước: 3E). PROGRESS: mục "Bản 8.2.0" đến "Bản 8.2.4" |
 | Viết hoặc sửa chữ tiếng Anh | `docs/THUAT_NGU_TIENG_ANH.md` trên GitHub; `CLAUDE.md` luật 76 | Bảng thuật ngữ và giọng văn |
-| Kế hoạch v9 | `v8/plan/KE_HOACH_V9.md`; `v8/plan/V9_CLAUDE_CLOUD.md`; `v8/plan/V9_CLAUDE_LOCAL_MAC.md`; `v8/plan/P0_BUOC_TUNG_BUOC.md`; `v8/AGENTS.md`; `v8/BACKLOG_STAGING.md` | Kế hoạch v9 gộp: điểm nghẽn, kiến trúc, giá, sprint, điều phối Claude, Codex, Gemini; hai file riêng cho Claude Code trên cloud và trên MacBook. P0: việc làm ngay trong v8. BACKLOG: BL70 đến BL85. Chọn dịch vụ gửi thư sau go live |
+| Kế hoạch v9 | `v8/plan/KE_HOACH_V9.md`; `archive/V9_CLAUDE_CLOUD.md`; `archive/V9_CLAUDE_LOCAL_MAC.md`; `v8/plan/P0_BUOC_TUNG_BUOC.md`; `v8/AGENTS.md`; `v8/BACKLOG_STAGING.md` | Kế hoạch v9 gộp: điểm nghẽn, kiến trúc, giá, sprint, điều phối Claude, Codex, Gemini; hai file riêng cho Claude Code trên cloud và trên MacBook. P0: việc làm ngay trong v8. BACKLOG: BL70 đến BL85. Chọn dịch vụ gửi thư sau go live |
 | Làm bằng Claude Code trên GitHub | `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`; `v8/CLAUDE.md`; `v8/README.md` | Hướng dẫn: mục 1 đến 4. CLAUDE.md: mục "Làm việc bằng Claude Code". README: Cấu trúc, Lệnh. Repo `s3894288/thaiput_v8.1.4`: main là 8.2.6 (PR 20), 8.2.7 chờ gộp, repo Private. Xem `v8/PROJECT_MEMORY.md` mục 3 |
 | Dựng lại repo trong chat | `v8/repo/BOOTSTRAP.md`; `v8/repo/SRC_BUNDLE.txt`; `v8/repo/TEST_BUNDLE.txt` | BOOTSTRAP: mục 1 (giải bundle, cài, chạy test) và mục 4 (cuối việc: đóng lại bundle). Chỉ đưa bundle cho công cụ giải, không đọc vào chat |
 | Tra quyết định nghiệp vụ | `v8/docs/01_QUYET_DINH_50_CAU.md`; `v8/plan/TU_VAN_BU_BUOI.md`; `v8/policy/` | 01: 7 nhóm quyết định (mục 1 đến 7) và các mục "Thay đổi ngày ..." cuối file. TU_VAN_BU_BUOI: luật bù buổi, bù ngày. Policy: luật nhìn từ học viên và tutor. Lý do một thiết kế: `v8/plan/TRA_LOI_01_11.md` |
@@ -103,8 +105,8 @@ Tổng cộng **41 file** trong project. Cỡ tính bằng KB (1 KB = 1.024 byte
 | Đường dẫn | Nội dung | Cỡ (KB) | Khi nào đọc | Lưu ý |
 |---|---|---:|---|---|
 | `v8/plan/KE_HOACH_V9.md` | Kế hoạch v9 gộp (12/12, thay hai file kế hoạch v9 cũ): 14 điểm nghẽn, Cloudflare, Supabase, email, sprint S0 đến S16, điều phối 3 làn AI, gốc v8 8.1.4 hoặc 8.1.9 | 96 | Khi bàn v9, chi phí, email | Chưa duyệt (BL70 đến BL85, BL176 đến BL181) |
-| `v8/plan/V9_CLAUDE_CLOUD.md` | Làn Claude Code trên cloud (claude.ai/code): bảng khác nhau cloud và local, proxy chặn xoá nhánh, MCP, subagent | 23 | Khi làm việc với Claude Code trên cloud | Chưa duyệt |
-| `v8/plan/V9_CLAUDE_LOCAL_MAC.md` | Làn Claude Code trên MacBook và hướng dẫn 20 bước chuyển từ cloud sang local | 41 | Khi chuyển sang chạy trên máy anh | Chưa duyệt |
+| `archive/V9_CLAUDE_CLOUD.md` | Làn Claude Code trên cloud (claude.ai/code): bảng khác nhau cloud và local, proxy chặn xoá nhánh, MCP, subagent | 23 | Khi làm việc với Claude Code trên cloud | Chưa duyệt |
+| `archive/V9_CLAUDE_LOCAL_MAC.md` | Làn Claude Code trên MacBook và hướng dẫn 20 bước chuyển từ cloud sang local | 41 | Khi chuyển sang chạy trên máy anh | Chưa duyệt |
 | `v8/plan/P0_BUOC_TUNG_BUOC.md` | P0 từng bước: việc của anh, của Claude | 11 | Khi làm P0 | Chọn dịch vụ gửi thư sau go live |
 | `v8/plan/KE_HOACH_5J_5P.md` | Kế hoạch sub chunk 5J đến 5Q: luật mọi chunk (mục 0), chi tiết (mục 2), lỗ hổng (mục 4), go live chunk 6 (mục 5) | 34 | Trước mỗi sub chunk code; khi vào chunk 6 | Bảng số phiên bản trong plan là số cũ |
 | `v8/plan/KE_HOACH_SAU_GO_LIVE.md` | Kế hoạch sau go live: từ v8 lên v9 (web app riêng, database thật) | 10 | Khi bàn việc sau go live | Đã duyệt 01/11, chờ hiệu lệnh |

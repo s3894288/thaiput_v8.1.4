@@ -109,3 +109,7 @@ Tổng: 17 không đổi, 9 đã sửa, 60 đã gộp, 15 đã xoá (mã v6). B�
 | `v8/reports/THU_PHA_5I.txt` | 3349 | `830767e189d2b3414e5685d98af1f9af340e56927e0f48be3903cc401f9e02e5` | MERGED | `v8/archive/SOAT_VA_THU_PHA.md` (giữa dấu BEGIN FILE và END FILE của `v8/reports/THU_PHA_5I.txt`) | file .txt nằm trong khung mã, sha256 tính trên phần chữ bên trong khung |
 
 Các file mới: `v8/archive/MANIFEST.md` (file này), 6 file gộp trong `v8/archive/`, `v8/CLEANUP_REPORT.md`.
+
+## Chuyển vào archive ngày 02/01/2027
+
+Viết cho 8.1.x, không còn đúng với 8.2.x: `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`, `HUONG_DAN_TIEP_NHAN_8.1.9.md` (nay ở `archive/`, cùng tên file).

@@ -410,6 +410,8 @@ Bản 8.1.14 thêm: admin đổi lại kết quả của buổi đã có kết q
 
 ### 3E.5 Danh sách kiểm STAGING cho 8.1.10, 8.1.11, 8.1.12 (đạt hết mới báo "STAGING xanh")
 
+> **Danh sách của bản 8.1.x.** Các bước về Vấn đề kỹ thuật, Lỗi khách quan, `REPORT_PAYROLL` không còn từ 8.2.0. **STAGING đang có học viên thật thì KHÔNG giả lập thời gian.**
+
 **Phần 1. Gói, lịch tutor, gửi thư (từ 8.1.10)**
 
 1. PACKAGES có `PASS_10`, `PASS_20`; CONFIG `TUTOR_DEADLINE_AT` là `SAT 15` (trừ khi admin đã tự chỉnh).

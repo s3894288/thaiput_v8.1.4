@@ -1,5 +1,7 @@
 # Thaiput v7 · Checklist từ chuẩn bị đến vận hành
 
+> **KHÔNG dùng file này để duyệt go live 8.2.x.** Nhiều mục là của bản v7 (ví dụ từ chối số điện thoại, nút gọi admin, chuyển dữ liệu v6) và không thể xanh. Checklist theo 8.2.x chưa viết.
+
 ## Thay đổi so với bản trước
 
 02/01/2027 (8.2.7): danh sách thử cho lần nâng từ 8.2.4 lên 8.2.7 ở `../HUONG_DAN_NANG_CAP_8.2.7.md` phần E. Các mục dưới không đổi.

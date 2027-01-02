@@ -182,6 +182,8 @@ Làm theo `HUONG_DAN_PHAT_HANH.md`: mục 3 khi nâng từ 8.0.10 lên 8.1.4, m�
 
 ## 5. Chạy thử đầu cuối trên STAGING (khoảng 60 phút, trên điện thoại)
 
+> **STAGING đang có học viên thật thì KHÔNG giả lập thời gian, KHÔNG chạy menu Xoá dữ liệu test, KHÔNG thử tải.** Chỉ thử trên một bản riêng không có người thật.
+
 Dùng 2 email phụ: 1 làm học viên, 1 làm tutor (Gmail cá nhân được).
 
 | # | Làm | Đúng khi |
@@ -210,6 +212,8 @@ Dùng 2 email phụ: 1 làm học viên, 1 làm tutor (Gmail cá nhân được)
 | 20 | **Khoá tutor:** tutor thử có 1 buổi sắp tới; chọn dòng ở USERS → menu **Người dùng → Khoá tutor** | Xem trước đúng buổi; hỏi lại 2 lần; buổi đổi tutor hoặc huỷ, học viên nhận email; tutor bị thoát. **Mở khoá tutor** sau khi thử |
 
 ## 6. Thử tải trước go live (khoảng 1 giờ, chỉ STAGING)
+
+> **STAGING đang có học viên thật thì KHÔNG giả lập thời gian, KHÔNG chạy menu Xoá dữ liệu test, KHÔNG thử tải.** Chỉ thử trên một bản riêng không có người thật.
 
 Mục đích: đo xem bao nhiêu người cùng bấm Đặt thì hệ thống bắt đầu chậm hay bị Google từ chối (giới hạn 30 lượt chạy cùng lúc của một tài khoản), và chắc chắn không có booking trùng hay mất. Địa chỉ giả `@loadtest.invalid` không bao giờ nhận email hay thư mời thật.
 

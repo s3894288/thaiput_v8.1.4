@@ -432,6 +432,8 @@ Menu nằm trên thanh công cụ của file Sheets (tải lại trang nếu ch�
 
 ### C6. Chuyển hệ thống (dùng ở go live chunk 6 hoặc khi đổi tài khoản)
 
+> **Từ 8.2.7** chuyển hệ thống giữ ngày cộng tay và ngày bù (BL230: chuyển hệ thống làm mất ngày cộng tay). Dán 8.2.7 vào **cả hệ thống cũ** trước khi chạy Chuẩn bị chuyển.
+
 Không chạy Bước 1 trên hệ thống đang dùng nếu chưa có kế hoạch: Bước 1 đóng cổng, gỡ sự kiện Calendar và xoá trigger của hệ thống đó.
 
 | Mục | Chạy ở | Làm gì |
