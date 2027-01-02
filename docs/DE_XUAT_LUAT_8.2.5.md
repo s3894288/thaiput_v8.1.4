@@ -1,6 +1,6 @@
 # Đề xuất sửa luật trong CLAUDE.md cho bản 8.2.5
 
-Chờ anh duyệt. `CLAUDE.md` chưa được sửa theo các mục dưới đây. Phần bỏ đường gửi thư cũ (luật 19 và 61) đã làm theo lệnh của anh nên không nằm ở đây.
+**02/01/2027: 19 mục dưới đây đã được đưa vào `CLAUDE.md` trong PR 21; anh merge PR 21 là duyệt.** Phần còn lại giữ làm hồ sơ. Phần bỏ đường gửi thư cũ (luật 19 và 61) đã làm theo lệnh của anh nên không nằm ở đây.
 
 Trả lời "duyệt" (cả file) hoặc ghi số mục không duyệt. 19 mục.
 
