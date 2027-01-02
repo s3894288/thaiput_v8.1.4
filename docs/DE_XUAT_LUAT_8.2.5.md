@@ -1,8 +1,6 @@
 # Đề xuất sửa luật trong CLAUDE.md cho bản 8.2.5
 
-Chờ anh duyệt. `CLAUDE.md` chưa được sửa theo các mục dưới đây. Phần bỏ đường gửi thư cũ (luật 19 và 61) đã làm theo lệnh của anh nên không nằm ở đây.
-
-Trả lời "duyệt" (cả file) hoặc ghi số mục không duyệt. 19 mục.
+**Anh Chris đã duyệt cả 19 mục, `CLAUDE.md` đã cập nhật theo 8.2.6.** File này giữ làm vết. Phần bỏ đường gửi thư cũ (luật 19 và 61) đã làm theo lệnh của anh nên không nằm ở đây.
 
 ## 1. Dòng giới thiệu đầu file
 
@@ -146,7 +144,7 @@ Chữ mới:
 
 # Phần thêm cho bản 8.2.6
 
-Chờ anh duyệt. Năm mục (15 đến 19), đánh số tiếp.
+Năm mục (15 đến 19), đánh số tiếp.
 
 ## 15. Luật 35 · phiên đăng nhập
 

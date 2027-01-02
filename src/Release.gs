@@ -641,6 +641,23 @@ var RELEASE_NOTES_ = [
       { vi: 'Dán code và appsscript.json, rồi cấp lại quyền NGAY trong trình soạn (chạy menu 1, đồng ý quyền đọc thư Gmail) TRƯỚC khi rời máy: chưa cấp quyền thì job tự động ngừng chạy. Sau đó triển khai phiên bản web mới.', en: 'Paste the code and appsscript.json, then authorize AT ONCE (run menu 1 and accept the Gmail read permission) BEFORE you leave the computer: until you do, the automatic jobs stop running. Then deploy a new web version.' },
       { vi: 'Chạy menu Đo tốc độ trước khi dán và sau khi dán để so sánh.', en: 'Run the speed test menu before and after pasting to compare.' }
     ]
+  },
+  { version: '8.2.7', date: '02/01/2027',
+    users: [
+      { vi: 'Giờ rảnh trên điện thoại và máy tính bảng xếp đều hơn: mỗi hàng bắt đầu ở giờ chẵn, không còn hàng lẻ; bấm vào ngày để xem hay ẩn các khung giờ của ngày đó, có mũi tên chỉ trạng thái.', en: 'Availability on phones and tablets lines up better: every row starts on the hour with no odd row left over, and you can tap a day to show or hide its times.' },
+      { vi: 'Thư chào mừng khi duyệt đăng ký được gửi sau khi dữ liệu đã lưu, người khác không phải chờ thư.', en: 'The welcome email for an approved sign-up is now sent after the data is saved, so nobody else waits for it.' },
+      { vi: 'Thứ viết ngắn ở mọi trang là Mon, Tue, Wed, Thu, Fri, Sat, Sun ở cả hai ngôn ngữ, thay cho T2 đến CN.', en: 'Short weekday names now read Mon, Tue, Wed, Thu, Fri, Sat, Sun in both languages, replacing T2 to CN.' }
+    ],
+    content: [
+      { key: 'a.dow_short', kind: 'CHANGED', vi: 'Tên thứ viết ngắn bản tiếng Việt: Mon đến Sun. Ô admin đã sửa thì giữ nguyên.', en: 'Short weekday names on the Vietnamese pages: Mon to Sun. Edited cells are kept.' }
+    ],
+    data: [
+      { vi: 'Chuyển hệ thống giữ ngày cộng tay, ngày bù đang chờ và ngày bù đã chuyển sang gói sau. Bước Chuẩn bị chuyển ghi thêm vào tab META.', en: 'Moving to a new system now keeps manual extra days, pending make-up days and days moved to the next package. The prepare step adds rows to the META tab.' }
+    ],
+    admin: [
+      { vi: 'Dán code, chạy menu 1, rồi triển khai phiên bản web mới.', en: 'Paste the code, run menu 1, then deploy a new web version.' },
+      { vi: 'Trước khi chuyển hệ thống: dán bản này vào CẢ hệ thống cũ, rồi mới chạy Chuẩn bị chuyển.', en: 'Before moving to a new system: paste this version into the OLD system too, then run the prepare step.' }
+    ]
   }
 ];
 

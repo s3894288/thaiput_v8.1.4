@@ -145,7 +145,8 @@ function approveRegistration_(regId, actor, loginUrlFn) {
     });
     // Mặc định dùng link đăng nhập thật (Auth.gs); test có thể truyền hàm khác.
     var url = typeof loginUrlFn === 'function' ? loginUrlFn(user) : createLoginLinkInLock_(user);
-    mailWelcome_(user, def, url);
+    // BL231: thư gửi sau khi nhả khoá (link, tài khoản, khoản thu, gói đã ở Sheets); gửi hỏng chỉ ghi MAIL_FAILED, đơn vẫn đã duyệt.
+    afterLock_(function () { mailWelcome_(user, def, url); });
     return { ok: true, userId: user.user_id, spId: sp.sp_id };
   });
 }

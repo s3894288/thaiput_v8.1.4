@@ -2,6 +2,8 @@
 
 ## Thay đổi so với bản trước
 
+02/01/2027 (8.2.7): danh sách thử cho lần nâng từ 8.2.4 lên 8.2.7 ở `../HUONG_DAN_NANG_CAP_8.2.7.md` phần E. Các mục dưới không đổi.
+
 30/12/2026 (8.2.4): mục B24 theo ba kết quả mới, kèm số tutor còn trống và kháng cáo. Danh sách thử chi tiết từng bản: `KIEM_TRA_STAGING_8_2_0.md`, `8_2_2`, `8_2_4`.
 
 24/12/2026: mục A15 nói giá các gói đang bán của bản 8.1.10 thay cho số gói cũ. Phần khác không đổi.

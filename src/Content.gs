@@ -49,7 +49,7 @@ var DEFAULT_CONTENT_ = {
   'a.lang_aria': ['Ngôn ngữ đang dùng: Tiếng Việt. Bấm để chuyển sang English', 'Current language: English. Tap to switch to Tiếng Việt', 'Chữ hiện khi rê chuột và đọc cho trình đọc màn hình ở nút VI | EN', 'Mọi trang có nút VI | EN'],
   'a.lang_wait': ['Đang gửi, đổi ngôn ngữ sau khi xong nhé.', 'Hang on, we\'re still sending this. Switch language once it\'s done.', 'Thông báo nhỏ', 'Bấm VI | EN trong lúc đang đặt, huỷ, lưu hoặc gửi form'],
   'a.dow': ['Chủ nhật|Thứ 2|Thứ 3|Thứ 4|Thứ 5|Thứ 6|Thứ 7', 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', 'Tên thứ trong nhãn ngày (ví dụ "Thứ 4 14/10"). Đúng 7 tên, bắt đầu từ Chủ nhật, cách nhau dấu |', 'Danh sách ngày đặt lịch, lịch học, lịch dạy'],
-  'a.dow_short': ['CN|T2|T3|T4|T5|T6|T7', 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', 'Tên thứ ngắn trên lưới giờ rảnh của tutor. Đúng 7 tên, bắt đầu từ Chủ nhật', 'Tab Giờ rảnh của cổng tutor'],
+  'a.dow_short': ['Sun|Mon|Tue|Wed|Thu|Fri|Sat', 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', 'Tên thứ ngắn trên lưới giờ rảnh của tutor. Đúng 7 tên, bắt đầu từ Chủ nhật', 'Tab Giờ rảnh của cổng tutor'],
   'a.network_error': ['Không kết nối được. Kiểm tra mạng rồi thử lại.', 'Can\'t connect. Check your internet and try again.', 'Hộp báo đỏ hoặc thông báo nhỏ', 'Mất mạng hoặc Google không phản hồi'],
   'a.no_response': ['Không có phản hồi từ máy chủ.', 'The server isn\'t responding.', 'Hộp báo đỏ', 'Google trả về rỗng (rất hiếm)'],
   'a.retrying': ['Đang đông người, hệ thống đang tự thử lại...', 'It\'s busy right now. Trying again for you...', 'Dải vàng ở cuối màn hình', 'Trang tự thử lại khi Google từ chối lượt gọi lúc đông người'],

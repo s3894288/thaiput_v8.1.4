@@ -1,8 +1,10 @@
 # PROJECT_MEMORY · Bàn giao dự án thaiput v8 (đọc đầu tiên ở mọi chat mới)
 
-*Bản 01/01/2027 (lần 8). Dành cho Claude ở chat mới trong project "Thai Class". Lưu tại `v8/PROJECT_MEMORY.md`.*
+*Bản 02/01/2027 (lần 9). Dành cho Claude ở chat mới trong project "Thai Class". Lưu tại `v8/PROJECT_MEMORY.md`.*
 
 ## Thay đổi so với bản trước
+
+**Lần 9 (02/01/2027):** bản 8.2.7; `BACKLOG_STAGING.md` đóng, mọi câu chờ ghi `BACKLOG.md`. Sửa mục 1, 2, 3, 5, 6, 7, 8.
 
 **Lần 8 (01/01/2027):** làm bản 8.2.5 (chưa thử trên Google thật); backlog v8 đổi tên `BACKLOG_STAGING.md`, `BACKLOG.md` là backlog v9. Sửa mục 3.
 
@@ -29,7 +31,7 @@ Bản trước nữa là `v8/KHOI_DONG_CHAT_MOI.md` (13/11/2026), đã gộp và
 
 ## 1. Hai điều cần nhớ ngay
 
-* Chat mới KHÔNG thấy chat cũ. Mọi thứ cần biết nằm trong file của project và memory. Memory có hồ sơ, sở thích của anh Chris và vài ghi chú về dự án, nhưng chỉ để tham khảo. Memory và file project nói khác nhau thì tin file project (PROGRESS.md, BACKLOG_STAGING.md, file này), rồi báo anh.
+* Chat mới KHÔNG thấy chat cũ. Mọi thứ cần biết nằm trong file của project và memory. Memory có hồ sơ, sở thích của anh Chris và vài ghi chú về dự án, nhưng chỉ để tham khảo. Memory và file project nói khác nhau thì tin file project (PROGRESS.md, BACKLOG.md, file này), rồi báo anh.
 * Chỉ làm đúng việc anh giao ở tin nhắn đầu. Kế hoạch chưa được anh ra lệnh thì không tự thực thi. Tin nhắn đầu chỉ có câu "đọc file này" mà không có việc cụ thể: tóm tắt tình hình cho anh rồi hỏi làm gì tiếp.
 
 Đọc file project bằng `project_read` hoặc `project_search`. Không tìm file project trên ổ đĩa bằng Glob hay Grep.
@@ -40,17 +42,24 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 1. File này.
 2. `v8/PROGRESS.md`, chỉ phần đầu: từ đầu file tới trước tiêu đề "Chunk 5Q phần A". Phần đó có trạng thái mới nhất, xếp từ mới nhất xuống cũ hơn. Các mục chunk phía sau là lịch sử, tra khi cần bằng `project_search` (ví dụ tìm "5Q.2 Kết quả test"). File rất dài, không cần đọc hết.
-3. `v8/BACKLOG_STAGING.md`: các dòng "Thay đổi so với bản" ở đầu, và mục A (câu hỏi chờ anh). Đọc kỹ các dòng có cột "Chặn" trùng sub chunk được giao.
+3. `v8/BACKLOG.md`: câu đang chờ. Đọc kỹ các dòng có cột "Chặn" trùng sub chunk được giao. `v8/BACKLOG_STAGING.md` đã đóng, chỉ để tra.
 4. File plan của sub chunk được giao: `v8/plan/KE_HOACH_5J_5P.md`, mục 0 (luật cho mọi chunk), phần của sub chunk ở mục 2, mục 4 (bảng lỗ hổng), mục 5 (chunk 6 go live).
 5. Chỉ khi sửa code: `v8/CLAUDE.md` (các luật đánh số và mục "Quy ước làm việc") và `v8/repo/BOOTSTRAP.md`.
 6. Chỉ khi cần tra: `v8/docs/01_QUYET_DINH_50_CAU.md` (quyết định nghiệp vụ), `v8/docs/03_KICH_BAN_TEST_40.md` (không tự sửa kết quả mong đợi để test qua; chỉ đổi khi anh duyệt, luật 15 trong `CLAUDE.md`), `v8/HUONG_DAN_VAN_HANH.md`. Không đọc `v8/dist/` và hai bundle trừ khi cần tra (rất lớn).
 
-## 3. Trạng thái tại 01/01/2027
+## 3. Trạng thái tại 02/01/2027
+
+* **Bản mới nhất: 8.2.7** (chưa thử trên Google thật): giờ rảnh điện thoại 4 ô, máy tính bảng 8 ô một hàng; tên thứ viết ngắn Mon đến Sun ở cả hai ngôn ngữ; BL230 (chuyển hệ thống làm mất ngày cộng tay) và BL231 (thư chào mừng khi duyệt còn gửi trong khoá) xong. Chờ anh review rồi mới gộp main.
+* **STAGING:** còn chạy 8.2.4; anh sẽ dán thẳng 8.2.7 một lần theo `HUONG_DAN_NANG_CAP_8.2.7.md`.
+* **GitHub:** PR 20 (8.2.5, 8.2.6) đã gộp vào main; 8.2.7 đi bằng PR mới. Nhánh xoá sau khi gộp: `PROGRESS.md` mục Bản 8.2.7.
+* **Backlog:** chỉ `BACKLOG.md`; `BACKLOG_STAGING.md` đã đóng. Câu mới bắt đầu từ BL235.
+
+### 3 mốc trước. Trạng thái tại 01/01/2027 (lịch sử)
 
 * **Trước đó: 8.2.5** (số điện thoại có mã nước, chữ chuyển khoản và mã đăng ký, hộp huỷ buổi, trang Báo cáo, dọn đường gửi thư không dùng). Test: hàm thuần 43/43, kịch bản 46/46, tích hợp 411/411, giao diện 121/121, thử tải 2/2. Chưa thử trên Google thật. Việc của admin: `PROGRESS.md` mục Bản 8.2.5.
 * **Đã làm tiếp: 8.2.6** (02/01/2027, chưa thử trên Google thật): BL51 (tự phát hiện thư bị trả về), BL158 (trang chủ vẽ ngay), BL159 (đệm CONFIG, CONTENT), BL160 (đệm giờ trống), BL161 (đệm phiên), BL164 (mã quản trị chỉ cho admin), BL223 (tăng tốc tải trang). Số test và việc của admin: `PROGRESS.md` mục Bản 8.2.6.
-* **Chờ anh duyệt:** BL230 (chuyển hệ thống làm mất ngày cộng tay), BL231 (thư chào mừng khi duyệt còn gửi trong khoá).
-* **Backlog:** v8 ở `BACKLOG_STAGING.md`, v9 ở `BACKLOG.md`. Câu mới bắt đầu từ BL233.
+* **Lúc đó chờ anh duyệt:** BL230 (chuyển hệ thống làm mất ngày cộng tay), BL231 (thư chào mừng khi duyệt còn gửi trong khoá); nay đã xong.
+* **Backlog lúc đó:** v8 ở `BACKLOG_STAGING.md`, v9 ở `BACKLOG.md`.
 
 ### 3 trước. Trạng thái tại 30/12/2026 (lịch sử)
 
@@ -101,7 +110,9 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 
 ## 5. Việc còn tồn, xếp theo thứ tự làm
 
-**30/12 (8.2.4 ở main, STAGING xanh):** (1) bản kế tiếp: BL227 (trang Báo cáo gọn lại), BL228 (hộp huỷ buổi bỏ chữ kỹ thuật), BL225, và danh sách sửa theo mã ảnh anh sẽ gửi; (2) anh kiểm trên Sheet STAGING: `rate_vnd` của tutor (lần xem trước T002 đến T007 còn trống nên lương ra 0), `TUTOR_DEADLINE_AT` là `SAT 15`, giá 2 gói mới (BL183); (3) go live chunk 6 (hướng dẫn chưa viết, số 7 bên dưới), chờ lệnh; (4) tăng tốc tải trang (BL223), anh để sau. Phần dưới viết ngày 12/12: bước 1 của lộ trình (gộp PR 1) đã xong.
+**02/01/2027 (main 8.2.6, 8.2.7 chờ gộp, STAGING còn 8.2.4):** (1) anh review PR 8.2.7 rồi ra lệnh gộp; (2) anh dán thẳng 8.2.7 lên STAGING theo `HUONG_DAN_NANG_CAP_8.2.7.md`; (3) anh kiểm trên Sheet STAGING: `rate_vnd` của tutor (lần xem trước T002 đến T007 còn trống nên lương ra 0), `TUTOR_DEADLINE_AT` là `SAT 15`; (4) go live chunk 6 (hướng dẫn chưa viết, số 7 bên dưới), chờ lệnh; (5) PR 21 (kế hoạch v9 bản 4, đồng bộ tài liệu theo 8.2.6) chờ anh duyệt; nên gộp 8.2.7 trước, PR 21 xung đột ở 12 file tài liệu nên phải đồng bộ lại rồi mới gộp; (6) 18 câu ở `BACKLOG.md` chờ khi sang v9.
+
+Việc ghi ngày 30/12 đã xong: BL227 (trang Báo cáo gọn lại), BL228 (hộp huỷ buổi bỏ chữ kỹ thuật), BL225 (ba điểm nhỏ còn lại sau soát 8.2.2) ở 8.2.5; BL223 (tăng tốc tải trang) ở 8.2.6.
 
 Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nhắc.
 
@@ -119,21 +130,21 @@ Chỉ làm khi anh ra lệnh. Mục không có lệnh thì chỉ hỏi hoặc nh
 
 **Việc khác còn tồn:**
 
-4. **Rà toàn bộ `BACKLOG_STAGING.md` với anh** (anh chốt 02/11: sau 5N, 5O). 5N, 5O đã làm trên PR 1, nên tới lượt; hợp nhất làm cùng lúc gộp PR 1 để rà cả BL150 đến BL175.
+4. **Rà toàn bộ `BACKLOG.md` với anh** (`BACKLOG_STAGING.md` đã đóng) (anh chốt 02/11: sau 5N, 5O). 5N, 5O đã làm trên PR 1, nên tới lượt; hợp nhất làm cùng lúc gộp PR 1 để rà cả BL150 đến BL175.
 5. **BL96 và phần còn lại của 5Q** (BL69, BL51, BL64; BL65 đến BL68 chờ duyệt). BL96 không code khi chưa duyệt (đổi quyền mở giờ).
 6. **Hướng dẫn bản thử song song để cập nhật code** (anh yêu cầu 02/11, chưa làm). Nền: `HUONG_DAN_PHAT_HANH.md` mục 3.
 7. **Hướng dẫn go live chunk 6** (chưa viết). Đọc `plan/KE_HOACH_5J_5P.md` mục 5, `plan/LO_TRINH_V8_TOI_CUOI.md`, BL52. Còn 5P (soát tổng, thử tải lại) chưa làm.
 8. **GitHub:** repo đã Private, nhánh cũ đã xoá (30/12). Đề xuất bật Settings, General, "Automatically delete head branches" và luật Restrict deletions cho `main` (chưa duyệt).
 9. **Đề xuất chờ anh duyệt từ 13/11:** sửa code trong chat bằng bundle (không qua GitHub) thì cuối việc báo anh "GitHub chưa có bản này" và gửi file đổi.
-10. **Số phiên bản:** main là 8.2.4, làm tiếp từ 8.2.5. Không dùng lại số cũ (đợt email 5T từng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
+10. **Số phiên bản:** main là 8.2.6, 8.2.7 chờ gộp, bản kế tiếp là 8.2.8. Không dùng lại số cũ (đợt email 5T từng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
 
 ## 6. Khi cần sửa code
 
 Cách chia hai đường dưới đây là đề xuất, rút từ `BOOTSTRAP.md` và `CLAUDE.md`; anh chưa chốt riêng. Chọn một trong hai đường cho mỗi việc, không trộn trong cùng một việc.
 
 * **Đường 1, làm ngay trong chat bằng bundle dự phòng.** Dựng repo theo `v8/repo/BOOTSTRAP.md` mục 1: giải 2 file `v8/repo/SRC_BUNDLE.txt` và `v8/repo/TEST_BUNDLE.txt`, `npm install`, chạy `TZ=Asia/Ho_Chi_Minh node test/harness.js` (phải xanh hết), dựng `dist/` rồi so với `v8/dist/Code.gs`. Test đỏ, bundle hỏng, hoặc `dist/` không trùng: dừng, báo anh, không code tiếp. Chat không chạy được lệnh (không có môi trường chạy mã): dừng, chỉ làm việc kế hoạch hoặc tài liệu.
-* **Đường 2, làm trên repo GitHub bằng Claude Code** theo `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`. Phù hợp việc lớn. Main là 8.2.4 (30/12): làm nhánh mới từ main.
-* **Nguồn đúng của code là GitHub** theo BOOTSTRAP: bundle và GitHub lệch nhau thì tin GitHub (bundle là 8.1.4, GitHub là 8.2.4). Đề xuất chờ anh duyệt: nếu làm Đường 1, cuối việc phải nói rõ với anh "GitHub chưa có bản này", gửi từng file đã đổi để anh đưa lên GitHub, và ghi dòng đó vào PROGRESS.
+* **Đường 2, làm trên repo GitHub bằng Claude Code** theo `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`. Phù hợp việc lớn. Main có 8.2.6 (PR 20), 8.2.7 chờ gộp: làm nhánh mới từ main.
+* **Nguồn đúng của code là GitHub** theo BOOTSTRAP: bundle và GitHub lệch nhau thì tin GitHub (bundle là 8.1.4, GitHub là 8.2.6, 8.2.7 chờ gộp). Đề xuất chờ anh duyệt: nếu làm Đường 1, cuối việc phải nói rõ với anh "GitHub chưa có bản này", gửi từng file đã đổi để anh đưa lên GitHub, và ghi dòng đó vào PROGRESS.
 * Mọi thay đổi code: test mới cho thay đổi đó, tăng `VERSION` trong `src/Config.gs` (số kế tiếp: xem mục 5 số 9), việc lớn soát chéo 2 agent độc lập và thử phá, việc nhỏ 1 agent. Không sửa `dist/` bằng tay (luật 28).
 
 ## 7. Cuối mỗi việc (bắt buộc, nếu không chat sau mất công)
@@ -142,7 +153,7 @@ Các bước 1, 2, 4, 5 dưới đây dành cho việc làm trong chat (Đườn
 
 1. Harness xanh, dựng `dist/`.
 2. Đóng bundle (`node test/tools/bundle.js pack`) rồi `project_write` bằng `local_path`: `v8/repo/SRC_BUNDLE.txt`, `v8/repo/TEST_BUNDLE.txt`, `v8/dist/Code.gs`, `v8/dist/Index.html`, `v8/dist/appsscript.json` (nếu đổi), `v8/dist_google_login/*` (nếu đổi), `v8/PROGRESS.md`, cùng mọi file md đã sửa. Xoá thư mục `repo_bundle/` sau khi ghi.
-3. Cập nhật `v8/BACKLOG_STAGING.md` (mục mới, số câu còn chờ) và **mục 3 và mục 5 của `v8/PROJECT_MEMORY.md`** (trạng thái, số phiên bản, kết quả test, việc còn tồn), thêm dòng "Thay đổi so với bản trước".
+3. Cập nhật `v8/BACKLOG.md` (mục mới, số câu còn chờ; không bao giờ sửa `BACKLOG_STAGING.md`) và **mục 3 và mục 5 của `v8/PROJECT_MEMORY.md`** (trạng thái, số phiên bản, kết quả test, việc còn tồn), thêm dòng "Thay đổi so với bản trước".
 4. Kiểm lại: đọc lại bundle vừa ghi và giải thử vào thư mục tạm, phải OK.
 5. Gửi anh từng file riêng (Code.gs, Index.html, appsscript.json nếu đổi, PROGRESS.md). Không zip, trừ khi anh yêu cầu xuất cả repo. Không gửi lại file md không đổi.
 6. Quyết định mới anh chốt trong chat phải được ghi vào file (BACKLOG mục "Đã chốt", PROGRESS) trước khi đóng chat.
@@ -155,15 +166,15 @@ Các bước 1, 2, 4, 5 dưới đây dành cho việc làm trong chat (Đườn
 * Luôn đưa phương án khác khi đề xuất một hướng.
 * Soát chéo bằng agent độc lập: việc lớn 2 agent và thử phá, việc nhỏ 1 agent.
 * Anh hay chỉ định quy trình nhiều model (orchestrator, worker, supervisor) và mức effort. Alex chỉ chọn được dòng model (sonnet, opus, haiku) và effort cho agent con, không chọn được số phiên bản; Haiku không có effort.
-* Mỗi sub chunk giao `PROGRESS.md` (kết quả test, việc của admin, số câu BACKLOG còn chờ) cùng file code đổi (Code.gs, Index.html, appsscript.json khi đổi quyền). Code.gs và Index.html là MỘT file gộp mỗi loại. Gửi file lẻ từng cái, không zip (trừ khi anh yêu cầu xuất cả repo). Không gửi lại md không đổi.
+* Mỗi sub chunk giao `PROGRESS.md` (kết quả test, việc của admin, số câu BACKLOG còn chờ) cùng file code đổi (Code.gs, Index.html, appsscript.json khi đổi quyền). Code.gs và Index.html là MỘT file gộp mỗi loại. Gửi file lẻ từng cái, không zip (trừ khi anh yêu cầu xuất cả repo). Không gửi lại md không đổi. Từ 02/01/2027: khi báo cáo xong một bản, cập nhật mọi md đang dùng theo bản mới nhất và gửi kèm file code cùng `Index.html`.
 * Hướng dẫn và chính sách chỉ xuất khi anh yêu cầu; mở đầu bằng "Thay đổi so với bản trước"; viết độc lập, không dùng đại từ nhân xưng.
-* Kế hoạch chưa được anh ra lệnh thì không làm. Mục chưa duyệt để ở `BACKLOG_STAGING.md`.
+* Kế hoạch chưa được anh ra lệnh thì không làm. Mục chưa duyệt để ở `BACKLOG.md`.
 * Sau mỗi việc cập nhật file mới nhất vào claude.ai project (`v8/`) bằng `project_write`, gồm cả 2 bundle; xoá bản thay thế, giữ project gọn.
 
 ## 9. Chỗ tài liệu còn lệch (biết trước để khỏi vấp)
 
 * Bảng phiên bản ở `plan/KE_HOACH_5J_5P.md` mục 1 (5N 8.1.1, 5O 8.2.0, 5P 8.2.1, 5Q 8.2.2) là số cũ, 8.1.1 đã dùng cho 5J, 8.1.4 cho 5Q phần A. Nội dung 5Q trong plan là bản gốc, phần đã làm xem PROGRESS mục 5Q.
-* Project (`v8/`) phản ánh main 8.1.4. Bản mới hơn (tới 8.2.4) chỉ có ở main của GitHub, chưa đưa vào project. Cần đọc thì lấy từ GitHub, không đoán.
+* Project (`v8/`) phản ánh main 8.1.4. Bản mới hơn (tới 8.2.7) chỉ có ở GitHub, chưa đưa vào project. Cần đọc thì lấy từ GitHub, không đoán.
 * `plan/KE_HOACH_V9_*.md` và `plan/P0_BUOC_TUNG_BUOC.md` viết trên nhánh PR 2: lịch ngày và số phiên bản trong đó đã cũ (xem ghi chú gộp ở đầu mỗi file).
 * Memory chỉ để tham khảo, file project thắng.
 
@@ -177,7 +188,7 @@ Ba câu đầu tiên mẫu:
 
 * "Đọc v8/PROJECT_MEMORY.md rồi cho anh biết việc kế tiếp để go live (mục 5)."
 * "Đọc v8/PROJECT_MEMORY.md rồi cho anh biết tình hình, chưa làm gì."
-* "Đọc v8/PROJECT_MEMORY.md rồi rà BACKLOG với anh."
+* "Đọc v8/PROJECT_MEMORY.md rồi rà BACKLOG.md với anh."
 
 Dòng tuỳ chọn cho Project instructions (để chat mới tự đọc file này):
 

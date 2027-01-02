@@ -1,5 +1,5 @@
 {
- "version": "8.2.6",
+ "version": "8.2.7",
  "config": {
   "ADMIN_EMAIL": "admin@thaiput.vn",
   "ADMIN_JOIN_MEET": true,
@@ -131,7 +131,7 @@
   "a.close": "f7e671fcc6",
   "a.confirm": "3e9f7a91e7",
   "a.dow": "252906b6ef",
-  "a.dow_short": "a1f802bfe4",
+  "a.dow_short": "c90041c064",
   "a.dur_hours": "3c84a9eec7",
   "a.dur_minutes": "a62babaf8b",
   "a.err_email": "400cb0568f",

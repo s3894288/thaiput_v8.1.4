@@ -248,6 +248,8 @@
   /** Link lấy từ CONFIG (Zalo, website, đăng nhập Google): chỉ nhận https, chặn javascript: và kiểu lạ. */
   /** Màn hình rộng (máy tính): bố cục 2 cột, mở sẵn mọi ngày (chunk 5F). */
   T.wide = function () { try { return window.matchMedia('(min-width: 900px)').matches; } catch (e) { return false; } };
+  /** Lưới giờ rảnh đang xếp mỗi ngày một hàng (chuột, từ 900px): cùng điều kiện với Styles.html. Màn cảm ứng rộng vẫn đóng mở từng ngày. */
+  T.dayRows = function () { try { return window.matchMedia('(min-width: 900px) and (pointer: fine), (min-width: 900px) and (pointer: none)').matches; } catch (e) { return false; } };
   T.safeUrl = function (u) { u = String(u || '').trim(); return /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; };
   T.esc = function (s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   /**
@@ -354,7 +356,7 @@
     // Chạy trước lệnh của từng ô: cú nhả chuột sau khi kéo và Shift+bấm không được tính là một lần bấm thường.
     grid.addEventListener('click', function (e) {
       var k = keyOf(e);
-      if (T.wide() && e.target.closest && e.target.closest('summary')) e.preventDefault();
+      if (T.dayRows() && e.target.closest && e.target.closest('summary')) e.preventDefault();
       if (drag && drag.moved) { drag = null; e.stopPropagation(); return; }
       if (k && e.shiftKey && anchor && cell(anchor.key)) { paintRange(anchor.key, k, anchor.on); e.stopPropagation(); }
     }, true);
@@ -377,7 +379,7 @@
     });
   };
   // Đổi sang màn hình rộng: ngày đang đóng phải mở lại, vì ở đó mỗi ngày là một hàng.
-  window.addEventListener('resize', function () { if (T.wide()) T.$$('.sb details.day').forEach(function (d) { d.open = true; }); });
+  window.addEventListener('resize', function () { if (T.dayRows()) T.$$('.sb details.day').forEach(function (d) { d.open = true; }); });
 
   // ── Thành phần giao diện dùng chung (8.2.0; cách dùng: .orch/T4/COMPONENTS.md) ──
   var ICONS = {
