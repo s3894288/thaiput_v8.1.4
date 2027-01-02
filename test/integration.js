@@ -3431,8 +3431,9 @@ t('I118', '5M soát vòng 2 (hồi quy): ngày bù chuyển sang gói sau không
   // (2) Xoá dữ liệu test xoá bản lưu ngày bù
   assert.ok(Object.keys(c2.env.state.props).some(k => /^PKGADM_/.test(k)));
   a2.withLock_(() => { const t = a2.table_('CONFIG'), r = t.byId('ALLOW_DATA_RESET'); if (r) t.update(r, { value: 'TRUE' }); else t.insert({ key: 'ALLOW_DATA_RESET', value: 'TRUE' }); }); a2.clearConfigCache_();
+  c2.env.state.props.MOVE_COMP_MISSED = '1';   // 8.2.7: dấu của lần tập chuyển hệ thống trước
   assert.ok(a2.resetTestData_('KEEP_TUTORS', 'XOA DU LIEU STAGING MUC 1', 'admin.karn@gmail.com').ok);
-  assert.ok(!Object.keys(c2.env.state.props).some(k => /^(PKGADM|COMPNEXT)_/.test(k)), 'không còn bản lưu cũ');
+  assert.ok(!Object.keys(c2.env.state.props).some(k => /^((PKGADM|COMPNEXT)_|MOVE_COMP_MISSED$)/.test(k)), 'không còn bản lưu cũ');
   // (3) S007 (12/10 đến 25/10) tạm khoá 14/10, mua gói 2 tuần lúc đang khoá, mở khoá 17/10 (môi trường mới)
   const c3 = mk('2026-10-12 10:00');
   c3.at('2026-10-14 09:00'); c3.api.suspendStudent_('S007', 'admin@thaiput.vn');
@@ -5132,7 +5133,7 @@ const FX_DB = 'NEW_DB';
 // Thêm 1 (T1B): khoá HISTORY_PAGE_TUTOR.
 // Thêm 2 (T3): nhóm chữ un.* và nhóm ad.act.* (xoá users, xuất dữ liệu) của 8.2.0. Thêm 4 (T2): ba mẫu email mới, mẫu ADMIN_NOTICE nâng chữ gốc.
 const EN_SINGLES_822 = 21;   // số ô (en) trước 8.2.2 mỗi ô một dòng số đo, nay nằm trong 5 dòng nhóm của 8.2.2
-const UPG_MEASURED = 6 /* 8.2.6: khoá BOUNCE_CHECK; ô SESSION_CACHE_SECONDS, SLOT_CACHE_SECONDS và 1 bước MIG_SPEED_826; luật MAIL_BOUNCED; chữ ad.ev.MAIL_BOUNCED */ - 1 /* 8.2.5: bỏ 2 khoá CONFIG, thêm bước chuyển MIG_NO_RESEND */ + 19 /* 8.2.5: 2 cột price_vnd, comp_pending_days; 3 bước MIG_TEXT_8.2.5, MIG_LEGACY_PKG, MIG_COMP_PENDING; 3 ô thay bắt buộc; 1 luật BOOKING_SHEET_EDIT; 1 dòng gộp chữ mới; 7 ô chữ web chưa sửa được nâng; 2 mẫu được nâng riêng */ + 4 /* 8.2.4: 2 cột ho, ten; 1 dòng gộp chữ mới; ad.waiting_note đã bỏ chỉ bớt 1 ô vi vì ô en nằm trong dòng gộp */ + 11 /* 8.2.2: khoá TECH_TASK_DAYS, 1 dòng gộp chữ mới, mẫu LESSON_AUTO_DONE, luật ID_DUPLICATE, 7 cột id_backup */ + 2 /* 8.2.2 F7: hai câu tiếng Việt ghi đủ tên lựa chọn */ + 98 + 3 + 5 + 3 + 26 + 7 + 1 + 2 + 3 + 1 + 1 + 5 /* bản sửa sau soát: 1 nhóm chữ banner, 2 cột BOOKINGS, mẫu TUTOR_STUDENT_REPORT, bước MIG_NOTIFY_INFO */ /* dòng gộp chữ giao diện mới */ + 28 /* ô vi, en của 14 khoá đổi nghĩa được làm mới */ + 1 /* t.not_done_note tách khỏi nhóm 8.1.12 */ + 1 /* dòng gộp chữ mới của trang quản trị */ + 4 /* ad.ev, ad.act.RESULT_OVERDUE vi, en được làm mới */ - EN_SINGLES_822 + 5 + 1 /* 8.2.2: ô tiếng Anh gộp 5 nhóm chữ web và 1 nhóm mẫu email */ + 1 /* 8.2.2: ô en của h.hero_sub admin đã sửa, báo GIỮ */;   // gồm 2 dòng đo của ô ad.cancel_note (vi, en) được làm mới (8.1.11)
+const UPG_MEASURED = 1 /* 8.2.7: làm mới ô vi của a.dow_short */ + 6 /* 8.2.6: khoá BOUNCE_CHECK; ô SESSION_CACHE_SECONDS, SLOT_CACHE_SECONDS và 1 bước MIG_SPEED_826; luật MAIL_BOUNCED; chữ ad.ev.MAIL_BOUNCED */ - 1 /* 8.2.5: bỏ 2 khoá CONFIG, thêm bước chuyển MIG_NO_RESEND */ + 19 /* 8.2.5: 2 cột price_vnd, comp_pending_days; 3 bước MIG_TEXT_8.2.5, MIG_LEGACY_PKG, MIG_COMP_PENDING; 3 ô thay bắt buộc; 1 luật BOOKING_SHEET_EDIT; 1 dòng gộp chữ mới; 7 ô chữ web chưa sửa được nâng; 2 mẫu được nâng riêng */ + 4 /* 8.2.4: 2 cột ho, ten; 1 dòng gộp chữ mới; ad.waiting_note đã bỏ chỉ bớt 1 ô vi vì ô en nằm trong dòng gộp */ + 11 /* 8.2.2: khoá TECH_TASK_DAYS, 1 dòng gộp chữ mới, mẫu LESSON_AUTO_DONE, luật ID_DUPLICATE, 7 cột id_backup */ + 2 /* 8.2.2 F7: hai câu tiếng Việt ghi đủ tên lựa chọn */ + 98 + 3 + 5 + 3 + 26 + 7 + 1 + 2 + 3 + 1 + 1 + 5 /* bản sửa sau soát: 1 nhóm chữ banner, 2 cột BOOKINGS, mẫu TUTOR_STUDENT_REPORT, bước MIG_NOTIFY_INFO */ /* dòng gộp chữ giao diện mới */ + 28 /* ô vi, en của 14 khoá đổi nghĩa được làm mới */ + 1 /* t.not_done_note tách khỏi nhóm 8.1.12 */ + 1 /* dòng gộp chữ mới của trang quản trị */ + 4 /* ad.ev, ad.act.RESULT_OVERDUE vi, en được làm mới */ - EN_SINGLES_822 + 5 + 1 /* 8.2.2: ô tiếng Anh gộp 5 nhóm chữ web và 1 nhóm mẫu email */ + 1 /* 8.2.2: ô en của h.hero_sub admin đã sửa, báo GIỮ */;   // gồm 2 dòng đo của ô ad.cancel_note (vi, en) được làm mới (8.1.11)
 /** 8.1.11 (D2, D3): sự kiện thông báo mới, mỗi sự kiện thêm một dòng NOTIFY_RULES và một tên ad.ev.* ở CONTENT. */
 const NEW_EVENTS_8111 = ['ADMIN_RESULT', 'COMP_RETRACTED', 'MAINTENANCE_CHANGED', 'PACKAGE_STATUS', 'REG_APPROVED', 'REG_REJECTED', 'SLOTS_ADMIN', 'STUDENT_SUSPENSION',
   'TECH_FAULT_SET', 'TUTOR_ABSENT', 'TUTOR_CANCELLED', 'TUTOR_CANCEL_DECIDED', 'USER_ACCOUNT'];
@@ -5168,7 +5169,7 @@ const NEW_CONFIG_822 = ['TECH_TASK_DAYS'];
 const NEW_CONFIG_826 = ['BOUNCE_CHECK'];
 const SPEED_826 = { SESSION_CACHE_SECONDS: ['120', '900'], SLOT_CACHE_SECONDS: ['60', '300'] };
 const SPEED_CELLS_826 = Object.keys(SPEED_826).map(k => k + '#1|value|' + SPEED_826[k].join('|'));
-const NEW_ITEMS_826 = ['config BOUNCE_CHECK ADDED', 'config SESSION_CACHE_SECONDS CHANGED', 'config SLOT_CACHE_SECONDS CHANGED', 'content ad.ev.MAIL_BOUNCED ADDED', 'notify MAIL_BOUNCED ADDED'];
+const NEW_ITEMS_826 = ['content a.dow_short CHANGED' /* 8.2.7 */, 'config BOUNCE_CHECK ADDED', 'config SESSION_CACHE_SECONDS CHANGED', 'config SLOT_CACHE_SECONDS CHANGED', 'content ad.ev.MAIL_BOUNCED ADDED', 'notify MAIL_BOUNCED ADDED'];
 const NEW_ITEMS_822 = ['config TECH_TASK_DAYS ADDED', 'templates LESSON_AUTO_DONE ADDED', 'notify ID_DUPLICATE ADDED']
   .concat(['r.STALE_PAGE', 'r.DUPLICATE_ACCOUNT', 'ad.cq.auto_keep', 'r.DUPLICATE_ID', 'ad.ev.ID_DUPLICATE', 'ad.act.ID_EDIT_REVERTED', 'ad.act.ID_REPAIRED', 'ad.act.ID_RESTORED', 'ad.act.ID_COPY_REVIVED', 'ad.act.TECH_EXPIRED', 'ad.act.OLD_NOT_COMPLETED', 't.slot_hint', 't.slot_unsaved'].map(k => 'content ' + k + ' ADDED'))
   .concat(['AVAILABILITY', 'BOOKINGS', 'NOTIFICATIONS', 'PAYMENTS', 'REGISTRATIONS', 'STUDENT_PACKAGES', 'USERS'].map(t => 'data ' + t + '.id_backup ADDED'));
@@ -5195,13 +5196,13 @@ const NEW_CONTENT_826 = ['ad.ev.MAIL_BOUNCED'];
 /** Thân tiếng Việt của hai mẫu BL156 (tên dòng|cột): ô chưa sửa được nâng. */
 const BODY_VI_825 = ['ADMIN_NEW_REG#1|body_vi', 'REG_RECEIVED#1|body_vi'];
 /** Khoá chữ web đổi chữ gốc ở 8.2.5 (BL156, BL60, tên dòng nhật ký lưu chữ). */
-const CHANGED_825 = ['ad.act.TEMPLATE_DEDUPE_TEXT', 'ad.cancel_note', 'h.bank_note', 'h.done_code', 's.renew_done_code', 'h.f_phone', 'h.f_phone_ph', 'h.f_phone_hint'];
+const CHANGED_825 = ['a.dow_short' /* 8.2.7: Mon đến Sun */, 'ad.act.TEMPLATE_DEDUPE_TEXT', 'ad.cancel_note', 'h.bank_note', 'h.done_code', 's.renew_done_code', 'h.f_phone', 'h.f_phone_ph', 'h.f_phone_hint'];
 const COL_825 = { vi: 0, default_vi: 0, en: 1, default_en: 1, position: 2, shown_when: 3 };
 /** Bỏ các ô của những khoá đó khỏi danh sách 'khoá#n|cột|cũ|mới' (hay 'khoá#n|cột'); ô có giá trị thì kiểm giá trị mới đúng chữ gốc hiện tại. */
 const drop825 = (api, cells) => cells.filter(x => {
   const p = x.split('|'), k = p[0].split('#')[0];
   if (CHANGED_825.indexOf(k) === -1) return true;
-  if (p.length > 2) assert.strictEqual(p.slice(3).join('|'), api.DEFAULT_CONTENT_[k][COL_825[p[1]]], x);
+  if (p.length > 2) { const want = '|' + api.DEFAULT_CONTENT_[k][COL_825[p[1]]]; assert.strictEqual(x.slice(-want.length), want, x); }   // a.dow_short có dấu | trong chữ nên so phần đuôi
   return false;
 });
 /** Ô REG_RECEIVED tiếng Anh admin đã sửa trong fixture cũ: 8.2.5 (D3) thay bằng chữ mới. Trả danh sách ô đã bỏ ô đó, và ô đó phải có. */
@@ -5369,7 +5370,7 @@ function fxMenu1(f) {
 /** Khoá CONFIG thêm sau 8.1.4 rồi gỡ ở 8.2.5: so với 8.1.4 không còn dấu vết, nhưng file đang chạy có dòng bị menu 1 xoá. */
 const GONE_CONFIG_825 = ['MAIL_FROM_ADDRESS', 'MAIL_DAILY_CAP'];
 /** Ô chữ web chưa sửa của file 8.1.x được nâng vì 8.2.5 đổi chữ gốc (BL156, BL60). */
-const REFRESH_825 = ['h.done_code (en)', 'h.done_code (vi)', 'h.f_phone (vi)', 'h.f_phone_hint (vi)', 'h.f_phone_ph (vi)', 's.renew_done_code (en)', 's.renew_done_code (vi)'];
+const REFRESH_825 = ['a.dow_short (vi)' /* 8.2.7 */, 'h.done_code (en)', 'h.done_code (vi)', 'h.f_phone (vi)', 'h.f_phone_hint (vi)', 'h.f_phone_ph (vi)', 's.renew_done_code (en)', 's.renew_done_code (vi)'];
 const en822Keys = (api, g) => new Set((api.RELEASE_NOTES_.find(n => n.version === '8.2.2')[g] || []).filter(x => x.refresh).reduce((all, x) => all.concat(x.keys), []).filter(k => GONE_CONTENT_824.concat(GONE_CONTENT_825, 'ad.f_waiting', 'ad.people_badge', 'ad.st.hours_left').indexOf(k) === -1));   // khoá bỏ ở bản sau thì không còn được làm mới
 const isEn822 = (api, tab, x) => {
   const m = /^(.+)#\d+\|(en|default_en|subject_en|title_en|body_en)(\||$)/.exec(x) || /^(.+) \((en)\)$/.exec(x);
@@ -5515,7 +5516,7 @@ t('I150', 'Tóm tắt cập nhật của menu 1: file mới tinh không có tóm
   // (6) menu xem ghi chú: chỉ người vận hành
   fr.env.state.uiScript = []; a.menuReleaseNotes();
   const al = fr.env.state.uiLog.filter(x => x.kind === 'alert').map(x => x.title + x.msg).pop();   // alert_ chỉ truyền một chuỗi: mock ghi vào title
-  assert.ok(al.indexOf('THAY ĐỔI CỦA BẢN ' + a.APP.VERSION + ' (' + a.APP.VERSION_DATE + ')') !== -1 && /Trang chủ hiện gói và giá ngay khi mở/.test(al) && /thư bị trả về/.test(al) && /BOUNCE_CHECK/.test(al), al.substring(0, 200));
+  assert.ok(al.indexOf('THAY ĐỔI CỦA BẢN ' + a.APP.VERSION + ' (' + a.APP.VERSION_DATE + ')') !== -1 && /Giờ rảnh trên điện thoại và máy tính bảng xếp đều hơn/.test(al) && /Thư chào mừng khi duyệt đăng ký/.test(al) && /giữ ngày cộng tay/.test(al), al.substring(0, 200));
   fr.env.state.activeUserEmail = 's003@student.test'; assert.throws(() => a.menuReleaseNotes(), /Không có quyền/);
 });
 
@@ -5781,7 +5782,7 @@ t('I154', 'Nâng cấp 8.1.4 (d): sau menu 1 có đủ phần mới: BANK_QR_IMA
   assert.ok(i0 > 0 && r.lines.length - i0 <= 20, 'phần tóm tắt gọn (≤ 20 dòng): ' + (r.lines.length - i0));
   assert.ok(new RegExp('CẬP NHẬT PHIÊN BẢN 8\\.1\\.4 → ' + api.APP.VERSION.replace(/\./g, '\\.') + ' \\(' + api.APP.VERSION_DATE + '\\).*RELEASE_LOG \\(' + UPG_LOG_ROWS(api) + ' dòng\\)').test(txt) && /thêm khoá CONFIG 20: /.test(txt) && /thêm tab 2: AVATARS, RELEASE_LOG/.test(txt) && /thêm cột 26: /.test(txt) &&
     /gộp key trùng 2/.test(txt) && /Khoá CONFIG lạ.*MY_CUSTOM_FLAG/.test(txt) && /VIỆC ADMIN CẦN LÀM/.test(txt) && txt.indexOf('Đã ghi ' + UPG_LOG_ROWS(api) + ' dòng vào tab RELEASE_LOG') !== -1 && /Đã tạo thông báo RELEASE_NOTES/.test(txt) && /Đã gửi email "Tóm tắt cập nhật" tới ADMIN_EMAIL/.test(txt), txt);   // soát X2: mỗi đường giao có một dòng riêng (thông báo, email)
-  assert.ok(/1\. Dán code và appsscript\.json, rồi cấp lại quyền NGAY[^\n]*\n\s*2\. Chạy menu Đo tốc độ[^\n]*\n\s*3\. Dán code và appsscript\.json, chạy menu 1[^\n]*\n\s*4\. Xem ô đỏ ở STUDENT_PACKAGES[^\n]*\n\s*5\. Dán code, chạy menu 1 \(tách mã trùng[^\n]*\n\s*6\. Sau menu 1: triển khai phiên bản web mới, chạy menu 2\.[^\n]*/.test(txt), 'việc của bản mới nhất lên đầu, rồi tới bản cũ hơn');
+  assert.ok(/1\. Dán code, chạy menu 1, rồi triển khai phiên bản web mới\.[^\n]*\n\s*2\. Trước khi chuyển hệ thống: dán bản này vào CẢ hệ thống cũ[^\n]*\n\s*3\. Dán code và appsscript\.json, rồi cấp lại quyền NGAY[^\n]*\n\s*4\. Chạy menu Đo tốc độ[^\n]*\n\s*5\. Dán code và appsscript\.json, chạy menu 1[^\n]*\n\s*6\. Xem ô đỏ ở STUDENT_PACKAGES[^\n]*/.test(txt), 'việc của bản mới nhất lên đầu, rồi tới bản cũ hơn');
   assert.ok(r.lines[0].indexOf('phiên bản code ' + api.APP.VERSION + ' (' + api.APP.VERSION_DATE + ')') !== -1, 'dòng đầu ghi phiên bản và ngày');
 });
 
@@ -5900,7 +5901,7 @@ t('I157', 'Nâng cấp (g): ô chữ web chưa sửa thì nâng lên chữ gốc
   assert.strictEqual(by('CONTENT_REFRESHED').filter(isBulk822).length, 5); assert.strictEqual(by('TEMPLATE_UPGRADED').filter(isBulk822).length, 1);
   assert.deepStrictEqual(by('CONTENT_REFRESHED').filter(x => !isBulk822(x)), notEn822(api, 'CONTENT', ['ad.cancel_note (en)', 'ad.cancel_note (vi)', 'ad.ev.TRIAL_LEFT_UNUSED (en)', 'ad.ev.TRIAL_LEFT_UNUSED (vi)', 'ad.ev.TRIAL_OVER_LIMIT (en)', 'ad.ev.TRIAL_OVER_LIMIT (vi)', 'h.bank_note (en)', 't.stats_note (en)', 't.stats_note (vi)'].concat(RELABELLED_820_TEXTS, REFRESH_825)).sort()); assert.deepStrictEqual(by('TEMPLATE_UPGRADED').filter(x => !isBulk822(x)), ['ADMIN_DIGEST', 'ADMIN_NEW_REG', 'ADMIN_NOTICE', 'REG_RECEIVED', 'TUTOR_REMIND']);   // t.stats_note: chữ gốc 8.1.4 chưa sửa trong fixture (FIX F1)
   assert.deepStrictEqual(by('CONFIG_ADDED'), ['COMP_DAYS_COUNTED', 'DIGEST_NOON_HOUR', 'PKG_10_DAYS', 'PKG_10_SESSIONS', 'PKG_20_DAYS', 'PKG_20_SESSIONS'].concat(NEW_CONFIG_8112, NEW_CONFIG_820, NEW_CONFIG_822, NEW_CONFIG_826).sort(), 'khoá đã có thì không "thêm" (7 khoá của 8.1.10, 1 của 8.1.11, 3 của 8.1.12)');
-  const txt = r.lines.join('\n'); assert.ok(/GIỮ chữ bạn đã sửa dù chữ gốc đã đổi \(1 ô\): h\.hero_sub \(en\)/.test(txt) && /làm mới ô chữ web chưa sửa 43: tiếng Anh viết lại: trang chủ, đăng nhập, học viên \(8\.2\.2\) \(\d+\), .*h\.bank_note \(en\), h\.f_phone \(vi\), h\.f_phone_ph \(vi\) \(\+35\)/.test(txt) && /nâng mẫu email 6: tiếng Anh của mẫu email \(8\.2\.2\) \(\d+\), REG_RECEIVED, TUTOR_REMIND, ADMIN_NEW_REG, ADMIN_NOTICE, ADMIN_DIGEST/.test(txt), txt);
+  const txt = r.lines.join('\n'); assert.ok(/GIỮ chữ bạn đã sửa dù chữ gốc đã đổi \(1 ô\): h\.hero_sub \(en\)/.test(txt) && /làm mới ô chữ web chưa sửa 44: tiếng Anh viết lại: trang chủ, đăng nhập, học viên \(8\.2\.2\) \(\d+\), .*a\.dow_short \(vi\), h\.bank_note \(en\), h\.f_phone \(vi\) \(\+36\)/.test(txt) && /nâng mẫu email 6: tiếng Anh của mẫu email \(8\.2\.2\) \(\d+\), REG_RECEIVED, TUTOR_REMIND, ADMIN_NEW_REG, ADMIN_NOTICE, ADMIN_DIGEST/.test(txt), txt);
   assert.ok(/default_vi/.test(txt), 'chỉ cho admin chỗ xem chữ gốc mới');
   // chạy lại: không báo lại ô đã giữ
   const r2 = api.setupFirstRun(); assert.ok(!r2.lines.some(l => /GIỮ chữ|CẬP NHẬT PHIÊN BẢN/.test(l)));
@@ -7245,7 +7246,7 @@ require('./digest')(t);    // 8.1.11: email tổng hợp trưa và tối
 require('./w1')(t);        // 8.1.12: giá gói, nhắc học viên, nhắc tutor
 require('./payroll')(t);   // 8.1.11: báo cáo lương theo buổi
 require('./admin')(t);     // 8.1.11: trang quản trị (Tổng quan, thao tác, thông báo, báo cáo)
-require('./u_core')(t); require('./u_mail')(t); require('./u_ops')(t); require('./u_fix')(t); require('./u_822')(t); require('./u_824')(t); require('./u_825')(t); require('./u_825b')(t); require('./u_826')(t);   // 8.2.0, 8.2.2, 8.2.5, 8.2.6
+require('./u_core')(t); require('./u_mail')(t); require('./u_ops')(t); require('./u_fix')(t); require('./u_822')(t); require('./u_824')(t); require('./u_825')(t); require('./u_825b')(t); require('./u_826')(t); require('./u_827')(t);   // 8.2.0, 8.2.2, 8.2.5, 8.2.6, 8.2.7
 module.exports = { results };
 if (require.main === module) {
   results.forEach(r => console.log((r.ok ? '  ĐẠT       ' : '  KHÔNG ĐẠT ') + r.id + '  ' + r.title + (r.ok ? '' : '\n              ' + r.err)));

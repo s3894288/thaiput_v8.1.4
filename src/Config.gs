@@ -14,7 +14,7 @@
  */
 
 var APP = {
-  VERSION: '8.2.6',
+  VERSION: '8.2.7',
   VERSION_DATE: '02/01/2027',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'

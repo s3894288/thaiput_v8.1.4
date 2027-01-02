@@ -1,10 +1,10 @@
-# Hướng dẫn triển khai thaiput v8 trên Google Workspace (bản 8.2.4)
+# Hướng dẫn triển khai thaiput v8 trên Google Workspace (bản 8.2.7)
 
-*Cập nhật 30/12/2026. Dùng cho cả thử nghiệm (STAGING) lẫn chạy thật (PRODUCTION); cả hai đều chạy trên tài khoản Google Workspace, không dùng Gmail thường. Không cần biết code. Làm lần lượt từ trên xuống; mỗi mục ghi thời gian dự kiến.*
-
-> **02/01/2027:** code hiện là 8.2.6. Chỗ ghi 8.2.4 dưới đây dùng file của bản mới nhất.
+*Cập nhật 02/01/2027. Dùng cho cả thử nghiệm (STAGING) lẫn chạy thật (PRODUCTION); cả hai đều chạy trên tài khoản Google Workspace, không dùng Gmail thường. Không cần biết code. Làm lần lượt từ trên xuống; mỗi mục ghi thời gian dự kiến.*
 
 ## Thay đổi so với bản trước
+
+Bản 02/01/2027 (8.2.7): bộ file là 8.2.7; `appsscript.json` có thêm dịch vụ Gmail và quyền đọc thư (tìm thư bị trả về, từ 8.2.6), cấp quyền ở lần chạy menu đầu; hệ thống đang chạy 8.2.4 nâng theo `HUONG_DAN_NANG_CAP_8.2.7.md`. Các bước dựng mới không đổi, chưa thử lại trên Google thật.
 
 Bản 30/12/2026 (8.2.4): bộ file và mô tả triển khai là 8.2.4; file có 21 tab (thêm AVATARS, RELEASE_LOG); trang giao diện gộp 9 phần; nâng cấp theo `HUONG_DAN_PHAT_HANH.md` mục 3F.
 
@@ -105,13 +105,13 @@ Hai co-founder dùng chung `admin@`: không cần tài khoản admin thứ hai, 
    * (b) chuyển sang cách cùng tổ chức: tạo `admintest@` trong tổ chức trả phí của `admin@` (thêm 1 suất người dùng), dựng lại STAGING theo mục 3;
    * (c) bỏ STAGING sau go live, sửa thẳng trên PRODUCTION (không nên: mất nơi thử an toàn).
 
-## 2. Bộ file cần có (bản 8.2.4)
+## 2. Bộ file cần có (bản 8.2.7)
 
 Coder gửi 3 file cho dự án chính và 2 file cho dự án phụ đăng nhập Google:
 
 | File | Dán vào |
 |---|---|
-| `Code.gs` (khoảng 17400 dòng, dòng 2 ghi `THAIPUT v8.2.4`) | File `Code.gs` của dự án Apps Script |
+| `Code.gs` (khoảng 17400 dòng, dòng 2 ghi `THAIPUT v8.2.7`) | File `Code.gs` của dự án Apps Script |
 | `Index.html` (đã gộp sẵn mọi phần giao diện, dòng đầu ghi phiên bản) | File HTML tên `Index` |
 | `appsscript.json` | Tệp kê khai của dự án chính |
 | `GoogleLogin.gs`, `appsscript.json` (dự án phụ, file nhỏ có `USER_ACCESSING`) | Dự án phụ "thaiput Google login" (`HUONG_DAN_VAN_HANH.md` Phần M). Không dán vào dự án chính |
@@ -132,12 +132,12 @@ Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PR
    * `Code.gs`: xoá hết, dán `Code.gs`, **Lưu**;
    * bấm **+** cạnh Tệp → **HTML**, gõ tên `Index` (chữ I hoa, không gõ `.html`), xoá nội dung mẫu, dán `Index.html`, **Lưu**;
    * dự án chỉ có 3 file: `appsscript.json`, `Code.gs`, `Index.html`. Không tạo file MailFix.
-5. Cột trái, mục **Dịch vụ** phải có **Calendar** và **Gmail**. Thiếu thì bấm **+** cạnh Dịch vụ, thêm Google Calendar API, Gmail API.
+5. Cột trái, mục **Dịch vụ** phải có **Calendar** và **Gmail**. Thiếu cái nào: **+** cạnh Dịch vụ → Google Calendar API hoặc Gmail API → **Thêm**.
 
 ### 3.2 Cài đặt lần đầu và cấp quyền (10 phút)
 
 1. Ô chọn hàm cạnh nút **Chạy**: chọn `setupFirstRun`, bấm **Chạy**.
-2. **Xem lại quyền** → chọn đúng admintest@ → **Cho phép**. Hiện "Google chưa xác minh ứng dụng này": **Nâng cao → Đi tới thaiput v8 STAGING**. Quyền xin: Sheets, Drive, Calendar, gửi email (Apps Script và Gmail), đọc thư Gmail (để tìm thư bị trả về), trigger, giao diện Sheets, email người dùng. Học viên và tutor không bao giờ thấy màn hình này.
+2. **Xem lại quyền** → chọn đúng admintest@ → **Cho phép**. Hiện "Google chưa xác minh ứng dụng này": **Nâng cao → Đi tới thaiput v8 STAGING**. Quyền xin: Sheets, Drive, Calendar, gửi email (Apps Script và Gmail), đọc thư Gmail (từ 8.2.6, chỉ để tìm thư bị trả về), trigger, giao diện Sheets, email người dùng. Học viên và tutor không bao giờ thấy màn hình này.
 3. Chờ "Execution completed" (30 đến 90 giây).
 4. Quay lại tab Sheets, **tải lại trang (F5)**. Có menu **thaiput**; file có 21 tab: CONFIG, PACKAGES, USERS, AVATARS, REGISTRATIONS, STUDENT_PACKAGES, PAYMENTS, AVAILABILITY, BOOKINGS, ACTIVITY_LOG, AUTH, MAIL_LOG, RELEASE_LOG, METRICS, NOTIFICATIONS, META, NOTIFY_RULES, CONTENT, EMAIL_TEMPLATES, MARKETING_EMAILS, REPORT_MONTH.
 5. Drive có thư mục `THAIPUT_V8_STAGING` (Uploads, Backup, Export). Calendar có lịch "Thaiput · Lịch học (STAGING)". 8 trigger đã được tạo.
@@ -145,7 +145,7 @@ Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PR
 ### 3.3 Đưa trang web lên (10 phút)
 
 1. **Triển khai → Tùy chọn triển khai mới**, bánh răng cạnh "Chọn loại" → **Ứng dụng web**:
-   * Mô tả: `8.2.4`;
+   * Mô tả: `8.2.7`;
    * **Thực thi với tư cách: Tôi**;
    * **Ai có quyền truy cập: Bất kỳ ai**. Không có lựa chọn này: làm mục 1.4 bước 1, chờ 10 phút, thử lại.
 2. Bấm **Triển khai**, chép **URL ứng dụng web** (kết thúc bằng `/exec`).
@@ -178,7 +178,7 @@ Menu 2: phải **KHÔNG CÓ LỖI** và "Đủ 8 trigger". Dòng "LƯU Ý" chỉ
 
 ## 4. Cập nhật STAGING đã có lên bản mới
 
-Làm theo `HUONG_DAN_PHAT_HANH.md`: mục 3 khi nâng từ 8.0.10 lên 8.1.4, mục 3E khi nâng từ 8.1.9 trở lên tới 8.1.14, mục 3F khi lên 8.2.4, mục 2 cho mọi lần cập nhật sau. Thứ tự luôn là: dán code, **Lưu**, F5 Sheets, menu 1, menu 2, **Triển khai phiên bản mới** (sửa bản triển khai cũ, không tạo bản mới).
+Làm theo `HUONG_DAN_PHAT_HANH.md`: mục 3 khi nâng từ 8.0.10 lên 8.1.4, mục 3E khi nâng từ 8.1.9 trở lên tới 8.1.14, mục 3F khi lên 8.2.4, mục 3G cùng `HUONG_DAN_NANG_CAP_8.2.7.md` khi lên 8.2.7, mục 2 cho mọi lần cập nhật sau. Thứ tự luôn là: dán code, **Lưu**, F5 Sheets, menu 1, menu 2, **Triển khai phiên bản mới** (sửa bản triển khai cũ, không tạo bản mới).
 
 ## 5. Chạy thử đầu cuối trên STAGING (khoảng 60 phút, trên điện thoại)
 
@@ -282,8 +282,6 @@ Phương án đề xuất cho PRODUCTION: **UptimeRobot gói Solo** (khoảng 9 
 Phương án không tốn tiền: Google Cloud Monitoring (miễn phí trong 1 triệu lượt kiểm mỗi tháng, cần dự án Google Cloud có thẻ thanh toán); phải thử trước xem có đọc được chữ `OK` qua bước chuyển hướng không. STAGING không cần giám sát.
 
 ## 10. Khi phải đổi tài khoản chạy hệ thống (hiếm)
-
-> **CHƯA chạy chuyển hệ thống trên dữ liệu thật khi BL230 chưa sửa:** ngày cộng tay ở `comp_days_admin` sẽ bị xoá và hạn gói rút lại.
 
 Dùng menu **Chuyển hệ thống** (từ 8.1.3): Bước 1 trên hệ thống cũ (đóng cổng, gỡ sự kiện các buổi sắp tới, xoá trigger, ghi META và `MOVED_TO_URL`); dựng hệ thống mới theo mục 3 dưới tài khoản mới; Bước 2 (chạy thử, chỉ đọc), Bước 3 (chép thật, chạy lại không nhân đôi), Bước 4 (tạo lại sự kiện, thư mời mới) trên hệ thống mới. Hệ thống mới chỉ đọc file cũ, không sửa. Cần chia sẻ file dữ liệu cũ cho tài khoản mới quyền xem. Hướng dẫn từng bước viết cùng go live ở chunk 6; trước đó chỉ làm khi có coder đi cùng.
 

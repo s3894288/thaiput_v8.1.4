@@ -826,7 +826,7 @@ t('U32', 'Trang chủ: bấm EN đổi mọi chữ sang tiếng Anh, giữ chữ
   assert.strictEqual(p.text('h1'), '1:1 Thai speaking practice with native tutors');
   assert.strictEqual(p.text('[data-langsw] .on'), 'EN');
   assert.strictEqual(p.win.T.day('2026-10-14'), 'Wed 14/10', 'thứ đúng lịch');
-  assert.strictEqual(p.win.T.day('2026-10-18', true, 'vi'), 'CN 18/10');
+  assert.strictEqual(p.win.T.day('2026-10-18', true, 'vi'), 'Sun 18/10');
   assert.strictEqual(p.win.T.day('2027-01-01', false, 'vi'), 'Thứ 6 01/01');
   assert.strictEqual(p.win.document.documentElement.lang, 'en');
   assert.strictEqual(p.$('#f-name').value, 'Lan Anh', 'giữ chữ đã nhập');
@@ -927,7 +927,7 @@ t('U34', 'Tutor đổi ngôn ngữ giữa chừng: giờ rảnh chưa lưu và t
   assert.ok(/Giờ rảnh/.test(p.text('.tab[data-tab="avail"]')) && /Rảnh/.test(p.text('.legend')), p.text('#tab-body').slice(0, 200));
   assert.ok(!p.$('#actionbar').hidden && /1 thay đổi/.test(p.text('#actionbar')), 'giữ thay đổi chưa lưu: ' + p.text('#actionbar'));
   assert.ok(p.$('.chip[data-key="' + key + '"]').classList.contains('dirty'));
-  assert.ok(/^(CN|T[2-7]) \d\d\/\d\d/.test(p.text('.week-grid .day summary b')), p.text('.week-grid .day summary b'));
+  assert.ok(/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d\d\/\d\d/.test(p.text('.week-grid .day summary b')), p.text('.week-grid .day summary b'));
   assert.strictEqual(c.row('USERS', 'T002').lang, 'vi');
   p.click('#ab-go'); await p.flush(80);
   assert.ok(/Đã xác nhận/.test(p.text('.sheet')) && /Đã mở 1 giờ/.test(p.text('.sheet')), p.text('.sheet'));
@@ -2851,6 +2851,7 @@ t('U157', '8.2.2 F11: trang quản trị có hai buổi cùng mã: huỷ đúng 
 require('./ui_admin')(t, { mk, open, uiLogin, adminFixture });   // 8.2.0: test trang quản trị
 require('./ui_825')(t, { mk, open, uiLogin, openAdmin, adminFixture });   // 8.2.5: BL156, 228, 227, 224, 229, 205, 225, 60
 require('./ui_826')(t, { mk, open, uiLogin, uiLoginEmail });   // 8.2.6: BL158, BL164
+require('./ui_827')(t, { mk, open, uiLogin });   // 8.2.7: lưới giờ rảnh đủ hàng
 module.exports = { run };
 if (require.main === module) {
   run().then(r => { r.forEach(x => console.log((x.ok ? 'ĐẠT  ' : 'TRƯỢT ') + x.id + ' ' + x.title + (x.ok ? '' : '\n      ' + x.err))); process.exit(r.every(x => x.ok) ? 0 : 1); });

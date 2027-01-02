@@ -1,5 +1,5 @@
 /**
- * THAIPUT v8.2.6 (02/01/2027) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
+ * THAIPUT v8.2.7 (02/01/2027) · Code.gs (bản gộp để dán tay vào trình soạn thảo Apps Script)
  * Gộp từ 50 file trong src/: Config.gs, Schema.gs, Time.gs, Admin.gs, AdminApi.gs, AdminOps.gs, AdminWeb.gs, Api.gs, Archive.gs, Assign.gs, Auth.gs, Availability.gs, Avatars.gs, Backup.gs, Booking.gs, Bounce.gs, CalendarQueue.gs, CalendarSync.gs, Compensation.gs, ConfigGuide.gs, Content.gs, Db.gs, Digest.gs, EmailTemplates.gs, IdGuard.gs, Jobs.gs, LoadTest.gs, Log.gs, MailTransport.gs, Maintenance.gs, Marketing.gs, Metrics.gs, MonthExport.gs, Names.gs, Notifications.gs, Notify.gs, Packages.gs, Payroll.gs, Phone.gs, Registration.gs, Release.gs, Report.gs, Reset.gs, RowHide.gs, Sessions.gs, Setup.gs, SystemMove.gs, TutorLock.gs, UserDelete.gs, UserNotices.gs
  * Không sửa file này: sửa src/ rồi chạy node test/build_dist.js. Hướng dẫn cập nhật: HUONG_DAN_PHAT_HANH.md.
  * Gửi email cố định từ 8.1.4 (MailTransport.gs, GmailApp): KHÔNG cần file MailFix, KHÔNG tìm và thay. Có file MailFix.gs cũ thì xoá.
@@ -21,7 +21,7 @@
  */
 
 var APP = {
-  VERSION: '8.2.6',
+  VERSION: '8.2.7',
   VERSION_DATE: '02/01/2027',   // ngày phát hành (dd/mm/yyyy), hiện ở dòng đầu menu 1, dist/Code.gs, thông báo cập nhật
   NAME: 'thaiput',
   TIMEZONE: 'Asia/Ho_Chi_Minh'
@@ -1305,7 +1305,7 @@ function handleAdminEdit_(sheetName, header, id, value, actor, opts) {
   opts = opts || {};
   try {
     if (sheetName === 'REGISTRATIONS' && header === 'admin_action') {
-      if (value === ADMIN_DECISION.APPROVE) { var a = approveRegistration_(id, actor); return a.already ? regAlreadyDone_(id) : { ok: a.ok, message: 'Đã duyệt ' + id + ', đã gửi email chào mừng.' }; }
+      if (value === ADMIN_DECISION.APPROVE) { var a = approveRegistration_(id, actor); return a.already ? regAlreadyDone_(id) : { ok: a.ok, message: 'Đã duyệt ' + id + ', email chào mừng được gửi ngay sau đó (gửi hỏng thì có thông báo).' }; }
       if (value === ADMIN_DECISION.REJECT) {
         clearDbCache_(); var reg = table_('REGISTRATIONS').byId(id);
         var r = rejectRegistration_(id, actor, reg ? reg.note : ''); return r.already ? regAlreadyDone_(id) : { ok: r.ok, message: 'Đã từ chối ' + id + '.' };
@@ -6684,7 +6684,7 @@ var DEFAULT_CONTENT_ = {
   'a.lang_aria': ['Ngôn ngữ đang dùng: Tiếng Việt. Bấm để chuyển sang English', 'Current language: English. Tap to switch to Tiếng Việt', 'Chữ hiện khi rê chuột và đọc cho trình đọc màn hình ở nút VI | EN', 'Mọi trang có nút VI | EN'],
   'a.lang_wait': ['Đang gửi, đổi ngôn ngữ sau khi xong nhé.', 'Hang on, we\'re still sending this. Switch language once it\'s done.', 'Thông báo nhỏ', 'Bấm VI | EN trong lúc đang đặt, huỷ, lưu hoặc gửi form'],
   'a.dow': ['Chủ nhật|Thứ 2|Thứ 3|Thứ 4|Thứ 5|Thứ 6|Thứ 7', 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', 'Tên thứ trong nhãn ngày (ví dụ "Thứ 4 14/10"). Đúng 7 tên, bắt đầu từ Chủ nhật, cách nhau dấu |', 'Danh sách ngày đặt lịch, lịch học, lịch dạy'],
-  'a.dow_short': ['CN|T2|T3|T4|T5|T6|T7', 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', 'Tên thứ ngắn trên lưới giờ rảnh của tutor. Đúng 7 tên, bắt đầu từ Chủ nhật', 'Tab Giờ rảnh của cổng tutor'],
+  'a.dow_short': ['Sun|Mon|Tue|Wed|Thu|Fri|Sat', 'Sun|Mon|Tue|Wed|Thu|Fri|Sat', 'Tên thứ ngắn trên lưới giờ rảnh của tutor. Đúng 7 tên, bắt đầu từ Chủ nhật', 'Tab Giờ rảnh của cổng tutor'],
   'a.network_error': ['Không kết nối được. Kiểm tra mạng rồi thử lại.', 'Can\'t connect. Check your internet and try again.', 'Hộp báo đỏ hoặc thông báo nhỏ', 'Mất mạng hoặc Google không phản hồi'],
   'a.no_response': ['Không có phản hồi từ máy chủ.', 'The server isn\'t responding.', 'Hộp báo đỏ', 'Google trả về rỗng (rất hiếm)'],
   'a.retrying': ['Đang đông người, hệ thống đang tự thử lại...', 'It\'s busy right now. Trying again for you...', 'Dải vàng ở cuối màn hình', 'Trang tự thử lại khi Google từ chối lượt gọi lúc đông người'],
@@ -13658,7 +13658,8 @@ function approveRegistration_(regId, actor, loginUrlFn) {
     });
     // Mặc định dùng link đăng nhập thật (Auth.gs); test có thể truyền hàm khác.
     var url = typeof loginUrlFn === 'function' ? loginUrlFn(user) : createLoginLinkInLock_(user);
-    mailWelcome_(user, def, url);
+    // BL231: thư gửi sau khi nhả khoá (link, tài khoản, khoản thu, gói đã ở Sheets); gửi hỏng chỉ ghi MAIL_FAILED, đơn vẫn đã duyệt.
+    afterLock_(function () { mailWelcome_(user, def, url); });
     return { ok: true, userId: user.user_id, spId: sp.sp_id };
   });
 }
@@ -14322,6 +14323,23 @@ var RELEASE_NOTES_ = [
     admin: [
       { vi: 'Dán code và appsscript.json, rồi cấp lại quyền NGAY trong trình soạn (chạy menu 1, đồng ý quyền đọc thư Gmail) TRƯỚC khi rời máy: chưa cấp quyền thì job tự động ngừng chạy. Sau đó triển khai phiên bản web mới.', en: 'Paste the code and appsscript.json, then authorize AT ONCE (run menu 1 and accept the Gmail read permission) BEFORE you leave the computer: until you do, the automatic jobs stop running. Then deploy a new web version.' },
       { vi: 'Chạy menu Đo tốc độ trước khi dán và sau khi dán để so sánh.', en: 'Run the speed test menu before and after pasting to compare.' }
+    ]
+  },
+  { version: '8.2.7', date: '02/01/2027',
+    users: [
+      { vi: 'Giờ rảnh trên điện thoại và máy tính bảng xếp đều hơn: mỗi hàng bắt đầu ở giờ chẵn, không còn hàng lẻ; bấm vào ngày để xem hay ẩn các khung giờ của ngày đó, có mũi tên chỉ trạng thái.', en: 'Availability on phones and tablets lines up better: every row starts on the hour with no odd row left over, and you can tap a day to show or hide its times.' },
+      { vi: 'Thư chào mừng khi duyệt đăng ký được gửi sau khi dữ liệu đã lưu, người khác không phải chờ thư.', en: 'The welcome email for an approved sign-up is now sent after the data is saved, so nobody else waits for it.' },
+      { vi: 'Thứ viết ngắn ở mọi trang là Mon, Tue, Wed, Thu, Fri, Sat, Sun ở cả hai ngôn ngữ, thay cho T2 đến CN.', en: 'Short weekday names now read Mon, Tue, Wed, Thu, Fri, Sat, Sun in both languages, replacing T2 to CN.' }
+    ],
+    content: [
+      { key: 'a.dow_short', kind: 'CHANGED', vi: 'Tên thứ viết ngắn bản tiếng Việt: Mon đến Sun. Ô admin đã sửa thì giữ nguyên.', en: 'Short weekday names on the Vietnamese pages: Mon to Sun. Edited cells are kept.' }
+    ],
+    data: [
+      { vi: 'Chuyển hệ thống giữ ngày cộng tay, ngày bù đang chờ và ngày bù đã chuyển sang gói sau. Bước Chuẩn bị chuyển ghi thêm vào tab META.', en: 'Moving to a new system now keeps manual extra days, pending make-up days and days moved to the next package. The prepare step adds rows to the META tab.' }
+    ],
+    admin: [
+      { vi: 'Dán code, chạy menu 1, rồi triển khai phiên bản web mới.', en: 'Paste the code, run menu 1, then deploy a new web version.' },
+      { vi: 'Trước khi chuyển hệ thống: dán bản này vào CẢ hệ thống cũ, rồi mới chạy Chuẩn bị chuyển.', en: 'Before moving to a new system: paste this version into the OLD system too, then run the prepare step.' }
     ]
   }
 ];
@@ -15287,7 +15305,7 @@ function resetTestData_(mode, phrase, actor) {
   });
   // 5. Chunk 5M: bản lưu ngày bù tay (PKGADM_), dấu chống báo lặp: xoá cùng dữ liệu, mã gói cấp lại không nhận nhầm.
   // Cờ "đã chạy hôm nay" của job (tổng hợp, dọn AUTH...) để job chạy lại bình thường với dữ liệu mới; mở lại hàng đợi Calendar.
-  try { var p = props_(), all = p.getProperties(); Object.keys(all).forEach(function (k) { if (/^DONE_/.test(k) || /^ARCH_OPEN_/.test(k) || k === 'CAL_PAUSED_UNTIL' || /^(PKGADM|COMPNEXT|COMPPEND|COMPBLK|TRIALLEFT|TRIALOVER|PKGOUT|PKGMISS|TA_CONFIRM)_/.test(k)) p.deleteProperty(k); }); } catch (e) { }
+  try { var p = props_(), all = p.getProperties(); Object.keys(all).forEach(function (k) { if (/^DONE_/.test(k) || /^ARCH_OPEN_/.test(k) || k === 'CAL_PAUSED_UNTIL' || k === 'MOVE_COMP_MISSED' || /^(PKGADM|COMPNEXT|COMPPEND|COMPBLK|TRIALLEFT|TRIALOVER|PKGOUT|PKGMISS|TA_CONFIRM)_/.test(k)) p.deleteProperty(k); }); } catch (e) { }
   try { CacheService.getScriptCache().remove(CAL_HINT_KEY_); } catch (e) { }
   return { ok: true, backup: backup, removed: removed, eventsRemoved: events, eventErrors: eventErrors };
 }
@@ -17133,7 +17151,8 @@ function removeLegacyPackage_(lines) { return withLock_(function () {
  * của tài khoản cũ. Vì vậy chuyển theo 4 bước, hệ thống mới CHỈ ĐỌC file cũ:
  *
  *   Bước 1 (hệ thống CŨ) "Chuẩn bị chuyển": đóng cổng (bảo trì CLOSED, trang báo link mới), gỡ sự kiện Calendar các buổi sắp
- *     tới (bước A cũ), xoá trigger (job cũ không gửi thư trùng), ghi tab META (phiên bản, mốc mã tự sinh, giờ chuẩn bị).
+ *     tới (bước A cũ), xoá trigger (job cũ không gửi thư trùng), ghi tab META (phiên bản, mốc mã tự sinh, giờ chuẩn bị, mốc việc
+ *     theo tuần và dấu ngày bù COMPPEND_, COMPNEXT_).
  *   Bước 2 (hệ thống MỚI, đã chạy menu 1) "Chạy thử": đọc file cũ, đếm từng tab sẽ chép, mã gói còn thiếu; không ghi gì.
  *   Bước 3 (hệ thống MỚI) "Chép thật": chép theo mã (chạy lại không nhân đôi), ghép cột theo TÊN, ghi qua lớp ghi chuẩn (định
  *     dạng chữ, công thức link Zalo), mỗi tab một khoá, có mốc chạy tiếp khi gần hết 6 phút; nâng mốc mã tự sinh theo META;
@@ -17169,6 +17188,11 @@ var MOVE_CONFIG_SKIP_ = ['LESSON_CALENDAR_ID', 'UPLOADS_FOLDER_ID', 'BACKUP_FOLD
 var MOVE_KEY_FIELDS_ = { USERS: ['email', 'role'], STUDENT_PACKAGES: ['student_id', 'package_code'], REGISTRATIONS: ['email', 'package_code'],
   PAYMENTS: ['student_id', 'package_code', 'amount_vnd'], BOOKINGS: ['student_id', 'date', 'slot'], AVAILABILITY: ['tutor_id', 'date', 'slot'] };
 var MOVE_TIME_BUDGET_MS_ = 270000;   // không bắt đầu tab mới sau 4,5 phút (giới hạn 6 phút mỗi lượt chạy)
+/** BL230: dấu ngày bù theo mã buổi (Compensation.gs). Script Property, nên đi qua tab META ở dòng PROP_<khoá>. */
+var MOVE_COMP_PROPS_ = ['COMPPEND_', 'COMPNEXT_'];
+var MOVE_NO_COMP_RECORDS_ = 'CHÚ Ý: hệ thống cũ chuẩn bị bằng bản trước 8.2.7. Ngày cộng tay vẫn giữ. Dấu ngày bù đang chờ và ngày bù đã chuyển ' +
+  'sang gói sau KHÔNG đi theo: đổi kết quả các buổi đó thì kiểm hạn gói bằng tay.';
+var MOVE_COMP_FIX_ = ' Muốn chuyển đủ: trước Bước 3, dán bản mới nhất vào hệ thống cũ và chạy lại Chuẩn bị chuyển.';   // chỉ nói ở lượt chạy thử: đã chép rồi thì muộn
 
 /** Bảng mã tự sinh theo tab (để ghi META và nâng mốc ở hệ thống mới). */
 // Soát 5L L6: không ghi mốc cho USERS (S, T, A dùng chung một tab; USERS không bao giờ bị lưu trữ, chép đủ nên số lớn nhất tự đúng).
@@ -17246,8 +17270,10 @@ function prepareMoveOld_(opts, actor) {
   var removed = deleteSystemTriggers_();
   withLock_(function () {
     // Soát 5L L7: mốc việc theo tuần (nhắc tutor, báo chưa mở lịch) đi theo dữ liệu, để hệ thống mới không gửi lại.
-    var ex = { PREPARED_AT: fmtDateTime_(getNow_()), PREPARED_BY: actor, NEW_URL: url }, pp = props_().getProperties();
-    Object.keys(pp).forEach(function (k) { if (/^DONE_(TREMIND|TREMTRY|NOAVAILW|NOAVAIL)/.test(k)) ex['PROP_' + k] = pp[k]; });
+    var at = fmtDateTime_(getNow_()), ex = { PREPARED_AT: at, PREPARED_BY: actor, NEW_URL: url, COMP_RECORDS_AT: at }, pp = props_().getProperties();
+    // BL230: lượt chuẩn bị trước để lại dấu nay đã dùng xong thì ghi trống.
+    table_('META').all().forEach(function (r) { if (MOVE_COMP_PROPS_.some(function (p) { return String(r.key).indexOf('PROP_' + p) === 0; })) ex[r.key] = ''; });
+    Object.keys(pp).forEach(function (k) { if (/^DONE_(TREMIND|TREMTRY|NOAVAILW|NOAVAIL)/.test(k) || MOVE_COMP_PROPS_.some(function (p) { return k.indexOf(p) === 0; })) ex['PROP_' + k] = pp[k]; });
     writeMetaInLock_(ex);
     logActivity_(actor, 'SYSTEM_MOVE_PREPARED', 'SYSTEM', APP.VERSION, { events: det.removed, triggers: removed, url: url });
   });
@@ -17350,6 +17376,34 @@ function moveMissingPackages_(oldSps, oldPk, newPk) {
   return Object.keys(miss).map(function (k) { return miss[k]; });
 }
 
+/** Hệ thống cũ chuẩn bị bằng bản trước 8.2.7 (META không có dấu ngày bù của đúng lượt chuẩn bị cuối). */
+function moveNoCompRecords_(meta) { return !!meta.PREPARED_AT && meta.COMP_RECORDS_AT !== meta.PREPARED_AT; }
+/**
+ * BL230: Script Property đi theo dòng vừa chép (hệ thống mới không đọc được kho của hệ thống cũ).
+ *   Gói: bản lưu comp_days_admin (PKGADM_), thiếu thì hourlyJob coi ô là bị dán đè và xoá. Dòng đã có ở hệ thống mới mà ô còn đúng
+ *   số cũ và chưa có bản lưu thì dựng bù.
+ *   Buổi: dấu COMPPEND_, COMPNEXT_ từ META, CHỈ cho buổi chèn mới (chạy lại không dựng lại dấu hệ thống mới đã dùng xong).
+ * Gọi trong khoá TRƯỚC khi chèn dòng; ghi một lệnh: hết hạn mức thì ném lỗi, chưa chép dòng nào của tab.
+ */
+function moveRowProps_(tab, plan, oldRows, table, meta) {
+  if (tab !== 'STUDENT_PACKAGES' && tab !== 'BOOKINGS') return;
+  var props = props_(), have = props.getProperties(), set = {}, added = {};
+  var put = function (k, v) { if (v) set[k] = String(v); else if (k in have) props.deleteProperty(k); };
+  plan.rows.forEach(function (x) {
+    var id = String(x.row[SCHEMA[tab].id]);
+    added[id] = true;
+    if (tab === 'STUDENT_PACKAGES') put('PKGADM_' + id, intOr0_(x.row.comp_days_admin));
+    else MOVE_COMP_PROPS_.forEach(function (p) { put(p + id, meta['PROP_' + p + id]); });
+  });
+  // Buổi đã chép mà chưa có dấu: nhớ lại để lượt chép sau (dù file cũ đã chuẩn bị lại) vẫn báo, vì dấu chỉ ghi cho buổi chèn mới.
+  if (tab === 'BOOKINGS' && plan.rows.length && moveNoCompRecords_(meta)) set.MOVE_COMP_MISSED = '1';
+  if (tab === 'STUDENT_PACKAGES') (oldRows || []).forEach(function (r) {
+    var id = String(r.sp_id || '').trim(), n = intOr0_(r.comp_days_admin), cur = !added[id] && n && table.byId(id);
+    if (cur && !('PKGADM_' + id in have) && intOr0_(cur.comp_days_admin) === n) set['PKGADM_' + id] = String(n);
+  });
+  if (Object.keys(set).length) props.setProperties(set);
+}
+
 /**
  * Chạy thử (opts.dryRun) hoặc chép thật. Chép thật: mỗi tab một khoá; tab xong ghi mốc IMPORT_DONE_<mã file cũ>_<tab>
  * (Script Property) để lượt sau bỏ qua; gần hết giờ thì dừng, trả more = true (chạy lại menu để làm tiếp). Không bao giờ ghi file cũ.
@@ -17382,6 +17436,7 @@ function moveImport_(oldId, opts, actor) {
         if (t.byId(m.code)) return;
         t.insert({ code: m.code, name: m.code + ' (tự tạo khi chuyển hệ thống)', name_en: m.code, type: m.sessions ? 'SESSIONS' : 'DAYS', days: m.sessions ? '' : 30, sessions: m.sessions || '', price_vnd: 0, active: false, note: 'Tự tạo ' + fmtDateTime_(getNow_()) + ': hệ thống cũ không có định nghĩa gói này. Kiểm lại kiểu, số ngày, số buổi' });
       });
+      moveRowProps_(spec.tab, plan, oldData[spec.tab], t, o.meta);
       plan.rows.forEach(function (x) {
         // USERS: ô contact_link ở file cũ đọc ra chữ hiển thị (không phải công thức): dựng lại công thức link Zalo.
         if (spec.tab === 'USERS' && x.row) {
@@ -17402,7 +17457,9 @@ function moveImport_(oldId, opts, actor) {
     props.setProperty(doneKey, '1');
     report.push(res);
   });
-  if (opts.dryRun) return { ok: true, dryRun: true, oldVersion: o.meta.APP_VERSION, prepared: !!o.meta.PREPARED_AT, tabs: report, missingPackages: missing };
+  var missed = props_().getProperty('MOVE_COMP_MISSED') === '1';
+  var warnings = missed || moveNoCompRecords_(o.meta) ? [MOVE_NO_COMP_RECORDS_ + (opts.dryRun && !missed ? MOVE_COMP_FIX_ : '')] : [];
+  if (opts.dryRun) return { ok: true, dryRun: true, oldVersion: o.meta.APP_VERSION, prepared: !!o.meta.PREPARED_AT, tabs: report, missingPackages: missing, warnings: warnings };
   clearDbCache_(); clearConfigCache_(); clearContentCache_();
   var rerun = [];
   if (!more) {
@@ -17415,7 +17472,7 @@ function moveImport_(oldId, opts, actor) {
   }
   var check = more ? null : moveRecount_(o.ss, today);
   withLock_(function () { logActivity_(actor, 'SYSTEM_IMPORTED', 'SYSTEM', o.id, { more: more, tabs: report.map(function (r) { return r.tab + ':' + (r.done ? 'done' : (r.insert || 0) + '+' + (r.update || 0)); }).join(','), mismatch: check ? check.length : null }); });
-  return { ok: true, more: more, tabs: report, missingPackages: missing, mismatches: check || [], rerunSteps: rerun };
+  return { ok: true, more: more, tabs: report, missingPackages: missing, mismatches: check || [], rerunSteps: rerun, warnings: warnings };
 }
 
 /** Đếm lại sau khi chép: mỗi mã của tab chép theo mã ở file cũ phải có ở file mới. Trả danh sách lệch. */
@@ -17449,6 +17506,7 @@ function moveIdPrompt_() {
 function moveReportText_(r) {
   var lines = r.tabs.map(function (x) { return x.tab + ': ' + (x.done ? 'đã chép ở lượt trước' : x.skipped ? 'ĐỂ LƯỢT SAU (hết giờ)' : x.missing ? 'file cũ không có tab này' : x.total + ' dòng, thêm ' + x.insert + ', cập nhật ' + x.update + ', bỏ qua ' + x.skip + (x.conflicts && x.conflicts.length ? ', TRÙNG (phải sửa trước Bước 3): ' + x.conflicts.join('; ') : '') + (x.dupInOld ? ', mã trùng trong file cũ (chép dòng đầu): ' + x.dupInOld.join(', ') : '')); });
   if (r.missingPackages && r.missingPackages.length) lines.push('', 'Mã gói thiếu (tự tạo dòng "không bán", kiểm lại sau): ' + r.missingPackages.map(function (m) { return m.code; }).join(', '));
+  r.warnings.forEach(function (w) { lines.push('', w); });
   return lines.join('\n');
 }
 function menuMoveDryRun(e) { requireOperator_(e);

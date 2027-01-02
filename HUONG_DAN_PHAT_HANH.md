@@ -1,10 +1,12 @@
-# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.2.4)
+# Hướng dẫn phát hành, cập nhật và quay lui (bản 8.2.7)
 
-*Cập nhật 30/12/2026 (bản 8.2.4). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
+*Cập nhật 02/01/2027 (bản 8.2.7). Áp dụng cho STAGING ngay; cho PRODUCTION sau go live (chunk 6). Nguyên tắc đã chốt: không đóng băng hệ thống; giữ hết lịch sử; không bao giờ mất file; sửa lỗi được bất cứ lúc nào khi đang chạy.*
 
-> **02/01/2027:** bản mới nhất là 8.2.6. Từ 8.2.4 đi thẳng tới **mục 3G**.
+## Thay đổi so với bản trước (02/01/2027)
 
-## Thay đổi so với bản trước (30/12/2026)
+* **Mục 3G mới:** STAGING từ 8.2.4 lên thẳng 8.2.7, chi tiết ở file `HUONG_DAN_NANG_CAP_8.2.7.md`.
+
+## Thay đổi của bản 8.2.4 (30/12/2026)
 
 * **Mục 3F mới:** lên 8.2.4 từ 8.1.14 hoặc bất kỳ bản 8.2 nào: thứ tự làm, database đổi gì, danh sách kiểm, cách quay lại.
 
@@ -509,21 +511,9 @@ Chữ admin đã sửa ở CONTENT, EMAIL_TEMPLATES và giá trị CONFIG đã c
 
 Về một bản 8.2 khác: chọn lại phiên bản triển khai cũ, dán lại code cũ, **Lưu**; cột thêm không phải xoá. Về 8.1.14: làm tương tự nhưng **chưa thử thật**; `RESULT_EXPIRE_AFTER_HOURS` vẫn là 72, tab `REPORT_PAYROLL` tạo lại bằng menu Báo cáo, và bản cũ không hiểu buổi Đang xem xét, nên quyết hết các buổi đó trước khi quay lại.
 
-## 3G. Lên 8.2.6 từ 8.2.4 (gồm 8.2.5)
+## 3G. Lên 8.2.7 (từ 8.2.4, khoảng 45 phút)
 
-Chưa thử trên Google thật. Chi tiết từng mục: `PROGRESS.md`, Bản 8.2.5 và 8.2.6.
-
-1. CONFIG `ALLOW_DATA_RESET` = FALSE. Menu Phát hành: sao lưu ngay. Chạy menu **Đo tốc độ**, chụp kết quả.
-2. Dán **cả ba** file `Code.gs`, `Index.html`, `appsscript.json`, **Lưu**.
-3. Chạy menu 1, đồng ý quyền đọc thư Gmail, chạy lại menu 1. **Chưa cấp quyền thì các job tự động ngừng chạy**: không rời máy trước khi xong bước này.
-4. Đọc hộp thoại: menu 1 thay chữ email `REG_RECEIVED`, `ADMIN_NEW_REG` và 3 câu web về chuyển khoản, kể cả ô admin đã sửa. Chữ cũ ở ACTIVITY_LOG (`TEMPLATE_DEDUPE_TEXT`).
-5. Chạy menu 2: có dòng "ĐẠT Đọc được hộp thư để phát hiện thư bị trả về".
-6. Triển khai > Quản lý > Phiên bản mới.
-7. Mở thử trang chủ; đăng nhập admin (Google và link); trang học viên, tutor.
-8. Xem ô đỏ ở STUDENT_PACKAGES: cộng ngày ở `comp_days_admin`, hoặc xoá ô `comp_pending_days` nếu không bù.
-9. Chạy lại **Đo tốc độ**, so với bước 1.
-
-Quay lui: xem mục 4. Cột mới thêm giữ nguyên; chữ đã thay không tự trở lại.
+Dán thẳng 8.2.7 một lần, không cần qua 8.2.5, 8.2.6. Bản này đổi `appsscript.json` (bớt quyền kết nối dịch vụ ngoài, thêm quyền đọc thư Gmail), nên phải dán cả ba file và cấp quyền ngay. Làm theo `HUONG_DAN_NANG_CAP_8.2.7.md` (có cả danh sách mở thử và cách quay lại).
 
 ## 4. Quay lui khi bản mới có lỗi
 

@@ -1,6 +1,8 @@
 # Hướng dẫn vận hành thaiput cho admin
 
-Phiên bản hệ thống: **8.2.6**
+Phiên bản hệ thống: **8.2.7**
+
+Thay đổi so với bản trước (8.2.7, 02/01/2027): lưới giờ rảnh trên điện thoại (4 ô một hàng) và máy tính bảng (8 ô một hàng) bắt đầu mỗi hàng ở giờ chẵn, có mũi tên đóng mở ngày; tên thứ viết ngắn là Mon đến Sun ở cả hai ngôn ngữ; thư chào mừng gửi sau khi duyệt đã lưu; chuyển hệ thống giữ ngày cộng tay và dấu ngày bù. Nâng từ 8.2.4: `HUONG_DAN_NANG_CAP_8.2.7.md`.
 
 Tài liệu này dành cho người lần đầu làm admin. Không cần biết code. Đọc phần 1 đến phần 3 trong ngày đầu, các phần sau mở ra khi cần làm việc đó.
 

@@ -1,10 +1,10 @@
-# Hướng dẫn dùng repo GitHub với Claude Code (bản 8.2.6)
+# Hướng dẫn dùng repo GitHub với Claude Code (bản 8.2.7)
 
 *Cập nhật 05/11/2026, bổ sung 28/11, 12/12, 24/12 và 30/12/2026. Dành cho admin không viết code. Chiến lược: sau go live, sửa hệ thống bằng Claude Code (gói Pro) trên repo này; code JavaScript trong `src/` được kiểm bằng bộ test Node rồi đưa lên Apps Script.*
 
 ## Thay đổi so với bản trước
 
-* **02/01/2027:** `main` là 8.2.6 (PR 20). Repo còn **Public**: chuyển Private (Settings, Danger Zone). `package.json` yêu cầu Node 20 trở lên. Các dòng dưới là lịch sử.
+* **02/01/2027:** bản 8.2.7. PR 20 (8.2.5, 8.2.6) đã gộp vào `main`; 8.2.7 đi bằng một PR mới. Xoá nhánh sau khi gộp: `PROGRESS.md` mục "Nhánh GitHub sau khi gộp". Câu chờ nay ghi ở `BACKLOG.md`. Repo còn **Public** (02/01/2027): chuyển Private (Settings, Danger Zone).
 * **30/12/2026:** `main` là 8.2.4 (PR 14, 15, 18), đã thử trên STAGING. Repo đã là **Private**. Anh Chris đã xoá các nhánh cũ (kể cả `claude/hopeful-galileo-xa1dv9`, `backup_pr1`, `Merge-814-at-28Nov`); còn `main` và vài nhánh đã gộp. Các dòng dưới là lịch sử.
 * **24/12/2026:** `main` là 8.1.14 (PR 6 đến PR 10). Anh Chris thử xong 8.1.14 trên STAGING ngày 25/12/2026. Trước đó 8.1.9 vào main bằng PR 5 (commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp). Còn giữ `Merge-814-at-28Nov` (dự phòng 8.1.4), `claude/wizardly-gates-8xzfbn`, `backup_pr1`, `claude/hopeful-galileo-xa1dv9`. Các dòng 28/11 và 12/12 dưới đây là lịch sử. 8.1.10 thêm quyền trong `appsscript.json`: sau `clasp push` phải cấp quyền lại trước mọi bước khác.
 * **12/12/2026:** nhánh nay là `main` (8.1.4), `Merge-814-at-28Nov`, `claude/wizardly-gates-8xzfbn` (PR 1, 8.1.9; thử trên STAGING rồi gộp, BL101), `backup_pr1` (bản sao PR 1 anh tạo), `claude/hopeful-galileo-xa1dv9` (giữ tới khi anh ra lệnh, BL100). Phiên Claude trên đám mây không xoá được nhánh và không đổi được cài đặt repo (proxy chặn, lỗi 403); Claude Code chạy trên máy anh thì làm được. Lỡ xoá nhánh: bấm **Restore** ngay trên trang Branches. Nên bật Settings, General, **Automatically delete head branches** (nhánh tự xoá sau khi gộp PR) và Settings, Rules, Rulesets, **Restrict deletions** cho nhánh cần giữ.
@@ -24,7 +24,7 @@ Phương án khác: cài GitHub Desktop, chọn thư mục đã giải nén, **P
 
 1. claude.ai → Claude Code (web hoặc ứng dụng) → kết nối GitHub → chọn repo `thaiput-v8`.
 2. Claude Code tự đọc `CLAUDE.md` (luật kỹ thuật, quy trình). Không cần dán bundle như trước.
-3. Câu lệnh mẫu đầu phiên: "Đọc PROGRESS.md mục đầu và BACKLOG_STAGING.md, làm BL51, chạy npm test, npm run build, cập nhật PROGRESS.md, commit."
+3. Câu lệnh mẫu đầu phiên: "Đọc PROGRESS.md mục đầu và BACKLOG.md, làm BL233 (thư xác nhận và thư từ chối đăng ký còn gửi trong khoá), chạy npm test, npm run build, cập nhật PROGRESS.md, commit."
 
 **Tiết kiệm lượt dùng gói Pro:**
 * Mỗi phiên giao một việc rõ ràng (một sub chunk, một lỗi).

@@ -2,7 +2,7 @@
 
 ## Thay đổi so với bản trước
 
-02/01/2027: PR 20 đưa 8.2.5, 8.2.6 vào main; đồng bộ tài liệu, kế hoạch v9 bản 4.
+02/01/2027 (bản 8.2.7, chưa thử trên Google thật): lưới giờ rảnh trên điện thoại và máy tính bảng xếp đều; tên thứ viết ngắn là Mon đến Sun; thư chào mừng gửi sau khi dữ liệu đã lưu; chuyển hệ thống giữ ngày cộng tay. Câu chờ ghi ở `BACKLOG.md`. Nâng STAGING: `HUONG_DAN_NANG_CAP_8.2.7.md`.
 
 02/01/2027 (bản 8.2.6, chưa thử trên Google thật): trang mở nhanh hơn, tự phát hiện thư bị trả về; xem PROGRESS.md.
 
@@ -20,11 +20,11 @@
 
 24/12/2026: bản 8.1.10 (chunk 5S, PR 6); 8.1.9 gộp trước đó (PR 5); cập nhật trạng thái nhánh và kết quả test.
 
-Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.2.6** (02/01/2027, chưa thử trên Google thật; STAGING đang chạy 8.2.4; chưa có PRODUCTION). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
+Hệ thống đặt lịch luyện nói tiếng Thái 1:1, bản **8.2.7** (02/01/2027, chưa thử trên Google thật; STAGING đang chạy 8.2.4; chưa có PRODUCTION). Google Sheets làm database, Google Apps Script làm máy chủ (web app), một trang web cho học viên, tutor và admin (nhúng được vào Google Sites).
 
 Repo này là bản đầy đủ của dự án: mã nguồn, bộ test chạy bằng Node (giả lập Google), bản dán tay, tài liệu, kế hoạch, lịch sử. Từ 05/11/2026 repo GitHub là nguồn chính; 2 file bundle trong claude.ai project (`v8/repo/`) giữ làm bản dự phòng. Bàn giao giữa các chat: `PROJECT_MEMORY.md` (đọc đầu tiên); bản đồ file: `HUONG_DAN_DOC_PROJECT.md`.
 
-Nhánh: `main` là nguồn chuẩn; mọi code đã gộp nằm trong lịch sử của `main`. Repo còn Public (02/01/2027).
+Nhánh (02/01/2027): `main` là nguồn chuẩn (8.2.6, PR 20). 8.2.7 ở `claude/keen-knuth-tribzv`, chờ anh Chris review và gộp. Kế hoạch v9 ở `claude/ke-hoach-v9-theo-8.2.4` (PR 21). Nhánh nào xoá được sau khi gộp: `PROGRESS.md`, mục Bản 8.2.7.
 
 ## Cấu trúc
 
@@ -38,15 +38,16 @@ Nhánh: `main` là nguồn chuẩn; mọi code đã gộp nằm trong lịch s�
 | `CLAUDE.md` | Luật kỹ thuật và quy trình cho Claude Code (đọc trước khi sửa code) |
 | `AGENTS.md` | Luật làn khi nhiều công cụ AI (Claude Code, Codex, Gemini CLI) cùng làm trên repo |
 | `PROJECT_MEMORY.md`, `HUONG_DAN_DOC_PROJECT.md` | Bàn giao trạng thái giữa các chat; bản đồ file và cách đọc |
-| `PROGRESS.md`, `BACKLOG_STAGING.md` | Tiến độ từng chunk; câu hỏi của bản v8 đang chạy kèm trạng thái |
-| `BACKLOG.md` | Backlog v9: câu để dành cho v9 và việc sau go live |
-| `HUONG_DAN_ADMIN.md` | Hướng dẫn cho admin mới: ngắn, xếp theo việc cần làm |
+| `PROGRESS.md`, `BACKLOG_STAGING.md` | Tiến độ từng chunk; backlog v8 đã đóng, chỉ để tra |
+| `BACKLOG.md` | Backlog v9: mọi câu đang chờ, câu để dành cho v9 và việc sau go live |
+| `HUONG_DAN_ADMIN.md` | Hướng dẫn cho admin mới (8.2.7): ngắn, xếp theo việc cần làm |
+| `HUONG_DAN_NANG_CAP_8.2.7.md` | Các bước nâng STAGING từ 8.2.4 lên 8.2.7 một lần |
 | `HUONG_DAN_*.md` | 4 hướng dẫn cho admin: vận hành, phát hành và nâng cấp, thử tải, triển khai Workspace; thêm `HUONG_DAN_GITHUB_CLAUDE_CODE.md` (làm việc với repo này) |
 | `policy/` | Chính sách học viên, tutor (bản nháp) |
 | `docs/` | Đặc tả đã chốt: 50 quyết định, plan code, 40 kịch bản test, checklist, tên miền và Workspace, bảng thuật ngữ tiếng Anh (`THUAT_NGU_TIENG_ANH.md`), danh sách thử STAGING từng bản |
 | `plan/` | Kế hoạch 5J đến 5Q, lộ trình, kế hoạch sau go live, luật bù buổi, trả lời 29/10 và 01/11; kế hoạch v9 chưa duyệt (`KE_HOACH_V9.md` bản 4) và `P0_BUOC_TUNG_BUOC.md` (việc làm ngay trong v8) |
 | `archive/` | Lịch sử đã gộp (giải thích chunk, báo cáo, soát, tư vấn, spec v7, hồ sơ v6, bảng tra `MANIFEST.md`) |
-| `THIET_KE_GIAO_DIEN.md`, `CLEANUP_REPORT.md` | Thiết kế giao diện (phần đầu theo 8.2.4, phần sau là bản 5O, 05/11); báo cáo dọn dẹp 30/10 |
+| `THIET_KE_GIAO_DIEN.md`, `CLEANUP_REPORT.md` | Thiết kế giao diện (phần đầu theo 8.2.7, phần sau là bản 5O, 05/11); báo cáo dọn dẹp 30/10 |
 
 ## Lệnh (Node 20 trở lên)
 
@@ -58,7 +59,7 @@ npm run build:prod     dist_production/: mỗi file src/*.gs một file, kèm MA
 npm run clasp:push     đẩy src/ lên dự án Apps Script ghi trong .clasp.json
 ```
 
-Kết quả bản 8.2.6: hàm thuần 43/43, kịch bản 46/46, tích hợp 428/428, giao diện 127/127, thử tải 2/2. Chưa thử trên Google thật. `npm test` mất khoảng 5 phút. Kết quả bản 8.1.9 và soát chéo (lịch sử):
+Kết quả bản 8.2.7: hàm thuần 43/43, kịch bản 46/46, tích hợp 434/434, giao diện 129/129, thử tải 2/2; chưa thử trên Google thật (bản thử xong gần nhất trên STAGING là 8.2.4, ngày 30/12). `npm test` mất khoảng 5 phút. Kết quả bản 8.1.9 và soát chéo (lịch sử):
 
 Kết quả bản 8.1.9 (tới commit `5292935`, rà lại ngày 26 đến 27/11, sau soát chéo): hàm thuần 34/34, kịch bản 46/46, tích hợp 228/228 (211 tới `5292935`; I213 đến I229 thêm ở lượt rà lần 2), giao diện 71/71 (67 tới `5292935`; U68 đến U71 thêm ở lượt rà lần 2), thử tải 2/2. `npm test` mất khoảng 2,5 phút.
 
@@ -74,10 +75,6 @@ Hai cách không trộn trên cùng một dự án: dự án dán tay có `Code.
 ## GitHub Actions
 
 `.github/workflows/test.yml` chạy `npm test` mỗi lần đẩy code và báo đỏ khi `dist/` chưa dựng lại sau khi sửa `src/`.
-
-## Cần đọc khi hỏi về phiên bản
-
-Số bản đúng ở `src/Config.gs`. Trạng thái hiện tại ở `PROJECT_MEMORY.md` mục 3.
 
 ## Không có trong repo
 

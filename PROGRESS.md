@@ -2,15 +2,19 @@
 
 ## Thay đổi so với bản trước
 
-02/01/2027: đồng bộ tài liệu sau khi PR 20 vào main (không đổi code): kế hoạch v9 bản 4, 19 đề xuất luật vào `CLAUDE.md`, ba file viết cho 8.1.x chuyển vào `archive/`, BL233 đến BL238 vào `BACKLOG.md`.
+02/01/2027: đồng bộ tài liệu trên PR 21 theo 8.2.7 (không đổi code): kế hoạch v9 bản 4, ba file viết cho 8.1.x chuyển vào `archive/`, BL235 đến BL240 vào `BACKLOG.md` (tổng số câu chờ nay là 24).
 
 Trước đó:
 
-Thêm mục **Bản 8.2.6** (02/01/2027): trang mở nhanh hơn và tự phát hiện thư bị trả về. Đã vào main 02/01 (PR 20), chưa thử trên Google thật.
+Thêm mục **Bản 8.2.7** (02/01/2027): lưới giờ rảnh trên điện thoại và máy tính bảng, thư chào mừng gửi sau khoá, chuyển hệ thống giữ ngày cộng tay, mọi câu chờ chuyển sang `BACKLOG.md`. Chưa thử trên Google thật, chờ anh review để duyệt gộp main.
 
 Trước đó:
 
-Thêm mục **Bản 8.2.5** (01/01/2027): số điện thoại có mã nước, chữ chuyển khoản và mã đăng ký, hộp huỷ buổi, trang Báo cáo, dọn đường gửi thư không dùng, backlog v8 đổi tên `BACKLOG_STAGING.md`. Đã vào main 02/01 (PR 20), chưa thử trên Google thật.
+Thêm mục **Bản 8.2.6** (02/01/2027): trang mở nhanh hơn và tự phát hiện thư bị trả về. Chưa commit, chưa thử trên Google thật.
+
+Trước đó:
+
+Thêm mục **Bản 8.2.5** (01/01/2027): số điện thoại có mã nước, chữ chuyển khoản và mã đăng ký, hộp huỷ buổi, trang Báo cáo, dọn đường gửi thư không dùng, backlog v8 đổi tên `BACKLOG_STAGING.md`. Chưa commit, chưa thử trên Google thật.
 
 Trước đó:
 
@@ -55,6 +59,48 @@ Thêm mục **Bản 8.1.11** (24/12/2026): email tổng hợp trưa và tối, b
 Trước đó:
 
 Thêm mục **Chunk 5S, bản 8.1.10** (24/12/2026). Trạng thái: 8.1.9 đã gộp vào main (PR 5, commit `1034ee4`; PR 1 đóng ở trạng thái đã gộp; nhánh `Merge-814-at-28Nov` là bản dự phòng 8.1.4). **8.1.10 vào main bằng PR 6 (24/12).** Cùng bản 8.1.10 có thêm đợt sửa theo soát độc lập vòng 1 (mục "Sửa sau soát vòng 1").
+
+## Bản 8.2.7 (02/01/2027)
+
+### Đổi gì
+
+1. **Giờ rảnh trên điện thoại và máy tính bảng:** giữ kiểu mỗi ngày một khối; 4 ô một hàng trên điện thoại, 8 ô trên máy tính bảng, mỗi hàng bắt đầu giờ chẵn, không còn hàng lẻ; mũi tên đóng mở ngày; chú thích một hàng ở mọi cỡ điện thoại từ 360px; iPad nằm ngang bấm đầu ngày đóng mở được; nút Chép tiếp gọn trên máy tính bảng. Máy tính dùng chuột không đổi. Kiểu lưới giống lịch đã làm thử và bỏ theo yêu cầu.
+2. **BL231 (thư chào mừng khi duyệt còn gửi trong khoá):** thư gửi sau khi nhả khoá; gửi hỏng không làm đơn đã duyệt thành thất bại.
+3. **BL230 (chuyển hệ thống làm mất ngày cộng tay):** chuyển hệ thống giữ ngày cộng tay, ngày bù đang chờ và ngày bù đã chuyển sang gói sau. Dán 8.2.7 vào cả hệ thống cũ trước khi chạy Chuẩn bị chuyển.
+4. **Tên thứ viết ngắn:** cả tiếng Việt và tiếng Anh ghi Mon, Tue, Wed, Thu, Fri, Sat, Sun (key CONTENT `a.dow_short`), không còn T2 đến CN; tên đầy đủ (`a.dow`: Thứ 2, Monday) giữ nguyên. Ô CONTENT admin đã sửa được giữ.
+5. **Tài liệu:** thêm `HUONG_DAN_NANG_CAP_8.2.7.md`; `BACKLOG_STAGING.md` đã đóng, mọi câu chờ ghi `BACKLOG.md`.
+
+### Kết quả kiểm
+
+unit 43/43, scenarios 46/46, integration 434/434 (chạy chia 6 phần), ui 129 ca đạt, không ca trượt, loadtest 2/2; `dist/Index.html` 349.206 byte (giới hạn 358.349). Chưa thử trên Google thật.
+
+### Việc của admin (trên STAGING, đang chạy 8.2.4)
+
+Dán thẳng 8.2.7 một lần, không cần qua 8.2.5, 8.2.6. Làm đúng thứ tự trong `HUONG_DAN_NANG_CAP_8.2.7.md`: đo tốc độ, sao lưu, dán `appsscript.json`, `Code.gs`, `Index.html`, chạy menu 1 và cấp quyền đọc thư ngay, chạy menu 1 lần nữa, menu 2, triển khai phiên bản mới, mở thử.
+
+### Nhánh GitHub sau khi gộp
+
+PR 20 (8.2.5, 8.2.6) đã gộp vào main; 8.2.7 đi bằng một PR mới, chờ anh review và ra lệnh gộp.
+
+Sau khi PR mới gộp xong, **xoá** trên GitHub (trang Branches, biểu tượng thùng rác):
+
+* `claude/keen-knuth-tribzv`
+* `claude/cap-nhat-claude-md`
+* `claude/docs-8.2.4`
+* `claude/huong-dan-admin`
+* `claude/v8.2.4`
+
+**Giữ:** `main` và `claude/ke-hoach-v9-theo-8.2.4` (PR 21 còn mở).
+
+### Giới hạn còn lại
+
+* Chưa thử trên Google thật, kể cả trên iPad và điện thoại thật.
+* Hệ thống cũ chuẩn bị chuyển bằng bản trước 8.2.7: dấu ngày bù không đi theo, Bước 2, 3 báo "CHÚ Ý".
+* Thư xác nhận và thư từ chối đăng ký còn gửi trong khoá (BL233, ghi ở `BACKLOG.md`).
+
+### Số câu BACKLOG còn chờ
+
+**18**, tất cả ở `BACKLOG.md`: 12 câu v9 và sau go live; BL233 (thư xác nhận, thư từ chối đăng ký còn gửi trong khoá); BL234 (giá sai dạng thì đơn chưa duyệt nhưng Sheets vẫn báo đã duyệt); 4 câu chuyển từ backlog v8: BL30 (từ chối nhận email marketing), BL33 (đánh giá buổi học, tutor đề xuất level), BL34 (khoá đổi lỗi kỹ thuật sau ngày chốt lương), BL41 (buổi admin huỷ muộn có trả lương tutor không).
 
 ## Bản 8.2.6 (02/01/2027)
 

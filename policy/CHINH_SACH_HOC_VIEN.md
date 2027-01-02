@@ -1,8 +1,10 @@
-# Chính sách học viên thaiput (BẢN NHÁP 30/12/2026, theo code 8.2.4)
+# Chính sách học viên thaiput (BẢN NHÁP 30/12/2026, theo code 8.2.7)
 
-*Trạng thái: nháp, chưa công bố. Mục đánh dấu **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG_STAGING.md`. Số ngày, số giờ lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG hoặc tab PACKAGES; khi đổi phải cập nhật lại bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
+*Trạng thái: nháp, chưa công bố. Mục đánh dấu **[chờ chốt BLxx]** chờ quyết định ở `v8/BACKLOG.md` (`v8/BACKLOG_STAGING.md` đã đóng, chỉ để tra). Số ngày, số giờ lấy theo cấu hình mặc định, admin có thể đổi trong tab CONFIG hoặc tab PACKAGES; khi đổi phải cập nhật lại bản này. Bản tiếng Anh dịch sau khi bản tiếng Việt được duyệt.*
 
 ## Thay đổi so với bản trước
+
+Bản theo code 8.2.7 (02/01/2027): giá tính theo lúc gửi đơn đăng ký (8.2.5); còn lại chỉ đổi cách hiện, chữ chuyển khoản, mã đăng ký và tốc độ. Câu chờ chốt nay ghi ở `BACKLOG.md`.
 
 Bản theo code 8.2.4: mục 3, kháng cáo được cả buổi ghi Hoàn thành; mục 2, trang đặt lịch hiện số tutor còn trống ở mỗi giờ.
 

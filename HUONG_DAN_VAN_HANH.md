@@ -1,10 +1,12 @@
-# Hướng dẫn vận hành thaiput v8 (bản 8.2.6)
+# Hướng dẫn vận hành thaiput v8 (bản 8.2.7)
 
-*Cập nhật 02/01/2027 (bản 8.2.6). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
+*Cập nhật 02/01/2027 (bản 8.2.7). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
 
 **Admin mới:** đọc `HUONG_DAN_ADMIN.md` trước (ngắn, xếp theo việc cần làm). File này là bản tra cứu đầy đủ.
 
 ## Thay đổi so với bản trước
+
+Bản 8.2.7 (02/01/2027): lưới giờ rảnh trên điện thoại 4 ô một hàng, máy tính bảng 8 ô một hàng, mỗi hàng bắt đầu giờ chẵn, có mũi tên đóng mở ngày (máy tính dùng chuột không đổi); tên thứ viết ngắn là Mon đến Sun ở cả hai ngôn ngữ; thư chào mừng khi duyệt gửi sau khi dữ liệu đã lưu; chuyển hệ thống giữ ngày cộng tay và dấu ngày bù (mục C6). Nâng từ 8.2.4: `HUONG_DAN_NANG_CAP_8.2.7.md`.
 
 Bản 8.2.6 (02/01/2027): trang mở nhanh hơn (trang chủ hiện gói ngay, trang học viên và tutor không tải mã quản trị, các bản nhớ tạm dài hơn); hệ thống tự tìm thư bị trả về (mục J8). Dán bản này phải cấp lại quyền ngay (đọc thư Gmail).
 
@@ -430,7 +432,7 @@ Menu nằm trên thanh công cụ của file Sheets (tải lại trang nếu ch�
 
 ### C6. Chuyển hệ thống (dùng ở go live chunk 6 hoặc khi đổi tài khoản)
 
-> **CHƯA chạy chuyển hệ thống trên dữ liệu thật khi BL230 chưa sửa:** ngày cộng tay ở `comp_days_admin` sẽ bị xoá và hạn gói rút lại.
+> **Từ 8.2.7** chuyển hệ thống giữ ngày cộng tay và ngày bù (BL230: chuyển hệ thống làm mất ngày cộng tay). Dán 8.2.7 vào **cả hệ thống cũ** trước khi chạy Chuẩn bị chuyển.
 
 Không chạy Bước 1 trên hệ thống đang dùng nếu chưa có kế hoạch: Bước 1 đóng cổng, gỡ sự kiện Calendar và xoá trigger của hệ thống đó.
 
@@ -441,6 +443,8 @@ Không chạy Bước 1 trên hệ thống đang dùng nếu chưa có kế ho�
 | Bước 3: Chép dữ liệu thật | Hệ thống MỚI | Chép theo mã, ghép cột theo tên. Có trùng thì dừng trước khi ghi. Chạy lại không nhân đôi |
 | Bước 4: tạo lại sự kiện các buổi sắp tới | Hệ thống MỚI | Tạo sự kiện Calendar và gửi lời mời mới |
 | Chỉ gỡ sự kiện các buổi sắp tới | Hệ thống CŨ | Dùng riêng khi đổi tài khoản lịch |
+
+**Từ 8.2.7:** dán bản mới nhất vào **cả hệ thống cũ** trước khi chạy Bước 1, để ngày cộng tay và dấu ngày bù đi theo. Bước 1 ghi thêm dữ liệu này vào tab META. Hệ thống cũ đã chuẩn bị bằng bản cũ hơn thì Bước 2 (chạy thử) có dòng "CHÚ Ý": dán bản mới vào hệ thống cũ, chạy lại Bước 1 TRƯỚC Bước 3. Đã chạy Bước 3 rồi mới thấy dòng này thì muộn: chuẩn bị lại không chép thêm được, khi đổi kết quả các buổi có ngày bù thì kiểm hạn gói bằng tay.
 
 Chi tiết từng bước nằm trong hướng dẫn go live của chunk 6.
 
@@ -961,7 +965,7 @@ Luật chung:
 * **Không đổi tên tab, không đổi tiêu đề cột, không xoá cột.** Đổi tên hoặc xoá tab hệ thống: thông báo Khẩn `SHEET_REMOVED`, hệ thống lỗi tới khi đổi lại đúng tên.
 * **Không xoá dòng** ở BOOKINGS, PAYMENTS, ACTIVITY_LOG. Muốn huỷ: đổi trạng thái qua dropdown. Dòng cũ tự sang file lưu trữ (B13).
 * Sắp xếp, lọc tab được. Hệ thống ghi theo mã dòng nên sắp xếp không làm ghi nhầm dòng.
-* Ô dropdown chỉ nhận giá trị trong danh sách. Chọn xong, góc phải dưới hiện thông báo nhỏ kết quả (ví dụ "Đã duyệt R00012, đã gửi email chào mừng"). Không làm được thì thông báo nhỏ ghi lý do; ở BOOKINGS cột `admin_note` ghi "Lỗi: ..." và ô `admin_action` được xoá trống để chọn lại.
+* Ô dropdown chỉ nhận giá trị trong danh sách. Chọn xong, góc phải dưới hiện thông báo nhỏ kết quả (ví dụ "Đã duyệt R00012, email chào mừng được gửi ngay sau đó"). Không làm được thì thông báo nhỏ ghi lý do; ở BOOKINGS cột `admin_note` ghi "Lỗi: ..." và ô `admin_action` được xoá trống để chọn lại.
 * Mỗi lần sửa ô được ghi nhật ký (Phần I3). Sửa nhiều ô một lúc (dán): dropdown không chạy, chỉ ghi nhật ký. Chọn từng ô một.
 
 ### K1. CONFIG
