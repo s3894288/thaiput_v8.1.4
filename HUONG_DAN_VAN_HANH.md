@@ -430,6 +430,8 @@ Menu nằm trên thanh công cụ của file Sheets (tải lại trang nếu ch�
 
 ### C6. Chuyển hệ thống (dùng ở go live chunk 6 hoặc khi đổi tài khoản)
 
+> **CHƯA chạy chuyển hệ thống trên dữ liệu thật khi BL230 chưa sửa:** ngày cộng tay ở `comp_days_admin` sẽ bị xoá và hạn gói rút lại.
+
 Không chạy Bước 1 trên hệ thống đang dùng nếu chưa có kế hoạch: Bước 1 đóng cổng, gỡ sự kiện Calendar và xoá trigger của hệ thống đó.
 
 | Mục | Chạy ở | Làm gì |

@@ -40,7 +40,7 @@ Nhánh: `main` là nguồn chuẩn; mọi code đã gộp nằm trong lịch s�
 | `PROJECT_MEMORY.md`, `HUONG_DAN_DOC_PROJECT.md` | Bàn giao trạng thái giữa các chat; bản đồ file và cách đọc |
 | `PROGRESS.md`, `BACKLOG_STAGING.md` | Tiến độ từng chunk; câu hỏi của bản v8 đang chạy kèm trạng thái |
 | `BACKLOG.md` | Backlog v9: câu để dành cho v9 và việc sau go live |
-| `HUONG_DAN_ADMIN.md` | Hướng dẫn cho admin mới (8.2.4): ngắn, xếp theo việc cần làm |
+| `HUONG_DAN_ADMIN.md` | Hướng dẫn cho admin mới: ngắn, xếp theo việc cần làm |
 | `HUONG_DAN_*.md` | 4 hướng dẫn cho admin: vận hành, phát hành và nâng cấp, thử tải, triển khai Workspace; thêm `HUONG_DAN_GITHUB_CLAUDE_CODE.md` (làm việc với repo này) |
 | `policy/` | Chính sách học viên, tutor (bản nháp) |
 | `docs/` | Đặc tả đã chốt: 50 quyết định, plan code, 40 kịch bản test, checklist, tên miền và Workspace, bảng thuật ngữ tiếng Anh (`THUAT_NGU_TIENG_ANH.md`), danh sách thử STAGING từng bản |
@@ -48,7 +48,7 @@ Nhánh: `main` là nguồn chuẩn; mọi code đã gộp nằm trong lịch s�
 | `archive/` | Lịch sử đã gộp (giải thích chunk, báo cáo, soát, tư vấn, spec v7, hồ sơ v6, bảng tra `MANIFEST.md`) |
 | `THIET_KE_GIAO_DIEN.md`, `CLEANUP_REPORT.md` | Thiết kế giao diện (phần đầu theo 8.2.4, phần sau là bản 5O, 05/11); báo cáo dọn dẹp 30/10 |
 
-## Lệnh (Node 18 trở lên)
+## Lệnh (Node 20 trở lên)
 
 ```
 npm install            cài jsdom (test giao diện)

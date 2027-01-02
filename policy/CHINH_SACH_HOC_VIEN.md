@@ -102,7 +102,7 @@ Quy định:
   * tutor bận và không có tutor thay;
   * tutor nghỉ hẳn (bị khoá tài khoản) và không có tutor thay cho buổi sắp tới; có người thay thì buổi đổi tutor, học viên nhận email;
   * trường huỷ buổi trước 15:00 ngày D trừ 1 (trường huỷ hộ từ 15:00 trở đi được xử lý như học viên xin huỷ muộn: trừ lượt, không cộng ngày);
-  * sự cố kỹ thuật được xác định là lỗi tutor hoặc lỗi khách quan.
+  * sự cố kỹ thuật được xác định là lỗi tutor.
 * **Buổi đó không bị trừ.** Gói có số buổi được trả lại lượt (+1 buổi).
 * **Cộng ngày vào hạn gói**, sau khi ngày bắt đầu đã xác định:
 

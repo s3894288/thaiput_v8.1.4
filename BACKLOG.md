@@ -14,7 +14,7 @@ Câu hỏi để dành cho v9 và việc sau go live. Backlog của v8 (bản đ
 | BL81 | Công cụ AI: (a) bỏ Google AI Pro, dùng Gemini CLI miễn phí 1.000 lượt mỗi ngày cho vai đọc dài và viết chữ; (b) giữ AI Pro | (a) trừ khi anh dùng AI Pro cho việc khác | v9 S0 |
 | BL82 | Nâng Claude Max 5x chỉ trong 2 tháng nặng nhất của v9 (P2, P3), khoảng +160 USD một lần | Có | v9 P2 |
 | BL83 | Tách Worker "jobs" (Hono, TypeScript thuần: cron, outbox, webhook dịch vụ thư) khỏi Worker "web" (Next.js qua vinext hoặc OpenNext) | Có | v9 S0 |
-| BL177 | Hai môi trường chạy Claude Code (`plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`): (a) cloud là mặc định, local cho việc cần xoá nhánh, đổi cài đặt repo, `clasp push` STAGING, MCP riêng, worktree song song; (b) chỉ dùng cloud; (c) chuyển hẳn sang local | (a) | v9 S0 |
+| BL177 | Hai môi trường chạy Claude Code (`archive/V9_CLAUDE_CLOUD.md`, `archive/V9_CLAUDE_LOCAL_MAC.md`): (a) cloud là mặc định, local cho việc cần xoá nhánh, đổi cài đặt repo, `clasp push` STAGING, MCP riêng, worktree song song; (b) chỉ dùng cloud; (c) chuyển hẳn sang local | (a) | v9 S0 |
 | BL232 | Chọn dịch vụ gửi thư sau go live. Hiện vẫn dùng Gmail và Google Workspace. (a) chọn sau chunk 6, theo số thư thật mỗi ngày; (b) ở lại Gmail | (a) | Sau go live |
 | BL233 | Sắp chạm ngưỡng nào (học viên, thư mỗi ngày, tốc độ, lỗi bận), số đo là bao nhiêu | Trả lời trước S0 | v9 S0 |
 | BL234 | Đóng băng tính năng v8 trong lúc làm v9, chỉ sửa lỗi | Có | v9 S0 |

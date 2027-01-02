@@ -57,7 +57,7 @@ Bản đồ đầy đủ các file project nằm ở `v8/HUONG_DAN_DOC_PROJECT.m
 * **Email:** GmailApp (dự phòng MailApp). Dịch vụ khác chọn sau go live.
 * **Backlog:** v8 ở `BACKLOG_STAGING.md` (chờ anh: BL230, BL231), v9 ở `BACKLOG.md` (gồm BL233 đến BL238 của kế hoạch bản 4). Câu mới từ BL239.
 * **Kế hoạch v9:** `plan/KE_HOACH_V9.md` bản 4, chờ anh duyệt S0 đến S3.
-* **Repo GitHub `s3894288/thaiput_v8.1.4`:** ngày 02/01/2027 vẫn **Public** (anh định chuyển Private, chưa chuyển). Bốn nhánh đã gộp còn đó, anh xoá được: `claude/cap-nhat-claude-md`, `claude/huong-dan-admin`, `claude/docs-8.2.4`, `claude/v8.2.4`.
+* **Repo GitHub `s3894288/thaiput_v8.1.4`:** ngày 02/01/2027 vẫn **Public** (anh định chuyển Private, chưa chuyển). Năm nhánh đã gộp còn đó, anh xoá được: `claude/cap-nhat-claude-md`, `claude/huong-dan-admin`, `claude/docs-8.2.4`, `claude/v8.2.4`, `claude/keen-knuth-tribzv`.
 * **Giới hạn phiên Claude trên đám mây:** không xoá được nhánh và không đổi được cài đặt repo.
 
 ## 4. Dòng thời gian quyết định và việc đã xong
@@ -82,7 +82,11 @@ Chỉ làm khi anh ra lệnh.
 2. Trả lời BL230, BL231 (`BACKLOG_STAGING.md`). BL230 nên quyết trước chuyển hệ thống ở chunk 6.
 3. Hướng dẫn go live chunk 6 (chưa viết): `plan/KE_HOACH_5J_5P.md` mục 5, `plan/LO_TRINH_V8_TOI_CUOI.md`, BL52.
 4. Kế hoạch v9: duyệt bản 4, trả lời câu ở mục 14.
-5. GitHub: chuyển Private; bật "Automatically delete head branches"; bảo vệ `main`; xoá bốn nhánh đã gộp.
+5. GitHub: chuyển Private; bật "Automatically delete head branches"; bảo vệ `main`; xoá năm nhánh đã gộp.
+
+6. Còn nợ từ trước: soát tổng và thử tải lại (5P); hướng dẫn bản thử song song để cập nhật code.
+
+**Chưa sẵn sàng go live** cho tới khi có hướng dẫn chunk 6 và checklist theo 8.2.x.
 
 **Số phiên bản:** main là 8.2.6, làm tiếp từ 8.2.7. Không dùng lại số cũ.
 
@@ -93,56 +97,6 @@ Làm trên repo GitHub bằng Claude Code, nhánh mới từ `main`, theo `CLAUD
 ## 7. Cuối mỗi việc
 
 `npm test` xanh, `npm run build`, commit, mở PR (anh merge). Ghi `PROGRESS.md`, `BACKLOG_STAGING.md`, và ghi đè mục 3, mục 5 của file này.
-
-## 6. Khi cần sửa code
-
-Làm trên repo GitHub bằng Claude Code, nhánh mới từ `main`, theo `CLAUDE.md` mục "Làm việc bằng Claude Code". Bundle trong claude.ai project là bản 8.1.4, **không dùng làm gốc sửa code**. Mọi thay đổi code có test mới và tăng `VERSION`; không sửa `dist/` bằng tay (luật 28).
-
-## 7. Cuối mỗi việc
-
-`npm test` xanh, `npm run build`, commit, mở PR (anh merge). Ghi `PROGRESS.md`, `BACKLOG_STAGING.md`, và ghi đè mục 3, mục 5 của file này.
-
-**Lộ trình anh chốt 12/12 (chưa có lệnh làm bước nào):**
-
-1. **Thử 8.1.9 (PR 1) trên STAGING; xanh hết thì gộp vào main** (BL101). Main khi đó là 8.1.9.
-   * Trước tiên hỏi anh STAGING đang chạy bản nào. Đang 8.0.10: nâng lên 8.1.4 trước (`HUONG_DAN_PHAT_HANH.md` mục 3 của main, khoảng 45 phút), rồi mới lên 8.1.9; hướng dẫn chỉ viết hai bước này, nâng thẳng 8.0.10 lên 8.1.9 chưa được thử.
-   * Nâng 8.1.4 lên 8.1.9: `HUONG_DAN_PHAT_HANH.md` mục 3A của nhánh PR 1 (khoảng 30 phút), tóm tắt 10 bước ở `PROGRESS.md` nhánh PR 1, mục "Chunk 5R", "Việc của admin". Điểm chính: bảo trì chỉ xem và sao lưu ngay; dán `dist/Code.gs`, `dist/Index.html` (appsscript.json KHÔNG đổi); chạy menu 2 TRƯỚC menu 1; menu 1 bấm MỘT lần rồi chờ hộp thoại (BL174); đọc dòng "CHÚ Ý QUAN TRỌNG", "CẢNH BÁO", "CÒN DỞ"; mỗi key EMAIL_TEMPLATES còn đúng một dòng; tải ảnh QR (PNG 600 x 600, dưới 300 KB) vào `BANK_QR_IMAGE`, chạy lại menu 2; Triển khai bằng sửa bản cũ; thử trên điện thoại và máy tính, quét QR bằng app ngân hàng thật.
-   * Danh sách khác biệt database được phép khi nâng (10 tab): `PROGRESS.md` nhánh PR 1 mục "Nâng cấp từ 8.1.4". Gì ngoài danh sách là lỗi.
-   * Phải kiểm trên Google thật vì bộ mô phỏng không kiểm được: Drive đọc ảnh QR bằng tài khoản web app; giới hạn CacheService; `setProperties` ghi nhiều khoá một lần; khoá thật và giới hạn 6 phút; ô bắt đầu bằng `= + - @` sau khi gộp key; sắp xếp hay xoá dòng CONFIG có kích hoạt trigger sửa tay; email tóm tắt hiển thị ở Gmail web, Gmail điện thoại, Outlook. Đo tốc độ bằng menu Đo tốc độ trước và sau.
-   * Câu nên quyết trước khi gộp: BL156 của nhánh PR 1 (chữ chuyển khoản tự mâu thuẫn: dòng đậm bảo ghi số điện thoại, web và email vẫn đưa mã chuyển khoản), BL174 (cuộc đua bấm menu 1 hai lần), BL169 (PR 1 và PR 2 cùng dùng số 8.1.5).
-   * Gộp: qua pull request, giải 8 file xung đột như mục 3, test xanh, GitHub Actions xanh. Sau gộp: cập nhật project (dist 8.1.9, hướng dẫn 8.1.9, 2 bundle), memory, PROJECT_MEMORY; số kế tiếp 8.1.10.
-2. **Kế hoạch v9: nâng hệ thống sang nền tảng cao cấp hơn** (BL70 đến BL85 chưa duyệt; `plan/KE_HOACH_V9.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md`, `plan/P0_BUOC_TUNG_BUOC.md`). Bộ kế hoạch gộp 12/12 đã rà số phiên bản (gốc 8.1.4 hoặc 8.1.9, chunk email 5T, BL176), BL80 email, BL85 `test/unit.js`; câu mới BL176 đến BL181.
-3. **Claude Code chạy trên máy anh (CLI) với repo GitHub, làm theo kế hoạch v9.** Nền: `HUONG_DAN_GITHUB_CLAUDE_CODE.md`, `AGENTS.md`, `CLAUDE.md` mục "Làm việc bằng Claude Code". Trên máy anh không có proxy chặn xoá nhánh. Cần: Node 22, git, đăng nhập GitHub, `.clasp.json` trỏ dự án STAGING (không commit).
-
-**Việc khác còn tồn:**
-
-4. **Rà toàn bộ `BACKLOG_STAGING.md` với anh** (anh chốt 02/11: sau 5N, 5O). 5N, 5O đã làm trên PR 1, nên tới lượt; hợp nhất làm cùng lúc gộp PR 1 để rà cả BL150 đến BL175.
-5. **BL96 và phần còn lại của 5Q** (BL69, BL51, BL64; BL65 đến BL68 chờ duyệt). BL96 không code khi chưa duyệt (đổi quyền mở giờ).
-6. **Hướng dẫn bản thử song song để cập nhật code** (anh yêu cầu 02/11, chưa làm). Nền: `HUONG_DAN_PHAT_HANH.md` mục 3.
-7. **Hướng dẫn go live chunk 6** (chưa viết). Đọc `plan/KE_HOACH_5J_5P.md` mục 5, `plan/LO_TRINH_V8_TOI_CUOI.md`, BL52. Còn 5P (soát tổng, thử tải lại) chưa làm.
-8. **GitHub:** repo đã Private, nhánh cũ đã xoá (30/12). Đề xuất bật Settings, General, "Automatically delete head branches" và luật Restrict deletions cho `main` (chưa duyệt).
-9. **Đề xuất chờ anh duyệt từ 13/11:** sửa code trong chat bằng bundle (không qua GitHub) thì cuối việc báo anh "GitHub chưa có bản này" và gửi file đổi.
-10. **Số phiên bản:** main là 8.2.4, làm tiếp từ 8.2.5. Không dùng lại số cũ (đợt email 5T từng dùng 8.1.5). Bảng ở `plan/KE_HOACH_5J_5P.md` mục 1 là số cũ.
-
-## 6. Khi cần sửa code
-
-Cách chia hai đường dưới đây là đề xuất, rút từ `BOOTSTRAP.md` và `CLAUDE.md`; anh chưa chốt riêng. Chọn một trong hai đường cho mỗi việc, không trộn trong cùng một việc.
-
-* **Đường 1, làm ngay trong chat bằng bundle dự phòng.** Dựng repo theo `v8/repo/BOOTSTRAP.md` mục 1: giải 2 file `v8/repo/SRC_BUNDLE.txt` và `v8/repo/TEST_BUNDLE.txt`, `npm install`, chạy `TZ=Asia/Ho_Chi_Minh node test/harness.js` (phải xanh hết), dựng `dist/` rồi so với `v8/dist/Code.gs`. Test đỏ, bundle hỏng, hoặc `dist/` không trùng: dừng, báo anh, không code tiếp. Chat không chạy được lệnh (không có môi trường chạy mã): dừng, chỉ làm việc kế hoạch hoặc tài liệu.
-* **Đường 2, làm trên repo GitHub bằng Claude Code** theo `v8/HUONG_DAN_GITHUB_CLAUDE_CODE.md`. Phù hợp việc lớn. Main là 8.2.4 (30/12): làm nhánh mới từ main.
-* **Nguồn đúng của code là GitHub** theo BOOTSTRAP: bundle và GitHub lệch nhau thì tin GitHub (bundle là 8.1.4, GitHub là 8.2.4). Đề xuất chờ anh duyệt: nếu làm Đường 1, cuối việc phải nói rõ với anh "GitHub chưa có bản này", gửi từng file đã đổi để anh đưa lên GitHub, và ghi dòng đó vào PROGRESS.
-* Mọi thay đổi code: test mới cho thay đổi đó, tăng `VERSION` trong `src/Config.gs` (số kế tiếp: xem mục 5 số 9), việc lớn soát chéo 2 agent độc lập và thử phá, việc nhỏ 1 agent. Không sửa `dist/` bằng tay (luật 28).
-
-## 7. Cuối mỗi việc (bắt buộc, nếu không chat sau mất công)
-
-Các bước 1, 2, 4, 5 dưới đây dành cho việc làm trong chat (Đường 1, theo `BOOTSTRAP.md` mục 4). Việc làm bằng Claude Code (Đường 2) thì test, `npm run build` và commit theo `CLAUDE.md` mục "Làm việc bằng Claude Code"; bước 3 và 6 áp dụng cho cả hai đường.
-
-1. Harness xanh, dựng `dist/`.
-2. Đóng bundle (`node test/tools/bundle.js pack`) rồi `project_write` bằng `local_path`: `v8/repo/SRC_BUNDLE.txt`, `v8/repo/TEST_BUNDLE.txt`, `v8/dist/Code.gs`, `v8/dist/Index.html`, `v8/dist/appsscript.json` (nếu đổi), `v8/dist_google_login/*` (nếu đổi), `v8/PROGRESS.md`, cùng mọi file md đã sửa. Xoá thư mục `repo_bundle/` sau khi ghi.
-3. Cập nhật `v8/BACKLOG_STAGING.md` (mục mới, số câu còn chờ) và **mục 3 và mục 5 của `v8/PROJECT_MEMORY.md`** (trạng thái, số phiên bản, kết quả test, việc còn tồn), thêm dòng "Thay đổi so với bản trước".
-4. Kiểm lại: đọc lại bundle vừa ghi và giải thử vào thư mục tạm, phải OK.
-5. Gửi anh từng file riêng (Code.gs, Index.html, appsscript.json nếu đổi, PROGRESS.md). Không zip, trừ khi anh yêu cầu xuất cả repo. Không gửi lại file md không đổi.
-6. Quyết định mới anh chốt trong chat phải được ghi vào file (BACKLOG mục "Đã chốt", PROGRESS) trước khi đóng chat.
 
 ## 8. Luật làm việc của anh Chris
 

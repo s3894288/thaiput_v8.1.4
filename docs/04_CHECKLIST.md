@@ -1,5 +1,7 @@
 # Thaiput v7 · Checklist từ chuẩn bị đến vận hành
 
+> **KHÔNG dùng file này để duyệt go live 8.2.6.** Nhiều mục là của bản v7 (ví dụ từ chối số điện thoại, nút gọi admin, chuyển dữ liệu v6) và không thể xanh. Checklist theo 8.2.x chưa viết.
+
 ## Thay đổi so với bản trước
 
 30/12/2026 (8.2.4): mục B24 theo ba kết quả mới, kèm số tutor còn trống và kháng cáo. Danh sách thử chi tiết từng bản: `KIEM_TRA_STAGING_8_2_0.md`, `8_2_2`, `8_2_4`.

@@ -104,7 +104,7 @@ v8 hiện có 48 hàm công khai `api*` và 54 mục menu (`src/Admin.gs`). S0 l
 
 **Mã sự kiện lịch:** `lessonEventId_` băm **mã file DB v8**, mã buổi và `created_at` theo giây. v9 lưu `event_id` sẵn có; buổi chưa có `event_id` thì tính theo đúng công thức này với mã file cũ. Trước cắt chuyển phải xả hết hàng đợi Calendar.
 
-Ngoài tab: file lưu trữ theo năm (nhập BOOKINGS, AVAILABILITY và nhật ký), Script Properties (bí mật đặt lại bằng tay), sự kiện Calendar đang có (không tạo lại).
+Ngoài tab: file lưu trữ theo năm (nhập BOOKINGS, AVAILABILITY và nhật ký), Script Properties (bí mật đặt lại bằng tay; `PKGADM_`, `COMPPEND_`, `COMPNEXT_` là dữ liệu nghiệp vụ, phải xuất từ v8 trước khi nhập), sự kiện Calendar đang có (không tạo lại).
 
 ## 7. 77 luật sang v9
 

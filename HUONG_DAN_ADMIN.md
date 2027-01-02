@@ -609,7 +609,7 @@ Viết `**chữ**` để in đậm. Cột `active` ghi `FALSE` là ngừng gửi
 
 1. Tìm dòng theo cột `key`.
 2. **Đọc cột `huong_dan`**: ý nghĩa, cách điền và giá trị mặc định của ô đó.
-3. Sửa cột `value`. Có hiệu lực trong khoảng một phút.
+3. Sửa cột `value`. Sửa tay có hiệu lực ngay; cách khác tối đa 5 phút.
 4. Sửa nhiều ô thì chạy menu **2. Kiểm tra hệ thống**.
 
 Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huong_dan`, chữ ở đó bị ghi lại mỗi lần chạy menu 1.
@@ -688,7 +688,7 @@ Ghi chú riêng của bạn để ở cột `note`. Đừng gõ vào cột `huon
 | Màu | Nghĩa | Làm |
 |---|---|---|
 | Đỏ | Buổi Đang xem xét | Mục 6.3 |
-| Cam đậm | Buổi **chưa có tutor dạy** | Mục 6.4, làm ngay |
+| Cam đậm | Buổi **chưa có tutor dạy** | Mục 6.5, làm ngay |
 | Hồng | Buổi kỹ thuật cũ chưa quyết | Mục 6.2 |
 | Xanh dương nhạt | Buổi đã được bù ngày | Để biết |
 | Xám | Huỷ muộn | Để biết |

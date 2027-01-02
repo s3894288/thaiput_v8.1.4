@@ -2,6 +2,8 @@
 
 *Cập nhật 30/12/2026. Dùng cho cả thử nghiệm (STAGING) lẫn chạy thật (PRODUCTION); cả hai đều chạy trên tài khoản Google Workspace, không dùng Gmail thường. Không cần biết code. Làm lần lượt từ trên xuống; mỗi mục ghi thời gian dự kiến.*
 
+> **02/01/2027:** code hiện là 8.2.6. Chỗ ghi 8.2.4 dưới đây dùng file của bản mới nhất.
+
 ## Thay đổi so với bản trước
 
 Bản 30/12/2026 (8.2.4): bộ file và mô tả triển khai là 8.2.4; file có 21 tab (thêm AVATARS, RELEASE_LOG); trang giao diện gộp 9 phần; nâng cấp theo `HUONG_DAN_PHAT_HANH.md` mục 3F.
@@ -130,12 +132,12 @@ Bản chia nhiều file cho PRODUCTION chỉ có khi admin yêu cầu "xuất PR
    * `Code.gs`: xoá hết, dán `Code.gs`, **Lưu**;
    * bấm **+** cạnh Tệp → **HTML**, gõ tên `Index` (chữ I hoa, không gõ `.html`), xoá nội dung mẫu, dán `Index.html`, **Lưu**;
    * dự án chỉ có 3 file: `appsscript.json`, `Code.gs`, `Index.html`. Không tạo file MailFix.
-5. Cột trái, mục **Dịch vụ** phải có **Calendar**. Không thấy: **+** cạnh Dịch vụ → Google Calendar API → **Thêm**.
+5. Cột trái, mục **Dịch vụ** phải có **Calendar** và **Gmail**. Thiếu thì bấm **+** cạnh Dịch vụ, thêm Google Calendar API, Gmail API.
 
 ### 3.2 Cài đặt lần đầu và cấp quyền (10 phút)
 
 1. Ô chọn hàm cạnh nút **Chạy**: chọn `setupFirstRun`, bấm **Chạy**.
-2. **Xem lại quyền** → chọn đúng admintest@ → **Cho phép**. Hiện "Google chưa xác minh ứng dụng này": **Nâng cao → Đi tới thaiput v8 STAGING**. Quyền xin: Sheets, Drive, Calendar, gửi email (Apps Script và Gmail), trigger, giao diện Sheets, email người dùng. Học viên và tutor không bao giờ thấy màn hình này.
+2. **Xem lại quyền** → chọn đúng admintest@ → **Cho phép**. Hiện "Google chưa xác minh ứng dụng này": **Nâng cao → Đi tới thaiput v8 STAGING**. Quyền xin: Sheets, Drive, Calendar, gửi email (Apps Script và Gmail), đọc thư Gmail (để tìm thư bị trả về), trigger, giao diện Sheets, email người dùng. Học viên và tutor không bao giờ thấy màn hình này.
 3. Chờ "Execution completed" (30 đến 90 giây).
 4. Quay lại tab Sheets, **tải lại trang (F5)**. Có menu **thaiput**; file có 21 tab: CONFIG, PACKAGES, USERS, AVATARS, REGISTRATIONS, STUDENT_PACKAGES, PAYMENTS, AVAILABILITY, BOOKINGS, ACTIVITY_LOG, AUTH, MAIL_LOG, RELEASE_LOG, METRICS, NOTIFICATIONS, META, NOTIFY_RULES, CONTENT, EMAIL_TEMPLATES, MARKETING_EMAILS, REPORT_MONTH.
 5. Drive có thư mục `THAIPUT_V8_STAGING` (Uploads, Backup, Export). Calendar có lịch "Thaiput · Lịch học (STAGING)". 8 trigger đã được tạo.
@@ -180,6 +182,8 @@ Làm theo `HUONG_DAN_PHAT_HANH.md`: mục 3 khi nâng từ 8.0.10 lên 8.1.4, m�
 
 ## 5. Chạy thử đầu cuối trên STAGING (khoảng 60 phút, trên điện thoại)
 
+> **STAGING đang có học viên thật thì KHÔNG giả lập thời gian, KHÔNG chạy menu Xoá dữ liệu test, KHÔNG thử tải.** Chỉ thử trên một bản riêng không có người thật.
+
 Dùng 2 email phụ: 1 làm học viên, 1 làm tutor (Gmail cá nhân được).
 
 | # | Làm | Đúng khi |
@@ -208,6 +212,8 @@ Dùng 2 email phụ: 1 làm học viên, 1 làm tutor (Gmail cá nhân được)
 | 20 | **Khoá tutor:** tutor thử có 1 buổi sắp tới; chọn dòng ở USERS → menu **Người dùng → Khoá tutor** | Xem trước đúng buổi; hỏi lại 2 lần; buổi đổi tutor hoặc huỷ, học viên nhận email; tutor bị thoát. **Mở khoá tutor** sau khi thử |
 
 ## 6. Thử tải trước go live (khoảng 1 giờ, chỉ STAGING)
+
+> **STAGING đang có học viên thật thì KHÔNG giả lập thời gian, KHÔNG chạy menu Xoá dữ liệu test, KHÔNG thử tải.** Chỉ thử trên một bản riêng không có người thật.
 
 Mục đích: đo xem bao nhiêu người cùng bấm Đặt thì hệ thống bắt đầu chậm hay bị Google từ chối (giới hạn 30 lượt chạy cùng lúc của một tài khoản), và chắc chắn không có booking trùng hay mất. Địa chỉ giả `@loadtest.invalid` không bao giờ nhận email hay thư mời thật.
 
@@ -276,6 +282,8 @@ Phương án đề xuất cho PRODUCTION: **UptimeRobot gói Solo** (khoảng 9 
 Phương án không tốn tiền: Google Cloud Monitoring (miễn phí trong 1 triệu lượt kiểm mỗi tháng, cần dự án Google Cloud có thẻ thanh toán); phải thử trước xem có đọc được chữ `OK` qua bước chuyển hướng không. STAGING không cần giám sát.
 
 ## 10. Khi phải đổi tài khoản chạy hệ thống (hiếm)
+
+> **CHƯA chạy chuyển hệ thống trên dữ liệu thật khi BL230 chưa sửa:** ngày cộng tay ở `comp_days_admin` sẽ bị xoá và hạn gói rút lại.
 
 Dùng menu **Chuyển hệ thống** (từ 8.1.3): Bước 1 trên hệ thống cũ (đóng cổng, gỡ sự kiện các buổi sắp tới, xoá trigger, ghi META và `MOVED_TO_URL`); dựng hệ thống mới theo mục 3 dưới tài khoản mới; Bước 2 (chạy thử, chỉ đọc), Bước 3 (chép thật, chạy lại không nhân đôi), Bước 4 (tạo lại sự kiện, thư mời mới) trên hệ thống mới. Hệ thống mới chỉ đọc file cũ, không sửa. Cần chia sẻ file dữ liệu cũ cho tài khoản mới quyền xem. Hướng dẫn từng bước viết cùng go live ở chunk 6; trước đó chỉ làm khi có coder đi cùng.
 
