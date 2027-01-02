@@ -182,4 +182,4 @@ Lý do không nêu tên tutor. Thư gửi theo ngôn ngữ học viên đã ch�
 
 * **BL41 (để sau, không chặn 5M):** buổi admin huỷ muộn có trả lương tutor không. Code theo ô `PAYROLL_STATUSES`, mặc định không tính. Đổi bằng cách thêm `CANCELLED_LATE` vào ô đó.
 
-Các câu khác về bù buổi đã chốt (xem `BACKLOG.md` mục "Đã chốt").
+Các câu khác về bù buổi đã chốt (xem `BACKLOG_STAGING.md` mục "Đã chốt").

@@ -3,7 +3,10 @@ test/REPORT.md
 dist_production/
 demo/
 .clasp.json
-.clasprc.json
+.clasprc*.json
+client_secret*.json
+creds.json
+.claude/worktrees/
 *.log
 .DS_Store
 Thumbs.db

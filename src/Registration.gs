@@ -57,7 +57,7 @@ function submitRegistration_(form) {
     var email = String(form.email).trim().toLowerCase(), now = getNow_(), def = defs[form.package_code];
     var user = userByEmail_(email);
     var regId = nextId_('REGISTRATIONS');
-    var code = 'TP ' + (user ? user.user_id : regId) + ' ' + (PKG_SHORT_[def.code] || def.code);
+    var code = 'TP ' + (user ? user.user_id : regId) + ' ' + pkgShort_(def.code);
 
     var bytes = Utilities.base64Decode(String(form.screenshot.base64).replace(/^data:[^,]+,/, ''));
     var ext = (String(form.screenshot.name || '').match(/\.[A-Za-z0-9]{2,5}$/) || [''])[0];
@@ -67,7 +67,7 @@ function submitRegistration_(form) {
     var reg = table_('REGISTRATIONS').insert({
       reg_id: regId, created_at: now, email: email, name: String(form.name).trim(), phone: v.phone,
       level_self: String(form.level_self || '').trim(), package_code: def.code, transfer_code: code,
-      screenshot_url: file.getUrl(), consent: true, kind: user ? 'RENEW' : 'NEW', admin_action: ADMIN_DECISION.PENDING
+      screenshot_url: file.getUrl(), consent: true, kind: user ? 'RENEW' : 'NEW', admin_action: ADMIN_DECISION.PENDING, price_vnd: def.price_vnd
     });
     logActivity_(email, 'REG_CREATED', 'REGISTRATION', regId, { package: def.code, kind: reg.kind });
     notify_('NEW_REGISTRATION', { actor: email, entity: 'REGISTRATION', entity_id: regId, link: rowLink_('REGISTRATIONS', reg._row),
@@ -83,6 +83,16 @@ function submitRegistration_(form) {
  * Chạy lại nhiều lần không tạo trùng (kiểm tra processed_at).
  * loginUrlFn: hàm tạo link đăng nhập một lần cho user (Auth.gs, chunk 3); không có thì dẫn tới trang đăng nhập.
  */
+/** Đuôi mã đăng ký (transfer_code) theo gói: cho biết đơn được gửi cho gói nào. */
+function pkgShort_(code) { return PKG_SHORT_[code] || code; }
+/**
+ * Giá của một đơn (BL209, D18): giá đã lưu lúc gửi khi gói của đơn vẫn là gói lúc gửi. Đơn cũ trống giá, hoặc admin đã đổi
+ * package_code, thì theo giá hiện tại của gói. NaN: ô price_vnd của đơn bị sửa sai dạng.
+ */
+function regPrice_(reg, def) {
+  var stored = String(reg.price_vnd === undefined || reg.price_vnd === null ? '' : reg.price_vnd).trim(), tail = ' ' + pkgShort_(def.code);
+  return stored === '' || String(reg.transfer_code).slice(-tail.length) !== tail ? def.price_vnd : parsePrice_(reg.price_vnd);
+}
 function newDefDays_(def) { return def && def.type !== 'SESSIONS'; }
 /** Ngày bắt đầu tạm khoá đang chạy của học viên (từ gói khác), hoặc hôm nay. */
 function suspendStartOf_(sid, now) {
@@ -99,7 +109,9 @@ function approveRegistration_(regId, actor, loginUrlFn) {
     var defs = pkgDefs_(), def = defs[reg.package_code], now = getNow_();
     if (!def) throw new Error('Gói không tồn tại: ' + reg.package_code);
     // 8.1.12: giá ghi sai dạng thì không ghi khoản thu 0 đồng; admin sửa price_vnd rồi duyệt lại.
-    if (def.priceBad) return { ok: false, reason: REASONS.PACKAGE_PRICE_BAD };
+    // BL209: khoản thu ghi theo giá lúc gửi đơn (học viên đã chuyển đúng số đó); đơn cũ chưa lưu giá thì theo giá hiện tại.
+    var price = regPrice_(reg, def);
+    if (def.priceBad || isNaN(price)) return { ok: false, reason: REASONS.PACKAGE_PRICE_BAD };
     var users = table_('USERS'), user = userByEmail_(reg.email);
     if (!user) {
       user = users.insert({
@@ -120,7 +132,7 @@ function approveRegistration_(regId, actor, loginUrlFn) {
     });
     var pay = table_('PAYMENTS').insert({
       payment_id: nextId_('PAYMENTS'), date: now, student_id: user.user_id, package_code: def.code,
-      amount_vnd: def.price_vnd, screenshot_url: reg.screenshot_url, reg_id: regId, recorded_by: actor
+      amount_vnd: price, screenshot_url: reg.screenshot_url, reg_id: regId, recorded_by: actor
     });
     table_('REGISTRATIONS').update(reg, { admin_action: ADMIN_DECISION.APPROVE, processed_at: now, processed_by: actor });
     // Chunk 5S: gói trước đã hết lượt thì gói mới dùng được ngay, không nằm chờ.
@@ -152,9 +164,4 @@ function rejectRegistration_(regId, actor, note) {
     mailRegistrationRejected_(reg, note);
     return { ok: true };
   });
-}
-
-/** Công thức trong Sheets để admin bấm mở Zalo của học viên (câu 42). */
-function contactFormula_(phone) {
-  return isVnPhone_(phone) ? '=HYPERLINK("' + zaloLink_(phone) + '","Zalo ' + phoneDisplay_(phone) + '")' : '';
 }

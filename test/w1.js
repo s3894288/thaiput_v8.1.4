@@ -96,11 +96,11 @@ module.exports = function (t) {
     assert.strictEqual(api.approveRegistration_(reg.regId, ADMIN).reason, 'PACKAGE_PRICE_BAD');
     assert.strictEqual(c.rows('PAYMENTS').filter(p => p.reg_id === reg.regId).length, 0);
     assert.ok(api.testSystem().errors.some(e => /PACKAGES dòng \d+ \(PASS_1M\): giá \(cột price_vnd\) đang ghi "một triệu"/.test(e)), 'menu 2 báo');
-    // Khoản thu theo giá lúc DUYỆT (như trước: không lưu giá lúc đăng ký).
+    // 8.2.5 (BL209): khoản thu theo giá lúc GỬI đơn, đổi giá sau đó không đổi khoản thu.
     edit('1.700.000');
     api.clearDbCache_();
     assert.ok(api.approveRegistration_(reg.regId, ADMIN).ok);
-    assert.strictEqual(c.rows('PAYMENTS').find(p => p.reg_id === reg.regId).amount_vnd, 1700000);
+    assert.strictEqual(c.rows('PAYMENTS').find(p => p.reg_id === reg.regId).amount_vnd, 1600000);
     edit(''); assert.strictEqual(price(), 0, 'xoá giá: chỉ còn nút Zalo');
     assert.strictEqual(api.submitRegistration_(c.form({ package_code: 'PASS_1M', email: 'ba@test.com' })).reasons[0], 'PACKAGE_CONTACT');
   });
@@ -136,7 +136,7 @@ module.exports = function (t) {
     cfgSet(c, 'PRICE_MIN_VND', 0); assert.strictEqual(webPrice(c, 'PASS_1M'), 850, 'CONFIG tắt mức tối thiểu');
     cfgSet(c, 'PRICE_MIN_VND', 10000); editPrice(c, 'PASS_1M', 850000); api.clearDbCache_();
     assert.ok(api.approveRegistration_(reg.regId, ADMIN).ok);
-    assert.strictEqual(c.rows('PAYMENTS').find(x => x.reg_id === reg.regId).amount_vnd, 850000);
+    assert.strictEqual(c.rows('PAYMENTS').find(x => x.reg_id === reg.regId).amount_vnd, 1790000, '8.2.5 (BL209): giá lúc gửi đơn');
   });
 
   t('I351', '8.1.12 D1 (D19): PASS_10, PASS_20 nhắc khi còn 2 lượt (3 thì chưa), TRIAL khi còn 1; còn 1, 0 cũng đúng một email mỗi gói; huỷ rồi đặt lại, được trả lượt rồi lại hết: không gửi lần hai; gói không giới hạn không nhắc lượt', () => {

@@ -31,11 +31,43 @@
     return T.t('h.levels').split('|').map(function (v, i) { v = v.trim(); var val = (vi[i] || v).trim(); return v ? '<option value="' + T.esc(val) + '">' + T.esc(v) + '</option>' : ''; }).join('');
   }
   var chosenFile = null;   // ảnh chuyển khoản đã chọn; giữ lại khi đổi ngôn ngữ (ô chọn file không đặt lại được bằng code)
+  // 8.2.6 (BL158): gói và liên hệ đã nằm trong trang đầu nên vẽ ngay; chỉ khung chuyển khoản chờ máy chủ. early: dữ liệu đó trong lúc chờ.
+  var early = null, bankError = null;
+
+  /** Khung chuyển khoản. Chưa có thông tin ngân hàng: khung chờ, hoặc câu báo lỗi và nút Thử lại ngay tại chỗ. */
+  function bankHtml(info) {
+    if (info.bank) return T.bankPanel(info, true);
+    return bankError ? '<div class="alert bad" role="alert">' + T.esc(T.m(bankError) || T.t('a.network_error')) + '</div><button class="btn btn-line btn-sm" type="button" id="bank-retry">' + T.esc(T.t('a.retry')) + '</button>'
+      : T.skeleton(1);
+  }
+  function fillBank(root, info) {
+    var box = T.$('#home-bank', root);
+    if (!box) return;
+    box.innerHTML = bankHtml(info);
+    var retry = T.$('#bank-retry', box); if (retry) retry.onclick = function () { bankError = null; fillBank(root, early); loadBank(root); };
+    T.bankQrFill(box);
+  }
+  function loadBank(root) {
+    T.api('apiPublicInfo', 'bank').then(function (r) {
+      if (r.ok) {
+        var full = {}; Object.keys(early).forEach(function (k) { full[k] = early[k]; }); full.bank = r.data.bank;
+        if (!T.state.info) T.state.info = full;   // trang khác (gia hạn) đã lấy bản mới hơn thì giữ bản đó
+      } else bankError = r;
+      if (T.state.page === 'home') fillBank(root, T.state.info || early);
+    });
+  }
 
   T.views.home = {
     render: function (root) {
       var s = T.session.get();
       chosenFile = null;
+      // Chỉ lần vẽ đầu sau khi mở trang dùng dữ liệu nhúng sẵn; về trang chủ lần sau thì đọc lại giá mới như trước.
+      var embedded = T.boot.info; T.boot.info = null;
+      if (embedded) {
+        early = embedded; bankError = null; T.state.info = null;
+        draw(root, early, s);
+        return loadBank(root);
+      }
       root.innerHTML = T.topbar(topBtn(s)) + T.skeleton(4);
       // Nút Đăng nhập, Vào cổng bấm được ngay cả khi trang chủ còn đang tải (soát 20/10).
       var gl0 = T.$('#go-login', root); if (gl0) gl0.onclick = function () { T.go('login'); };
@@ -49,18 +81,19 @@
     },
     /** Đổi ngôn ngữ: vẽ lại bằng dữ liệu đã có, giữ chữ đã nhập trong form. */
     relabel: function (root) {
-      if (!T.state.info || !T.$('#reg', root)) return T.views.home.render(root);
-      var keep = {}, ids = ['f-name', 'f-email', 'f-phone'];
+      var info = T.state.info || early;
+      if (!info || !T.$('#reg', root)) return T.views.home.render(root);
+      var keep = {}, ids = ['f-name', 'f-email', 'f-phone', 'f-phone-cc'];
       ids.forEach(function (id) { var el = T.$('#' + id, root); if (el) keep[id] = el.value; });
       var lv = T.$('#f-level', root), pk = T.$('input[name=pkg]:checked', root), cs = T.$('#f-consent', root);
       var lvIdx = lv ? lv.selectedIndex : 0, pkVal = pk ? pk.value : '', csOn = cs ? cs.checked : false;
-      draw(root, T.state.info, T.session.get());
-      ids.forEach(function (id) { var el = T.$('#' + id, root); if (el && keep[id]) el.value = keep[id]; });
+      draw(root, info, T.session.get());
+      ids.forEach(function (id) { var el = T.$('#' + id, root); if (el && keep[id] !== undefined) el.value = keep[id]; });
       if (T.$('#f-level', root)) T.$('#f-level', root).selectedIndex = Math.max(0, lvIdx);
       var p2 = pkVal && T.$('#pkg-' + pkVal, root); if (p2) { p2.checked = true; T.$$('.pkg', root).forEach(function (l) { l.classList.toggle('on', l.contains(p2)); }); }
       if (T.$('#f-consent', root)) T.$('#f-consent', root).checked = csOn;
       if (chosenFile) { T.$('#f-file-label', root).textContent = T.t('a.file_chosen', { name: chosenFile.name }); T.$('#f-file-box', root).classList.add('has'); }
-      var ph = T.$('#f-phone', root); if (ph && ph.value) ph.oninput();
+      var cc = T.$('#f-phone-cc', root); if (cc) cc.onchange();
     }
   };
 
@@ -73,7 +106,6 @@
         '<span><b>' + T.esc(T.pkgName(p)) + '</b><br><span class="meta">' + T.esc(pkgMeta(p)) + '</span></span></span>' +
         '<span class="price">' + T.money(p.price) + '</span></label>';
     }).join('') + contact.map(T.pkgContact).join('') + (paid.length ? '' : '<div class="alert warn">' + T.t('a.pkg_none') + '</div>');
-    var bank = T.bankPanel(info, true);
     root.innerHTML = T.topbar(topBtn(s)) +
       '<main class="landing">' +
       '<div class="intro stack-lg"><section class="hero"><img class="hero-img" alt="" width="420" height="313" decoding="async" src="' + T.img.hoc + '"><span class="th-word" lang="th">' + T.t('h.hero_th') + '</span><h1>' + T.t('h.hero_title') + '</h1>' +
@@ -84,9 +116,9 @@
       '<div class="stack">' + step(1, 'h.step_pkg') + '<div class="pkg-list" id="f-pkg-list" role="radiogroup" aria-label="' + T.esc(T.t('h.pkg_aria')) + '">' + pk + '</div></div>' +
       '<div class="stack">' + step(2, 'h.step_info') + '<label class="field" for="f-name">' + T.t('h.f_name') + '<input type="text" id="f-name" autocomplete="name" required></label>' +
       '<label class="field" for="f-email">' + T.t('h.f_email') + '<input type="email" id="f-email" autocomplete="email" inputmode="email" required><span class="hint">' + T.t('h.f_email_hint') + '</span></label>' +
-      '<label class="field" for="f-phone">' + T.t('h.f_phone') + '<input type="text" id="f-phone" autocomplete="tel" inputmode="text" placeholder="' + T.esc(T.t('h.f_phone_ph')) + '"><span class="hint" id="f-phone-hint">' + T.t('h.f_phone_hint') + '</span></label>' +
+      T.phoneField({ id: 'f-phone', hint: true }) +
       '<label class="field" for="f-level">' + T.t('h.f_level') + '<select id="f-level">' + levelOptions() + '</select></label></div>' +
-      '<div class="stack">' + step(3, 'h.step_pay') + bank +
+      '<div class="stack">' + step(3, 'h.step_pay') + '<div id="home-bank"></div>' +
       '<label class="file" id="f-file-box" for="f-file">' + T.icon('camera') + '<input type="file" id="f-file" accept="image/*,application/pdf"><span id="f-file-label">' + T.t('a.file_label') + '</span></label>' +
       '<label class="check" id="f-consent-box" for="f-consent"><input type="checkbox" id="f-consent"><span>' + T.t('h.f_consent') + '' +
       (T.safeUrl(info.policyUrl) ? ' (<a href="' + T.esc(T.safeUrl(info.policyUrl)) + '" target="_blank" rel="noopener">' + T.t('h.f_policy') + '</a>)' : '') + '.</span></label>' +
@@ -97,7 +129,7 @@
       '<section class="stack help-home"><h3>' + T.t('h.help') + '</h3>' + T.contact(info.contact) + '</section>' +
       '</main>';
     bind(root);
-    T.bankQrFill(root);
+    fillBank(root, info);
     // Chunk 5G (soát R2 T13): đang bảo trì thì báo ngay trên form và khoá nút Gửi, không để khách điền rồi mới biết.
     var mm = T.boot.maint || {};
     if (mm.mode && mm.mode !== 'OFF') {
@@ -113,12 +145,12 @@
     ['#f-name', '#f-email'].forEach(function (sel) { var el = T.$(sel, root); if (el) el.oninput = function () { clearBad(root, sel); }; });
     var cs = T.$('#f-consent', root); if (cs) cs.onchange = function () { if (cs.checked) clearBad(root, '#f-consent-box'); };
     var phone = T.$('#f-phone', root), hint = T.$('#f-phone-hint', root);
-    phone.oninput = function () {
-      var ok = !phone.value || T.phone(phone.value);
+    T.phoneBind(root, 'f-phone', function () {
+      var v = T.phoneValue(root, 'f-phone'), ok = !v || T.phone(v);
       phone.classList.toggle('invalid', !ok);
       hint.className = 'hint' + (ok ? '' : ' bad');
       hint.innerHTML = ok ? T.t('h.f_phone_hint') : T.t('h.f_phone_bad');
-    };
+    });
     var file = T.$('#f-file', root);
     file.onchange = function () {
       var f = file.files[0];
@@ -145,12 +177,12 @@
 
   function submit(root) {
     var errs = [], bad = [];
-    var name = T.$('#f-name', root).value.trim(), email = T.$('#f-email', root).value.trim(), phoneRaw = T.$('#f-phone', root).value;
+    var name = T.$('#f-name', root).value.trim(), email = T.$('#f-email', root).value.trim(), phoneRaw = T.phoneValue(root, 'f-phone');
     // 5O (BL22): mỗi lỗi vừa thêm câu vào hộp đỏ trên cùng, vừa ghi ĐÚNG ô sai để tô viền đỏ.
     var no = function (sel, key) { bad.push(sel); errs.push(T.t(key)); };
     if (!name) no('#f-name', 'h.err_name');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) no('#f-email', 'a.err_email');
-    if (phoneRaw.trim() && !T.phone(phoneRaw)) no('#f-phone', 'a.err_phone');
+    if (phoneRaw && !T.phone(phoneRaw)) no('#f-phone', 'a.err_phone');
     var f = T.$('#f-file', root).files[0] || chosenFile;
     if (!f) no('#f-file-box', 'a.err_file');
     if (!T.$('#f-consent', root).checked) no('#f-consent-box', 'h.err_consent');

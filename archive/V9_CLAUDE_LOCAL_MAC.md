@@ -14,7 +14,7 @@ Bảng này giống hệt trong B và C.
 | Repo và nhánh | Mỗi phiên bắt đầu từ một bản clone mới lấy từ GitHub. Claude làm trên nhánh `claude/<việc>`. Nhánh chưa đẩy lên GitHub thì phiên bắt đầu từ commit đã đẩy hoặc từ nhánh mặc định | Một bản clone cố định trên máy. Anh chọn nhánh bằng `git switch`, nhớ `git fetch` trước. Việc song song: `claude --worktree <tên>` (mỗi việc một thư mục và một nhánh riêng) |
 | Quyền đẩy và xoá nhánh | Đi qua proxy GitHub của Anthropic: đẩy nhánh, mở, gộp, đóng PR được. XOÁ NHÁNH và đổi cài đặt repo bị chặn, lỗi 403 (BACKLOG BL100 của main); tài liệu ghi proxy từ chối xoá nhánh và đẩy tag. Thử lại vô ích, anh tự xoá trên GitHub | Không qua proxy. Quyền bằng đúng quyền của tài khoản GitHub anh đăng nhập ở máy (`gh auth login`). Xoá nhánh được (`git push origin --delete <nhánh>`), đổi cài đặt repo bằng trang Settings của GitHub. Vẫn nên bật luật chống xoá nhánh quan trọng (BL179) |
 | MCP và kết nối Google | Connector Google Calendar, Gmail, Drive kết nối ở claude.ai/customize/connectors, dùng được trong phiên. GitHub MCP đã gỡ: dùng `gh api` (REST); GraphQL bị từ chối nên `gh pr`, `gh issue` lỗi. MCP thêm bằng `claude mcp add` ở máy anh không có trong cloud; chỉ file `.mcp.json` đã commit mới có | `claude mcp add` ngay tại máy. Connector claude.ai tự hiện trong `/mcp` khi đăng nhập bằng tài khoản claude.ai (không dùng khoá API). `gh pr`, `gh issue` chạy bình thường vì không qua proxy |
-| Khoá bí mật | Khoá dịch vụ ngoài thêm vào môi trường cloud dạng network secret (proxy gắn vào yêu cầu, khoá không vào máy ảo). Biến môi trường của môi trường ai dùng cũng đọc được nên không để khoá ở đó. Không bao giờ đưa khoá production vào phiên | Đăng nhập Claude nằm trong Keychain của macOS. Đăng nhập clasp nằm ở `.clasprc.json` trong thư mục home, ngoài repo. `.clasp.json` bị `.gitignore` chặn. Khoá AWS, SES chỉ ở Script Properties và GitHub Secrets, không bao giờ trên máy hay trong repo |
+| Khoá bí mật | Khoá dịch vụ ngoài thêm vào môi trường cloud dạng network secret (proxy gắn vào yêu cầu, khoá không vào máy ảo). Biến môi trường của môi trường ai dùng cũng đọc được nên không để khoá ở đó. Không bao giờ đưa khoá production vào phiên | Đăng nhập Claude nằm trong Keychain của macOS. Đăng nhập clasp nằm ở `.clasprc.json` trong thư mục home, ngoài repo. `.clasp.json` bị `.gitignore` chặn. Khoá dịch vụ gửi thư chỉ ở Script Properties và GitHub Secrets, không bao giờ trên máy hay trong repo |
 | clasp | Chưa cấu hình trong phiên cloud (UNVERIFIED: chưa thử đăng nhập clasp ở cloud). Mặc định đưa code lên Apps Script bằng dán `dist/` (cách A của `HUONG_DAN_GITHUB_CLAUDE_CODE.md`) | `npm run clasp:login`, `.clasp.json` trỏ STAGING (không commit), `npm run clasp:push` (cách B của `HUONG_DAN_GITHUB_CLAUDE_CODE.md`, tài liệu ghi là "sau go live"; chuyển STAGING từ dán tay sang đây chỉ khi anh chốt BL177 (a); không trộn hai cách trên một dự án) |
 | Chạy test | Máy ảo có sẵn Node 22 (mặc định) và 24. `npm ci` rồi `npm test`. Cài sẵn phụ thuộc bằng setup script của môi trường (cache nếu xong trong khoảng 5 phút) hoặc hook SessionStart | `npm ci` rồi `npm test` với Node 22. Xanh trên 8.1.9: 34/34, 46/46, 228/228, 71/71, 2/2 (trên 8.1.4: 34/34, 46/46, 134/134, 48/48, 2/2) |
 | Theo dõi PR | Công cụ `subscribe_pr_activity` của phiên đưa bình luận và kết quả CI vào phiên (UNVERIFIED trong tài liệu chính thức). Auto-fix PR cần cài Claude GitHub App. Đọc luồng review bằng `gh api repos/{owner}/{repo}/pulls/{n}/...` | `gh pr view`, `gh pr checks` (UNVERIFIED, chưa mở được tài liệu gh). `claude --from-pr <số PR>` mở lại phiên đã gắn với PR. Auto-fix chỉ có ở cloud. Codex review trên GitHub chạy ở cả hai |
@@ -54,7 +54,7 @@ Claude Code đọc bốn lớp settings (docs: Settings), thứ tự ưu tiên t
 * `CLAUDE.md` ở gốc repo và `.claude/rules/` tự nạp mỗi phiên; `CLAUDE.local.md` là ghi chú riêng của anh (nhớ thêm vào `.gitignore`). Gõ `/memory` để xem file nào đang nạp.
 * AGENTS.md: như B mục 4 (repo v8 dùng `CLAUDE.md`; repo v9 dùng `CLAUDE.md` một dòng `@AGENTS.md`). Lưu ý của tài liệu: `CLAUDE.local.md` được tính là đã có `CLAUDE.md`, nên nếu anh tạo nó trong repo chỉ có `AGENTS.md` thì Claude thôi đọc `AGENTS.md`; ở v9 `CLAUDE.md` đã nhập `@AGENTS.md` nên không sao.
 * Khác cloud: file ở `~/.claude/` (skills, agents, CLAUDE.md riêng, hook riêng) CHỈ có ở máy anh; cloud không thấy. Cái gì cả hai nơi cần thì commit vào repo.
-* Khoá: không bao giờ dán khoá vào chat hay file trong repo. Đăng nhập Claude ở Keychain; đăng nhập clasp ở `~/.clasprc.json`; khoá AWS ở Script Properties (P0 `A8`).
+* Khoá: không bao giờ dán khoá vào chat hay file trong repo. Đăng nhập Claude ở Keychain; đăng nhập clasp ở `~/.clasprc.json`; khoá dịch vụ gửi thư ở Script Properties (P0 `A8`).
 
 ## 5. MCP và kết nối Google
 
@@ -449,7 +449,7 @@ claude
   phải thấy `CLAUDE.md` của repo trong danh sách file đang nạp. Gõ `/status`: dòng `Setting sources` liệt kê nguồn đang dùng. Thử câu đầu:
 
 ```text
-Đọc PROGRESS.md mục đầu và BACKLOG.md rồi tóm tắt tình hình cho anh, chưa sửa gì.
+Đọc PROGRESS.md mục đầu và BACKLOG_STAGING.md rồi tóm tắt tình hình cho anh, chưa sửa gì.
 ```
 
 * Kết quả đúng: Claude xin phép đọc file (bấm Enter chọn Yes) rồi tóm tắt bằng tiếng Việt. Thoát: `exit`.

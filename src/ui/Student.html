@@ -21,11 +21,12 @@
     relabel: function (root) {
       if (!st.home) return T.views.student.render(root, {});
       // Tab Tài khoản: giữ chữ đang sửa, gói gia hạn đã chọn, ảnh đã chọn (soát 5H R04)
-      var keep = {}, ids = ['p-name', 'p-phone', 'p-level', 'r-phone'];
+      var keep = {}, ids = ['p-name', 'p-phone', 'p-phone-cc', 'p-level', 'r-phone', 'r-phone-cc'];
       ids.forEach(function (id) { var el = T.$('#' + id, root); if (el) keep[id] = el.value; });
       var pk = T.$('input[name=rpkg]:checked', root), pkVal = pk ? pk.value : '';
       frame(root, { keep: true });
       ids.forEach(function (id) { var el = T.$('#' + id, root); if (el && keep[id] !== undefined) el.value = keep[id]; });
+      ['p-phone-cc', 'r-phone-cc'].forEach(function (id) { var el = T.$('#' + id, root); if (el) el.onchange(); });
       var p2 = pkVal && T.$('#r-' + pkVal, root); if (p2) { p2.checked = true; T.$$('#renew-pkgs .pkg', root).forEach(function (l) { l.classList.toggle('on', l.contains(p2)); }); }
       if (renewFile && T.$('#r-file-label', root)) { T.$('#r-file-label', root).textContent = T.t('a.file_chosen', { name: renewFile.name }); T.$('#r-file-box', root).classList.add('has'); }
     }
@@ -335,20 +336,22 @@
       P.settings(st.home.contact) + '</div><div class="stack-lg">' +
       '<form id="prof" class="card stack" novalidate><h2>' + T.t('s.me_title') + '</h2><small>' + T.esc(p.email) + '</small>' +
       '<label class="field" for="p-name">' + T.t('s.me_name') + '<input type="text" id="p-name" value="' + T.esc(p.name) + '"></label>' +
-      '<label class="field" for="p-phone">' + T.t('s.me_phone') + '<input type="text" id="p-phone" autocomplete="tel" inputmode="text" value="' + T.esc(p.phoneDisplay) + '" placeholder="' + T.esc(T.t('s.me_phone_ph')) + '"></label>' +
+      T.phoneField({ id: 'p-phone', value: p.phone }) +
       '<label class="field" for="p-level">' + T.t('s.me_level') + '<select id="p-level">' + T.levelOptions(p.level) + '</select></label>' +
       '<button class="btn btn-dark btn-block" type="submit">' + T.icon('check') + T.t('s.me_save') + '</button></form>' +
       '<form id="renew" class="card stack" novalidate><h2>' + T.t('s.renew_title') + '</h2><div id="renew-pkgs">' + T.skeleton(1) + '</div>' +
       '<div id="renew-bank"></div>' +
-      (p.needsPhone ? '<label class="field" for="r-phone">' + T.t('s.me_phone') + '<input type="text" id="r-phone" autocomplete="tel" inputmode="text" placeholder="' + T.esc(T.t('s.me_phone_ph')) + '"></label>' : '') +
+      (p.needsPhone ? T.phoneField({ id: 'r-phone' }) : '') +
       '<label class="file" id="r-file-box" for="r-file">' + T.icon('camera') + '<input type="file" id="r-file" accept="image/*,application/pdf"><span id="r-file-label">' + T.t('a.file_label') + '</span></label>' +
       '<button class="btn btn-primary btn-block" type="submit" id="r-submit">' + T.t('s.renew_submit') + '</button>' +
       '<small>' + T.t('s.renew_note') + '</small></form></div></div>';
     T.$('#logout2', body).onclick = T.logout;
     P.bindProfile(body, p, function () { if (T.state.page === 'student') frame(root, { keep: true }); });
+    T.phoneBind(body, 'p-phone');
+    T.phoneBind(body, 'r-phone');
     T.$('#prof', body).onsubmit = function (e) {
       e.preventDefault();
-      var ph = T.$('#p-phone', body).value;
+      var ph = T.phoneValue(body, 'p-phone');
       if (ph && !T.phone(ph)) { T.toast(T.t('a.err_phone')); return; }
       T.authed('apiStudentUpdateProfile', { name: T.$('#p-name', body).value, phone: ph, level: T.$('#p-level', body).value }).then(function (r) {
         T.toast(r.ok ? T.t('s.me_saved') : (r.message || T.t('s.err_save')));
@@ -374,11 +377,11 @@
       var f = file.files[0] || renewFile, code = T.$('input[name=rpkg]:checked', body);
       if (!code) return T.toast(T.t('s.renew_pick'));
       if (!f) return T.toast(T.t('a.err_file'));
-      var rp = T.$('#r-phone', body);
-      if (rp && !T.phone(rp.value)) return T.toast(T.t('a.err_phone'));
+      var rp = T.$('#r-phone', body) ? T.phoneValue(body, 'r-phone') : undefined;
+      if (rp && !T.phone(rp)) return T.toast(T.t('a.err_phone'));
       var btn = T.$('#r-submit', body); btn.disabled = true; btn.textContent = T.t('a.sending');
       var release = T.hold();
-      T.readUpload(f).then(function (shot) { return T.authed('apiStudentRenew', { package_code: code.value, screenshot: shot, phone: rp ? rp.value : undefined }); }).then(function (r) {
+      T.readUpload(f).then(function (shot) { return T.authed('apiStudentRenew', { package_code: code.value, screenshot: shot, phone: rp }); }).then(function (r) {
         btn.disabled = false; btn.textContent = T.t('s.renew_submit');
         if (!r.ok) return T.toast(r.message || T.t('a.err_send'));
         T.sheet('<h2>' + T.t('s.renew_done_title') + '</h2><p>' + T.t('s.renew_done_code') + '</p><p class="ref">' + T.esc(r.data.transferCode) + '</p><p class="muted">' + T.t('s.renew_done_note') + '</p>');

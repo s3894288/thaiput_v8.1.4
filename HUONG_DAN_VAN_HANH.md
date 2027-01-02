@@ -1,10 +1,14 @@
-# Hướng dẫn vận hành thaiput v8 (bản 8.2.4)
+# Hướng dẫn vận hành thaiput v8 (bản 8.2.6)
 
-*Cập nhật 30/12/2026 (bản 8.2.4). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
+*Cập nhật 02/01/2027 (bản 8.2.6). Áp dụng cho STAGING; từ chunk 6 (go live) áp dụng cho cả PRODUCTION. Mọi việc trong file này làm trên file Google Sheets của hệ thống hoặc trên trang quản trị.*
 
 **Admin mới:** đọc `HUONG_DAN_ADMIN.md` trước (ngắn, xếp theo việc cần làm). File này là bản tra cứu đầy đủ.
 
 ## Thay đổi so với bản trước
+
+Bản 8.2.6 (02/01/2027): trang mở nhanh hơn (trang chủ hiện gói ngay, trang học viên và tutor không tải mã quản trị, các bản nhớ tạm dài hơn); hệ thống tự tìm thư bị trả về (mục J8). Dán bản này phải cấp lại quyền ngay (đọc thư Gmail).
+
+Bản 8.2.5 (01/01/2027): nội dung chuyển khoản là số điện thoại hoặc WhatsApp; ô số điện thoại có mã nước, link WhatsApp cho số nước ngoài (K2); khoản thu theo giá lúc gửi đơn (K4); ngày bù đang chờ ở `comp_pending_days` (K5); bỏ màu vàng Vắng học viên (K6); ảnh QR nhớ tối đa 30 phút (B11); chỉ gửi thư bằng GmailApp, MailApp.
 
 Bản 8.2.4 (30/12/2026): số tutor còn trống ở góc mỗi khung giờ; học viên kháng cáo được buổi Hoàn thành; buổi chờ tutor không còn là việc của admin; lưới người có lọc theo việc và dạng danh sách; USERS có cột `ho`, `ten`; lịch dạy bốn tuần.
 
@@ -65,7 +69,6 @@ Bản 8.1.10 (24/12/2026), so với bản 8.1.9:
 * **Hạn chốt lịch tutor 15:00 thứ Bảy**; sau hạn tutor không thêm giờ (B5, K7).
 * **Trang quản trị có mục Lịch dạy:** admin mở, đóng giờ của tutor (mục N2).
 * **Xử lý xin huỷ sau hạn** (mục N3, K7).
-* **Gửi email qua Resend**, mặc định tắt (B8, mục N4). Bản này thêm quyền mới: **cấp quyền lại là việc đầu tiên khi nâng** (mục N0), kể cả khi không bật Resend.
 
 Các điểm dưới đây là của những bản trước. Bản trước nữa: 8.1.4 (02/11/2026, đã xuất). Những điểm mới của 8.1.5 tới 8.1.9:
 
@@ -113,7 +116,7 @@ Nội dung:
 * Phần K. Thao tác trên từng tab Sheets
 * Phần L. Xử lý tình huống
 * Phần M. Đăng nhập Google cho admin
-* Phần N. Việc mới ở 8.1.10: thứ tự nâng cấp, gói mới, giờ dạy của tutor, xin huỷ, Resend
+* Phần N. Việc mới ở 8.1.10: thứ tự nâng cấp, gói mới, giờ dạy của tutor, xin huỷ
 * Phần O. Email tổng hợp trưa và tối
 * Phần P. Đọc báo cáo tháng và làm payslip
 * Phần Q. Nhắc học viên và nhắc tutor
@@ -122,7 +125,7 @@ Nội dung:
 
 1. Mỗi dòng: cột `key` (tên ô, không sửa), cột `value` (giá trị), cột `note` (ghi chú của admin, code không đọc).
 2. Ô `value` luôn ở dạng chữ. Giờ ghi `08:00`, không ghi `8:00 AM`. Đúng sai ghi `TRUE` hoặc `FALSE`. Danh sách ghi cách nhau dấu phẩy, ví dụ `ADMIN,TUTOR`.
-3. Sửa xong có hiệu lực **trong tối đa 60 giây**. Sửa tay trên Sheets thì hệ thống làm mới ngay.
+3. Sửa tay trên Sheets (gõ, dán, xoá dòng) thì hệ thống làm mới ngay. Sửa bằng cách khác (công thức, công cụ ngoài) có hiệu lực sau tối đa 5 phút.
 4. Ô thiếu trong tab: menu 1 tự thêm với giá trị mặc định. Xoá dòng một ô = quay về mặc định.
 5. Ô ghi "(Setup ghi)" là mã thư mục, lịch do menu 1 tự tạo: **không sửa** trừ khi coder hướng dẫn.
 6. Sửa nhiều ô một lúc: chạy menu 2 sau khi sửa.
@@ -230,7 +233,7 @@ Không còn tự Hoàn thành. Tutor phải chọn kết quả trên trang tutor
 | `ADMIN_LINK_LOGIN` | TRUE | TRUE = admin xin được link qua email (dự phòng). FALSE = admin chỉ đăng nhập bằng Google (Phần M). Tắt sau khi đăng nhập Google chạy ổn 1 tuần |
 | `STAFF_NEW_LOGIN_EMAIL` | TRUE | Công tắc chung của email "Có đăng nhập mới" |
 | `NEW_LOGIN_EMAIL_ROLES` | ADMIN | Vai trò nhận email đó. Muốn tutor cũng nhận: `ADMIN,TUTOR` |
-| `SESSION_CACHE_SECONDS` | 120 | Bộ đệm phiên (giây). Khoá tài khoản vẫn có hiệu lực ngay |
+| `SESSION_CACHE_SECONDS` | 900 | Bộ đệm phiên (giây). Khoá tài khoản, thoát và sửa tay tab AUTH vẫn có hiệu lực ngay |
 | `AUTH_PURGE_AFTER_DAYS` | 7 | Dọn tab AUTH mỗi ngày: bỏ link, phiên đã hết hạn quá chừng này ngày |
 | `GOOGLE_LOGIN_URL` | trống | Link `/exec` của dự án phụ đăng nhập Google (Phần M). Trống = không có nút |
 | `GOOGLE_LOGIN_ROLES` | ADMIN | Vai trò được đăng nhập bằng Google. `ADMIN,TUTOR` nếu muốn cho tutor |
@@ -246,12 +249,10 @@ Không còn tự Hoàn thành. Tutor phải chọn kết quả trên trang tutor
 | `LOW_SESSIONS_NOTICE` | 2 | (8.1.12) Gói có số buổi còn từ chừng này lượt chưa đặt thì nhắc học viên; gói Trial: còn 1 lượt. -1 = tắt. Phần Q |
 | `DIGEST_ROUTINE_EVENTS` | `BOOKED,RESULT_COMPLETED,AUTO_COMPLETED,PACKAGE_STATUS,CALENDAR_NIGHTLY,RELEASE_NOTES` | (8.1.12) Loại thông báo là việc thường: email tổng hợp chỉ đếm gộp. Mã lấy ở cột `event` của tab NOTIFY_RULES. Mức Khẩn, Cần xử lý luôn được liệt kê dù có ghi ở đây. Ghi `-` = không có việc thường; ô trống = dùng mặc định. Tên gõ sai thì menu 2 báo, email vẫn gửi |
 | `MAIL_FROM_NAME` | thaiput | Tên người gửi hiện trong hộp thư |
-| `MAIL_TRANSPORT` | GMAILAPP | Đường gửi email. `GMAILAPP` (mặc định, giống MailFix cũ). `MAILAPP` chỉ dùng khi GMAILAPP hỏng. `RESEND` (8.1.10): gửi qua dịch vụ Resend, xem mục N4. Gõ sai hoặc trống: dùng GMAILAPP |
-| `MAIL_FROM_ADDRESS` | trống | (8.1.10) Chỉ dùng với Resend: địa chỉ gửi thuộc tên miền đã xác minh ở Resend. Trống mà bật `RESEND`: menu 2 báo LỖI, thư đi đường Google. Trả lời vẫn về `ADMIN_EMAIL` |
-| `MAIL_DAILY_CAP` | 100 | (8.1.10) Chỉ dùng với Resend: số người nhận tối đa mỗi ngày (100 lấy theo gói miễn phí ghi trong kế hoạch, chưa kiểm lại ở Resend). 0 = không giới hạn. Không dùng cho đường Google |
+| `MAIL_TRANSPORT` | GMAILAPP | Đường gửi email. `GMAILAPP` (mặc định, giống MailFix cũ). `MAILAPP` chỉ dùng khi GMAILAPP hỏng. Gõ sai hoặc trống: dùng GMAILAPP |
 | `ADMIN_EMAIL` | admin@thaiput.vn | Địa chỉ duy nhất nhận email hệ thống; địa chỉ "trả lời tới" của mọi email. Phải trùng tài khoản chạy hệ thống |
 | `MAIL_LOW_QUOTA_RESERVE` | 15 | Hạn mức email còn lại trong ngày nhỏ hơn hoặc bằng số này thì tạm bỏ email ưu tiên thấp (nhắc buổi, sắp hết hạn) |
-| `MARKETING_QUOTA_RESERVE` | 100 | Email marketing dừng khi hạn mức còn lại chỉ còn chừng này (Phần G). **Khi bật Resend:** mặc định 100 bằng `MAIL_DAILY_CAP` 100 nên marketing không gửi được; xem mục N4 |
+| `MARKETING_QUOTA_RESERVE` | 100 | Email marketing dừng khi hạn mức còn lại chỉ còn chừng này (Phần G) |
 | `MORNING_REMINDER_HOUR` | -1 | Email nhắc buổi học buổi sáng. -1 = tắt. Bật: ghi giờ, ví dụ 8 |
 | `DIGEST_HOUR` | 21 | Giờ email tổng hợp buổi tối cho admin (Phần O). -1 = tắt |
 | `DIGEST_NOON_HOUR` | 12 | Giờ email tổng hợp buổi trưa (Phần O). -1 = tắt, email tối gồm cả ngày |
@@ -268,7 +269,8 @@ Không còn tự Hoàn thành. Tutor phải chọn kết quả trên trang tutor
 | `CALENDAR_MIN_LEAD_HOURS` | 3 | Buổi bắt đầu trong chừng này giờ được tạo sự kiện ngay, ở mọi chế độ |
 | `CALENDAR_BATCH_MAX` | 40 | Mỗi lần chạy tạo tối đa chừng này sự kiện |
 | `CALENDAR_MAX_ATTEMPTS` | 5 | Lỗi quá chừng này lần: dừng thử, báo Khẩn |
-| `SLOT_CACHE_SECONDS` | 60 | Danh sách giờ trống dùng chung trong chừng này giây. 0 = tắt. Đặt lịch luôn kiểm lại nên không bao giờ đặt trùng |
+| `SLOT_CACHE_SECONDS` | 300 | Danh sách giờ trống dùng chung trong chừng này giây. 0 = tắt. Đặt, huỷ, mở giờ, sửa tay vẫn cập nhật ngay; giờ quá hạn đặt tự ẩn. Đặt lịch luôn kiểm lại nên không bao giờ đặt trùng |
+| `BOUNCE_CHECK` | TRUE | Mỗi ngày tìm thư bị trả về trong hộp thư và báo admin (mục J8). FALSE = tắt |
 
 ### B10. Phòng Meet
 
@@ -312,7 +314,7 @@ Từng bước:
 6. Mở trang đăng ký, quét thử bằng ứng dụng ngân hàng.
 7. Sau này thay file ảnh dưới cùng link: chạy lại **menu 2** hoặc menu **Email → Làm mới ảnh QR chuyển khoản** (xem dưới bảng).
 
-Muốn bỏ QR: xoá ô `BANK_QR_IMAGE` (trang không hiện ô QR, không để lại khoảng trống). Đổi LINK thì ảnh mới hiện ngay. **Thay nội dung file giữ nguyên link** (ví dụ đổi tài khoản ngân hàng): web nhớ ảnh cũ tối đa 6 giờ, nên làm MỘT trong 3 cách để khách thấy ảnh mới ngay: (1) chạy **menu 2** (mỗi lần chạy menu 2 là một lần làm mới ảnh); (2) menu **thaiput → Email → Làm mới ảnh QR chuyển khoản (sau khi thay file ảnh)**; (3) sửa tay một trong 4 ô `BANK_QR_IMAGE`, `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` ở tab CONFIG (đổi tài khoản ngân hàng thì QR cũng được làm mới). Quên cả 3 cách thì tới 6 giờ mới đổi: quy tắc nhớ là "thay file ảnh xong thì chạy menu 2". Mỗi lần thêm hoặc thay ảnh cũng nên chạy menu 2 để biết ảnh có dùng được không. Ảnh tải sau khi khung chuyển khoản đã hiện, nên không làm trang chậm đi. (Đã kiểm trong bộ mô phỏng; chưa kiểm trên Google thật: sửa tay có kích hoạt đúng trigger không, khi sắp xếp hoặc xoá dòng CONFIG.)
+Muốn bỏ QR: xoá ô `BANK_QR_IMAGE` (trang không hiện ô QR, không để lại khoảng trống). Đổi LINK thì ảnh mới hiện ngay. **Thay nội dung file giữ nguyên link** (ví dụ đổi tài khoản ngân hàng): web nhớ ảnh cũ tối đa 30 phút, nên làm MỘT trong 3 cách để khách thấy ảnh mới ngay: (1) chạy **menu 2** (mỗi lần chạy menu 2 là một lần làm mới ảnh); (2) menu **thaiput → Email → Làm mới ảnh QR chuyển khoản (sau khi thay file ảnh)**; (3) sửa tay một trong 4 ô `BANK_QR_IMAGE`, `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` ở tab CONFIG (đổi tài khoản ngân hàng thì QR cũng được làm mới). Quên cả 3 cách thì tới 30 phút mới đổi: quy tắc nhớ là "thay file ảnh xong thì chạy menu 2". Mỗi lần thêm hoặc thay ảnh cũng nên chạy menu 2 để biết ảnh có dùng được không. Ảnh tải sau khi khung chuyển khoản đã hiện, nên không làm trang chậm đi. (Đã kiểm trong bộ mô phỏng; chưa kiểm trên Google thật: sửa tay có kích hoạt đúng trigger không, khi sắp xếp hoặc xoá dòng CONFIG.)
 
 ### B12. Hạ tầng (Setup ghi, không sửa)
 
@@ -408,9 +410,9 @@ Menu nằm trên thanh công cụ của file Sheets (tải lại trang nếu ch�
 | Mục | Làm gì | Khi nào |
 |---|---|---|
 | Cập nhật nội dung web và email | Xoá bộ đệm chữ, kiểm lỗi chữ web, mẫu email, chiến dịch marketing đang chờ gửi (Phần D, F, G) | Sau mỗi lần sửa chữ |
-| **Làm mới ảnh QR chuyển khoản** (sau khi thay file ảnh) | Làm khách thấy ảnh QR hiện tại của link ngay, bỏ bản web đang nhớ (tới 6 giờ). Đọc thử ảnh một lần và báo ảnh có dùng được không. Ghi nhật ký `BANK_QR_REFRESH` | Sau khi thay NỘI DUNG file ảnh mà giữ nguyên link |
+| **Làm mới ảnh QR chuyển khoản** (sau khi thay file ảnh) | Làm khách thấy ảnh QR hiện tại của link ngay, bỏ bản web đang nhớ (tới 30 phút). Đọc thử ảnh một lần và báo ảnh có dùng được không. Ghi nhật ký `BANK_QR_REFRESH` | Sau khi thay NỘI DUNG file ảnh mà giữ nguyên link |
 | Gửi thử một mẫu email cho tôi | Nhập key mẫu (ví dụ `WELCOME`); thư với dữ liệu minh hoạ tới chính người bấm | Sau khi sửa mẫu |
-| **Kiểm tra gửi email** | Nhập một địa chỉ (trống = tài khoản gửi), gửi thư nhỏ có mã `MT...`. Hộp thoại báo tài khoản gửi, đường gửi (GMAILAPP, MAILAPP hoặc RESEND), hạn mức trước và sau, 4 bước tìm thư bị mất. Lần đầu sau khi dán `appsscript.json` mới: Google hỏi cấp quyền, bấm cho phép | Ai đó báo không nhận được email (L3); sau mỗi lần dán `appsscript.json` |
+| **Kiểm tra gửi email** | Nhập một địa chỉ (trống = tài khoản gửi), gửi thư nhỏ có mã `MT...`. Hộp thoại báo tài khoản gửi, đường gửi (GMAILAPP hoặc MAILAPP), hạn mức trước và sau, 4 bước tìm thư bị mất. Lần đầu sau khi dán `appsscript.json` mới: Google hỏi cấp quyền, bấm cho phép | Ai đó báo không nhận được email (L3); sau mỗi lần dán `appsscript.json` |
 | Email marketing: gửi thử một chiến dịch cho tôi | Gửi bản thử của chiến dịch tới chính người bấm | Phần G |
 | Email marketing: gửi chiến dịch | Hiện số người nhận, hạn mức; bấm Có mới gửi | Phần G |
 
@@ -527,7 +529,7 @@ Trình độ (`h.levels`): người dùng thấy theo ngôn ngữ đang chọn, 
    * danh sách `|` sai số mục (`a.dow`, `a.dow_short` cần đúng 7; `t.legend` đúng 5; `h.levels` hai thứ tiếng cùng số mục);
    * key lạ không được trang dùng (thường do gõ nhầm key);
    * chiến dịch marketing đang READY có lỗi (Phần G).
-3. Tải lại trang web. Không bấm menu thì chữ mới vẫn có hiệu lực sau tối đa 5 phút.
+3. Tải lại trang web. Sửa tay tab CONTENT thì chữ mới có hiệu lực ngay; sửa bằng cách khác (công thức, công cụ ngoài) thì sau tối đa 30 phút.
 
 ### D5. Chữ không nằm trong CONTENT
 
@@ -551,7 +553,7 @@ Menu 1 bị ngắt giữa chừng (khoá bận, quá 6 phút): chạy lại menu
 
 ### D7. Dòng lưu ý chuyển khoản (`h.bank_note`) và chữ ảnh QR (`h.bank_qr_alt`)
 
-Dòng lưu ý dưới thông tin ngân hàng (8.1.9) là khung nổi: chữ khoảng 16,8 px, đậm, nền vàng nhạt, vạch vàng bên trái, ở cả hai ngôn ngữ. Chữ mặc định mới: "Nội dung chuyển khoản: vui lòng chỉ ghi số điện thoại của bạn." và "Transfer reference: Please enter only your phone number." Chữ anh đã sửa ở cột `vi`, `en` được giữ nguyên khi nâng cấp; muốn dùng chữ mặc định mới thì xoá hai ô đó. Key `h.bank_qr_alt` là chữ thay thế (alt) của ảnh QR. Cùng một khung dùng cho trang đăng ký và trang gia hạn của học viên.
+Dòng lưu ý dưới thông tin ngân hàng là ghi chú nhỏ dễ thấy, chữ thường, không đậm, ở cả hai ngôn ngữ. Chữ mặc định từ 8.2.5: "Nội dung chuyển khoản: ghi số điện thoại hoặc số WhatsApp của bạn." và "Transfer reference: enter your phone or WhatsApp number." Riêng lần nâng lên 8.2.5, menu 1 thay ô này kể cả khi anh đã sửa (chữ cũ lưu ở ACTIVITY_LOG); sau đó anh sửa lại thì được giữ. Key `h.bank_qr_alt` là chữ thay thế (alt) của ảnh QR. Cùng một khung dùng cho trang đăng ký và trang gia hạn của học viên.
 
 ## Phần E. Ngôn ngữ của từng người dùng
 
@@ -685,7 +687,6 @@ Mỗi người chỉ nhận một lần cho mỗi mã chiến dịch: chạy l�
 ### G5. Hạn mức và giới hạn
 
 * Mỗi email tính 1 vào hạn mức người nhận mỗi ngày của tài khoản chạy hệ thống: 1.500 với Workspace đã qua giai đoạn dùng thử; tài khoản Workspace dùng thử thực tế chỉ khoảng 100 (tự tăng khi tổ chức đã trả tổng cộng 100 USD và qua 60 ngày). Menu 2 cho biết con số đang có. Với hạn mức khoảng 100 và `MARKETING_QUOTA_RESERVE` mặc định 100, email marketing không gửi được (menu 2 báo trước); muốn gửi thì giảm ô này, nhưng nên chờ hạn mức tăng. Hệ thống dừng khi hạn mức còn lại chỉ còn `MARKETING_QUOTA_RESERVE` (mặc định 100), để email xác nhận, huỷ, link đăng nhập trong ngày vẫn gửi được.
-* Đang dùng Resend: hạn mức là `MAIL_DAILY_CAP`, không phải hạn mức Google. Mặc định marketing không gửi được (mục N4).
 * Một lượt gửi dừng khoảng 4,5 phút sau khi bấm menu, tính cả thời gian đọc hộp thoại (Google cho mỗi lượt chạy tối đa 6 phút); thường được vài trăm email. Chạy lại menu để gửi tiếp. Hạn mức được đọc lại sau mỗi 10 email.
 * Hệ thống nhớ người đã nhận theo tab MAIL_LOG (dòng có `kind` là `MKT:<mã>`). Từ 8.1.3 các dòng này không bao giờ bị chuyển sang file lưu trữ, nên mỗi người chỉ nhận một lần mỗi mã, kể cả sau nhiều tháng. Không xoá tay các dòng này.
 * Mất kết nối giữa chừng: tối đa 10 người của lô đang gửi có thể chưa được ghi nhận; lần chạy sau có thể gửi lại cho đúng những người đó.
@@ -849,6 +850,7 @@ Cột "Tên trên web" là chữ hiện dưới mỗi thông báo trên trang qu
 | `SHEET_REMOVED` | Tab hệ thống bị xoá hoặc đổi tên | Khẩn | EMAIL | Ai đó xoá hoặc đổi tên tab BOOKINGS, USERS... | Ngay: đổi lại đúng tên hoặc **Tệp → Nhật ký phiên bản** |
 | `PURGE_CHECK` | Cần kiểm dòng trùng | Khẩn | EMAIL | Lần dọn hoặc lưu trữ bị cắt giữa chừng, sau đó tab bị sửa tay | Kiểm cuối tab có dòng trùng, xoá dòng trùng |
 | `ARCHIVE_FAILED` | Lưu trữ dừng | Khẩn | EMAIL | Lưu trữ đọc lại file lưu trữ thấy thiếu dòng nên dừng (chưa bỏ dòng nào khỏi file chính) | Menu **Lưu trữ: xem tình trạng**; báo coder nếu lặp lại |
+| `MAIL_BOUNCED` | Thư bị trả về | Cần xử lý | DIGEST | Mỗi ngày hệ thống tìm thư báo lỗi 3 ngày gần nhất; địa chỉ bị trả mà hệ thống đã gửi trong 7 ngày thì báo một lần (mục J8) | Sửa email trong USERS hoặc REGISTRATIONS rồi gửi lại |
 | `MAIL_FAILED` | Email gửi lỗi | Cần xử lý | DIGEST | Một email không gửi được (hết hạn mức ngày, địa chỉ hỏng); từ 8.1.9 cũng dùng để báo email "Tóm tắt cập nhật" không giao được hoặc không rõ đã gửi chưa (L9) | Sửa email người nhận trong USERS; hết hạn mức thì chờ hôm sau |
 | `TECH_MIGRATED` | Chuyển buổi kỹ thuật cũ | Cần xử lý | EMAIL | Một lần khi lên 8.1.0: buổi kỹ thuật cũ "Tính lương" thành Lỗi khách quan | Xem từng buổi, chọn lại lỗi đúng ở `admin_action` |
 
@@ -943,6 +945,13 @@ Sau khi đổi: không cần menu nào. Chạy menu 2 nếu đổi nhiều dòng
 | `STUDENT_SUSPENSION`, `USER_ACCOUNT` | Khoá, mở học viên; thêm, khoá, mở tài khoản tutor, admin |
 | `MAINTENANCE_CHANGED` | Bật, tắt bảo trì |
 
+### J8. Thư bị trả về
+
+1. Job mỗi ngày (khoảng 6 giờ) tìm trong hộp thư chạy hệ thống các thư báo lỗi (mailer-daemon, postmaster) của 3 ngày gần nhất. Chỉ đọc tiêu đề, không đọc và không lưu nội dung thư.
+2. Địa chỉ bị trả về mà hệ thống đã gửi thư trong 7 ngày (tab MAIL_LOG) được gom vào thông báo `MAIL_BOUNCED` mức Cần xử lý, vào email tổng hợp. Đông địa chỉ thì chia nhiều thông báo (phần 1/3, 2/3...) để không địa chỉ nào bị cắt ở tab NOTIFICATIONS; email tổng hợp chỉ hiện phần đầu, bấm link để xem đủ. Mỗi lượt xét tối đa 200 thư báo lỗi mới nhất; còn thư cũ hơn thì thông báo nói rõ (không có thông báo nếu 200 thư đó không có địa chỉ nào hệ thống đã gửi), tìm mailer-daemon trong Gmail. Mỗi thư báo lỗi chỉ báo một lần. Thư báo "chậm giao" không tính.
+3. Cách xử lý: kiểm lại địa chỉ ở USERS hoặc REGISTRATIONS, sửa cho đúng rồi gửi lại (link đăng nhập, thư chào mừng).
+4. Cần quyền đọc thư `gmail.readonly` (trong `appsscript.json`). Menu 2 ghi "ĐẠT Đọc được hộp thư..." hoặc một dòng LƯU Ý kèm lý do. Muốn tắt: `BOUNCE_CHECK = FALSE`.
+
 ## Phần K. Thao tác trên từng tab Sheets
 
 Luật chung:
@@ -965,7 +974,7 @@ Phần A, B. Sửa cột `value`. Không sửa cột `key`.
 | `role` | Không | STUDENT, TUTOR, ADMIN |
 | `email` | Có | Email đăng nhập. Sửa xong, lần xin link sau dùng email mới. Không để 2 dòng trùng email |
 | `name` | Có | Tên hiện trên web, email, sự kiện |
-| `phone` | Có | Không bắt buộc, gõ tự do (tối đa 40 ký tự). Số di động Việt Nam tự thành `+84...` và có link Zalo ở cột `contact_link`; số nước ngoài dạng `+mã nước` lưu chữ số; chữ khác (ví dụ `Line: abc`) lưu nguyên văn |
+| `phone` | Có | Không bắt buộc (tối đa 40 ký tự). Trên web chọn mã nước rồi gõ số, hoặc chọn mục cuối "Line, Zalo ID" để ghi chữ tự do. Số di động Việt Nam lưu `+84...` và có link Zalo ở `contact_link`; số nước khác có mã nước lưu `+<chữ số>` và có link WhatsApp; còn lại lưu nguyên văn, không có link. Số 0 đầu sau mã nước chỉ được bỏ khi chắc là số 0 gọi trong nước ("+44 (0)...", "+66 081..."); trường hợp khác giữ đủ chữ số. Số đã lưu từ trước không bị đoán lại |
 | `contact_link` | Không | Công thức tự sinh từ `phone` |
 | `ho`, `ten` | Có | (8.2.4) Công thức tự tách từ `name`, dùng để xếp A-Z. Học viên: tên ở cuối; tutor: tên ở đầu. Tách sai thì gõ đè vào ô `ten`; xoá trắng ô thì hệ thống điền lại công thức trong vòng một giờ |
 | `level` | Có | Trình độ |
@@ -995,7 +1004,7 @@ Học viên mới không thêm tay ở USERS: học viên gửi form đăng ký,
 
 Gói mặc định từ 8.1.10:
 
-| `code` | Gói | `days` | `sessions` | Mã chuyển khoản |
+| `code` | Gói | `days` | `sessions` | Đuôi mã đăng ký |
 |---|---|---|---|---|
 | `TRIAL` | Học thử | 7 | 2 | TR |
 | `PASS_10` | 10 buổi trong 30 ngày | 30 | 10 | 10B |
@@ -1005,7 +1014,7 @@ Gói mặc định từ 8.1.10:
 
 **Vì sao gõ số liền.** Sheets đổi chữ anh gõ thành số theo ngôn ngữ của file trước khi hệ thống đọc. File kiểu Mỹ hiểu `850.000` là 850; file kiểu Việt hiểu `850,000` là 850. Hệ thống **không tự nhân 1.000**: giá lớn hơn 0 mà nhỏ hơn `PRICE_MIN_VND` (10.000) bị coi là sai dạng, có thông báo nổi ngay khi gõ, menu 2 báo LỖI, gói tạm ẩn và không duyệt được. Gõ `850000` thì đúng ở cả hai kiểu file. Đổi mức `PRICE_MIN_VND` cũng gõ số liền (`20000`); mức dưới 1.000 bị coi là gõ sai và hệ thống dùng 10.000; ghi 0 để tắt kiểm.
 
-**Đổi giá:** sửa ô `price_vnd` bất cứ lúc nào; trang đăng ký, form gia hạn (mở lại trang) và email theo ngay, không cần chạy menu. Ghi sai dạng (chữ, số âm, số lẻ như `1.5`, hay số nhỏ dưới mức tối thiểu): có thông báo nổi trong Sheets ngay khi gõ, gói **tạm ẩn** khỏi trang, không nhận đăng ký, không duyệt được đơn của gói đó (không ghi khoản thu 0 đồng), menu 2 báo LỖI. **Đơn đã gửi trước khi đổi giá:** khoản thu ở PAYMENTS ghi theo giá **lúc duyệt** (như các bản trước), không theo giá lúc học viên gửi; duyệt hết đơn đang chờ trước khi đổi giá, hoặc sửa `amount_vnd` sau khi duyệt. Khoản thu đã ghi không đổi.
+**Đổi giá:** sửa ô `price_vnd` bất cứ lúc nào; trang đăng ký, form gia hạn (mở lại trang) và email theo ngay, không cần chạy menu. Ghi sai dạng (chữ, số âm, số lẻ như `1.5`, hay số nhỏ dưới mức tối thiểu): có thông báo nổi trong Sheets ngay khi gõ, gói **tạm ẩn** khỏi trang, không nhận đăng ký, không duyệt được đơn của gói đó (không ghi khoản thu 0 đồng), menu 2 báo LỖI. **Đơn đã gửi trước khi đổi giá:** khoản thu ở PAYMENTS ghi theo giá **lúc học viên gửi đơn** (cột `price_vnd` của REGISTRATIONS). Đơn cũ để trống `price_vnd`, hoặc đơn bị đổi `package_code`, thì theo giá hiện tại của gói. Khoản thu đã ghi không đổi.
 
 Thêm gói: menu **Gói học → Thêm gói** (kiểm lỗi trước khi ghi). Thêm tay cũng được, sau đó chạy menu 2. Dòng sai (mã trùng, thiếu tên, kiểu sai, khoảng trắng thừa ở mã) bị menu 2 báo LỖI, bị ẩn khỏi trang và không đăng ký được (`PACKAGE_BROKEN`) tới khi sửa. Trước khi mở bán: kiểm `price_vnd` của TRIAL, `PASS_10`, `PASS_20` khác 0 (mục N1).
 
@@ -1013,7 +1022,7 @@ Thêm gói: menu **Gói học → Thêm gói** (kiểm lỗi trước khi ghi). 
 
 Mỗi lần học viên gửi form là một dòng, `admin_action = Chờ duyệt` (dòng vàng). `kind`: `NEW` (người mới) hoặc `RENEW` (học viên có tài khoản gia hạn).
 
-1. Mở ảnh ở `screenshot_url`, đối chiếu tiền về tài khoản với giá gói và `transfer_code` (nội dung chuyển khoản).
+1. Mở ảnh ở `screenshot_url`, đối chiếu tiền về tài khoản với giá gói lúc gửi đơn (cột `price_vnd`; đơn gửi trước 8.2.5 để trống, hoặc đơn bạn đã đổi `package_code`, thì theo giá hiện tại của gói) và nội dung chuyển khoản (số điện thoại hoặc WhatsApp). Cột `transfer_code` là mã đăng ký.
 2. Đúng: chọn `Duyệt`. Hệ thống tạo tài khoản (nếu mới), gói (gói mua thêm chờ gói trước: `QUEUED` nếu gói trước đã có ngày và còn lượt, `INACTIVE` nếu gói trước chưa bắt đầu hoặc đã hết lượt; xem K5), dòng PAYMENTS, gửi email chào mừng kèm link đăng nhập.
 3. Sai (thiếu tiền, ảnh không rõ, không thấy tiền): **ghi lý do ở cột `note` trước**, rồi chọn `Từ chối`. Học viên nhận email kèm lý do đó.
 4. Đăng ký đã xử lý thì chọn lại không đổi gì: ô tự trả về kết quả thật (Duyệt hoặc Từ chối) và thông báo nhỏ ghi "đã ... trước đó, KHÔNG đổi được". Duyệt nhầm: xử lý ở L2.
@@ -1033,6 +1042,7 @@ Hệ thống tính hầu hết các ô. **Ô hệ thống sửa tay bị trả l
 | `end_date` | Có, chỉ người trong `PKG_EDITORS` | Sửa hạn: phần chênh tự ghi vào `comp_days_admin`, học viên nhận email đổi hạn |
 | `comp_days` | Không | Tổng ngày bù tự động từ buổi lỗi phía trường |
 | `comp_days_admin` | Có, chỉ người trong `PKG_EDITORS` | Ngày admin cộng thêm, số nguyên (số âm để trừ). Dùng cho thông báo `COMP_ON_EXPIRED`, `TRIAL_LEFT_UNUSED`, ưu đãi |
+| `comp_pending_days` | Có, chỉ người trong `PKG_EDITORS` | Số ngày bù của buổi thuộc gói đã hết hạn đang chờ anh quyết (ô đỏ). Không vào hạn gói. Cộng `comp_days_admin` thì ô này trừ đi; xoá hoặc ghi 0 là quyết định không bù |
 | `sessions_total` | Không | Số buổi của gói |
 | `suspended_days`, `suspend_started_at` | Không | Ngày tạm khoá (menu C2) |
 | `expiry_notice_at` | Không | Lúc đã gửi email sắp hết hạn |
@@ -1045,13 +1055,13 @@ Hạn gói = ngày bắt đầu + số ngày + ngày tạm khoá + `comp_days` +
 
 | Màu | Nghĩa | Làm gì để hết màu |
 |---|---|---|
-| Đỏ | Còn thông báo "Bù cho gói đã hết hạn" (`COMP_ON_EXPIRED`) CHƯA ĐỌC của gói này: hệ thống không tự cộng được, chờ anh cộng tay | Cộng ngày vào `comp_days_admin`, RỒI mới đánh dấu thông báo đó đã đọc. Lưu ý: bấm "Đã đọc hết" trên trang quản trị cũng làm hết đỏ dù chưa cộng |
+| Đỏ | Còn ngày bù đang chờ anh quyết (`comp_pending_days` lớn hơn 0): gói đã hết hạn nên hệ thống không tự cộng | Cộng ngày vào `comp_days_admin` (ô chờ tự trừ), hoặc không bù thì xoá hay ghi 0 ở `comp_pending_days` (chỉ người trong `PKG_EDITORS`) |
 | Xám | Gói đã hết hạn (`EXPIRED`) | Chỉ để biết |
 | Vàng | Gói đang dùng, còn `EXPIRY_NOTICE_DAYS` (3) ngày là hết hạn | Chỉ để biết; học viên đã nhận email sắp hết hạn |
 | Tím | Anh đã cộng tay ngày (`comp_days_admin` khác 0) | Chỉ để biết |
 | Xanh dương | Gói có ngày bù tự động (`comp_days` lớn hơn 0) | Chỉ để biết |
 
-Đổi `EXPIRY_NOTICE_DAYS` trong CONFIG thì phải chạy lại **menu 1** màu vàng mới tính theo số mới.
+Sửa `EXPIRY_NOTICE_DAYS` ở tab CONFIG thì màu vàng đổi theo ngay.
 
 ### K6. BOOKINGS (buổi học)
 
@@ -1063,7 +1073,7 @@ Cột kết quả buổi: `student_report` (học viên báo gì), `tutor_claim`
 
 | Lựa chọn | Dùng khi | Kết quả |
 |---|---|---|
-| Huỷ bởi admin | Buổi chưa diễn ra | Trước `CANCEL_CUTOFF_HOUR` hôm trước: `CANCELLED_ADMIN`, không trừ lượt, tính là lỗi phía trường (ngày bắt đầu gói đã khoá thì học viên được cộng ngày bù). Học viên tự đổi giờ trước hạn: để học viên tự huỷ trên web (không cộng bù). Từ mốc đó trở đi: `CANCELLED_LATE`, trừ lượt như học viên huỷ muộn, không bù. Học viên, tutor nhận email; sự kiện Calendar bị huỷ |
+| Huỷ bởi admin | Buổi chưa diễn ra | Trước `CANCEL_CUTOFF_HOUR` hôm trước: `CANCELLED_ADMIN`, không trừ lượt, tính là lỗi phía trường (ngày bắt đầu gói đã khoá thì học viên được cộng ngày bù). Học viên tự đổi giờ trước hạn: để học viên tự huỷ trên web (không cộng bù). Từ mốc đó trở đi: `CANCELLED_LATE`, trừ lượt như học viên huỷ muộn, không bù. Học viên, tutor nhận email; sự kiện Calendar bị huỷ. Trên trang quản trị hộp huỷ nói đúng hậu quả của buổi đó; hạn huỷ qua khi hộp đang mở thì chưa huỷ gì và hỏi lại |
 | Đổi tutor | Buổi chưa diễn ra, tutor bận | Ghi mã tutor muốn chọn (ví dụ `T002`) ở `admin_note` trước; ô không có mã tutor (trống hoặc chỉ có chữ cũ) thì hệ thống tự chọn tutor rảnh (mã nằm trong phần `Ghi chú:` đã lưu từ lần trước không được chọn lại). Không còn ai: huỷ kiểu tutor huỷ, học viên không bị trừ, được bù |
 | Vắng tutor / Lỗi kỹ thuật tutor | Giờ học đã qua, tutor không vào hoặc lỗi phía tutor | `TUTOR_ABSENT`: tutor không lương, học viên không bị trừ, được bù ngày |
 | Hoàn thành | Buổi đã học | `COMPLETED`, tutor có lương |
@@ -1097,7 +1107,6 @@ Buổi `TECH_ISSUE` chỉ còn ở dữ liệu trước 8.2.2: đã chọn lỗi
 | Đỏ | Buổi đang xem xét; hoặc dòng Không hoàn thành cũ chưa xử lý | Chọn kết quả ở `admin_action`; đang xem xét: chọn kết quả (chọn kết quả đang có là giữ nguyên) |
 | Cam đậm | `PENDING_REASSIGN` Chờ đổi tutor: buổi CHƯA CÓ tutor dạy (luôn hiện, không tắt được bằng cách giữ nguyên) | Chưa tới giờ học: chọn **Đổi tutor** hoặc **Huỷ bởi admin** (huỷ buổi kẹt không trừ lượt, học viên được bù). Đã qua giờ học: chọn **Vắng tutor** |
 | Hồng | `TECH_ISSUE` kỹ thuật cũ chưa quyết | Chọn một trong ba kết quả |
-| Vàng | `STUDENT_ABSENT` Vắng học viên chưa xem | Chọn lại **Vắng học viên / Lỗi kỹ thuật học viên** (giữ nguyên) |
 | Xanh dương nhạt | Buổi được bù ngày (`comp_days` lớn hơn 0) | Chỉ để biết, không phải làm gì |
 | Xám | `CANCELLED_LATE` Huỷ muộn (trừ lượt, không bù) | Chỉ để biết |
 
@@ -1128,7 +1137,7 @@ Tutor xin huỷ (sau hạn chốt, hoặc giờ đã có học viên): chọn �
 
 ### K8. PAYMENTS
 
-Hệ thống ghi khi duyệt đăng ký: số tiền theo bảng giá lúc duyệt. Không sửa, không xoá, không bao giờ bị lưu trữ. Hệ thống không có thao tác hoàn tiền: hoàn tiền làm ngoài hệ thống, ghi lại ở cột `note` của dòng học viên trong USERS; báo cáo doanh thu tháng không tự trừ khoản hoàn.
+Hệ thống ghi khi duyệt đăng ký: số tiền theo giá lúc học viên gửi đơn (đơn cũ trống `price_vnd` hoặc đơn bị đổi gói thì theo giá hiện tại). Không sửa, không xoá, không bao giờ bị lưu trữ. Hệ thống không có thao tác hoàn tiền: hoàn tiền làm ngoài hệ thống, ghi lại ở cột `note` của dòng học viên trong USERS; báo cáo doanh thu tháng không tự trừ khoản hoàn.
 
 ### K9. NOTIFICATIONS, NOTIFY_RULES
 
@@ -1139,7 +1148,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Tab | Nội dung | Ghi chú |
 |---|---|---|
 | ACTIVITY_LOG | Nhật ký mọi hoạt động | Không sửa, không xoá. Xem trên trang quản trị dễ hơn |
-| MAIL_LOG | Mọi email đã gửi: giờ, người nhận, tiêu đề, loại, đường gửi (`transport`: GMAILAPP, MAILAPP hoặc RESEND; trống = địa chỉ thử tải không gửi thật). Có dòng ở đây = Google đã nhận thư, chưa chắc thư đã tới | Không xoá dòng `kind` bắt đầu `MKT:` (sổ chống gửi trùng marketing) |
+| MAIL_LOG | Mọi email đã gửi: giờ, người nhận, tiêu đề, loại, đường gửi (`transport`: GMAILAPP hoặc MAILAPP; trống = địa chỉ thử tải không gửi thật). Có dòng ở đây = Google đã nhận thư, chưa chắc thư đã tới | Không xoá dòng `kind` bắt đầu `MKT:` (sổ chống gửi trùng marketing) |
 | AUTH | Link và phiên đăng nhập (mã băm) | **Không sửa, không xoá dòng**. Muốn cho ai thoát: trang quản trị, trang một người, **Thoát mọi thiết bị** |
 | METRICS | Số đo tốc độ mỗi giờ | Dòng tháng trước chuyển sang file lưu trữ |
 | AVATARS | Ảnh đại diện | Không sửa |
@@ -1182,7 +1191,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Học viên gửi 2 form giống nhau | Duyệt một dòng, `Từ chối` dòng kia với `note` "Gửi trùng" |
 | Email trong form gõ sai | Trước khi duyệt: sửa ô `email` của REGISTRATIONS rồi duyệt. Đã duyệt: sửa ô `email` ở USERS, gửi link đăng nhập bằng menu |
 | Trial: học viên đã dùng Trial muốn mua lại | Form báo không mua được (`TRIAL_ONCE_PER_EMAIL`). Gợi ý gói 10 hoặc 20 buổi |
-| Đổi giá gói | PACKAGES `price_vnd`. Áp cho đăng ký mới; khoản thu đã ghi giữ giá cũ |
+| Đổi giá gói | PACKAGES `price_vnd`. Áp cho đơn gửi sau đó; đơn đang chờ giữ giá lúc gửi, khoản thu đã ghi không đổi |
 | Ngừng bán một gói | PACKAGES `active = FALSE`. Học viên đang dùng không ảnh hưởng |
 | Menu 2 báo LỖI gói (mã trùng, khoảng trắng, thiếu số ngày) | Sửa dòng PACKAGES theo câu báo, chạy lại menu 2. Tới khi sửa xong, gói đó bị ẩn và không đăng ký được |
 | Hạn gói sai | Người trong `PKG_EDITORS` sửa `end_date` (hoặc `comp_days_admin`). Ô khác bị trả lại |
@@ -1197,9 +1206,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Hộp thoại kiểm tra báo "Google TỪ CHỐI thư" | Xem ACTIVITY_LOG dòng `MAIL_FAILED` (lý do). Thường là hết hạn mức ngày hoặc địa chỉ sai |
 | Hộp thoại báo đường gửi MAILAPP mà ô `MAIL_TRANSPORT` là GMAILAPP | GmailApp thiếu quyền, thư đã tự gửi lại bằng MailApp (dễ bị trả về). Mở `appsscript.json` trong trình soạn: phải có dòng `"https://www.googleapis.com/auth/gmail.send",`. Lưu, chạy lại menu Kiểm tra gửi email, bấm cho phép khi Google hỏi. Vẫn báo thiếu quyền và lỗi nhắc `https://mail.google.com/`: thêm dòng `"https://mail.google.com/",` vào `oauthScopes`, Lưu, chạy lại |
 | Thông báo "GmailApp thiếu quyền" (`MAIL_FAILED`, ACTIVITY_LOG `MAIL_FALLBACK`) | Như dòng trên. Hệ thống báo tối đa 1 lần mỗi giờ |
-| MAIL_LOG cột `transport` | GMAILAPP là bình thường; RESEND khi đã bật Resend. MAILAPP: đang dự phòng hoặc thiếu quyền (dòng trên). Trống: địa chỉ thử tải, không gửi thật |
-| Thông báo "Resend không gửi được" (ACTIVITY_LOG `MAIL_FALLBACK`) | Thư đã tự đi bằng Google. Kiểm `RESEND_API_KEY`, `MAIL_FROM_ADDRESS`, tên miền và hạn mức trên resend.com, rồi **Email → Kiểm tra gửi email**. Chưa sửa được: CONFIG `MAIL_TRANSPORT` = `GMAILAPP` |
-| Người nhận được 2 thư giống nhau khi đang dùng Resend | Có thể xảy ra khi cả hai lần gọi Resend đều hết giờ chờ mà Resend thật ra đã nhận, rồi thư đi thêm bằng Google (mục N4). Xảy ra nhiều: tắt Resend và báo coder |
+| MAIL_LOG cột `transport` | GMAILAPP là bình thường. MAILAPP: đang dự phòng hoặc thiếu quyền (dòng trên). Trống: địa chỉ thử tải, không gửi thật |
 | Hết hạn mức email trong ngày | Email nhắc buổi, sắp hết hạn tự bỏ trước; email quan trọng gửi tới khi hết hẳn. Chờ hôm sau. Menu 2 cho biết hạn mức ước tính. Tài khoản Workspace dùng thử bị giới hạn khoảng 100 người nhận mỗi ngày; chỉ tăng khi đã trả phí đủ điều kiện của Google |
 | Email bị vào Thư rác | Kiểm DKIM, SPF, DMARC (`HUONG_DAN_TRIEN_KHAI_WORKSPACE.md` mục 8). Bảo người nhận bấm "Không phải thư rác". Bớt email marketing |
 | Muốn đổi chữ của một email | Tab EMAIL_TEMPLATES (Phần F), rồi **Gửi thử một mẫu email cho tôi** |
@@ -1270,7 +1277,7 @@ Phần I2, J. Tick cột `read` = đã đọc. Màu: đỏ Khẩn chưa đọc, 
 | Trang chậm | Menu **Đo tốc độ**. BOOKINGS quá 15.000 dòng: kiểm lưu trữ đang bật |
 | Một key hiện 2 dòng ở EMAIL_TEMPLATES hoặc CONTENT | Menu 2 báo; chạy menu 1: gộp thành một dòng, chữ anh sửa được giữ; chữ bị bỏ lưu đủ ở ACTIVITY_LOG `TEMPLATE_DEDUPE_TEXT` (Phần F, có cách lấy lại từng bước) |
 | Mã QR không hiện trên trang đăng ký | Kiểm CONFIG `BANK_QR_IMAGE` (trống = không hiện), chạy menu 2 xem dòng `BANK_QR_IMAGE` (sai link, file không mở được, quá 300 KB, không phải ảnh); mở trang lại sau vài phút (lỗi được nhớ ngắn) |
-| Đã thay ảnh QR mà trang còn hiện ảnh cũ | Chạy menu 2, hoặc menu **Email → Làm mới ảnh QR chuyển khoản**, hoặc sửa tay ô `BANK_QR_IMAGE`, `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER`: ảnh mới hiện ngay. Không làm cách nào thì tới 6 giờ (B11). Đổi LINK ở `BANK_QR_IMAGE` cũng hiện ngay |
+| Đã thay ảnh QR mà trang còn hiện ảnh cũ | Chạy menu 2, hoặc menu **Email → Làm mới ảnh QR chuyển khoản**, hoặc sửa tay ô `BANK_QR_IMAGE`, `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER`: ảnh mới hiện ngay. Không làm cách nào thì tới 30 phút (B11). Đổi LINK ở `BANK_QR_IMAGE` cũng hiện ngay |
 | Muốn xem hôm nâng cấp đã đổi gì | Tab `RELEASE_LOG`, email "Tóm tắt cập nhật", menu **Phát hành: xem thay đổi của bản này** |
 | Hộp thoại menu 1 sau nâng cấp có dòng "CHÚ Ý QUAN TRỌNG", "CẢNH BÁO", "CÒN DỞ" hoặc "TIẾP TỤC giao tóm tắt" | L9 |
 | Cần dòng cũ (tranh chấp) | Menu **Lưu trữ → mở file**, tab cùng tên |
@@ -1343,12 +1350,10 @@ Admin đăng nhập bằng tài khoản Google, không cần link email. Cần m
 
 ## Phần N. Việc mới ở 8.1.10
 
-### N0. Thứ tự nâng cấp lên 8.1.10: cấp quyền lại trước mọi việc khác
-
-Bản 8.1.10 thêm quyền kết nối dịch vụ bên ngoài (`script.external_request`). Google hỏi cấp quyền lại **kể cả khi không bật Resend**. Trigger chạy code vừa Lưu ngay, và khi chưa cấp quyền thì trang web và job có thể ngừng chạy (chưa kiểm trên Google thật).
+### N0. Thứ tự nâng cấp
 
 1. Dán `appsscript.json`, `Code.gs`, `Index.html`, **Lưu**.
-2. **Cấp quyền ngay:** F5 Sheets, chạy **menu 1** bằng tài khoản chủ hệ thống; Google hỏi thì **Cho phép**, rồi chạy lại menu 1.
+2. F5 Sheets, chạy **menu 1** bằng tài khoản chủ hệ thống; Google hỏi cấp quyền thì **Cho phép**, rồi chạy lại menu 1.
 3. Sau đó mới tới menu 2, **Triển khai phiên bản mới** và các bước khác.
 
 Các bước đầy đủ: `HUONG_DAN_PHAT_HANH.md` mục 3B, 3C.
@@ -1381,30 +1386,6 @@ Luật: chỉ giờ chưa bắt đầu; mở được cả sau hạn chốt và 
 4. Đọc cột `outcome` để chắc việc đã xong.
 5. Quyết trước giờ học ít nhất 3 giờ, không thì hệ thống tự Từ chối.
 6. Sau giờ học, nếu đã từ chối mà tutor không dạy: BOOKINGS `admin_action = Vắng tutor`.
-
-### N4. Bật và tắt Resend
-
-Mặc định tắt: khi chưa bật, thư gửi như 8.1.9 và không gọi ra ngoài. Bật trên STAGING trước.
-
-**Chưa kiểm:** hệ thống CHƯA TỪNG gửi thư thật qua Resend. Hạn mức của gói Resend (kể cả con số 100 thư mỗi ngày của gói miễn phí), cách Resend đếm ngày, việc tính cc, bcc, giới hạn số lượt gọi mỗi giây, chữ tiếng Việt, tiếng Thái ở tên người gửi đều chưa kiểm. Xem gói thật trên resend.com trước khi điền hạn mức.
-
-**Bật:**
-
-1. Làm xong việc cấp quyền (mục N0) và đã Triển khai 8.1.10.
-2. resend.com: thêm tên miền gửi, đặt các bản ghi DNS Resend đưa, chờ trạng thái Verified; tạo API key chỉ có quyền gửi (Sending access).
-3. Trình soạn Apps Script → **Cài đặt dự án** → **Thuộc tính tập lệnh** → thêm `RESEND_API_KEY`, giá trị là khoá. Không ghi khoá vào tab CONFIG, email hay tin nhắn.
-4. CONFIG: `MAIL_FROM_ADDRESS` (địa chỉ thuộc tên miền đã xác minh), `MAIL_DAILY_CAP` theo gói thật.
-5. **Xem lại `MARKETING_QUOTA_RESERVE`.** Mặc định 100 bằng `MAIL_DAILY_CAP` 100, nên **bật Resend thì email marketing không gửi được** (menu 2 cảnh báo). Muốn gửi: hạ `MARKETING_QUOTA_RESERVE` (ví dụ 20, phần giữ lại cho thư hệ thống), hoặc nâng `MAIL_DAILY_CAP` theo gói đã mua.
-6. CONFIG `MAIL_TRANSPORT` = `RESEND`.
-7. Chạy **menu 2**: 0 LỖI. Rồi **Email → Kiểm tra gửi email**: hộp thoại phải báo đường gửi RESEND. Thử cả thư tiếng Việt và tiếng Thái, mở hộp thư nhận để kiểm.
-
-**Tắt:** ghi `GMAILAPP` vào `MAIL_TRANSPORT`. Không cần dán lại code.
-
-**Khi Resend lỗi** (thiếu khoá hoặc địa chỉ, thiếu quyền, mất mạng, bị từ chối, gửi dồn quá nhanh, hết hạn mức): thư tự đi bằng Google (tính vào hạn mức Google), ghi `MAIL_FALLBACK`, admin được báo tối đa 1 lần mỗi giờ; mọi đường hỏng thì ghi `MAIL_FAILED`.
-
-**Có thể bị hai thư:** khi Resend hết giờ chờ, hệ thống gọi lại một lần với cùng mã chống trùng. Nếu cả hai lần đều hết giờ chờ mà Resend thật ra đã nhận thư, thư đi thêm bằng Google và người nhận có thể được 2 thư. Chọn cách này để không mất link đăng nhập và thư đặt lịch. Lúc Resend chậm, thao tác trên web cũng chờ lâu hơn.
-
-Chuyển sang hệ thống mới (menu **Chuyển hệ thống**) không chép `RESEND_API_KEY`: đặt lại khoá ở hệ thống mới.
 
 ## Phần O. Email tổng hợp trưa và tối (từ 8.1.11)
 

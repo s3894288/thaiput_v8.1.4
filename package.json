@@ -1,6 +1,6 @@
 {
   "name": "thaiput-v8",
-  "version": "8.2.4",
+  "version": "8.2.6",
   "private": true,
   "description": "Thaiput v8: Apps Script + Google Sheets + web portal đặt lịch học nói 1:1",
   "scripts": {
@@ -12,14 +12,14 @@
     "release:baseline": "TZ=Asia/Ho_Chi_Minh node test/tools/release_baseline.js",
     "fixture:8.1.4": "TZ=Asia/Ho_Chi_Minh node test/tools/make_fixture_8_1_4.js",
     "build:prod": "node test/build_dist.js --production",
-    "clasp:login": "npx @google/clasp@2.4.2 login",
-    "clasp:push": "npx @google/clasp@2.4.2 push",
-    "clasp:status": "npx @google/clasp@2.4.2 status"
+    "clasp:login": "npx @google/clasp@3.4.1 login --creds client_secret.json",
+    "clasp:push": "npx @google/clasp@3.4.1 push",
+    "clasp:status": "npx @google/clasp@3.4.1 status"
   },
   "devDependencies": {
     "jsdom": "^24.1.3"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

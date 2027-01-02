@@ -46,6 +46,14 @@ function unsuspendStudent_(studentId, actor) {
 }
 
 /**
+ * Hậu quả của việc admin huỷ buổi b tại thời điểm when: 'stuck' (chưa có tutor: lỗi phía trường), 'late' (qua hạn huỷ, học viên
+ * bị trừ lượt) hay 'now'. Trang quản trị hiện đúng loại này và lúc huỷ tính lại bằng cùng hàm (BL228).
+ */
+function adminCancelKind_(b, when) {
+  if (b.status === BOOKING_STATUS.PENDING_REASSIGN) return 'stuck';
+  return when < cancelDeadline_(b.date) ? 'now' : 'late';
+}
+/**
  * Admin huỷ một booking (Q5, BL46, chunk 5M). Một lựa chọn, hệ thống xét thời điểm admin chọn (at, mặc định bây giờ):
  *   trước CANCEL_CUTOFF_HOUR hôm trước buổi học: CANCELLED_ADMIN (lỗi phía trường, học viên được bù);
  *   từ mốc đó trở đi: CANCELLED_LATE (học viên xin huỷ muộn: trừ lượt như câu 12, không cộng ngày).
@@ -58,7 +66,7 @@ function adminCancelBooking_(bookingId, actor, reason, at) {
     if (!b) return { ok: false, reason: REASONS.NOT_FOUND };
     if (b.status !== BOOKING_STATUS.CONFIRMED && b.status !== BOOKING_STATUS.PENDING_REASSIGN) return { ok: false, reason: REASONS.INVALID_INPUT };
     // 5N (soát): buổi kẹt Chờ đổi tutor là lỗi phía trường (chưa có tutor dạy): luôn CANCELLED_ADMIN (được bù), không xét mốc huỷ muộn.
-    var late = b.status !== BOOKING_STATUS.PENDING_REASSIGN && !(when < cancelDeadline_(b.date)), st = late ? BOOKING_STATUS.CANCELLED_LATE : BOOKING_STATUS.CANCELLED_ADMIN;
+    var late = adminCancelKind_(b, when) === 'late', st = late ? BOOKING_STATUS.CANCELLED_LATE : BOOKING_STATUS.CANCELLED_ADMIN;
     cancelBookingInternal_(b, st, actor, reason || 'Admin huỷ', 'ADMIN');
     return { ok: true, status: st, late: late };
   });

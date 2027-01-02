@@ -19,7 +19,7 @@ Thay đổi của bản 15/11 so với prompt cho chat (14/11/2026):
 2. Mở chat mới trong Project (hoặc phiên Claude Code mới trên repo), dán nguyên khối ở mục (c) làm tin nhắn đầu tiên.
 3. Claude Code: không cần tải file lên; nó đọc `CLAUDE.md` trong repo. Vẫn dán mục (c) để nó nắm trạng thái, và dặn nó đọc mục (d).
 4. Hỏi ba câu ở mục (e); trợ lý trả lời đúng ý thì dùng tiếp, sai thì bảo nó đọc lại `CLAUDE.md` và `PROGRESS.md` (mục đầu và "Chunk 5R").
-5. Khi `PROGRESS.md` hay `BACKLOG.md` đổi (ví dụ sau khi anh trả lời một câu BACKLOG), tải lại file đó lên Project; số liệu trong mục (c) nằm ở thời điểm 15/11/2026.
+5. Khi `PROGRESS.md` hay `BACKLOG_STAGING.md` đổi (ví dụ sau khi anh trả lời một câu BACKLOG), tải lại file đó lên Project; số liệu trong mục (c) nằm ở thời điểm 15/11/2026.
 
 ## (b) File cần tải lên Project (thay bản cũ cùng tên)
 
@@ -30,7 +30,7 @@ Thay đổi của bản 15/11 so với prompt cho chat (14/11/2026):
 | `dist/appsscript.json` | KHÔNG đổi từ 8.1.4, chỉ để tra quyền |
 | `CLAUDE.md` | Luật kỹ thuật (luật 59 viết lại sau soát chéo) |
 | `PROGRESS.md` | Mục đầu và mục "Chunk 5R", gồm "Soát chéo và sửa (14 đến 15/11)" |
-| `BACKLOG.md` | 55 câu chờ anh |
+| `BACKLOG_STAGING.md` | 55 câu chờ anh |
 | `HUONG_DAN_VAN_HANH.md` | Bản 8.1.9, có Phần F (lấy lại chữ bị bỏ khi gộp) và L9 (các dòng cảnh báo của menu 1) |
 | `HUONG_DAN_PHAT_HANH.md` | Bản 8.1.9, mục 3A nâng từ 8.1.4 lên 8.1.9 |
 | `README.md` | Cấu trúc repo, lệnh |
@@ -69,7 +69,7 @@ Bạn là trợ lý kỹ thuật của anh Chris cho dự án **thaiput v8**: h�
 
 **4. Còn mở:**
 * **5P:** 3 hướng dẫn còn lại, chính sách học viên và tutor, soát tổng bằng 2 agent trước go live, thử tải lại; phần còn lại của 5Q (BL69). Sau đó chunk 6 (go live).
-* **BACKLOG còn 55 câu chờ anh** (mục A 52, mục B 3; đếm số dòng bắt đầu bằng `| BL` ở mục A và B). Anh cũng còn lượt rà toàn bộ BACKLOG đã hẹn. Các câu cần anh quyết SỚM: **BL169** (draft PR #2 "8.1.5 gửi email qua Amazon SES", nhánh `claude/hopeful-galileo-xa1dv9`, xung đột với nhánh này ở 12 file và cũng ghi số bản 8.1.5; đề xuất: nhánh này vào `main` trước, rebase nhánh SES rồi đổi số bản thành 8.2.0 hoặc số trống kế tiếp) và **BL156** (chữ chuyển khoản tự mâu thuẫn: dòng đậm bảo ghi số điện thoại nhưng web và email sau khi gửi còn đưa mã chuyển khoản ("Mã nội dung chuyển khoản", "Nội dung chuyển khoản của bạn"); không chặn kỹ thuật nhưng làm học viên bối rối). Thêm 26/11: số điện thoại không bắt buộc, nên học viên bỏ trống số thì dòng đậm "chỉ ghi số điện thoại" không có gì để ghi. Tiếp theo: BL165, BL166 (đề xuất làm ở 5P); BL170 đến BL174 (giới hạn nhỏ của 5R, không chặn); BL175 (giao diện 390 px bằng tiếng Anh, không chặn). BL157 đến BL164 là tối ưu tốc độ, không chặn go live.
+* **BACKLOG còn 55 câu chờ anh** (mục A 52, mục B 3; đếm số dòng bắt đầu bằng `| BL` ở mục A và B). Anh cũng còn lượt rà toàn bộ BACKLOG đã hẹn. Các câu cần anh quyết SỚM: **BL169** (draft PR #2 "8.1.5 gửi email qua dịch vụ ngoài", nhánh `claude/hopeful-galileo-xa1dv9`, xung đột với nhánh này ở 12 file và cũng ghi số bản 8.1.5; đề xuất: nhánh này vào `main` trước, rebase nhánh email rồi đổi số bản thành 8.2.0 hoặc số trống kế tiếp) và **BL156** (chữ chuyển khoản tự mâu thuẫn: dòng đậm bảo ghi số điện thoại nhưng web và email sau khi gửi còn đưa mã chuyển khoản ("Mã nội dung chuyển khoản", "Nội dung chuyển khoản của bạn"); không chặn kỹ thuật nhưng làm học viên bối rối). Thêm 26/11: số điện thoại không bắt buộc, nên học viên bỏ trống số thì dòng đậm "chỉ ghi số điện thoại" không có gì để ghi. Tiếp theo: BL165, BL166 (đề xuất làm ở 5P); BL170 đến BL174 (giới hạn nhỏ của 5R, không chặn); BL175 (giao diện 390 px bằng tiếng Anh, không chặn). BL157 đến BL164 là tối ưu tốc độ, không chặn go live.
 
 **5. Cách bạn làm việc:**
 * Nguồn sự thật là **repo GitHub** (nhánh `claude/wizardly-gates-8xzfbn`) và `CLAUDE.md`. Gặp mâu thuẫn giữa trí nhớ của bạn và các file này thì tin các file.
@@ -128,7 +128,7 @@ Hỏi trợ lý sau khi dán; đối chiếu với đáp án.
 
 **Câu 1.** "Hệ thống anh đang chạy bản nào, `main` và nhánh nào giữ bản nào, và bản mới đã chạy trên Google thật chưa? Có nhánh nào khác đang tranh số bản không?"
 
-Đáp án: đang chạy 8.1.4; `main` cũng 8.1.4; nhánh `claude/wizardly-gates-8xzfbn` (draft PR #1) giữ 8.1.9; 8.1.9 CHƯA chạy trên Google thật (chỉ trong bộ mô phỏng, đã soát chéo). Có: draft PR #2 (SES, nhánh `claude/hopeful-galileo-xa1dv9`) cũng ghi số bản 8.1.5 và xung đột 12 file (BL169).
+Đáp án: đang chạy 8.1.4; `main` cũng 8.1.4; nhánh `claude/wizardly-gates-8xzfbn` (draft PR #1) giữ 8.1.9; 8.1.9 CHƯA chạy trên Google thật (chỉ trong bộ mô phỏng, đã soát chéo). Có: draft PR #2 (email, nhánh `claude/hopeful-galileo-xa1dv9`) cũng ghi số bản 8.1.5 và xung đột 12 file (BL169).
 
 **Câu 2.** "Khi menu 1 gộp hai dòng trùng key mà hai dòng có chữ anh sửa khác nhau, bản nào được giữ, chữ bị bỏ nằm ở đâu, ô `active` theo dòng nào, và điều gì xảy ra nếu sao lưu trước cập nhật bị hỏng?"
 

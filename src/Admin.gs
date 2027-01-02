@@ -125,14 +125,27 @@ function adminActor_(e) {
   return email || 'ADMIN';
 }
 
+/**
+ * 8.2.6 (BL159, BL161): admin sửa tay hay đổi dòng các tab này thì bản đệm dài hạn bỏ ngay. names: tên tab vừa đụng.
+ * CONFIG đã bỏ đệm riêng ở onEditInstallable (kèm ảnh QR); ở đây lo CONFIG khi chèn, xoá dòng.
+ */
+function dropHandEditCaches_(names) {
+  var has = function (n) { return names.indexOf(n) !== -1; };
+  if (has('CONFIG')) dropConfigCache_();
+  if (has('CONTENT') || has('EMAIL_TEMPLATES')) clearContentCache_();
+  if (has('AUTH')) forgetAllSessions_();
+}
+
 /** Trigger onEdit cài đặt (installable). Chỉ xử lý 3 cột dropdown; mọi ô khác bỏ qua. */
 function onEditInstallable(e) { requireOperator_(e);
   if (!e || !e.range) return;
   // Chunk 5M: giờ admin sửa ô (trước khi chờ khoá). "Huỷ bởi admin" xét mốc 15:00 hôm trước theo giờ này.
   var editedAt = getNow_();
   var sh = e.range.getSheet(), name = sh.getName();
-  // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG 60 giây, danh sách slot 60 giây).
-  if (name === 'CONFIG') { dropConfigCache_(); bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); } }
+  // Chunk 5F: admin sửa tay thì bộ đệm dùng chung hết hiệu lực ngay (CONFIG, CONTENT, phiên, danh sách slot).
+  dropHandEditCaches_([name]);
+  if (name === 'CONFIG') { bumpSlotsVersion_(); try { bankQrEditCheck_(sh, e.range); } catch (qx) { Logger.log('Làm mới ảnh QR sau khi sửa CONFIG lỗi: ' + qx.message); }
+    try { if (configKeysEdited_(sh, e.range, ['EXPIRY_NOTICE_DAYS'])) { clearConfigMemory_(); refreshExpiryHighlight_(dbSpreadsheet_()); } } catch (hx) { Logger.log('Tô lại màu sắp hết hạn lỗi: ' + hx.message); } }
   if (name === 'BOOKINGS' || name === 'AVAILABILITY' || name === 'USERS') bumpSlotsVersion_();
   if (/^REPORT_/.test(name)) return;   // tab do script ghi: không nhật ký, không tự ghi lại (8.2.0, D10)
   // Chunk 5I: nhật ký ghi mọi sửa tay trong Sheets (tab, ô, giá trị cũ và mới). Lỗi ghi nhật ký không chặn việc xử lý bên dưới.
@@ -149,6 +162,8 @@ function onEditInstallable(e) { requireOperator_(e);
     var revived = reviveCopy_(e, sh, adminActor_(e));
     if (revived) SpreadsheetApp.getActive().toast(revived, 'thaiput', 10);
   } catch (re) { mailAdminError_('Dòng chép đã đổi ở BOOKINGS', (re && re.stack) || String(re)); }
+  // BL203: sửa tay cột ảnh hưởng lương ở BOOKINGS thì báo riêng. Code tự ghi không chạy trigger này.
+  if (name === 'BOOKINGS') try { noteBookingSheetEdit_(e, sh, adminActor_(e)); } catch (ne2) { Logger.log('Báo sửa tay BOOKINGS lỗi: ' + ne2.message); }
   // 8.2.4: thêm hay sửa tên ở USERS thì ô ho, ten còn trống có công thức ngay.
   if (name === 'USERS' && nameColsEdited_(sh, e.range)) try { clearDbCache_(); withLock_(fillNamesInLock_); } catch (ne) { Logger.log('Tách họ tên lỗi: ' + ne.message); }
   // 8.1.12 (D18): sửa tay tab PACKAGES: ô giá sai dạng thì báo ngay bằng toast (gói đó tạm ẩn khỏi trang đăng ký).
@@ -173,6 +188,36 @@ function onEditInstallable(e) { requireOperator_(e);
   return res;
 }
 
+/** Ô thời điểm của BOOKINGS: Google gửi giá trị cũ dạng số ngày của Sheets. */
+var BOOKING_TIME_COLS_ = ['date', 'result_at', 'tech_decided_at'];
+/**
+ * BL203: một thông báo cho mỗi lần sửa tay chạm cột ảnh hưởng lương (DIGEST_MONEY_COLS_), có mã buổi, người sửa, cột, giá trị cũ
+ * và mới; dán hay kéo nhiều ô thì một thông báo liệt kê mã (Google không gửi giá trị cũ). admin_action không nằm trong danh sách
+ * cột, cột mã do guardIdEdit_ tự trả lại.
+ */
+function noteBookingSheetEdit_(e, sh, actor) {
+  var r = e.range, col = r.getColumn(), nc = r.getNumColumns(), head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (h) { return String(h).trim(); });
+  var cols = head.slice(col - 1, col - 1 + nc).filter(function (c) { return DIGEST_MONEY_COLS_.indexOf(c) !== -1; });
+  var from = Math.max(r.getRow(), 2), rows = Math.min(r.getRow() + r.getNumRows() - 1, sh.getLastRow()) - from + 1, kc = head.indexOf('booking_id') + 1;
+  if (!cols.length || rows < 1 || !kc) return;
+  var ids = sh.getRange(from, kc, rows, 1).getValues().map(function (x) { return String(x[0]); }).filter(String);
+  if (!ids.length) return;
+  var one = r.getNumRows() === 1 && nc === 1, show = function (v) {
+    if (v === undefined) return '?';
+    if (BOOKING_TIME_COLS_.indexOf(cols[0]) !== -1 && v !== '' && !(v instanceof Date) && !isNaN(Number(v))) v = serialDate_(v);
+    return '"' + (v instanceof Date ? (cols[0] === 'date' ? dateKey_(v) : fmtDateTime_(v)) : String(v).substring(0, 60)) + '"';
+  };
+  var change = one ? ': ' + show(e.oldValue) + ' → ' + show(r.getValue()) : '';
+  clearDbCache_();
+  note_('BOOKING_SHEET_EDIT', actor, function () {
+    var who = actorName_(actor), b = ids.length === 1 ? table_('BOOKINGS').byId(ids[0]) : null, list = ids.slice(0, 20).join(', ') + (ids.length > 20 ? '...' : '');
+    return { student_id: b ? b.student_id : '', tutor_id: b ? b.tutor_id : '', entity: ids.length === 1 ? 'BOOKING' : 'BOOKINGS', entity_id: ids.length === 1 ? ids[0] : '',
+      booking_id: ids, link: rowLink_('BOOKINGS', from),
+      message: who + ' sửa tay cột ảnh hưởng lương ' + cols.join(', ') + ' của buổi ' + list + change + '. Kiểm lại báo cáo lương.',
+      message_en: who + ' edited pay-related cells by hand (' + cols.join(', ') + ') for lesson ' + list + change + '. Please check the payroll report.' };
+  });
+}
+
 /** Câu báo cho các dòng PACKAGES trong vùng vừa sửa có giá sai dạng ([] nếu ổn). */
 function priceEditIssues_(range) {
   clearDbCache_();
@@ -183,14 +228,17 @@ function priceEditIssues_(range) {
 
 /** Sửa tay tab CONFIG chạm tới dòng BANK_QR_IMAGE, BANK_NAME, BANK_ACCOUNT hoặc BANK_HOLDER (hoặc vùng lớn không đọc hết được) thì làm mới ảnh QR cho khách (soát 5R). Trả true nếu đã làm mới. */
 function bankQrEditCheck_(sh, range) {
-  var row = range.getRow(), nr = range.getNumRows(), hit = nr > 200;
-  if (!hit) {
-    var kc = 1, last = sh.getLastColumn(), head = last ? sh.getRange(1, 1, 1, last).getValues()[0] : [];
-    for (var i = 0; i < head.length; i++) if (String(head[i]).trim() === 'key') { kc = i + 1; break; }
-    if (row + nr - 1 >= 2) sh.getRange(Math.max(row, 2), kc, row + nr - Math.max(row, 2), 1).getValues().forEach(function (l) { if (BANK_QR_WATCH_KEYS_.indexOf(String(l[0]).trim()) !== -1) hit = true; });
-  }
+  var hit = configKeysEdited_(sh, range, BANK_QR_WATCH_KEYS_);
   if (hit) bankQrBump_();
   return hit;
+}
+/** Vùng vừa sửa ở tab CONFIG có chạm dòng của một trong các khoá keys không (vùng lớn không đọc hết được thì coi là có). */
+function configKeysEdited_(sh, range, keys) {
+  var row = range.getRow(), nr = range.getNumRows();
+  if (nr > 200) return true;
+  var kc = 1, last = sh.getLastColumn(), head = last ? sh.getRange(1, 1, 1, last).getValues()[0] : [];
+  for (var i = 0; i < head.length; i++) if (String(head[i]).trim() === 'key') { kc = i + 1; break; }
+  return row + nr - 1 >= 2 && sh.getRange(Math.max(row, 2), kc, row + nr - Math.max(row, 2), 1).getValues().some(function (l) { return keys.indexOf(String(l[0]).trim()) !== -1; });
 }
 
 /*
@@ -336,7 +384,8 @@ function onChangeInstallable(e) {
       message: 'Tab ' + sys.join(', ') + ' vừa bị xoá hoặc đổi tên trong Sheets. Hệ thống cần đúng tên tab này: khôi phục ngay (Tệp → Nhật ký phiên bản, hoặc đổi lại tên).',
       message_en: 'Tab ' + sys.join(', ') + ' was just deleted or renamed in Sheets. thaiput needs this exact tab name, so please restore it now (File → Version history) or rename it back.' }); } catch (x) { }
   }
-  if (/BOOKINGS|AVAILABILITY|USERS/.test(name + ',' + touched.join(','))) bumpSlotsVersion_();
+  dropHandEditCaches_(name.split(',').concat(touched));   // bỏ đệm CONFIG TRƯỚC khi đổi dấu giờ trống
+  if (/BOOKINGS|AVAILABILITY|USERS|CONFIG/.test(name + ',' + touched.join(','))) bumpSlotsVersion_();
   return true;
 }
 
@@ -471,25 +520,31 @@ function menuResendLogin(e) { requireOperator_(e);
 
 /** Gửi link đăng nhập cho nhiều tài khoản một lần. Bỏ qua mã không có, tài khoản DISABLED, admin (admin dùng đăng nhập riêng). */
 function sendLoginLinks_(ids, actor) {
-  var sent = [], skipped = [];
+  var jobs = [], skipped = [];
   withLock_(function () {
     ids.forEach(function (id) {
       var u = userById_(id);
       if (!u || u.status === USER_STATUS.DISABLED || (u.role !== 'STUDENT' && u.role !== 'TUTOR')) { skipped.push(id); return; }
-      mailLoginLink_(u, createLoginLinkInLock_(u));
-      logActivity_(actor, 'LOGIN_LINK_RESENT', 'USER', id, '');
-      sent.push(id);
+      jobs.push({ user: u, url: createLoginLinkInLock_(u) });
     });
   });
-  return { sent: sent, skipped: skipped };
+  mailLoginLinks_(jobs, function (u, detail) { logActivity_(actor, 'LOGIN_LINK_RESENT', 'USER', u.user_id, detail); });
+  return { sent: jobs.map(function (j) { return j.user.user_id; }), skipped: skipped };
 }
 function menuAddTutor(e) { requireOperator_(e);
   var ui = SpreadsheetApp.getUi();
-  var name = ui.prompt('Tên tutor').getResponseText(), email = ui.prompt('Email tutor').getResponseText(), phone = ui.prompt('Số điện thoại tutor').getResponseText();
-  var r = addTutor_({ name: name, email: email, phone: phone }, adminActor_());
+  var name = ui.prompt('Tên tutor').getResponseText(), email = ui.prompt('Email tutor').getResponseText();
+  var code = ui.prompt('Mã nước của số điện thoại', 'Để trống = 66 (Thái Lan). Việt Nam = 84.', ui.ButtonSet.OK).getResponseText();
+  var phone = ui.prompt('Số điện thoại tutor').getResponseText();
+  var r = addTutor_({ name: name, email: email, phone: phoneWithCode_(code, phone) }, adminActor_());
   alert_(r.ok ? 'Đã thêm tutor ' + r.userId + '. Gửi link đăng nhập bằng menu "Gửi lại link đăng nhập".' : 'Không thêm được: ' + (REASON_TEXT_VI[r.reason] || r.reason));
 }
 
+/** Ghép mã nước (trống = +66) với số gõ ở menu thêm tutor; số đã có dấu + hoặc chữ tự do thì giữ nguyên. */
+function phoneWithCode_(code, phone) {
+  var p = String(phone || '').trim(), c = String(code || '').trim().replace(/^(\+|00)/, '') || '66';
+  return !p || !/^\d{1,4}$/.test(c) || !/^[\s\d().-]+$/.test(p) ? p : phoneJoin_(c, p);
+}
 /** Thêm tutor (tách riêng để test). */
 function menuAddAdmin(e) { requireOperator_(e);
   var ui = SpreadsheetApp.getUi();

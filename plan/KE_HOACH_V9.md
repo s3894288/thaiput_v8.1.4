@@ -1,17 +1,19 @@
-# Kế hoạch v9 (bản 3): viết lại thaiput trên nền tảng mới, giữ đúng hành vi v8.2.x
+# Kế hoạch v9 (bản 4): viết lại thaiput trên nền tảng mới, giữ đúng hành vi v8.2.x
 
-> **Trạng thái: CHỜ ANH DUYỆT.** Câu cần chốt ở mục 14.
+> **Trạng thái: CHỜ ANH DUYỆT.** Câu cần chốt ở mục 14 (cũng ghi trong `BACKLOG.md`).
 > **Phạm vi xin duyệt: chỉ S0 đến S3** (mục 12). Phần sau duyệt tiếp khi đã có số đo.
-> Chỗ nào ở `AGENTS.md`, `plan/V9_CLAUDE_CLOUD.md`, `plan/V9_CLAUDE_LOCAL_MAC.md` trỏ "mục 13" hay "A mục ..." là trỏ bản 12/12 (commit `78cbf65`). Ba file đó còn mô tả gốc 8.1.4, 8.1.9, viết lại ở S0.
-> Gốc đối chiếu: `main`, `APP.VERSION` 8.2.4 (30/12/2026). Khi go live, gốc chuyển sang tag của đúng bản đang chạy PRODUCTION (8.2.x).
+> Hai file môi trường Claude Code của bản 12/12 đã chuyển sang `archive/` (viết cho 8.1.x), sẽ viết lại ở S0.
+> Gốc đối chiếu: `main`, `APP.VERSION` 8.2.6 (02/01/2027). Khi go live, gốc chuyển sang tag của đúng bản đang chạy PRODUCTION (8.2.x).
 
 ## Thay đổi so với bản trước
+
+02/01/2027 (bản 4): gốc lên 8.2.6 (PR 20). Đường gửi Resend đã bị gỡ ở 8.2.5, dịch vụ thư chọn sau go live (BL232). Câu mới đánh số lại từ BL233 vì BL230 đến BL232 đã dùng cho việc khác. Thêm tính năng 8.2.5, 8.2.6 vào mục 4, cột mới vào mục 6, luật 78 vào mục 7.
 
 31/12/2026 (bản 3, thay bản gộp 12/12; bản cũ còn trong lịch sử git):
 
 1. Gốc đổi từ 8.1.4 và 8.1.9 sang 8.2.x. `CLAUDE.md` nay có 77 luật (bản cũ ánh xạ 57 và 59). Test tích hợp 394 (bản cũ 134 trên gốc 8.1.4).
 2. Thêm danh sách tính năng phải tương đương (mục 4), bảng ánh xạ đủ 77 luật (mục 7), đủ 20 tab dữ liệu (mục 6).
-3. Bỏ chunk email 5T khỏi đường tới v9: v8 đã có đường gửi Resend từ 8.1.10 (chưa gửi thật lần nào).
+3. Bỏ chunk email 5T khỏi đường tới v9.
 4. Sửa 3 giả định đã sai: bước duyệt tay deploy trên repo private (mục 9), luật dữ liệu cá nhân (mục 11), vinext vẫn là beta (mục 5).
 5. Lịch 16 đến 24 tuần của bản cũ không còn dùng được (mục 12).
 6. Thêm cách chuyển repo (mục 2), quay lui sau cắt chuyển (mục 10).
@@ -21,13 +23,13 @@
 
 | | |
 |---|---|
-| Sự thật (31/12) | v8 8.2.4 ở `main`, đã thử trên STAGING, **chưa có PRODUCTION**. `npm test` xanh: 34/34, 46/46, 394/394, 110/110, 2/2 (Google giả lập) |
+| Sự thật (02/01/2027) | `main` là 8.2.6. **STAGING đang chạy 8.2.4; 8.2.5 và 8.2.6 chưa thử trên Google thật; chưa có PRODUCTION.** `npm test` xanh: hàm thuần 43/43, kịch bản 46/46, tích hợp 428/428, giao diện 127/127, thử tải 2/2 (Google giả lập) |
 | Giả định của anh | v8 go live trong 24 giờ, coi như đã chạy ổn 8 tuần, sắp chạm ngưỡng |
-| Chưa rõ | Chạm ngưỡng nào (học viên, thư mỗi ngày, tốc độ, lỗi bận): câu BL230 |
+| Chưa rõ | Chạm ngưỡng nào (học viên, thư mỗi ngày, tốc độ, lỗi bận): câu BL233 |
 
 Giả định chỉ dùng để lập kế hoạch. Trước khi cắt chuyển (mục 10) phải có số đo thật của v8.
 
-**Việc không chờ được v9.** v9 cần nhiều tuần. Nếu ngưỡng là thư: nâng hạn mức Workspace hoặc thử Resend trên STAGING rồi mới bật (`MAIL_TRANSPORT`, `MAIL_DAILY_CAP`, luật 61). Nếu là tốc độ hay khoá bận: xem trang đo tốc độ và lưu trữ (luật 46). Đây là sửa trong v8, theo quy trình v8.
+**Việc không chờ được v9.** v9 cần nhiều tuần. Nếu ngưỡng là thư: nâng hạn mức Google Workspace; v8 chỉ còn GmailApp và MailApp (luật 19). Nếu là tốc độ hay khoá bận: xem trang đo tốc độ và lưu trữ (luật 46). Đây là sửa trong v8, theo quy trình v8.
 
 ## 2. Repo
 
@@ -37,20 +39,20 @@ Repo v8 giữ nguyên, là **nguồn đối chiếu** và nơi sửa lỗi produ
 
 | Mang sang | Từ đâu | Cách mang |
 |---|---|---|
-| Luật nghiệp vụ | `CLAUDE.md` (77 luật), `docs/01` | Viết thành `docs/SPEC.md`, mỗi câu ghi số luật gốc. Không chép nguyên văn |
+| Luật nghiệp vụ | `CLAUDE.md` (77 luật, số 1 đến 78, bỏ 61), `docs/01` | Viết thành `docs/SPEC.md`, mỗi câu ghi số luật gốc. Không chép nguyên văn |
 | Kịch bản | `docs/03`, `test/scenarios.js`, ca trong `test/unit.js` và `test/integration.js` | Đổi thành vector vào và ra (mục 8) |
 | Chữ web, mẫu email, thông báo mặc định | `src/Content.gs`, `src/EmailTemplates.gs`, `src/Notifications.gs` | Xuất bằng script thành file seed |
 | Cấu hình mặc định và giải thích | `src/Config.gs` (`DEFAULTS_`), `src/ConfigGuide.gs` | Xuất bằng script; bỏ khoá chỉ dành cho Sheets |
 | Giao diện và thuật ngữ | `THIET_KE_GIAO_DIEN.md`, `docs/THUAT_NGU_TIENG_ANH.md`, `src/ui/Styles.html` | Chép làm tài liệu tham chiếu |
 | Chính sách, hướng dẫn vận hành | `policy/`, `HUONG_DAN_VAN_HANH.md` | Chính sách chép; hướng dẫn là danh sách việc admin phải làm được |
-| Quyết định còn mở | `BACKLOG.md` | Chỉ chép câu còn ảnh hưởng v9, giữ nguyên số |
+| Quyết định còn mở | `BACKLOG.md` (backlog v9), câu còn mở ở `BACKLOG_STAGING.md` | Chép `BACKLOG.md`; từ file kia chỉ chép câu còn ảnh hưởng v9, giữ nguyên số |
 | Chữ và giá trị **đang chạy thật** (admin đã sửa ở CONFIG, CONTENT, EMAIL_TEMPLATES, PACKAGES) | File Sheets PRODUCTION | Script xuất; mặc định trong code không phải thứ người dùng đang thấy |
-| Database giả 8.2.x để thử script nhập | Dựng bằng code v8 đúng tag (fixture mới nhất hiện là 8.1.11) | Dữ liệu giả, không phải dữ liệu thật |
+| Database giả 8.2.x để thử script nhập | Dựng bằng code v8 đúng tag (fixture mới nhất hiện là 8.1.11, thiếu `price_vnd`, `comp_pending_days`) | Dữ liệu giả, không phải dữ liệu thật |
 | Cách làm việc | `CLAUDE.md` mục quy ước | Viết `CLAUDE.md` mới, ngắn (dưới 200 dòng), trỏ tới `docs/SPEC.md` |
 
 **Bỏ lại:** `src/` (đọc qua repo v8), `dist/`, `dist_google_login/`, `companion/`, `archive/`, `handoff/`, `loadtest/` (viết lại), `plan/` cũ, `HUONG_DAN_*` chỉ dành cho Apps Script, `PROGRESS.md`, `PROJECT_MEMORY.md`, fixture `db_8_*.json`, và mọi bí mật.
 
-**Khi v8 còn thay đổi:** mỗi bản vá v8 sau tag gốc ghi một dòng vào `docs/DELTA.md` của repo v9 (bản, luật, đã chuyển chưa); CI của v9 đỏ khi còn dòng chưa chuyển. Trong lúc làm v9, v8 chỉ sửa lỗi, không thêm tính năng (câu BL231).
+**Khi v8 còn thay đổi:** mỗi bản vá v8 sau tag gốc ghi một dòng vào `docs/DELTA.md` của repo v9 (bản, luật, đã chuyển chưa); CI của v9 đỏ khi còn dòng chưa chuyển. Trong lúc làm v9, v8 chỉ sửa lỗi, không thêm tính năng (câu BL234).
 
 ## 3. Nói thẳng
 
@@ -63,22 +65,23 @@ Repo v8 giữ nguyên, là **nguồn đối chiếu** và nơi sửa lỗi produ
 
 | Khu vực | Phải có | Luật |
 |---|---|---|
-| Công khai | Thông tin, đăng ký, ảnh chuyển khoản, khung chuyển khoản và QR, xin link | 37, 59 |
+| Công khai | Thông tin, đăng ký, ảnh chuyển khoản, khung chuyển khoản và QR, xin link, trang chủ hiện gói ngay, chọn mã nước cho điện thoại hoặc WhatsApp | 16, 37, 59, 78 |
 | Đăng nhập | Link email theo vai trò, Google, phiên, thoát mọi thiết bị, ngôn ngữ lần đầu | 35, 36, 50 |
 | Học viên | Gói, lưới slot kèm số tutor trống, đặt nhiều ngày, huỷ, gia hạn, hồ sơ, lịch sử, báo vắng, lỗi, kháng cáo | 54, 60, 67, 77 |
 | Tutor | Giờ rảnh theo tuần và hạn chốt, xin huỷ, chọn kết quả (một và nhiều), thống kê | 55, 60, 67, 69 |
-| Admin | Duyệt đăng ký, đặt thay, đổi và huỷ buổi, đổi kết quả hai lần xác nhận, xem xét, giờ rảnh tutor, lưới người, nhật ký, thông báo | 63, 66, 68, 77 |
+| Admin | Duyệt đăng ký, đặt thay, đổi và huỷ buổi, đổi kết quả hai lần xác nhận, xem xét, giờ rảnh tutor, lưới người, nhật ký, thông báo | 63, 66, 68, 77, 78 |
 | Việc thay menu Sheets | Tạm khoá, khoá tutor, thêm tutor và admin, xoá user, gói, báo cáo tháng và xuất thô, lương, marketing, bảo trì, kiểm email, sửa CONFIG, CONTENT, mẫu email | 51, 56, 57, 62, 65, 70 |
-| Thông báo | Email giao dịch, nhắc buổi, nhắc gói, nhắc tutor, email tổng hợp trưa và tối, mục Thông báo, ảnh đại diện | 31, 32, 62, 64, 72, 74 |
+| Thông báo | Email giao dịch, nhắc buổi, nhắc gói, nhắc tutor, email tổng hợp trưa và tối, mục Thông báo, ảnh đại diện, phát hiện thư bị trả về (`MAIL_BOUNCED`) | 31, 32, 62, 64, 72, 74 |
 | Lịch | Sự kiện, Meet, khách mời, hàng đợi, mã sự kiện cố định | 17, 18, 20, 29 |
+| Tiền và gói (8.2.5) | Giá theo lúc gửi đơn, ngày bù đang chờ admin, sửa tay ảnh hưởng lương có thông báo, không giao lại buổi sau giờ bắt đầu | 54, 78 |
 | Chung | Song ngữ, điện thoại và 900px, chống gửi trùng, chống thao tác trên trang cũ | 33, 40, 43, 75, 76 |
 
-v8 hiện có 47 hàm API công khai `api*` và 54 mục menu. S0 lập `docs/PARITY.md`: mỗi hàm và mỗi mục menu một dòng, ghi màn hình hoặc việc v9 tương ứng, hoặc lý do bỏ.
+v8 hiện có 48 hàm công khai `api*` và 54 mục menu (`src/Admin.gs`). S0 lập `docs/PARITY.md`: mỗi hàm và mỗi mục menu một dòng, ghi màn hình hoặc việc v9 tương ứng, hoặc lý do bỏ.
 
 ## 5. Kiến trúc đề xuất
 
-* **Web:** Next.js, TypeScript strict. **Database:** Postgres của Supabase, migration SQL. **Đăng nhập:** BL72. **Việc nền:** một Worker riêng, bảng `outbox` và `job_runs`. **Ảnh:** bucket riêng tư, link ký có hạn. **Lịch:** Calendar API bằng service account trên admin@. **Email:** một lớp gửi đổi được nhà cung cấp (BL80).
-* **Nơi chạy web (BL232):** Cloudflare Workers hoặc Vercel. Tài liệu Cloudflare hiện khuyên vinext nhưng vẫn ghi beta; OpenNext là đường ổn định cho ứng dụng có sẵn ([so sánh](https://whoooop.co.uk/blog/nextjs-on-cloudflare-workers), [InfoQ](https://infoq.com/news/2026/03/cloudflare-vinext-experimental)). Đề xuất: S0 thử OpenNext, đỏ thì dùng Vercel. Không dùng vinext cho bản đầu.
+* **Web:** Next.js, TypeScript strict. **Database:** Postgres của Supabase, migration SQL. **Đăng nhập:** BL72. **Việc nền:** một Worker riêng, bảng `outbox` và `job_runs`. **Ảnh:** bucket riêng tư, link ký có hạn. **Lịch:** Calendar API bằng service account trên admin@. **Email:** một lớp gửi đổi được nhà cung cấp; chọn dịch vụ sau go live (BL232). Phát hiện thư bị trả về của v8 đọc hộp thư Gmail; ở v9 dùng webhook của dịch vụ được chọn.
+* **Nơi chạy web (BL235):** Cloudflare Workers hoặc Vercel. Tài liệu Cloudflare hiện khuyên vinext nhưng vẫn ghi beta; OpenNext là đường ổn định cho ứng dụng có sẵn ([so sánh](https://whoooop.co.uk/blog/nextjs-on-cloudflare-workers), [InfoQ](https://infoq.com/news/2026/03/cloudflare-vinext-experimental)). Đề xuất: S0 thử OpenNext, đỏ thì dùng Vercel. Không dùng vinext cho bản đầu.
 * **Nguyên tắc:** trình duyệt không gọi database trực tiếp; luật nghiệp vụ là hàm thuần nhận `clock`; một lượt ghi là một giao dịch (khoá dòng, kiểm, ghi, `activity_log`, `outbox`); việc chậm chạy sau qua `outbox` và không đổi kết quả đã ghi; API giữ dạng `{ ok, reason, message: { vi, en }, data }`; RLS bật làm lớp thứ hai.
 * **Giá:** bản cũ ước 35 đến 65 USD mỗi tháng (kiểm 05/11/2026, **chưa kiểm lại**). Mở trang giá chính thức trước khi đăng ký.
 
@@ -87,8 +90,8 @@ v8 hiện có 47 hàm API công khai `api*` và 54 mục menu. S0 lập `docs/PA
 | Tab v8 | v9 | Lưu ý khi chuyển |
 |---|---|---|
 | USERS, AVATARS | `profiles`, `avatars` | Giữ mã `S`, `T`, `A` ở cột `code`; `ho`, `ten` tính bằng hàm, giữ chữ admin đã gõ đè |
-| PACKAGES, STUDENT_PACKAGES | `packages`, `student_packages` | Giữ `start_date_locked`, `comp_days`, `comp_days_admin`, `suspended_days` |
-| REGISTRATIONS, PAYMENTS | `registrations`, `payments` | Ảnh trên Drive phải tải sang bucket; `payments` không sửa, chỉ xoá qua đường xoá user (luật 10, 70; BL235) |
+| PACKAGES, STUDENT_PACKAGES | `packages`, `student_packages` | Giữ `start_date_locked`, `comp_days`, `comp_days_admin`, `suspended_days`, `comp_pending_days`; dấu `PKGADM_` của ngày cộng tay (BL230) |
+| REGISTRATIONS, PAYMENTS | `registrations`, `payments` | Giữ `price_vnd` (trống = giá hiện tại của gói); ảnh trên Drive phải tải sang bucket; `payments` không sửa, chỉ xoá qua đường xoá user (luật 10, 70; BL238) |
 | AVAILABILITY, BOOKINGS | `availability`, `bookings` | Giữ `event_id`, các cột kết quả, tranh chấp, dấu đã gửi thư (thiếu dấu là gửi lại thư), `created_at` đúng tới giây, `cal_state`; ràng buộc trùng xem dưới |
 | ACTIVITY_LOG, MAIL_LOG | `activity_log`, `mail_log` | Giữ sổ `MKT:` chống gửi trùng marketing |
 | NOTIFICATIONS, NOTIFY_RULES | cùng tên | |
@@ -107,9 +110,9 @@ Ngoài tab: file lưu trữ theo năm (nhập BOOKINGS, AVAILABILITY và nhật 
 
 | Nhóm | Luật | Ở v9 |
 |---|---|---|
-| Giữ nguyên hành vi (29) | 10, 11, 12, 13, 15, 16, 18, 20, 30, 31, 32, 33, 34, 50, 51, 54, 55, 60, 62, 64, 66, 67, 68, 69, 70, 72, 74, 76, 77 | Ghi vào `docs/SPEC.md`, có test |
-| Giữ ý, đổi cơ chế (37) | 1, 2, 3, 4, 5, 6, 7, 8, 14, 17, 19, 23, 24, 25, 26, 27, 29, 35, 36, 37, 39, 40, 41, 42, 43, 47, 49, 52, 56, 57, 58, 59, 61, 63, 65, 73, 75 | Giao dịch, khoá dòng, `requireRole`, `outbox`, migration, sequence, trang admin |
-| Bỏ (11) | 9, 21, 22, 28, 38, 44, 45, 46, 48, 53, 71 | Chỉ liên quan Sheets hoặc Apps Script. Riêng 46: viết lại thành thời hạn giữ nhật ký (mục 11) |
+| Giữ nguyên hành vi (30) | 10, 11, 12, 13, 15, 16, 18, 20, 30, 31, 32, 33, 34, 50, 51, 54, 55, 60, 62, 64, 66, 67, 68, 69, 70, 72, 74, 76, 77, 78 | Ghi vào `docs/SPEC.md`, có test |
+| Giữ ý, đổi cơ chế (36) | 1, 2, 3, 4, 5, 6, 7, 8, 14, 17, 19, 23, 24, 25, 26, 27, 29, 35, 36, 37, 39, 40, 41, 42, 43, 47, 49, 52, 56, 57, 58, 59, 63, 65, 73, 75 | Giao dịch, khoá dòng, `requireRole`, `outbox`, migration, sequence, trang admin |
+| Bỏ (11) | 9, 21, 22, 28, 38, 44, 45, 46, 48, 53, 71 | Chỉ liên quan Sheets hoặc Apps Script. Luật 61 đã bỏ ở 8.2.5. Riêng 46: viết lại thành thời hạn giữ nhật ký (mục 11) |
 
 Chú ý khi đổi cơ chế: 26 vẫn phải chống công thức khi xuất CSV; 58 bỏ tô màu nhưng giữ nghĩa "đã xử lý"; 63 bỏ ô dropdown nhưng giữ dấu trạng thái; 75 sequence thay chống trùng mã nhưng vẫn giữ chống thao tác trên trang cũ.
 
@@ -136,7 +139,7 @@ Luật mâu thuẫn giữa `docs/01` và `CLAUDE.md` thì giải một lần tro
 2. Chạy bóng tới khi **7 đêm liền không lệch**: hạn gói, lượt còn, slot trống 14 ngày, lương tháng, việc nhắc hôm sau. v9 không gửi thư hay mời lịch thật. Chạy bóng chỉ kiểm phép tính đọc, **không kiểm đường ghi**: phải phát lại trên v9 các thao tác trong ACTIVITY_LOG của những ngày đó và so kết quả.
 3. Tập cắt chuyển một lần trên STAGING.
 4. Cắt: v8 bảo trì READONLY, tắt trigger; nhập lần cuối; so sánh bằng 0; mở v9 cho admin kiểm; rồi mới mở cho học viên và tutor.
-5. **Quay lui:** trước khi mở cho người dùng thì chỉ cần bật lại v8. Sau khi đã mở, dữ liệu mới chỉ nằm ở v9: phải có script xuất **mọi thay đổi** từ lúc cắt (buổi, huỷ, kết quả, tranh chấp, gói, đăng ký, thanh toán, giờ rảnh, người dùng, sự kiện lịch) để nhập tay vào v8. Hạn quay lui 48 giờ (BL233). Lần tập ở bước 3 phải tập cả quay lui.
+5. **Quay lui:** trước khi mở cho người dùng thì chỉ cần bật lại v8. Sau khi đã mở, dữ liệu mới chỉ nằm ở v9: phải có script xuất **mọi thay đổi** từ lúc cắt (buổi, huỷ, kết quả, tranh chấp, gói, đăng ký, thanh toán, giờ rảnh, người dùng, sự kiện lịch) để nhập tay vào v8. Hạn quay lui 48 giờ (BL236). Lần tập ở bước 3 phải tập cả quay lui.
 6. Giữ file Sheets v8 ít nhất 12 tháng.
 
 ## 11. Bảo mật và dữ liệu cá nhân
@@ -148,7 +151,7 @@ Luật mâu thuẫn giữa `docs/01` và `CLAUDE.md` thì giải một lần tro
 
 ## 12. Lộ trình theo cổng, chưa ghi số tuần
 
-Bản cũ ước 16 tuần (Max) hoặc 20 đến 24 tuần (Pro) khi gốc có 57 luật và 134 test tích hợp. Nay gốc lớn hơn nhiều; tôi không có số đo để ước lại. **Đo sau S2 rồi mới hứa ngày.** Duyệt lần này chỉ S0 đến S3, có trần thời gian và tiền (BL234). Trước khi v8 lên PRODUCTION và chạy ổn, repo v9 chỉ chứa đặc tả, `PARITY.md` và script sinh vector, chưa viết code sản phẩm.
+Bản cũ ước 16 tuần (Max) hoặc 20 đến 24 tuần (Pro) khi gốc có 57 luật và 134 test tích hợp. Nay gốc lớn hơn nhiều; tôi không có số đo để ước lại. **Đo sau S2 rồi mới hứa ngày.** Duyệt lần này chỉ S0 đến S3, có trần thời gian và tiền (BL237). Trước khi v8 lên PRODUCTION và chạy ổn, repo v9 chỉ chứa đặc tả, `PARITY.md` và script sinh vector, chưa viết code sản phẩm.
 
 | Chặng | Việc | Cổng qua |
 |---|---|---|
@@ -172,16 +175,16 @@ Dừng và xem lại nếu: sau S3 còn vector lệch không giải thích đư�
 
 | Mã | Câu hỏi | Đề xuất |
 |---|---|---|
-| BL230 | Sắp chạm ngưỡng nào, số đo là bao nhiêu | Trả lời trước S0 |
-| BL231 | Đóng băng tính năng v8 trong lúc làm v9 (chỉ sửa lỗi) | Có |
-| BL232 | Nơi chạy web: (a) Cloudflare với OpenNext; (b) Vercel | (a), S0 đỏ thì (b) |
-| BL233 | Hạn quay lui sau cắt chuyển | 48 giờ |
-| BL234 | Trần thời gian và tiền cho S0 đến S3 | Anh đặt con số; vượt thì dừng |
-| BL235 | Xoá user ở v9: (a) xoá thật như v8, một đường có nhật ký; (b) ẩn danh, giữ dòng tiền | (a) để giống v8, sau khi người làm pháp lý xác nhận |
-| BL72 | Đăng nhập: (a) Supabase Auth, một hạn link chung; (b) giữ hạn theo vai trò (luật 36) | **(b)**: v9 phải giống v8. Đổi so với đề xuất cũ |
+| BL233 | Sắp chạm ngưỡng nào, số đo là bao nhiêu | Trả lời trước S0 |
+| BL234 | Đóng băng tính năng v8 trong lúc làm v9 (chỉ sửa lỗi) | Có |
+| BL235 | Nơi chạy web: (a) Cloudflare với OpenNext; (b) Vercel | (a), S0 đỏ thì (b) |
+| BL236 | Hạn quay lui sau cắt chuyển | 48 giờ |
+| BL237 | Trần thời gian và tiền cho S0 đến S3 | Anh đặt con số; vượt thì dừng |
+| BL238 | Xoá user ở v9: (a) xoá thật như v8, một đường có nhật ký; (b) ẩn danh, giữ dòng tiền | (a) để giống v8, sau khi người làm pháp lý xác nhận |
+| BL72 | Đăng nhập: (a) Supabase Auth, một hạn link chung; (b) giữ hạn theo vai trò (luật 36) | **(b)**: v9 phải giống v8 |
 | BL73 | Repo riêng hay thư mục | Repo riêng |
 | BL74 | Ảnh chuyển khoản | Bucket riêng tư |
 | BL79 | Mức hạ tầng | Mức có sao lưu ngày |
-| BL80 | Email của v9: (a) Resend; (b) Amazon SES | (a): v8 đã có code và cùng cách gọi. Đổi so với đề xuất cũ |
+| BL232 | Dịch vụ gửi thư, chọn sau go live | Chọn theo số thư thật mỗi ngày |
 
-BL70, BL71, BL176 (chunk 5T): đề xuất đóng, vì v8 đã có Resend. BL75 đến BL78, BL81 đến BL85, BL177 đến BL181: không chặn việc duyệt, giữ ở `BACKLOG.md`.
+BL75, BL76, BL78, BL81 đến BL83, BL177: không chặn việc duyệt, giữ ở `BACKLOG.md`.

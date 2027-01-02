@@ -193,7 +193,7 @@ Luật đầy đủ và ví dụ: `plan/TU_VAN_BU_BUOI.md`. Kịch bản B19 đ�
 40. **Bù gói 10, 20 buổi** (và gói có số buổi khác Trial): mỗi buổi bù hợp lệ trả 1 lượt và cộng `COMP_DAYS_COUNTED` (3) ngày, không giới hạn số lần (sau khi ngày bắt đầu đã khoá). Gói đã hết hạn chưa quá `COMP_REOPEN_DAYS` thì mở lại chính nó, kể cả khi gói sau đã chạy. Trial vẫn 3 ngày một lần; gói không giới hạn buổi vẫn 1 ngày.
 41. Gói hết hạn trước khi chốt ngày bắt đầu (ví dụ buổi duy nhất là lỗi phía trường, ghi sau khi hết hạn): không tự mở lại; hệ thống báo admin một lần cho buổi đó để cộng tay ở `comp_days_admin`.
 42. **Câu 6 (gói mua thêm):** gói trước còn lượt và còn hạn thì gói sau không bắt đầu, không mất ngày, kể cả khi gói trước chưa bắt đầu lúc mua. Gói trước đã hết lượt: gói sau chạy từ buổi đầu tiên đặt bằng nó. Gói trước được trả lượt khi gói sau chưa có buổi: gói sau về chờ; đã có buổi: giữ ngày, lượt trả lại dùng trước. Dòng gói đã có không bị menu 1 sửa.
-43. **Câu 41:** có thể gửi email qua Resend (CONFIG `MAIL_TRANSPORT=RESEND`); mặc định vẫn gửi bằng Google, Resend lỗi thì tự gửi lại bằng đường Google.
+43. **Câu 41:** email gửi bằng Google (Gmail, dự phòng MailApp); chọn dịch vụ gửi thư khác sau go live.
 
 ## Thay đổi ngày 25/12 đến 30/12/2026 (bản 8.2.0 đến 8.2.4, theo quyết định anh Chris)
 

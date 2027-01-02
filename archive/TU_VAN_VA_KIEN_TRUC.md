@@ -382,10 +382,10 @@ Giai đoạn 3  (hàng nghìn buổi mỗi ngày)          Calendar qua tài kho
 
 ### 4.3 Giai đoạn 1 · Email chuyên dụng, slot đọc từ Cloudflare
 
-**Code (em làm):** kênh gửi email `MAIL_PROVIDER = MAILAPP | RESEND | SES`, khoá API trong Script Properties; một Cloudflare Worker nhỏ nhận bản chụp slot (không có dữ liệu cá nhân) từ Apps Script, trình duyệt đọc slot từ đó; Apps Script đẩy bản chụp sau mỗi thay đổi và mỗi 5 phút. Đặt lịch vẫn kiểm lại trong khoá ở Apps Script.
+**Code (em làm):** kênh gửi email `MAIL_PROVIDER` (MailApp hoặc dịch vụ chọn sau go live), khoá API trong Script Properties; một Cloudflare Worker nhỏ nhận bản chụp slot (không có dữ liệu cá nhân) từ Apps Script, trình duyệt đọc slot từ đó; Apps Script đẩy bản chụp sau mỗi thay đổi và mỗi 5 phút. Đặt lịch vẫn kiểm lại trong khoá ở Apps Script.
 
 **Anh làm, từng bước:**
-1. Email (chọn 1). Resend dễ hơn: resend.com, đăng ký, Domains, thêm `mail.<tên miền>`, chép 3 đến 4 bản ghi DNS (SPF, DKIM) sang nơi quản lý tên miền, chờ "Verified", tạo API key quyền "Sending access", dán vào Script Properties theo hướng dẫn em viết. Amazon SES rẻ hơn khi lớn (0,10 USD mỗi 1.000 email) nhưng cần tài khoản AWS có thẻ và xin thoát chế độ thử. Dùng tên miền phụ `mail.` để uy tín gửi thư của email hệ thống tách khỏi hộp thư admin@.
+1. Email: chọn dịch vụ gửi thư sau go live. Dùng tên miền phụ `mail.` để uy tín gửi thư của email hệ thống tách khỏi hộp thư admin@.
 2. Cloudflare: dash.cloudflare.com, đăng ký. Giai đoạn 1 chưa cần chuyển DNS, dùng địa chỉ `<tên>.workers.dev`. Workers & Pages, Create, tên `thaiput-slots`, dán code em viết, Deploy. Tạo KV namespace `SLOTS`, gắn vào Worker. Thêm Secret `PUSH_KEY` (chuỗi ngẫu nhiên em tạo), dán cùng chuỗi vào Script Properties.
 3. Chạy lại thử tải.
 
@@ -515,8 +515,6 @@ Không đạt T3 thì không go live, trừ khi anh chấp nhận rủi ro bằn
 * Supabase pricing: https://supabase.com/pricing
 * Firebase pricing: https://firebase.google.com/pricing
 * Cloud Run pricing: https://cloud.google.com/run/pricing
-* Resend pricing: https://resend.com/pricing
-* Amazon SES pricing: https://aws.amazon.com/ses/pricing/
 * UptimeRobot pricing: https://uptimerobot.com/pricing/
 * k6: https://grafana.com/docs/k6/latest/
 
@@ -592,8 +590,7 @@ Không đạt T3 thì không go live, trừ khi anh chấp nhận rủi ro bằn
 | Supabase | Pro | **từ 25 USD mỗi tháng**, gồm 10 USD tín dụng máy (đủ cỡ Micro, 1 GB RAM); cỡ Small khoảng 15 USD, Medium khoảng 60 USD; sao lưu hằng ngày giữ 7 ngày; email đăng nhập dùng máy gửi sẵn có chỉ **2 email mỗi giờ**, phải gắn SMTP riêng |
 | Firebase | Blaze | Firestore miễn phí 50.000 lượt đọc, 20.000 lượt ghi mỗi ngày; sau đó 0,03 USD mỗi 100.000 lượt đọc, 0,09 USD mỗi 100.000 lượt ghi; Functions miễn phí 2 triệu lượt mỗi tháng |
 | Cloud Run | | miễn phí 2 triệu lượt, 180.000 vCPU giây mỗi tháng; sau đó 0,40 USD mỗi triệu lượt |
-| Resend (email) | Free / Pro / Scale | 3.000 email mỗi tháng, tối đa 100 mỗi ngày / **20 USD** cho 50.000 / 90 USD cho 100.000; thêm 0,90 USD mỗi 1.000 |
-| Amazon SES (email) | | **0,10 USD mỗi 1.000 email** |
+| Dịch vụ gửi thư ngoài | Chọn sau go live | Tính giá khi chọn |
 | Grafana Cloud k6 (thử tải trên mây) | Free | 500 giờ người dùng ảo mỗi tháng; k6 chạy trên máy mình thì miễn phí |
 | UptimeRobot | Free / Solo | 50 điểm theo dõi, 5 phút một lần, ghi là "cho dự án sở thích và phi lợi nhuận" / Solo khoảng 12 USD mỗi tháng (trả năm) |
 | Google Workspace | | Anh đã trả cho `admin@`. Trang giá công khai không hiện số khi em đọc, nên em **không ghi giá** một tài khoản thêm; xem trong Admin console |
@@ -687,7 +684,7 @@ Lỗi 30 lượt: trình duyệt tự thử lại sau 0,5; 1; 2; 4 giây (cộng
 
 * **Chống đặt trùng:** giữ `withLock_` và luật hiện tại; thêm **mã yêu cầu** (requestId) để thử lại không tạo booking thứ hai.
 * **Giới hạn còn lại:** vẫn 30 lượt (chỉ đẩy xa hơn), vẫn khoá chung 30 giây, vẫn 1.500 email mỗi ngày, Sheets vẫn chậm dần nếu không lưu trữ (5G), không SLA.
-* **Chi phí mỗi tháng:** 100 học viên: **0 USD** thêm. 1.000: Apps Script còn chạy nếu lưu trữ tốt, nhưng email vượt 1.500 nên cần Resend Pro 20 USD hoặc SES khoảng 6 USD [giá, ước tính]. 10.000: **không khả thi** (vượt 10 triệu ô, vượt 30 lượt hằng ngày).
+* **Chi phí mỗi tháng:** 100 học viên: **0 USD** thêm. 1.000: Apps Script còn chạy nếu lưu trữ tốt, nhưng email vượt 1.500 nên cần dịch vụ gửi thư ngoài khoảng 6 đến 20 USD [giá, ước tính]. 10.000: **không khả thi** (vượt 10 triệu ô, vượt 30 lượt hằng ngày).
 * **Thời gian làm:** 7 đến 10 ngày gồm thử tải [ước tính].
 * **Độ phức tạp vận hành:** thấp, như hiện tại.
 * **Khoá nhà cung cấp:** cao (Apps Script) nhưng đang có sẵn.
@@ -708,7 +705,7 @@ cá nhân      Worker biết mã học viên nhờ bảng phiên Apps Script đ�
              → fetch POST tới Apps Script doPost (chữ ký bí mật dùng chung) → withLock_ như cũ
              → trả kết quả; Worker tự thử lại khi Apps Script từ chối
 Đăng nhập  : xin link và đổi link vẫn qua Cổng tới Apps Script; email như cũ
-Email      : MailApp; khi vượt 1.000 người nhận mỗi ngày chuyển sang Resend hoặc SES
+Email      : MailApp; khi vượt 1.000 người nhận mỗi ngày chuyển sang dịch vụ gửi thư ngoài
 Calendar   : hàng đợi Apps Script như phương án A
 Admin      : Sheets và giao diện admin như hiện tại
 ```
@@ -736,7 +733,7 @@ Giao diện   : Worker tĩnh (như B)
               → trả kết quả trong khoảng 0,2 đến 1 giây [ước tính]
 Huỷ         : như trên, đổi trạng thái + outbox
 Đăng nhập   : Worker tự làm link email (băm SHA 256 như hiện tại), phiên trong D1, đệm ở Worker
-Email       : Queue → Resend hoặc SES (tự thử lại, không mất thư)
+Email       : Queue → dịch vụ gửi thư ngoài (tự thử lại, không mất thư)
 Calendar    : trigger Apps Script mỗi 5 phút gọi Worker /internal/calendar-outbox (chữ ký bí mật)
               → tạo sự kiện bằng Calendar Advanced Service dưới admin@ → gửi lại event_id, link Meet
 Admin Sheets: trigger Apps Script mỗi 5 đến 10 phút kéo dòng thay đổi từ Worker → ghi tab xem (khoá sửa)
@@ -758,9 +755,8 @@ Admin Sheets: trigger Apps Script mỗi 5 đến 10 phút kéo dòng thay đổi
   | | 100 | 1.000 | 10.000 |
   |---|---|---|---|
   | Workers Paid (gồm D1, Durable Objects, KV trong phần đã gồm) | 5 | 5 | 5 đến 6 (Queues thêm khoảng 0,3) |
-  | Email bằng SES | khoảng 0,6 | khoảng 6 | khoảng 60 |
-  | Email bằng Resend (dễ cài hơn) | 20 | khoảng 29 | khoảng 540 |
-  | **Tổng (chọn SES ở quy mô lớn)** | **6 đến 25 USD** | **11 đến 34 USD** | **khoảng 66 USD** (khoảng 1,7 triệu đồng) |
+  | Email bằng dịch vụ gửi thư | 0,6 đến 20 | 6 đến 29 | 60 đến 540 |
+  | **Tổng (quy mô lớn)** | **6 đến 25 USD** | **11 đến 34 USD** | **khoảng 66 USD** (khoảng 1,7 triệu đồng) |
 
   Phép tính D1 ở 10.000 học viên: nếu mỗi lần xem slot quét thô AVAILABILITY 14 ngày × 1.000 tutor × 8 slot thì khoảng 112.000 dòng mỗi lần, vượt 25 tỷ dòng mỗi tháng. Vì vậy **bắt buộc** có bảng tổng hợp `slot_capacity`, mỗi lần xem chỉ đọc khoảng 200 dòng.
 * **Thời gian làm:** 4 đến 7 tuần [ước tính], làm song song với bản đang chạy.
@@ -776,7 +772,7 @@ Giao diện   : Cloudflare tĩnh hoặc Supabase không phục vụ tĩnh → v�
 Đặt lịch    : gọi hàm Postgres book_sessions() (một giao dịch, khoá dòng tutor theo slot
               + chỉ mục duy nhất từng phần như phương án C)
 Đăng nhập   : Supabase Auth link email có sẵn (bắt buộc gắn SMTP riêng: máy gửi sẵn có chỉ 2 email mỗi giờ)
-Email       : Edge Function → Resend hoặc SES
+Email       : Edge Function → dịch vụ gửi thư ngoài
 Calendar    : trigger Apps Script kéo hàng đợi qua REST (khoá dịch vụ để trong Script Properties)
 Admin Sheets: trigger Apps Script kéo về; hoặc admin xem thẳng bảng trong Supabase Studio
 ```
@@ -852,7 +848,7 @@ Admin Sheets: trigger Apps Script kéo về; hoặc admin xem thẳng bảng tro
 * học viên đang hoạt động > 300;
 * anh định chạy chiến dịch quảng cáo lớn hoặc sự kiện mở lịch đồng loạt.
 
-**Tách riêng email** (làm bất cứ lúc nào, không phụ thuộc giai đoạn): khi người nhận mỗi ngày > 1.000 trong 3 ngày (67% của 1.500), chuyển email học viên sang Resend hoặc SES.
+**Tách riêng email** (làm bất cứ lúc nào, không phụ thuộc giai đoạn): khi người nhận mỗi ngày > 1.000 trong 3 ngày (67% của 1.500), chuyển email học viên sang dịch vụ gửi thư ngoài.
 
 ### GĐ1 · Cửa trước Cloudflare (phương án B)
 
@@ -908,8 +904,7 @@ Nếu anh tin sẽ tăng nhanh, **bắt đầu viết GĐ2 ngay khi vào GĐ1**,
    chép `database_id` vào `wrangler.toml` theo hướng dẫn trên màn hình.
 2. Áp cấu trúc bảng (AI viết file migration): `npx wrangler d1 migrations apply thaiput-prod --remote`.
 3. Tạo tài khoản email chuyên dụng:
-   * **Resend** (dễ nhất): đăng ký, Domains → Add Domain → nhập tên miền phụ, ví dụ `mail.<tên miền>`; Resend hiện các bản ghi DNS, thêm **đúng các bản ghi đó** vào Cloudflare DNS; chờ "Verified"; tạo API Key; `npx wrangler secret put RESEND_API_KEY`.
-   * Hoặc **Amazon SES** khi vượt khoảng 50.000 email mỗi tháng (rẻ hơn nhiều, mục 1.3): tạo tài khoản AWS, chọn vùng Singapore, xác minh tên miền, **gửi yêu cầu ra khỏi chế độ sandbox** (AWS duyệt thủ công), tạo khoá truy cập.
+   * Chọn dịch vụ gửi thư sau go live: xác minh tên miền phụ, ví dụ `mail.<tên miền>`, thêm bản ghi DNS, tạo khoá và cất vào nơi giữ bí mật của dịch vụ chạy hệ thống.
 4. Apps Script: thêm Script Properties `WORKER_INTERNAL_URL`, `WORKER_INTERNAL_SECRET`; cài trigger `calendarOutboxJob` (đã có từ GĐ0, chỉ đổi nguồn) và `sheetsMirrorJob` mỗi 10 phút.
 5. Trên Sheets PRODUCTION: các tab dữ liệu thành **bảng xem**, khoá bằng Data → Protect sheets (chỉ `admin@` sửa, và job ghi). Ghi rõ dòng đầu "Bảng xem, sửa ở giao diện admin".
 
@@ -928,7 +923,7 @@ Nếu anh tin sẽ tăng nhanh, **bắt đầu viết GĐ2 ngay khi vào GĐ1**,
 
 ### GĐ3 · Quy mô lớn
 * **Lịch:** tạo sự kiện **không mời học viên qua Calendar** (`sendUpdates: 'none'` cho học viên), chỉ mời tutor; học viên nhận link Meet và file `.ics` trong email của hệ thống. Lời mời ra ngoài giảm khoảng một nửa. Nếu vẫn cao: chia tutor cho 2 đến 3 tài khoản tổ chức lịch Workspace (mỗi tài khoản có hạn mức riêng [hạn mức]; giá mỗi tài khoản xem Admin console).
-* **Email:** SES, tên miền phụ riêng cho email hệ thống, theo dõi tỉ lệ bị trả về và báo spam.
+* **Email:** dịch vụ chọn sau go live, tên miền phụ riêng cho email hệ thống, theo dõi tỉ lệ bị trả về và báo spam.
 * **Con người:** một người (thuê ngoài theo giờ) có thể xử lý sự cố ngoài giờ; sổ tay sự cố một trang.
 
 ## 6. Đánh giá thẳng quyết định "Calendar gom lúc 23h"
@@ -1059,8 +1054,6 @@ export const options = {
 * Supabase pricing: https://supabase.com/pricing
 * Supabase compute: https://supabase.com/docs/guides/platform/compute-and-disk
 * Supabase auth rate limits: https://supabase.com/docs/guides/auth/rate-limits
-* Resend pricing: https://resend.com/pricing
-* Amazon SES pricing: https://aws.amazon.com/ses/pricing/
 * Grafana Cloud pricing (k6): https://grafana.com/pricing/
 * UptimeRobot pricing: https://uptimerobot.com/pricing/
 * Tài khoản dịch vụ và khách mời Calendar (nguồn cộng đồng): https://issuetracker.google.com/issues/408598694 ; https://www.technetexperts.com/service-account-dwd-calendar-attendees/amp/
@@ -1215,7 +1208,7 @@ Quy ước chung cho mọi phương án:
 * "Giữ chỗ" = trạng thái booking chiếm slot của tutor (CONFIRMED và các trạng thái giữ chỗ khác trong `isHolding_`).
 * Học viên không chọn tutor; hệ thống chọn tutor theo xoay vòng (`pickTutor_`). Vì vậy "chống đặt trùng" có hai ràng buộc: **(tutor, ngày, slot) giữ chỗ là duy nhất** và **(học viên, ngày) không quá MAX_BOOKINGS_PER_DAY**, cộng kiểm tra số buổi còn lại của gói.
 * Chi phí dưới đây **chưa gồm Workspace** của admin@ (chi phí nền có ở mọi phương án vì anh vẫn cần email tên miền, Calendar, Meet). Giá Workspace: Google không hiện số trên trang giá khi em tải; nguồn thứ ba ghi Business Standard 14 USD/người/tháng trả theo năm, 16,80 USD trả theo tháng [EVS]; đại lý Việt Nam Tenten ghi 440.000 VNĐ/người/tháng giá thường, 216.000 VNĐ giá khuyến mãi năm đầu, chưa VAT [Tenten].
-* Email: khối lượng [ước tính] khoảng 6.000/tháng ở 100 học viên, 60.000 ở 1.000, 600.000 ở 10.000. Giá: Amazon SES 0,10 USD/1.000 email [SES]; Resend Pro 20 USD/tháng gồm 50.000 email, vượt 0,90 USD/1.000; gói miễn phí 3.000/tháng, 100/ngày [Resend].
+* Email: khối lượng [ước tính] khoảng 6.000/tháng ở 100 học viên, 60.000 ở 1.000, 600.000 ở 10.000. Giá tính khi chọn dịch vụ gửi thư sau go live.
 
 ### Phương án A · Giữ Apps Script, cứng hoá (giảm lượt gọi, giảm khoá, hàng đợi)
 
@@ -1230,7 +1223,7 @@ Quy ước chung cho mọi phương án:
 Calendar:   Trigger mỗi 1 phút ──> lấy tối đa N việc PENDING ──> Calendar.insert (mã sự kiện định trước) ──> khoá ngắn ghi event_id, meet_link
 Huỷ:        KHOÁ ngắn: đổi trạng thái, cal_state=CANCEL_PENDING ──> ngoài khoá: email ──> trigger gỡ sự kiện
 Đăng nhập:  như hiện tại (link 1 lần, phiên ở AUTH + CacheService)
-Email:      MailApp; vượt 1.000 người nhận/ngày thì chuyển sang SES/Resend qua UrlFetchApp
+Email:      MailApp; vượt 1.000 người nhận/ngày thì chuyển sang dịch vụ gửi thư ngoài qua UrlFetchApp
 Admin:      Sheets như hiện tại, tab dữ liệu đặt bảo vệ dạng "cảnh báo khi sửa", chỉ dùng chế độ lọc (filter view), không sort
 ```
 
@@ -1238,7 +1231,7 @@ Admin:      Sheets như hiện tại, tab dữ liệu đặt bảo vệ dạng "
 
 **Giới hạn còn lại**: 30 lượt cùng lúc; khoá đơn (thông lượng ghi khoảng 60 chia thời gian giữ khoá theo giây mỗi phút, ví dụ giữ 1 s thì khoảng 60 lượt ghi/phút [ước tính]); email 1.500/ngày; đọc cả bảng chậm dần nếu không lưu trữ hằng tháng; không SLA.
 
-**Chi phí hằng tháng thêm** [ước tính]: 100 học viên: 0 USD. 1.000: email SES khoảng 6 USD, hoặc Resend khoảng 29 USD. 10.000: **không khả thi** (mục 1.4).
+**Chi phí hằng tháng thêm** [ước tính]: 100 học viên: 0 USD. 1.000: email ngoài khoảng 6 đến 29 USD. 10.000: **không khả thi** (mục 1.4).
 
 **Thời gian làm** [ước tính, làm cùng AI, gồm test]: 6 đến 8 ngày làm việc.
 
@@ -1259,7 +1252,7 @@ Trình duyệt ──HTTPS──> Cloudflare Worker (app.<tên miền>), phục 
              ──> Durable Object "BànĐặtChỗ" (1 thực thể, xử lý tuần tự từng yêu cầu)
                  ──> D1: một batch giao dịch: kiểm gói, chèn booking, chèn outbox (EMAIL, CALENDAR), chèn nhật ký
                      (chỉ mục duy nhất chặn trùng kể cả khi code sai)
-             ──> gọi API email gửi xác nhận ngay (SES hoặc Resend)
+             ──> gọi API email gửi xác nhận ngay (dịch vụ gửi thư ngoài)
              ──> trả kết quả, thường dưới 1 s [ước tính]
   Huỷ:       tương tự, outbox CALENDAR_CANCEL
   Đăng nhập: link 1 lần gửi qua nhà cung cấp email; phiên là cookie HttpOnly trên tên miền app
@@ -1288,7 +1281,7 @@ Lớp 3 là lưới an toàn cuối: kể cả code do AI viết có lỗi logic
 |---|---|---|---|
 | Workers Paid (gồm 10 triệu yêu cầu, 30 triệu ms CPU) | 5 USD (có thể 0 USD với gói miễn phí 100.000 yêu cầu/ngày, nhưng CPU 10 ms/lượt quá chặt; em khuyên trả 5 USD) | 5 USD | 5 USD; khoảng 3 đến 6 triệu yêu cầu/tháng vẫn trong gói |
 | D1, Durable Objects, KV | trong phần đã gồm | trong phần đã gồm | 0 đến 5 USD |
-| Email | MailApp 0 USD hoặc SES khoảng 0,6 USD | SES khoảng 6 USD | SES khoảng 60 USD |
+| Email | MailApp 0 USD hoặc dịch vụ ngoài khoảng 0,6 USD | dịch vụ ngoài khoảng 6 USD | dịch vụ ngoài khoảng 60 USD |
 | **Cộng (chưa Workspace)** | **khoảng 5 đến 6 USD** | **khoảng 11 USD** | **khoảng 65 đến 70 USD** |
 
 **Thời gian làm** [ước tính]: 4 đến 6 tuần (viết lại API đặt, huỷ, đăng nhập, admin; giữ giao diện và luật nghiệp vụ dạng hàm thuần đã có; 2 tuần chạy bóng song song).
@@ -1355,7 +1348,7 @@ Lớp 3 là lưới an toàn cuối: kể cả code do AI viết có lỗi logic
 ```
 Giai đoạn 0 (trước go live, 1 đến 1,5 tuần) ─ cứng hoá Apps Script, đo, thử tải
       │  điều kiện chuyển: bất kỳ 1 dòng trong bảng 4.2
-Giai đoạn 1 (1 đến 1,5 tuần) ─ email sang SES/Resend; bản chụp slot ra Cloudflare; lưu trữ hằng tháng
+Giai đoạn 1 (1 đến 1,5 tuần) ─ email sang dịch vụ gửi thư ngoài; bản chụp slot ra Cloudflare; lưu trữ hằng tháng
       │  điều kiện chuyển: bảng 4.4
 Giai đoạn 2 (4 đến 6 tuần, chạy bóng) ─ nguồn dữ liệu sang D1 + Durable Object; Apps Script thành công nhân
       │  điều kiện chuyển: bảng 4.6
@@ -1405,15 +1398,14 @@ Giai đoạn 3 ─ tách Calendar khỏi một tài khoản, Calendar qua tài k
 ### 4.3 Giai đoạn 1 · Email chuyên dụng, slot ra Cloudflare, lưu trữ
 
 **Việc phải code:**
-1. `sendMail_` có thêm kênh `MAIL_PROVIDER = MAILAPP / SES / RESEND`; gọi API qua `UrlFetchApp`, khoá API trong Script Properties (không trong CONFIG).
+1. `sendMail_` có thêm kênh `MAIL_PROVIDER` (MailApp hoặc dịch vụ chọn sau go live); gọi API qua `UrlFetchApp`, khoá API trong Script Properties (không trong CONFIG).
 2. Một Cloudflare Worker nhỏ (khoảng 50 dòng) nhận bản chụp slot từ Apps Script (POST có khoá bí mật) và lưu vào KV; trình duyệt đọc slot từ Worker. Bản chụp **không chứa dữ liệu cá nhân** (chỉ ngày, slot, còn chỗ hay không). KV có thể chậm tới khoảng 60 giây ở nơi khác [KV]; chấp nhận được vì lượt đặt vẫn kiểm lại trong khoá ở Apps Script và trả "slot vừa có người đặt, chọn slot khác" kèm gợi ý.
 3. Apps Script đẩy bản chụp mới sau mỗi thay đổi lịch (ngoài khoá) và mỗi 5 phút (phòng lỡ).
 4. Hoàn thiện lưu trữ hằng tháng.
 
 **Việc 2 anh làm, từng bước:**
 1. **Email (chọn 1)**:
-   * Resend (dễ hơn): resend.com > Sign up > Domains > Add Domain `mail.<tên miền>` > Resend hiện 3 đến 4 bản ghi DNS (SPF, DKIM) > vào nơi quản lý tên miền thêm đúng các bản ghi đó > chờ "Verified" > API Keys > Create, quyền "Sending access" > dán khoá vào Script Properties theo hướng dẫn AI viết. Ngưỡng: 1.000 học viên tốn khoảng 29 USD/tháng [Resend].
-   * Amazon SES (rẻ hơn khi lớn, 0,10 USD/1.000 email [SES]): cần tài khoản AWS có thẻ, xác minh tên miền bằng DNS, và **gửi yêu cầu thoát chế độ thử (sandbox)** trước khi gửi được cho người lạ. Khó hơn cho người không lập trình; em khuyên dùng Resend tới khi vượt khoảng 100.000 email/tháng rồi mới chuyển SES.
+   * Chọn dịch vụ gửi thư sau go live: xác minh tên miền bằng DNS, tạo khoá quyền gửi, dán khoá vào Script Properties theo hướng dẫn AI viết.
    * Dùng tên miền phụ `mail.` cho email hệ thống để uy tín gửi thư tách khỏi hộp thư admin@.
 2. **Cloudflare**:
    1. dash.cloudflare.com > Sign up. Ở giai đoạn 1 **chưa cần chuyển DNS**: dùng địa chỉ `<tên>.workers.dev` có sẵn.
@@ -1532,8 +1524,8 @@ Giai đoạn 3 ─ tách Calendar khỏi một tài khoản, Calendar qua tài k
 | Giai đoạn | 100 học viên | 1.000 học viên | 10.000 học viên |
 |---|---|---|---|
 | 0 (Apps Script cứng hoá) | 0 USD; thêm staging@ khoảng 7 đến 8,40 USD hoặc 220.000 VNĐ nếu tách tài khoản | không khuyên ở quy mô này | không khả thi |
-| 1 (+ email chuyên dụng, slot trên Cloudflare) | 0 đến 5 USD | khoảng 29 USD (Resend) hoặc 6 USD (SES) + 0 đến 5 USD Cloudflare | không khả thi |
-| 2 (D1 + Durable Object) | khoảng 5 USD | khoảng 11 USD (SES) đến 34 USD (Resend) | khoảng 65 đến 70 USD (SES) |
+| 1 (+ email chuyên dụng, slot trên Cloudflare) | 0 đến 5 USD | khoảng 6 đến 29 USD (email) + 0 đến 5 USD Cloudflare | không khả thi |
+| 2 (D1 + Durable Object) | khoảng 5 USD | khoảng 11 đến 34 USD | khoảng 65 đến 70 USD |
 | Giám sát (nếu cần gói trả phí) | 0 đến 12 USD | 12 USD | 12 USD |
 
 Chi phí lớn nhất không nằm trong bảng: **giờ làm của 2 anh và AI**, và **chi phí của một lần sai dữ liệu** (hoàn tiền, mất uy tín). Vì vậy em xếp ưu tiên tiền vào lưới an toàn dữ liệu trước, tốc độ sau.
@@ -1568,8 +1560,6 @@ Chi phí lớn nhất không nằm trong bảng: **giờ làm của 2 anh và AI
 * [Firestore pricing] https://cloud.google.com/firestore/pricing
 * [Firestore SLA] https://cloud.google.com/firestore/sla
 * [Cloud Run] https://cloud.google.com/run/pricing
-* [Resend] https://resend.com/pricing
-* [SES] https://aws.amazon.com/ses/pricing/
 * [UptimeRobot] https://uptimerobot.com/pricing/
 * [k6] https://grafana.com/docs/k6/latest/
 

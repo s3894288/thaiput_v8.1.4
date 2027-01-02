@@ -111,6 +111,9 @@ function setupCore_(ss) {
   if (dupFail) lines.push('CẢNH BÁO: chưa gộp được dòng trùng key ở EMAIL_TEMPLATES, CONTENT (' + dupFail.message + '). Menu 2 vẫn báo key trùng; chạy lại menu 1 sau khi xem tab.');
   releasePersist_();
 
+  // 2c. 8.2.5: dọn cấu hình của đường gửi thư đã gỡ. Trước bước 3 để bảng CONFIG đọc lại sau khi bỏ dòng.
+  removeOldMailConfig_(lines);
+
   // 3. CONFIG: thêm khoá còn thiếu với giá trị mặc định
   clearDbCache_();
   var cfgT = table_('CONFIG');
@@ -228,6 +231,20 @@ function setupCore_(ss) {
     props_().setProperty('MIG_RESULT_72', '1');
   }
 
+  // 8.2.6 (BL160, BL161): ô còn đúng mặc định cũ thì sang mặc định mới. Đổi đúng 1 lần; giá trị admin tự đặt được giữ.
+  if (!props_().getProperty('MIG_SPEED_826')) {
+    [['SESSION_CACHE_SECONDS', '120'], ['SLOT_CACHE_SECONDS', '60']].forEach(function (x) {
+      var r = have[x[0]];
+      if (!r || String(r.value).trim() !== x[1]) return;
+      cfgT.update(r, { value: String(DEFAULTS_[x[0]]) });
+      var line = 'Đổi ' + x[0] + ' từ ' + x[1] + ' sang ' + DEFAULTS_[x[0]] + ' giây (trang mở nhanh hơn)';
+      lines.push(line);
+      upgradeAdd_('MIGRATION', 'MIG_SPEED_826', line, 'Changed ' + x[0] + ' from ' + x[1] + ' to ' + DEFAULTS_[x[0]] + ' seconds (faster pages)');
+    });
+    clearConfigCache_();
+    props_().setProperty('MIG_SPEED_826', '1');
+  }
+
   releasePersist_();
   // 8.2.0: kết quả không cần admin quyết hạ về Thông tin. Đúng 1 lần, đợt 1 chỉ dòng còn nguyên mặc định cũ (mức, kênh, ghi chú); đợt 2 (lệnh anh Chris 26/12) mọi dòng huỷ còn mức cũ, giữ kênh và ghi chú.
   var infoStep = Number(props_().getProperty('MIG_NOTIFY_INFO')) || 0;
@@ -272,6 +289,7 @@ function setupCore_(ss) {
   if (cs.upgraded) lines.push('Cập nhật ' + cs.upgraded + ' ô chữ web, mẫu email còn chữ gốc cũ sang chữ gốc mới (ô admin đã sửa giữ nguyên)');
   if (carried && !carried.missing && carried.moved) upgradeAdd_('MIGRATION', 'CONTENT_CU_808', 'Chép ' + carried.moved + ' chữ admin đã sửa từ tab CONTENT bản cũ sang CONTENT song ngữ', 'Copied ' + carried.moved + ' admin-edited texts from the old CONTENT tab into the bilingual CONTENT');
   if (cs.marketing) lines.push('Thêm dòng ví dụ VI_DU vào MARKETING_EMAILS (status DRAFT, không tự gửi)');
+  forceTexts_(lines);
   applyHighlights_(ss);
 
   // 4. Gói mặc định (giá để 0: admin điền giá thật trong tab PACKAGES)
@@ -296,6 +314,11 @@ function setupCore_(ss) {
   if (named) lines.push('Ghi công thức tách họ, tên vào ' + named + ' ô ở tab USERS (cột ho, ten)');
   // 4b. Chunk 5M (bản 8.1.0): chuyển buổi kỹ thuật cũ, ghi ngày bắt đầu cố định, tính lại gói theo luật bù buổi. Một lần (MIG_5M).
   migrate5M_().forEach(function (l) { lines.push(l); upgradeAdd_('MIGRATION', 'MIG_5M', l, l); });
+  var waiting = withLock_(migrateCompPending_);
+  if (waiting) {
+    var wl = 'Ngày bù đang chờ: điền comp_pending_days từ ' + waiting + ' thông báo COMP_ON_EXPIRED chưa đọc';
+    lines.push(wl); upgradeAdd_('MIGRATION', 'MIG_COMP_PENDING', wl, 'Days waiting for a decision: comp_pending_days filled from unread COMP_ON_EXPIRED notices: ' + waiting);
+  }
   // 4b1. 8.2.2 (E6, E7): đóng buổi kỹ thuật cũ quá hạn, chuyển buổi Không hoàn thành kiểu cũ đã quá hạn.
   withLock_(function () {
     var tech = expireOldTechInLock_(getNow_()), old = convertOldNotDoneInLock_(getNow_());
@@ -345,12 +368,12 @@ function setupCore_(ss) {
  *   NOTIFICATIONS: đỏ = CRITICAL chưa đọc, vàng = WARNING chưa đọc, xanh = đã tick ô read. Cột read là ô tick.
  *   REGISTRATIONS: vàng = Chờ duyệt.  AVAILABILITY: đỏ = tutor xin huỷ chờ duyệt, xám = BLOCKED.
  *   BOOKINGS (5N): đỏ = tutor quá hạn chọn kết quả, Không hoàn thành chưa xử lý; cam đậm = Chờ đổi tutor (luôn hiện);
- *     hồng = Vấn đề kỹ thuật chưa chọn lỗi; vàng = Vắng học viên chưa xử lý (BL13); xanh dương nhạt = buổi được bù; xám = Huỷ muộn.
+ *     hồng = Vấn đề kỹ thuật chưa chọn lỗi; xanh dương nhạt = buổi được bù; xám = Huỷ muộn.
  *     "Chưa xử lý" = admin_done_at trống hoặc cũ hơn result_at (kết quả đổi sau lần admin xử lý trước thì hiện lại).
- *   STUDENT_PACKAGES (5N): đỏ = còn thông báo COMP_ON_EXPIRED chưa đọc (chờ admin cộng tay comp_days_admin); xám = hết hạn;
+ *   STUDENT_PACKAGES (5N): đỏ = còn ngày bù đang chờ admin quyết (comp_pending_days, BL153); xám = hết hạn;
  *     vàng = còn EXPIRY_NOTICE_DAYS ngày; tím = admin đã cộng tay; xanh dương = có ngày bù.
  * Vùng tô màu phủ từ hàng 2 tới hết tab; tab tự thêm hàng (Db.gs ensureRows_) thì nới vùng các luật đang có (extendHighlightRanges_),
- * không thay luật: luật admin tự thêm vẫn giữ. Đổi EXPIRY_NOTICE_DAYS trong CONFIG: chạy lại menu 1 để màu vàng đổi theo.
+ * không thay luật: luật admin tự thêm vẫn giữ. Sửa EXPIRY_NOTICE_DAYS ở CONFIG thì màu vàng đổi ngay (refreshExpiryHighlight_).
  */
 var HL_ = { RED: '#ea9999', ORANGE: '#f6b26b', PINK: '#f9d2e4', YELLOW: '#fff3cd', LIGHT_BLUE: '#cfe2f3', BLUE: '#9fc5e8',
   PURPLE: '#d9d2e9', GREEN: '#d1e7dd', GREY: '#e9ecef', SOFT_RED: '#f8d7da' };
@@ -365,7 +388,7 @@ function hlColLetter_(sh, col) {
   return out;
 }
 
-/** Luật tô màu của một tab: danh sách [công thức, màu]. {cột} là ô cùng hàng; [[TAB.cột]] là cả cột ở tab khác (qua INDIRECT). */
+/** Luật tô màu của một tab: danh sách [công thức, màu]. {cột} là ô cùng hàng. */
 function highlightSpecs_(ss, name) {
   var sh = ss.getSheetByName(name);
   if (!sh) return [];
@@ -385,16 +408,13 @@ function highlightSpecs_(ss, name) {
       ['=OR(' + red.join(',') + ')', HL_.RED],
       ['={status}="PENDING_REASSIGN"', HL_.ORANGE],
       [has('tech_decided_at') ? '=AND({status}="TECH_ISSUE",{tech_decided_at}="")' : '={status}="TECH_ISSUE"', HL_.PINK],
-      ['=AND({status}="STUDENT_ABSENT",' + open + ')', HL_.YELLOW],
       has('comp_days') ? ['=N({comp_days})>0', HL_.LIGHT_BLUE] : null,
       ['={status}="CANCELLED_LATE"', HL_.GREY]
     ].filter(Boolean);
   }
   if (name === 'STUDENT_PACKAGES') {
-    var nt = ss.getSheetByName('NOTIFICATIONS'), canNotif = nt && hlColLetter_(nt, 'entity_id') && hlColLetter_(nt, 'event') && hlColLetter_(nt, 'read');
     return [
-      // IF: hàng trống không chạy COUNTIFS trên cả cột NOTIFICATIONS (Sheets bỏ qua nhánh không dùng).
-      canNotif ? ['=IF({sp_id}="",FALSE,COUNTIFS([[NOTIFICATIONS.entity_id]],{sp_id},[[NOTIFICATIONS.event]],"COMP_ON_EXPIRED",[[NOTIFICATIONS.read]],"<>TRUE")>0)', HL_.RED] : null,
+      has('comp_pending_days') ? ['=N({comp_pending_days})>0', HL_.RED] : null,
       ['={status}="' + PKG_STATUS.EXPIRED + '"', HL_.GREY],
       ['=AND({status}="' + PKG_STATUS.ACTIVE + '",{end_date}<>"",{end_date}>=TODAY(),{end_date}-TODAY()<=' + Number(cfg_('EXPIRY_NOTICE_DAYS')) + ')', HL_.YELLOW],
       has('comp_days_admin') ? ['=N({comp_days_admin})<>0', HL_.PURPLE] : null,
@@ -404,15 +424,34 @@ function highlightSpecs_(ss, name) {
   return [];
 }
 
+function hlFormula_(sh, spec) { return spec.replace(/\{(\w+)\}/g, function (m, c) { return '$' + hlColLetter_(sh, c) + '2'; }); }
+
+/**
+ * BL155: đổi EXPIRY_NOTICE_DAYS thì thay số ngày trong đúng luật vàng "sắp hết hạn" của STUDENT_PACKAGES. Mọi luật khác (kể cả
+ * admin tự thêm) giữ nguyên công thức, màu, vùng và thứ tự. Trả số luật đã đổi.
+ */
+function refreshExpiryHighlight_(ss) {
+  var sh = ss.getSheetByName('STUDENT_PACKAGES');
+  if (!sh) return 0;
+  var want = hlFormula_(sh, highlightSpecs_(ss, 'STUDENT_PACKAGES').filter(function (s) { return s[1] === HL_.YELLOW; })[0][0]);
+  var shape = function (f) { return String(f).replace(/<=-?[\d.]+\)$/, ''); }, n = 0;
+  var rules = sh.getConditionalFormatRules().map(function (r) {
+    var cond = r.getBooleanCondition(), f = cond ? String(cond.getCriteriaValues()[0] || '') : '';
+    if (f === want || shape(f) !== shape(want)) return r;
+    n++;
+    return r.copy().whenFormulaSatisfied(want).build();
+  });
+  if (n) sh.setConditionalFormatRules(rules);
+  return n;
+}
+
 /** Đặt lại luật tô màu một tab, vùng từ hàng 2 tới hết tab. */
 function applyHighlightsFor_(ss, name) {
   var sh = ss.getSheetByName(name);
   if (!sh || sh.getMaxRows() < 2) return 0;
   var range = sh.getRange(2, 1, sh.getMaxRows() - 1, sh.getLastColumn());
   var rules = highlightSpecs_(ss, name).map(function (sp) {
-    var f = sp[0].replace(/\[\[(\w+)\.(\w+)\]\]/g, function (m, tab, c) { var l = hlColLetter_(ss.getSheetByName(tab), c); return 'INDIRECT("' + tab + '!$' + l + '$2:$' + l + '")'; })
-      .replace(/\{(\w+)\}/g, function (m, c) { return '$' + hlColLetter_(sh, c) + '2'; });
-    return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(f).setBackground(sp[1]).setRanges([range]).build();
+    return SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied(hlFormula_(sh, sp[0])).setBackground(sp[1]).setRanges([range]).build();
   });
   sh.setConditionalFormatRules(rules);
   return rules.length;
@@ -495,6 +534,8 @@ function seedContent_(opts) {
   // Soát T1: tìm dòng theo key đã cắt khoảng trắng (đúng như emailTemplate_ và contentMapLoad_ đọc lúc chạy). byId so khớp
   // nguyên văn nên ô key có dấu cách thừa ("LOGIN_LINK ") làm gieo chữ thêm một dòng trùng. Trùng key còn sót: lấy dòng cuối (dòng đang dùng khi gửi).
   var ctBy = rowsByTrimmedKey_(ct), etBy = rowsByTrimmedKey_(et);
+  // Ô sắp bị thay bắt buộc (forceTexts_) thì không báo "GIỮ chữ bạn đã sửa".
+  var forced = forcedTextsPending_().reduce(function (m, v) { return Object.assign(m, FORCED_TEXTS_[v].CONTENT); }, {});
   // Chunk 5H: dòng chưa có thì thêm với chữ gốc ở cả cột vi và en (admin sửa thẳng trong ô). Dòng đã có: chỉ ghi lại các
   // cột code quản lý (page, position, shown_when, default_vi, default_en), không đụng chữ admin đã sửa.
   Object.keys(defs).forEach(function (k) {
@@ -505,7 +546,7 @@ function seedContent_(opts) {
     [['vi', 'default_vi'], ['en', 'default_en']].forEach(function (x) {
       var cur = String(r[x[0]] || ''), old = String(r[x[1]] || '');
       if (old && cur === old && old !== meta[x[1]]) { patch[x[0]] = meta[x[1]]; nu++; refreshed.push({ key: k, col: x[0] }); }
-      else if (old && old !== meta[x[1]] && cur !== meta[x[1]]) kept.push({ key: k, col: x[0] });   // chữ gốc đổi, ô admin đã sửa: giữ, báo để admin biết có chữ gốc mới
+      else if (old && old !== meta[x[1]] && cur !== meta[x[1]] && !forced[k]) kept.push({ key: k, col: x[0] });   // chữ gốc đổi, ô admin đã sửa: giữ, báo để admin biết có chữ gốc mới
     });
     if (Object.keys(patch).length && !dry) ct.update(r, patch);
   });
@@ -527,6 +568,63 @@ function seedContent_(opts) {
   if (!dry) clearContentCache_();
   return { content: nc, templates: ne, marketing: nm, upgraded: nu, contentKeys: contentKeys, templateKeys: templateKeys, refreshed: refreshed, kept: kept, templatesUpgraded: templatesUpgraded };
   });
+}
+
+/**
+ * D3 (8.2.5): chữ gốc đổi NGHĨA thì menu 1 thay cả ô admin đã sửa, mỗi bản đúng một lần (MIG_TEXT_<bản>). Bản sau chỉ thêm một mục ở
+ * đây và một bước ở MIGRATION_STEPS_.
+ */
+var FORCED_TEXTS_ = {
+  '8.2.5': {   // BL156: nội dung chuyển khoản là số điện thoại hoặc WhatsApp; mã TP là mã đăng ký
+    EMAIL_TEMPLATES: { REG_RECEIVED: ['body_vi', 'body_en'], ADMIN_NEW_REG: ['body_vi', 'body_en'] },
+    CONTENT: { 'h.bank_note': ['vi', 'en'], 'h.done_code': ['vi', 'en'], 's.renew_done_code': ['vi', 'en'] }
+  }
+};
+function forcedTextsPending_() { return Object.keys(FORCED_TEXTS_).filter(function (v) { return cmpVersion_(v, APP.VERSION) <= 0 && !props_().getProperty('MIG_TEXT_' + v); }); }
+/** Chữ gốc hiện tại của một ô EMAIL_TEMPLATES hoặc CONTENT. */
+function defaultText_(tab, key, col) { return tab === 'CONTENT' ? contentDefaults_()[key][col] : DEFAULT_EMAIL_TEMPLATES_[key][TEMPLATE_COLS_.indexOf(col)]; }
+
+/**
+ * Menu 1, sau khi gieo chữ: ô trống (dùng chữ gốc) và ô "-" (cố ý trống) giữ nguyên, cột active không đổi. Chữ cũ ghi ĐỦ vào
+ * ACTIVITY_LOG bằng đúng dòng TEMPLATE_DEDUPE_TEXT của việc gộp key trùng và phải xuống Sheets trước khi ghi đè. Sao lưu trước cập
+ * nhật hỏng thì không thay, lượt menu 1 sau làm.
+ */
+function forceTexts_(lines) {
+  var versions = forcedTextsPending_();
+  if (!versions.length) return;
+  if (RELEASE_SNAPSHOT_FAILED_) { lines.push('CẢNH BÁO: CHƯA thay chữ chuyển khoản, mã đăng ký ở EMAIL_TEMPLATES, CONTENT vì chưa sao lưu được trước cập nhật. Chạy lại menu 1.'); return; }
+  withLock_(function () {
+    versions.forEach(function (v) {
+      var run = Utilities.getUuid().substring(0, 8), plan = [];
+      Object.keys(FORCED_TEXTS_[v]).forEach(function (tab) {
+        var t = table_(tab), by = rowsByTrimmedKey_(t), spec = FORCED_TEXTS_[v][tab];
+        Object.keys(spec).forEach(function (key) {
+          var row = by[key], patch = {}, cells = [];
+          if (!row) return;
+          spec[key].forEach(function (col) {
+            var cur = String(row[col] === undefined || row[col] === null ? '' : row[col]), def = defaultText_(tab, key, col);
+            if (cur === '' || cur.trim() === '-' || cur === def) return;
+            patch[col] = def; cells.push({ col: col, kept_row: row._row, discarded: [{ row: row._row, full: cur }] });
+          });
+          if (cells.length) plan.push({ table: t, row: row, patch: patch, tab: tab, key: key, cells: cells });
+        });
+      });
+      plan.forEach(function (p) { dupTextLogRows_(p, run).forEach(function (r) { logActivity_(adminActor_(), 'TEMPLATE_DEDUPE_TEXT', r.tab, r.key, r.detail); }); });
+      flushDb_(); SpreadsheetApp.flush();
+      var where = ' Chữ cũ lưu đủ ở ACTIVITY_LOG (TEMPLATE_DEDUPE_TEXT, run ' + run + ').';
+      plan.forEach(function (p) {
+        p.cells.forEach(function (c) {
+          upgradeAdd_('TEXT_FORCED', p.tab + '.' + p.key + ' (' + c.col + ')', 'Ô ' + c.col + ' của ' + p.key + ' ở ' + p.tab + ' bạn đã sửa được THAY bằng chữ mới của bản ' + v + '. Chữ cũ lưu đủ ở ACTIVITY_LOG (TEMPLATE_DEDUPE_TEXT).',
+            'Cell ' + c.col + ' of ' + p.key + ' in ' + p.tab + ', which you had edited, was REPLACED with the new text of version ' + v + '. Your old text is saved in ACTIVITY_LOG (TEMPLATE_DEDUPE_TEXT).');
+        });
+      });
+      if (plan.length) releasePersist_();   // số đo ghi bền TRƯỚC khi sửa ô (như gộp key trùng)
+      plan.forEach(function (p) { p.table.update(p.row, p.patch); });
+      if (plan.length) lines.push('Thay chữ bạn đã sửa bằng chữ mới của bản ' + v + ': ' + plan.map(function (p) { return p.key + ' (' + p.cells.map(function (c) { return c.col; }).join(', ') + ')'; }).join('; ') + '.' + where);
+      props_().setProperty('MIG_TEXT_' + v, '1');
+    });
+  });
+  clearContentCache_();
 }
 
 /** Bảng key (đã cắt khoảng trắng) → dòng, cho tab có cột key. Key trùng: dòng CUỐI thắng, đúng như emailTemplate_ lúc gửi (soát T1). */
@@ -901,6 +999,11 @@ function testSystem(e) { requireOperator_(e);
   var glUrl = String(cfg_('GOOGLE_LOGIN_URL') || ''), glKey = !!props_().getProperty('GOOGLE_LOGIN_SECRET');
   if (!glUrl || !glKey) warn('Đăng nhập Google cho admin chưa cài xong (' + (!glUrl ? 'GOOGLE_LOGIN_URL trống' : '') + (!glUrl && !glKey ? ', ' : '') + (!glKey ? 'chưa tạo khoá bí mật: menu Đăng nhập Google' : '') + '). Admin đang đăng nhập bằng link email ' + linkMinutesFor_({ role: 'ADMIN' }) + ' phút');
   else ok('Đăng nhập Google cho admin đã cài' + (cfg_('ADMIN_LINK_LOGIN') ? ' (link email dự phòng đang bật: ADMIN_LINK_LOGIN)' : ''));
+  // 8.2.6 (BL51): chưa đọc được hộp thư thì chỉ nhắc, không coi là lỗi (email vẫn gửi bình thường).
+  if (cfg_('BOUNCE_CHECK')) {
+    try { mailBounceIds_(1); ok('Đọc được hộp thư để phát hiện thư bị trả về'); }
+    catch (be) { warn('Chưa kiểm được thư bị trả về (' + be.message + '). Bật dịch vụ Gmail trong appsscript.json và cấp lại quyền, hoặc đặt BOUNCE_CHECK = FALSE'); }
+  }
   // 5K (BL06): gói đang bán có giá 0 không chọn được trên web (chỉ nút Zalo). Không còn gói có giá thì không ai đăng ký được.
   try {
     var dfs = pkgDefs_(), sale = Object.keys(dfs).filter(function (k) { return dfs[k].active; });
@@ -971,32 +1074,56 @@ function testSystem(e) { requireOperator_(e);
     if (snd && adm && snd.toLowerCase() !== adm) warn('Menu đang chạy bằng ' + snd + ', khác ADMIN_EMAIL (' + adm + '). Trigger gửi thư từ tài khoản đã chạy menu 3, trang web từ tài khoản đã Triển khai: hai việc này phải làm bằng cùng một tài khoản chủ hệ thống. Cố ý để ADMIN_EMAIL là hộp thư khác thì bỏ qua dòng này.');
     // 5Q: file MailFix.gs cũ còn trong dự án thì testMailFix là hàm công khai không kiểm quyền (trang web mở cho mọi người, luật 24).
     if (typeof testMailFix === 'function' || typeof sendEmailFix_ === 'function') err('Dự án Apps Script còn file MailFix.gs cũ: xoá file đó ngay (từ 8.1.4 gửi email cố định, không cần MailFix, không tìm và thay).');
-    // Chunk 5S: RESEND đủ cấu hình thì hạn mức là MAIL_DAILY_CAP; thiếu thì thư đang đi đường Google (mb là hạn mức Google).
-    var resend = mailTransport_() === 'RESEND', rsProblem = resend ? resendProblem_() : '';
-    if (rsProblem) err('MAIL_TRANSPORT = RESEND nhưng ' + rsProblem + ': mọi thư đang gửi bằng đường Google. Bổ sung rồi chạy menu Email → Kiểm tra gửi email, hoặc đổi MAIL_TRANSPORT về GMAILAPP.');
-    if (resend) {
-      var lastRow = table_('MAIL_LOG').all().filter(function (m) { return m.transport; }).pop();
-      if (lastRow) lines.push('Thư gửi gần nhất đã đi đường: ' + lastRow.transport + (lastRow.transport === 'RESEND' ? '' : ' (nếu vừa đổi sang RESEND thì gửi thử; còn lại xem ACTIVITY_LOG, MAIL_FALLBACK)'));
-    }
-    if (resend && !rsProblem) {
-      var cap = Number(cfg_('MAIL_DAILY_CAP')) || 0;
-      lines.push('Email còn gửi được hôm nay qua Resend: ' + mailBudgetText_(mb) + (cap > 0 ? ' người nhận (MAIL_DAILY_CAP ' + cap + ', đã gửi ' + resendSentToday_(0) + ')' : ' (MAIL_DAILY_CAP = 0)'));
-      mailReserveWarnings_(cap).forEach(warn);
-    }
-    else if (mb < 0) warn('Không đọc được hạn mức email (Google chưa cấp quyền gửi thư): chạy menu Email → Kiểm tra gửi email để cấp quyền.');
+    if (mb < 0) warn('Không đọc được hạn mức email (Google chưa cấp quyền gửi thư): chạy menu Email → Kiểm tra gửi email để cấp quyền.');
     else { var qi = mailQuotaInfo_(mb, mailSentToday_(), snd); qi.lines.forEach(function (l) { lines.push(l); }); qi.warnings.forEach(warn); }
   } catch (e) { }
   return { errors: errors, warnings: warnings, lines: lines };
 }
+/**
+ * 8.2.5 (MIG_NO_RESEND), một lần: bỏ hai dòng CONFIG chỉ dùng cho Resend, đổi MAIL_TRANSPORT đang là RESEND về GMAILAPP,
+ * xoá khoá RESEND_API_KEY khỏi Script Properties. Chỉ ghi tên khoá, không bao giờ ghi giá trị khoá bí mật.
+ */
+function removeOldMailConfig_(lines) {
+  if (props_().getProperty('MIG_NO_RESEND')) return;
+  var done = [];
+  withLock_(function () {
+    clearDbCache_();
+    var tb = table_('CONFIG'), name = function (r) { return cfgKeyNorm_(r.key).trim(); }, gone = [];
+    tb.all().forEach(function (r) {
+      if (name(r) !== 'MAIL_TRANSPORT' || String(r.value).trim().toUpperCase() !== 'RESEND') return;
+      tb.update(r, { value: DEFAULTS_.MAIL_TRANSPORT });
+      done.push('Đổi MAIL_TRANSPORT từ RESEND sang ' + DEFAULTS_.MAIL_TRANSPORT);
+    });
+    purgeRows_('CONFIG', function (r) {
+      var k = name(r), drop = k === 'MAIL_FROM_ADDRESS' || k === 'MAIL_DAILY_CAP';
+      if (drop) gone.push(k);
+      return !drop;
+    });
+    if (gone.length) done.push('Bỏ dòng CONFIG không còn dùng: ' + gone.join(', '));
+    if (props_().getProperty('RESEND_API_KEY') !== null) {
+      props_().deleteProperty('RESEND_API_KEY');
+      done.push('Xoá khoá RESEND_API_KEY khỏi Thuộc tính tập lệnh');
+    }
+    if (done.length) logActivity_(adminActor_(), 'SETUP_RUN', 'CONFIG', 'MIG_NO_RESEND', { steps: done });
+    props_().setProperty('MIG_NO_RESEND', '1');
+  });
+  clearConfigCache_();
+  done.forEach(function (l) { lines.push(l); });
+}
 function pkgDefsList_() { var d = pkgDefs_(); return Object.keys(d).map(function (k) { return d[k]; }); }
 
-/** Chunk 5L: xoá dòng PACKAGES mã LEGACY khi không còn STUDENT_PACKAGES nào dùng (anh xác nhận không có). Ghi PACKAGE_REMOVED. */
+/**
+ * Chunk 5L: xoá dòng PACKAGES mã LEGACY khi không còn STUDENT_PACKAGES nào dùng (anh xác nhận không có). Ghi PACKAGE_REMOVED.
+ * BL166: chỉ một lần (MIG_LEGACY_PKG), để admin thêm lại gói tên đó về sau thì giữ; còn học viên dùng thì chưa đánh dấu xong.
+ */
 function removeLegacyPackage_(lines) { return withLock_(function () {
-  var pk = table_('PACKAGES');
-  if (!pk.all().some(function (p) { return String(p.code).trim() === 'LEGACY'; })) return 0;
+  var props = props_(), pk = table_('PACKAGES');
+  if (props.getProperty('MIG_LEGACY_PKG')) return 0;
+  var done = function (n) { props.setProperty('MIG_LEGACY_PKG', '1'); return n; };
+  if (!pk.all().some(function (p) { return String(p.code).trim() === 'LEGACY'; })) return done(0);
   var used = table_('STUDENT_PACKAGES').all().filter(function (sp) { return String(sp.package_code).trim() === 'LEGACY'; }).length;
   if (used) { lines.push('CHÚ Ý: còn ' + used + ' gói học viên mang mã LEGACY nên chưa xoá dòng gói LEGACY'); return 0; }
   var n = purgeRows_('PACKAGES', function (p) { return String(p.code).trim() !== 'LEGACY'; });
   if (n) { logActivity_(adminActor_(), 'PACKAGE_REMOVED', 'PACKAGES', 'LEGACY', ''); lines.push('Xoá dòng gói LEGACY (không còn học viên dùng)'); }
-  return n;
+  return done(n);
 }); }

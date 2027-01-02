@@ -262,24 +262,27 @@ function slotWindowData_(start, end) {
 
 /**
  * Lưới slot còn trống, dùng chung cho mọi học viên (chunk 5F): [{ date, label, slots, free }], free[i] = số tutor còn trống ở slots[i]. Đệm trong CacheService
- * SLOT_CACHE_SECONDS giây theo "phiên bản slot" (tăng mỗi khi BOOKINGS hoặc AVAILABILITY đổi) và theo phút (hạn đặt).
- * Đệm cũ chỉ làm học viên thấy một slot vừa hết; đặt lịch luôn kiểm lại trong khoá và báo "hết tutor".
+ * SLOT_CACHE_SECONDS giây theo "phiên bản slot" (tăng mỗi khi BOOKINGS, AVAILABILITY, USERS (vai, trạng thái) hoặc CONFIG đổi). Không theo phút (8.2.6, BL160):
+ * hạn đặt được lọc LÚC ĐỌC (slotsStillOpen_), nên bản đệm cũ vài phút vẫn không hiện giờ đã quá hạn.
+ * CONFIG, BOOKINGS, AVAILABILITY, USERS đã đọc trước đó trong lượt dưới dấu khác (lượt khác vừa đổi lịch) thì đọc lại trước khi tính,
+ * để bản đệm không mang dấu mới hơn dữ liệu (8.2.6).
  */
 function slotGrid_(start, days) {
+  var ver = slotsVersion_();
+  if (CFG_STAMP_ !== ver) clearConfigMemory_();
+  dropStaleTables_(['BOOKINGS', 'AVAILABILITY', 'USERS'], ver);
   var now = getNow_(), sec = Number(cfg_('SLOT_CACHE_SECONDS')) || 0, cache = null, key = '';
   if (sec > 0) {
     try {
       cache = CacheService.getScriptCache();
-      key = 'slots2_' + slotsVersion_() + '_' + dateKey_(start) + '_' + days + '_' + Math.floor(now.getTime() / 60000);
+      key = 'slots3_' + ver + '_' + dateKey_(start) + '_' + days;
       var hit = cache.get(key);
-      if (hit) return JSON.parse(hit);
+      if (hit) return slotsStillOpen_(JSON.parse(hit), now);
     } catch (e) { cache = null; }
   }
   var win = slotWindowData_(start, addDays_(start, days)), tutors = activeTutors_(), out = [];
   for (var i = 0; i < days; i++) {
-    var d = addDays_(start, i);
-    if (!(now < bookingDeadline_(d)) && bookingLeadHours_() < 0) continue;
-    var slots = [], free = [];
+    var d = addDays_(start, i), slots = [], free = [];
     slotList_().forEach(function (s) {
       var n = now < bookingDeadlineFor_(d, s) ? buildTutorCandidates_(d, s, tutors, win.avail, win.bookings, []).length : 0;
       if (n) { slots.push(s); free.push(n); }
@@ -289,9 +292,31 @@ function slotGrid_(start, days) {
   if (cache) { try { cache.put(key, JSON.stringify(out), Math.min(sec, 21600)); } catch (e) { } }
   return out;
 }
-function slotsVersion_() { try { return CacheService.getScriptCache().get('slots_v') || '0'; } catch (e) { return '0'; } }
-/** Đổi phiên bản slot: mọi bản đệm cũ hết hiệu lực. Db.gs gọi khi ghi BOOKINGS hoặc AVAILABILITY; onEdit gọi khi admin sửa tay. */
-function bumpSlotsVersion_() { try { CacheService.getScriptCache().put('slots_v', Utilities.getUuid(), 21600); } catch (e) { } }
+/** Hàm thuần (luật 7): bỏ các giờ đã quá hạn đặt tại thời điểm now khỏi lưới đã tính trước đó; ngày hết giờ thì bỏ cả ngày. */
+function slotsStillOpen_(grid, now) {
+  return grid.reduce(function (out, g) {
+    var d = parseDateKey_(g.date), slots = [], free = [];
+    g.slots.forEach(function (s, i) { if (now < bookingDeadlineFor_(d, s)) { slots.push(s); free.push(g.free[i]); } });
+    if (slots.length) out.push({ date: g.date, label: g.label, slots: slots, free: free });
+    return out;
+  }, []);
+}
+function slotsVersion_() { return cacheStamp_('slots_v'); }
+/** Đổi phiên bản slot: mọi bản đệm cũ hết hiệu lực. Db.gs gọi khi ghi; onEdit gọi khi admin sửa tay. */
+function bumpSlotsVersion_() { bumpCacheStamp_('slots_v'); }
+
+/**
+ * Dấu phiên bản của một nhóm bản đệm (danh sách giờ trống, chữ web). Chưa có dấu (lần đầu, hoặc Google bỏ sớm) thì tạo dấu mới,
+ * để bản đệm ghi dưới dấu cũ không bao giờ sống lại. Đọc dấu TRƯỚC khi đọc Sheets.
+ */
+function cacheStamp_(name) {
+  try { return CacheService.getScriptCache().get(name) || bumpCacheStamp_(name); } catch (e) { return '0'; }
+}
+function bumpCacheStamp_(name) {
+  var v = '0';
+  try { v = Utilities.getUuid(); CacheService.getScriptCache().put(name, v, 21600); } catch (e) { }
+  return v;
+}
 
 function availableSlotsFor_(studentId, fromKey, days) {
   var now = getNow_(), start = parseDateKey_(fromKey) || toMidnight_(now);

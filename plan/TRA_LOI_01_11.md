@@ -44,7 +44,7 @@ Các khoản cộng thêm (tạm khoá, bù, admin cộng tay) không trừ 1, v
    | `GMAIL_API` (đề xuất mặc định) | Gmail API, dịch vụ nâng cao "Gmail" | `gmail.send` (chỉ gửi) | Đúng chữ "Gmail API" anh chọn ngày 29/10. Đi đường Gmail nên không bị trả về như MailApp. Quyền hẹp nhất. Phải tự dựng thư dạng MIME (tiêu đề có dấu, HTML kèm chữ thuần). Code dài hơn, test được trên Node |
    | `GMAILAPP` | GmailApp (cách MailFix đang chạy) | Tài liệu Google ghi cần `https://mail.google.com/` (đọc và xoá được toàn hộp thư) | Lần thử 22/10 với `gmail.send` đã gửi được, nhưng tài liệu không bảo đảm. Quyền quá rộng. **Sửa sau soát:** khi `oauthScopes` đã ghi cố định mà thiếu quyền này, chuyển sang GMAILAPP trong Sheets sẽ làm mọi thư hỏng. Vì vậy chỉ có 2 cách (BL10): bỏ hẳn chế độ này, hoặc thêm quyền rộng ngay từ đầu |
    | `MAILAPP` | MailApp (cũ) | `script.send_mail` | Đang bị trả về trên tên miền. Giữ làm đường dự phòng |
-   | `RESEND` (sau này, BL31) | Dịch vụ ngoài qua UrlFetchApp | `script.external_request` | Chỉ thêm khi chuyển dịch vụ ngoài |
+   | Dịch vụ ngoài (sau này, BL31) | Chọn dịch vụ gửi thư sau go live | Chưa định | Chỉ thêm khi chuyển dịch vụ ngoài |
 
 3. **Test chặn tái phạm:** harness quét toàn bộ `src/`. Có `MailApp.sendEmail`, `GmailApp.sendEmail`, `Gmail.Users.Messages.send` **hoặc `getRemainingDailyQuota`** ở ngoài `MailTransport.gs` thì test đỏ.
    * **Sửa sau soát:** hiện có 6 chỗ đọc hạn mức bằng MailApp: Notify.gs (bỏ thư ưu tiên thấp, menu kiểm tra), Marketing.gs (2 chỗ), Metrics.gs, Setup.gs.
@@ -80,7 +80,7 @@ Các khoản cộng thêm (tạm khoá, bù, admin cộng tay) không trừ 1, v
 |---|---|---|
 | Google còn cho gửi | `MailApp.getRemainingDailyQuota()` | Bộ đếm duy nhất Google cung cấp; chỉ chắc chắn đúng cho đường MAILAPP |
 | Đã gửi 24 giờ qua | Đếm người nhận trong MAIL_LOG, 24 giờ trượt, chia theo đường gửi | Bộ đếm của hệ thống, đúng với mọi đường gửi |
-| Trần đang đặt | CONFIG `MAIL_DAILY_CAP` (mặc định 100 khi dùng thử; đổi lên khi đã trả phí) | Trần admin tự khai theo loại tài khoản |
+| Trần đang đặt | Theo hạn mức Google của tài khoản | Không đặt trần riêng |
 | **Còn gửi được** | Số nhỏ nhất của (Google còn cho gửi) và (Trần đang đặt − Đã gửi 24 giờ) | Con số dùng để quyết định gửi hay bỏ thư ưu tiên thấp |
 | Cảnh báo | Đạt 80% trần | Thông báo Cần xử lý |
 

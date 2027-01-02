@@ -514,9 +514,9 @@ module.exports = function (t) {
     assert.deepStrictEqual(cancel(stuck, '2026-10-13 16:00', 'r_bl207_0000003'), ['CANCELLED_ADMIN', false], 'Chờ đổi tutor: không trừ dù đã qua mốc');
     const d = api.contentDefaults_(), note = d['ad.cancel_note'];
     assert.strictEqual(api.cfg_('CANCEL_CUTOFF_HOUR'), 15);
-    assert.ok(note.vi.indexOf('CANCEL_CUTOFF_HOUR, mặc định 15:00') !== -1 && note.vi.indexOf('hoặc buổi đang ' + d['ad.st.PENDING_REASSIGN'].vi + ': học viên không bị trừ lượt') !== -1 &&
-      note.vi.indexOf('Huỷ từ mốc đó trở đi: tính là ' + d['ad.st.CANCELLED_LATE'].vi + ', học viên BỊ TRỪ LƯỢT') !== -1, note.vi);
-    assert.ok(/15:00 by default/.test(note.en) && /still needs a tutor, the student keeps their lesson credit/.test(note.en) && /After the cut-off .* LOSES the credit/.test(note.en), note.en);
+    // 8.2.5 (BL228): câu chung không còn chữ kỹ thuật, vẫn nói đủ hai trường hợp.
+    assert.ok(!/CANCEL_CUTOFF_HOUR/.test(note.vi + note.en) && /Huỷ trước hạn huỷ, hoặc buổi đang chờ tutor: học viên không bị trừ lượt/.test(note.vi) && /Huỷ muộn, học viên BỊ TRỪ LƯỢT/.test(note.vi), note.vi);
+    assert.ok(/keeps their lesson credit/.test(note.en) && /LOSES/.test(note.en), note.en);
     // Ô admin đã sửa: menu 1 giữ nguyên, chỉ cập nhật cột chữ gốc.
     c.env.state.activeUserEmail = c.env.state.effectiveUserEmail; c.env.state.activeSpreadsheetId = 'DB_STAGING_TEST';
     assert.ok(api.setupFirstRun().ok); api.clearDbCache_();
